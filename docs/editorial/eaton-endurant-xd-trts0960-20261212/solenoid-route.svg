@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="459" viewBox="0 0 320 459" role="img" aria-labelledby="t d">
+<title id="t">Endurant XD: поиск рубрики соленоида</title>
+<desc id="d">В каталоге различаются сцепление, инерционный тормоз и штоки A, B и C. Метка A5 сама не определяет узел: нужно уточнить FC или SPN и FMI.</desc>
+<rect width="320" height="459" rx="18" fill="#102130"/>
+<g font-family="system-ui,sans-serif" fill="#f3f9ff">
+<text x="22" y="37" font-size="22" font-weight="700">Endurant XD</text>
+<text x="22" y="62" font-size="14" fill="#acd4e2">КПП → Соленоиды → SA 3</text>
+<path d="M26 83v224" stroke="#78d6c6" stroke-width="2"/>
+<circle cx="26" cy="104" r="4" fill="#78d6c6"/><circle cx="26" cy="205" r="4" fill="#78d6c6"/><circle cx="26" cy="288" r="4" fill="#78d6c6"/>
+<rect x="41" y="80" width="257" height="91" rx="11" fill="#214758"/>
+<text x="54" y="108" font-size="16" font-weight="700">Сцепление</text><text x="54" y="133" font-size="14">Включение и выключение</text><text x="54" y="153" font-size="14">По две ступени</text>
+<rect x="41" y="182" width="257" height="65" rx="11" fill="#214758"/>
+<text x="54" y="209" font-size="16" font-weight="700">Инерционный тормоз</text><text x="54" y="231" font-size="14">Отдельная рубрика</text>
+<rect x="41" y="259" width="257" height="74" rx="11" fill="#214758"/>
+<text x="54" y="286" font-size="16" font-weight="700">Штоки A–C</text><text x="54" y="311" font-size="14">Передний и задний раздельно</text>
+<rect x="22" y="350" width="276" height="86" rx="11" fill="#523b26" stroke="#c59861"/>
+<text x="35" y="375" font-size="16" font-weight="700">A5: не выбирать по метке</text>
+<text x="35" y="400" font-size="14">Уточни FC или пару SPN/FMI.</text>
+<text x="35" y="421" font-size="14">Это не распиновка.</text>
+</g></svg>
