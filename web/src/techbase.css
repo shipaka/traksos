@@ -38,3 +38,18 @@
 .techbase-codes-entry{scroll-margin-block-start:88px}
 
 .techbase-code-results{margin:0;scroll-margin-block:96px;font-size:1rem}
+
+/* Same amber action on phone and PC; don't inherit the legacy pink button. */
+.app .desktop-content main.techbase-page .techbase-codes-entry .techbase-filter form button.btn.techbase-search-submit[type="submit"] {
+  background:#ffad66!important;color:#22160f!important;border-color:#ffd0a0!important;
+  box-shadow:0 4px 12px #ff762921;filter:none;min-height:44px;
+}
+.app .desktop-content main.techbase-page .techbase-codes-entry .techbase-filter form button.btn.techbase-search-submit[type="submit"]:not(:disabled):is(:hover,:active) {
+  background:#ffc18a!important;filter:none;
+}
+.app .desktop-content main.techbase-page .techbase-codes-entry .techbase-filter form button.btn.techbase-search-submit[type="submit"]:focus-visible {
+  outline:2px solid #e4f7ff!important;outline-offset:2px;
+}
+.app .desktop-content main.techbase-page .techbase-codes-entry .techbase-filter form button.btn.techbase-search-submit[type="submit"]:disabled {
+  background:#304d60!important;color:#f2f8ff!important;border-color:#527185!important;opacity:1;box-shadow:none;
+}

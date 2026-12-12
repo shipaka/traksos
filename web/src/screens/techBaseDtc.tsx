@@ -127,7 +127,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
       {filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
-      <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>{submitLabel}</button>
+      <button type="submit" className="btn techbase-search-submit" disabled={!valid||(loading&&!dirty)}>{submitLabel}</button>
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. {valid?'Нажмите «'+submitLabel+'», чтобы обновить результаты.':'Исправьте ввод, чтобы обновить результаты.'}</p>}
     {loading&&!dirty&&<p role="status">Ищем в ТехБазе…</p>}
