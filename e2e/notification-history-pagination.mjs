@@ -9,6 +9,7 @@ const stubs={
   export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
   window.MockApiError=ApiError;
   export function post(path){return new Promise((resolve,reject)=>window.mock.posts.push({path,resolve,reject}));}
+  export function getSessionEpoch(){return window.mock.epoch;}
   export function fmtTime(v){return String(v??'');}
   export function onEvent(fn){window.mock.listeners.push(fn);return ()=>{window.mock.listeners=window.mock.listeners.filter(x=>x!==fn);};}
  `,
@@ -17,7 +18,8 @@ const stubs={
   export function Back(){return <a href="#/">Назад</a>;}
   export function Loading({error}){return <span role="status">{error??'Загрузка'}</span>;}
   export function go(path){window.mock.routes.push(path);}
-  export function useMe(){return {me:{roles:['courier']}};}
+  export function useMe(){return {me:{roles:window.mock.roles}};}
+  export function useToast(){return text=>window.mock.toasts.push(text);}
  `
 };
 const b=await build({
@@ -25,10 +27,11 @@ const b=await build({
    import React,{useState} from 'react';
    import {createRoot} from 'react-dom/client';
    import {NotificationHistory} from './web/src/screens/notificationHistory.tsx';
-   window.mock={gets:[],posts:[],listeners:[],routes:[]};
+   window.mock={gets:[],posts:[],listeners:[],routes:[],roles:['courier'],epoch:0,toasts:[],readEvents:0};
+   window.addEventListener('traksos:notifications-read',()=>window.mock.readEvents++);
    function App(){
      const [account,setAccount]=useState('a');
-     window.switchAccount=setAccount;
+     window.switchAccount=next=>{window.mock.epoch++;setAccount(next);};
      return <NotificationHistory key={account}/>;
    }
    createRoot(document.getElementById('root')).render(<App/>);
@@ -188,4 +191,62 @@ try{
   console.log('PASS notifications status, stale-read lock, single reconcile, empty cursor and access loss',width,height);
   await p.close();
  }
+
+ // Send the read separately; until our fixture releases the request no response is possible.
+ for(const [width,height] of [[320,568],[568,320],[390,844],[1440,900]]){
+  const examples=[
+   {roles:['moderator'],payload:{caseId:'case-new'},expected:'admin/case/case-new',outcome:'success'},
+   {roles:['admin'],payload:{caseId:'case-escalated',orderId:'road-order'},expected:'admin/case/case-escalated',outcome:'failure'},
+   {roles:['client'],payload:{caseId:'case-unavailable',orderId:'road-order'},expected:null},
+   {roles:['client'],payload:{handoffId:'ecu-quote'},expected:'ecu-handoff/ecu-quote',outcome:'old-account'},
+   {roles:['driver'],payload:{orderId:'road-order'},expected:'order/road-order',alreadyRead:true},
+   {roles:['driver'],payload:{claimId:'claim-good'},expected:'warranty/claim-good',alreadyRead:true},
+  ];
+  for(const [i,t] of examples.entries()){
+   const p=await browser.newPage({viewport:{width,height}});
+   const failures=[];p.on('pageerror',e=>failures.push(e.message));
+   try{
+    await p.setContent('<div id="root"></div>');await p.addScriptTag({content:js.text});
+    const id=800+i;
+    await p.waitForFunction(()=>window.mock.gets.length===1);
+    await p.evaluate(({roles,items})=>{
+     window.mock.roles=roles;
+     window.mock.gets[0].resolve({unread:1,items,nextBefore:null});
+    },{roles:t.roles,items:[{...notice(id,'Учебное уведомление',t.alreadyRead?'2026-11-25':null),data:t.payload}]});
+    const button=p.getByRole('button',{name:/Учебное уведомление/});
+    await button.waitFor();
+    assert.ok(await button.isEnabled());
+    await button.evaluate(e=>{e.click();e.click();});
+    if(!t.expected){
+     await p.getByRole('alert').getByText('Дело модерации недоступно в вашем кабинете.').waitFor();
+     assert.deepEqual(await p.evaluate(()=>[window.mock.routes,window.mock.posts]),[[],[]]);
+    }else{
+     await p.waitForFunction(path=>window.mock.routes[0]===path,t.expected);
+     const state=()=>p.evaluate(()=>({routes:window.mock.routes,posts:window.mock.posts.map(x=>x.path),toasts:window.mock.toasts,readEvents:window.mock.readEvents}));
+     assert.deepEqual(await state(),{routes:[t.expected],posts:t.alreadyRead?[]:[endpoint+'/'+id+'/read'],toasts:[],readEvents:0});
+     if(!t.alreadyRead){
+      await p.evaluate(outcome=>{
+       const pending=window.mock.posts[0];
+       if(outcome==='old-account')window.switchAccount('after');
+       if(outcome==='success')pending.resolve({ok:true});
+       else pending.reject(new window.MockApiError(503,'service_unavailable','Учебный потерянный ответ'));
+      },t.outcome);
+      if(t.outcome==='success')await p.waitForFunction(()=>window.mock.readEvents===1);
+      if(t.outcome==='failure')await p.waitForFunction(()=>window.mock.toasts.length===1);
+      if(t.outcome==='old-account'){
+       await p.waitForFunction(()=>window.mock.gets.length===2);
+       const after=await state();
+       assert.deepEqual(after.toasts,[]);
+       assert.equal(after.readEvents,0);
+      }
+     }
+    }
+    assert.deepEqual(failures,[]);
+    console.log('PASS notification exact destination',width,height,t.expected??'role denied');
+   }finally{await p.close();}
+  }
+ }
 }finally{await browser.close();}
+
+// Also enter the actual built case and ECU screens with a held acknowledgement.
+await import('./notification-destination-in-app-20261212.mjs');
