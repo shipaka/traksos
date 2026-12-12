@@ -6,11 +6,12 @@
  */
 import {useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref} from 'react';
 import {partnerPcSelected,partnerPcPolicyExpiry} from './partnerPcQueuePresentation20261211.ts';
-import {get, onEvent, post} from '../api.ts';
+import {ApiError, get, getSessionEpoch, onEvent, post} from '../api.ts';
+import {usePrivateRead} from './privateRead20261124.ts';
 import {insurancePresentation, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
 import {RoadsideMap} from './roadsideMap.tsx';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
-import {useAction, useLoad, useMe} from '../ui.tsx';
+import {useLoad, useMe, useToast} from '../ui.tsx';
 import {STATUS, SERVICES} from '../dict.ts';
 import {APPROVED_VISUALS} from '../approvedVisuals.ts';
 import {FeatureArtwork, type FeatureArtworkKey} from '../featureArtwork20261122.tsx';
@@ -95,10 +96,20 @@ function Empty({children}:{children:ReactNode}){return <p className="approved-pc
 function LoadingBlock({error,retry}:{error?:any;retry?:()=>void}){
   return <Empty>{error?'Ошибка загрузки данных: '+String(error?.message||error):'Загружаем актуальные данные…'} {retry&&<button className="approved-pc-retry" onClick={retry}>Обновить</button>}</Empty>;
 }
-function Tabs({items,active,onChange}:{items:[string,string,number|string|null][];active:string;onChange:(id:string)=>void}){
-  return <div className="approved-pc-tabs" role="tablist">
-    {items.map(([id,label,count])=><button type="button" key={id} role="tab" aria-selected={id===active}
-      className={id===active?'selected':''} onClick={()=>onChange(id)}>{label}{count!=null&&<strong>{count}</strong>}</button>)}
+function Tabs({items,active,onChange,label}:{items:[string,string,number|string|null][];active:string;onChange:(id:string)=>void;label?:string}){
+  return <div className="approved-pc-tabs" role="tablist" aria-label={label}>
+    {items.map(([id,name,count],index)=><button type="button" key={id} role="tab" aria-selected={id===active}
+      tabIndex={label?(id===active?0:-1):undefined} className={id===active?'selected':''} onClick={()=>onChange(id)}
+      onKeyDown={!label?undefined:event=>{
+        const length=items.length;
+        const next=event.key==='ArrowRight'?(index+1)%length:event.key==='ArrowLeft'?(index+length-1)%length:
+          event.key==='Home'?0:event.key==='End'?length-1:null;
+        if(next===null)return;
+        event.preventDefault();
+        if(next===index)return;
+        onChange(items[next][0]);
+        event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button[role="tab"]')[next]?.focus();
+      }}>{name}{count!=null&&<strong>{count}</strong>}</button>)}
   </div>;
 }
 function Bot({message='Помогу разобраться с заявкой и документами.'}:{message?:string}){
@@ -297,8 +308,26 @@ function CustomerDesk({owner}:{owner:boolean}){
 
 /** One selected real order; status buttons never get ahead of the server state. */
 function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
-  const detail=useLoad(()=>get<any>('/api/orders/'+order.id),[order.id],e=>e.type==='order'&&String(e.orderId)===String(order.id));
-  const {busy,run}=useAction();
+  const id=String(order.id), epoch=getSessionEpoch();
+  const {me}=useMe();
+  const readKey=JSON.stringify([me?.id,epoch,id]);
+  const detail=usePrivateRead(async()=>{
+    const row=await get<any>('/api/orders/'+encodeURIComponent(id));
+    if(String(row?.id)!==id||typeof row.status!=='string')throw Error('Ответ не относится к выбранной заявке');
+    return row;
+  },readKey,e=>e.type==='connection_restored'||e.type==='order'&&String(e.orderId)===id);
+  const toast=useToast();
+  const [busy,setBusy]=useState(false);
+  const [previousStep,setPreviousStep]=useState<string|null>(null);
+  const [notice,setNotice]=useState('');
+  const alive=useRef(false),inFlight=useRef(false);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[readKey]);
+  useLayoutEffect(()=>{
+    if(!previousStep||!detail.data||detail.loading||detail.error)return;
+    if(detail.data.status===previousStep&&detail.data.you==='performer')return;
+    setPreviousStep(null);
+    setNotice(detail.data.you==='performer'?'Этап подтверждён сервером.':'Заявка больше не назначена вам.');
+  },[detail.data,detail.loading,detail.error,previousStep]);
   const [view,setView]=useState<'work'|'vehicle'|'bill'|'chat'|'history'>('work');
   const d=detail.data||order;
   const v=transport(d);
@@ -309,20 +338,44 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
   const steps:[string,string][]=[['accepted','Принято'],['en_route','Выехал'],['arrived','На месте'],['working','Работа'],['completed','Завершено']];
   const index=steps.findIndex(([id])=>id===d.status);
   const takeStep=async()=>{
-    if(!step || busy)return;
-    // "At location" is a manual declaration, not proof of GPS coordinates.
+    if(!step||inFlight.current||previousStep||detail.loading||detail.error||!detail.data||getSessionEpoch()!==epoch)return;
+    // Arrival remains an explicit manual declaration, not GPS evidence.
     if(step.action==='arrive'&&!window.confirm('Подтвердить фактическое прибытие к клиенту? После отметки может начаться расчёт времени.'))return;
-    const ok=await run(()=>post('/api/orders/'+encodeURIComponent(String(order.id))+'/step',{action:step.action}),
-      step.action==='depart'?'Клиент увидит, что вы выехали':step.action==='arrive'?'Клиент получил отметку о прибытии':'Начало работы зафиксировано');
-    if(ok)detail.reload();
+    inFlight.current=true;
+    setBusy(true);setNotice('');
+    const stillCurrent=()=>alive.current&&getSessionEpoch()===epoch;
+    try{
+      await post('/api/orders/'+encodeURIComponent(id)+'/step',{action:step.action});
+      if(!stillCurrent())return;
+      setPreviousStep(detail.data.status);
+      await detail.reload();
+    }catch(error){
+      if(!stillCurrent())return;
+      const uncertain=!(error instanceof ApiError)||error.status===0||error.status===408||error.status===429||error.status===409||error.status>=500;
+      if(!uncertain){toast(error.message);return;}
+      setPreviousStep(detail.data.status);
+      await detail.reload();
+    }finally{
+      inFlight.current=false;
+      if(stillCurrent())setBusy(false);
+    }
   };
   return <section className="approved-pc-case approved-pc-performer-case">
     <header><div><small>{tow?'ЭВАКУАЦИЯ':'ВЫЕЗДНОЙ РЕМОНТ'} · ВЫБРАННАЯ ЗАЯВКА</small>
       <h2>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service)}</h2></div>
       <span className="approved-pc-stage">{statusName(d)}</span></header>
-    <Tabs active={view} onChange={id=>setView(id as typeof view)} items={[
+    <Tabs label="Разделы выбранной заявки" active={view} onChange={id=>setView(id as typeof view)} items={[
       ['work','Работа',null],['vehicle','Клиент и ТС',null],['bill','Расчёт',null],
       ['chat','Чат',null],['history','История',null]]}/>
+    {detail.error&&<div role="status" className="approved-pc-caveat">
+      Показан краткий снимок заявки; подробности не подтверждены.
+      <button type="button" className="approved-pc-retry" disabled={busy||detail.loading} onClick={()=>void detail.reload()}>Повторить чтение</button>
+    </div>}
+    {previousStep?<div role="status" className="approved-pc-caveat">
+      {detail.loading?'Сверяем этап заявки…':'Изменение этапа пока не подтверждено. Повторная отправка недоступна.'}
+      {!detail.error&&!detail.loading&&<button type="button" className="approved-pc-retry" disabled={busy} onClick={()=>void detail.reload()}>Сверить этап</button>}
+    </div>:notice&&<p role="status">{notice}</p>}
+
     {view==='work'&&<div className="approved-pc-performer-content">
       <div>
         <div className="approved-pc-photo-with-tech">
@@ -338,7 +391,6 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
         <p><b>Клиент:</b> {text(d.client?.company_name||d.client?.name||d.client_name,'Уточняется')}</p>
         {d.comment&&<p><b>Комментарий клиента:</b> {d.comment}</p>}
         {d.lat!=null&&d.lng!=null&&<RoadsideMap point={{lat:d.lat,lng:d.lng}} kind="request" />}
-        {detail.error&&<p className="approved-pc-caveat">Не удалось загрузить дополнительные сведения: {String(detail.error?.message||detail.error)}</p>}
       </div>
       <div className="approved-pc-performer-next">
         <Pane title="Ход выполнения">
@@ -346,7 +398,7 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
             {steps.map(([id,label],i)=><span key={id} className={d.status===id?'current':index>i?'done':''}>{label}</span>)}
           </div>
           {step&&<button className="approved-pc-primary approved-pc-next-step" type="button"
-            disabled={busy||!detail.data} onClick={takeStep}>{busy?'Отправляем…':step.label}</button>}
+            disabled={busy||!!previousStep||detail.loading||!!detail.error||!detail.data} onClick={takeStep}>{busy?'Отправляем…':step.label}</button>}
           {!detail.data&&!detail.error&&<p className="approved-pc-caveat">Проверяем возможность следующего действия…</p>}
           {d.status==='en_route'&&<p className="approved-pc-caveat">Отметку «На месте» ставьте только после фактического прибытия; это не GPS-подтверждение.</p>}
           {d.status==='working'&&<a className="approved-pc-primary approved-pc-next-step"
@@ -410,7 +462,7 @@ function PerformDesk({tow}:{tow:boolean}){
   const offers=auctions.error?[]:auctions.data||[];
   return <main className="approved-pc approved-pc-performer">
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
-    <Tabs items={[[ 'work','Текущая работа · '+(verifiedJobs?current.length:'—')+'  |  Запланировано · '+(verifiedJobs?planned.length:'—'),null ],
+    <Tabs label="Очереди исполнителя" items={[[ 'work','Текущая работа · '+(verifiedJobs?current.length:'—')+'  |  Запланировано · '+(verifiedJobs?planned.length:'—'),null ],
       ['offers','Новые предложения',auctions.data&&!auctions.error?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
     {jobs.error&&<section className="banner warn col" aria-label="Состояние моих заявок">
       <p role="status">Не удалось подтвердить список моих заявок. Следующие действия скрыты до успешной проверки.</p>
@@ -467,7 +519,12 @@ function PerformDesk({tow}:{tow:boolean}){
 }
 
 function SelectedServiceCase({booking,headingRef}:{booking:any;headingRef:Ref<HTMLHeadingElement>}){
-  const details=useLoad(()=>get<any>('/api/bookings/'+booking.id),[booking.id],e=>e.type==='booking');
+  const {me}=useMe(), id=String(booking.id);
+  const details=usePrivateRead(async()=>{
+    const row=await get<any>('/api/bookings/'+encodeURIComponent(id));
+    if(String(row?.id)!==id)throw Error('Ответ не относится к выбранному ремонту');
+    return row;
+  },JSON.stringify([me?.id,getSessionEpoch(),id]),e=>e.type==='connection_restored'||e.type==='booking'&&(!e.bookingId||String(e.bookingId)===id));
   const [tab,setTab]=useState<'work'|'client'|'bill'|'chat'|'history'>('work');
   const d=details.data||booking;
   const v=d.vehicle||booking.vehicle;
@@ -483,7 +540,7 @@ function SelectedServiceCase({booking,headingRef}:{booking:any;headingRef:Ref<HT
       <div><small>КАРТОЧКА РЕМОНТА · СТО</small><h2 ref={headingRef} className="approved-pc-sto-focus-target" tabIndex={-1}>Ремонт №{text(d.number||d.id)} · {text(d.statusName,'Текущий этап')}</h2></div>
       <span className="approved-pc-stage">{text(d.statusName,'В сервисе')}</span>
     </header>
-    <Tabs active={tab} onChange={id=>setTab(id as typeof tab)} items={[
+    <Tabs label="Разделы выбранного ремонта" active={tab} onChange={id=>setTab(id as typeof tab)} items={[
       ['work','Работа',null],['client','Клиент и ТС',null],['bill','Смета',null],
       ['chat','Чат',null],['history','История',null]
     ]}/>
@@ -532,7 +589,10 @@ function SelectedServiceCase({booking,headingRef}:{booking:any;headingRef:Ref<HT
       <a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть общение по ремонту</a></Pane>}
     {tab==='history'&&<Pane title="История обслуживания"><p>История, фото и изменения этапов доступны в карточке.</p>
       <a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть журнал ремонта</a></Pane>}
-    {details.error&&<p className="approved-pc-caveat">Подробности пока не загрузились: {String(details.error?.message||details.error)}</p>}
+    {details.error&&<div role="status" className="approved-pc-caveat">
+      Показан краткий снимок ремонта; подробности не подтверждены.
+      <button type="button" className="approved-pc-retry" disabled={details.loading} onClick={()=>void details.reload()}>Повторить чтение</button>
+    </div>}
   </section>;
 }
 
@@ -589,7 +649,7 @@ function ServiceDeskAccount(){
     {g&&<StationQueueFreshness loading={data.loading} error={data.error} checkedAt={data.checkedAt} reload={data.reload}/>}
     {g&&buckets.req.length>0&&mode!=='req'&&<button type="button" className="approved-pc-primary desk-priority-action"
       onClick={()=>{setMode('req');setChosen('')}}>Требуют ответа · {buckets.req.length} →</button>}
-    <Tabs active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
+    <Tabs label="Очереди СТО" active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
       ['req','Входящие',g?buckets.req.length:null],['repair','В ремонте',g?buckets.repair.length:null],
       ['ready','Выдача и расчёт',g?buckets.ready.length:null],['done','История',g?buckets.done.length:null]]}/>
     {!g?<LoadingBlock error={data.error} retry={data.reload}/>:<WorkLayout
