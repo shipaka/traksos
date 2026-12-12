@@ -1,4 +1,5 @@
 import {MyWarrantyClaims} from './warrantyClaims.tsx';
+import './knownPerformerInvite20261212.css';
 import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type OrderGps} from './orderLocationInput.ts';
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
@@ -1471,7 +1472,7 @@ function MyPerformers({ black }: { black: boolean }) {
                 <button className="chip" disabled={busy||checking} aria-pressed={p.pref === 'fav'} onClick={() => set(p.id, p.pref === 'fav' ? null : 'fav', p.pref === 'fav' ? 'Убрано из избранного' : 'В избранном — предлагаем первым')}>{p.pref === 'fav' ? '★ В избранном' : '☆ В избранное'}</button>
                 <button className="chip" disabled={busy||checking} onClick={() => set(p.id, 'hide', 'Больше не предлагаем — он в чёрном списке')}>Не предлагать</button>
               </div>
-              {!p.jobs?<button className="btn small" disabled>Нет завершённых выездов</button>:previousCallService(p)?<button className="btn small" disabled={checking} onClick={()=>go(`new/${previousCallService(p)}?preferred=${encodeURIComponent(p.id)}`)}>Пригласить снова · {SERVICES[previousCallService(p)!]?.name??previousCallService(p)}</button>:<details>
+              {!p.jobs?<button className="btn small" disabled>Нет завершённых выездов</button>:previousCallService(p)?<button type="button" className="btn small known-performer-invite" disabled={checking} onClick={()=>go(`new/${previousCallService(p)}?preferred=${encodeURIComponent(p.id)}`)}>Пригласить снова · {SERVICES[previousCallService(p)!]?.name??previousCallService(p)}</button>:<details>
                 <summary>Выбрать услугу для повторного вызова</summary>
                 <p className="note">{p.last_service==='consult'?'Последняя услуга — консультация. Выбор конкретного консультанта в телефонной заявке недоступен.':'Предыдущая услуга не определена.'} Выберите нужное направление.</p>
                 <div className="row">{['electric','air','autonomy','tyre','diag'].map(service=><a key={service} className="chip" href={`#/new/${service}?preferred=${encodeURIComponent(p.id)}`}>{SERVICES[service]?.name??service}</a>)}</div>

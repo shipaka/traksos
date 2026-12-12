@@ -1,0 +1,25 @@
+/* This previously inherited a bright pink/orange with white 14px text.
+   Keep each web palette and scope the adjustment to repeat invitations. */
+html.traksos-browser .app:not(.guest-app)[class*="role-"] .desktop-content .btn.small.known-performer-invite:not(:disabled){
+  color:#fff!important;
+  background:linear-gradient(125deg,#9c174e,#86113e)!important;
+  border:1px solid #e070a0!important;
+  box-shadow:0 4px 14px #7a163b55;
+}
+html.traksos-browser .app:not(.guest-app)[class*="role-"] .desktop-content .btn.small.known-performer-invite:not(:disabled):hover{
+  background:linear-gradient(125deg,#ae1e58,#941544)!important;
+}
+@media(min-width:900px){
+  html.traksos-browser .app:not(.guest-app)[class*="role-"] .desktop-content .btn.small.known-performer-invite:not(:disabled){
+    background:linear-gradient(115deg,#a23b12,#823010)!important;
+    border-color:#e89650!important;
+    box-shadow:0 4px 14px #91361650;
+  }
+  html.traksos-browser .app:not(.guest-app)[class*="role-"] .desktop-content .btn.small.known-performer-invite:not(:disabled):hover{
+    background:linear-gradient(115deg,#b34515,#923614)!important;
+  }
+}
+html.traksos-browser .app:not(.guest-app)[class*="role-"] .desktop-content .btn.small.known-performer-invite:not(:disabled):focus-visible{
+  outline:2px solid #ffe1b7!important;
+  outline-offset:3px!important;
+}
