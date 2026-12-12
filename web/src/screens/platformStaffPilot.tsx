@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
-import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting} from './staffRecovery20261209.ts';
+import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -21,6 +21,8 @@ function checkedReport(value:unknown,role:Role):Report{
   if(keys.some(k=>!Object.hasOwn(r.data!,k)))throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
   const counts=role==='accountant'?['entries','platformEntries','clientPaymentEntries','clientRefundEntries']:keys;
   if(counts.some(k=>r.data![k]!=null&&!staffCount(r.data![k])))throw Error('Сервер вернул некорректное количество. Повторите загрузку.');
+  if(role==='analyst'&&!staffAnalystBreakdownConsistent(r.data!))
+    throw Error('Показатели отчёта не согласованы: разбивка не совпадает с общим числом заявок. Повторите загрузку.');
   return r as Report;
 }
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
