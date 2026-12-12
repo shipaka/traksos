@@ -13,6 +13,7 @@ import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState,stoDeliveryRows,type StoDeliveryState} from '../stoDeliveryStatus.ts';
 // The station workplace always calls the real API. Authorized sandbox accounts
 // use the same code on a separate origin and isolated database.
@@ -555,8 +556,26 @@ function RequestCardSession({ b,onDone,blocked,canRespond }: { b:any;onDone:()=>
   const [q, setQ] = useState('');
   const timeInvalid=time.trim()? !validStoClock(time.trim()):Boolean(b.whenTimeInvalid||b.whenTime&&!validStoClock(b.whenTime));
   const responding = useRef(false);
-  const clarifyButton=useRef<HTMLButtonElement>(null),clarifyHeading=useRef<HTMLSpanElement>(null),returnClarify=useRef(false);
-  useEffect(()=>{if(mode==='clarify')clarifyHeading.current?.focus();else if(mode===''&&returnClarify.current){returnClarify.current=false;clarifyButton.current?.focus();}},[mode]);
+  type ReplyMode = Exclude<typeof mode,''>;
+  const replyButtons=useRef<Partial<Record<ReplyMode,HTMLButtonElement|null>>>({});
+  const replyHeading=useRef<HTMLElement|null>(null);
+  const bookingHeading=useRef<HTMLElement|null>(null);
+  const returnReply=useRef<ReplyMode|null>(null);
+  const bindReplyHeading=(el:HTMLElement|null)=>{replyHeading.current=el;};
+  function cancelReply(){
+    if(mode!=='')returnReply.current=mode;
+    setMode('');
+  }
+  useEffect(()=>{
+    const from=returnReply.current;
+    returnReply.current=null;
+    // Closing a form must not take focus from a control chosen meanwhile.
+    if(document.activeElement!==document.body)return;
+    const trigger=from?replyButtons.current[from]:null;
+    const target=mode!==''?replyHeading.current:from?(trigger&&!trigger.disabled?trigger:bookingHeading.current):null;
+    target?.focus();
+    if(target&&window.CSS?.supports?.('selector(:focus-visible)'))keepQueueControlVisible(target);
+  },[mode]);
   const repeatedQuestion=(value:string)=>b.status==='clarify'&&String(b.clarifyQ??'').trim()===value.trim();
   const respond = async (body: any, okText: string) => {
     if (!current()||responding.current||replyBlocked||pending.current||(canRespond&&!canRespond())) return;
@@ -582,7 +601,7 @@ function RequestCardSession({ b,onDone,blocked,canRespond }: { b:any;onDone:()=>
   };
   return (
     <div className="card hi">
-      <div className="between"><b>{b.status==='clarify'&&!b.clientAnswer?'Ждём ответ клиента':b.status==='clarify'?'Ответ клиента получен':'Новый запрос'}{b.number!=null?` · №${b.number}`:''} · поступил {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.status==='clarify'&&!b.clientAnswer?'Ожидание':b.statusName}</span></div>
+      <div className="between"><b tabIndex={-1} ref={bookingHeading}>{b.status==='clarify'&&!b.clientAnswer?'Ждём ответ клиента':b.status==='clarify'?'Ответ клиента получен':'Новый запрос'}{b.number!=null?` · №${b.number}`:''} · поступил {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.status==='clarify'&&!b.clientAnswer?'Ожидание':b.statusName}</span></div>
       <dl className="kv">
         {b.trailer&&<><dt>Прицеп</dt><dd>{carName(b.trailer)} · {b.trailer.plate||'без номера'}</dd></>}
         <dt>Машина</dt><dd>{carName(b.vehicle)}{b.vehicle?.plate ? ` · ${b.vehicle.plate}` : ''}{b.vehicle?.trailerPlate ? ` · прицеп ${b.vehicle.trailerPlate}` : ''}</dd>
@@ -600,24 +619,24 @@ function RequestCardSession({ b,onDone,blocked,canRespond }: { b:any;onDone:()=>
       {pending.current&&<button type="button" className="btn ghost small" disabled={busy||checking} onClick={()=>void checkReply()}>Сверить состояние записи</button>}
       {mode === '' && (
         <div className="grid3">
-          <button className="btn" disabled={replyBlocked} onClick={() => setMode('accept')}>Готовы принять</button>
-          <button className="btn ghost" disabled={replyBlocked} ref={clarifyButton} onClick={() => setMode('clarify')}>Уточнить</button>
-          <button className="btn ghost" disabled={replyBlocked} onClick={() => setMode('decline')}>Не можем</button>
+          <button type="button" className="btn" disabled={replyBlocked} ref={el=>{replyButtons.current.accept=el;}} onClick={() => setMode('accept')}>Готовы принять</button>
+          <button type="button" className="btn ghost" disabled={replyBlocked} ref={el=>{replyButtons.current.clarify=el;}} onClick={() => setMode('clarify')}>Уточнить</button>
+          <button type="button" className="btn ghost" disabled={replyBlocked} ref={el=>{replyButtons.current.decline=el;}} onClick={() => setMode('decline')}>Не можем</button>
         </div>
       )}
       {mode === 'accept' && (
-        <div className="stack">
+        <div className="stack" role="group" aria-label="Подтвердить запись" tabIndex={-1} ref={bindReplyHeading}>
           <Field label="Во сколько ждёте" hint="ЧЧ:ММ, 00:00–23:59. Клиенту придут адрес и маршрут."><input className="field" inputMode="text" placeholder="например, 15:00" value={time} aria-invalid={timeInvalid} onChange={(e) => setTime(e.target.value)} /></Field>
           {timeInvalid&&<p className="err" role="alert">Укажите действительное время в формате ЧЧ:ММ.</p>}
           <div className="grid2">
             <button className="btn" disabled={replyBlocked||timeInvalid} onClick={() => respond({ action: 'accept', time: time.trim() || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
-            <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
+            <button type="button" className="btn ghost" onClick={cancelReply}>Назад</button>
           </div>
         </div>
       )}
       {mode === 'clarify' && (
         <div className="stack">
-          <span className="label" ref={clarifyHeading} tabIndex={-1}>Что уточнить у клиента?</span>
+          <span className="label" ref={bindReplyHeading} tabIndex={-1}>Что уточнить у клиента?</span>
           {CLARIFY.map((x) => <button key={x} className="opt" disabled={replyBlocked||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
           <input className="field" placeholder="Свой вопрос" aria-label="Свой вопрос (до 300 символов)"
             aria-invalid={q.length>STO_QUESTION_LIMIT} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -625,15 +644,15 @@ function RequestCardSession({ b,onDone,blocked,canRespond }: { b:any;onDone:()=>
           {q.length>STO_QUESTION_LIMIT&&<p className="err" role="alert">Сократите вопрос до 300 символов.</p>}
           <div className="grid2">
             <button className="btn" disabled={replyBlocked||!validStoQuestion(q)||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
-            <button className="btn ghost" onClick={() => {returnClarify.current=true;setMode('');}}>Назад</button>
+            <button type="button" className="btn ghost" onClick={cancelReply}>Назад</button>
           </div>
         </div>
       )}
       {mode === 'decline' && (
         <div className="stack">
-          <span className="label">Причина — клиенту предложим другие сервисы рядом</span>
+          <span className="label" tabIndex={-1} ref={bindReplyHeading}>Причина — клиенту предложим другие сервисы рядом</span>
           {DECLINE.map((x) => <button key={x} className="opt" disabled={replyBlocked} onClick={() => respond({ action: 'decline', reason: x }, 'Клиенту: предложим другие сервисы')}>{x}</button>)}
-          <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
+          <button type="button" className="btn ghost" onClick={cancelReply}>Назад</button>
         </div>
       )}
     </div>

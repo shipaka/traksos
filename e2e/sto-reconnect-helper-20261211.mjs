@@ -71,6 +71,33 @@ try{
   const retry=p.getByRole('button',{name:'Обновить очередь СТО',exact:true});
   const decline=p.getByRole('button',{name:'Не можем',exact:true});
   const question=p.getByPlaceholder('Свой вопрос',{exact:true});
+  // QA24H-121-01: focus stays in the decision workflow on every form.
+  const clarify=p.getByRole('button',{name:'Уточнить',exact:true});
+  const isFocused=el=>el===document.activeElement;
+  for(const [trigger,form] of [
+    [action,p.getByRole('group',{name:'Подтвердить запись',exact:true})],
+    [decline,p.getByText('Причина — клиенту предложим другие сервисы рядом',{exact:true})],
+    [clarify,p.getByText('Что уточнить у клиента?',{exact:true})],
+  ]){
+   await trigger.press('Enter');
+   await form.waitFor();
+   assert.equal(await form.evaluate(isFocused),true,'opened STO form must receive focus');
+   if(await form.getAttribute('role')==='group'){
+    await p.keyboard.press('Tab');
+    assert.equal(await p.getByPlaceholder('например, 15:00',{exact:true}).evaluate(isFocused),true);
+   }
+   await p.getByRole('button',{name:'Назад',exact:true}).press('Enter');
+   await trigger.waitFor();
+   assert.equal(await trigger.evaluate(isFocused),true,'Back returns focus to the same STO action');
+   await p.waitForFunction(()=>{
+    const e=document.activeElement;
+    if(!(e instanceof HTMLElement))return false;
+    const r=e.getBoundingClientRect(),mid=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return !!mid&&e.contains(mid);
+   });
+  }
+  assert.deepEqual(writes,[],'open and cancel are local-only');
+  console.log('PASS STO decision entry and return focus',width,height);
   if(width<900){
    assert.equal(await p.locator('.trakbot-dock-launcher').count(),0,'Floating bot can cover station action');
    await p.getByRole('link',{name:'Открыть TrakBot',exact:true}).waitFor();
