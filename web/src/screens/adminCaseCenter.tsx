@@ -717,7 +717,7 @@ export function AdminCaseCenter() {
             <button type="button" className="btn" disabled={saving||comment.trim().length<5} onClick={()=>void save()}>
               {saving?'Сохранение…':noteOperation?'Повторить ту же отправку':'Добавить в журнал'}
             </button>
-            {noteOperation&&!saving&&<button type="button" className="btn ghost small" onClick={retryDetails}>Сверить журнал без записи</button>
+            {noteOperation&&!saving&&<button type="button" className="btn ghost small" onClick={retryDetails}>Сверить журнал без записи</button>}
             <p className="note">История не удаляется; изменение статуса или суммы выполняется только через разрешённое действие с обязательной причиной.</p>
           </>}
         </div>
