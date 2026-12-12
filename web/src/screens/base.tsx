@@ -665,7 +665,11 @@ export function BaseCar({ id }: { id: string }) {
   return <BaseCarPanel key={(me?.id ?? 'guest') + ':' + id} id={id} />;
 }
 function BaseCarPanel({ id }: { id: string }) {
-  const b = useBaseLoad(() => baseGet(`/api/bookings/${id}`), [id], isBookingEvent);
+  // The full repair card is not a station-wide queue. Unrelated notices
+  // must not remount its fields; after reconnect its own stage needs readback.
+  const b = useBaseLoad(() => baseGet(`/api/bookings/${id}`), [id],
+    event=>event.type==='connection_restored'||isBookingEvent(event)&&
+      (!event.bookingId||String(event.bookingId)===id));
   const { busy, run } = useAction();
   const [note, setNote] = useState('');
   const [works, setWorks] = useState<string[] | null>(null);
