@@ -37,6 +37,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const isMaster = audience === 'master';
   const [payload,setPayload] = useState<Payload|null>(null);
   const [vehicles,setVehicles] = useState<GarageVehicle[]>([]);
+  const [verifiedGarageScope,setVerifiedGarageScope] = useState<string|null>(null);
   const [vehicleId,setVehicleId] = useState(initialVehicleId);
   const [kind,setKind] = useState<'all'|'truck'|'trailer'|'component'>('all');
   const [make,setMake] = useState('');
@@ -67,6 +68,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const restartFocus=useRef<{kind:'catalog'|'garage';source:HTMLButtonElement;scope:string;view:'materials'|'codes'}|null>(null);
   const materialsTitle=useRef<HTMLHeadingElement>(null);
   const garageSelect=useRef<HTMLSelectElement>(null);
+  const garageContext=useRef<HTMLParagraphElement>(null);
   const modelInput=useRef<HTMLInputElement>(null);
   const makeInput=useRef<HTMLInputElement>(null);
   const viewScope=JSON.stringify([me?.id,audience,initialVehicleId]);
@@ -98,8 +100,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     const active=document.activeElement;
     if(active!==request.source&&active!==document.body)return;
     if(active===document.body&&request.source.isConnected)return;
-    const target=request.kind==='catalog'?(view==='codes'?codesEntry.current:materialsTitle.current):garageSelect.current??makeInput.current;
-    focusInView(target,view==='codes'?'start':'center');
+    const target=request.kind==='catalog'
+      ? (view==='codes'?codesEntry.current:materialsTitle.current)
+      : garageContext.current??(view==='codes'?codesEntry.current:garageSelect.current??makeInput.current);
+    focusInView(target,request.kind==='catalog'&&view==='codes'?'start':'center');
   });
   useEffect(() => {
     let active = true;
@@ -135,7 +139,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   useEffect(() => {
     // Garage vehicle names and plates belong to the current account. Clear
     // the old user's options before a new authenticated GET can complete.
-    setVehicles([]);
+    setVehicles([]);setVerifiedGarageScope(null);
     setVehicleId(initialVehicleId);
     setVehicleError('');
     setMake(''); setModel(''); setYear(''); setSystem(''); setDocumentType('');
@@ -144,11 +148,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   useEffect(() => {
     if (isMaster) return;
     let active = true;
-    setVehicleError('');
+    setVehicleError('');setVerifiedGarageScope(null);
     get('/api/vehicles').then((data:GarageVehicle[]) => {
       if (active) {
-        if(!Array.isArray(data))throw new Error('invalid_garage');
-        setVehicles(data);
+        if(!Array.isArray(data)||data.some(v=>!v||typeof v.id!=='string'||typeof v.brand!=='string'||
+          [v.model,v.plate].some(x=>x!=null&&typeof x!=='string')||
+          (v.year!=null&&!Number.isInteger(v.year))))throw new Error('invalid_garage');
+        setVehicles(data);setVerifiedGarageScope(viewScope);
       }
     }).catch(() => {
       if(active) {
@@ -157,8 +163,11 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       }
     }).finally(()=>{if(active)setGarageRetrying(false);});
     return () => {active=false;};
-  }, [isMaster, me?.id, vehiclesRetry]);
-  const chosen = vehicles.find(v => v.id === vehicleId);
+  }, [isMaster, viewScope, vehiclesRetry]);
+  const garageVerified=verifiedGarageScope===viewScope&&!garageRetrying;
+  const visibleVehicles=garageVerified?vehicles:[];
+  const chosen = visibleVehicles.find(v => v.id === vehicleId);
+  const unverifiedVehicle=!isMaster&&!!vehicleId&&!chosen;
   const selectedMake = (chosen?.brand || make).trim();
   const selectedModel = (chosen?.model || (chosen?'':model)).trim();
   const selectedYear = chosen ? chosen.year||null : yearValue(year);
@@ -218,20 +227,36 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <button type="button" className="btn ghost" aria-pressed={view==='codes'} onClick={()=>setView('codes')}>Коды</button>
       <button type="button" className="btn ghost" onClick={()=>{setView('materials');setModelFocus(n=>n+1);}}>По модели</button>
     </nav>
+    {unverifiedVehicle&&<section className="card stack" aria-label="Контекст машины из гаража">
+      <p className="note" tabIndex={-1} ref={garageContext} role={vehicleError?'alert':'status'}>{vehicleError
+        ?'Не удалось проверить машину из гаража. Результаты не привязаны к этой машине.'
+        :garageVerified?'В загруженном гараже нет машины по этой ссылке. Результаты не привязаны к этой машине.'
+        :'Проверяем машину по гаражу. Пока результаты не привязаны к этой машине.'}</p>
+      <div className="row" style={{flexWrap:'wrap',gap:8}}>
+        {(vehicleError||garageVerified||garageRetrying)&&<button type="button" className="btn ghost small" aria-disabled={garageRetrying}
+          onClick={e=>retrySection('garage',e)}>{garageRetrying?'Гараж загружается…':'Повторить загрузку гаража'}</button>}
+        <button type="button" className="btn ghost small" onClick={()=>{
+          restartFocus.current=null;clearVehicle();setKind('all');
+          if(view==='codes')focusInView(codesEntry.current);
+          else focusInView(makeInput.current);
+        }}>Продолжить ручной поиск</button>
+      </div>
+    </section>}
     <div hidden={view!=='materials'}>
     <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
-      {!isMaster && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
+      {!isMaster && !unverifiedVehicle && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
         {garageRetrying?'Перечитываем машины из гаража…':vehicleError}
         <button type="button" className="btn ghost small" aria-disabled={garageRetrying}
           onClick={e=>retrySection('garage',e)}>
           {garageRetrying?'Гараж загружается…':'Повторить загрузку гаража'}
         </button>
       </div>}
-      {!isMaster && vehicles.length>0 && <label className="stack">
+      {!isMaster && (visibleVehicles.length>0||unverifiedVehicle) && <label className="stack">
         <b>Машина из моего гаража</b>
         <select id="techbase-garage-context" ref={garageSelect} className="field" value={vehicleId} onChange={e=>{clearVehicle();setVehicleId(e.target.value);setKind(e.target.value?'truck':'all');}}>
           <option value="">Все машины / ручной поиск</option>
-          {vehicles.map(v=><option key={v.id} value={v.id}>{v.brand} {v.model||''} {v.year||''} {v.plate?'· '+v.plate:''}</option>)}
+          {unverifiedVehicle&&<option value={vehicleId} disabled>Машина по ссылке не подтверждена</option>}
+          {visibleVehicles.map(v=><option key={v.id} value={v.id}>{v.brand} {v.model||''} {v.year||''} {v.plate?'· '+v.plate:''}</option>)}
         </select>
       </label>}
       <div className="grid2">
