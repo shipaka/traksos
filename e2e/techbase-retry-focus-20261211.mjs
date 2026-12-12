@@ -116,6 +116,41 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   await frame('ecu-variant');
   await disclosure.locator('summary').press('Enter');
   assert.equal(await disclosure.getAttribute('open'),null);
+  // Catalog failure in the Codes tab is separate from failure in DTC search.
+  // Leave its active retry button in place on another 503 or during latency.
+  catalogFail=true;releaseCatalog=undefined;
+  await page.reload();await retryCatalog.waitFor();
+  await page.getByRole('button',{name:'Коды',exact:true}).press('Enter');
+  const codesGroup=page.getByRole('group',{name:'Поиск кодов для техники'});
+  const retryCodes=codesGroup.getByRole('button',{name:'Повторить загрузку каталога',exact:true});
+  await retryCodes.waitFor();
+  const failures=reads.filter(r=>r==='catalog503').length;
+  await retryCodes.press('Enter');
+  await until(()=>reads.filter(r=>r==='catalog503').length===failures+1);
+  await retryCodes.waitFor();
+  assert.ok(await focus(retryCodes),'repeat failure preserves the retry focus');
+  const loaded=reads.filter(r=>r==='catalog200').length;
+  catalogFail=false;await retryCodes.press('Enter');await until(()=>typeof releaseCatalog==='function');
+  const pendingCodes=codesGroup.getByRole('button',{name:'Каталог загружается…',exact:true});
+  assert.ok(await focus(pendingCodes));assert.equal(await pendingCodes.getAttribute('aria-disabled'),'true');
+  await pendingCodes.press('Enter');assert.equal(reads.filter(r=>r==='catalog200').length,loaded+1);
+  releaseCatalog();await codes.waitFor();
+  assert.ok(await focus(codesGroup),'successful keyboard retry enters the recovered Codes group');
+  await page.keyboard.press('Tab');
+  assert.ok(await focus(codes.getByLabel('Формат поиска кода')));
+  await frame('codes-catalog-restored');
+
+  // Do not steal focus or switch tabs if another control was chosen while loading.
+  catalogFail=true;releaseCatalog=undefined;
+  await page.reload();await retryCatalog.waitFor();
+  await page.getByRole('button',{name:'Коды',exact:true}).press('Enter');
+  await retryCodes.waitFor();catalogFail=false;
+  await retryCodes.press('Enter');await until(()=>typeof releaseCatalog==='function');
+  const materialsTab=page.getByRole('button',{name:'Материалы',exact:true});
+  await materialsTab.press('Enter');
+  releaseCatalog();await results.waitFor();
+  assert.ok(await focus(materialsTab));
+  assert.equal(await codesGroup.isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log('PASS TechBase retry focus',width,height);
  }finally{await c.close();}
