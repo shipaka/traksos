@@ -18,6 +18,7 @@ const stubs={
   '../dict.ts': 'export const SERVICES={};',
   '../ui.tsx': [
     'export function useMe(){return {mode:window.__mode,me:{id:"staff-1"}};}',
+    'export function useToast(){return value=>{(window.__fixtureToasts??=[]).push(value);};}',
     'export function useLoad(){return {data:window.__view==="case"?window.__caseData:window.__supportUnavailable?null:window.__supportData,',
     ' error:window.__supportError||null,reload:async()=>{},setData:()=>{}};}',
     'export function useAction(){return {busy:false,run:async(fn)=>fn()};}',
