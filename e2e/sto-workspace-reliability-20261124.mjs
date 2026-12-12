@@ -39,6 +39,7 @@ export function onEvent(callback){
 `;
 const uiStub=`
 import React from 'react';
+export const useToast=()=>()=>{};
 export const useMe=()=>({me:window.__sto.me,reload:async()=>{},mode:'service'});
 export const go=path=>{window.__sto.go.push(path)};
 export const useAction=()=>{
@@ -437,8 +438,7 @@ try{
   await page.getByText('Точные координаты не указаны. Уточните въезд у СТО.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Скопировать адрес',exact:true}).waitFor();
 
-  // A separate request card must use the existing booking response API and
-  // keep the form editable after a lost/failed response (never auto-replay).
+  // A lost response must reread this exact station booking and fence any replay.
   await change('request');
   await page.getByText(/Новый запрос · №6005 · поступил/).waitFor();
   await page.getByRole('button',{name:'Готовы принять'}).click();
@@ -452,17 +452,26 @@ try{
   const firstResponse=await page.evaluate(()=>window.__sto.pending.findIndex(
     x=>x.path==='/api/base/bookings/request-1/respond'));
   await reject(firstResponse,'Потеря ответа сервиса');
-  await page.getByRole('button',{name:'Отправить клиенту'}).waitFor();
+  const exactPath='/api/bookings/request-1';
+  const retryAfterRead=page.getByRole('button',{name:'Сверить состояние записи',exact:true});
+  const answerExact=async(value,attempt)=>{
+    await page.waitForFunction(({path,n})=>window.__sto.pending.filter(x=>x.path===path).length===n,{path:exactPath,n:attempt});
+    const ix=await page.evaluate(path=>window.__sto.pending.findLastIndex(x=>x.path===path),exactPath);
+    assert(await page.getByRole('button',{name:'Отправить клиенту'}).isDisabled(),'same write became available before confirm');
+    await answer(ix,value);
+  };
+  await answerExact({id:'another',status:'expected',mine:true},1);
+  await page.getByText('Изменение не подтверждено. Повторная отправка заблокирована; можно перечитать запись.',{exact:true}).waitFor();
+  await retryAfterRead.press('Enter');
+  await answerExact({id:'request-1',status:'new',mine:true},2);
+  await page.getByText('Изменение не подтверждено. Повторная отправка заблокирована; можно перечитать запись.',{exact:true}).waitFor();
+  await retryAfterRead.press('Enter');
+  await answerExact({id:'request-1',status:'expected',mine:true},3);
+  await page.waitForFunction(()=>window.__sto.done===1);
+  await page.getByText('Сервер подтвердил новое состояние записи. Это не подтверждение доставки уведомления.',{exact:true}).waitFor();
   assert(await page.evaluate(()=>window.__sto.pending.filter(
     x=>x.path==='/api/base/bookings/request-1/respond').length)===1,
-    'Failed station response auto-replayed');
-  await page.getByRole('button',{name:'Отправить клиенту'}).click();
-  await page.waitForFunction(()=>window.__sto.pending.filter(
-    x=>x.path==='/api/base/bookings/request-1/respond').length===2);
-  const secondResponse=await page.evaluate(()=>window.__sto.pending.findLastIndex(
-    x=>x.path==='/api/base/bookings/request-1/respond'));
-  await answer(secondResponse,{id:'request-1',status:'expected'});
-  await page.waitForFunction(()=>window.__sto.done===1);
+    'A lost station response must never be auto-replayed');
   assert(jsErrors.length===0,'Browser JavaScript errors: '+jsErrors.join('; '));
   console.log('PASS STO: station + booking + finance + search, session/route isolation, queued responses, retry and no duplicate writes');
 }finally{await browser.close()}

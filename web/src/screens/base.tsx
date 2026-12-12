@@ -3,7 +3,7 @@ import {STO_QUESTION_LIMIT,validStoClock,validStoQuestion,stoBookingClock,stoRep
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
-import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
+import { useAction, useMe, useToast, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { WorkerNotices } from './ops.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
@@ -502,7 +502,54 @@ function BaseHomePanel({ initialTab,returnId,scope }: { initialTab: StationTab;r
 }
 
 export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDone:()=>void;blocked?:boolean;canRespond?:()=>boolean }) {
+  // A new booking or sign-in must not inherit a previous booking's intent.
+  return <RequestCardSession key={JSON.stringify([b.id,getSessionEpoch()])} b={b} onDone={onDone} blocked={blocked} canRespond={canRespond}/>;
+}
+function RequestCardSession({ b,onDone,blocked,canRespond }: { b:any;onDone:()=>void;blocked:boolean;canRespond?:()=>boolean }) {
   const { busy, run } = useAction();
+  const toast=useToast();
+  const active=useRef(true);
+  const replyEpoch=useRef(getSessionEpoch());
+  const replyToken=useRef(getToken());
+  useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
+  const current=()=>active.current&&getSessionEpoch()===replyEpoch.current&&getToken()===replyToken.current;
+  const snapshot=(r:any)=>JSON.stringify([r.status,r.clarifyQ??null,r.clientAnswer??null,r.acceptTime??null,r.declineReason??null]);
+  const pending=useRef<{before:string;confirmed?:string}|null>(null);
+  const [notice,setNotice]=useState('');
+  const [checking,setChecking]=useState(false);
+  const checkLock=useRef(false);
+  const bookingSnapshot=snapshot(b);
+  useEffect(()=>{
+    if(pending.current?.confirmed===bookingSnapshot){pending.current=null;setNotice('');}
+  },[bookingSnapshot,notice]);
+
+  async function checkReply(){
+    if(!current()||!pending.current||checkLock.current)return;
+    const attempt=pending.current;
+    checkLock.current=true;setChecking(true);
+    setNotice('Сверяем состояние записи. Повторный ответ не отправляется.');
+    try{
+      const fresh=await baseGet(`/api/bookings/${encodeURIComponent(String(b.id))}`);
+      if(!current()||pending.current!==attempt)return;
+      if(!fresh||fresh.id!==b.id||fresh.mine!==true||!Object.prototype.hasOwnProperty.call(TONE,fresh.status)||snapshot(fresh)===attempt.before){
+        setNotice('Изменение не подтверждено. Повторная отправка заблокирована; можно перечитать запись.');
+        return;
+      }
+      attempt.confirmed=snapshot(fresh);
+      setNotice('Сервер подтвердил новое состояние записи. Это не подтверждение доставки уведомления.');
+      toast('Состояние записи сверено. Проверьте текущий этап.');
+      setMode('');
+      onDone();
+    }catch(e){
+      if(!current()||pending.current!==attempt)return;
+      setNotice('Не удалось сверить запись. Повторная отправка заблокирована; можно перечитать запись.');
+      if(e instanceof ApiError&&[401,403,404].includes(e.status))onDone();
+    }finally{
+      checkLock.current=false;
+      if(current())setChecking(false);
+    }
+  }
+  const replyBlocked=blocked||busy||checking||pending.current!==null;
   const [mode, setMode] = useState<'' | 'accept' | 'clarify' | 'decline'>('');
   const [time, setTime] = useState(b.whenTime ?? '');
   const [q, setQ] = useState('');
@@ -512,13 +559,25 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
   useEffect(()=>{if(mode==='clarify')clarifyHeading.current?.focus();else if(mode===''&&returnClarify.current){returnClarify.current=false;clarifyButton.current?.focus();}},[mode]);
   const repeatedQuestion=(value:string)=>b.status==='clarify'&&String(b.clarifyQ??'').trim()===value.trim();
   const respond = async (body: any, okText: string) => {
-    if (responding.current||blocked||(canRespond&&!canRespond())) return;
+    if (!current()||responding.current||replyBlocked||pending.current||(canRespond&&!canRespond())) return;
     if((body.action==='accept'&&timeInvalid)||(body.action==='clarify'&&!validStoQuestion(body.q)))return;
     responding.current = true;
+    setNotice('');
     try {
-      if (await run(() => basePost(`/api/base/bookings/${b.id}/respond`, body), okText)) {
-        setMode(''); onDone();
-      }
+      await run(async()=>{
+        try{
+          const result=await basePost(`/api/base/bookings/${encodeURIComponent(String(b.id))}/respond`,body);
+          if(!current())return;
+          // A successful HTTP response without this booking is inconclusive.
+          if(!result||result.id!==b.id||!Object.prototype.hasOwnProperty.call(TONE,result.status))throw Error('Не подтверждена запись');
+          toast(okText);setMode('');onDone();
+        }catch(e){
+          if(!current())return;
+          if(e instanceof ApiError&&e.status>=400&&e.status<500&&![409,429].includes(e.status))throw e;
+          pending.current={before:bookingSnapshot};
+          await checkReply();
+        }
+      },null);
     } finally { responding.current = false; }
   };
   return (
@@ -537,11 +596,13 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
       {b.status === 'clarify' && <span className="note">Вы спросили: «{b.clarifyQ}» — ждём ответа клиента</span>}
       {b.clientAnswer && <span className="note" style={{ color: 'var(--fg)' }}>Клиент ответил: «{b.clientAnswer}»</span>}
       {blocked&&<p className="note">Ответы временно недоступны: нужно обновить очередь СТО.</p>}
+      {notice&&<p role="status">{notice}</p>}
+      {pending.current&&<button type="button" className="btn ghost small" disabled={busy||checking} onClick={()=>void checkReply()}>Сверить состояние записи</button>}
       {mode === '' && (
         <div className="grid3">
-          <button className="btn" disabled={blocked||busy} onClick={() => setMode('accept')}>Готовы принять</button>
-          <button className="btn ghost" disabled={blocked||busy} ref={clarifyButton} onClick={() => setMode('clarify')}>Уточнить</button>
-          <button className="btn ghost" disabled={blocked||busy} onClick={() => setMode('decline')}>Не можем</button>
+          <button className="btn" disabled={replyBlocked} onClick={() => setMode('accept')}>Готовы принять</button>
+          <button className="btn ghost" disabled={replyBlocked} ref={clarifyButton} onClick={() => setMode('clarify')}>Уточнить</button>
+          <button className="btn ghost" disabled={replyBlocked} onClick={() => setMode('decline')}>Не можем</button>
         </div>
       )}
       {mode === 'accept' && (
@@ -549,7 +610,7 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
           <Field label="Во сколько ждёте" hint="ЧЧ:ММ, 00:00–23:59. Клиенту придут адрес и маршрут."><input className="field" inputMode="text" placeholder="например, 15:00" value={time} aria-invalid={timeInvalid} onChange={(e) => setTime(e.target.value)} /></Field>
           {timeInvalid&&<p className="err" role="alert">Укажите действительное время в формате ЧЧ:ММ.</p>}
           <div className="grid2">
-            <button className="btn" disabled={blocked||busy||timeInvalid} onClick={() => respond({ action: 'accept', time: time.trim() || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
+            <button className="btn" disabled={replyBlocked||timeInvalid} onClick={() => respond({ action: 'accept', time: time.trim() || undefined }, 'Машина добавлена в «Ожидаем»')}>Отправить клиенту</button>
             <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
           </div>
         </div>
@@ -557,13 +618,13 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
       {mode === 'clarify' && (
         <div className="stack">
           <span className="label" ref={clarifyHeading} tabIndex={-1}>Что уточнить у клиента?</span>
-          {CLARIFY.map((x) => <button key={x} className="opt" disabled={blocked||busy||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
+          {CLARIFY.map((x) => <button key={x} className="opt" disabled={replyBlocked||repeatedQuestion(x)} onClick={() => respond({ action: 'clarify', q: x }, `Клиенту отправлено: «${x}»`)}>{x}{repeatedQuestion(x)?' — уже задан':''}</button>)}
           <input className="field" placeholder="Свой вопрос" aria-label="Свой вопрос (до 300 символов)"
             aria-invalid={q.length>STO_QUESTION_LIMIT} value={q} onChange={(e) => setQ(e.target.value)} />
           <span className="note">{q.length}/{STO_QUESTION_LIMIT} символов</span>
           {q.length>STO_QUESTION_LIMIT&&<p className="err" role="alert">Сократите вопрос до 300 символов.</p>}
           <div className="grid2">
-            <button className="btn" disabled={blocked||busy || !validStoQuestion(q)||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
+            <button className="btn" disabled={replyBlocked||!validStoQuestion(q)||repeatedQuestion(q)} onClick={() => respond({ action: 'clarify', q }, `Клиенту отправлено: «${q}»`)}>Спросить</button>
             <button className="btn ghost" onClick={() => {returnClarify.current=true;setMode('');}}>Назад</button>
           </div>
         </div>
@@ -571,7 +632,7 @@ export function RequestCard({ b,onDone,blocked=false,canRespond }: { b:any;onDon
       {mode === 'decline' && (
         <div className="stack">
           <span className="label">Причина — клиенту предложим другие сервисы рядом</span>
-          {DECLINE.map((x) => <button key={x} className="opt" disabled={blocked||busy} onClick={() => respond({ action: 'decline', reason: x }, 'Клиенту: предложим другие сервисы')}>{x}</button>)}
+          {DECLINE.map((x) => <button key={x} className="opt" disabled={replyBlocked} onClick={() => respond({ action: 'decline', reason: x }, 'Клиенту: предложим другие сервисы')}>{x}</button>)}
           <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
         </div>
       )}
