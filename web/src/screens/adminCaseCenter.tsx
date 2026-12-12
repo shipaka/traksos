@@ -36,6 +36,21 @@ const action = (name:string) => ({
   resolved_cancel:'Администратор отменил заказ'
 } as Record<string,string>)[name]||name.replaceAll('_',' ');
 const status = (s?:string) => (s&&STATUS[s]?.name)||s||'—';
+// Exact vocabulary of the existing ServiceCenters API; unknown codes are not a confirmed state.
+const bookingStatuses:Record<string,string>={new:'Новый запрос',clarify:'Сервис уточняет',declined:'Сервис не может',expected:'Ожидаем',arrived:'Машина приехала',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ждём запчасть',agreeing:'Согласуем с клиентом',ready:'Готова',invoiced:'Счёт выставлен',closed:'Закрыто',disputed:'Спор по работам',cancelled:'Отменено'};
+const bookingNeeds:Record<string,string>={electric:'Электрика',air:'Пневматика',engine:'Двигатель',gearbox:'КПП',brakes:'Тормоза',chassis:'Ходовая',tires:'Шины',hydraulics:'Гидравлика',ecu:'Блоки управления',heater:'Автономка',other:'Другое'};
+const knownLabel=(map:Record<string,string>,value:unknown,fallback:string)=>typeof value==='string'&&Object.prototype.hasOwnProperty.call(map,value)?map[value]:fallback;
+const bookingStatus=(value:unknown)=>knownLabel(bookingStatuses,value,'Статус не подтверждён');
+const bookingNeed=(value:unknown)=>knownLabel(bookingNeeds,value,'Вид работ не подтверждён');
+const bookingClock=(value:unknown)=>typeof value==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value)?value:value?'Время требует уточнения':'Не подтверждено';
+type NoteOperation={id:string;comment:string};
+function newNoteId(){
+  // getRandomValues is also available on local HTTP/debug webviews.
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const h=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
 
 // Mounted separately for each account, selected case, history kind and refresh.
 function CaseHistoryPages({caseId,rootId,kind,renderItem}:{caseId:string;rootId:string;kind:'events'|'chat'|'vehicle_orders'|'vehicle_bookings';renderItem:(item:any)=>ReactNode}){
@@ -124,6 +139,11 @@ export function AdminCaseCenter() {
   const [focused,setFocused]=useState<FocusCard|null>(null);
   const [comment,setComment]=useState('');
   const [saving,setSaving]=useState(false);
+  const [noteOperation,setNoteOperation]=useState<NoteOperation|null>(null);
+  const [noteReceipt,setNoteReceipt]=useState('');
+  const noteDraft=useRef(false);
+  noteDraft.current=!!comment.trim()||!!noteOperation;
+  const caseGeneration=useRef(0);
   const [exporting,setExporting]=useState(false);
   const dialog=useRef<HTMLElement|null>(null);
   const detailBody=useRef<HTMLDivElement>(null);
@@ -147,13 +167,15 @@ export function AdminCaseCenter() {
   const list=listPage?.rows??null;
   const listError=listFailure?.key===listKey?listFailure.message:'';
   const detail=detailState?.key===detailKey&&detailFailure?.key!==detailKey?detailState.value:null;
-  const error=actionError||(detailFailure?.key===detailKey?detailFailure.message:'');
+  const error=(detailFailure?.key===detailKey?detailFailure.message:'')||actionError;
   useEffect(()=>{
     // Clear even in-memory remnants of the previous admin session. A later
     // re-login under the same ID must fetch again rather than reuse old data.
     setListCursors([null]);setListState(null);setListFailure(null);
     setDetailState(null);setDetailFailure(null);
+    caseGeneration.current++;savingRef.current=false;setSaving(false);
     setSelected(null);setFocused(null);setComment('');setActionError('');
+    setNoteOperation(null);setNoteReceipt('');
     retryFocus.current=null;opener.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
   },[me?.id]);
   useEffect(()=>{
@@ -274,11 +296,16 @@ export function AdminCaseCenter() {
     return ()=>{document.removeEventListener('keydown',keydown);document.body.style.overflow=previousOverflow;};
   },[selected,focused]);
   const close=()=>{
+    if(savingRef.current)return;
+    if(noteDraft.current&&!window.confirm('Закрыть обращение? Несохранённая заметка будет потеряна. При неизвестном результате сначала сверьте журнал.'))return;
+    caseGeneration.current++;
+    setComment('');setNoteOperation(null);setNoteReceipt('');
     active.current={id:null,owner:me?.id??null};
     retryFocus.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
     setFocused(null);setSelected(null);setActionError('');
   };
   const open=(id:string,source:HTMLButtonElement)=>{
+    caseGeneration.current++;setNoteOperation(null);setNoteReceipt('');
     opener.current=source;
     retryFocus.current=null;drillOrigin.current=null;drillStack.current=[];setDetailRetrying(false);
     active.current={id,owner:me?.id??null};
@@ -292,20 +319,45 @@ export function AdminCaseCenter() {
     drillStack.current.push({card:focused,key,caseId:selected,owner:me.id,scrollTop:detailBody.current?.scrollTop??0});
     setFocused({kind,id});
   };
+  useEffect(()=>{
+    // Only the exact operation, author, case and frozen text confirm a lost ACK.
+    if(!noteOperation||detail?.root_id!==selected||!Array.isArray(detail?.notes))return;
+    if(detail.notes.some((n:any)=>n.action==='admin.case_note'&&n.actor_id===me?.id&&
+      n.data?.operationId===noteOperation.id&&n.data?.orderId===selected&&n.data?.comment===noteOperation.comment)){
+      setNoteOperation(null);setComment('');setActionError('');
+      setNoteReceipt('Сервер подтвердил запись заметки в журнале.');
+    }
+  },[detail,noteOperation,selected,me?.id]);
   const save=async()=>{
-    if(!selected||!me?.id||comment.trim().length<5||comment.trim().length>1500||
+    if(!selected||!me?.id||detail?.root_id!==selected||comment.trim().length<5||comment.trim().length>1500||
        savingRef.current)return;
-    const target=selected,owner=me.id;
-    savingRef.current=true;setSaving(true);setActionError('');
+    const target=selected,owner=me.id,generation=caseGeneration.current;
+    const current=()=>caseGeneration.current===generation&&active.current.id===target&&active.current.owner===owner;
+    const operation=noteOperation??{id:newNoteId(),comment:comment.trim()};
+    setNoteOperation(operation);
+    savingRef.current=true;setSaving(true);setActionError('');setNoteReceipt('');
     try{
-      await post('/api/admin/cases/'+encodeURIComponent(target)+'/notes',
-        {comment:comment.trim()});
-      if(active.current.id!==target||active.current.owner!==owner)return;
-      setComment('');setRefresh(x=>x+1);
+      const result=await post<any>('/api/admin/cases/'+encodeURIComponent(target)+'/notes',
+        {comment:operation.comment,operationId:operation.id});
+      if(!current())return;
+      if(result?.ok!==true||result.root_id!==target||result.operationId!==operation.id)
+        throw Error('Ответ не подтверждает эту операцию');
+      setComment('');setNoteOperation(null);
+      setNoteReceipt('Заметка сохранена. Журнал перечитывается.');
+      setDetailRetry(n=>n+1);
     }catch(reason){
-      if(active.current.id===target&&active.current.owner===owner)
-        setActionError(reason instanceof Error?reason.message:'Не удалось сохранить комментарий');
-    }finally{savingRef.current=false;setSaving(false);}
+      if(!current())return;
+      // Definite validation/permission failures can be corrected; uncertain
+      // outcomes keep the original payload and key until an exact readback.
+      const status=(reason as {status?:number}|null)?.status;
+      if(status===400||status===401||status===403||status===404||status===422){
+        setNoteOperation(null);
+        setActionError(reason instanceof Error?reason.message:'Сохранение отклонено');
+      }else{
+        setNoteReceipt('Результат сохранения неизвестен. Перечитываем журнал. Повтор возможен только с тем же ключом.');
+        setDetailRetry(n=>n+1);
+      }
+    }finally{if(current()){savingRef.current=false;setSaving(false);}}
   };
   const downloadCsv=async()=>{
     if(!selected||!me?.id||exportingRef.current||!detail)return;
@@ -357,7 +409,7 @@ export function AdminCaseCenter() {
         onChange={e=>{setQ(e.target.value);setListCursors([null]);}}
         placeholder="№ 78456, М-000041 или номер ТС"
         aria-label="Найти заявку, мультизаявку или автомобиль"/>
-      <button type="button" className="btn ghost small" onClick={()=>{setListCursors([null]);setRefresh(x=>x+1);}}>Обновить</button>
+      <button type="button" className="btn ghost small" onClick={()=>setRefresh(x=>x+1)}>Обновить</button>
     </div>
     <div className="case-reg-tabs" role="group" aria-label="Фильтр обращений">
       {scopes.map(x=><button key={x.id} type="button"
@@ -368,6 +420,7 @@ export function AdminCaseCenter() {
       <button type="button" className="btn ghost small" onClick={()=>setRefresh(x=>x+1)}>
         Повторить загрузку реестра
       </button>
+      {listBefore!==null&&<button type="button" className="btn ghost small" onClick={()=>{setListCursors([null]);setRefresh(x=>x+1);}}>К первым обращениям</button>}
     </div>}
     {!list?(listError?null:<p className="note" role="status">Загрузка реестра…</p>)
       :!list.length?<p className="case-reg-empty">{listBefore?'На этой странице обращений нет.':'По выбранным условиям обращений не найдено.'}</p>
@@ -416,6 +469,7 @@ export function AdminCaseCenter() {
             aria-current={tab===x.id?'page':undefined} onClick={()=>{drillOrigin.current=null;drillStack.current=[];setFocused(null);setTab(x.id);}}>{x.name}</button>)}
         </nav>
         <div className="case-detail-body" ref={detailBody}>
+          {noteReceipt&&<p role="status" className="note">{noteReceipt}</p>}
           {(error||detailRetrying)&&<div className={detailRetrying?'card stack':'case-reg-error'} role={detailRetrying?'status':'alert'}>
             {detailRetrying?'Обновляем подробности обращения…':error}
             {(detailFailure?.key===detailKey||detailRetrying)&&<button type="button" className="btn ghost small"
@@ -442,7 +496,7 @@ export function AdminCaseCenter() {
                 </div>}
               <h4>Владелец и водитель</h4>
               <div className="case-inspect-links">
-                {detail.vehicle?.owner_id&&<button type="button" className="case-inspect-target" data-case-drill="vehicle-owner" onClick={e=>drill('person',detail.vehicle.owner_id,e.currentTarget)}>Владелец · открыть профиль <span>›</span></button>}
+                {detail.vehicle?.owner_id&&<a className="case-inspect-target" href={'#/admin/user/'+encodeURIComponent(detail.vehicle.owner_id)}>Владелец · открыть профиль <span>›</span></a>}
                 {detail.vehicle?.driver_id&&<a className="case-inspect-target" href={'#/admin/user/'+detail.vehicle.driver_id}>Водитель · полная карточка <span>›</span></a>}
               </div>
               <h4>История обращений этого ТС</h4>
@@ -474,13 +528,14 @@ export function AdminCaseCenter() {
               {!currentBooking?<p className="case-reg-error">Связанная запись СТО не найдена.</p>:<>
                 <div className="case-inspect-grid">
                   <div><span>Сервис</span><b>{currentBooking.center_name||'—'}</b></div>
-                  <div><span>Статус</span><b>{currentBooking.status}</b></div>
-                  <div><span>Записан</span><b>{String(currentBooking.when_day||'—')} {currentBooking.when_time||''}</b></div>
+                  <div><span>Статус</span><b>{bookingStatus(currentBooking.status)}</b></div>
+                  <div><span>Запрошено клиентом</span><b>{String(currentBooking.when_day||'—')} · {bookingClock(currentBooking.when_time)}</b></div>
+                  <div><span>Время подтверждено СТО</span><b>{bookingClock(currentBooking.accept_time)}</b></div>
                   <div><span>Прибыл</span><b>{date(currentBooking.arrived_at)}</b></div>
                   <div><span>Готов</span><b>{date(currentBooking.ready_at)}</b></div>
                   <div><span>Закрыт</span><b>{date(currentBooking.closed_at)}</b></div>
                 </div>
-                <p>{currentBooking.need||'Работы не указаны'}</p>
+                <p>{bookingNeed(currentBooking.need)}</p>
                 {currentBooking.center_id&&<a className="case-inspect-target" href={'#/services/'+currentBooking.center_id}>Открыть страницу СТО <span>›</span></a>}
                 <a className="case-inspect-target" href={'#/booking/'+currentBooking.id}>Открыть полную запись и документы СТО <span>›</span></a>
               </>}
@@ -557,10 +612,10 @@ export function AdminCaseCenter() {
                 <div className="case-detail-between">
                   <button type="button" className="case-inspect-text-link" data-case-drill={JSON.stringify(['overview-booking',item.id])} onClick={e=>drill('booking',item.id,e.currentTarget)}>
                     {item.stage_no==null?'Номер этапа не зафиксирован':'Этап '+item.stage_no} · СТО · запись №{item.number} ↗</button>
-                  <span className="case-reg-chip">{item.status}</span>
+                  <span className="case-reg-chip">{bookingStatus(item.status)}</span>
                 </div>
-                <div>{item.center_name} · {item.need}</div>
-                <small>Запись: {String(item.when_day||'—')} {item.when_time||''}</small>
+                <div>{item.center_name} · {bookingNeed(item.need)}</div>
+                <small>Запрошено: {String(item.when_day||'—')} · {bookingClock(item.when_time)} · Подтверждено СТО: {bookingClock(item.accept_time)}</small>
                 <div className="case-detail-stage-dates">
                   <span>Приезд: {date(item.arrived_at)}</span>
                   <span>Готова: {date(item.ready_at)}</span>
@@ -657,11 +712,12 @@ export function AdminCaseCenter() {
               </div>)}
             <label className="case-detail-note-label" htmlFor="case-admin-note">Добавить комментарий к обращению</label>
             <textarea id="case-admin-note" className="field" rows={4} maxLength={1500}
-              value={comment} disabled={saving} onChange={e=>setComment(e.target.value)}
+              value={comment} disabled={saving||!!noteOperation} onChange={e=>setComment(e.target.value)}
               placeholder="Опишите ситуацию, основание действия или решение. Комментарий будет сохранён в журнале."/>
             <button type="button" className="btn" disabled={saving||comment.trim().length<5} onClick={()=>void save()}>
-              {saving?'Сохранение…':'Добавить в журнал'}
+              {saving?'Сохранение…':noteOperation?'Повторить ту же отправку':'Добавить в журнал'}
             </button>
+            {noteOperation&&!saving&&<button type="button" className="btn ghost small" onClick={retryDetails}>Сверить журнал без записи</button>
             <p className="note">История не удаляется; изменение статуса или суммы выполняется только через разрешённое действие с обязательной причиной.</p>
           </>}
         </div>
