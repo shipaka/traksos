@@ -479,12 +479,12 @@ export function InsurerCabinet({inspectionOnly=false,inlineHelper=false}:{inspec
     <main className="cabinet-page">
       <header className="cabinet-heading">
         <span className="label">TRAKSOS · Партнёрский кабинет</span>
-        <div className={inlineHelper&&!native.isApp?'inspection-inline-heading':undefined}>
+        {inlineHelper&&!native.isApp&&canInspect?<div className="inspection-inline-heading">
           <h1>{workspace==='insurance'?'Страхование':workspace==='inspection'?'Техосмотры':workspace==='finance'?'Финансы':'Общие настройки'}</h1>
-          {inlineHelper&&!native.isApp&&canInspect&&<button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" title="TrakBot" aria-haspopup="dialog" onClick={e=>requestTrakBotOpen(e.currentTarget)}>
+          <button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" title="TrakBot" aria-haspopup="dialog" onClick={e=>requestTrakBotOpen(e.currentTarget)}>
             <TrakBotMascot reaction="hello" size="small"/>
-          </button>}
-        </div>
+          </button>
+        </div>:<h1>{workspace==='insurance'?'Страхование':workspace==='inspection'?'Техосмотры':workspace==='finance'?'Финансы':'Общие настройки'}</h1>}
       </header>
       <nav className="partner-workspaces" aria-label="Разделы кабинета партнёра">
         {([['insurance','Страховки'],['inspection','Техосмотры'],['finance','Финансы'],['common','Общее']] as const)
