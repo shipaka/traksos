@@ -262,7 +262,7 @@ test('order chat course teaches explicit same-key recovery, archive and current 
 test('station admission course keeps existing repairs and verification separate',()=>{
   const item=allowedScenario('service','station-admission-pause');
   assert.ok(item);
-  assert.equal(item.steps.length,3);
+  assert.equal(item.steps.length,4);
   assert.equal(item.link,'/help');
   const text=item.steps.map(s=>s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.feedback).join(' ')).join(' ');
   assert.match(text,/текущие записи и ремонты сохраняются/);
@@ -270,6 +270,15 @@ test('station admission course keeps existing repairs and verification separate'
   assert.match(text,/Если виды приёма изменились, перечитайте настройки и подтвердите актуальный список заново/);
   assert.match(text,/не заменяет проверку СТО и график/);
   assert.match(text,/не гарантирует свободное время/);
+  const booking=item.steps[3];
+  assert.match(booking.situation,/25:99/);
+  const correct=booking.choices.findIndex(x=>x.recommended);
+  const decision=chooseScenarioOption(item,3,correct);
+  assert.equal(decision.finished,true);
+  assert.match(decision.feedback,/00:00–23:59/);
+  assert.match(decision.feedback,/до 300 символов/);
+  const unsafe=booking.choices.findIndex(x=>x.label.includes('Подтвердить 25:99'));
+  assert.equal(chooseScenarioOption(item,3,unsafe).finished,false);
   for(const role of ['owner','driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'station-admission-pause'),null);
 });

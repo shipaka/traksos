@@ -8,6 +8,8 @@ on:
       - 'e2e/sto-catalog-booking-profile-20261208.mjs'
       - 'e2e/sto-reconnect-helper-20261211.mjs'
       - 'e2e/sto-exact-selection-20261212.mjs'
+      - 'e2e/sto-reply-http-20261212.mjs'
+      - 'e2e/sto-reply-validation-20261212.mjs'
       - 'e2e/performer-assigned-read-20261211.mjs'
       - 'e2e/performer-offer-read-recovery-20261211.mjs'
       - 'e2e/client-history-navigation-20261208.mjs'
@@ -117,3 +119,5 @@ jobs:
           node --import tsx e2e/mini-web-pagination-20261211.mjs
           node --import tsx e2e/performer-assigned-read-20261211.mjs
           node --import tsx e2e/performer-offer-read-recovery-20261211.mjs
+          node --import tsx e2e/sto-reply-validation-20261212.mjs
+          TRAKSOS_RUN_DISPOSABLE_SCENARIO=true node --import tsx e2e/sto-reply-http-20261212.mjs
