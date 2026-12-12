@@ -79,7 +79,8 @@
 .case-inspect-pane{display:grid;align-content:start;gap:14px;min-width:0;padding-bottom:16px}
 .case-inspect-pane h4{margin:8px 0 0}
 .case-inspect-pane p{line-height:1.6;font-size:13px;overflow-wrap:anywhere}
-.case-inspect-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;padding-bottom:12px;border-bottom:1px solid #dce5ed}
+.case-inspect-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:8px;border-bottom:1px solid #dce5ed}
+.case-inspect-top h4{margin:0;min-width:0;overflow-wrap:anywhere}
 .case-inspect-back{text-decoration:none;background:#fff;border:1px solid #dce5ed;border-radius:10px;padding:9px 12px}
 .case-inspect-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .case-inspect-grid>div{padding:14px;background:#fff;border:1px solid #e2e9ef;border-radius:12px;display:grid;gap:6px;min-width:0}
@@ -88,5 +89,12 @@
 @media(max-width:520px){
 .case-inspect-grid{grid-template-columns:minmax(0,1fr)}
 .case-inspect-target{padding:12px;font-size:12px}
-.case-inspect-top .case-reg-chip{white-space:normal}
+}
+
+/* Keep the nested title and full return target visible in short landscape windows. */
+@media(max-height:440px){
+  .case-detail-window.is-drilled .case-detail-header{padding-block:12px}
+  .case-detail-window.is-drilled .case-detail-header .case-reg-kicker,
+  .case-detail-window.is-drilled .case-detail-header p{display:none}
+  .case-detail-window.is-drilled .case-detail-body{padding-block:12px}
 }

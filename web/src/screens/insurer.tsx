@@ -12,6 +12,7 @@ import {PartnerQueueNavigation,useQueuePageFocus} from './partnerQueueNavigation
 import {inspectionReturn,inspectionStageLabels,inspectionNoteValid,type InspectionListRoute} from '../inspectionListReturn.ts';
 import {insuranceReturnScope,rememberInsuranceReturn,takeInsuranceReturn,type InsuranceListRoute} from '../insuranceListReturn.ts';
 
+import {useDetailRetryFocus} from './detailRetryFocus20261212.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 
 function onPartnerRowFocus(e:React.FocusEvent<HTMLElement>){
@@ -30,6 +31,7 @@ type PartnerResource<T>={scope:string;data:T|null;error:string;loading:boolean};
 function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
   queueHost?:{readonly current:HTMLElement|null}) {
   const queuePath=path.startsWith('/api/insurer/requests/page?')||path.startsWith('/api/insurer/inspections/page?');
+  const retainRetry=path.startsWith('/api/insurer/inspections/')&&!queuePath;
   const retainOnBackground=path.startsWith('/api/insurer/requests/page?')||(queuePath&&!!queueHost);
   const [version,setVersion]=useState({n:0,background:false});
   const [state,setState]=useState<PartnerResource<T>>({
@@ -85,7 +87,7 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
     }else if(!version.background||detailFocus.current?.scope!==currentScope)detailFocus.current=null;
     setState(previous=>({scope:currentScope,
       data:enabled&&version.background&&retainOnBackground&&previous.scope===currentScope?previous.data:null,
-      error:'',loading:enabled}));
+      error:enabled&&retainRetry&&!version.background&&previous.scope===currentScope?previous.error:'',loading:enabled}));
     if(!enabled)return ()=>{serial.current++;};
     const rememberBackgroundFocus=(failed:boolean)=>{
       if(!version.background||!queuePath)return;
@@ -112,7 +114,7 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
         error:e instanceof Error?e.message:'Не удалось получить сведения',loading:false});
     });
     return ()=>{serial.current++;};
-  },[path,scope,enabled,version,queueHost,queuePath,retainOnBackground]);
+  },[path,scope,enabled,version,queueHost,queuePath,retainOnBackground,retainRetry]);
   useEffect(()=>{
     if(!live||!enabled)return;
     return onEvent(e=>{
@@ -232,6 +234,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const detailUrl='/api/insurer/inspections/'+encodeURIComponent(inspectionId??'');
   const detail=usePartnerResource<any>(detailUrl,accessScope+':detail:'+detailUrl,canInspect&&currentDraft&&!!inspectionId,true);
   const detailScope=accessScope+':'+(inspectionId??'');
+  const caseRetry=useDetailRetryFocus(detailScope,detail.loading,!!detail.data,!!detail.error);
   const completedInspectionRef=useRef<HTMLElement>(null);
   const detailScopeRef=useRef(detailScope);
   detailScopeRef.current=detailScope;
@@ -403,7 +406,11 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       <a href={backToInspections} className="and20-return">← К техосмотрам</a>
       <div className="card" role={detail.error?'alert':'status'}>{!canInspect?'Техосмотр доступен только назначенному партнёру.':detail.error
         ? <>Не удалось загрузить техосмотр: {detail.error}
-          <button type="button" className="btn ghost small" onClick={detail.reload}>Повторить загрузку</button></>
+          <button type="button" className="btn ghost small" aria-disabled={detail.loading} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
+            if(detail.loading)return;
+            caseRetry.remember(e.currentTarget);detail.reload();
+          }}>Повторить загрузку</button>
+          {detail.loading&&<span role="status"> Повторно загружаем техосмотр…</span>}</>
         : 'Загрузка назначенного техосмотра…'}</div>
     </main>;
     const canRecord = item.status==='sent_to_partner';
@@ -414,7 +421,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       <a href={backToInspections} className="and20-return">← К техосмотрам</a>
       <section className="and20-role-header">
         <span className="and20-kicker">TRAKSOS · ТЕХОСМОТР</span>
-        <h1 title={String(item.id)}>Техосмотр №{partnerCaseDisplayNumber(item)}</h1>
+        <h1 ref={caseRetry.title} tabIndex={-1} title={String(item.id)}>Техосмотр №{partnerCaseDisplayNumber(item)}</h1>
         <span className="and20-state">{inspectionStatusLabel(item.status)}</span>
       </section>
       <section className="card and20-inspection-vehicle">

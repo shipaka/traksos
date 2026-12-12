@@ -125,8 +125,10 @@ export function AdminCaseCenter() {
   const [saving,setSaving]=useState(false);
   const [exporting,setExporting]=useState(false);
   const dialog=useRef<HTMLElement|null>(null);
+  const detailBody=useRef<HTMLDivElement>(null);
+  const drillTitle=useRef<HTMLHeadingElement>(null);
   const opener=useRef<HTMLElement|null>(null);
-  const drillOrigin=useRef<{key:string;caseId:string;owner:string}|null>(null);
+  const drillOrigin=useRef<{key:string;caseId:string;owner:string;scrollTop:number}|null>(null);
   const registryTitle=useRef<HTMLHeadingElement|null>(null);
   const detailTitle=useRef<HTMLHeadingElement|null>(null);
   const retryFocus=useRef<{source:HTMLButtonElement;caseId:string;owner:string}|null>(null);
@@ -220,10 +222,15 @@ export function AdminCaseCenter() {
   // inside the same authorized case when the parent view is rendered again.
   useLayoutEffect(()=>{
     if(!selected)return;
-    if(focused){dialog.current?.focus();return;}
+    if(focused){
+      if(detailBody.current)detailBody.current.scrollTop=0;
+      (drillTitle.current??dialog.current)?.focus({preventScroll:true});
+      return;
+    }
     const origin=drillOrigin.current;
     drillOrigin.current=null;
     if(!origin||origin.caseId!==selected||origin.owner!==me?.id)return;
+    if(detailBody.current)detailBody.current.scrollTop=origin.scrollTop;
     const target=Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('[data-case-drill]')??[])
       .find(el=>el.dataset.caseDrill===origin.key&&!el.disabled);
     if(target)target.focus();
@@ -270,7 +277,7 @@ export function AdminCaseCenter() {
     if(!id)return;
     if(!focused){
       const key=source?.dataset.caseDrill;
-      drillOrigin.current=key&&selected&&me?.id?{key,caseId:selected,owner:me.id}:null;
+      drillOrigin.current=key&&selected&&me?.id?{key,caseId:selected,owner:me.id,scrollTop:detailBody.current?.scrollTop??0}:null;
     }
     setFocused({kind,id});
   };
@@ -319,6 +326,10 @@ export function AdminCaseCenter() {
   const currentPerson=focused?.kind==='person'?stages.reduce((p:any,s:any)=>p??(
     s.client_id===focused.id?{id:s.client_id,name:s.client_name,role:'Клиент'}:
     s.performer_id===focused.id?{id:s.performer_id,name:s.performer_name,role:'Исполнитель'}:null),null):null;
+  const nestedTitle=focused?.kind==='vehicle'?'Карточка автомобиля'
+    :focused?.kind==='order'?(currentOrder?'Рабочая заявка №'+currentOrder.number:'Рабочая заявка')
+    :focused?.kind==='booking'?(currentBooking?'Запись СТО №'+currentBooking.number:'Запись СТО')
+    :(currentPerson?.role||'Участник обращения')+' · карточка пользователя';
   const segments=[...stages.map((s:any)=>({...s,source_kind:'order'})),
     ...bookings.map((b:any)=>({...b,source_kind:'booking'})),
     ...ecuReferrals.map((h:any)=>({...h,source_kind:'ecu'}))]
@@ -379,7 +390,7 @@ export function AdminCaseCenter() {
     {selected&&<div className="case-detail-layer">
       <button type="button" className="case-detail-curtain" onClick={close}
         aria-label="Закрыть подробности заявки"/>
-      <section ref={dialog} className="case-detail-window" role="dialog" aria-modal="true"
+      <section ref={dialog} className={'case-detail-window'+(focused?' is-drilled':'')} role="dialog" aria-modal="true"
         aria-label="Подробности заявки" tabIndex={-1}>
         <header className="case-detail-header">
           <div>
@@ -393,7 +404,7 @@ export function AdminCaseCenter() {
           {tabs.map(x=><button key={x.id} type="button" className={tab===x.id?'active':''}
             aria-current={tab===x.id?'page':undefined} onClick={()=>{drillOrigin.current=null;setFocused(null);setTab(x.id);}}>{x.name}</button>)}
         </nav>
-        <div className="case-detail-body">
+        <div className="case-detail-body" ref={detailBody}>
           {(error||detailRetrying)&&<div className={detailRetrying?'card stack':'case-reg-error'} role={detailRetrying?'status':'alert'}>
             {detailRetrying?'Обновляем подробности обращения…':error}
             {(detailFailure?.key===detailKey||detailRetrying)&&<button type="button" className="btn ghost small"
@@ -403,11 +414,10 @@ export function AdminCaseCenter() {
 
           {detail&&focused&&<div className="case-inspect-pane">
             <div className="case-inspect-top">
+              <h4 ref={drillTitle} tabIndex={-1}>{nestedTitle}</h4>
               <button type="button" className="case-detail-link case-inspect-back" onClick={()=>setFocused(null)}>← Вернуться к обращению</button>
-              <span className="case-reg-chip">Просмотр администратора · операции по правам</span>
             </div>
             {focused.kind==='vehicle'&&<>
-              <h4>Карточка автомобиля</h4>
               {!detail.vehicle||detail.vehicle.id!==focused.id
                 ?<p className="case-detail-warning">В этом обращении автомобиль не привязан к подтверждённой карточке. Данные по марке из описания заявки нельзя выдавать за запись из гаража.</p>
                 :<div className="case-inspect-grid">
@@ -427,7 +437,6 @@ export function AdminCaseCenter() {
             </>}
             {focused.kind==='order'&&<>
               {!currentOrder?<p className="case-reg-error">Этот этап отсутствует среди заказов обращения.</p>:<>
-                <h4>Рабочая заявка №{currentOrder.number}</h4>
                 <div className="case-inspect-grid">
                   <div><span>Статус</span><b>{status(currentOrder.status)}</b></div>
                   <div><span>Услуга</span><b>{SERVICES[currentOrder.service]?.name||currentOrder.service}</b></div>
@@ -449,7 +458,6 @@ export function AdminCaseCenter() {
             </>}
             {focused.kind==='booking'&&<>
               {!currentBooking?<p className="case-reg-error">Связанная запись СТО не найдена.</p>:<>
-                <h4>Запись СТО №{currentBooking.number}</h4>
                 <div className="case-inspect-grid">
                   <div><span>Сервис</span><b>{currentBooking.center_name||'—'}</b></div>
                   <div><span>Статус</span><b>{currentBooking.status}</b></div>
@@ -464,7 +472,6 @@ export function AdminCaseCenter() {
               </>}
             </>}
             {focused.kind==='person'&&<>
-              <h4>{currentPerson?.role||'Участник обращения'} · карточка пользователя</h4>
               <p>{currentPerson?.name||'Имя в заказе не указано'}</p>
               <a className="case-inspect-target" href={'#/admin/user/'+focused.id}>Открыть полный профиль, историю и разрешённые администратору действия <span>›</span></a>
               <p className="note">Открытие профиля — просмотр с административными правами, не вход от имени другого пользователя.</p>
