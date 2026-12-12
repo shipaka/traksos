@@ -7,6 +7,7 @@ on:
       - 'e2e/courier-history-recovery-20261211.mjs'
       - 'e2e/sto-catalog-booking-profile-20261208.mjs'
       - 'e2e/sto-reconnect-helper-20261211.mjs'
+      - 'e2e/sto-exact-selection-20261212.mjs'
       - 'e2e/performer-assigned-read-20261211.mjs'
       - 'e2e/performer-offer-read-recovery-20261211.mjs'
       - 'e2e/client-history-navigation-20261208.mjs'
@@ -103,6 +104,7 @@ jobs:
           node --import tsx e2e/courier-history-recovery-20261211.mjs
           node --import tsx e2e/sto-catalog-booking-profile-20261208.mjs
           node --import tsx e2e/sto-reconnect-helper-20261211.mjs
+          node --import tsx e2e/sto-exact-selection-20261212.mjs
           node --import tsx e2e/owner-garage-mini-edo-20261211.mjs
           node --import tsx e2e/fleet-history-performers-retry-20261211.mjs
           node --import tsx e2e/partner-background-queue-20261211.mjs

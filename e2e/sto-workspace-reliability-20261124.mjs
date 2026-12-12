@@ -19,7 +19,7 @@ export const getSessionEpoch=()=>0;
 export function get(path) {
   // Availability is a separate read; keep it independent of the queued
   // station snapshot responses exercised below.
-  if(path==='/api/base/availability')return Promise.resolve({paused:false,verification:'approved',hours:'08:00–20:00'});
+  if(path==='/api/base/availability')return Promise.resolve({paused:!!window.__sto.paused,verification:'approved',hours:'08:00–20:00'});
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});
   });
@@ -29,7 +29,7 @@ export function post(path,body) {
     window.__sto.pending.push({method:'POST',path,body,resolve,reject});
   });
 }
-export const put=post;
+export const put=(path,body)=>{if(path==='/api/base/availability'){window.__sto.availabilityWrites=(window.__sto.availabilityWrites??0)+1;window.__sto.paused=body.paused;return Promise.resolve({paused:body.paused});}return post(path,body);};
 export const rub=n=>((n??0)/100).toLocaleString('ru-RU')+' ₽';
 export const fmtTime=s=>String(s);
 export function onEvent(callback){
@@ -90,7 +90,7 @@ const bundled=await build({
         if(view==='search')return React.createElement(ServicesList);
         if(view==='booking')return React.createElement(BookingPage,{id:bookingId});
         if(view==='request')return React.createElement(RequestCard,{
-          b:{id:'request-1',createdAt:'2026-11-24T00:00:00Z',
+          b:{id:'request-1',number:6005,createdAt:'2026-11-24T00:00:00Z',
             whenDay:'2026-12-10',whenTime:'11:00',status:'new',statusName:'Новый запрос',
             needName:'Электрика',arrival:'self',client:{name:'Тестовый клиент'},
             vehicle:{brand:'Scania',model:'R440'}},
@@ -186,6 +186,15 @@ try{
   assert(queuePrecedesOnboarding,'СТО должна показывать рабочие очереди раньше подключения другого кабинета');
 
   await page.getByRole('button',{name:/Статус · Приём разрешён/}).waitFor();
+  await page.getByRole('button',{name:/Статус · Приём разрешён/}).click();
+  await page.getByRole('button',{name:'Приостановить приём'}).focus();
+  await page.keyboard.press('Enter');
+  await page.getByText('Приём приостановлен. Статус подтверждён сервером.',{exact:true}).waitFor();
+  assert(await page.getByRole('button',{name:/Статус · Приём приостановлен/}).evaluate(el=>el===document.activeElement),'confirmed availability must return keyboard focus');
+  assert(await page.evaluate(()=>window.__sto.availabilityWrites)===1,'only one availability write');
+  await page.getByRole('button',{name:/Статус · Приём приостановлен/}).click();
+  await page.getByRole('button',{name:'Разрешить новые записи'}).click();
+  await page.getByText('Приём разрешён. Статус подтверждён сервером.',{exact:true}).waitFor();
   // A WebSocket refresh invalidates the old private snapshot immediately.
   await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));
   await waitGet('/api/base',2);
@@ -416,6 +425,7 @@ try{
   // A separate request card must use the existing booking response API and
   // keep the form editable after a lost/failed response (never auto-replay).
   await change('request');
+  await page.getByText(/Новый запрос · №6005 · поступил/).waitFor();
   await page.getByRole('button',{name:'Готовы принять'}).click();
   await page.getByRole('button',{name:'Отправить клиенту'}).click();
   await page.waitForFunction(()=>window.__sto.pending.some(x=>x.path==='/api/base/bookings/request-1/respond'));
