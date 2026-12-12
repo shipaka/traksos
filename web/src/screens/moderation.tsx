@@ -46,7 +46,7 @@ function ModQueueSession({initialKind}:{initialKind:string}){
         {!log&&<div className="card tile"><span className="label">Срочно</span><span className="tile-value" style={{ color: urgent ? 'var(--bad)' : undefined }}>{q.data?urgent:'—'}</span><span className="note">в показанной части вкладки</span></div>}
       </div>
       <span className="note">{log?'Журнал решений: сначала последние решения.':'Срочные — сверху. Проверка исполнителей и подозрительное — в соседних разделах кабинета.'}</span>
-      <div className="scroll-x" role="group" aria-label="Типы обращений">
+      <div className="scroll-x moderator-queue-filters" role="group" aria-label="Типы обращений">
         {KINDS.map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}{counts[k] ? ` · ${counts[k]}` : ''}</button>)}
         <button type="button" className="chip" aria-pressed={log} onClick={() => setKind('log')}>Журнал решений</button>
       </div>
