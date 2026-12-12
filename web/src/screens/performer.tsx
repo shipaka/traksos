@@ -5,6 +5,7 @@ import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } f
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
+import { requestTrakBotOpen } from '../trakbotEvents.ts';
 import { OfferForm } from './search.tsx';
 import { WorkerNotices } from './ops.tsx';
 import { useToast } from '../ui.tsx';
@@ -320,11 +321,18 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
   return <main className="work-mobile" aria-label="Мобильное рабочее место исполнителя">
     <header className="work-mobile-header">
       <span className="work-mobile-kicker">TrakSos · {p.kind === 'tow' ? 'эвакуация' : 'выездной мастер'}</span>
-      <h1>Рабочая смена</h1>
+      <div className="work-mobile-title">
+        <h1>Рабочая смена</h1>
+        {!native.isApp&&(p.kind==='master'||p.kind==='tow')&&
+          <button type="button" className="work-mobile-helper" aria-label="Открыть TrakBot" title="TrakBot"
+            aria-haspopup="dialog" onClick={e=>requestTrakBotOpen(e.currentTarget)}>
+            <img src="/trakbot-approved-hello.webp" width={34} height={34} alt="" />
+          </button>}
+      </div>
       <div className="work-mobile-person">
         <span>{personName || (p.kind==='tow' ? 'Эвакуаторщик' : 'Мастер')}</span>
+        <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
       </div>
-      <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
       <PcPerformerAvailability mobile onChanged={onOfferDone}/>
     </header>
     {jobsError&&<section className="card stack" aria-label="Ошибка чтения заявок">
