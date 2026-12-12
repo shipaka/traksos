@@ -152,8 +152,8 @@ export function AdminCaseCenter() {
   const active=useRef<{id:string|null;owner:string|null}>({id:null,owner:null});
   active.current={id:selected,owner:me?.id??null};
   const listBefore=listCursors[listCursors.length-1];
-  const listKey=JSON.stringify([me?.id??null,q,scope,refresh,listBefore]);
-  const detailKey=JSON.stringify([me?.id??null,selected,refresh,detailRetry]);
+  const listKey=JSON.stringify([me?.id??null,sessionEpoch,q,scope,refresh,listBefore]);
+  const detailKey=JSON.stringify([me?.id??null,sessionEpoch,selected,refresh,detailRetry]);
   // Only show data returned for this exact filter, owner and selected case.
   // Late calls can finish but cannot populate a new identity's workspace.
   const listPage=listState?.key===listKey&&listFailure?.key!==listKey?listState:null;
@@ -457,7 +457,7 @@ export function AdminCaseCenter() {
             <h3 ref={detailTitle} tabIndex={-1}>{detail?.case_number||('Заявка № '+(stages[0]?.number??'…'))}</h3>
             <p>{detail?.multi?'Сборная мультизаявка · отдельные этапы и расчёты':'Одна заявка · история и контроль'}</p>
           </div>
-          <button type="button" className="case-detail-close" onClick={close} aria-label="Закрыть окно">×</button>
+          <button type="button" className="case-detail-close" disabled={saving} onClick={close} aria-label="Закрыть окно">×</button>
         </header>
         <nav className="case-detail-tabs" aria-label="Разделы обращения">
           {tabs.map(x=><button key={x.id} type="button" className={tab===x.id?'active':''}
@@ -718,7 +718,7 @@ export function AdminCaseCenter() {
         </div>
         <footer className="case-detail-footer">
           <span>Просмотр фиксируется в журнале · данные защищены</span>
-          <button type="button" className="btn ghost small" onClick={close}>Закрыть и вернуться к реестру</button>
+          <button type="button" className="btn ghost small" disabled={saving} onClick={close}>Закрыть и вернуться к реестру</button>
         </footer>
       </section>
     </div>}
