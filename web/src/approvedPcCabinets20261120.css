@@ -95,6 +95,12 @@
  display:flex;align-items:center;justify-content:center;background:linear-gradient(130deg,#173a49,#0a1b27);
  border:1px solid #2d6673}
 .approved-pc-row>.approved-pc-photo{width:73px;min-width:73px;aspect-ratio:1.3}
+/* In the narrow service side column, let the status use its own line.
+   The photo never competes with the status for the work label's width. */
+.approved-pc-service .approved-pc-sto-queue-row{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:5px}
+.approved-pc-sto-queue-row>.approved-pc-photo{grid-column:1;grid-row:1 / span 2}
+.approved-pc-sto-queue-row>.approved-pc-row-copy{grid-column:2;grid-row:1}
+.approved-pc-sto-queue-row>em{grid-column:2;grid-row:2;justify-self:start;max-width:100%;overflow-wrap:anywhere}
 .approved-pc-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .approved-pc-case{padding:13px 15px;min-height:400px}
 .approved-pc-case>header{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid #2e5663;margin-bottom:12px}

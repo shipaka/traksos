@@ -15,10 +15,14 @@ for(const audience of ['performer','privacy']){
 const stored=await fetch(base+'/api/base',{headers}).then(r=>r.json());assert.ok(stored.center?.id);
 const id=n=>'e6130000-0000-4000-8000-'+String(n).padStart(12,'0');
 const row=(number,status,model)=>({id:id(number),number,status,statusName:'Учебный этап',createdAt:'2026-12-11T09:00:00Z',whenDay:'2026-12-12',whenTime:'12:00',vehicle:{brand:'Scania',model,year:2022},client:{name:'Учебный клиент'},needName:'Электрика',arrival:'self'});
-const repair=row(6006,'in_work','Ремонт А'),selected=row(6007,'in_work','Ремонт Б'),disputed=row(6008,'disputed','Спор В'),incoming=row(6005,'new','Входящая');
+const repair=row(6006,'in_work','Ремонт А'),selected={...row(6007,'waiting_part','Ремонт Б'),statusName:'Ждём запчасть'};
+const disputed=row(6008,'disputed','Спор В'),incoming={...row(6005,'new','Входящая'),statusName:'Новый запрос',vehicle:{brand:'DAF',model:'XF105',year:2015}};
+const unknownPhoto={...row(6010,'new','Модель без фото'),statusName:'Новый запрос'};
+const expected={...row(6009,'expected','Приезд'),statusName:'Ожидается',acceptTime:'17:45'};
+const unknownTime={...row(6011,'expected','Без времени'),statusName:'Ожидается',whenDay:'2026-12-13',acceptTime:'25:99'};
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const until=async(fn)=>{for(let i=0;i<150&&!fn();i++)await new Promise(r=>setTimeout(r,50));assert.ok(fn(),'expected fixture transition');};
-try{for(const [w,h] of [[320,568],[390,844],[900,700],[1440,900]]){
+try{for(const [w,h] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1280,800],[1440,900]]){
  const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block',
   ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  try{
@@ -37,9 +41,9 @@ try{for(const [w,h] of [[320,568],[390,844],[900,700],[1440,900]]){
    return r.fulfill({json:{paused:availability,verification:'approved',hours:'08:00–20:00'}});
   }
   const second=moved?{...selected,status:'ready'}:selected;
-  if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:[incoming],expected:[],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
+  if(url.pathname==='/api/base'){readCount++;return r.fulfill({json:{...stored,groups:{requests:[incoming,unknownPhoto],expected:[expected,unknownTime],repair:moved?[repair]:[repair,second],ready:moved?[second,disputed]:[disputed],done:[]}}});}
   if(url.pathname.startsWith('/api/bookings/')){
-   const record=[repair,second,disputed,incoming].find(b=>'/api/bookings/'+b.id===url.pathname);
+   const record=[repair,second,disputed,incoming,unknownPhoto,expected,unknownTime].find(b=>'/api/bookings/'+b.id===url.pathname);
    if(record)return r.fulfill({json:record});
   }
   return r.continue();
@@ -57,8 +61,24 @@ try{for(const [w,h] of [[320,568],[390,844],[900,700],[1440,900]]){
  await p.getByText('Приём разрешён. Статус подтверждён сервером.',{exact:true}).waitFor();
  assert.ok(await homeLink.evaluate(e=>e===document.activeElement),'background confirmation must not steal focus');
  if(w>=900){
+  // QA24H-02-21: only a confirmed valid acceptance time is shown as a time.
+  const arrival=p.getByRole('link',{name:/Scania Приезд/}).first();
+  await arrival.getByText('Электрика · 12 декабря · 17:45',{exact:true}).waitFor();
+  assert.equal(await arrival.getAttribute('href'),'#/base/car/'+expected.id);
+  const noTime=p.getByRole('link',{name:/Scania Без времени/}).first();
+  await noTime.getByText('Электрика · 13 декабря · Время уточняется',{exact:true}).waitFor();
+  assert.doesNotMatch(await noTime.innerText(),/25:99|12:00/);
   await p.getByRole('button',{name:/Scania Ремонт Б/}).first().click();
   await p.getByRole('heading',{name:/Ремонт №6007/}).waitFor();
+  // QA24H-02-22/23: part wait remains inside the repair stage, and each action is honest.
+  const preview=p.locator('.approved-pc-service-case');
+  const stages=preview.locator('.approved-pc-stage-steps');
+  await stages.locator('[aria-current="step"]').filter({hasText:'Ждём запчасть'}).waitFor();
+  assert.equal(await stages.locator('.done').count(),4);
+  assert.equal(await stages.locator('.current').count(),1);
+  const actions=preview.locator('.approved-pc-case-actions');
+  assert.equal(await actions.getByRole('link').count(),1);
+  assert.equal(await actions.getByRole('link',{name:'Открыть карточку ремонта',exact:true}).getAttribute('href'),'#/base/car/'+selected.id);
   const prior=readCount;moved=true;await until(()=>sockets.length>0);
   await sockets.at(-1).send(JSON.stringify({type:'booking'}));await until(()=>readCount>prior);
   await p.getByText('Выбранная запись №6007 теперь в разделе «Выдача и расчёт».',{exact:true}).waitFor();
@@ -75,6 +95,33 @@ try{for(const [w,h] of [[320,568],[390,844],[900,700],[1440,900]]){
  }
  await p.getByRole(w>=900?'tab':'button',{name:/^Входящие/}).first().click();
  await p.getByText(/^Новый запрос · №6005 · поступил/).waitFor();
+ if(w>=900){
+  // QA24H-100-01: no broken normal words with a real photo or with the fallback.
+  const normal=p.getByRole('button',{name:/DAF XF105 2015/}).first();
+  const fallback=p.getByRole('button',{name:/Модель без фото/}).first();
+  await normal.locator('img').waitFor();
+  await fallback.locator('.trak-vehicle-no-photo-thumb').waitFor();
+  for(const row of [normal,fallback]){
+   const fit=await row.evaluate(el=>{
+    const box=el.getBoundingClientRect(),copy=el.querySelector('.approved-pc-row-copy'),badge=el.querySelector('em');
+    const lines=n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()];};
+    const work=lines(copy.querySelector('small')),title=lines(copy.querySelector('strong'));
+    const status=badge.getBoundingClientRect();
+    return {work:work.length,title:title.length,inBounds:[...work,...title,status].every(r=>r.left>=box.left&&r.right<=box.right+.5),badge:badge.textContent};
+   });
+   assert.equal(fit.work,1,'ordinary work label fits on one line');
+   if(row===normal)assert.ok(fit.title<=2,'normal vehicle name uses at most two lines');
+   assert.ok(fit.inBounds,'row title, work and status stay visible');
+   assert.equal(fit.badge,'Новый запрос');
+  }
+  await fallback.press('Enter');
+  await p.getByText(/^Новый запрос · №6010 · поступил/).waitFor();
+  await normal.press('Enter');
+  await p.getByText(/^Новый запрос · №6005 · поступил/).waitFor();
+  if(process.env.STO_QA_SHOTS&&[900,1440].includes(w)){
+   await p.screenshot({type:'jpeg',quality:38,path:process.env.STO_QA_SHOTS+'/sto-readable-'+w+'.jpg'});
+  }
+ }
  assert.deepEqual(writes,[true,false]);assert.deepEqual(errs,[]);
  console.log('PASS exact STO selection, availability and booking number',w,h);
  }finally{await c.close();}
