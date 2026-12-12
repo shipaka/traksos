@@ -6,6 +6,8 @@ const endpoint='/api/me/notifications';
 const stubs={
  '../api.ts':`
   export function get(path){return new Promise((resolve,reject)=>window.mock.gets.push({path,resolve,reject}));}
+  export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
+  window.MockApiError=ApiError;
   export function post(path){return new Promise((resolve,reject)=>window.mock.posts.push({path,resolve,reject}));}
   export function fmtTime(v){return String(v??'');}
   export function onEvent(fn){window.mock.listeners.push(fn);return ()=>{window.mock.listeners=window.mock.listeners.filter(x=>x!==fn);};}
@@ -39,7 +41,7 @@ const b=await build({
 });
 const js=b.outputFiles.find(f=>f.path.endsWith('.js')||f.path==='<stdout>');
 if(!js)throw Error('No client bundle');
-const browser=await chromium.launch();
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const notice=(id,title,read_at=null)=>({id,title,read_at,kind:'general',body:'Текст',created_at:'2026-11-25T00:00:00Z'});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
@@ -126,4 +128,64 @@ try{
  await page.waitForFunction(()=>window.mock.routes.includes('courier/jobs/delivery-A'));
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
+ await page.close();
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const p=await browser.newPage({viewport:{width,height}});
+  const failures=[];p.on('pageerror',e=>failures.push(e.message));
+  await p.setContent('<div id="root"></div>');await p.addScriptTag({content:js.text});
+  const btn=n=>p.getByRole('button',{name:n});
+  const activate=async button=>{
+    // locator.press does not wait for a disabled button to become enabled.
+    // Wait for the acknowledged recovery GET before exercising keyboard input.
+    const existsAndEnabled=button.and(p.locator('button:enabled'));
+    await existsAndEnabled.waitFor();
+    await existsAndEnabled.press('Enter');
+  };
+
+  const count=(type,path)=>p.evaluate(([t,k])=>window.mock[t].filter(x=>x.path===k).length,[type,path]);
+  const settle=async (type,path,value,err)=>{await p.waitForFunction(([t,k])=>window.mock[t].some(x=>x.path===k&&!x.done),[type,path]);await p.evaluate(([t,k,v,e])=>{
+    const row=window.mock[t].find(x=>x.path===k&&!x.done);row.done=true;
+    if(e)row.reject(new window.MockApiError(e[0],e[1],e[2]));else row.resolve(v);
+  },[type,path,value,err]);};
+  const sameTitle='Заявка обновлена';
+  const stamped=[{...notice(2,sameTitle),body:'Номер 101'},{...notice(1,sameTitle,'2026-11-25'),body:'Номер 102'}];
+  await settle('gets',endpoint,{unread:2,items:stamped,nextBefore:1});
+  const a=btn(/Не прочитано.*Номер 101/),z=btn(/Прочитано.*Номер 102/),bulk=btn(/Прочитать все/);
+  await a.waitFor();await z.waitFor();
+  assert.ok(await a.getByText('Не прочитано',{exact:false}).isVisible());
+  assert.ok(await z.getByText('Прочитано',{exact:false}).isVisible());
+  assert.match(await bulk.innerText(),/2/);
+  await p.getByText(/Время местное, по настройкам устройства/).waitFor();
+  await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await p.getByText(/Действия станут доступны после проверки/).waitFor();
+  assert.ok(await a.isDisabled());
+  await settle('gets',endpoint,null,[503,'service_unavailable','Временно недоступно']);
+  await p.getByText('Последний полученный список, сейчас только для просмотра.').waitFor();
+  assert.ok(await a.isDisabled());assert.ok(await bulk.isDisabled());
+  let n=await count('posts',endpoint+'/read');
+  await activate(btn('Повторить загрузку уведомлений'));
+  await settle('gets',endpoint,{unread:2,items:stamped,nextBefore:1});
+  await activate(bulk);
+  await p.getByText('Отмечаем все уведомления…',{exact:true}).waitFor();
+  await settle('posts',endpoint+'/read',null,[503,'service_unavailable','Ответ потерян']);
+  const allRead=stamped.map(x=>({...x,read_at:'2026-11-25'}));
+  await settle('gets',endpoint,{unread:0,items:allRead,nextBefore:1});
+  await p.getByText('Повторная проверка: непрочитанных нет.',{exact:true}).waitFor();
+  assert.equal(await count('posts',endpoint+'/read'),n+1);assert.ok(await bulk.isDisabled());
+  await activate(btn('Более старые'));
+  await settle('gets',endpoint+'?before=1',{unread:0,items:[],nextBefore:null});
+  await p.getByText('Более старых уведомлений нет. Вернитесь к более новым.',{exact:true}).waitFor();
+  await activate(btn('Более новые'));
+  await settle('gets',endpoint,{unread:2,items:stamped,nextBefore:1});
+  await activate(a);assert.equal(await a.getAttribute('aria-busy'),'true');
+  await a.getByText('Отмечаем прочитанным…',{exact:true}).waitFor();
+  await settle('posts',endpoint+'/2/read',null,[503,'service_unavailable','Нет подтверждения']);
+  await p.getByText(/Не удалось отметить уведомление прочитанным/).waitFor();
+  await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await settle('gets',endpoint,null,[403,'forbidden','Доступ изменился']);
+  await p.getByText('Доступ изменился',{exact:true}).waitFor();await a.waitFor({state:'hidden'});
+  assert.equal(await z.count(),0);assert.deepEqual(failures,[]);
+  console.log('PASS notifications status, stale-read lock, single reconcile, empty cursor and access loss',width,height);
+  await p.close();
+ }
 }finally{await browser.close();}
