@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="512" viewBox="0 0 320 512" role="img" aria-labelledby="title desc">
+<title id="title">Endurant XD: сигналы и блок коробки</title>
+<desc id="desc">Поиск по коробке XD в руководстве TRTS0960: отделить сигналы машины от блока коробки и датчиков. Для разночтений сверить обе версии перед публикацией.</desc>
+<rect width="320" height="512" rx="16" fill="#111f2d"/>
+<g font-family="system-ui,sans-serif" fill="#eef7ff">
+<text x="20" y="37" font-size="22" font-weight="700">Endurant XD</text>
+<text x="20" y="62" font-size="14" fill="#a9cee4">TRTS0960 · FC162–250</text>
+<rect x="20" y="82" width="280" height="104" rx="12" fill="#214354" stroke="#65b5c4"/>
+<text x="34" y="108" font-size="16" font-weight="700">Сигналы со стороны машины</text>
+<text x="34" y="133" font-size="14">Тормоза и педаль</text>
+<text x="34" y="154" font-size="14">Двигатель: обороты и момент</text>
+<text x="34" y="175" font-size="14">Колёса: ось и сторона</text>
+<path d="M160 189v24m-5-5 5 5 5-5" fill="none" stroke="#8bdbe2" stroke-width="2"/>
+<rect x="20" y="218" width="280" height="113" rx="12" fill="#264053"/>
+<text x="34" y="246" font-size="16" font-weight="700">Узлы самой коробки</text>
+<text x="34" y="271" font-size="14">TCM: работа, защита, память</text>
+<text x="34" y="294" font-size="14">Масло, воздух и привод LCA</text>
+<text x="34" y="316" font-size="14">Сверить SA 3 и точный FMI.</text>
+<rect x="20" y="353" width="280" height="140" rx="12" fill="#453323" stroke="#deaa6d"/>
+<text x="34" y="379" font-size="16" font-weight="700" fill="#ffe1ad">FC215 · SPN37</text>
+<text x="34" y="405" font-size="14">Десять FMI совпадают.</text>
+<text x="34" y="428" font-size="14">Четыре есть только в главе:</text>
+<text x="34" y="451" font-size="14">14, 20, 21 и 31.</text>
+<text x="34" y="476" font-size="14">Оставлены на сверку редакций.</text>
+</g>
+</svg>

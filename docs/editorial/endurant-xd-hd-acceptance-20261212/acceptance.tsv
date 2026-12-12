@@ -1,0 +1,19 @@
+family	format	code	FMI	expected_route	expected_FC
+	SPN	168	4	choose-family	
+Eaton Cummins	SPN	168	4	choose-family	
+XD	SPN	168	4	match	100
+HD	SPN	168	4	match	100
+XD	SPN	5052		choose-fmi	
+XD	SPN	5052	0	match	345
+XD	SPN	5052	7	match	949
+HD	SPN	5052	7	no-match-in-slice	
+HD	SPN	160	11	match	370
+XD	SPN	160	11	no-match-in-slice	
+XD	SPN	37	14	hold	
+HD	SPN	37	14	no-match-in-slice	
+XD	FC	787		match	787
+XD	SPN	787	7	match	570
+XD	Autocom	787		unverified-format	
+XD	Delphi	787		unverified-format	
+XD	SPN	5052	32	invalid-fmi	
+XD	SPN	5052	1	no-match-in-slice	

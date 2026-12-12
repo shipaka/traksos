@@ -1,0 +1,424 @@
+{
+  "scope": "ecatt-endurant-xd-trts0960-en-us-2026-12-a",
+  "format": "EATON_FC_J1939_SPN_FMI",
+  "publication": "editorial-draft",
+  "source": {
+    "family": "Eaton Cummins Endurant XD",
+    "manual": "TRTS0960",
+    "indexRevision": "December 2026 - A",
+    "sourceAddress": 3,
+    "url": "https://productinfo.serviceranger4.com/books/TRTS0960/lang/en-us/section/TS0960FCIndex",
+    "fcScope": [
+      636,
+      815
+    ]
+  },
+  "chapters": [
+    {
+      "fc": 636,
+      "spn": 5903,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        31
+      ],
+      "group": "rail-solenoid",
+      "title": "Шток D, передний соленоид",
+      "locator": "TS0960FC636",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 637,
+      "spn": 4216,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        31
+      ],
+      "group": "rail-solenoid",
+      "title": "Шток D, задний соленоид",
+      "locator": "TS0960FC637",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 646,
+      "spn": 768,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        16,
+        17,
+        18
+      ],
+      "group": "rail-solenoid",
+      "title": "Шток E, передний соленоид",
+      "locator": "TS0960FC646",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 647,
+      "spn": 769,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        16,
+        17,
+        18
+      ],
+      "group": "rail-solenoid",
+      "title": "Шток E, задний соленоид",
+      "locator": "TS0960FC647",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 700,
+      "spn": 6150,
+      "fmi": [
+        0,
+        1,
+        14,
+        17,
+        18
+      ],
+      "group": "clutch",
+      "title": "Работа сцепления",
+      "locator": "TS0960FC700",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 701,
+      "spn": 7847,
+      "fmi": [
+        14,
+        31
+      ],
+      "group": "clutch",
+      "title": "Статус включения сцепления",
+      "locator": "TS0960FC701",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 702,
+      "spn": 560,
+      "fmi": [
+        2,
+        11,
+        12,
+        14,
+        20,
+        21,
+        31
+      ],
+      "group": "driveline",
+      "title": "Включение силовой передачи",
+      "locator": "TS0960FC702",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 705,
+      "spn": 788,
+      "fmi": [
+        12,
+        14
+      ],
+      "group": "clutch",
+      "title": "Привод сцепления",
+      "locator": "TS0960FC705",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 706,
+      "spn": 2983,
+      "fmi": [
+        17,
+        18
+      ],
+      "group": "clutch",
+      "title": "Положение сцепления вне диапазона",
+      "locator": "TS0960FC706",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 716,
+      "spn": 524,
+      "fmi": [
+        12
+      ],
+      "group": "gear-selection",
+      "title": "Выбранная передача",
+      "locator": "TS0960FC716",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 717,
+      "spn": 525,
+      "fmi": [
+        12
+      ],
+      "group": "gear-selection",
+      "title": "Запрошенная передача",
+      "locator": "TS0960FC717",
+      "chapterRev": "November 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 730,
+      "spn": 6144,
+      "fmi": [
+        1,
+        2,
+        10,
+        14,
+        17,
+        18,
+        20,
+        21
+      ],
+      "group": "rail-operation",
+      "title": "Работа штока A",
+      "locator": "TS0960FC730",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 740,
+      "spn": 6145,
+      "fmi": [
+        0,
+        1,
+        2,
+        7,
+        10,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21
+      ],
+      "group": "rail-operation",
+      "title": "Работа штока B",
+      "locator": "TS0960FC740",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 760,
+      "spn": 6146,
+      "fmi": [
+        0,
+        1,
+        2,
+        7,
+        10,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21
+      ],
+      "group": "rail-operation",
+      "title": "Работа штока C",
+      "locator": "TS0960FC760",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 775,
+      "spn": 6147,
+      "fmi": [
+        0,
+        1,
+        2,
+        7,
+        10,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21
+      ],
+      "group": "rail-operation",
+      "title": "Работа штока D",
+      "locator": "TS0960FC775",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 780,
+      "spn": 6148,
+      "fmi": [
+        0,
+        1,
+        2,
+        7,
+        10,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21
+      ],
+      "group": "rail-operation",
+      "title": "Работа штока E",
+      "locator": "TS0960FC780",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 785,
+      "spn": 5951,
+      "fmi": [
+        7,
+        20,
+        31
+      ],
+      "group": "rail-calibration-code",
+      "title": "Код калибровки штока A",
+      "locator": "TS0960FC785",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 786,
+      "spn": 5952,
+      "fmi": [
+        7,
+        20,
+        21,
+        31
+      ],
+      "group": "rail-calibration-code",
+      "title": "Код калибровки штока B",
+      "locator": "TS0960FC786",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 787,
+      "spn": 5953,
+      "fmi": [
+        7,
+        20,
+        21,
+        31
+      ],
+      "group": "rail-calibration-code",
+      "title": "Код калибровки штока C",
+      "locator": "TS0960FC787",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 788,
+      "spn": 5954,
+      "fmi": [
+        7,
+        20,
+        21,
+        31
+      ],
+      "group": "rail-calibration-code",
+      "title": "Код калибровки штока D",
+      "locator": "TS0960FC788",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 789,
+      "spn": 5955,
+      "fmi": [
+        7,
+        20,
+        21,
+        31
+      ],
+      "group": "rail-calibration-code",
+      "title": "Код калибровки штока E",
+      "locator": "TS0960FC789",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 815,
+      "spn": 5939,
+      "fmi": [
+        0,
+        15,
+        16
+      ],
+      "group": "clutch",
+      "title": "Температура сцепления",
+      "locator": "TS0960FC815",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    }
+  ],
+  "namespaceCollision": {
+    "numeral": 787,
+    "asFC": {
+      "fc": 787,
+      "spn": 5953
+    },
+    "asSPN": {
+      "fc": 570,
+      "spn": 787,
+      "earlierDraft": 1300
+    }
+  }
+}
