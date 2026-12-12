@@ -6,7 +6,7 @@ const db=new URL(process.env.DATABASE_URL);assert.equal(db.hostname,'127.0.0.1')
 const health=await fetch(base+'/api/health').then(r=>r.json()); assert.equal(health.sandbox,true);
 async function get(path,token){const r=await fetch(base+path,{headers:{authorization:'Bearer '+token}});assert.ok(r.ok,path+' '+r.status);return r.json()}
 async function auth(role){const r=await fetch(base+'/api/sandbox/exchange',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ticket:issueSandboxTicket(role,process.env.SANDBOX_SHARED_SECRET)})});assert.ok(r.ok);const {token}=await r.json();for(const a of ['client','privacy']){const doc=await get('/api/offers/current/'+a,token);if(doc?.id)assert.ok((await fetch(base+'/api/offers/'+doc.id+'/accept',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:'{}'})).ok)}return token}
-const driver=await auth("driver");
+const [driver,owner]=await Promise.all([auth('driver'),auth('owner')]);
 const browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM});
 const sizes=[[320,568],[390,844],[568,320],[1440,900]];
 async function pageFor(token,width,height){const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});p.setDefaultTimeout(7500); await p.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);return p}
@@ -27,8 +27,8 @@ const awaitVisibleFocus=p=>p.waitForFunction(()=>{
 });
 const capture=(p,name,w)=>process.env.QA_LOG?p.screenshot({path:process.env.QA_LOG+'/current-orders-'+name+'-'+w+'.png'}):Promise.resolve();
 try{
- for(const [w,h] of sizes){
-  const p=await pageFor(driver,w,h);
+ for(const [role,token] of [['driver',driver],['owner',owner]])for(const [w,h] of sizes){
+  const p=await pageFor(token,w,h);
   let reads=0,release;
   const unexpectedWrites=[];
   await p.route('**/api/**',async r=>{
@@ -63,6 +63,13 @@ try{
   await capture(p,'recovered',w);
   await p.keyboard.press('Tab');
   assert.equal((await focus(p))[2],'#/order/'+orderId);
+  await awaitVisibleFocus(p);
+  const cardReceivesPointer=await p.locator('a[href="#/order/'+orderId+'"]').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  });
+  assert.equal(cardReceivesPointer,true,'fixed menu must not cover the focused order card');
+  await capture(p,'focused-card-'+role,w);
   assert.equal(await p.getByRole('tab',{name:/Сейчас/}).getAttribute('aria-selected'),'true');
   assert.equal(reads,3);
   await p.reload();
@@ -84,14 +91,13 @@ try{
   await capture(p,'empty-recovered',w);
   assert.equal(reads,7);
   assert.deepEqual(unexpectedWrites,[]);
-  console.log('PASS current-order retry: second error, recovery and no focus theft',w,h);
+  console.log('PASS current-order retry: visible card and no focus theft',role,w,h);
   await p.close();
  }
 }finally{await browser.close();}
 
 // A successful order read must not mask the separate STO booking retry.
 const bookingsBrowser=await chromium.launch({executablePath:process.env.QA_CHROMIUM});
-const owner=await auth('owner');
 const bookingId='d8510000-0000-4000-8000-000000000002';
 try{
  for(const [role,token] of [['driver',driver],['owner',owner]])for(const [w,h] of sizes){
