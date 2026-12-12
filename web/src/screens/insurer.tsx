@@ -539,7 +539,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
               <span>Открыть техосмотр и этапы</span><span aria-hidden="true">→</span>
             </a>}
             <span className="pill">{inspectionStatusLabel(r.status)}</span>
-            {r.comment&&<p>{r.comment}</p>}{r.staff_note&&<p className="note">{r.staff_note}</p>}
+            {r.comment&&<p style={{minWidth:0,overflowWrap:'break-word'}}>{r.comment}</p>}
+            {r.staff_note&&<p className="note" style={{minWidth:0,overflowWrap:'break-word'}}>{r.staff_note}</p>}
             {r.status==='sent_to_partner'&&<>
               <label className="stack"><span className="label">Комментарий или причина отказа</span>
                 <textarea id={'inspection-note-'+r.id} className="field" maxLength={2000} disabled={busy} aria-describedby={inspectionError?.id===r.id?'inspection-error-'+r.id:undefined} value={currentInspectionDraft?(inspectionNotes[r.id]??''):''}

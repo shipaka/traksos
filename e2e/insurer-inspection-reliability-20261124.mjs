@@ -257,8 +257,23 @@ try{
   const beforeList=await n(V);
   await page.evaluate(()=>window.__partnerSetRoute(['inspections']));
   await wait(V,beforeList+1);
-  await finish(V,beforeList,'resolve',{...result([visit('new-active','ACTIVE-PLATE')]),active:1,history:105,completed:105,stages:{}});
+  const longComment='Ж'.repeat(80),longStaffNote='Й'.repeat(82);
+  await finish(V,beforeList,'resolve',{...result([{...visit('new-active','ACTIVE-PLATE'),comment:longComment,staff_note:longStaffNote}]),active:1,history:105,completed:105,stages:{}});
   await page.getByText('ACTIVE-PLATE',{exact:false}).waitFor();
+  // QA24H-122-01: actual mobile queue component, not the detail view.
+  const card=page.locator('article').filter({hasText:'ACTIVE-PLATE'});
+  await card.evaluate(e=>{e.style.width='238px';});
+  for(const content of [longComment,longStaffNote]){
+    const line=card.getByText(content,{exact:true});
+    const actual=await line.evaluate(e=>{
+      const q=document.createRange();q.selectNodeContents(e);
+      const lines=[...q.getClientRects()],r=e.getBoundingClientRect();
+      return {lines:lines.length,contained:lines.every(x=>x.left>=r.left-1&&x.right<=r.right+1),hasText:e.textContent.length};
+    });
+    assertion(actual.lines>1&&actual.contained&&actual.hasText===content.length,
+      'Inspection queue comment or staff note escapes the narrow card: '+JSON.stringify(actual));
+  }
+  console.log('PASS: inspection queue wraps long customer and staff notes');
   await page.getByRole('button',{name:'История техосмотров'}).click();
   const HV='/api/insurer/inspections/page?view=history&page=1&q=';
   await wait(HV,1);
