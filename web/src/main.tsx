@@ -852,6 +852,9 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     (mode === 'insurer' && route[0] === 'insurance' && !route[1]) ||
     (mode === 'inspection' && route[0] === 'inspections' && !route[1])
   );
+  const performerHasInlineHelper=!!me&&!native.isApp&&mobileShell&&mode==='performer'&&
+    (me.performer?.kind==='master'||me.performer?.kind==='tow')&&
+    (route.length===0||(route[0]==='work'&&!route[1]));
   const stationHasInlineHelper=!!me&&me.roles.includes('service')&&mobileShell&&(
     (mode==='service'&&route.length===0)||(route[0]==='base'&&!route[1])
   );
@@ -1066,7 +1069,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} showLauncher={!performerHasInlineHelper} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );

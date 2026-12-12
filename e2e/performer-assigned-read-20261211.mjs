@@ -70,6 +70,32 @@ for(const [w,h] of [[320,568],[390,844],[568,320],[1280,800],[1440,900],[1920,10
   await activeLink.waitFor();
   assert.equal(await activeLink.getAttribute('href'),'#/order/'+id);
   await until(()=>sockets.length>0&&offerRead>0);await shot('fresh');
+  if(mobile){
+    const helper=desk.getByRole('button',{name:'Открыть TrakBot',exact:true});
+    await helper.waitFor();
+    assert.equal(await p.locator('.trakbot-dock-launcher').count(),0,'no floating launcher over order actions');
+    if(h>w){
+      const covered=await activeLink.evaluate(link=>{
+        const r=link.getBoundingClientRect(),bar=document.querySelector('nav.tabbar')?.getBoundingClientRect();
+        const y=(Math.max(0,r.top)+Math.min(r.bottom,bar?.top??innerHeight))/2;
+        return y<=r.top||y>=r.bottom||![r.left+5,(r.left+r.right)/2,r.right-5]
+          .every(x=>link.contains(document.elementFromPoint(x,y)));
+      });
+      assert.equal(covered,false,'each visible side of the initial current action remains clickable');
+    }
+    const box=await helper.boundingBox();
+    assert.ok(box?.width>=44&&box?.height>=44,'helper tap target is at least 44×44');
+    await helper.tap(); const dialog=p.getByRole('dialog',{name:'TrakBot — личный помощник'});
+    await dialog.waitFor();
+    await dialog.getByRole('button',{name:'Закрыть TrakBot',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    assert.ok(await helper.evaluate(e=>e===document.activeElement),'closing returns focus to the in-page opener');
+    await helper.press('Enter');await dialog.waitFor();
+    await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+    assert.ok(await helper.evaluate(e=>e===document.activeElement),'Escape also returns focus');
+    console.log('PASS mobile in-page TrakBot, primary hit test and focus return',role,w,h);
+  }
+
   if(!mobile){
    const geometry=await p.evaluate(()=>{
     const n=document.querySelector('.approved-pc-row.current .approved-pc-row-copy strong');
