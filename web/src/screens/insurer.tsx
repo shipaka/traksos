@@ -5,6 +5,9 @@ import { get, patch, fmtTime, onEvent } from '../api.ts';
 import {offerRequired} from './offerConsentEvents.ts';
 import {inspectionTermsAccepted,inspectionConsentRefusal} from './inspectionDetailRecovery20261211.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
+import { native } from '../native.ts';
+import { requestTrakBotOpen } from '../trakbotEvents.ts';
+import { TrakBotMascot } from '../trakbotMascot.tsx';
 import { insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber } from '../insurancePresentation.ts';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
 import {ServiceQueueSearch} from './serviceQueueSearch.tsx';
@@ -189,7 +192,7 @@ export function InsurerChats() {
   </main>;
 }
 
-export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}={}) {
+export function InsurerCabinet({inspectionOnly=false,inlineHelper=false}:{inspectionOnly?:boolean;inlineHelper?:boolean}={}) {
   const { me,mode } = useMe();
   const dualPartnerRole = !!me?.roles.includes('insurer') && !!me?.roles.includes('inspection_operator');
   const [workspace,setWorkspace]=useState<'insurance'|'inspection'|'finance'|'common'>(inspectionOnly?'inspection':'insurance');
@@ -476,7 +479,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     <main className="cabinet-page">
       <header className="cabinet-heading">
         <span className="label">TRAKSOS · Партнёрский кабинет</span>
-        <h1>{workspace==='insurance'?'Страхование':workspace==='inspection'?'Техосмотры':workspace==='finance'?'Финансы':'Общие настройки'}</h1>
+        <div className={inlineHelper&&!native.isApp?'inspection-inline-heading':undefined}>
+          <h1>{workspace==='insurance'?'Страхование':workspace==='inspection'?'Техосмотры':workspace==='finance'?'Финансы':'Общие настройки'}</h1>
+          {inlineHelper&&!native.isApp&&canInspect&&<button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" title="TrakBot" aria-haspopup="dialog" onClick={e=>requestTrakBotOpen(e.currentTarget)}>
+            <TrakBotMascot reaction="hello" size="small"/>
+          </button>}
+        </div>
       </header>
       <nav className="partner-workspaces" aria-label="Разделы кабинета партнёра">
         {([['insurance','Страховки'],['inspection','Техосмотры'],['finance','Финансы'],['common','Общее']] as const)
