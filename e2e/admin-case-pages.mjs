@@ -98,6 +98,40 @@ try{
   await settle(second,listPage([listRow('case-B',702)]));
   await row(702).waitFor();
   assert.equal(await btn('Следующая страница').isDisabled(),true);
+  const retryDialog=page.getByRole('dialog',{name:'Подробности заявки'});
+  const retryDetail=retryDialog.getByRole('button',{name:'Повторить загрузку обращения',exact:true});
+  const busyDetail=retryDialog.getByRole('button',{name:'Подробности загружаются…',exact:true});
+  const titleDetail=retryDialog.getByRole('heading',{name:/Заявка № 702/});
+  const active=locator=>locator.evaluate(el=>document.activeElement===el);
+  const detailB='/api/admin/cases/case-B';
+  const reads=()=>page.evaluate(()=>window.__caseMock.pending.filter(r=>r.path.startsWith('/api/admin/cases?')).length);
+  const totalBefore=await reads();
+  await row(702).press('Enter');
+  await settle(detailB,'Первый учебный отказ деталей',true);
+  await retryDetail.press('Enter');await wait(detailB);
+  assert.ok(await active(busyDetail));assert.equal(await busyDetail.getAttribute('aria-disabled'),'true');
+  await busyDetail.press('Enter');
+  assert.equal(await page.evaluate(()=>window.__caseMock.pending.filter(r=>!r.done&&r.path==='/api/admin/cases/case-B').length),1);
+  await settle(detailB,'Второй учебный отказ деталей',true);
+  await retryDetail.waitFor();assert.ok(await active(retryDetail));
+  await retryDetail.press('Enter');
+  await settle(detailB,{...detail('case-B',702),vehicle:null});
+  await titleDetail.waitFor();assert.ok(await active(titleDetail));
+  await page.keyboard.press('Escape');
+  await retryDialog.waitFor({state:'hidden'});
+  assert.ok(await active(row(702)));assert.ok(await page.getByText('Страница 2',{exact:true}).isVisible());
+  assert.equal(await reads(),totalBefore,'retry detail must not refetch the registry');
+
+  // Deliberate focus movement inside the dialog takes precedence over retry.
+  await row(702).press('Enter');await settle(detailB,'Учебный отказ деталей',true);
+  await retryDetail.press('Enter');await wait(detailB);
+  const overview=btn('Обзор',retryDialog);await overview.focus();
+  await settle(detailB,{...detail('case-B',702),vehicle:null});
+  await titleDetail.waitFor();assert.ok(await active(overview));
+  await page.keyboard.press('Escape');await retryDialog.waitFor({state:'hidden'});
+  assert.ok(await active(row(702)));
+  assert.equal(await reads(),totalBefore);
+
   await btn('Предыдущая страница').click();
   await settle(first,listPage([listRow('case-A',701)],'case-A'));
   await row(701).waitFor();
