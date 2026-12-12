@@ -14,6 +14,26 @@ for(const kind of ['client','privacy']){
  if(doc?.id)await fetch(base+'/api/offers/'+doc.id+'/accept',{method:'POST',headers,body:'{}'});
 }
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
+const luma=value=>value.match(/\d+/g).slice(0,3).map(v=>Number(v)/255)
+ .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+async function readableSearch(button, width, state){
+ const s=await button.evaluate(e=>{
+  const c=getComputedStyle(e);
+  return {background:c.backgroundColor,paint:c.backgroundImage,foreground:c.color,
+   focus:e.matches(':focus-visible'),hover:e.matches(':hover'),disabled:e.disabled,
+   ring:c.outlineStyle,ringWidth:parseFloat(c.outlineWidth),height:e.getBoundingClientRect().height};
+ });
+ assert.equal(s.paint,'none');assert.match(s.background,/^rgb\(/);assert.match(s.foreground,/^rgb\(/);
+ const [lo,hi]=[luma(s.background),luma(s.foreground)].sort((a,b)=>a-b),ratio=(hi+.05)/(lo+.05);
+ assert.ok(ratio>=4.5,JSON.stringify({width,state,ratio,s}));
+ assert.ok(s.height>=44);
+ if(state==='focus')assert.ok(s.focus&&s.ring!=='none'&&s.ringWidth>=2);
+ if(state==='hover')assert.ok(s.hover);
+ if(state==='disabled')assert.ok(s.disabled);
+ else assert.equal(s.disabled,false);
+ console.log('PASS TechBase search paint',width,state,ratio.toFixed(2));
+}
+
 for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage();p.setDefaultTimeout(11000);
@@ -47,6 +67,7 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    const spnInput=region.getByLabel('SPN',{exact:true}),fmiInput=region.getByLabel('FMI',{exact:true});
    await spnInput.pressSequentially('110');
    assert.ok(await codeButton.isDisabled());
+   await readableSearch(codeButton,width,'disabled');
    await fmiInput.pressSequentially('100');
    assert.equal(await fmiInput.inputValue(),'100');
    assert.equal(await fmiInput.getAttribute('aria-invalid'),'true');
@@ -72,7 +93,16 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    assert.match(await hint.innerText(),/^Точный код: 110:0/);
    assert.equal(await region.getByText('Ищем в ТехБазе…',{exact:true}).count(),0);
    assert.deepEqual(calls,[],'typing must not trigger a search');
-   await region.getByRole('button',{name:'Найти расшифровку'}).click();
+
+   await codeButton.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+   await p.mouse.move(1,1);await p.waitForTimeout(190);
+   await readableSearch(codeButton,width,'normal');
+   if(width>=900){await codeButton.hover();await p.waitForTimeout(190);await readableSearch(codeButton,width,'hover');await p.mouse.move(1,1);}
+   await p.keyboard.press('Tab');await codeButton.focus();await p.waitForTimeout(190);
+   await readableSearch(codeButton,width,'focus');
+   await p.screenshot({path:out+'/search-readable-'+width+'.jpg',type:'jpeg',quality:48});
+   await codeButton.press('Enter');
+
    await region.getByText('Страница 1',{exact:true}).waitFor();
    assert.equal(await region.getByText('Ищем в ТехБазе…',{exact:true}).count(),0);
    assert.doesNotMatch(await hint.innerText(),/Ищем/);
