@@ -117,6 +117,7 @@ import { ScenarioLesson } from './screens/scenarioEncyclopedia.tsx';
 import { TrakBotChat, TechCodes } from './screens/trakbot.tsx';
 import { DriverAir } from './screens/driverAir.tsx';
 import { TrakBotDock } from './trakbotDock.tsx';
+import { requestTrakBotOpen } from './trakbotEvents.ts';
 import { TrakAppPhone } from './trakAppPhone.tsx';
 import { APPROVED_VISUALS } from './approvedVisuals.ts';
 import { RepairCases, TechnicalCasesReview } from './screens/technicalCases.tsx';
@@ -876,6 +877,8 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   const performerHasInlineHelper=!!me&&!native.isApp&&mobileShell&&mode==='performer'&&
     (me.performer?.kind==='master'||me.performer?.kind==='tow')&&
     (route.length===0||(route[0]==='work'&&!route[1]));
+  const inspectionHasInlineHelper=!!me&&!native.isApp&&mobileShell&&mode==='inspection'&&
+    (route.length===0||(route[0]==='inspections'&&!route[1]));
   const stationHasInlineHelper=!!me&&me.roles.includes('service')&&mobileShell&&(
     (mode==='service'&&route.length===0)||(route[0]==='base'&&!route[1])
   );
@@ -1064,6 +1067,12 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {approvedInnerRoute && <ApprovedInnerHero mode={browserInnerRole} route={route} title={sectionLabel}/>}
           {innerSection && <MobileSectionChrome title={sectionLabel} homeHref={workspaceHref} route={route} mode={innerRole}/>}
           {approvedInnerRoute && <ApprovedInnerRail mode={browserInnerRole} route={route}/>} 
+          {inspectionHasInlineHelper&&<div className="inspection-inline-helper-row">
+            <button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" aria-haspopup="dialog"
+              onClick={e=>requestTrakBotOpen(e.currentTarget)}>
+              <img src="/trakbot-approved-hello.webp" width={34} height={34} alt="" /><span>TrakBot</span>
+            </button>
+          </div>}
           {me && route[0] === 'menu'
             ? <MobileRoleMenu mode={mode} clientRole={browserInnerRole==='driver'?'driver':browserInnerRole==='owner'?'owner':'client'} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} />
             : children}
@@ -1090,7 +1099,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} showLauncher={!performerHasInlineHelper} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} showLauncher={!performerHasInlineHelper&&!inspectionHasInlineHelper} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );

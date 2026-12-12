@@ -208,6 +208,9 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
   const normalize=(x:unknown)=>String(x??'').toLocaleLowerCase('ru-RU').trim();
   const needle=normalize(query);
   const plate=vehiclePlateSearchKey(query);
+  // The number shown on a card is a usable search token, not address text.
+  // Limit exact matching to the visible № prefix; plain queries keep their existing behavior.
+  const printedNumber=needle.match(/^№\s*(\d+)$/u)?.[1];
   const searchText=(o:any)=>[
     o.number,o.address,o.v_plate,o.v_brand,o.v_model,o.brand,o.problem,o.description,
   ].map(normalize).join(' ');
@@ -217,7 +220,8 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
     : jobs.filter((o:any)=>scope==='archive'
         ? ['completed','cancelled'].includes(o.status)
         : !['completed','cancelled'].includes(o.status))
-        .filter((o:any)=>plate?vehiclePlateSearchKey(o.v_plate)===plate:searchText(o).includes(needle));
+        .filter((o:any)=>printedNumber!==undefined?String(o.number??'')===printedNumber:
+          plate?vehiclePlateSearchKey(o.v_plate)===plate:searchText(o).includes(needle));
   const readError=scope==='incoming'?offersError:jobsError;
   const readLoading=scope==='incoming'?offersLoading:jobsLoading;
   const pageKey=scope+':'+needle;
