@@ -10,8 +10,10 @@ test('explicitly selected repair is not silently replaced by the first row',()=>
   assert.equal(stoSelectedRow([volvo,scania],'b'),scania);
 });
 test('moved repair resolves by exact id only within fresh authorized buckets',()=>{
-  const buckets={req:[],repair:[volvo],ready:[scania],done:[]};
+  const arrival={id:'d',number:6009,status:'expected'};
+  const buckets={req:[],repair:[volvo],ready:[scania],done:[],expected:[arrival]};
   assert.deepEqual(stoMovedSelection(buckets,'b'),{mode:'ready',row:scania});
+  assert.deepEqual(stoMovedSelection(buckets,'d'),{mode:'expected',row:arrival});
   assert.equal(stoMovedSelection(buckets,'missing'),null);
 });
 test('all delivery rows include disputes without mislabeling them ready',()=>{

@@ -4,7 +4,7 @@
  * opens an existing authorized server-backed workflow.
  * Desktop only; Android/mobile continues to use the already-approved routes.
  */
-import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref} from 'react';
 import {partnerPcSelected,partnerPcPolicyExpiry} from './partnerPcQueuePresentation20261211.ts';
 import {get, onEvent, post} from '../api.ts';
 import {insurancePresentation, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
@@ -22,7 +22,7 @@ import {OfferForm} from './search.tsx';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
-import {stoSelectedRow,stoMovedSelection,stoDeskDeliveryRows,type StoDeskDeliveryFilter} from './stoDeskSelection20261211.ts';
+import {stoSelectedRow,stoMovedSelection,stoDeskDeliveryRows,type StoDeskDeliveryFilter,type StoDeskMode} from './stoDeskSelection20261211.ts';
 import {native} from '../native.ts';
 import {OwnerPendingOrders} from './androidWorkspaces.tsx';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
@@ -460,7 +460,7 @@ function PerformDesk({tow}:{tow:boolean}){
   </main>;
 }
 
-function SelectedServiceCase({booking}:{booking:any}){
+function SelectedServiceCase({booking,headingRef}:{booking:any;headingRef:Ref<HTMLHeadingElement>}){
   const details=useLoad(()=>get<any>('/api/bookings/'+booking.id),[booking.id],e=>e.type==='booking');
   const [tab,setTab]=useState<'work'|'client'|'bill'|'chat'|'history'>('work');
   const d=details.data||booking;
@@ -474,7 +474,7 @@ function SelectedServiceCase({booking}:{booking:any}){
   const deliveryState=stoDeliveryState(d.status);
   return <section className="approved-pc-case approved-pc-service-case">
     <header>
-      <div><small>КАРТОЧКА РЕМОНТА · СТО</small><h2>Ремонт №{text(d.number||d.id)} · {text(d.statusName,'Текущий этап')}</h2></div>
+      <div><small>КАРТОЧКА РЕМОНТА · СТО</small><h2 ref={headingRef} className="approved-pc-sto-focus-target" tabIndex={-1}>Ремонт №{text(d.number||d.id)} · {text(d.statusName,'Текущий этап')}</h2></div>
       <span className="approved-pc-stage">{text(d.statusName,'В сервисе')}</span>
     </header>
     <Tabs active={tab} onChange={id=>setTab(id as typeof tab)} items={[
@@ -547,17 +547,33 @@ function ServiceDesk(){
 function ServiceDeskAccount(){
   const data=useStationQueue();
   const queueBlocked=data.loading||!!data.error;
-  const [mode,setMode]=useState<'req'|'repair'|'ready'|'done'>('repair');
+  const [mode,setMode]=useState<StoDeskMode>('repair');
   const [chosen,setChosen]=useState('');
   const [delivery,setDelivery]=useState<StoDeskDeliveryFilter>('all');
+  const caseHeading=useRef<HTMLHeadingElement>(null);
+  const focusMove=useRef<{id:string;mode:StoDeskMode;trigger:HTMLButtonElement}|null>(null);
   const g=data.data?.groups;
-  const buckets={req:g?.requests||[],repair:g?.repair||[],ready:g?.ready||[],done:g?.done||[]};
+  const expected=g?.expected||[];
+  const buckets={req:g?.requests||[],repair:g?.repair||[],ready:g?.ready||[],done:g?.done||[],expected};
   const history=useStoRecentHistory<any>(buckets.done,()=>setChosen(''));
   const list=mode==='ready'?stoDeskDeliveryRows<any>(buckets.ready,delivery):mode==='done'?history.rows:buckets[mode];
   const selected=stoSelectedRow<any>(list,chosen);
   const moved=chosen&&!selected&&!queueBlocked?stoMovedSelection<any>(buckets,chosen):null;
-  const modeLabels={req:'Входящие',repair:'В ремонте',ready:'Выдача и расчёт',done:'История'};
-  const expected=g?.expected||[];
+  const modeLabels={req:'Входящие',repair:'В ремонте',ready:'Выдача и расчёт',done:'История',expected:'Ожидаем приезд'};
+  useLayoutEffect(()=>{
+    const pending=focusMove.current;
+    if(!pending)return;
+    focusMove.current=null;
+    if(queueBlocked||pending.mode!==mode||String(selected?.id)!==pending.id)return;
+    // An explicit jump removes its own button. A background read never moves focus.
+    if(document.activeElement!==document.body&&document.activeElement!==pending.trigger)return;
+    caseHeading.current?.focus();
+  },[mode,queueBlocked,selected?.id]);
+  const openMovedSection=(next:StoDeskMode,trigger:HTMLButtonElement)=>{
+    focusMove.current={id:chosen,mode:next,trigger};
+    setMode(next);
+    if(next==='ready')setDelivery('all');
+  };
   // A brand-new repair station must complete the real onboarding before its workdesk appears.
   if(data.data && !data.data.center) return <BaseHome />;
   const card=(b:any)=><RowItem stationQueue key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName,b.statusName)}
@@ -587,14 +603,17 @@ function ServiceDeskAccount(){
         </Pane></>}
       center={chosen&&!selected?<Pane title="Выбранная запись">
         {queueBlocked?<p role="status">Проверяем актуальное состояние выбранной записи.</p>:moved?<><p role="status">Выбранная запись{moved.row.number!=null?' №'+moved.row.number:''} теперь в разделе «{modeLabels[moved.mode]}».</p>
-          {moved.mode!=='req'&&<a className="approved-pc-primary" href={'#/base/car/'+moved.row.id}>Открыть выбранную запись →</a>}
-          {moved.mode!=='done'&&<button type="button" className="btn ghost small" onClick={()=>{setMode(moved.mode);if(moved.mode==='ready')setDelivery('all');}}>Перейти в раздел «{modeLabels[moved.mode]}»</button>}</>:<p role="status">Выбранная запись больше не доступна в этой выдаче. Выберите другую явно.</p>}
+          {moved.mode==='expected'&&<p>{stationArrivalLabel(moved.row.whenDay,moved.row.acceptTime)}</p>}
+          {moved.mode!=='req'&&<a className="approved-pc-primary approved-pc-sto-moved-link" href={'#/base/car/'+moved.row.id}>Открыть выбранную запись →</a>}
+          {moved.mode!=='done'&&moved.mode!=='expected'&&<button type="button" className="btn ghost small" onClick={e=>{
+            if(moved.mode!=='done'&&moved.mode!=='expected')openMovedSection(moved.mode,e.currentTarget);
+          }}>Перейти в раздел «{modeLabels[moved.mode]}»</button>}</>:<p role="status">Выбранная запись больше не доступна в этой выдаче. Выберите другую явно.</p>}
         <button type="button" className="btn ghost small" onClick={()=>setChosen('')}>Снять выбор</button>
       </Pane>:selected?(mode==='req'
-       ?<section className="approved-pc-case approved-pc-service-case"><header><div><small>ВХОДЯЩЕЕ ОБРАЩЕНИЕ</small><h2>Новая заявка · {vehicleLabel(selected.vehicle)}</h2></div>
+       ?<section className="approved-pc-case approved-pc-service-case"><header><div><small>ВХОДЯЩЕЕ ОБРАЩЕНИЕ</small><h2 ref={caseHeading} className="approved-pc-sto-focus-target" tabIndex={-1}>Новая заявка · {vehicleLabel(selected.vehicle)}</h2></div>
           <span className="approved-pc-stage">{text(selected.statusName,'Ожидает ответа')}</span></header>
           <RequestCard key={selected.id} b={selected} onDone={data.reload} blocked={queueBlocked} canRespond={data.canUseQueue}/></section>
-       :<SelectedServiceCase key={selected.id} booking={selected}/>):<Pane title="Рабочий стол рембазы"><Empty>Выберите машину слева или откройте новые обращения.</Empty>
+       :<SelectedServiceCase key={selected.id} booking={selected} headingRef={caseHeading}/>):<Pane title="Рабочий стол рембазы"><Empty>Выберите машину слева или откройте новые обращения.</Empty>
         {mode==='ready'&&buckets.ready.length>0?<button type="button" className="btn ghost small" onClick={()=>{setDelivery('all');setChosen('')}}>Показать все заявки выдачи и расчёта</button>:<a href="#/base/inbox" className="approved-pc-primary">Входящие заявки</a>}</Pane>}
       right={<><Calendar kind="service" items={[...expected,...buckets.repair]}/><Pane title="Управление"><StationAvailability/>
         <a className="approved-pc-small-link" href="#/base/money">Финансы СТО →</a></Pane><Bot message="Помогу с ремонтом, запчастями и заявками."/></>}/>}

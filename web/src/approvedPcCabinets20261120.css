@@ -106,6 +106,8 @@
 .approved-pc-case>header{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid #2e5663;margin-bottom:12px}
 .approved-pc-case>header small{display:block;color:#ffb271;font-size:10px;letter-spacing:.08em;margin-bottom:3px}
 .approved-pc-case h2{font-size:clamp(19px,1.65vw,26px);line-height:1.23}
+.approved-pc-service .approved-pc-sto-focus-target{scroll-margin-block:92px 16px}
+.approved-pc-service .approved-pc-sto-focus-target:focus-visible{outline:2px solid #ffb271;outline-offset:4px;border-radius:4px}
 .approved-pc-case h3{font-size:19px;margin-bottom:7px}
 .approved-pc-stage{white-space:normal;flex-shrink:0;text-align:center;font-size:11px;font-weight:800;
  color:#ffd0a2;background:#492d16;padding:7px 10px;border:1px solid #b5671f;border-radius:9px}
@@ -139,6 +141,8 @@
 }
 .approved-pc-case-actions .approved-pc-primary,.approved-pc-primary{background:linear-gradient(110deg,#fa6817,#ff9626);border-color:#ffb56b;color:#fff;box-shadow:0 5px 13px #f46d2155}
 .approved-pc-case-actions>a:hover,.approved-pc-primary:hover{filter:brightness(1.15)}
+.approved-pc-service .approved-pc-sto-moved-link{color:#21130b}
+.approved-pc-service .approved-pc-sto-moved-link:focus-visible{outline:2px solid #ffce91;outline-offset:3px}
 .approved-pc-caveat{font-size:11px!important;color:#a5c0cd!important;margin-top:12px!important}
 .approved-pc-small-link{display:block;color:#b8f2f6!important;font-size:12px;font-weight:800;padding:8px 3px;border-bottom:1px solid #2d5160}
 .approved-pc-small-link:hover{color:#ffb36a!important}
