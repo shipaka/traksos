@@ -1,0 +1,1047 @@
+{
+  "documentKind": "EDITORIAL_SOURCE_LOCATORS_ONLY",
+  "runtimeImportAllowed": false,
+  "source": {
+    "docId": "TD-2077",
+    "url": "https://www.fruehauf.co.jp/2024/06/PDF/PDF2024061305.pdf",
+    "sha256": "3c40a59137f74b214218a7b00733cb05aaec4ba5881c2e1bf829463b52b657f1",
+    "pages": [
+      {
+        "printed": 26,
+        "pdf": 198
+      },
+      {
+        "printed": 27,
+        "pdf": 199
+      },
+      {
+        "printed": 28,
+        "pdf": 200
+      },
+      {
+        "printed": 29,
+        "pdf": 201
+      },
+      {
+        "printed": 30,
+        "pdf": 202
+      },
+      {
+        "printed": 31,
+        "pdf": 203
+      },
+      {
+        "printed": 32,
+        "pdf": 204
+      },
+      {
+        "printed": 33,
+        "pdf": 205
+      }
+    ]
+  },
+  "separateBulletin": {
+    "docId": "Y338736",
+    "edition": "KNORR_G22_PRESSURE",
+    "url": "https://8afjlxvy4piyx8zzzs6kqim.blob.core.windows.net/documents/IFJABMioI0EBhB_Y338736_EN_000.pdf",
+    "pdfPage": 1,
+    "sha256": "e9778a7745fce791785e493cc4139e6ba22af717959f73e25bc6f99c23674456",
+    "keys": [
+      "00ED00",
+      "00F300",
+      "00F500"
+    ],
+    "scope": "BULLETIN_CODE_MEMBERSHIP_ONLY"
+  },
+  "groupLabels": {
+    "module_configuration": "ЭБУ и конфигурация",
+    "wheel_abs": "Скорость колёс и ABS",
+    "power_supply": "Электропитание",
+    "pressure_modulator": "Контуры давления и модулятор",
+    "suspension_axle": "Подвеска и оси",
+    "interfaces_alerts": "Интерфейсы и предупреждения",
+    "brake_stability": "Управление торможением и устойчивость"
+  },
+  "rows": [
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000300",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000400",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000500",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000700",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000800",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000900",
+      "group": "power_supply",
+      "archiveNode": "Питание",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000C00",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса D",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "001300",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса D",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "001900",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса D",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "001F00",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса D",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "001800",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса C",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "001E00",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса C",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "002400",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса C",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "002A00",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса C",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003000",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса C",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "002500",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса D",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "002B00",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса D",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003100",
+      "group": "wheel_abs",
+      "archiveNode": "Датчик колеса D",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003A00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор P21",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003B00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор P21",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003D00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор P22",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003E00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор P22",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003F00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор P22",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "004700",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "004C00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "004800",
+      "group": "pressure_modulator",
+      "archiveNode": "Питание пневмосистемы P1",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00EC00",
+      "group": "pressure_modulator",
+      "archiveNode": "Датчик давления P1",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00EE00",
+      "group": "pressure_modulator",
+      "archiveNode": "Датчик управляющего давления P4",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00EF00",
+      "group": "pressure_modulator",
+      "archiveNode": "Датчик управляющего давления P4",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F000",
+      "group": "suspension_axle",
+      "archiveNode": "Датчик давления подвески P42",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F100",
+      "group": "suspension_axle",
+      "archiveNode": "Датчик давления подвески P42",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F200",
+      "group": "pressure_modulator",
+      "archiveNode": "Датчик выходного давления P21",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F400",
+      "group": "pressure_modulator",
+      "archiveNode": "Датчик выходного давления P22",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F600",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F700",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F800",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00F900",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00FB00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00FC00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00FD00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00FE00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "00FF00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "010000",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "010100",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "010200",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "010400",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "011F00",
+      "group": "power_supply",
+      "archiveNode": "Электропитание",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012000",
+      "group": "power_supply",
+      "archiveNode": "Электропитание",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012100",
+      "group": "power_supply",
+      "archiveNode": "Электропитание",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012200",
+      "group": "power_supply",
+      "archiveNode": "Электропитание",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012300",
+      "group": "power_supply",
+      "archiveNode": "Электропитание",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012400",
+      "group": "pressure_modulator",
+      "archiveNode": "Подающее давление",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012500",
+      "group": "pressure_modulator",
+      "archiveNode": "Подающее давление",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012700",
+      "group": "suspension_axle",
+      "archiveNode": "Пневмоподвеска",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012A00",
+      "group": "suspension_axle",
+      "archiveNode": "Регулирование по нагрузке",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012C00",
+      "group": "brake_stability",
+      "archiveNode": "Тормозное управление",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012D00",
+      "group": "brake_stability",
+      "archiveNode": "Тормозное управление",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "014F00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "014C00",
+      "group": "brake_stability",
+      "archiveNode": "Датчик поперечного ускорения",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "014D00",
+      "group": "brake_stability",
+      "archiveNode": "Датчик поперечного ускорения",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "016A00",
+      "group": "pressure_modulator",
+      "archiveNode": "Давление P21",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "016B00",
+      "group": "pressure_modulator",
+      "archiveNode": "Давление P21",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "016E00",
+      "group": "pressure_modulator",
+      "archiveNode": "Давление P22",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018500",
+      "group": "power_supply",
+      "archiveNode": "Электропитание",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018600",
+      "group": "power_supply",
+      "archiveNode": "Электропитание",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "016F00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор P22",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "017200",
+      "group": "pressure_modulator",
+      "archiveNode": "Подающее давление P1",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018700",
+      "group": "power_supply",
+      "archiveNode": "Питание ISO 7638",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018A00",
+      "group": "module_configuration",
+      "archiveNode": "Конфигурация",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018B00",
+      "group": "wheel_abs",
+      "archiveNode": "ABS",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018C00",
+      "group": "interfaces_alerts",
+      "archiveNode": "AUX I/O",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018D00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018E00",
+      "group": "wheel_abs",
+      "archiveNode": "ABS",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "018F00",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "019900",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "019A00",
+      "group": "module_configuration",
+      "archiveNode": "Ввод в эксплуатацию",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "019C00",
+      "group": "module_configuration",
+      "archiveNode": "Монтаж ЭБУ",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "019F00",
+      "group": "suspension_axle",
+      "archiveNode": "Клапан подъёмной оси P28",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01A300",
+      "group": "wheel_abs",
+      "archiveNode": "Датчики скорости колёс",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01A400",
+      "group": "power_supply",
+      "archiveNode": "Питание ISO 7638",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01A500",
+      "group": "power_supply",
+      "archiveNode": "Масса ЭБУ ISO 7638",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01A600",
+      "group": "brake_stability",
+      "archiveNode": "Тормозная система",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01A900",
+      "group": "brake_stability",
+      "archiveNode": "EBS",
+      "printedPage": 32,
+      "pdfPage": 204,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01AC00",
+      "group": "power_supply",
+      "archiveNode": "Масса клапанов ISO 7638",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01AD00",
+      "group": "suspension_axle",
+      "archiveNode": "Подъёмная ось",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01AF00",
+      "group": "interfaces_alerts",
+      "archiveNode": "Электрическая цепь предупреждения",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01C600",
+      "group": "interfaces_alerts",
+      "archiveNode": "ISO 11992 CAN",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01CF00",
+      "group": "interfaces_alerts",
+      "archiveNode": "AUXIO5",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01D400",
+      "group": "suspension_axle",
+      "archiveNode": "Давление подвески P42",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01DD00",
+      "group": "wheel_abs",
+      "archiveNode": "Сигналы скорости со стороны P21",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "01DE00",
+      "group": "wheel_abs",
+      "archiveNode": "Сигналы скорости со стороны P22",
+      "printedPage": 33,
+      "pdfPage": 205,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000200",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "000600",
+      "group": "module_configuration",
+      "archiveNode": "ЭБУ",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003600",
+      "group": "wheel_abs",
+      "archiveNode": "Параметры колеса C",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "003700",
+      "group": "wheel_abs",
+      "archiveNode": "Параметры колеса",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012E00",
+      "group": "interfaces_alerts",
+      "archiveNode": "Совместимость с тягачом",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "012F00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор",
+      "printedPage": 29,
+      "pdfPage": 201,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "013000",
+      "group": "wheel_abs",
+      "archiveNode": "ABS",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "013200",
+      "group": "power_supply",
+      "archiveNode": "Электропитание ISO 7638",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "013300",
+      "group": "interfaces_alerts",
+      "archiveNode": "Дополнительное оборудование",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "014E00",
+      "group": "module_configuration",
+      "archiveNode": "Установка ЭБУ",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "015100",
+      "group": "brake_stability",
+      "archiveNode": "Стабилизация RSP",
+      "printedPage": 30,
+      "pdfPage": 202,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "016C00",
+      "group": "pressure_modulator",
+      "archiveNode": "Модулятор P21",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    },
+    {
+      "edition": "KNORR_G2_TD2077",
+      "screenKey": "016D00",
+      "group": "pressure_modulator",
+      "archiveNode": "Давление P22",
+      "printedPage": 31,
+      "pdfPage": 203,
+      "scope": "HOLD_APPLICABILITY"
+    }
+  ],
+  "extraScreenKeys": [
+    {
+      "screenKey": "000D00",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "existingOtherEdition": "KNORR_G2_EXAMPLE",
+      "status": "KEEP_EDITIONS_SEPARATE"
+    },
+    {
+      "screenKey": "001200",
+      "printedPage": 26,
+      "pdfPage": 198,
+      "existingOtherEdition": "KNORR_G2_EXAMPLE",
+      "status": "KEEP_EDITIONS_SEPARATE"
+    },
+    {
+      "screenKey": "003C00",
+      "printedPage": 27,
+      "pdfPage": 199,
+      "existingOtherEdition": null,
+      "status": "SOURCE_ONLY_NOT_IMPORTED"
+    },
+    {
+      "screenKey": "00ED00",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "existingOtherEdition": "KNORR_G22_PRESSURE",
+      "status": "KEEP_EDITIONS_SEPARATE"
+    },
+    {
+      "screenKey": "00F300",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "existingOtherEdition": "KNORR_G22_PRESSURE",
+      "status": "KEEP_EDITIONS_SEPARATE"
+    },
+    {
+      "screenKey": "00F500",
+      "printedPage": 28,
+      "pdfPage": 200,
+      "existingOtherEdition": "KNORR_G22_PRESSURE",
+      "status": "KEEP_EDITIONS_SEPARATE"
+    }
+  ]
+}
