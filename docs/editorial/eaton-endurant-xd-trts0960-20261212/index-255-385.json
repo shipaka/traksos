@@ -1,0 +1,282 @@
+{
+  "scope": "ecatt-endurant-xd-trts0960-en-us-2026-12-a",
+  "format": "EATON_FC_J1939_SPN_FMI",
+  "publication": "editorial-draft",
+  "source": {
+    "family": "Eaton Cummins Endurant XD",
+    "manual": "TRTS0960",
+    "indexRevision": "December 2026 - A",
+    "sourceAddress": 3,
+    "url": "https://productinfo.serviceranger4.com/books/TRTS0960/lang/en-us/section/TS0960FCIndex",
+    "fcScope": [
+      255,
+      385
+    ]
+  },
+  "chapters": [
+    {
+      "fc": 255,
+      "spn": 4218,
+      "fmi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        20
+      ],
+      "group": "rail-position",
+      "title": "Положение штока A",
+      "locator": "TS0960FC255",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 275,
+      "spn": 4219,
+      "fmi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        31
+      ],
+      "group": "rail-position",
+      "title": "Положение штока B",
+      "locator": "TS0960FC275",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 295,
+      "spn": 4220,
+      "fmi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        31
+      ],
+      "group": "rail-position",
+      "title": "Положение штока C",
+      "locator": "TS0960FC295",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 315,
+      "spn": 5941,
+      "fmi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        31
+      ],
+      "group": "rail-position",
+      "title": "Положение штока D",
+      "locator": "TS0960FC315",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 320,
+      "spn": 5942,
+      "fmi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        16,
+        18,
+        20,
+        21
+      ],
+      "group": "rail-position",
+      "title": "Положение штока E",
+      "locator": "TS0960FC320",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 345,
+      "spn": 5052,
+      "fmi": [
+        0
+      ],
+      "group": "engine-signal",
+      "title": "Сигнал предельных оборотов двигателя",
+      "locator": "TS0960FC345",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 350,
+      "spn": 161,
+      "fmi": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        14,
+        20,
+        21
+      ],
+      "group": "shaft-speed",
+      "title": "Частота вращения входного вала",
+      "locator": "TS0960FC350",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 370,
+      "spn": 160,
+      "fmi": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        14,
+        20,
+        21
+      ],
+      "group": "shaft-speed",
+      "title": "Частота вращения промежуточного вала",
+      "locator": "TS0960FC370",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 375,
+      "spn": 191,
+      "fmi": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        14,
+        20,
+        21,
+        31
+      ],
+      "group": "shaft-speed",
+      "title": "Частота вращения выходного вала",
+      "locator": "TS0960FC375",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 385,
+      "spn": 583,
+      "fmi": [
+        2,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        19,
+        20,
+        21,
+        31
+      ],
+      "group": "grade",
+      "title": "Датчик уклона",
+      "locator": "TS0960FC385",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    }
+  ],
+  "relatedOutsideScope": [
+    {
+      "fc": 949,
+      "spn": 5052,
+      "fmi": [
+        7,
+        14
+      ],
+      "locator": "TS0960FC949",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3,
+      "status": "locator-only"
+    }
+  ]
+}
