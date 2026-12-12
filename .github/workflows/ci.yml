@@ -209,6 +209,7 @@ jobs:
           node e2e/auth-session-transition-hardening-20261124.mjs
           node e2e/temporary-demo-entry.mjs
           node e2e/header-search.mjs
+          node e2e/header-quick-search-keyboard-20261212.mjs
           # public-shots already ran before visual contract checks; avoid duplicate capture.
           SHOTS_DIR=e2e/shots/public node e2e/public-layout.mjs
           node e2e/offline.mjs
