@@ -1,0 +1,3745 @@
+{
+  "state": "review_only_no_import",
+  "schema": "editorial_component_identity_v1",
+  "sources": {
+    "catalogue": "https://www.hyva.com/contentassets/efd96373165a450499fda9e60ea93739/0390-hydraulic-tipping-solutions-catalogue-v2-e_lr.pdf",
+    "filter-element-item": "https://www.hyva.com/en/spare-parts/tipping-solutions/oil-tanks-and-filters/return-line-filter-for-oil-tank-spares/filter-element-for-hcsc-return-filter/",
+    "HT1150-item": "https://www.hyva.com/en/tipping-solutions/valves/ht-valve/tip-valve-ht-tnksae-1150-190-p1/"
+  },
+  "previous": "https://github.com/shipaka/traksos/pull/1346",
+  "rows": [
+    {
+      "part": "14767213",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 0.75
+      },
+      "model": "HT-TNK/SAE-1150-135-P3/4\""
+    },
+    {
+      "part": "14767215",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 0.75
+      },
+      "model": "HT-TNK/SAE-1150-150-P3/4\""
+    },
+    {
+      "part": "14767217",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 0.75
+      },
+      "model": "HT-TNK/SAE-1150-170-P3/4\""
+    },
+    {
+      "part": "14767219",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 0.75
+      },
+      "model": "HT-TNK/SAE-1150-190-P3/4\""
+    },
+    {
+      "part": "14767222",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 0.75
+      },
+      "model": "HT-TNK/SAE-1150-220-P3/4\""
+    },
+    {
+      "part": "14767225",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 0.75
+      },
+      "model": "HT-TNK/SAE-1150-250-P3/4\""
+    },
+    {
+      "part": "14767263",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK/SAE-1150-135-P1\""
+    },
+    {
+      "part": "14767265",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK/SAE-1150-150-P1\""
+    },
+    {
+      "part": "14767267",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK/SAE-1150-170-P1\""
+    },
+    {
+      "part": "14767269",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK/SAE-1150-190-P1\"",
+      "source": "HT1150-item"
+    },
+    {
+      "part": "14767272",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK/SAE-1150-220-P1\""
+    },
+    {
+      "part": "14767275",
+      "family": "ht1150",
+      "title_ru": "Клапан опрокидывания HT1150",
+      "page": 27,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK/SAE-1150-250-P1\""
+    },
+    {
+      "part": "14767111",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-110-P1\""
+    },
+    {
+      "part": "14767113",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-135-P1\""
+    },
+    {
+      "part": "14767115",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-150-P1\""
+    },
+    {
+      "part": "14767117",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-170-P1\""
+    },
+    {
+      "part": "14767119",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-190-P1\""
+    },
+    {
+      "part": "14767122",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-220-P1\""
+    },
+    {
+      "part": "14767125",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-250-P1\""
+    },
+    {
+      "part": "14767128",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-280-P1\""
+    },
+    {
+      "part": "14767135",
+      "family": "ht1220",
+      "title_ru": "Клапан опрокидывания HT1220",
+      "page": 29,
+      "fields": {
+        "nominal_port_mark_inch": 1
+      },
+      "model": "HT-TNK-1220-350-P1\""
+    },
+    {
+      "part": "14772135",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772150",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772170",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772190",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772200",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772220",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772250",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772280",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14772350",
+      "family": "relief_cartridge",
+      "title_ru": "Сменный картридж ограничения давления",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14844010",
+      "family": "valve_parts",
+      "title_ru": "Комплект уплотнений PT/JT/HT",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14735208",
+      "family": "valve_parts",
+      "title_ru": "Комплект крепления HT1220 на шасси",
+      "page": 27,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "01319880",
+      "family": "relief_valve",
+      "title_ru": "Предохранительный клапан, алюминий",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "3/4\""
+      },
+      "model": null
+    },
+    {
+      "part": "01319885",
+      "family": "relief_valve",
+      "title_ru": "Предохранительный клапан, сталь",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "3/4\""
+      },
+      "model": null
+    },
+    {
+      "part": "01319890",
+      "family": "relief_valve",
+      "title_ru": "Предохранительный клапан, сталь",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "1\""
+      },
+      "model": null
+    },
+    {
+      "part": "021418011",
+      "family": "diverter",
+      "title_ru": "Ручной переключающий клапан 3/3",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "3/4\""
+      },
+      "model": null
+    },
+    {
+      "part": "14767620",
+      "family": "tipping_pneumatic",
+      "title_ru": "Клапан опрокидывания с пневмоуправлением",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "3/8\" - 3/4\" - 1/2\""
+      },
+      "model": null
+    },
+    {
+      "part": "14720171",
+      "family": "hydraulic_ko",
+      "title_ru": "Клапан ограничения хода 2/2, НО",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "3/8\""
+      },
+      "model": null
+    },
+    {
+      "part": "14720211",
+      "family": "hydraulic_ko",
+      "title_ru": "Клапан ограничения хода 2/2, НО",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "3/4\""
+      },
+      "model": null
+    },
+    {
+      "part": "14700506",
+      "family": "pneumatic_ko",
+      "title_ru": "Пневматический клапан ограничения хода",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "6 mm"
+      },
+      "model": null
+    },
+    {
+      "part": "14700575",
+      "family": "pneumatic_ko",
+      "title_ru": "Пневматический клапан ограничения хода HD",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "6 mm"
+      },
+      "model": null
+    },
+    {
+      "part": "14780980",
+      "family": "ball",
+      "title_ru": "Шаровой кран с рукояткой",
+      "page": 30,
+      "fields": {
+        "nominal_connection_text": "11/2\" BSP"
+      },
+      "model": null
+    },
+    {
+      "part": "14780981",
+      "family": "ball",
+      "title_ru": "Шаровой кран BSPOT с гайкой",
+      "page": 30,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14017254",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          380
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 155L/130L-MP-MR"
+    },
+    {
+      "part": "14017258",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          440
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 179L/150L-MP-MR"
+    },
+    {
+      "part": "14017262",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          495
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 201L/170L-MP-MR"
+    },
+    {
+      "part": "14017266",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          580
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 236L/200L-MP-MR"
+    },
+    {
+      "part": "14018292",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          330
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 132L/112L-AL-MP"
+    },
+    {
+      "part": "14018270",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          380
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 155L/130L-AL-MP-MR"
+    },
+    {
+      "part": "14018272",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          440
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 179L/150L-AL-MP-MR"
+    },
+    {
+      "part": "14018274",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          495
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 201L/170L-AL-MP-MR"
+    },
+    {
+      "part": "14018276",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          706,
+          636,
+          580
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "SM 236L/200L-AL-MP-MR"
+    },
+    {
+      "part": "14022115",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          590,
+          390,
+          410
+        ],
+        "catalogue_direct_mount": true
+      },
+      "model": "SM 50L/35L-MF"
+    },
+    {
+      "part": "14022116",
+      "family": "tank_SM",
+      "title_ru": "Гидробак SM",
+      "page": 31,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          410,
+          390,
+          410
+        ],
+        "catalogue_direct_mount": true
+      },
+      "model": "SM 34L/23L-14L-MF"
+    },
+    {
+      "part": "14016504",
+      "family": "tank_CM",
+      "title_ru": "Гидробак CM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          525,
+          280,
+          500
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "CM 065L/048L-039L-MF"
+    },
+    {
+      "part": "14016509",
+      "family": "tank_CM",
+      "title_ru": "Гидробак CM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          525,
+          280,
+          620
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "CM 083L/060L-049L-MF"
+    },
+    {
+      "part": "14016518",
+      "family": "tank_CM",
+      "title_ru": "Гидробак CM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          525,
+          280,
+          700
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "CM 095L/068L-055L-MF"
+    },
+    {
+      "part": "14016580",
+      "family": "tank_CM",
+      "title_ru": "Гидробак CM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          700,
+          280,
+          620
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "CM 110L/090L-081L-072L-MF"
+    },
+    {
+      "part": "14016519",
+      "family": "tank_CM",
+      "title_ru": "Гидробак CM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          525,
+          280,
+          700
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "CM 101L/073L-060L-AL-MF"
+    },
+    {
+      "part": "14016581",
+      "family": "tank_CM",
+      "title_ru": "Гидробак CM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          700,
+          280,
+          620
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "CM 110L/090L-081L-072L-AL-MF"
+    },
+    {
+      "part": "14015050",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          284,
+          700,
+          1336
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "RM 240L/198L-179L-159L-MF"
+    },
+    {
+      "part": "14015070",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          284,
+          700,
+          1336
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "RM 240L/198L-179L-159L-AL-MF"
+    },
+    {
+      "part": "14015077",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          350,
+          350,
+          1370
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "RM 152L/123L-109L-AL-MF-LL"
+    },
+    {
+      "part": "14015076",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          350,
+          350,
+          1600
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "RM 177L/144L-128L-AL-MF-LL"
+    },
+    {
+      "part": "14015075",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          521,
+          421,
+          1600
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "RM 317L/284L-MF-HV"
+    },
+    {
+      "part": "14015221",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          700,
+          200,
+          620
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "RM 081L/065L-059L-052L-MF"
+    },
+    {
+      "part": "14015222",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          700,
+          200,
+          620
+        ],
+        "catalogue_direct_mount": false
+      },
+      "model": "RM 080L/065L-058L-052L-AL-S2-MF"
+    },
+    {
+      "part": "14015223",
+      "family": "tank_RM",
+      "title_ru": "Гидробак RM",
+      "page": 32,
+      "fields": {
+        "dimensions_mm_l_h_w": [
+          700,
+          200,
+          1030
+        ],
+        "catalogue_direct_mount": true
+      },
+      "model": "RM 136L/110L-099L-085L-AL-MF"
+    },
+    {
+      "part": "14020166",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 31,
+      "fields": {
+        "referenced_on_pages": [
+          31
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14020167",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 31,
+      "fields": {
+        "referenced_on_pages": [
+          31
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14021010",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14021013",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14021014",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14021023",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14221620",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14221615",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14020530",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14021024",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "14021025",
+      "family": "tank_mount_reference",
+      "title_ru": "Комплект крепления: ссылка из таблицы баков",
+      "page": 32,
+      "fields": {
+        "referenced_on_pages": [
+          32
+        ]
+      },
+      "model": null
+    },
+    {
+      "part": "08102116",
+      "family": "breather",
+      "title_ru": "Сапун в сборе",
+      "page": 33,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "08102117",
+      "family": "breather_element",
+      "title_ru": "Элемент сапуна",
+      "page": 33,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "08280071A",
+      "family": "breather_extension",
+      "title_ru": "Удлинитель сапуна",
+      "page": 33,
+      "fields": {
+        "catalogue_height_mm": 150
+      },
+      "model": null
+    },
+    {
+      "part": "14780358",
+      "family": "filter_housing",
+      "title_ru": "Фильтр обратной линии, корпусной",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 323
+      },
+      "model": null
+    },
+    {
+      "part": "14780351",
+      "family": "filter_housing",
+      "title_ru": "Фильтр обратной линии, корпусной",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 449
+      },
+      "model": null
+    },
+    {
+      "part": "14780352",
+      "family": "filter_housing",
+      "title_ru": "Фильтр обратной линии, корпусной",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 549
+      },
+      "model": null
+    },
+    {
+      "part": "14780353",
+      "family": "filter_housing",
+      "title_ru": "Фильтр обратной линии, корпусной",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 649
+      },
+      "model": null
+    },
+    {
+      "part": "14895926",
+      "family": "filter_plate",
+      "title_ru": "Фильтр обратной линии, на плите",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 323
+      },
+      "model": null
+    },
+    {
+      "part": "14895923",
+      "family": "filter_plate",
+      "title_ru": "Фильтр обратной линии, на плите",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 449
+      },
+      "model": null
+    },
+    {
+      "part": "14895924",
+      "family": "filter_plate",
+      "title_ru": "Фильтр обратной линии, на плите",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 549
+      },
+      "model": null
+    },
+    {
+      "part": "14895925",
+      "family": "filter_plate",
+      "title_ru": "Фильтр обратной линии, на плите",
+      "page": 33,
+      "fields": {
+        "catalogue_inner_length_mm": 649
+      },
+      "model": null
+    },
+    {
+      "part": "01317987",
+      "family": "filter_adapter",
+      "title_ru": "Переходник обратного фильтра",
+      "page": 33,
+      "fields": {},
+      "model": null
+    },
+    {
+      "part": "14896992",
+      "family": "return_filter_element",
+      "title_ru": "Элемент обратного фильтра HC/SC",
+      "page": 33,
+      "fields": {
+        "catalogue_mass_kg": 0.5
+      },
+      "model": null,
+      "source": "filter-element-item"
+    },
+    {
+      "part": "08102121",
+      "family": "level_indicator",
+      "title_ru": "Смотровой индикатор уровня",
+      "page": 33,
+      "fields": {},
+      "model": null
+    }
+  ],
+  "routes": [
+    {
+      "id": "hyva:14767213",
+      "part": "14767213",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767213"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767213"
+      ],
+      "lookup": [
+        "14767213",
+        "HT-TNK/SAE-1150-135-P3/4\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767215",
+      "part": "14767215",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767215"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767215"
+      ],
+      "lookup": [
+        "14767215",
+        "HT-TNK/SAE-1150-150-P3/4\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767217",
+      "part": "14767217",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767217"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767217"
+      ],
+      "lookup": [
+        "14767217",
+        "HT-TNK/SAE-1150-170-P3/4\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767219",
+      "part": "14767219",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767219"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767219"
+      ],
+      "lookup": [
+        "14767219",
+        "HT-TNK/SAE-1150-190-P3/4\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767222",
+      "part": "14767222",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767222"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767222"
+      ],
+      "lookup": [
+        "14767222",
+        "HT-TNK/SAE-1150-220-P3/4\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767225",
+      "part": "14767225",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767225"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767225"
+      ],
+      "lookup": [
+        "14767225",
+        "HT-TNK/SAE-1150-250-P3/4\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767263",
+      "part": "14767263",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767263"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767263"
+      ],
+      "lookup": [
+        "14767263",
+        "HT-TNK/SAE-1150-135-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767265",
+      "part": "14767265",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767265"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767265"
+      ],
+      "lookup": [
+        "14767265",
+        "HT-TNK/SAE-1150-150-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767267",
+      "part": "14767267",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767267"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767267"
+      ],
+      "lookup": [
+        "14767267",
+        "HT-TNK/SAE-1150-170-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767269",
+      "part": "14767269",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767269"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767269"
+      ],
+      "lookup": [
+        "14767269",
+        "HT-TNK/SAE-1150-190-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767272",
+      "part": "14767272",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767272"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767272"
+      ],
+      "lookup": [
+        "14767272",
+        "HT-TNK/SAE-1150-220-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767275",
+      "part": "14767275",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767275"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1150",
+        "14767275"
+      ],
+      "lookup": [
+        "14767275",
+        "HT-TNK/SAE-1150-250-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767111",
+      "part": "14767111",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767111"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767111"
+      ],
+      "lookup": [
+        "14767111",
+        "HT-TNK-1220-110-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767113",
+      "part": "14767113",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767113"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767113"
+      ],
+      "lookup": [
+        "14767113",
+        "HT-TNK-1220-135-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767115",
+      "part": "14767115",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767115"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767115"
+      ],
+      "lookup": [
+        "14767115",
+        "HT-TNK-1220-150-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767117",
+      "part": "14767117",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767117"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767117"
+      ],
+      "lookup": [
+        "14767117",
+        "HT-TNK-1220-170-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767119",
+      "part": "14767119",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767119"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767119"
+      ],
+      "lookup": [
+        "14767119",
+        "HT-TNK-1220-190-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767122",
+      "part": "14767122",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767122"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767122"
+      ],
+      "lookup": [
+        "14767122",
+        "HT-TNK-1220-220-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767125",
+      "part": "14767125",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767125"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767125"
+      ],
+      "lookup": [
+        "14767125",
+        "HT-TNK-1220-250-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767128",
+      "part": "14767128",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767128"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767128"
+      ],
+      "lookup": [
+        "14767128",
+        "HT-TNK-1220-280-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767135",
+      "part": "14767135",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767135"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ht1220",
+        "14767135"
+      ],
+      "lookup": [
+        "14767135",
+        "HT-TNK-1220-350-P1\""
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772135",
+      "part": "14772135",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772135"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772135"
+      ],
+      "lookup": [
+        "14772135"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772150",
+      "part": "14772150",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772150"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772150"
+      ],
+      "lookup": [
+        "14772150"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772170",
+      "part": "14772170",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772170"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772170"
+      ],
+      "lookup": [
+        "14772170"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772190",
+      "part": "14772190",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772190"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772190"
+      ],
+      "lookup": [
+        "14772190"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772200",
+      "part": "14772200",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772200"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772200"
+      ],
+      "lookup": [
+        "14772200"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772220",
+      "part": "14772220",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772220"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772220"
+      ],
+      "lookup": [
+        "14772220"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772250",
+      "part": "14772250",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772250"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772250"
+      ],
+      "lookup": [
+        "14772250"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772280",
+      "part": "14772280",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772280"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772280"
+      ],
+      "lookup": [
+        "14772280"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14772350",
+      "part": "14772350",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772350"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_cartridge",
+        "14772350"
+      ],
+      "lookup": [
+        "14772350"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14844010",
+      "part": "14844010",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "valve_parts",
+        "14844010"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "valve_parts",
+        "14844010"
+      ],
+      "lookup": [
+        "14844010"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14735208",
+      "part": "14735208",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "valve_parts",
+        "14735208"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "valve_parts",
+        "14735208"
+      ],
+      "lookup": [
+        "14735208"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:01319880",
+      "part": "01319880",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_valve",
+        "01319880"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_valve",
+        "01319880"
+      ],
+      "lookup": [
+        "01319880"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:01319885",
+      "part": "01319885",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_valve",
+        "01319885"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_valve",
+        "01319885"
+      ],
+      "lookup": [
+        "01319885"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:01319890",
+      "part": "01319890",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_valve",
+        "01319890"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "relief_valve",
+        "01319890"
+      ],
+      "lookup": [
+        "01319890"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:021418011",
+      "part": "021418011",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "diverter",
+        "021418011"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "diverter",
+        "021418011"
+      ],
+      "lookup": [
+        "021418011"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14767620",
+      "part": "14767620",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tipping_pneumatic",
+        "14767620"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tipping_pneumatic",
+        "14767620"
+      ],
+      "lookup": [
+        "14767620"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14720171",
+      "part": "14720171",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "hydraulic_ko",
+        "14720171"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "hydraulic_ko",
+        "14720171"
+      ],
+      "lookup": [
+        "14720171"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14720211",
+      "part": "14720211",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "hydraulic_ko",
+        "14720211"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "hydraulic_ko",
+        "14720211"
+      ],
+      "lookup": [
+        "14720211"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14700506",
+      "part": "14700506",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "pneumatic_ko",
+        "14700506"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "pneumatic_ko",
+        "14700506"
+      ],
+      "lookup": [
+        "14700506"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14700575",
+      "part": "14700575",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "pneumatic_ko",
+        "14700575"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "pneumatic_ko",
+        "14700575"
+      ],
+      "lookup": [
+        "14700575"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14780980",
+      "part": "14780980",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ball",
+        "14780980"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ball",
+        "14780980"
+      ],
+      "lookup": [
+        "14780980"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14780981",
+      "part": "14780981",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "ball",
+        "14780981"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "ball",
+        "14780981"
+      ],
+      "lookup": [
+        "14780981"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14017254",
+      "part": "14017254",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017254"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017254"
+      ],
+      "lookup": [
+        "14017254",
+        "SM 155L/130L-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14017258",
+      "part": "14017258",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017258"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017258"
+      ],
+      "lookup": [
+        "14017258",
+        "SM 179L/150L-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14017262",
+      "part": "14017262",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017262"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017262"
+      ],
+      "lookup": [
+        "14017262",
+        "SM 201L/170L-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14017266",
+      "part": "14017266",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017266"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14017266"
+      ],
+      "lookup": [
+        "14017266",
+        "SM 236L/200L-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14018292",
+      "part": "14018292",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018292"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018292"
+      ],
+      "lookup": [
+        "14018292",
+        "SM 132L/112L-AL-MP"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14018270",
+      "part": "14018270",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018270"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018270"
+      ],
+      "lookup": [
+        "14018270",
+        "SM 155L/130L-AL-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14018272",
+      "part": "14018272",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018272"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018272"
+      ],
+      "lookup": [
+        "14018272",
+        "SM 179L/150L-AL-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14018274",
+      "part": "14018274",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018274"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018274"
+      ],
+      "lookup": [
+        "14018274",
+        "SM 201L/170L-AL-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14018276",
+      "part": "14018276",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018276"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14018276"
+      ],
+      "lookup": [
+        "14018276",
+        "SM 236L/200L-AL-MP-MR"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14022115",
+      "part": "14022115",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14022115"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14022115"
+      ],
+      "lookup": [
+        "14022115",
+        "SM 50L/35L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14022116",
+      "part": "14022116",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14022116"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_SM",
+        "14022116"
+      ],
+      "lookup": [
+        "14022116",
+        "SM 34L/23L-14L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14016504",
+      "part": "14016504",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016504"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016504"
+      ],
+      "lookup": [
+        "14016504",
+        "CM 065L/048L-039L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14016509",
+      "part": "14016509",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016509"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016509"
+      ],
+      "lookup": [
+        "14016509",
+        "CM 083L/060L-049L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14016518",
+      "part": "14016518",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016518"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016518"
+      ],
+      "lookup": [
+        "14016518",
+        "CM 095L/068L-055L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14016580",
+      "part": "14016580",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016580"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016580"
+      ],
+      "lookup": [
+        "14016580",
+        "CM 110L/090L-081L-072L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14016519",
+      "part": "14016519",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016519"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016519"
+      ],
+      "lookup": [
+        "14016519",
+        "CM 101L/073L-060L-AL-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14016581",
+      "part": "14016581",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016581"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_CM",
+        "14016581"
+      ],
+      "lookup": [
+        "14016581",
+        "CM 110L/090L-081L-072L-AL-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015050",
+      "part": "14015050",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015050"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015050"
+      ],
+      "lookup": [
+        "14015050",
+        "RM 240L/198L-179L-159L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015070",
+      "part": "14015070",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015070"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015070"
+      ],
+      "lookup": [
+        "14015070",
+        "RM 240L/198L-179L-159L-AL-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015077",
+      "part": "14015077",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015077"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015077"
+      ],
+      "lookup": [
+        "14015077",
+        "RM 152L/123L-109L-AL-MF-LL"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015076",
+      "part": "14015076",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015076"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015076"
+      ],
+      "lookup": [
+        "14015076",
+        "RM 177L/144L-128L-AL-MF-LL"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015075",
+      "part": "14015075",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015075"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015075"
+      ],
+      "lookup": [
+        "14015075",
+        "RM 317L/284L-MF-HV"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015221",
+      "part": "14015221",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015221"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015221"
+      ],
+      "lookup": [
+        "14015221",
+        "RM 081L/065L-059L-052L-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015222",
+      "part": "14015222",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015222"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015222"
+      ],
+      "lookup": [
+        "14015222",
+        "RM 080L/065L-058L-052L-AL-S2-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14015223",
+      "part": "14015223",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015223"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_RM",
+        "14015223"
+      ],
+      "lookup": [
+        "14015223",
+        "RM 136L/110L-099L-085L-AL-MF"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14020166",
+      "part": "14020166",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14020166"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14020166"
+      ],
+      "lookup": [
+        "14020166"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14020167",
+      "part": "14020167",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14020167"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14020167"
+      ],
+      "lookup": [
+        "14020167"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14021010",
+      "part": "14021010",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021010"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021010"
+      ],
+      "lookup": [
+        "14021010"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14021013",
+      "part": "14021013",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021013"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021013"
+      ],
+      "lookup": [
+        "14021013"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14021014",
+      "part": "14021014",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021014"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021014"
+      ],
+      "lookup": [
+        "14021014"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14021023",
+      "part": "14021023",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021023"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021023"
+      ],
+      "lookup": [
+        "14021023"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14221620",
+      "part": "14221620",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14221620"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14221620"
+      ],
+      "lookup": [
+        "14221620"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14221615",
+      "part": "14221615",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14221615"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14221615"
+      ],
+      "lookup": [
+        "14221615"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14020530",
+      "part": "14020530",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14020530"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14020530"
+      ],
+      "lookup": [
+        "14020530"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14021024",
+      "part": "14021024",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021024"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021024"
+      ],
+      "lookup": [
+        "14021024"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14021025",
+      "part": "14021025",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021025"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "tank_mount_reference",
+        "14021025"
+      ],
+      "lookup": [
+        "14021025"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:08102116",
+      "part": "08102116",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "breather",
+        "08102116"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "breather",
+        "08102116"
+      ],
+      "lookup": [
+        "08102116"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:08102117",
+      "part": "08102117",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "breather_element",
+        "08102117"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "breather_element",
+        "08102117"
+      ],
+      "lookup": [
+        "08102117"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:08280071A",
+      "part": "08280071A",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "breather_extension",
+        "08280071A"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "breather_extension",
+        "08280071A"
+      ],
+      "lookup": [
+        "08280071A"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14780358",
+      "part": "14780358",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780358"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780358"
+      ],
+      "lookup": [
+        "14780358"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14780351",
+      "part": "14780351",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780351"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780351"
+      ],
+      "lookup": [
+        "14780351"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14780352",
+      "part": "14780352",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780352"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780352"
+      ],
+      "lookup": [
+        "14780352"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14780353",
+      "part": "14780353",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780353"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_housing",
+        "14780353"
+      ],
+      "lookup": [
+        "14780353"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14895926",
+      "part": "14895926",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895926"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895926"
+      ],
+      "lookup": [
+        "14895926"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14895923",
+      "part": "14895923",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895923"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895923"
+      ],
+      "lookup": [
+        "14895923"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14895924",
+      "part": "14895924",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895924"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895924"
+      ],
+      "lookup": [
+        "14895924"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14895925",
+      "part": "14895925",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895925"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_plate",
+        "14895925"
+      ],
+      "lookup": [
+        "14895925"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:01317987",
+      "part": "01317987",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_adapter",
+        "01317987"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "filter_adapter",
+        "01317987"
+      ],
+      "lookup": [
+        "01317987"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:14896992",
+      "part": "14896992",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "return_filter_element",
+        "14896992"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "return_filter_element",
+        "14896992"
+      ],
+      "lookup": [
+        "14896992"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    },
+    {
+      "id": "hyva:08102121",
+      "part": "08102121",
+      "web": [
+        "ТехБаза",
+        "Компоненты",
+        "Гидравлика кузова",
+        "Hyva",
+        "level_indicator",
+        "08102121"
+      ],
+      "mini": [
+        "Материалы",
+        "Гидравлика кузова",
+        "Hyva",
+        "level_indicator",
+        "08102121"
+      ],
+      "lookup": [
+        "08102121"
+      ],
+      "dtc": null,
+      "vehicle": null,
+      "year": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "14017254",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14017254",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14017258",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14017258",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14017262",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14017262",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14017266",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14017266",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018292",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018292",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018270",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018270",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018272",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018272",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018274",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018274",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018276",
+      "to": "14020166",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14018276",
+      "to": "14020167",
+      "kind": "listed_mounting_option",
+      "page": 31
+    },
+    {
+      "from": "14016504",
+      "to": "14021010",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016504",
+      "to": "14021013",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016509",
+      "to": "14021010",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016509",
+      "to": "14021013",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016518",
+      "to": "14021010",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016518",
+      "to": "14021013",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016580",
+      "to": "14021014",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016519",
+      "to": "14021010",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016519",
+      "to": "14021013",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14016581",
+      "to": "14021014",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015050",
+      "to": "14021023",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015050",
+      "to": "14221620",
+      "kind": "catalogue_conditional_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015070",
+      "to": "14021023",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015070",
+      "to": "14221620",
+      "kind": "catalogue_conditional_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015077",
+      "to": "14221615",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015077",
+      "to": "14221620",
+      "kind": "catalogue_conditional_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015076",
+      "to": "14221615",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015076",
+      "to": "14221620",
+      "kind": "catalogue_conditional_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015075",
+      "to": "14020530",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015075",
+      "to": "14221620",
+      "kind": "catalogue_conditional_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015221",
+      "to": "14021024",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015221",
+      "to": "14021025",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015222",
+      "to": "14021024",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015222",
+      "to": "14021025",
+      "kind": "listed_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "14015223",
+      "to": "14221620",
+      "kind": "catalogue_conditional_mounting_option",
+      "page": 32
+    },
+    {
+      "from": "08102117",
+      "to": "08102116",
+      "kind": "element_for_exact_breather",
+      "page": 33
+    },
+    {
+      "from": "14896992",
+      "to": "14780351",
+      "kind": "oem_item_lists_exact_filter",
+      "source": "filter-element-item"
+    },
+    {
+      "from": "14896992",
+      "to": "14780358",
+      "kind": "oem_item_lists_exact_filter",
+      "source": "filter-element-item"
+    },
+    {
+      "from": "14896992",
+      "to": "14780352",
+      "kind": "oem_item_lists_exact_filter",
+      "source": "filter-element-item"
+    },
+    {
+      "from": "14896992",
+      "to": "14780353",
+      "kind": "oem_item_lists_exact_filter",
+      "source": "filter-element-item"
+    }
+  ],
+  "held": [
+    {
+      "part": "14767172",
+      "family": "ht2220",
+      "page": 29,
+      "issue": "duplicate_part_with_different_variant_marking",
+      "indexable": false
+    },
+    {
+      "part": "14767175",
+      "family": "ht2220",
+      "page": 29,
+      "issue": "duplicate_part_with_different_variant_marking",
+      "indexable": false
+    }
+  ],
+  "moderation": [
+    "Парные давления и настройки не переносились. HT 2220 с двумя неоднозначными номерами исключён из активного поиска.",
+    "У 14780981 обозначение BSPOT в названии не совпадает с общим BSP в столбце: не индексировать точный тип резьбы.",
+    "Для четырёх комплектов на плите производитель не перечисляет точные артикулы в открытом списке элемента 14896992; не строить ребро только по равной длине.",
+    "Звёздочка 14221620 — условие в сводном каталоге, не доказательство комплектации. Для любого кузова нужна его спецификация.",
+    "Не связывать артикулы с VIN, годом, кодом ошибки либо номиналом настройки по совпадению семейства."
+  ]
+}
