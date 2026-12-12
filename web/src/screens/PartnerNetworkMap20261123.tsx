@@ -217,14 +217,32 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   },[onClose,selected,expandedCluster,partnerListOpen]);
   useEffect(()=>{
     let current:AbortController|null=null;
+    let deadline:number|undefined;
     setState('loading');
+    const fail=()=>{
+      if(partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
+      if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
+      selectedFromList.current=null;
+      setState('error');
+      setPartialFeed(false);
+      setPoints([]);
+      setSelected(null);
+      setExpandedCluster(null);
+    };
     // A partner can withdraw public-map consent while a visitor keeps this
     // modal open. Re-fetch verified data on return to the tab and periodically;
     // never leave a revoked point or its cached partner card on the screen.
     const refresh=()=>{
+      window.clearTimeout(deadline);
       current?.abort();
       const controller=new AbortController();
       current=controller;
+      const timer=window.setTimeout(()=>{
+        if(current!==controller||controller.signal.aborted)return;
+        controller.abort();
+        fail();
+      },10_000);
+      deadline=timer;
       fetch('/api/public/partner-map',{cache:'no-store',signal:controller.signal})
         .then(async res=>{
           if(!res.ok)throw Error('http '+res.status);
@@ -235,7 +253,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             p&&p.kind==='service'&&typeof p.name==='string'&&p.name.trim()!==''&&
             typeof p.id==='string'&&p.id.trim()!==''&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
-          if(controller.signal.aborted)return;
+          if(controller.signal.aborted||current!==controller)return;
           const incomplete=safe.length!==data.points.length;
           if(!incomplete&&partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
           setPartialFeed(incomplete);
@@ -269,16 +287,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           });
           setState('ready');
         }).catch(()=>{
-          if(controller.signal.aborted)return;
-          if(partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
-          if(modal.current?.contains(document.activeElement)&&document.activeElement?.closest('.tr-network-partner,.tr-network-cluster-list,.tr-network-retry,.tr-network-list-trigger'))requestAnimationFrame(()=>closeRef.current?.focus());
-          selectedFromList.current=null;
-          setState('error');
-          setPartialFeed(false);
-          setPoints([]);
-          setSelected(null);
-          setExpandedCluster(null);
-        });
+          if(controller.signal.aborted||current!==controller)return;
+          fail();
+        }).finally(()=>window.clearTimeout(timer));
     };
     refreshFeed.current=refresh;
     refresh();
@@ -288,6 +299,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     const interval=window.setInterval(()=>{if(!document.hidden)refresh();},60_000);
     return ()=>{
       refreshFeed.current=null;
+      window.clearTimeout(deadline);
       window.clearInterval(interval);
       window.removeEventListener('focus',onReturn);
       document.removeEventListener('visibilitychange',onReturn);
@@ -424,7 +436,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <span role="status" className="note">{view.zoom===MIN_ZOOM?'Минимальный масштаб':view.zoom===MAX_ZOOM?'Максимальный масштаб':''}</span>
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
-          <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
+          <button type="button" aria-label="Показать Россию" title="Показать Россию и сбросить поиск" onClick={()=>{setPartnerQuery('');selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
         {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
           ref={partnerListTrigger} hidden={partnerListOpen||!!selected||!!expandedCluster}
