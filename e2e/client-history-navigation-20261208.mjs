@@ -159,6 +159,30 @@ try{
           const a=document.querySelector('a[href="#/order/'+id+'"]');
           return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
         },{id:targetId,top:reloadTop});
+        // Force a real DOM reflow after F5, not another scroll. Suppress
+        // native CSS scroll anchoring so the app's own hold is exercised.
+        await target.evaluate(a=>{
+          document.documentElement.style.overflowAnchor='none';
+          const panel=a.closest('main').querySelector('[aria-label="Мои претензии"]');
+          panel.style.paddingBottom='144px';
+        });
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        // Move deliberately, then reflow again. The hold must not fight it.
+        await page.mouse.move(Math.floor(width*0.65),400);
+        await page.mouse.wheel(0,150);
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)>60;
+        },{id:targetId,top:reloadTop});
+        await target.evaluate(a=>a.closest('main').querySelector('[aria-label="Мои претензии"]').style.paddingBottom='196px');
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        assert.ok(Math.abs(await target.evaluate(a=>a.getBoundingClientRect().top)-reloadTop)>30,'Late layout stole manual scroll');
+        // Return to the chosen anchor before exercising the independent claims failure.
+        await target.evaluate((a,top)=>window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-top,behavior:'instant'}),reloadTop);
+        console.log('PASS CAL-01 late layout and deliberate scroll',role,width);
         // When only the independent claims panel is retrying, the existing
         // orders are still readable and an immediate reload must save their anchor.
         claimsUnavailable=true;

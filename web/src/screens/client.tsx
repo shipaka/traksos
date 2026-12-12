@@ -27,7 +27,7 @@ import { usePrivateRead } from './privateRead20261124.ts';
 import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import {decodeCollaborators,previousCallService,confirmedCollaborator,type CollaborationRow} from './clientPerformerRecovery20261209.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
-import {archiveReturnKey,readArchiveReturn,archiveReturnY,archiveEntryKey,readArchiveEntry,readArchiveTabReturn,writeArchiveTabReturn} from './clientArchiveReturn20261211.ts';
+import {archiveReturnKey,readArchiveReturn,archiveReturnY,archiveEntryKey,readArchiveEntry,readArchiveTabReturn,writeArchiveTabReturn,holdArchiveAnchor} from './clientArchiveReturn20261211.ts';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 import {checkedOrderPricing,vehicleDraft,vehicleDelta,vehicleConflicts} from './fleetGarageQa20261210.ts';
@@ -1258,9 +1258,12 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   const archiveRestored=useRef(false);
   const archiveEntry=useRef<string|null>(null);
   const archiveLeaving=useRef(false);
+  const stopArchiveHold=useRef<(()=>void)|null>(null);
+  useLayoutEffect(()=>()=>{stopArchiveHold.current?.();stopArchiveHold.current=null;},[as,ctab,userId]);
   const [archiveHistoryWake,setArchiveHistoryWake]=useState(0);
   useEffect(()=>{
     const back=()=>{
+      stopArchiveHold.current?.();stopArchiveHold.current=null;
       if(location.hash!=='#/orders/history')return;
       // Back can arrive before the intermediate card commits, leaving this
       // very archive instance mounted. Its prior position must still replay.
@@ -1291,9 +1294,12 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
     if(!saved){archiveRestored.current=true;return;}
     const frame=requestAnimationFrame(()=>{
       if(location.hash!=='#/orders/history'||!archiveMain.current)return;
-      const link=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>a.getAttribute('href')===saved.href);
+      const main=archiveMain.current;
+      const link=Array.from(main.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>a.getAttribute('href')===saved.href);
       window.scrollTo({top:archiveReturnY(saved,window.scrollY,link?.getBoundingClientRect().top??null),behavior:'instant'});
       archiveRestored.current=true;
+      stopArchiveHold.current?.();
+      stopArchiveHold.current=link?holdArchiveAnchor(main,link,saved.top):null;
     });
     return()=>cancelAnimationFrame(frame);
   },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
@@ -1570,7 +1576,7 @@ function PerformerBlacklist() {
 
 export function Garage({focusVehicleId}:{focusVehicleId?:string}={}) {
   const {me}=useMe();
-  return <GarageForAccount key={me?.id??'guest'} focusVehicleId={focusVehicleId}
+  return <GarageForAccount key={JSON.stringify([me?.id??'guest',getSessionEpoch()])} focusVehicleId={focusVehicleId}
     userId={me?.id??'guest'}/>;
 }
 function GarageForAccount({focusVehicleId,userId}:{
@@ -1580,6 +1586,10 @@ function GarageForAccount({focusVehicleId,userId}:{
   const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
+  const addLock=useRef(false);
+  const addAttempt=useRef<{requestId:string;payload:{brand:string;model?:string;year?:number;plate?:string;trailerPlate?:string}}|null>(null);
+  const [adding,setAdding]=useState(false),[addPending,setAddPending]=useState(false),[addNotice,setAddNotice]=useState('');
+
   const [driverFor, setDriverFor] = useState<string | null>(null);
   const [driverPhone, setDriverPhone] = useState('+7 ');
   const isDriver = !!me?.owner_id;
@@ -1623,6 +1633,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
   const query = normalized(vehicleQuery);
   const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
+  const validPlates=form.plate.length<=15&&form.trailerPlate.length<=15;
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   };
@@ -1634,11 +1645,31 @@ function GarageForAccount({focusVehicleId,userId}:{
   }, []);
 
   async function add() {
-    const r = await run(() => post('/api/vehicles', {
-      brand: form.brand, model: form.model || undefined, year: form.year ? Number(form.year) : undefined,
-      plate: form.plate || undefined, trailerPlate: form.trailerPlate || undefined,
-    }), 'Машина добавлена');
-    if (r) { setForm({ brand: '', model: '', year: '', plate: '', trailerPlate: '' }); list.reload(); }
+    if(!validPlates||busy||addLock.current||!form.brand)return;
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    if(!addAttempt.current){
+      const bytes=crypto.getRandomValues(new Uint8Array(16));
+      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      const requestId=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+      addAttempt.current={requestId,payload:{brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined}};
+    }
+    const attempt=addAttempt.current;
+    addLock.current=true;setAdding(true);setAddPending(true);setAddNotice('Сохраняем машину…');
+    try{
+      const result=await post('/api/vehicles',{...attempt.payload,requestId:attempt.requestId});
+      if(!current())return;
+      if(!result||typeof result.id!=='string')throw new Error('Invalid vehicle receipt');
+      addAttempt.current=null;setAddPending(false);setAddNotice('Машина добавлена.');setForm({brand:'',model:'',year:'',plate:'',trailerPlate:''});void list.reload();
+    }catch(error){
+      if(!current())return;
+      if(error instanceof ApiError&&error.status===400){
+        addAttempt.current=null;setAddPending(false);setAddNotice(error.message);
+      }else if(error instanceof ApiError&&['vehicle_request_removed','vehicle_request_changed'].includes(error.code)){
+        addAttempt.current=null;setAddPending(false);setAddNotice(error.code==='vehicle_request_removed'?'Машина этой попытки больше недоступна. Проверьте гараж перед новой отправкой.':'Данные попытки не совпали. Проверьте гараж перед новой отправкой.');void list.reload();
+      }else setAddNotice('Результат не подтверждён. Повтор той же попытки проверит её на сервере и не создаст вторую машину.');
+    }finally{addLock.current=false;if(current())setAdding(false);}
   }
 
   return (
@@ -1746,13 +1777,17 @@ function GarageForAccount({focusVehicleId,userId}:{
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <b>Добавить машину</b>
+          <fieldset disabled={adding||addPending} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
           <VehicleFields value={{ brand: form.brand, model: form.model, year: form.year }} onChange={(v) => setForm({ ...form, ...v })} />
           <div className="grid2">
             <input className="field" placeholder="Госномер тягача" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
             <input className="field" placeholder="Прицеп" value={form.trailerPlate} onChange={(e) => setForm({ ...form, trailerPlate: e.target.value })} />
           </div>
+          </fieldset>
           <span className="note">Год влияет на подбор мастера: у разных поколений своя электрика.</span>
-          <button className="btn" disabled={busy || !form.brand}>Сохранить</button>
+          {!validPlates&&<span role="alert" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>}
+          {addNotice&&<p role="status">{addNotice}</p>}
+          <button className="btn" disabled={busy||adding||!form.brand||!validPlates}>{adding?'Сохранение…':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
         </form>
       )}
     </main>

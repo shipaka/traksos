@@ -99,7 +99,8 @@ function Session({token}:{token:string}){
   return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token} selection={selection.current}/></StaffRefreshBoundary>;
 }
 function Workspace({token,selection}:{token:string;selection:Map<string,MechanicSelection>}){
-  const read=useStaffRead(()=>get<Snapshot>(root),'staff',true);
+  const draftScope=useRef<HTMLDivElement>(null);
+  const read=useStaffRead(()=>get<Snapshot>(root),'staff',true,draftScope);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -110,7 +111,7 @@ function Workspace({token,selection}:{token:string;selection:Map<string,Mechanic
     catch{if(alive.current&&getToken()===token){setError(uncertainStaffWrite);await read.reload();}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <div className="tr-staff-workspace stack">
+  return <div ref={draftScope} className="tr-staff-workspace stack">
     <StaffWorkspaceHeader title="Рабочее пространство автопарка" reload={read.reload} checking={read.loading}/>
     {read.loading&&<p role="status">Проверяем назначения…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:!read.data?.enabled?(!read.loading&&<p className="empty">Рабочие пространства пока недоступны.</p>):
@@ -146,7 +147,7 @@ function Owner({context,token}:{context:Context;token:string}){
     {read.loading&&<p role="status">Загружаем сотрудников…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
       <form className="stack" onSubmit={e=>{e.preventDefault();if(!inviteUncertain&&!read.loading&&!read.error)void run('/invite',{phone,role});}}>
-        <label>Телефон существующего личного аккаунта<input className="field" type="tel" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
+        <label>Телефон существующего личного аккаунта<input className="field" type="tel" data-staff-draft-focus="" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
         <label>Рабочее назначение<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
         <button className="btn" disabled={busy||inviteUncertain||read.loading||!phone.trim()} type="submit">Пригласить сотрудника</button>
         {inviteUncertain&&<div role="alert" className="stack"><p>Сверьте список приглашений и сотрудников. Сервер не раскрывает телефон получателя в списке. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||read.loading||!!read.error} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
