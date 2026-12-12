@@ -4,7 +4,7 @@ import { TrakBotMascot } from './trakbotMascot.tsx';
 import { TRAKBOT_OPEN_EVENT } from './trakbotEvents.ts';
 
 /** A user-opened side assistant, never a popup on its own. No public-feed activity. */
-export function TrakBotDock({ authenticated }: { authenticated: boolean }) {
+export function TrakBotDock({ authenticated, showLauncher=true }: { authenticated: boolean; showLauncher?: boolean }) {
   const [open, setOpen] = useState(false);
   const shortcutRef = useRef<HTMLElement | null>(null);
   // A shortcut opens this single existing dock; it never creates another chat.
@@ -141,13 +141,13 @@ export function TrakBotDock({ authenticated }: { authenticated: boolean }) {
             </nav>
           </div>}
       </div>}
-      <button ref={triggerRef} type="button" className="trakbot-dock-launcher"
+      {showLauncher&&<button ref={triggerRef} type="button" className="trakbot-dock-launcher"
         aria-label={open ? 'Закрыть TrakBot' : 'Открыть TrakBot'} aria-expanded={open}
         onClick={() => { if (open) close(); else setOpen(true); }}>
         {/* The launcher is a stable control, not a chat reaction. Keep the HQ greeting crop in both states. */}
         <TrakBotMascot reaction="hello" size="small" ambient />
         <span className="trakbot-dock-label">{open ? 'Закрыть' : authenticated ? 'TrakBot' : 'Наш ИИ-помощник'}</span>
-      </button>
+      </button>}
     </aside>
   );
 }
