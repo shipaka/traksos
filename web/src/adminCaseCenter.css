@@ -1,4 +1,4 @@
-.case-register{--case-dark:#101d2e;--case-orange:#fa7645;--case-border:#dfe6ed;color:#203147;display:grid;gap:16px}
+.case-register{--case-dark:#101d2e;--case-orange:#fa7645;--case-border:#dfe6ed;color:#203147;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:16px}
 .case-reg-intro{background:linear-gradient(125deg,#102239,#1f354b);border:1px solid #385063;color:white;padding:24px 26px;border-radius:21px;display:flex;justify-content:space-between;align-items:center;gap:18px}
 .case-reg-kicker{color:#ff9b71;font-size:10px;letter-spacing:.14em;font-weight:800}
 .case-reg-intro h3{margin:7px 0;font-size:24px;line-height:1.15;color:white}
@@ -10,10 +10,10 @@
 .case-reg-tabs button{border:1px solid #d4dfe9;background:#edf2f6;color:#43576c;font-size:12px;font-weight:700;border-radius:11px;padding:11px 16px;cursor:pointer}
 .case-reg-tabs button:hover,.case-reg-tabs button:focus-visible{border-color:#fa7645;outline-offset:3px}
 .case-reg-tabs button.chosen{background:#23384e;color:white;border-color:#23384e}
-.case-reg-list{display:grid;gap:9px}
-.case-reg-entry{border:1px solid var(--case-border);border-radius:15px;background:white;box-shadow:0 2px 8px #14253808;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto 16px;gap:13px;align-items:center;padding:17px;text-align:left;color:#24374b;width:100%;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.case-reg-list{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:9px}
+.case-reg-entry{border:1px solid var(--case-border);border-radius:15px;background:white;box-shadow:0 2px 8px #14253808;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto 16px;gap:13px;align-items:center;padding:17px;text-align:left;color:#24374b;width:100%;min-width:0;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
 .case-reg-entry:hover,.case-reg-entry:focus-visible{transform:translateY(-2px);border-color:#fd9d7c;box-shadow:0 9px 26px #16283a19;outline-offset:2px}
-.case-reg-entry-main,.case-reg-entry-meta{display:grid;gap:5px;min-width:0}
+.case-reg-entry-main,.case-reg-entry-meta{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
 .case-reg-entry-main b{font-size:15px}.case-reg-entry-main small,.case-reg-entry-meta small{color:#63768b;font-size:12px}
 .case-reg-entry-meta{font-size:12px;font-weight:600}
 .case-reg-entry-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
@@ -61,7 +61,7 @@
 .case-detail-body textarea{resize:vertical;min-height:100px}
 .case-detail-body .btn{justify-self:start}
 .case-detail-footer{padding:13px 24px;background:white;border-top:1px solid #e1e8ef;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;color:#7c8da0;font-size:11px}
-@media(max-width:900px){.case-reg-intro{display:block}.case-reg-status{display:inline-block;margin-top:12px}.case-reg-entry{grid-template-columns:1fr auto}.case-reg-entry-meta{grid-column:1/2}.case-reg-entry-badges{grid-column:2/3;grid-row:1/3}.case-reg-arrow{display:none}.case-detail-window{right:0;top:1vh;width:100%;height:99vh;border-radius:18px 18px 0 0}.case-detail-summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.case-reg-intro{display:block}.case-reg-status{display:inline-block;max-width:100%;margin-top:12px;white-space:normal}.case-reg-entry{grid-template-columns:minmax(0,1fr) auto}.case-reg-entry-meta{grid-column:1/2}.case-reg-entry-badges{grid-column:2/3;grid-row:1/3}.case-reg-arrow{display:none}.case-detail-window{right:0;top:1vh;width:100%;height:99vh;border-radius:18px 18px 0 0}.case-detail-summary{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.case-reg-intro{padding:17px}.case-reg-filters{flex-wrap:wrap}.case-reg-entry{padding:12px}.case-reg-entry-badges{flex-direction:column}.case-detail-header{padding:16px}.case-detail-header h3{font-size:22px}.case-detail-body{padding:15px}.case-detail-tabs{padding-left:5px}.case-detail-tabs button{padding:12px 9px}.case-detail-event{grid-template-columns:1fr;gap:2px}.case-detail-footer{padding:10px;flex-direction:column;align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.case-detail-window{animation:none}.case-reg-entry{transition:none}}
 
@@ -69,6 +69,7 @@
 /* Related objects drill down INSIDE the approved floating case window. */
 .case-inspect-overview{padding:15px 17px;border:1px solid #dce6ee;border-radius:15px;background:#fff;display:grid;gap:11px}
 .case-inspect-links{display:grid;gap:8px}
+.case-inspect-overview .case-inspect-links .case-related-note{color:#455c73;font-size:12.5px;line-height:1.45}
 .case-inspect-target{width:100%;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:42px;text-align:left;cursor:pointer;border:1px solid #dfe7f0;background:#fff;border-radius:10px;padding:10px 13px;color:#1c405b;font-weight:730;font-size:12px;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
 .case-inspect-target>span:first-child{min-width:0;overflow-wrap:anywhere}
 .case-inspect-target>span:last-child,.case-inspect-target>b:last-child{color:#b84d26;white-space:nowrap;flex-shrink:0}
