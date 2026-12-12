@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {verifyTowOrderCopy} from './tow-order-copy.mjs';
+import {verifyOrderRetryFocus} from './order-detail-retry-focus-20261212.mjs';
 
 const BASE=process.env.BASE_URL??'http://localhost:8080';
 const OUT=process.argv[2]??'e2e/shots';
@@ -60,6 +61,18 @@ assert.equal(clientOrder.service,sharedRepair.service);
 const browser=await chromium.launch();
 try{
   await verifyTowOrderCopy({browser,BASE,auth,workerAuth,workerOrder,clientOrder});
+  const myProfile=await get('/api/me');
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]])for(const owner of [true,false]){
+    const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+      ...(width<900?{isMobile:true,hasTouch:true}:{})});
+    try{
+      await ctx.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1');},auth.token);
+      await ctx.routeWebSocket('**/ws?*',()=>{});
+      await ctx.route(u=>u.pathname==='/api/me',r=>r.fulfill({json:{...myProfile,owner_id:owner?null:'fixture-fleet-owner'}}));
+      const page=await ctx.newPage();
+      await verifyOrderRetryFocus({page,url:BASE+'/#/order/'+clientOrder.id,order:clientOrder,owner,width});
+    }finally{await ctx.close();}
+  }
   for(const [width,height,device] of [[390,844,'mobile'],[1440,900,'desktop']]){
     const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
     try{
