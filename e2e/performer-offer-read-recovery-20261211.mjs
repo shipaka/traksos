@@ -30,8 +30,8 @@ try{
   const today=new Date().toISOString().slice(0,10);
   const completed={id:'closed-work',number:6483,service,brand:'Учебная техника',status:'completed',unilateral_status:'disputed'};
   const submitted={id:'review-work',number:6484,service,brand:'Учебная техника',status:'awaiting_confirmation',unilateral_status:'disputed',whenDay:today};
-  const waiting={id:'waiting-work',number:6485,service,brand:'Учебная техника',status:'awaiting_confirmation',unilateral_status:'pending_client',whenDay:today};
-  const active={id:'physical-work',number:6486,service,brand:'Учебная техника',status:'working',whenDay:today};
+  const waiting={id:'waiting-work',number:6485,service,brand:'Учебная техника',status:'awaiting_confirmation',unilateral_status:'pending_client',address:'Учебное примечание №6486',whenDay:today};
+  const active={id:'physical-work',number:6486,service,brand:'Учебная техника',status:'working',address:'Учебный переулок 24',v_plate:'А123ВС47',whenDay:today};
   const id='71dc7024-0c5c-4376-b639-09c2a5f70473',limits={floor:400000,usual:450000,ceil:600000};
   const offer=(number,orderId)=>({order_id:orderId,number,service,brand:'Учебный грузовик',address:'Учебная улица',destination:role==='tow'?'Учебный финиш':null,description:'Синтетическое предложение — '+('тестоваядеталь'.repeat(12)),limits});
   const initial={...offer(6401,id),address:' ',estimate:{zoneName:'Проверочный район'}},updated=offer(6402,'71dc7024-0c5c-4376-b639-09c2a5f70474');
@@ -174,6 +174,26 @@ try{
      const events=desk.getByRole('region',{name:'Записи на '+today});
      await events.getByRole('link',{name:/6486/}).waitFor();
      assert.equal(await events.getByRole('link').count(),1);
+   }
+   if(mobile){
+     const scope=desk.getByRole('group',{name:'Что ищем'});
+     await scope.getByRole('button',{name:'Мои',exact:true}).click();
+     // A prefixed number bypasses free-text hits in another row's address.
+     const exact=async(query,id)=>{
+       await search.fill(query);
+       const links=results.getByRole('link');
+       await links.first().waitFor({timeout:2000});
+       assert.equal(await links.count(),1,query);
+       assert.equal(await links.first().getAttribute('href'),'#/order/'+id,query);
+     };
+     for(const query of ['№6486','№ 6486','№\u00a06486','Учебный переулок','А123ВС47','A123BC47'])
+       await exact(query,active.id);
+     await search.fill('№64860');
+     await results.getByText('Ничего не найдено. Проверьте номер или переключите фильтр.',{exact:true}).waitFor();
+     assert.equal(await results.getByRole('link').count(),0);
+     await scope.getByRole('button',{name:'История',exact:true}).click();
+     for(const query of ['6483','№6483','№ 6483','№\u00a06483'])await exact(query,completed.id);
+     console.log('PASS printed order number in assigned and archived mobile work search',role,width,height);
    }
    assert.deepEqual(unexpected,[]);
    console.log('PASS',role,width,height,JSON.stringify({reads,jobs,sockets:ws.length}));

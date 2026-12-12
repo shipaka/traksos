@@ -45,7 +45,7 @@ for(const role of ['inspection','insurer']){
   const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const sockets=[],writes=[],errors=[];
-  let hold=null,change='same';
+  let hold=null,change='same',activeInspectionComment=null;
   await c.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.cookie','1');},token);
   await c.routeWebSocket('**/ws?*',s=>sockets.push(s));
   await c.route('**/*',async r=>{
@@ -56,6 +56,12 @@ for(const role of ['inspection','insurer']){
     if(inspection&&u.pathname==='/api/insurer/inspections/'+id)
       return r.fulfill({json:{id,number:8201,kind:'inspection',status:'sent_to_partner',insurance_stage:'received',brand:'Scania',model:'R450',year:2024,plate:'А111АА78',comment:inspectionComment}});
     if(u.pathname!==api)return r.continue();
+    if(inspection&&activeInspectionComment!==null){
+      const row={id,kind:'inspection',number:8201,status:'sent_to_partner',insurance_stage:'received',
+        brand:'Scania',model:'R450',plate:'А111АА78',created_at:'2026-12-10T12:00:00Z',comment:activeInspectionComment};
+      return r.fulfill({json:{page:Number(u.searchParams.get('page')),pageSize:30,active:1,history:0,
+        action:1,working:0,completed:0,stages:{received:1},items:u.searchParams.get('view')==='active'?[row]:[]}});
+    }
     if(hold){const current=hold;hold=null;await new Promise(r=>current.resume=r);}
     if(change==='failed')return r.fulfill({status:503,json:{message:'Учебный временный отказ'}});
     const rows=change==='removed'?[]:[{id,kind:inspection?'inspection':'insurance',number:8201,status:'completed',
@@ -87,6 +93,38 @@ for(const role of ['inspection','insurer']){
   };
   try{
    if(inspection){
+     if(width<900){
+       for(const comment of ['Короткий комментарий',inspectionComment.repeat(5)]){
+         activeInspectionComment=comment;
+         await p.goto(base+'/#/inspections');
+         await p.reload();
+         const helper=p.getByRole('button',{name:'Открыть TrakBot',exact:true});
+         const field=p.getByRole('textbox',{name:'Комментарий или причина отказа'});
+         await field.waitFor();await helper.waitFor();
+         assert.equal(await p.locator('.trakbot-dock-launcher').count(),0,'no floating launcher over inspection input');
+         const target=await helper.boundingBox();
+         assert.ok(target&&target.width>=44&&target.height>=44,'helper minimum target');
+         await field.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+         const hit=await field.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+           const r=e.getBoundingClientRect(),y=r.top+r.height/2;
+           const points=[.15,.5,.85].map(f=>({x:r.left+r.width*f,y}));
+           resolve({points,ok:points.every(p=>e.contains(document.elementFromPoint(p.x,p.y)))});
+         }))));
+         assert.ok(hit.ok,'visible inspection input must receive all three touches: '+JSON.stringify(hit));
+         await p.touchscreen.tap(hit.points[2].x,hit.points[2].y);
+         assert.ok(await focused(field),'touch focuses the input, not TrakBot');
+         const dialog=p.getByRole('dialog',{name:'TrakBot — личный помощник'});
+         assert.equal(await dialog.count(),0);
+         await helper.tap();await dialog.waitFor();
+         await dialog.getByRole('button',{name:'Закрыть TrakBot',exact:true}).click();
+         await dialog.waitFor({state:'hidden'});assert.ok(await focused(helper));
+         await helper.press('Enter');await dialog.waitFor();
+         await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+         assert.ok(await focused(helper),'Escape returns focus to the inspection shortcut');
+         console.log('PASS inspection helper and input hit test',width,height,comment.length);
+       }
+       activeInspectionComment=null;
+     }
      await p.goto(base+'/#/inspections/'+id);
      const comment=p.locator('.and20-inspection-vehicle p');
      await comment.waitFor();
