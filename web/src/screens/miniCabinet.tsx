@@ -1,4 +1,5 @@
 import {useState,useEffect,useRef} from 'react';
+import './miniHistoryActions20261212.css';
 import {api,ApiError} from '../api.ts';
 import {ShareMiniReport,ReceivedMiniReports} from './miniReportSharing.tsx';
 import {miniFilterState,mergeMiniPage,miniHistoryStatus} from './miniJournalRecovery20261209.ts';
@@ -106,7 +107,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       {r.payload.location&&<p>Место: {r.payload.location.lat.toFixed(5)}, {r.payload.location.lon.toFixed(5)} · точность около {Math.round(r.payload.location.accuracyM)} м · {time(r.payload.location.capturedAt)} <button onClick={()=>{if(confirm('Открыть карту? Координаты будут переданы сервису карт.'))window.open('https://yandex.ru/maps/?pt='+r.payload.location!.lon+','+r.payload.location!.lat+'&z=14&l=map','_blank','noopener,noreferrer');}}>Открыть карту</button></p>}
       {r.payload.details.map((d,i)=><p key={i} style={{overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{d}</p>)}
       {r.diagnostic_order_id&&<ShareMiniReport key={r.id} id={r.id} payload={r.payload} shared={r.shared} hasFaults={!!r.payload.diagnosticEvidence} suspended={historyBusy||!!historyError||busy} onChanged={()=>load(undefined,vehicleId)}/> }
-      <button disabled={busy||historyBusy||!!historyError||!!uncertainDelete} onClick={()=>void removeReport(r.id)}>Удалить отчёт</button>
+      <button type="button" className="mini-history-action mini-history-danger" disabled={busy||historyBusy||!!historyError||!!uncertainDelete} onClick={()=>void removeReport(r.id)}>Удалить отчёт</button>
     </details>)}
     {allowed&&historyStatus==='empty'&&<p>Пока нет синхронизированных записей.</p>}
     {allowed&&(next||failedCursor||lastPage)&&<MiniReportPagination key={vehicleId} busy={busy||historyBusy} done={lastPage}

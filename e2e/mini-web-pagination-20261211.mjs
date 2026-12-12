@@ -136,6 +136,29 @@ await Promise.all(widths.map(async([width,height])=>{
       assert.ok(await b.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
     }
     await p.screenshot({path:shots+'/after-'+width+'.png'});
+    const ownRemove=own.getByRole('button',{name:'Удалить отчёт',exact:true});
+    const sharedRemove=received.getByRole('button',{name:'Удалить полученную сводку',exact:true});
+    const firstPage=received.getByRole('button',{name:'Обновить с первой страницы',exact:true});
+    const orderLink=received.getByRole('link',{name:'Заявка',exact:true});
+    for(const action of [ownRemove,sharedRemove,firstPage,orderLink]){
+      await action.evaluate(el=>el.scrollIntoView({block:'center'}));
+      assert.ok(await action.evaluate(el=>{
+        const b=el.getBoundingClientRect();
+        return b.height>=44&&b.left>=0&&b.right<=innerWidth&&[.15,.5,.85].every(f=>
+          el.contains(document.elementFromPoint(b.left+b.width*f,b.top+b.height/2)));
+      }),'history actions must fit and accept touches across their width');
+    }
+    const relation=await sharedRemove.evaluate(el=>{
+      const link=el.closest('details').querySelector('a[href^="#/order/"]');
+      const b=el.getBoundingClientRect(),a=link.getBoundingClientRect();
+      return b.top>=a.bottom+7||b.left>=a.right+7;
+    });
+    assert.ok(relation,'leave space between opening an order and deleting its summary');
+    await sharedRemove.focus();
+    assert.ok(await sharedRemove.evaluate(el=>el===document.activeElement&&getComputedStyle(el).outlineStyle==='solid'));
+    assert.notEqual(await sharedRemove.evaluate(el=>getComputedStyle(el).backgroundColor),
+      await orderLink.evaluate(el=>getComputedStyle(el).backgroundColor),'destructive and neutral actions must look distinct');
+    console.log('PASS Mini history controls fit and are distinct',width,height);
     await ownMore.press('Enter');
     const retry=own.getByRole('button',{name:'Повторить загрузку моих диагностик',exact:true});
     await retry.waitFor();assert.ok(await focused(retry));
