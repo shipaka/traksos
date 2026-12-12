@@ -1,0 +1,1637 @@
+{
+  "schema": "traksos-editorial-component-identification/1",
+  "status": "editorial_draft",
+  "publication": false,
+  "apkInclusion": false,
+  "market": "EU editorial sources",
+  "vehicleFitment": false,
+  "stats": {
+    "identities": 48,
+    "markings": 100,
+    "references": 11,
+    "fieldHolds": 7
+  },
+  "navigation": {
+    "entry": [
+      "Прицепы",
+      "Пневматика",
+      "Клапаны",
+      "Haldex",
+      "Точный артикул"
+    ],
+    "groups": {
+      "ppv": "PPV · защита давления",
+      "ppv_archive": "PPV · архив",
+      "qrv": "QRV · быстрый выпуск",
+      "qrv_archive": "QRV · архив",
+      "dcv": "Двойные обратные клапаны",
+      "one_way": "Одиночные обратные клапаны",
+      "assembly": "Заводские QRV + DCV",
+      "assembly_archive": "Сборки QRV + DCV · архив"
+    },
+    "neverAlias": [
+      "REV",
+      "TrCM",
+      "TrCM+",
+      "TEM",
+      "TEM+"
+    ]
+  },
+  "sources": {
+    "ppvVariants": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/ppv/variantes/",
+    "ppvPorts": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/ppv/technical-data/",
+    "ppvArticles": "https://www.haldex.com/tr/eu/air-brake/pressure-protection-valve/",
+    "archivePpvEn": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_en.pdf#page=162",
+    "archivePpvFr": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_fr.pdf#page=162",
+    "qrvVariants": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/qrv/variants/",
+    "qrvArchiveEn": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_en.pdf#page=158",
+    "qrvArchiveDe": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_de.pdf#page=158",
+    "qrvNotice": "https://www.haldex.com/globalassets/europe/61.-documents/air-brake/pb088h_en.pdf#page=1",
+    "qrvAgri": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700066_en.pdf#page=81",
+    "old350037011": "https://www.haldex.com/en/eu/air-brake/quick-release-valve-qrv/350037011/",
+    "old350037111": "https://www.haldex.com/en/eu/air-brake/quick-release-valve-qrv/350037111/",
+    "new350037211": "https://www.haldex.com/en/eu/air-brake/quick-release-valve-qrv/350037211/",
+    "checkPorts": "https://www.haldex.com/en/europe/trailer-application-guide/brakecomponents/check-valve/technical-data/",
+    "checkArchive": "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700044_en.pdf#page=166",
+    "dc333001201": "https://www.haldex.com/en/eu/air-brake/check-valve/333001201/"
+  },
+  "rows": [
+    {
+      "id": "314012001",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "none",
+        "catalogueOpeningBar": "4.5−0.3",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314012002",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "none",
+        "catalogueOpeningBar": "5.0−0.3",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314012003",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "none",
+        "catalogueOpeningBar": "5.5−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314012004",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "none",
+        "catalogueOpeningBar": "6.0−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314012005",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "none",
+        "catalogueOpeningBar": "6.5−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314012104",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "none",
+        "catalogueOpeningBar": "6.2−0.2",
+        "catalogueClosingBar": null,
+        "branchHint": "защита пневмоподвески по каталогу"
+      }
+    },
+    {
+      "id": "314013001",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "4.5−0.3",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314013002",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "6.0−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314013003",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "5.5−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314013005",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "6.5−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314013006",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "3.5−0.3",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314013008",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "7.3−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314013023",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "8.3−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314013012",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": "0.8−0.3",
+        "catalogueClosingBar": null,
+        "branchHint": "остаточное давление контура подъёмной оси по каталогу"
+      }
+    },
+    {
+      "id": "314110001",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "archivePpvEn",
+        "ppvArticles"
+      ],
+      "ports": [],
+      "info": {
+        "backflow": "allowed",
+        "catalogueOpeningBar": null,
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314014001",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "limited",
+        "catalogueOpeningBar": "4.5−0.3",
+        "catalogueClosingBar": "3.5"
+      }
+    },
+    {
+      "id": "314014002",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "limited",
+        "catalogueOpeningBar": "6.0−0.4",
+        "catalogueClosingBar": "5.0"
+      }
+    },
+    {
+      "id": "314014003",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "limited",
+        "catalogueOpeningBar": null,
+        "catalogueClosingBar": "5.7±0.2"
+      }
+    },
+    {
+      "id": "314014005",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "limited",
+        "catalogueOpeningBar": "5.5−0.4",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314014008",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "limited",
+        "catalogueOpeningBar": null,
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314014012",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "limited",
+        "catalogueOpeningBar": "0.5+0.2",
+        "catalogueClosingBar": "0.8−0.2"
+      }
+    },
+    {
+      "id": "314014013",
+      "group": "ppv",
+      "origin": [
+        "ppvVariants",
+        "ppvPorts"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по маркировке",
+          "source": "ppvPorts"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход по маркировке",
+          "source": "ppvPorts"
+        }
+      ],
+      "info": {
+        "backflow": "limited",
+        "catalogueOpeningBar": "8.5−0.3",
+        "catalogueClosingBar": null
+      }
+    },
+    {
+      "id": "314114001",
+      "group": "ppv_archive",
+      "origin": [
+        "archivePpvEn"
+      ],
+      "ports": [],
+      "info": {
+        "backflow": "limited",
+        "archiveNominalOpeningBar": "10.0−0.4",
+        "archiveNominalClosingBar": "6.0",
+        "archiveThreads": "M22×1.5",
+        "notCurrentFitment": true
+      }
+    },
+    {
+      "id": "314014009",
+      "group": "ppv_archive",
+      "origin": [
+        "archivePpvEn"
+      ],
+      "ports": [],
+      "info": {
+        "backflow": "limited",
+        "archiveNominalOpeningBar": "6.4",
+        "archiveNominalClosingBar": "5.6",
+        "archiveThreads": "M22×1.5",
+        "notCurrentFitment": true
+      }
+    },
+    {
+      "id": "314014011",
+      "group": "ppv_archive",
+      "origin": [
+        "archivePpvEn"
+      ],
+      "ports": [],
+      "info": {
+        "backflow": "limited",
+        "archiveNominalOpeningBar": "1.2",
+        "archiveNominalClosingBar": "0.9",
+        "archiveThreads": "M22×1.5",
+        "notCurrentFitment": true
+      }
+    },
+    {
+      "id": "356022001",
+      "group": "qrv",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 4,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "unthreaded",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "feature": null
+      }
+    },
+    {
+      "id": "356022011",
+      "group": "qrv",
+      "origin": [
+        "qrvArchiveEn",
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 4,
+          "role": "выходы",
+          "source": "qrvArchiveEn"
+        }
+      ],
+      "info": {
+        "feature": null
+      }
+    },
+    {
+      "id": "356022021",
+      "group": "qrv",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "1/2–14 NPTF",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "1/4–18 NPTF",
+          "count": 4,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "unthreaded",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "feature": null
+      }
+    },
+    {
+      "id": "356022031",
+      "group": "qrv",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 4,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "feature": "protected_exhaust"
+      }
+    },
+    {
+      "id": "356023001",
+      "group": "qrv",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "unthreaded",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "feature": null
+      }
+    },
+    {
+      "id": "356023011",
+      "group": "qrv",
+      "origin": [
+        "qrvArchiveEn",
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvArchiveEn"
+        }
+      ],
+      "info": {
+        "feature": null
+      }
+    },
+    {
+      "id": "356023021",
+      "group": "qrv",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "1/2–14 NPTF",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "1/4–18 NPTF",
+          "count": 2,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "unthreaded",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "feature": null
+      }
+    },
+    {
+      "id": "356023031",
+      "group": "qrv",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "feature": "protected_exhaust"
+      }
+    },
+    {
+      "id": "356001001",
+      "group": "qrv",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "feature": null
+      }
+    },
+    {
+      "id": "356001011",
+      "group": "qrv",
+      "origin": [
+        "qrvArchiveEn",
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выходы",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvArchiveEn"
+        }
+      ],
+      "info": {
+        "feature": "reinforced_diaphragm_suspension"
+      }
+    },
+    {
+      "id": "356006011",
+      "group": "qrv_archive",
+      "origin": [
+        "qrvArchiveEn",
+        "qrvNotice"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvArchiveEn"
+        }
+      ],
+      "info": {
+        "feature": "opposed_outlets_archive"
+      }
+    },
+    {
+      "id": "333001201",
+      "group": "dcv",
+      "origin": [
+        "dc333001201",
+        "qrvVariants"
+      ],
+      "ports": [],
+      "info": {
+        "role": "двойной обратный клапан из ведомости",
+        "mapPorts": false
+      }
+    },
+    {
+      "id": "333007001",
+      "group": "dcv",
+      "origin": [
+        "qrvArchiveEn",
+        "old350037011"
+      ],
+      "ports": [],
+      "info": {
+        "role": "компонент старых сборок",
+        "mapPorts": false
+      }
+    },
+    {
+      "id": "314001001",
+      "group": "one_way",
+      "origin": [
+        "checkPorts",
+        "checkArchive"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "подача",
+          "source": "checkArchive"
+        },
+        {
+          "number": "2",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выход",
+          "source": "checkArchive"
+        }
+      ],
+      "info": {
+        "role": "одиночный обратный"
+      }
+    },
+    {
+      "id": "205001001",
+      "group": "one_way",
+      "origin": [
+        "checkArchive"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "1/2 NPTF",
+          "count": 1,
+          "role": "подача",
+          "source": "checkArchive"
+        },
+        {
+          "number": "2",
+          "thread": "1/2 NPTF наружная",
+          "count": 1,
+          "role": "выход",
+          "source": "checkArchive"
+        }
+      ],
+      "info": {
+        "role": "одиночный обратный",
+        "archive": true
+      }
+    },
+    {
+      "id": "350036201",
+      "group": "assembly",
+      "origin": [
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "11",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по таблице сборки",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "12",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "вход по таблице сборки",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 4,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "unthreaded",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "assembly": true,
+        "dcvExact": "333001201"
+      }
+    },
+    {
+      "id": "350036211",
+      "group": "assembly",
+      "origin": [
+        "qrvVariants",
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "assembly": true,
+        "dcvExact": null
+      }
+    },
+    {
+      "id": "350037201",
+      "group": "assembly",
+      "origin": [
+        "qrvVariants",
+        "qrvVariants"
+      ],
+      "ports": [
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "qrvVariants"
+        },
+        {
+          "number": "3",
+          "thread": "unthreaded",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvVariants"
+        }
+      ],
+      "info": {
+        "assembly": true,
+        "dcvExact": null
+      }
+    },
+    {
+      "id": "350037211",
+      "group": "assembly",
+      "origin": [
+        "qrvVariants",
+        "new350037211"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "входы под общим номером в карточке",
+          "source": "new350037211"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "new350037211"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "new350037211"
+        }
+      ],
+      "info": {
+        "assembly": true,
+        "dcvExact": null
+      }
+    },
+    {
+      "id": "350036111",
+      "group": "assembly_archive",
+      "origin": [
+        "qrvArchiveEn"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M22×1.5",
+          "count": 2,
+          "role": "входы под общим номером в источнике",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 4,
+          "role": "выходы",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvArchiveEn"
+        }
+      ],
+      "info": {
+        "nla": null
+      }
+    },
+    {
+      "id": "350037001",
+      "group": "assembly_archive",
+      "origin": [
+        "qrvArchiveEn"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "входы под общим номером в источнике",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "qrvArchiveEn"
+        },
+        {
+          "number": "3",
+          "thread": "unthreaded",
+          "count": 1,
+          "role": "выпуск",
+          "source": "qrvArchiveEn"
+        }
+      ],
+      "info": {
+        "nla": null
+      }
+    },
+    {
+      "id": "350037011",
+      "group": "assembly_archive",
+      "origin": [
+        "old350037011"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "входы под общим номером в источнике",
+          "source": "old350037011"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "old350037011"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "old350037011"
+        }
+      ],
+      "info": {
+        "nla": true
+      }
+    },
+    {
+      "id": "350037111",
+      "group": "assembly_archive",
+      "origin": [
+        "old350037111"
+      ],
+      "ports": [
+        {
+          "number": "1",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "входы под общим номером в источнике",
+          "source": "old350037111"
+        },
+        {
+          "number": "2",
+          "thread": "M16×1.5",
+          "count": 2,
+          "role": "выходы",
+          "source": "old350037111"
+        },
+        {
+          "number": "3",
+          "thread": "M22×1.5",
+          "count": 1,
+          "role": "выпуск",
+          "source": "old350037111"
+        }
+      ],
+      "info": {
+        "nla": true
+      }
+    }
+  ],
+  "refs": [
+    {
+      "from": "350036201",
+      "to": "356022001",
+      "kind": "listed_qrv_component",
+      "source": "qrvVariants",
+      "inferFitment": false
+    },
+    {
+      "from": "350036201",
+      "to": "333001201",
+      "kind": "listed_dcv_component",
+      "source": "qrvVariants",
+      "inferFitment": false
+    },
+    {
+      "from": "350036211",
+      "to": "356022031",
+      "kind": "listed_qrv_component",
+      "source": "qrvVariants",
+      "inferFitment": false
+    },
+    {
+      "from": "350037201",
+      "to": "356023001",
+      "kind": "listed_qrv_component",
+      "source": "qrvVariants",
+      "inferFitment": false
+    },
+    {
+      "from": "350037211",
+      "to": "356023031",
+      "kind": "listed_qrv_component",
+      "source": "qrvVariants",
+      "inferFitment": false
+    },
+    {
+      "from": "350037001",
+      "to": "356023001",
+      "kind": "listed_qrv_component",
+      "source": "qrvArchiveEn",
+      "inferFitment": false
+    },
+    {
+      "from": "350037001",
+      "to": "333007001",
+      "kind": "listed_dcv_component",
+      "source": "qrvArchiveEn",
+      "inferFitment": false
+    },
+    {
+      "from": "350037011",
+      "to": "356023031",
+      "kind": "listed_qrv_component",
+      "source": "old350037011",
+      "inferFitment": false
+    },
+    {
+      "from": "350037011",
+      "to": "333007001",
+      "kind": "listed_dcv_component",
+      "source": "old350037011",
+      "inferFitment": false
+    },
+    {
+      "from": "350037011",
+      "to": "350037211",
+      "kind": "related_aftermarket_reference_only",
+      "source": "old350037011",
+      "inferFitment": false
+    },
+    {
+      "from": "350037111",
+      "to": "350037211",
+      "kind": "related_aftermarket_reference_only",
+      "source": "old350037111",
+      "inferFitment": false
+    }
+  ],
+  "holds": [
+    {
+      "id": "314014003",
+      "field": "catalogueOpeningBar",
+      "records": [
+        {
+          "source": "ppvVariants",
+          "value": "6.2−0.4"
+        },
+        {
+          "source": "archivePpvEn",
+          "value": "6.2−0.2"
+        },
+        {
+          "source": "ppvArticles",
+          "value": "6.2−0.2"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "314014008",
+      "field": "catalogueOpeningBar",
+      "records": [
+        {
+          "source": "ppvVariants",
+          "value": "7.3−0.4"
+        },
+        {
+          "source": "archivePpvEn",
+          "value": "7.3−0.3"
+        },
+        {
+          "source": "ppvArticles",
+          "value": "7.3−0.3"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "314110001",
+      "field": "catalogueOpeningBar",
+      "records": [
+        {
+          "source": "ppvVariants",
+          "value": "4.5−0.3"
+        },
+        {
+          "source": "archivePpvEn",
+          "value": "4.5"
+        },
+        {
+          "source": "ppvArticles",
+          "value": "4.5"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "314110001",
+      "field": "threads",
+      "records": [
+        {
+          "source": "archivePpvEn",
+          "value": "M22×1.5"
+        },
+        {
+          "source": "archivePpvFr",
+          "value": "не заполнено"
+        },
+        {
+          "source": "ppvArticles",
+          "value": "M22×1.5"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "314012104",
+      "field": "maxWorkingPressure",
+      "records": [
+        {
+          "source": "ppvPorts",
+          "value": "20 bar, общая таблица семейства"
+        },
+        {
+          "source": "ppvArticles",
+          "value": "10 bar для точного номера"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "314012001",
+      "field": "maxWorkingPressure",
+      "records": [
+        {
+          "source": "ppvPorts",
+          "value": "20 bar, общая таблица семейства"
+        },
+        {
+          "source": "ppvArticles",
+          "value": "15.5 bar для точного номера"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    },
+    {
+      "id": "356022011",
+      "field": "port3Thread",
+      "records": [
+        {
+          "source": "qrvArchiveEn",
+          "value": "M22×1.5"
+        },
+        {
+          "source": "qrvArchiveDe",
+          "value": "без резьбы"
+        }
+      ],
+      "displayValue": null,
+      "resolution": "exact_revision_or_unit_identifier"
+    }
+  ]
+}
