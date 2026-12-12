@@ -242,3 +242,8 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 9px;
 }
 .fleet-mobile-approved .fleet-history-pagination .btn { min-height: 44px; }
+
+/* A confirmed operator or identifier can be one long unbroken value. */
+.fleet-mobile-approved .fleet-edo-server-values { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+/* Keep the live region mounted without a blank row before the first result. */
+.fleet-mobile-approved .fleet-edo-review-status:empty { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; }

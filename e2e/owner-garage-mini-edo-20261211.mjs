@@ -207,6 +207,61 @@ try{
   assert.equal(patches,1,'clean check remains read-only');
   if(out)await p.screenshot({path:out+'/edo-clean-'+width+'.png'});
 
+  // QA24H-106-01/02: a delayed reread must not take an unrelated keyboard
+  // target, and the full valid server ID must wrap inside the review card.
+  const realProfile=await ok(await fetch(base+'/api/me',{headers:headers(token)}));
+  const longId='A7'.repeat(50);
+  const pdfCheck=p.getByRole('button',{name:'Проверить настройку PDF',exact:true});
+  let resolveRead=null,holdEdo=false,edoResponse=200;
+  await p.evaluate(()=>{
+   const original=Element.prototype.scrollIntoView;
+   window.__edoForcedScrolls=0;
+   Element.prototype.scrollIntoView=function(...args){
+    if(this.matches('.fleet-edo-review-status'))window.__edoForcedScrolls++;
+    return original.apply(this,args);
+   };
+  });
+  await p.route('**/api/me',async r=>{
+   if(r.request().method()!=='GET'||!holdEdo)return r.continue();
+   holdEdo=false;
+   const statusCode=edoResponse;
+   await new Promise(resolve=>{resolveRead=resolve});
+   return r.fulfill(statusCode===200
+    ?{json:{...realProfile,edo_id:longId}}
+    :{status:503,json:{error:'Учебная ошибка сверки'}});
+  });
+  for(const code of [200,503]){
+   holdEdo=true;edoResponse=code;resolveRead=null;
+   await check.press('Enter');
+   await check.waitFor();
+   for(let i=0;!resolveRead&&i<50;i++)await new Promise(r=>setTimeout(r,25));
+   assert.equal(typeof resolveRead,'function');
+   for(let i=0;i<45&&!await pdfCheck.evaluate(e=>e===document.activeElement);i++)await p.keyboard.press('Tab');
+   assert.equal(await pdfCheck.evaluate(e=>e===document.activeElement),true);
+   resolveRead();
+   const text=code===200?'В форме актуальные реквизиты.':'Не удалось сверить ЭДО.';
+   await p.getByRole('status').filter({hasText:text}).waitFor();
+   await p.waitForFunction(el=>!el.disabled,await check.elementHandle());
+   assert.equal(await pdfCheck.evaluate(e=>e===document.activeElement),true,'Delayed EDI result must not steal PDF focus');
+   assert.equal(await p.evaluate(()=>window.__edoForcedScrolls),0,'Delayed status must not force scrolling');
+  }
+  const values=p.locator('.fleet-edo-server-values');
+  assert.equal(await p.getByPlaceholder('ID участника',{exact:true}).inputValue(),longId);
+  assert.ok((await values.innerText()).includes(longId));
+  const idFits=await values.evaluate(e=>{
+   const bounds=e.getBoundingClientRect(),form=e.closest('form').getBoundingClientRect();
+   const range=document.createRange();range.selectNodeContents(e);
+   return e.scrollWidth<=e.clientWidth+1&&[...range.getClientRects()].every(r=>r.right<=Math.min(bounds.right,form.right)+1)
+     &&document.documentElement.scrollWidth<=innerWidth+1;
+  });
+  assert.equal(idFits,true,'100-character server ID must wrap inside the card');
+  assert.equal(patches,1,'two delayed checks are read-only');
+  if(process.env.QA_EDO_CAPTURE_DIR&&(width===320||width===1440)){
+   await values.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await p.screenshot({path:process.env.QA_EDO_CAPTURE_DIR+'/edo-fixed-'+width+'.jpg',type:'jpeg',quality:24});
+  }
+  console.log('PASS delayed EDI focus and 100-character identifier',width,height);
+
   assert.deepEqual(errors,[]);
   console.log('PASS owner garage + EDI',width,height);
   await p.close();

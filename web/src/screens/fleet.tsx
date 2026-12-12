@@ -125,11 +125,21 @@ function ScopedFleet({scope}:{scope:string}) {
   const [edoReview,setEdoReview]=useState(false);
   const edoLock=useRef(false);
   const edoStatus=useRef<HTMLParagraphElement>(null);
-  const focusEdoStatus=useRef(false);
+  const focusEdoStatus=useRef<{opener:HTMLButtonElement;moved:boolean}|null>(null);
   useLayoutEffect(()=>{
-    if(edoBusy||!focusEdoStatus.current||!edoStatus.current)return;
-    focusEdoStatus.current=false;
-    const target=edoStatus.current;
+    const trackFocus=(e:FocusEvent)=>{
+      const request=focusEdoStatus.current;
+      if(request&&e.target!==request.opener&&e.target!==document.body&&e.target!==edoStatus.current)request.moved=true;
+    };
+    document.addEventListener('focusin',trackFocus);
+    return ()=>document.removeEventListener('focusin',trackFocus);
+  },[]);
+  useLayoutEffect(()=>{
+    const request=focusEdoStatus.current,target=edoStatus.current;
+    if(edoBusy||!request||!target||!edoMessage)return;
+    focusEdoStatus.current=null;
+    if(request.moved||!target.closest('details')?.open||
+      (document.activeElement!==document.body&&document.activeElement!==request.opener))return;
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center',behavior:'instant'});
   },[edoBusy,edoMessage,edoReview]);
@@ -139,16 +149,16 @@ function ScopedFleet({scope}:{scope:string}) {
   };
   const edoForm=(v:EdoValues)=>({edoOperator:v.edoOperator??'',edoId:v.edoId??''});
   const hasEdoDraft=!!edoBase&&(edo.edoOperator!==(edoBase.edoOperator??'')||edo.edoId!==(edoBase.edoId??''));
-  function decideEdoReview(discard:boolean){
+  function decideEdoReview(discard:boolean,opener:HTMLButtonElement){
     if(edoLock.current||edoUncertain||!edoBase||!edoReview)return;
     if(discard)setEdo(edoForm(edoBase));
-    focusEdoStatus.current=true;
+    focusEdoStatus.current={opener,moved:false};
     setEdoReview(false);
     setEdoMessage(discard?'В форме показаны реквизиты последней сверки. Сервер не изменён.':'Черновик оставлен. Сервер не изменён, пока вы не сохраните ЭДО.');
   }
-  async function checkEdo(){
+  async function checkEdo(opener:HTMLButtonElement){
     if(edoLock.current)return;
-    focusEdoStatus.current=true;setEdoReview(false);
+    focusEdoStatus.current={opener,moved:false};setEdoReview(false);
     edoLock.current=true;setEdoBusy(true);
     try{
       const current=readEdo(await get('/api/me'));
@@ -378,15 +388,15 @@ function ScopedFleet({scope}:{scope:string}) {
           <Field label="ID участника" hint="Не более 100 символов"><input className="field" maxLength={100} placeholder="ID участника"
             disabled={edoBusy||edoUncertain} value={edo.edoId} onChange={e=>setEdo({...edo,edoId:e.target.value})}/></Field>
         </div>
-        {edoBase&&<p className="note">На сервере (последняя сверка): {edoBase.edoOperator??'оператор не указан'} · {edoBase.edoId??'ID не указан'}</p>}
+        {edoBase&&<p className="note fleet-edo-server-values">На сервере (последняя сверка): {edoBase.edoOperator??'оператор не указан'} · {edoBase.edoId??'ID не указан'}</p>}
         <button type="submit" className="btn ghost" disabled={busy||edoBusy||edoUncertain||!edoBase||edo.edoOperator.length>50||edo.edoId.length>100}>Сохранить ЭДО</button>
-        <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={()=>void checkEdo()}>Проверить реквизиты ЭДО</button>
-        {edoMessage&&<p ref={edoStatus} tabIndex={-1} role="status">{edoMessage}</p>}
+        <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={e=>void checkEdo(e.currentTarget)}>Проверить реквизиты ЭДО</button>
+        <p ref={edoStatus} className="fleet-edo-review-status" tabIndex={-1} role="status" aria-atomic="true">{edoMessage}</p>
         {edoReview&&hasEdoDraft&&!edoUncertain&&<div className="card stack" role="group" aria-label="Выбор после сверки ЭДО">
           <p className="note">Черновик отличается от последней сверки.</p>
           <div className="row">
-            <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={()=>decideEdoReview(true)}>Использовать данные сервера</button>
-            <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={()=>decideEdoReview(false)}>Оставить черновик</button>
+            <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={e=>decideEdoReview(true,e.currentTarget)}>Использовать данные сервера</button>
+            <button type="button" className="btn ghost small" disabled={busy||edoBusy} onClick={e=>decideEdoReview(false,e.currentTarget)}>Оставить черновик</button>
           </div>
         </div>}
         </form>
