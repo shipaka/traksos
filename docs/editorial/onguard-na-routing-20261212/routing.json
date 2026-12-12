@@ -1,0 +1,722 @@
+{
+  "status": "editorial_draft_only",
+  "publishable": false,
+  "fitmentConfirmed": false,
+  "scope": "WABCO_ONGUARD_MM1306_NA",
+  "edition2018": "MM1306-2018-08",
+  "edition2022": "MM1306-2022-05-v2",
+  "rows": [
+    {
+      "spn": 70,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 84,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 86,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 91,
+      "fmi": 19,
+      "node": "engine",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 188,
+      "fmi": 9,
+      "node": "engine",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 188,
+      "fmi": 19,
+      "node": "engine",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 190,
+      "fmi": 19,
+      "node": "engine",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 191,
+      "fmi": 19,
+      "node": "gear-retarder",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 512,
+      "fmi": 19,
+      "node": "engine",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 513,
+      "fmi": 9,
+      "node": "engine",
+      "archive2018": 20,
+      "edition2022": 31,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 513,
+      "fmi": 19,
+      "node": "engine",
+      "archive2018": 20,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 520,
+      "fmi": 9,
+      "node": "gear-retarder",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 520,
+      "fmi": 19,
+      "node": "gear-retarder",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 521,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 523,
+      "fmi": 9,
+      "node": "gear-retarder",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 523,
+      "fmi": 19,
+      "node": "gear-retarder",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 527,
+      "fmi": 9,
+      "node": "aeb-cruise",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 527,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 544,
+      "fmi": 19,
+      "node": "engine",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 559,
+      "fmi": 9,
+      "node": "engine",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 560,
+      "fmi": 9,
+      "node": "gear-retarder",
+      "archive2018": 21,
+      "edition2022": 32,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 560,
+      "fmi": 19,
+      "node": "gear-retarder",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 563,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 574,
+      "fmi": 19,
+      "node": "gear-retarder",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 596,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 597,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 598,
+      "fmi": 19,
+      "node": "gear-retarder",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 599,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 601,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 770,
+      "fmi": 19,
+      "node": "internal",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 904,
+      "fmi": 9,
+      "node": "speed-brakes",
+      "archive2018": 22,
+      "edition2022": 33,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 904,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 905,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 906,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 907,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 908,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 1121,
+      "fmi": 9,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 1121,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 1243,
+      "fmi": 19,
+      "node": "speed-brakes",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 1590,
+      "fmi": 9,
+      "node": "aeb-cruise",
+      "archive2018": 23,
+      "edition2022": 34,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 1590,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 24,
+      "edition2022": 35,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 1633,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 24,
+      "edition2022": 35,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 2919,
+      "fmi": 9,
+      "node": "speed-brakes",
+      "archive2018": 24,
+      "edition2022": 35,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 5023,
+      "fmi": 9,
+      "node": "aeb-cruise",
+      "archive2018": 24,
+      "edition2022": 35,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 5606,
+      "fmi": 9,
+      "node": "aeb-cruise",
+      "archive2018": 24,
+      "edition2022": 35,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 5606,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 24,
+      "edition2022": 35,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 5681,
+      "fmi": 9,
+      "node": "aeb-cruise",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 5681,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 5682,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 5683,
+      "fmi": 19,
+      "node": "aeb-cruise",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 197120,
+      "fmi": 31,
+      "node": "internal",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516096,
+      "fmi": 9,
+      "node": "aeb-cruise",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516097,
+      "fmi": 9,
+      "node": "aeb-cruise",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516108,
+      "fmi": 9,
+      "node": "gear-retarder",
+      "archive2018": 25,
+      "edition2022": 36,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516108,
+      "fmi": 19,
+      "node": "gear-retarder",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516211,
+      "fmi": 5,
+      "node": "bus-power",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516215,
+      "fmi": 9,
+      "node": "bus-power",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516219,
+      "fmi": 8,
+      "node": "speed-brakes",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516497,
+      "fmi": 12,
+      "node": "speed-brakes",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516499,
+      "fmi": 12,
+      "node": "speed-brakes",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516500,
+      "fmi": 12,
+      "node": "speed-brakes",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516501,
+      "fmi": 12,
+      "node": "speed-brakes",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516503,
+      "fmi": 13,
+      "node": "alignment-motion",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516507,
+      "fmi": 12,
+      "node": "aeb-cruise",
+      "archive2018": 26,
+      "edition2022": 37,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 516528,
+      "fmi": 2,
+      "node": "alignment-motion",
+      "archive2018": null,
+      "edition2022": 38,
+      "state": "hold_new_edition"
+    },
+    {
+      "spn": 516529,
+      "fmi": 2,
+      "node": "alignment-motion",
+      "archive2018": null,
+      "edition2022": 38,
+      "state": "hold_new_edition"
+    },
+    {
+      "spn": 516530,
+      "fmi": 2,
+      "node": "alignment-motion",
+      "archive2018": null,
+      "edition2022": 38,
+      "state": "hold_new_edition"
+    },
+    {
+      "spn": 516531,
+      "fmi": 12,
+      "node": "alignment-motion",
+      "archive2018": null,
+      "edition2022": 38,
+      "state": "hold_new_edition"
+    },
+    {
+      "spn": 516998,
+      "fmi": 12,
+      "node": "internal",
+      "archive2018": 26,
+      "edition2022": 38,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517503,
+      "fmi": 14,
+      "node": "alignment-motion",
+      "archive2018": 27,
+      "edition2022": 38,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517504,
+      "fmi": 14,
+      "node": "alignment-motion",
+      "archive2018": 27,
+      "edition2022": 38,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517505,
+      "fmi": 13,
+      "node": "alignment-motion",
+      "archive2018": 27,
+      "edition2022": 38,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517525,
+      "fmi": 13,
+      "node": "alignment-motion",
+      "archive2018": 27,
+      "edition2022": 39,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517527,
+      "fmi": 13,
+      "node": "alignment-motion",
+      "archive2018": 27,
+      "edition2022": 39,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517528,
+      "fmi": 13,
+      "node": "alignment-motion",
+      "archive2018": 27,
+      "edition2022": 39,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517529,
+      "fmi": 13,
+      "node": "alignment-motion",
+      "archive2018": 28,
+      "edition2022": 39,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517530,
+      "fmi": 13,
+      "node": "alignment-motion",
+      "archive2018": 28,
+      "edition2022": 39,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517558,
+      "fmi": 4,
+      "node": "bus-power",
+      "archive2018": 28,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517559,
+      "fmi": 3,
+      "node": "bus-power",
+      "archive2018": 28,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517648,
+      "fmi": 12,
+      "node": "internal",
+      "archive2018": 28,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517652,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 28,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517653,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 28,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517654,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 29,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517655,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 29,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517656,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 29,
+      "edition2022": 40,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517657,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 29,
+      "edition2022": 41,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517658,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 29,
+      "edition2022": 41,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517659,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 29,
+      "edition2022": 41,
+      "state": "archive_locator"
+    },
+    {
+      "spn": 517996,
+      "fmi": 7,
+      "node": "internal",
+      "archive2018": 29,
+      "edition2022": 41,
+      "state": "archive_locator"
+    }
+  ]
+}
