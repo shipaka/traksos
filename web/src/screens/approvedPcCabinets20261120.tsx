@@ -111,10 +111,11 @@ function Photo({v,href,compactFallback=false}:{v:any;href?:string;compactFallbac
   return href?<a href={href} className="approved-pc-photo" aria-label={'Открыть карточку '+vehicleLabel(v)}>{image}</a>
     :<div className="approved-pc-photo">{image}</div>;
 }
-function RowItem({label,info,active,href,onClick,badge,v,controls}:{label:string;info?:string;active?:boolean;href?:string;onClick?:()=>void;badge?:string;v?:any;controls?:string}) {
+function RowItem({label,info,active,href,onClick,badge,v,controls,stationQueue=false}:{label:string;info?:string;active?:boolean;href?:string;onClick?:()=>void;badge?:string;v?:any;controls?:string;stationQueue?:boolean}) {
+  const rowClass='approved-pc-row'+(stationQueue?' approved-pc-sto-queue-row':'')+(active?' current':'');
   const body=<>{v&&<Photo v={v} compactFallback/>}<span className="approved-pc-row-copy"><strong>{label}</strong><small>{info||'Открыть подробности'}</small></span>{badge&&<em>{badge}</em>}</>;
-  return href?<a className={'approved-pc-row'+(active?' current':'')} href={href}>{body}</a>
-    :<button type="button" className={'approved-pc-row'+(active?' current':'')} aria-pressed={controls?!!active:undefined} aria-controls={controls} onClick={onClick}>{body}</button>;
+  return href?<a className={rowClass} href={href}>{body}</a>
+    :<button type="button" className={rowClass} aria-pressed={controls?!!active:undefined} aria-controls={controls} onClick={onClick}>{body}</button>;
 }
 function Calendar({items=[],kind='orders'}:{
   items?:any[];kind?:'orders'|'service'|'insurance'|'inspection'
@@ -468,7 +469,8 @@ function SelectedServiceCase({booking}:{booking:any}){
     ['expected','Ожидаем'],['arrived','Принято'],['diagnostics','Диагностика'],
     ['agreeing','Согласование'],['in_work','В работе'],['ready','К выдаче']
   ];
-  const position=statuses.findIndex(([id])=>id===d.status);
+  const stage=d.status==='waiting_part'?'in_work':d.status;
+  const position=statuses.findIndex(([id])=>id===stage);
   const deliveryState=stoDeliveryState(d.status);
   return <section className="approved-pc-case approved-pc-service-case">
     <header>
@@ -495,16 +497,14 @@ function SelectedServiceCase({booking}:{booking:any}){
       <Pane title="Ход ремонта">
         <div className="approved-pc-stage-steps">
           {statuses.map(([id,label],i)=><span key={id}
-            className={d.status===id?'current':position>=0&&position>i?'done':''}>{label}</span>)}
+            aria-current={id===stage?'step':undefined}
+            className={stage===id?'current':position>=0&&position>i?'done':''}>{d.status==='waiting_part'&&id===stage?'Ждём запчасть':label}</span>)}
         </div>
         <p className="approved-pc-caveat">Следующий этап подтверждается в серверной карточке, после проверки прав и состояния ремонта.</p>
       </Pane>
       {deliveryState&&<Pane title={STO_DELIVERY_LABELS[deliveryState]}><p>{STO_DELIVERY_NEXT[deliveryState]}</p>
         {deliveryState==='disputed'&&<a className="approved-pc-small-link" href="#/support">Открыть поддержку →</a>}</Pane>}
-      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>{deliveryState?'Открыть карточку ремонта':'Продолжить ремонт'}</a>
-        <a href={'#/base/car/'+d.id}>Документы и фото</a>
-        {!deliveryState&&<a href={'#/base/car/'+d.id}>Согласовать работы</a>}
-      </div>
+      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть карточку ремонта</a></div>
     </>}
     {tab==='client'&&<div className="approved-pc-case-main approved-pc-sto-main">
       <Photo v={v} href={'#/base/car/'+d.id}/><div className="approved-pc-facts">
@@ -530,6 +530,16 @@ function SelectedServiceCase({booking}:{booking:any}){
   </section>;
 }
 
+function stationArrivalLabel(day:unknown,acceptedClock:unknown){
+  const iso=typeof day==='string'?day.slice(0,10):'';
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(iso)?new Date(iso+'T00:00:00Z'):null;
+  const label=date&&!Number.isNaN(date.valueOf())&&date.toISOString().slice(0,10)===iso
+    ?date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'}):'Дата уточняется';
+  const clock=typeof acceptedClock==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(acceptedClock)
+    ?acceptedClock:'Время уточняется';
+  return label+' · '+clock;
+}
+
 function ServiceDesk(){
   const {me}=useMe();
   return <ServiceDeskAccount key={me?.id??'guest'}/>;
@@ -550,7 +560,7 @@ function ServiceDeskAccount(){
   const expected=g?.expected||[];
   // A brand-new repair station must complete the real onboarding before its workdesk appears.
   if(data.data && !data.data.center) return <BaseHome />;
-  const card=(b:any)=><RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName,b.statusName)}
+  const card=(b:any)=><RowItem stationQueue key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName,b.statusName)}
       badge={b.statusName} active={selected?.id===b.id} onClick={()=>setChosen(String(b.id))} v={b.vehicle}/>;
   return <main className="approved-pc approved-pc-service">
     <Heading title="СТО / рембаза" roleArt="service" roleIcon="service" description={data.data?.center?.name||'Входящие обращения, ремонт, ожидание и выдача транспорта'}/>
@@ -570,7 +580,8 @@ function ServiceDeskAccount(){
         {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':mode==='ready'&&delivery!=='all'?'В выбранном состоянии выдачи заявок нет.':'Заявок в этом разделе нет.'}</Empty>}
         {mode==='ready'&&delivery!=='all'&&!list.length&&buckets.ready.length>0&&<button className="btn ghost small" type="button" onClick={()=>{setDelivery('all');setChosen('')}}>Показать все заявки выдачи и расчёта</button>}</Pane>
         <Pane title={'Ожидаем приезд · '+expected.length}>{expected.map((b:any)=>
-          <RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName)} v={b.vehicle}
+          <RowItem stationQueue key={b.id} label={vehicleLabel(b.vehicle)}
+            info={[b.needName,stationArrivalLabel(b.whenDay,b.acceptTime)].filter(Boolean).join(' · ')} v={b.vehicle}
             href={'#/base/car/'+b.id} badge={text(b.statusName,'Ожидаем')}/>)}
           {!expected.length&&<Empty>Подтверждённых приездов сейчас нет.</Empty>}
         </Pane></>}
