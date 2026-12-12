@@ -45,7 +45,7 @@ const history=(rootId,kind,items,nextBefore=null)=>({rootId,kind,items,nextBefor
 const detail=(id,number)=>({root_id:id,multi:true,case_number:null,
   stages:[{id,number,service:'electric',status:'working',client_id:'client-'+id,client_name:'Синтетический клиент',
     created_at:'2026-11-25',vehicle_id:'vehicle-'+id}],
-  bookings:[{id:'linked-'+id,number:42,stage_no:null,center_name:'Тестовая СТО',status:'closed',need:'electric',when_day:'2026-12-12',when_time:'12:00',accept_time:'17:45'}],
+  bookings:[{id:'linked-'+id,number:42,stage_no:null,center_name:'Тестовая СТО',status:'waiting_part',need:'electric',when_day:'2026-12-12',when_time:'12:00',accept_time:'17:45'}],
   vehicle:{id:'vehicle-'+id,brand:'DAF',model:'XF',plate:'ТЕСТ',owner_id:'client-'+id},
   ecu_referrals:[],moderation:[],events:[],chat:[],notes:[],payments:[],payouts:[],
   vehicle_history:[],vehicle_history_bookings:[]});
@@ -99,6 +99,10 @@ try{
   await settle(second,listPage([listRow('case-B',702)]));
   await row(702).waitFor();
   assert.equal(await btn('Следующая страница').isDisabled(),true);
+  await btn('Обновить').click();
+  await settle(second,listPage([listRow('case-B',702)]));
+  await row(702).waitFor();
+  assert.ok(await page.getByText('Страница 2',{exact:true}).isVisible());
   const retryDialog=page.getByRole('dialog',{name:'Подробности заявки'});
   const retryDetail=retryDialog.getByRole('button',{name:'Повторить загрузку обращения',exact:true});
   const busyDetail=retryDialog.getByRole('button',{name:'Подробности загружаются…',exact:true});
@@ -175,6 +179,9 @@ try{
   await back.waitFor();
   await dialog.getByText('Запрошено клиентом',{exact:true}).waitFor();
   await dialog.getByText('Подтверждено СТО',{exact:true}).waitFor();
+  await dialog.getByText('Ждём запчасть',{exact:true}).waitFor();
+  await dialog.getByText('Электрика',{exact:true}).waitFor();
+  await dialog.getByText('2026-12-12 · 12:00',{exact:true}).waitFor();
   assert.ok(await dialog.getByText('17:45',{exact:true}).isVisible());
   await back.press('Enter');
   await bookingOrigin.waitFor();
@@ -221,6 +228,7 @@ try{
   const noteUrl='/api/admin/cases/case-A/notes', detailA='/api/admin/cases/case-A';
   const posts=()=>page.evaluate(path=>window.__caseMock.pending.filter(x=>x.path===path).map(x=>x.body),noteUrl);
   const text='Учебная заметка с повтором';
+  const beforeNoteReads=await reads();
   await note.fill(text);
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'hidden'});
@@ -233,11 +241,22 @@ try{
   assert.equal(firstWrite.comment,text);assert.equal(await note.isDisabled(),true);
   await settle(noteUrl,'Потерянный ответ записи',true);
   await settle(detailA,detail('case-A',701));
+  await btn('Сверить журнал без записи',dialog).click();
+  await settle(detailA,detail('case-A',701));
+  await btn('Повторить с тем же ключом',dialog).waitFor();
+  assert.equal((await posts()).length,1,'explicit verification sends no write');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await row(701).click();await settle(detailA,detail('case-A',701));
+  await btn('Журнал',dialog).click();
+  assert.equal(await note.inputValue(),text,'uncertain operation survives closing the case');
+  assert.equal(await note.isDisabled(),true);
   await btn('Повторить с тем же ключом',dialog).click();await wait(noteUrl);
   assert.deepEqual((await posts())[1],firstWrite,'retry keeps exact payload and key');
   await settle(noteUrl,{ok:true,root_id:'case-A',operationId:firstWrite.operationId});
   await settle(detailA,'Учебный 503 после подтверждения',true);
   await dialog.getByText('Сервер подтвердил сохранение заметки. Обновляем журнал.',{exact:true}).waitFor();
+  await dialog.getByText('Учебный 503 после подтверждения',{exact:true}).waitFor();
   await btn('Повторить загрузку обращения',dialog).click();
   const recorded={id:'note-1',actor_id:'admin-A',actor_name:'Тест',action:'admin.case_note',data:{comment:text,orderId:'case-A',operationId:firstWrite.operationId}};
   await settle(detailA,{...detail('case-A',701),notes:[recorded]});
@@ -251,6 +270,7 @@ try{
   await dialog.getByText('Сервер подтверждает запись заметки в журнале.',{exact:true}).waitFor();
   assert.equal(await note.inputValue(),'');assert.equal(await note.isDisabled(),false);
   assert.equal((await posts()).length,3);
+  assert.equal(await reads(),beforeNoteReads,'note recovery does not reset or refresh registry');
   await note.fill('Черновик первого администратора');
 
   // Closing/swapping account while an old private history GET is pending
