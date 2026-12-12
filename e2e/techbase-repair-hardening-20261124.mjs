@@ -350,3 +350,6 @@ try{
   ensure(errors.length===0,'React/browser errors: '+errors.join('; '));
   console.log('PASS: TechBase recovery, garage isolation, repair search races, draft retry and admin review ACL');
 }finally{await browser.close();}
+
+// Material filter acceptance runs on route-fulfilled data and the built app.
+await import('./techbase-material-empty-recovery-20261211.mjs');
