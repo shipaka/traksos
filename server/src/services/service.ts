@@ -32,6 +32,10 @@ const publicHandoff = (text:string) => maskPhones(text
 export const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров'];
 export const DECLINE = ['Нет такого специалиста', 'Нет мест', 'Не работаем с этой маркой'];
 
+export function validBookingClock(value:unknown):value is string {
+  return typeof value==='string' && /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
+}
+
 const msk = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
 /** Открыто ли сейчас по строке часов: «08:00–21:00», «22:00–06:00», «круглосуточно», «24/7» */
 export function openAt(hours: string | null | undefined, at: Date): boolean | null {
@@ -204,7 +208,11 @@ export class ServiceCenters {
     const notes = as === 'client' && !b.notes_public ? [] : b.notes;
     return {
       id: b.id, number: b.number, status: b.status, statusName: STATUS_NAME[b.status], need: b.need, needName: NEEDS[b.need] ?? b.need,
-      whenDay: b.booking_day, whenTime: b.when_time, acceptTime: b.accept_time, arrival: b.arrival, comment: b.comment,
+      whenDay: b.booking_day,
+      whenTime: validBookingClock(b.when_time)?b.when_time:null,
+      acceptTime: validBookingClock(b.accept_time)?b.accept_time:null,
+      whenTimeInvalid: b.when_time!=null&&b.when_time!==''&&!validBookingClock(b.when_time),
+      acceptTimeInvalid: b.accept_time!=null&&b.accept_time!==''&&!validBookingClock(b.accept_time), arrival: b.arrival, comment: b.comment,
       vehicle: b.vehicle, vehicleId: b.vehicle_id, garageTrailerId:b.garage_trailer_id??null,trailer:b.trailer_snapshot??null, clarifyQ: b.clarify_q, clientAnswer: b.client_answer, declineReason: b.decline_reason,
       partsAmount: b.amount == null ? null : Number(b.parts_amount ?? 0),
       feeBaseAmount: b.amount == null ? null : (b.payment_required ? Number(b.fee_base_amount ?? 0) : Number(b.amount)-Number(b.parts_amount ?? 0)),
@@ -335,6 +343,7 @@ export class ServiceCenters {
     const allowed = "status in ('new','clarify')";
     if (p.action === 'accept') {
       const time = p.time?.trim() || b.when_time || null;
+      if(time!==null&&!validBookingClock(time))throw bad('invalid_booking_time','Укажите действительное время в формате ЧЧ:ММ (00:00–23:59)');
       const updated = await this.db.one<any>(
         `update service_bookings set status='expected', accept_time=$2, updated_at=now()
           where id=$1 and ${allowed} returning *, to_char(when_day, 'YYYY-MM-DD') as booking_day`, [id, time]);
