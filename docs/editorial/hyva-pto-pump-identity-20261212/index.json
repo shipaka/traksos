@@ -1,0 +1,1399 @@
+{
+  "status": "editorial_draft_no_import",
+  "source": {
+    "title": "Hyva PDCL‑0390",
+    "pdf": "https://www.hyva.com/contentassets/efd96373165a450499fda9e60ea93739/0390-hydraulic-tipping-solutions-catalogue-v2-e_lr.pdf",
+    "physical_pages": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ]
+  },
+  "navigation": {
+    "techbase": "Гидравлика кузова → Hyva → КОМ и насосы",
+    "mini": "Справочники → Узлы → Hyva → КОМ и насосы"
+  },
+  "parts": [
+    {
+      "part": "14562005",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 1,
+      "mark": "035L-BI-4H-BRITE",
+      "delivery_nominal_in": "3/4",
+      "suction_nominal_in": "3/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562010",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 2,
+      "mark": "052L-BI-4H5-BRITE",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562015",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 3,
+      "mark": "061L-BI-4H5-BRITE",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14571224",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 4,
+      "mark": "082L-BI-4H5-2S",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562091",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 5,
+      "mark": "082L-BI-4H5-2R",
+      "delivery_nominal_in": "1 1/4",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562325",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 6,
+      "mark": "082L-BI-4H",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562030",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 7,
+      "mark": "092L-BI-4H5-BR",
+      "delivery_nominal_in": "1 1/4",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562093",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 8,
+      "mark": "100L-BI-4H5-2R",
+      "delivery_nominal_in": "1 1/4",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562095",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 9,
+      "mark": "100L-BI-4H5-2S",
+      "delivery_nominal_in": "1 1/4",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14562036",
+      "group": "gear-4h",
+      "page": 23,
+      "row": 10,
+      "mark": "113L-BI-4H5-4P",
+      "delivery_nominal_in": "1 1/4",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "02460001",
+      "group": "gear-seal",
+      "page": 23,
+      "row": 1,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "02460005",
+      "group": "gear-seal",
+      "page": 23,
+      "row": 2,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "02460007",
+      "group": "gear-seal",
+      "page": 23,
+      "row": 3,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14600100",
+      "group": "gear-seal",
+      "page": 23,
+      "row": 4,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14624850",
+      "group": "gear-seal",
+      "page": 23,
+      "row": 5,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14563028",
+      "group": "gear-3h",
+      "page": 23,
+      "row": 1,
+      "mark": "020L-BI-3H",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14563033",
+      "group": "gear-3h",
+      "page": 23,
+      "row": 2,
+      "mark": "025L-BI-3H",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14563043",
+      "group": "gear-3h",
+      "page": 23,
+      "row": 3,
+      "mark": "032L-BI-3H",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14563034",
+      "group": "gear-3h",
+      "page": 23,
+      "row": 4,
+      "mark": "035L-BI-3H",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14563052",
+      "group": "gear-3h",
+      "page": 23,
+      "row": 5,
+      "mark": "052L-BI-3H",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14563061",
+      "group": "gear-3h",
+      "page": 23,
+      "row": 6,
+      "mark": "061L-BI-3H",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14563082",
+      "group": "gear-3h",
+      "page": 23,
+      "row": 7,
+      "mark": "082L-BI-3H",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021419601",
+      "group": "pump-adaptor",
+      "page": 23,
+      "row": 1,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021419605",
+      "group": "pump-adaptor",
+      "page": 23,
+      "row": 2,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021415006",
+      "group": "pump-adaptor",
+      "page": 23,
+      "row": 3,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021415022",
+      "group": "pump-adaptor",
+      "page": 23,
+      "row": 4,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "02050010H",
+      "group": "pump-adaptor",
+      "page": 23,
+      "row": 5,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569305",
+      "group": "piston-single",
+      "page": 25,
+      "row": 11,
+      "mark": "084L-LH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569300",
+      "group": "piston-single",
+      "page": 25,
+      "row": 12,
+      "mark": "084L-RH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569315",
+      "group": "piston-single",
+      "page": 25,
+      "row": 13,
+      "mark": "096L-LH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569310",
+      "group": "piston-single",
+      "page": 25,
+      "row": 14,
+      "mark": "096L-RH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569325",
+      "group": "piston-single",
+      "page": 25,
+      "row": 15,
+      "mark": "108L-LH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569320",
+      "group": "piston-single",
+      "page": 25,
+      "row": 16,
+      "mark": "108L-RH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569225",
+      "group": "piston-single",
+      "page": 25,
+      "row": 17,
+      "mark": "130L-LH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "14569223",
+      "group": "piston-single",
+      "page": 25,
+      "row": 18,
+      "mark": "130L-RH-4H-BAHP",
+      "delivery_nominal_in": "1",
+      "suction_nominal_in": "1 1/4",
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021215010",
+      "group": "pto",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021457000",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021313000",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021215022",
+      "group": "pto",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021463000",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021313010",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021313001",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021211076",
+      "group": "pto",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021465006",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021211071",
+      "group": "pto",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021461000",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021211075",
+      "group": "pto",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "02090469H",
+      "group": "pto",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "02090470H",
+      "group": "pto",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021307002",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021301000",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021314000",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021464002",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021314002",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021416001",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021314005",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021464004",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021314004",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021464000",
+      "group": "mount_kit",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021314049",
+      "group": "quill_shaft",
+      "page": 21,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "021430005",
+      "group": "pto-adaptor",
+      "page": 21,
+      "row": 1,
+      "editable_status": "catalogue_reference_only"
+    },
+    {
+      "part": "02050531H",
+      "group": "pto-adaptor",
+      "page": 21,
+      "row": 2,
+      "editable_status": "catalogue_reference_only"
+    }
+  ],
+  "gearbox_catalogue_options": [
+    {
+      "id": "volvo-01",
+      "gearbox_group": "Volvo",
+      "gearbox_label": "VT 2412",
+      "source_page": 21,
+      "source_row": 1,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021457000",
+      "quill_shaft": "021313000",
+      "catalogue_quill_mm": 261
+    },
+    {
+      "id": "volvo-02",
+      "gearbox_group": "Volvo",
+      "gearbox_label": "VT 2412",
+      "source_page": 21,
+      "source_row": 2,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021313000",
+      "catalogue_quill_mm": 261
+    },
+    {
+      "id": "volvo-03",
+      "gearbox_group": "Volvo",
+      "gearbox_label": "VT 2412 + IT",
+      "source_page": 21,
+      "source_row": 3,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021457000",
+      "quill_shaft": "021313010",
+      "catalogue_quill_mm": 297
+    },
+    {
+      "id": "volvo-04",
+      "gearbox_group": "Volvo",
+      "gearbox_label": "VT 2412 + IT",
+      "source_page": 21,
+      "source_row": 4,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021313010",
+      "catalogue_quill_mm": 297
+    },
+    {
+      "id": "volvo-05",
+      "gearbox_group": "Volvo",
+      "gearbox_label": "AT 2612",
+      "source_page": 21,
+      "source_row": 5,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021457000",
+      "quill_shaft": "021313001",
+      "catalogue_quill_mm": 225.3
+    },
+    {
+      "id": "volvo-06",
+      "gearbox_group": "Volvo",
+      "gearbox_label": "AT 2612",
+      "source_page": 21,
+      "source_row": 6,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021313001",
+      "catalogue_quill_mm": 225.3
+    },
+    {
+      "id": "scania-01",
+      "gearbox_group": "Scania",
+      "gearbox_label": "GR 875/905 | GRS 895/905",
+      "source_page": 21,
+      "source_row": 1,
+      "catalogue_option_nm": 450,
+      "rear_pto": "021211076",
+      "mount_kit": "021465006"
+    },
+    {
+      "id": "scania-02",
+      "gearbox_group": "Scania",
+      "gearbox_label": "GRS 890 | GRS 900 | GRS 920",
+      "source_page": 21,
+      "source_row": 2,
+      "catalogue_option_nm": 480,
+      "rear_pto": "021211071",
+      "mount_kit": "021461000"
+    },
+    {
+      "id": "scania-03",
+      "gearbox_group": "Scania",
+      "gearbox_label": "GRSO 905",
+      "source_page": 21,
+      "source_row": 3,
+      "catalogue_option_nm": 370,
+      "rear_pto": "021211075",
+      "mount_kit": "021465006"
+    },
+    {
+      "id": "scania-05",
+      "gearbox_group": "Scania",
+      "gearbox_label": "GR905-GRS905",
+      "source_page": 21,
+      "source_row": 5,
+      "side_pto": "02090469H"
+    },
+    {
+      "id": "scania-06",
+      "gearbox_group": "Scania",
+      "gearbox_label": "GRSO 905",
+      "source_page": 21,
+      "source_row": 6,
+      "side_pto": "02090470H"
+    },
+    {
+      "id": "mercedes-01",
+      "gearbox_group": "Mercedes",
+      "gearbox_label": "G 22-16",
+      "source_page": 21,
+      "source_row": 1,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021457000",
+      "quill_shaft": "021307002",
+      "catalogue_quill_mm": 249
+    },
+    {
+      "id": "mercedes-02",
+      "gearbox_group": "Mercedes",
+      "gearbox_label": "G 22-16",
+      "source_page": 21,
+      "source_row": 2,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021307002",
+      "catalogue_quill_mm": 249
+    },
+    {
+      "id": "mercedes-03",
+      "gearbox_group": "Mercedes",
+      "gearbox_label": "G 22-16 IT",
+      "source_page": 21,
+      "source_row": 3,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021457000",
+      "quill_shaft": "021301000",
+      "catalogue_quill_mm": 275
+    },
+    {
+      "id": "mercedes-04",
+      "gearbox_group": "Mercedes",
+      "gearbox_label": "G 22-16 IT",
+      "source_page": 21,
+      "source_row": 4,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021301000",
+      "catalogue_quill_mm": 275
+    },
+    {
+      "id": "zf-01",
+      "gearbox_group": "ZF",
+      "gearbox_label": "16S-1620 TD",
+      "source_page": 21,
+      "source_row": 1,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021457000",
+      "quill_shaft": "021314000",
+      "catalogue_quill_mm": 213.5
+    },
+    {
+      "id": "zf-02",
+      "gearbox_group": "ZF",
+      "gearbox_label": "16S-1620 TD",
+      "source_page": 21,
+      "source_row": 2,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021314000",
+      "catalogue_quill_mm": 213.5
+    },
+    {
+      "id": "zf-03",
+      "gearbox_group": "ZF",
+      "gearbox_label": "16S-1621 TD+IT",
+      "source_page": 21,
+      "source_row": 3,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021464002",
+      "quill_shaft": "021314002",
+      "catalogue_quill_mm": 248.5
+    },
+    {
+      "id": "zf-04",
+      "gearbox_group": "ZF",
+      "gearbox_label": "16S-1621 TD+IT",
+      "source_page": 21,
+      "source_row": 4,
+      "catalogue_option_nm": 250,
+      "pto": "021215022",
+      "mount_kit": "021416001",
+      "quill_shaft": "021314002",
+      "catalogue_quill_mm": 248.5
+    },
+    {
+      "id": "zf-05",
+      "gearbox_group": "ZF",
+      "gearbox_label": "12AS-2330 TD",
+      "source_page": 21,
+      "source_row": 5,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021457000",
+      "quill_shaft": "021314005",
+      "catalogue_quill_mm": 248.5
+    },
+    {
+      "id": "zf-06",
+      "gearbox_group": "ZF",
+      "gearbox_label": "12AS-2330 TD",
+      "source_page": 21,
+      "source_row": 6,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021314005",
+      "catalogue_quill_mm": 248.5
+    },
+    {
+      "id": "zf-07",
+      "gearbox_group": "ZF",
+      "gearbox_label": "12AS2331 TD+IT",
+      "source_page": 21,
+      "source_row": 7,
+      "catalogue_option_nm": 1000,
+      "pto": "021215010",
+      "mount_kit": "021464004",
+      "quill_shaft": "021314004",
+      "catalogue_quill_mm": 272.5
+    },
+    {
+      "id": "zf-08",
+      "gearbox_group": "ZF",
+      "gearbox_label": "12AS2331 TD+IT",
+      "source_page": 21,
+      "source_row": 8,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021464000",
+      "quill_shaft": "021314004",
+      "catalogue_quill_mm": 272.5
+    },
+    {
+      "id": "zf-09",
+      "gearbox_group": "ZF",
+      "gearbox_label": "16TX-1640 TD",
+      "source_page": 21,
+      "source_row": 9,
+      "catalogue_option_nm": 300,
+      "pto": "021215022",
+      "mount_kit": "021463000",
+      "quill_shaft": "021314049"
+    }
+  ],
+  "relations": [
+    {
+      "from": "volvo-01",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "volvo-01",
+      "to": "021457000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "volvo-01",
+      "to": "021313000",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "volvo-02",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "volvo-02",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "volvo-02",
+      "to": "021313000",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "volvo-03",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "volvo-03",
+      "to": "021457000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "volvo-03",
+      "to": "021313010",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "volvo-04",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "volvo-04",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "volvo-04",
+      "to": "021313010",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "volvo-05",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 5
+    },
+    {
+      "from": "volvo-05",
+      "to": "021457000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 5
+    },
+    {
+      "from": "volvo-05",
+      "to": "021313001",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 5
+    },
+    {
+      "from": "volvo-06",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 6
+    },
+    {
+      "from": "volvo-06",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 6
+    },
+    {
+      "from": "volvo-06",
+      "to": "021313001",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 6
+    },
+    {
+      "from": "scania-01",
+      "to": "021211076",
+      "role": "rear_pto",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "scania-01",
+      "to": "021465006",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "scania-02",
+      "to": "021211071",
+      "role": "rear_pto",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "scania-02",
+      "to": "021461000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "scania-03",
+      "to": "021211075",
+      "role": "rear_pto",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "scania-03",
+      "to": "021465006",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "scania-05",
+      "to": "02090469H",
+      "role": "side_pto",
+      "page": 21,
+      "row": 5
+    },
+    {
+      "from": "scania-06",
+      "to": "02090470H",
+      "role": "side_pto",
+      "page": 21,
+      "row": 6
+    },
+    {
+      "from": "mercedes-01",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "mercedes-01",
+      "to": "021457000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "mercedes-01",
+      "to": "021307002",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "mercedes-02",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "mercedes-02",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "mercedes-02",
+      "to": "021307002",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "mercedes-03",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "mercedes-03",
+      "to": "021457000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "mercedes-03",
+      "to": "021301000",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "mercedes-04",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "mercedes-04",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "mercedes-04",
+      "to": "021301000",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "zf-01",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "zf-01",
+      "to": "021457000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "zf-01",
+      "to": "021314000",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 1
+    },
+    {
+      "from": "zf-02",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "zf-02",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "zf-02",
+      "to": "021314000",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 2
+    },
+    {
+      "from": "zf-03",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "zf-03",
+      "to": "021464002",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "zf-03",
+      "to": "021314002",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 3
+    },
+    {
+      "from": "zf-04",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "zf-04",
+      "to": "021416001",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "zf-04",
+      "to": "021314002",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 4
+    },
+    {
+      "from": "zf-05",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 5
+    },
+    {
+      "from": "zf-05",
+      "to": "021457000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 5
+    },
+    {
+      "from": "zf-05",
+      "to": "021314005",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 5
+    },
+    {
+      "from": "zf-06",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 6
+    },
+    {
+      "from": "zf-06",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 6
+    },
+    {
+      "from": "zf-06",
+      "to": "021314005",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 6
+    },
+    {
+      "from": "zf-07",
+      "to": "021215010",
+      "role": "pto",
+      "page": 21,
+      "row": 7
+    },
+    {
+      "from": "zf-07",
+      "to": "021464004",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 7
+    },
+    {
+      "from": "zf-07",
+      "to": "021314004",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 7
+    },
+    {
+      "from": "zf-08",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 8
+    },
+    {
+      "from": "zf-08",
+      "to": "021464000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 8
+    },
+    {
+      "from": "zf-08",
+      "to": "021314004",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 8
+    },
+    {
+      "from": "zf-09",
+      "to": "021215022",
+      "role": "pto",
+      "page": 21,
+      "row": 9
+    },
+    {
+      "from": "zf-09",
+      "to": "021463000",
+      "role": "mount_kit",
+      "page": 21,
+      "row": 9
+    },
+    {
+      "from": "zf-09",
+      "to": "021314049",
+      "role": "quill_shaft",
+      "page": 21,
+      "row": 9
+    },
+    {
+      "from": "14600100",
+      "to": "14562325",
+      "role": "catalogue_exact_pump_for_seal",
+      "page": 23,
+      "row": 4
+    }
+  ],
+  "hold_identity": [
+    {
+      "part": "14569025",
+      "group": "piston-single",
+      "mark": "034L-LH-4H-BA",
+      "page": 25,
+      "row": 1
+    },
+    {
+      "part": "14569020",
+      "group": "piston-single",
+      "mark": "034L-RH-4H-BA",
+      "page": 25,
+      "row": 2
+    },
+    {
+      "part": "14569017",
+      "group": "piston-single",
+      "mark": "040L-LH-4H-BA",
+      "page": 25,
+      "row": 3
+    },
+    {
+      "part": "14569016",
+      "group": "piston-single",
+      "mark": "040L-RH-4H-BA",
+      "page": 25,
+      "row": 4
+    },
+    {
+      "part": "14569001",
+      "group": "piston-single",
+      "mark": "047L-LH-4H-BA",
+      "page": 25,
+      "row": 5
+    },
+    {
+      "part": "14569000",
+      "group": "piston-single",
+      "mark": "047L-RH-4H-BA",
+      "page": 25,
+      "row": 6
+    },
+    {
+      "part": "14569005",
+      "group": "piston-single",
+      "mark": "064L-LH-4H-BA",
+      "page": 25,
+      "row": 7
+    },
+    {
+      "part": "14569004",
+      "group": "piston-single",
+      "mark": "064L-RH-4H-BA",
+      "page": 25,
+      "row": 8
+    },
+    {
+      "part": "14569007",
+      "group": "piston-single",
+      "mark": "080L-LH-4H-BA",
+      "page": 25,
+      "row": 9
+    },
+    {
+      "part": "14569006",
+      "group": "piston-single",
+      "mark": "080L-RH-4H-BA",
+      "page": 25,
+      "row": 10
+    },
+    {
+      "part": "14569025",
+      "group": "piston-twin",
+      "mark": "F2-042L/042L-R-4H",
+      "page": 25,
+      "row": 1
+    },
+    {
+      "part": "14569020",
+      "group": "piston-twin",
+      "mark": "F2-042L/042L-L-4H",
+      "page": 25,
+      "row": 2
+    },
+    {
+      "part": "14569017",
+      "group": "piston-twin",
+      "mark": "F2-053L/053L-R-4H",
+      "page": 25,
+      "row": 3
+    },
+    {
+      "part": "14569016",
+      "group": "piston-twin",
+      "mark": "F2-053L/053L-L-4H",
+      "page": 25,
+      "row": 4
+    },
+    {
+      "part": "14569001",
+      "group": "piston-twin",
+      "mark": "F2-055L/028L-R-4H",
+      "page": 25,
+      "row": 5
+    },
+    {
+      "part": "14569000",
+      "group": "piston-twin",
+      "mark": "F2-055L/028L-L-4H",
+      "page": 25,
+      "row": 6
+    },
+    {
+      "part": "14569005",
+      "group": "piston-twin",
+      "mark": "F2-070L/070L-RL-4H",
+      "page": 25,
+      "row": 7
+    },
+    {
+      "part": "14569004",
+      "group": "piston-twin",
+      "mark": "F2-070L/070L-L-4H",
+      "page": 25,
+      "row": 8
+    },
+    {
+      "part": "14569007",
+      "group": "piston-twin",
+      "mark": "F2-070L/035L-R-4H",
+      "page": 25,
+      "row": 9
+    },
+    {
+      "part": "14569006",
+      "group": "piston-twin",
+      "mark": "F2-070L/035L-L-4H",
+      "page": 25,
+      "row": 10
+    },
+    {
+      "part": "02090471H",
+      "group": "gearbox-label",
+      "mark": "GR 975-895",
+      "page": 21,
+      "row": 4
+    }
+  ],
+  "hold_fields": [
+    {
+      "part": "14562005",
+      "field": "working_pressure",
+      "reason": "Страница 23 и карточка изготовителя указывают разные значения; поле не индексируется.",
+      "source": "https://www.hyva.com/en-id/tipping-solutions/pumps/gear-pump/gear-pump-035l-bi-4h-brite/"
+    },
+    {
+      "part": "021314049",
+      "field": "quill_length",
+      "reason": "На странице 21 есть номер вала, длина не указана."
+    }
+  ],
+  "excluded_claims": [
+    "vehicle_vin_fitment",
+    "swap_equivalence",
+    "pump_rotation_from_ocr",
+    "pressure_setting",
+    "installation_procedure"
+  ]
+}
