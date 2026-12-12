@@ -1,0 +1,285 @@
+{
+  "status": "editorial_draft_only",
+  "market": "AU",
+  "vehicle_family": "Hino 300",
+  "variants": [
+    {
+      "code": "XKU655R-WKVMVQ3",
+      "model": "616",
+      "cab": "STD",
+      "base_mm": 3375,
+      "era": "au-2026-hybrid",
+      "powertrain": "hybrid",
+      "transmission": "AMT",
+      "card": "au-hybrid-2026-lv",
+      "source": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+      "source_column": 1
+    },
+    {
+      "code": "XKU710R-WKVMVQ3",
+      "model": "616",
+      "cab": "Wide",
+      "base_mm": 3430,
+      "era": "au-2026-hybrid",
+      "powertrain": "hybrid",
+      "transmission": "AMT",
+      "card": "au-hybrid-2026-lv",
+      "source": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+      "source_column": 2
+    },
+    {
+      "code": "XKU710R-WKVQVQ3",
+      "model": "716",
+      "cab": "Wide",
+      "base_mm": 3430,
+      "era": "au-2026-hybrid",
+      "powertrain": "hybrid",
+      "transmission": "AMT",
+      "card": "au-hybrid-2026-lv",
+      "source": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+      "source_column": 3
+    },
+    {
+      "code": "XKU720R-WKVQVQ3",
+      "model": "716",
+      "cab": "Wide",
+      "base_mm": 3870,
+      "era": "au-2026-hybrid",
+      "powertrain": "hybrid",
+      "transmission": "AMT",
+      "card": "au-hybrid-2026-lv",
+      "source": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+      "source_column": 4
+    },
+    {
+      "code": "XKU710R-WKTVQVQ3",
+      "model": "916",
+      "cab": "Wide",
+      "base_mm": 3430,
+      "era": "au-2026-hybrid",
+      "powertrain": "hybrid",
+      "transmission": "AMT",
+      "card": "au-hybrid-2026-lv",
+      "source": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+      "source_column": 5
+    },
+    {
+      "code": "XKU720R-WKTVQVQ3",
+      "model": "916",
+      "cab": "Wide",
+      "base_mm": 3870,
+      "era": "au-2026-hybrid",
+      "powertrain": "hybrid",
+      "transmission": "AMT",
+      "card": "au-hybrid-2026-lv",
+      "source": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=4",
+      "source_column": 6
+    },
+    {
+      "code": "XZU720R-QKTMSQ3",
+      "model": "616",
+      "cab": "Crew Cab",
+      "era": "au-crew-book-0319",
+      "powertrain": "diesel",
+      "transmission": "AT",
+      "card": "au-crew-0319-lv",
+      "source": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+      "source_column": 1
+    },
+    {
+      "code": "XZU720R-QKFMTQ3",
+      "model": "617",
+      "cab": "Crew Cab",
+      "era": "au-crew-book-0319",
+      "powertrain": "diesel",
+      "transmission": "MT",
+      "card": "au-crew-0319-lv",
+      "source": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+      "source_column": 2
+    },
+    {
+      "code": "XZU720R-QKTQSQ3",
+      "model": "716",
+      "cab": "Crew Cab",
+      "era": "au-crew-book-0319",
+      "powertrain": "diesel",
+      "transmission": "AT",
+      "card": "au-crew-0319-lv",
+      "source": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+      "source_column": 3
+    },
+    {
+      "code": "XZU730R-QKTRSQ3",
+      "model": "816",
+      "cab": "Crew Cab",
+      "era": "au-crew-book-0319",
+      "powertrain": "diesel",
+      "transmission": "AT",
+      "card": "au-crew-0319-lv",
+      "source": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+      "source_column": 5
+    },
+    {
+      "code": "XZU730R-QKFTTQ3",
+      "model": "917",
+      "cab": "Crew Cab",
+      "era": "au-crew-book-0319",
+      "powertrain": "diesel",
+      "transmission": "MT",
+      "card": "au-crew-0319-lv",
+      "source": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4",
+      "source_column": 6
+    }
+  ],
+  "cards": {
+    "au-hybrid-2026-lv": {
+      "supply_v_nominal": 24,
+      "negative_earth": true,
+      "aux_battery_count": 2,
+      "aux_battery_each_v": 12,
+      "aux_battery_each_ah": 60,
+      "aux_battery_marking": "55D23L",
+      "charge_rated_a": 80,
+      "charging_type": "hybrid_system",
+      "starting_type": "hybrid_system",
+      "head_and_fog": "LED",
+      "wiring": null,
+      "locator": "https://www.hino.com.au/uploads/spec/hino-300-716-wide-hybrid/#page=3"
+    },
+    "au-crew-0319-lv": {
+      "supply_v_nominal": 24,
+      "negative_earth": true,
+      "aux_battery_count": 2,
+      "aux_battery_each_v": 12,
+      "aux_batteries_series": true,
+      "charge_rated_a": 80,
+      "charging_type": "alternator_with_built_in_rectifier_and_regulator",
+      "starting_type": "separate_starter",
+      "starter_v_nominal": 24,
+      "starter_kw": 4.5,
+      "head_and_fog": "halogen",
+      "wiring": null,
+      "locator": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=2",
+      "lights_locator": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=3"
+    }
+  },
+  "coverage_gaps": [
+    {
+      "model": "717",
+      "cab": "Crew Cab",
+      "era": "au-crew-book-0319",
+      "observed": "XZU730-QKFQTQ3",
+      "reason": "source_text_omits_R_verify_visual_or_plate",
+      "source": "https://www.hino.com.au/uploads/pdf/specification/HS300CREW-0319_WEB.PDF#page=4"
+    },
+    {
+      "model": "616",
+      "cab": "STD",
+      "era": "au-2026-diesel",
+      "reason": "catalogue_only_no_exact_sheet",
+      "source": "https://www.hino.com.au/300/300-series/#specifications"
+    },
+    {
+      "model": "616",
+      "cab": "Wide",
+      "era": "au-2026-diesel",
+      "reason": "catalogue_only_no_exact_sheet",
+      "source": "https://www.hino.com.au/300/300-series/#specifications"
+    },
+    {
+      "model": "716",
+      "cab": "Wide",
+      "era": "au-2026-diesel",
+      "reason": "catalogue_only_no_exact_sheet",
+      "source": "https://www.hino.com.au/300/300-series/#specifications"
+    },
+    {
+      "model": "816",
+      "cab": "Wide",
+      "era": "au-2026-diesel",
+      "reason": "catalogue_only_no_exact_sheet",
+      "source": "https://www.hino.com.au/300/300-series/#specifications"
+    },
+    {
+      "model": "816",
+      "era": "au-my20-crew-chassis",
+      "observed": "XZU730R-ZKTRSQ3",
+      "reason": "CH-7 lists this separately; header associates 816 only with ZKTSSQ3; no interchangeable alias",
+      "source": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=3"
+    }
+  ],
+  "chassis_drawings": [
+    {
+      "model": "616",
+      "transmission": "AT",
+      "base_mm": 3870,
+      "code": "XZU720R-ZKTMSQ3",
+      "drawing": "CH-6",
+      "era": "au-my20-crew-chassis",
+      "source": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1",
+      "electrical_card": null
+    },
+    {
+      "model": "617",
+      "transmission": "MT",
+      "base_mm": 3870,
+      "code": "XZU720R-ZKFMTQ3",
+      "drawing": "CH-6",
+      "era": "au-my20-crew-chassis",
+      "source": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1",
+      "electrical_card": null
+    },
+    {
+      "model": "716",
+      "transmission": "AT",
+      "base_mm": 4200,
+      "code": "XZU730R-ZKTQSQ3",
+      "drawing": "CH-7",
+      "era": "au-my20-crew-chassis",
+      "source": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1",
+      "electrical_card": null
+    },
+    {
+      "model": "717",
+      "transmission": "MT",
+      "base_mm": 4200,
+      "code": "XZU730R-ZKFQTQ3",
+      "drawing": "CH-7",
+      "era": "au-my20-crew-chassis",
+      "source": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1",
+      "electrical_card": null
+    },
+    {
+      "model": "816",
+      "transmission": "AT",
+      "base_mm": 4200,
+      "code": "XZU730R-ZKTSSQ3",
+      "drawing": "CH-7",
+      "era": "au-my20-crew-chassis",
+      "source": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1",
+      "electrical_card": null
+    },
+    {
+      "model": "917",
+      "transmission": "MT",
+      "base_mm": 4200,
+      "code": "XZU730R-ZKFTTQ3",
+      "drawing": "CH-7",
+      "era": "au-my20-crew-chassis",
+      "source": "https://www.hino.com.au/uploads/pdf/specificationchassis/4L_CREW_CAB_RANGE_%289%29.pdf#page=1",
+      "electrical_card": null
+    }
+  ],
+  "aliases": {},
+  "crosswalks": {
+    "autocom": null,
+    "delphi": null,
+    "spn_fmi": null
+  },
+  "not_for_import": [
+    "catalogue_not_a_wiring_diagram",
+    "no_UNCONFIRMED_harness",
+    "no_country_or_generation_fallback",
+    "no_hybrid_HV_work"
+  ]
+}
