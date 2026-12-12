@@ -19,6 +19,7 @@ import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
 import {vehiclePlateSearchKey} from './vehiclePlateSearch.ts';
 import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
+import { isSubmittedPerformerReview, performerReviewLabel, performerOfferPlace } from './performerReviewSearch20261211.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
 
@@ -79,7 +80,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   </main>;
 
   if (compact && !background) return <MobilePerformerWork p={p} personName={me?.name ?? undefined} ratingLabel={ownRatingLabel(me)}
-    active={jobs.error?[]:active} awaiting={jobs.error?[]:toReview} jobs={jobs.error?[]:(jobs.data ?? [])} incoming={auctions.error?[]:auctions.data??[]}
+    active={jobs.error?[]:active} awaiting={jobs.error?[]:(jobs.data ?? []).filter(isSubmittedPerformerReview)} jobs={jobs.error?[]:(jobs.data ?? [])} incoming={auctions.error?[]:auctions.data??[]}
     onOfferDone={auctions.reload} balance={balance.data} online={online} jobsError={jobs.error}
     offersError={auctions.error} jobsLoading={!jobs.data&&!jobs.error} offersLoading={!auctions.data&&!auctions.error} onJobsRetry={jobs.reload}
     />;
@@ -188,13 +189,21 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
   const [shown,setShown]=useState<{key:string;limit:number}|null>(null);
   const newResult=useRef<HTMLElement|null>(null);
   const focusNewResult=useRef(false);
+  const focusedIntent=useRef(0);
+  const incomingResults=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     if(!intent.count) return;
     setScope(intent.scope);
     setQuery('');
     setExpanded(true);
-    document.getElementById('work-mobile-search')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   },[intent.count,intent.scope]);
+  useLayoutEffect(()=>{
+    const target=incomingResults.current;
+    if(!expanded||scope!=='incoming'||intent.scope!=='incoming'||!intent.count||focusedIntent.current===intent.count||!target)return;
+    focusedIntent.current=intent.count;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  },[expanded,scope,intent.count,intent.scope]);
   const normalize=(x:unknown)=>String(x??'').toLocaleLowerCase('ru-RU').trim();
   const needle=normalize(query);
   const plate=vehiclePlateSearchKey(query);
@@ -202,7 +211,7 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
     o.number,o.address,o.v_plate,o.v_brand,o.v_model,o.brand,o.problem,o.description,
   ].map(normalize).join(' ');
   const selected = scope==='incoming'
-    ? incoming.filter((o:any)=>[o.number,o.order_id,o.address,o.destination,o.brand,o.description,offerLabel(o)]
+    ? incoming.filter((o:any)=>[o.number,o.order_id,performerOfferPlace(o),o.destination,o.brand,o.description,offerLabel(o)]
         .map(normalize).join(' ').includes(needle))
     : jobs.filter((o:any)=>scope==='archive'
         ? ['completed','cancelled'].includes(o.status)
@@ -247,14 +256,14 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
         :'Только реально поступившие вам предложения'} · {readError?'данные не подтверждены':readLoading?'загрузка…':'найдено '+selected.length}
       </p>
       <div className="work-mobile-searchresults" role="region" aria-label="Найденные заявки"
-        id={scope==='incoming'?'work-mobile-incoming-results':undefined} tabIndex={-1}>
+        id={scope==='incoming'?'work-mobile-incoming-results':undefined} ref={scope==='incoming'?incomingResults:undefined} tabIndex={-1}>
         {readError?<p role="status">Не удалось загрузить список. Повторите чтение в рабочем столе.</p>:readLoading?<p role="status">Загружаем список…</p>:selected.length===0
           ? <p className="work-mobile-search-empty">Ничего не найдено. Проверьте номер или переключите фильтр.</p>
           : selected.slice(0,limit).map((o:any,index:number)=>scope==='incoming'
             ? <article key={o.order_id} className="work-mobile-search-result"
                 ref={index===moreFrom?newResult as React.Ref<HTMLElement>:undefined} tabIndex={index===moreFrom?-1:undefined}>
                 <b>{offerLabel(o)}</b>
-                <span className="note">{o.address||'Адрес в предложении'}{o.destination?' → '+o.destination:''}</span>
+                <span className="note">{performerOfferPlace(o)}{o.destination?' → '+o.destination:''}</span>
                 <MobileOfferBrief description={o.description}/>
                 <button type="button" className="btn ghost" aria-label={'К отклику: '+offerLabel(o)} onClick={()=>{
                   const card=document.getElementById(mobileOfferId(String(o.order_id)));
@@ -404,16 +413,16 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
       {incoming.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
         <div className="between"><b>{offerLabel(a)}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
-        <span className="note">{a.address || a.estimate?.zoneName || 'Адрес уточняется'}{a.destination?' → '+a.destination:''}</span>
+        <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
         <MobileOfferBrief description={a.description}/>
         <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
           onDone={onOfferDone}/></div>)}
     </section>}
     {awaiting.length>0 && <section className="work-mobile-list" aria-label="Сданные работы на проверке">
-      <h2>Ждём ответа клиента · {awaiting.length}</h2>
+      <h2>Сданные работы на проверке · {awaiting.length}</h2>
       {awaiting.map((o:any)=><a key={o.id} className="work-mobile-list-item"
         href={`#/order/${o.id}`}><strong>№{o.number}</strong>
-        <span>{o.unilateral_status==='disputed'?'Спор рассматривается':'Работа сдана — деньги не подтверждены'} ›</span></a>)}
+        <span>{performerReviewLabel(o)} ›</span></a>)}
     </section>}
     <a className="work-mobile-notices-link" href="#/notifications">Уведомления и сообщения <span aria-hidden="true">›</span></a>
     {balance && <div className="work-mobile-balance note">
@@ -776,7 +785,7 @@ function AuctionCallScreen({ call, onClose }: { call: any; onClose: () => void }
         {call.description && <div className="note" style={{ fontSize: 14 }}>{call.description}</div>}
       </div>
       <div className="stack" style={{ gap: 12 }}>
-        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} />
+        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} onConflict={() => { stopRing(); setSilent(true); }} />
         <button className="btn ghost" onClick={() => { stopRing(); onClose(); }}>Позже — заявка останется в «Заявки рядом»</button>
       </div>
     </div>

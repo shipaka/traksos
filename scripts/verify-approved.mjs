@@ -179,7 +179,8 @@ const unifiedBot = await read('web/src/trakbotMascot.css');
 const unifiedOrderPhoto = await read('web/src/approvedOrderTruck.tsx');
 const unifiedSceneStyle = await read('web/src/approvedEmptyScene.css');
 const unifiedServiceSceneStyle = await read('web/src/approvedServiceScene.css');
-const performerEmptySource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const performerCabinetsSource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const performerEmptySource=performerCabinetsSource.split('function PerformDesk(')[1]?.split('function SelectedServiceCase(')[0]??'';
 const performerEmptyStyle=await read('web/src/approvedPcCabinets20261120.css');
 expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.includes('data-orders="0"') &&
@@ -187,8 +188,13 @@ expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.split('jobs.error?null:!jobs.data?<LoadingBlock/>:').length===3 &&
   performerEmptySource.includes('aria-label="Состояние моих заявок"') &&
   performerEmptySource.includes('Следующие действия скрыты до успешной проверки.') &&
-  performerEmptySource.includes('!jobs.error&&<Calendar items={all}/>') &&
+  performerEmptySource.includes('const review=all.filter(isSubmittedPerformerReview);') &&
+  performerEmptySource.includes('const dispatch=all.filter(o=>!isSubmittedPerformerReview(o));') &&
+  performerEmptySource.includes('const planned=dispatch.filter(') &&
+  performerEmptySource.includes('!jobs.error&&<Calendar items={dispatch}/>') &&
   performerEmptySource.includes('!jobs.error&&<Calendar items={planned}/>') &&
+  !performerEmptySource.includes('<Calendar items={all}/>') &&
+  performerEmptySource.includes('Сданные работы на проверке · ') &&
   performerEmptySource.includes('onClick={jobs.reload}>Повторить загрузку моих заявок</button>') &&
   performerEmptySource.includes("onClick={()=>setMode('offers')}>Проверить предложения</button>") &&
   performerEmptyStyle.includes('.approved-pc-performer .approved-pc-shift-empty-body'),
