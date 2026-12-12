@@ -17,6 +17,15 @@ const tabs: {id:DetailTab;name:string}[] = [
   {id:'moderation',name:'Модерация'}, {id:'notes',name:'Журнал'}
 ];
 const date = (v?:string|null) => v?fmtTime(v):'Не зафиксировано';
+const caseOpeningMoscow = new Intl.DateTimeFormat('ru-RU', {
+  timeZone:'Europe/Moscow', day:'2-digit', month:'2-digit', year:'numeric',
+  hour:'2-digit', minute:'2-digit', hourCycle:'h23',
+});
+function CaseOpenedAt({value}:{value?:string|null}){
+  const instant=typeof value==='string'&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? new Date(value) : null;
+  if(!instant||!Number.isFinite(instant.getTime()))return <>Не зафиксировано</>;
+  return <time dateTime={instant.toISOString()}>{caseOpeningMoscow.format(instant)} МСК</time>;
+}
 const cash = (v?:number|null) => v==null?'Не подтверждено':rub(Number(v));
 const action = (name:string) => ({
   created:'Заявка создана',accepted:'Исполнитель принял',depart:'Исполнитель выехал',
@@ -298,7 +307,7 @@ export function AdminCaseCenter() {
           </div>
           <div className="case-reg-entry-meta">
             <span>{x.is_multi?'Этапов: '+(Number(x.order_count)+Number(x.workshop_count)+Number(x.ecu_count??0)):'Один заказ'}</span>
-            <small>Открыта: {date(x.opened_at)}</small>
+            <small>Открыта: <CaseOpenedAt value={x.opened_at}/></small>
           </div>
           <div className="case-reg-entry-badges">
             {x.moderated&&<span className="case-reg-chip edited">Модерировалась</span>}
@@ -425,7 +434,7 @@ export function AdminCaseCenter() {
                   ?<button type="button" className="case-inspect-target" onClick={()=>drill('vehicle',detail.vehicle.id)}>
                     <span>Автомобиль · {detail.vehicle.brand||'ТС'} {detail.vehicle.model||''} · {detail.vehicle.plate||'без госномера'}</span><b>Открыть ›</b>
                   </button>
-                  :<span className="note">Карточка ТС не привязана к этому обращению</span>}
+                  :<span className="case-related-note">Карточка ТС не привязана к этому обращению</span>}
                 {stages[0]?.client_id&&<button type="button" className="case-inspect-target" onClick={()=>drill('person',stages[0].client_id)}>
                   <span>Клиент · {stages[0].client_name||'без имени'}</span><b>Открыть ›</b>
                 </button>}
