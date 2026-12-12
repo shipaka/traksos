@@ -181,6 +181,55 @@ try {
         await page.getByRole('button',{name:'Настройки распределения',exact:true}).press('Enter');
         if(await disclosure.getAttribute('open')===null || !await settings.evaluate(el=>el===document.activeElement))
           throw Error('Dispatcher settings did not open and receive keyboard focus');
+        // Isolated fixture: no settings writes reach even the local backend.
+        const configPath='**/api/admin/settings',writePath='**/api/admin/settings/dispatch',livePath='**/api/admin/live';
+        let mode='malformed',writes=0,priorityFirst=false;
+        const config=()=>({dispatch:{priorityFirst,ringSeconds:30,auctionMinutes:5,sosAuctionSeconds:60,offerFloor:.8,offerCeil:1.2}});
+        await page.route(configPath,route=>mode==='malformed'?route.fulfill({status:200,json:[]}):
+          mode==='failed'?route.fulfill({status:503,json:{error:'Учебный отказ чтения'}}):route.fulfill({status:200,json:config()}));
+        await page.route(writePath,route=>{
+          if(route.request().method()!=='PUT')throw Error('Unexpected settings operation');
+          writes++;priorityFirst=route.request().postDataJSON().priorityFirst;
+          mode='failed';return route.fulfill({status:503,json:{error:'Учебный потерянный ответ'}});
+        });
+        await page.route(livePath,route=>route.fulfill({status:200,json:[
+          {id:'dispatch-test-a',number:820,status:'searching',service:'electric',created_at:'2026-12-12T10:00:00Z',address:'Москва, учебный адрес',is_sos:false,active_total:2},
+          {id:'dispatch-test-b',number:821,status:'accepted',service:'electric',created_at:'2026-12-12T10:00:00Z',address:'Тверь',is_sos:false,active_total:2}
+        ]}));
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
+        const orderA=page.getByRole('link',{name:'Открыть заявку №820'});
+        const orderB=page.getByRole('link',{name:'Открыть заявку №821'});
+        await orderA.waitFor();await orderB.waitFor();
+        const query=page.getByRole('searchbox',{name:'Поиск заявки',exact:true});
+        await query.fill('№820');await orderA.waitFor();await orderB.waitFor({state:'hidden'});
+        await query.fill('Москва учебный');await orderA.waitFor();
+        if(await orderB.count())throw Error('Address punctuation normalization failed');
+        await page.getByRole('button',{name:'Сбросить поиск'}).click();await orderB.waitFor();
+        await page.getByRole('button',{name:'Настройки распределения',exact:true}).click();
+        const settingsPanel=page.getByText('Настройки распределения и торгов',{exact:true}).locator('..');
+        await settingsPanel.getByText('Некорректный ответ настроек распределения',{exact:true}).waitFor();
+        await orderA.waitFor();
+        mode='valid';
+        await settingsPanel.getByRole('button',{name:'Повторить загрузку настроек'}).click();
+        const toggle=settingsPanel.getByRole('button',{name:/Сначала заявки нам/});
+        await toggle.waitFor();
+        await settingsPanel.getByText(/Окончание времени сбора предложений не означает автоназначение/).waitFor();
+        if(await toggle.getAttribute('aria-pressed')!=='false')throw Error('Initial setting wrong');
+        const minutes=settingsPanel.getByRole('textbox',{name:'Обычная заявка, мин'});
+        await minutes.fill('7');
+        await toggle.click();
+        await settingsPanel.getByRole('button',{name:'Повторить загрузку настроек'}).waitFor();
+        if(await toggle.count())throw Error('Failed read exposed stale writable settings');
+        if(writes!==1)throw Error('Settings write repeated unexpectedly');
+        mode='valid';
+        await settingsPanel.getByRole('button',{name:'Повторить загрузку настроек'}).click();
+        await toggle.waitFor();
+        if(await toggle.getAttribute('aria-pressed')!=='true'||!await toggle.isDisabled())throw Error('Lost ACK must show readback and block a new change');
+        const allow=settingsPanel.getByRole('button',{name:'Разрешить новое изменение'});
+        page.once('dialog',dialog=>dialog.accept());await allow.click();
+        if(!await toggle.isEnabled()||await minutes.inputValue()!=='7'||writes!==1)throw Error('Readback lost draft or repeated write');
+        await page.unroute(configPath);await page.unroute(writePath);await page.unroute(livePath);
       }
       if(id==='ecu') {
         await page.getByText('Проверка стационарных точек ЭБУ',{exact:true}).waitFor();
