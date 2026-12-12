@@ -1,0 +1,13 @@
+/* An account action, not an SOS action: use the Mini / cabinet blue palette. */
+.app:not(.guest-app) main button.btn.ghost.mini-key-action{
+  min-height:48px;
+  background:#123954;
+  color:#f0f9ff;
+  border-color:#579dbb;
+  font-weight:750;
+}
+.app:not(.guest-app) main button.btn.ghost.mini-key-action:not(:disabled):hover{
+  background:#194868;
+  color:#fff;
+  border-color:#83bdd7;
+}
