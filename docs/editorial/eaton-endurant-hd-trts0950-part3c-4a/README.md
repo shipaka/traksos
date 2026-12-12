@@ -1,0 +1,9 @@
+# Endurant HD → TCM → FC 636–780 · листы IIIc–IVa
+
+**Редакционная сверка, не импорт.** Eaton Cummins TRTS0950, редакция 30.09.2026: [печатный лист 21](https://www.eatoncummins.com/content/dam/eaton-cummins/products/endurant/endurant-troubleshooting-guide-TRTS0950-en-us.pdf#page=29), хвост FC 636–717, и [печатный лист 22](https://www.eatoncummins.com/content/dam/eaton-cummins/products/endurant/endurant-troubleshooting-guide-TRTS0950-en-us.pdf#page=30), первые четыре строки FC 740/760/775/780. Это непрерывный диапазон по порядку индекса, а не все целые числа между 636 и 780. Следующий FC 786. Два номера страниц в TSV разделены: `index_print_page` это лист указателя, `section_print_page` это начало точного раздела.
+
+Маршрут: Eaton Cummins → Endurant HD → TCM → клапан штока D/E, сцепление, трансмиссионная линия, состояние передачи или работа штоков B–E → точный FC либо SPN/FMI → печатная страница. «Текущая», «выбранная» и «запрошенная» передачи не одна запись. FC клапана и FC оценки работы штока тоже не заменяют друг друга. По одному SPN предложить подтвердить FMI, не создавать декодирование произвольной пары.
+
+Шесть групп, 16 локаторов и 123 точные пары. Все 123 FC/SPN/FMI совпали с уже существующим архивом Mini November 2026-B (файл `mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/EndurantHdReference.kt`, blob `8716c9d440f465624ae7f0325203e065a6923fd1`), 0 новых DTC. Четыре прежних пакета дают 516 других пар: вместе 639 без дублей.
+
+Приёмка: `node docs/editorial/eaton-endurant-hd-trts0950-part3c-4a/verify.mjs`, 246 прямых/обратных проверок и пять отрицательных случаев для похожих кодов. `archive-proof.tsv` только подтверждение ключей. `lookup.svg` — авторская карта, не заводская схема. Не распространять на XD, другие коробки или конкретный VIN; параметры, пины, команды, калибровки и OEM-графика не перенесены. Сервер, каталог, APK не меняются.
