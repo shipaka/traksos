@@ -45,7 +45,7 @@ for(const role of ['inspection','insurer']){
   const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const sockets=[],writes=[],errors=[];
-  let hold=null,change='same';
+  let hold=null,change='same',activeFixture=false,shortComment=false;
   await c.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.cookie','1');},token);
   await c.routeWebSocket('**/ws?*',s=>sockets.push(s));
   await c.route('**/*',async r=>{
@@ -58,6 +58,11 @@ for(const role of ['inspection','insurer']){
     if(u.pathname!==api)return r.continue();
     if(hold){const current=hold;hold=null;await new Promise(r=>current.resume=r);}
     if(change==='failed')return r.fulfill({status:503,json:{message:'Учебный временный отказ'}});
+    if(inspection&&activeFixture){
+      const rows=[{id,kind:'inspection',number:8201,status:'sent_to_partner',brand:'Scania',model:'R450',plate:'А111АА78',
+        comment:shortComment?'Учебный комментарий':inspectionComment.repeat(3),created_at:'2026-12-10T12:00:00Z'}];
+      return r.fulfill({json:{page:Number(u.searchParams.get('page')),pageSize:30,active:1,history:0,action:1,working:1,completed:0,stages:{sent_to_partner:1},items:u.searchParams.get('view')==='active'?rows:[]}});
+    }
     const rows=change==='removed'?[]:[{id,kind:inspection?'inspection':'insurance',number:8201,status:'completed',
       insurance_stage:'issued',brand:'Scania',model:inspection?'R450':'R450'+('ДлиннаяМодель'.repeat(10)),plate:'А111АА78',created_at:'2026-12-10T12:00:00Z'}];
     return r.fulfill({json:{page:Number(u.searchParams.get('page')),pageSize:30,active:0,history:rows.length,
@@ -104,6 +109,39 @@ for(const role of ['inspection','insurer']){
      await comment.evaluate(e=>e.scrollIntoView({block:'center'}));
      await frame('long-comment');
      console.log('PASS inspection comment fits',width,height);
+   }
+   // QA24H-114-01: actual queue, not the separate detail route.
+   if(inspection&&width<900){
+     activeFixture=true;
+     for(const short of [false,true]){
+       shortComment=short;
+       await p.goto(base+'/#/inspections');await p.reload();
+       const field=p.getByLabel('Комментарий или причина отказа',{exact:true});
+       const opener=p.getByRole('button',{name:'Открыть TrakBot',exact:true});
+       await field.waitFor();await opener.waitFor();
+       assert.equal(await p.locator('.trakbot-dock-launcher').count(),0,'floating helper must not overlay the queue');
+       const box=await opener.boundingBox();assert.ok(box?.width>=44&&box?.height>=44);
+       await field.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+       const points=await field.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+         const r=e.getBoundingClientRect(),bar=document.querySelector('nav.tabbar')?.getBoundingClientRect();
+         const top=Math.max(r.top,0),bottom=Math.min(r.bottom,innerHeight,bar?.top??innerHeight);
+         const y=(top+bottom)/2;
+         const xs=[r.left+5,r.left+r.width/2,r.right-5];
+         resolve({valid:bottom-top>8&&xs.every(x=>e.contains(document.elementFromPoint(x,y))),x:xs[2],y});
+       }))));
+       assert.ok(points.valid,'all visible sides of note field must be reachable');
+       await p.touchscreen.tap(points.x,points.y);
+       assert.ok(await focused(field),'tap on the visible right side focuses note');
+       await opener.press('Enter');
+       const assistant=p.getByRole('dialog',{name:'TrakBot — личный помощник'});
+       await assistant.waitFor();await p.keyboard.press('Escape');
+       await assistant.waitFor({state:'hidden'});assert.ok(await focused(opener));
+       await opener.tap();await assistant.waitFor();
+       await assistant.getByRole('button',{name:'Закрыть TrakBot',exact:true}).click();
+       await assistant.waitFor({state:'hidden'});assert.ok(await focused(opener));
+       await frame(short?'helper-short-comment':'helper-long-comment');
+     }
+     activeFixture=false;shortComment=false;
    }
    await p.goto(base+(inspection?'/#/inspections/processing':'/#/insurance/chats'));
    await p.getByRole('button',{name:inspection?'История техосмотров':'История',exact:true}).click();
