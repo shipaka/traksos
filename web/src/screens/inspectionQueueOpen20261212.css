@@ -34,3 +34,9 @@ html.traksos-browser .app:not(.guest-app).role-inspection .desktop-content .cabi
   outline:2px solid #ffe1b7!important;
   outline-offset:3px!important;
 }
+
+/* QA24H-114-01: an in-flow shortcut must not cover an inspection form. */
+.inspection-inline-helper-row{display:flex;justify-content:flex-end;padding:4px 12px;min-width:0}
+.inspection-inline-helper{display:inline-flex;align-items:center;gap:8px;min-width:44px;min-height:44px;padding:4px 12px;border:1px solid #e9a167;border-radius:24px;background:#202c38;color:#fff;cursor:pointer}
+.inspection-inline-helper img{width:34px;height:34px;border-radius:50%;object-fit:contain;pointer-events:none}
+.inspection-inline-helper:focus-visible{outline:3px solid #ffbb80;outline-offset:2px}
