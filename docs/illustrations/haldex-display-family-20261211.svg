@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 498" role="img" aria-labelledby="title desc">
+ <title id="title">Haldex — выбор редакции экранного справочника</title>
+ <desc id="desc">Четыре отдельных справочника: ранний EB+ Gen1, Gen3 DIAG+, DIAG++ 2025 и TPMS 2.0. Тип блока и формат определяются до поиска; одинаковый текст не означает одинаковый источник.</desc>
+ <rect width="360" height="498" rx="23" fill="#0c1724"/>
+ <g font-family="DejaVu Sans,sans-serif">
+ <text x="22" y="30" fill="#86dfef" font-size="11" font-weight="700" letter-spacing="1">ТЕХБАЗА / MINI · ПРИЦЕПЫ</text>
+ <text x="22" y="61" fill="#f4f9ff" font-size="23" font-weight="700">Какой справочник?</text>
+ <text x="22" y="85" fill="#b9cbe6" font-size="13">Сначала блок и экран прибора, потом код</text>
+ <rect x="22" y="106" width="316" height="68" rx="13" fill="#173441" stroke="#4e9197"/>
+ <text x="36" y="132" fill="#ecfcff" font-size="16" font-weight="700">01  EB+ Gen1 · 02.2005</text>
+ <text x="36" y="155" fill="#badddf" font-size="12">73 экранных обозначения · текст</text>
+ <rect x="22" y="184" width="316" height="68" rx="13" fill="#213549" stroke="#527b98"/>
+ <text x="36" y="210" fill="#ecf7ff" font-size="16" font-weight="700">02  EB+ Gen3 · DIAG+</text>
+ <text x="36" y="233" fill="#c4d6ea" font-size="12">4 выбранные записи · стр. 110–111</text>
+ <rect x="22" y="262" width="316" height="68" rx="13" fill="#292f49" stroke="#726fa8"/>
+ <text x="36" y="288" fill="#f4f3ff" font-size="16" font-weight="700">03  EB+ 4.0 · DIAG++</text>
+ <text x="36" y="311" fill="#d1d1ec" font-size="12">31 запись · 44 альтернативных имени</text>
+ <rect x="22" y="340" width="316" height="68" rx="13" fill="#353043" stroke="#937b9f"/>
+ <text x="36" y="366" fill="#fcf1ff" font-size="16" font-weight="700">04  TPMS 2.0 · отдельный RCU</text>
+ <text x="36" y="389" fill="#e2cde8" font-size="12">5 предварительных примеров</text>
+ <path d="M22 432H338" stroke="#485d73"/>
+ <text x="22" y="455" fill="#ffdb9f" font-size="13" font-weight="700">Не переносить надпись между блоками.</text>
+ <text x="22" y="478" fill="#aec0d8" font-size="12">Это карта поиска. Не распиновка и не схема.</text>
+ </g>
+</svg>
