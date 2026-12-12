@@ -215,7 +215,15 @@ try{
           await retryClaims.click();
           await retryClaims.waitFor({state:'hidden',timeout:5000});
           await retryRequested;
-          const beforeF5=await target.evaluate(a=>{
+          const beforeF5=await target.evaluate((a,transientLayout)=>{
+            // A clipped previous row can wrap differently on a reloaded page.
+            // Keep the focused reading area, not the sliver at the top edge.
+            if(transientLayout){
+              const links=[...a.closest('main').querySelectorAll('a[href^="#/order/"]')];
+              const previous=links[links.indexOf(a)-2];
+              if(!(previous instanceof HTMLElement))throw Error('Missing preceding archive row');
+              previous.style.marginBlockEnd='18px';
+            }
             window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-320,behavior:'instant'});
             const token=history.state?.traksosArchiveEntry20261211;
             let cached;
@@ -223,7 +231,7 @@ try{
             return {top:a.getBoundingClientRect().top,y:window.scrollY,
               viewport:innerHeight,viewportOffset:visualViewport?.offsetTop,
               saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href===a.getAttribute('href')}:null};
-          });
+          },role==='owner'&&width===390);
           const whileRetryTop=beforeF5.top;
           assert.ok(Math.abs(whileRetryTop-320)<6,'fixture must move before F5');
           const archiveGeometry=()=>page.evaluate(id=>{
