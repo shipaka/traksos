@@ -378,4 +378,47 @@ try{
    console.log('PASS fleet snapshot/retry '+width+'×'+height);
   }finally{await context.close();}
  }
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',
+    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  try{
+   page.setDefaultTimeout(8000);
+   await page.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
+   const plate='QA22R'+width;
+   let committed;const posts=[];
+   await page.route(url=>url.origin===base&&url.pathname==='/api/vehicles',async route=>{
+     if(route.request().method()!=='POST')return route.continue();
+     posts.push(route.request().postDataJSON());
+     const response=await route.fetch();
+     assert.equal(response.status(),200);
+     if(posts.length===1){
+       committed=(await response.json()).id;
+       return route.abort('connectionreset');
+     }
+     return route.fulfill({response});
+   });
+   await page.goto(base+'/#/garage');
+   const form=page.locator('#garage-add-form');
+   const brand=form.getByLabel('Марка',{exact:true});
+   await brand.selectOption('Volvo');
+   await form.getByPlaceholder('Госномер тягача').fill(plate);
+   await form.getByRole('button',{name:'Сохранить',exact:true}).click();
+   const retry=form.getByRole('button',{name:'Проверить и повторить ту же попытку'});
+   await retry.waitFor();
+   assert.ok(committed);assert.equal(posts.length,1,'a lost response must not resubmit on its own');
+   assert.ok(await brand.isDisabled(),'the same pending attempt must retain its original payload');
+   const before=await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}));
+   assert.deepEqual(before.filter(x=>x.plate===plate).map(x=>x.id),[committed]);
+   if(out)await page.screenshot({path:out+'/garage-creation-uncertain-'+width+'.jpg',quality:44});
+   await retry.click();
+   await form.getByText('Машина добавлена.',{exact:true}).waitFor();
+   assert.equal(posts.length,2);
+   assert.match(posts[0].requestId,/^[a-f0-9-]{36}$/);
+   assert.deepEqual(posts[1],posts[0]);
+   const after=await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}));
+   assert.deepEqual(after.filter(x=>x.plate===plate).map(x=>x.id),[committed]);
+   await ok(await fetch(base+'/api/vehicles/'+committed,{method:'DELETE',headers:headers(token)}));
+   console.log('PASS garage create: actual commit, lost response, exact retry and single record',width,height);
+  }finally{await page.context().close();}
+ }
 } finally {await browser.close();}

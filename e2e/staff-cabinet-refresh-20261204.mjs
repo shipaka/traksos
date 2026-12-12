@@ -46,7 +46,7 @@ window.__get=path=>{
 window.__mount=kind=>root.render(kind==='fleet'?<FleetStaffPilot key={kind} accountId="ci"/>:<PlatformStaffPilot key={kind} accountId="ci"/>);
 window.__mount('fleet');
 `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'staff-synthetic',setup(b){b.onResolve({filter:/^\.\.\/api\.ts$/},()=>({path:'api',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:api,loader:'js'}));}}]});
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.QA_CHROMIUM?{executablePath:process.env.QA_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}:{});
 const assert=(x,m)=>{if(!x)throw Error(m);};
 async function verifyOfflineBoundary(page,privateField,discovery,accessStatus){
   const before=await page.evaluate(()=>window.__calls.length);
@@ -77,17 +77,29 @@ async function verifyOfflineBoundary(page,privateField,discovery,accessStatus){
 }
 
 try{
- const page=await browser.newPage({viewport:{width:390,height:844}});
+ const page=await browser.newPage({viewport:{width:Number(process.env.QA_WIDTH||390),height:Number(process.env.QA_HEIGHT||844)}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setContent('<div id="root"></div>');await page.addScriptTag({content:bundle.outputFiles[0].text});
  const input=page.getByLabel('Телефон существующего личного аккаунта');
  await input.fill('79990000001');
+ await input.evaluate(el=>{el.setSelectionRange(4,7);window.__staffDraftProbe=el;});
  await page.evaluate(()=>{window.__hold=true;window.__tick();});
  await page.getByText('Проверяем назначения…').waitFor();
  assert(!await input.isVisible(),'Private fleet subtree visible before access check');
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await input.waitFor();
+ await page.waitForFunction(()=>document.activeElement===window.__staffDraftProbe,{},{timeout:3000});
+ assert(await input.evaluate(el=>el.selectionStart===4&&el.selectionEnd===7),'Draft caret changed');
  assert(await input.inputValue()==='79990000001','Fleet draft lost on routine refresh');
+ await input.focus();
+ await page.evaluate(()=>{window.__hold=true;window.__tick();});
+ await page.getByText('Проверяем назначения…').waitFor();
+ const menuinput=page.getByRole('link',{name:/Личное меню/});
+ await menuinput.focus();
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await input.waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert(await menuinput.evaluate(el=>document.activeElement===el),'Refresh stole focus after leaving draft');
  await verifyOfflineBoundary(page,input,'/api/fleet/staff','Проверяем назначения…');
  await page.evaluate(()=>{window.__mode='accountant';window.__event('fleet_staff');});
  await page.getByText('Счёт № PAGE-ONE').waitFor();
@@ -103,12 +115,24 @@ try{
  await page.evaluate(()=>{window.__mode='owner';window.__mount('platform');});
  const employee=page.getByLabel('Телефон существующего аккаунта');
  await employee.fill('79990000002');
+ await employee.evaluate(el=>{el.setSelectionRange(4,7);window.__staffDraftProbe=el;});
  await page.evaluate(()=>{window.__hold=true;window.__tick();});
  await page.getByText('Проверяем доступ…').waitFor();
  assert(!await employee.isVisible(),'Private platform subtree visible before access check');
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await employee.waitFor();
+ await page.waitForFunction(()=>document.activeElement===window.__staffDraftProbe,{},{timeout:3000});
+ assert(await employee.evaluate(el=>el.selectionStart===4&&el.selectionEnd===7),'Draft caret changed');
  assert(await employee.inputValue()==='79990000002','Platform draft lost on routine refresh');
+ await employee.focus();
+ await page.evaluate(()=>{window.__hold=true;window.__tick();});
+ await page.getByText('Проверяем доступ…').waitFor();
+ const menuemployee=page.getByRole('link',{name:/Личное меню/});
+ await menuemployee.focus();
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await employee.waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert(await menuemployee.evaluate(el=>document.activeElement===el),'Refresh stole focus after leaving draft');
  await verifyOfflineBoundary(page,employee,'/api/platform-staff/cabinet','Проверяем доступ…');
  await page.evaluate(()=>{window.__mode='revoked';window.__event('platform_staff_cabinet');});
  await page.getByText('Нет действующих назначений.').waitFor();

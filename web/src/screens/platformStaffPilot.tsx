@@ -69,7 +69,8 @@ function Session({token}:{token:string}){
   return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
-  const access=useStaffRead(()=>get<Discovery>(root),'platform-staff',true);
+  const draftScope=useRef<HTMLDivElement>(null);
+  const access=useStaffRead(()=>get<Discovery>(root),'platform-staff',true,draftScope);
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -80,7 +81,7 @@ function Desk({token}:{token:string}){
     catch(e){if(alive.current&&getToken()===token){if(path==='/invite'&&e instanceof ApiError&&e.status===400){setError(e.message);return 'invalid' as const;}setError(uncertainStaffWrite);await refresh();}return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <div className="tr-staff-workspace stack">
+  return <div ref={draftScope} className="tr-staff-workspace stack">
     <StaffWorkspaceHeader title="Рабочее пространство TrakSOS" reload={access.reload} checking={access.loading}/>
     {access.loading&&<p role="status">Проверяем доступ…</p>}
     {access.error?<StaffReadError error={access.error} reload={access.reload}/>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
@@ -123,7 +124,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
   },[data.data]);
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <form className="stack" onSubmit={e=>{e.preventDefault();void invite();}}>
-      <label>Телефон существующего аккаунта<input type="tel" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
+      <label>Телефон существующего аккаунта<input type="tel" data-staff-draft-focus="" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
       <label>Должность<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||inviteUncertain||data.loading||!!data.error||!data.data||!phone.trim()}>Пригласить сотрудника</button>
