@@ -245,3 +245,6 @@ try{
     throw Error('Read-only test unexpectedly wrote delivery status or code');
   console.log('PASS courier offline recovery, stale GET isolation, input reset and privacy');
 }finally{await browser.close();}
+
+// Full responsive cards use the built web bundle and an isolated read-only fixture.
+await import('./partner-detail-retry-20261212.mjs');
