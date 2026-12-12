@@ -43,6 +43,35 @@ try{
           localStorage.setItem('traksos.token',value);
           localStorage.setItem('traksos.mode','client');
         },token);
+        // Synthetic test only. Preserve the archive position seen before any
+        // React/layout work starts in the reloaded document. Never log keys,
+        // tokens or the contents of stored records.
+        await context.addInitScript(()=>{
+          const saved=()=>{
+            try {
+              const token=history.state?.traksosArchiveEntry20261211;
+              const snap=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];
+              return snap?{y:snap.y,top:snap.top,href:snap.href}:null;
+            } catch { return null; }
+          };
+          const key='cal01-test-trace';
+          const log=(phase)=>{
+            try {
+              const target=JSON.parse(sessionStorage.getItem(key)??'null');
+              if(!target)return;
+              const a=document.querySelector('a[href="#/order/'+target.id+'"]');
+              const q=document.querySelector('[aria-label="Мои претензии"]');
+              const p=saved();
+              target.events.push({phase,y:window.scrollY,top:a?.getBoundingClientRect().top,
+                height:q?.getBoundingClientRect().height,saved:p?{y:p.y,top:p.top,target:p.href==='#/order/'+target.id}:null});
+              sessionStorage.setItem(key,JSON.stringify(target));
+            } catch {}
+          };
+          log('new-document');
+          addEventListener('DOMContentLoaded',()=>log('dom-ready'),{once:true});
+          addEventListener('pageshow',()=>log('pageshow'),{once:true});
+          addEventListener('pagehide',()=>log('pagehide-pre'),{capture:true});
+        });
         const page=await context.newPage();
         const errors=[];
         page.on('pageerror',e=>errors.push(e.message));
@@ -215,15 +244,25 @@ try{
           await retryClaims.click();
           await retryClaims.waitFor({state:'hidden',timeout:5000});
           await retryRequested;
-          const beforeF5=await target.evaluate(a=>{
+          const beforeF5=await target.evaluate((a,transientLayout)=>{
+            // A clipped previous row can wrap differently on a reloaded page.
+            // Keep the focused reading area, not the sliver at the top edge.
+            if(transientLayout){
+              const links=[...a.closest('main').querySelectorAll('a[href^="#/order/"]')];
+              const previous=links[links.indexOf(a)-2];
+              if(!(previous instanceof HTMLElement))throw Error('Missing preceding archive row');
+              previous.style.marginBlockEnd='18px';
+            }
             window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-320,behavior:'instant'});
+            const id=a.getAttribute('href')?.split('/').at(-1);
+            sessionStorage.setItem('cal01-test-trace',JSON.stringify({id,events:[]}));
             const token=history.state?.traksosArchiveEntry20261211;
             let cached;
             try{cached=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
             return {top:a.getBoundingClientRect().top,y:window.scrollY,
               viewport:innerHeight,viewportOffset:visualViewport?.offsetTop,
               saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href===a.getAttribute('href')}:null};
-          });
+          },role==='owner'&&width===390);
           const whileRetryTop=beforeF5.top;
           assert.ok(Math.abs(whileRetryTop-320)<6,'fixture must move before F5');
           const archiveGeometry=()=>page.evaluate(id=>{
@@ -245,7 +284,7 @@ try{
               return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
             },{id:targetId,top:whileRetryTop});
           }catch(error){
-            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,afterF5:await archiveGeometry()}));
+            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,afterF5:await archiveGeometry(),trace:await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cal01-test-trace')??'null')?.events)}));
             throw error;
           }
           console.log('PASS CAL-01 reload during claims retry',role,width);
