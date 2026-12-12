@@ -72,3 +72,14 @@
 @media(max-width:899px){
  .dispatcher-tools .dispatcher-search{flex:1 1 100%;max-width:none}
 }
+
+/* This open action stays orange, with a dark label that reads at every width. */
+.app.role-admin .desktop-content .dispatcher-desk .dispatcher-table-wrap .dispatcher-table tbody a.btn[data-refresh-row="dispatch-live"] {
+ background:#ffad66!important;color:#22160f!important;border-color:#ffd0a0!important;
+}
+.app.role-admin .desktop-content .dispatcher-desk .dispatcher-table-wrap .dispatcher-table tbody a.btn[data-refresh-row="dispatch-live"]:is(:hover,:active) {
+ background:#ffc18a!important;
+}
+.app.role-admin .desktop-content .dispatcher-desk .dispatcher-table-wrap .dispatcher-table tbody a.btn[data-refresh-row="dispatch-live"]:focus-visible {
+ outline:2px solid #e4f7ff!important;outline-offset:2px;
+}

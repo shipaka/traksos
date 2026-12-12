@@ -16,10 +16,41 @@ const auth=async role=>{
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
 const ids=Array.from({length:3},(_,i)=>'ba930000-0000-4000-8000-00000000000'+(i+1));
 const t0=Date.parse('2026-12-10T12:00:00Z');
+const rgb=s=>s.match(/\d+(?:\.\d+)?/g)?.slice(0,3).map(Number)??[];
+const luminance=p=>p.map(v=>v/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+ .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+async function checkReadable(page, control, label, checkRing=true){
+ await control.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+ const box=await control.boundingBox();
+ assert.ok(box,label+' must be in view');
+ const sample=async(state)=>{
+  const style=await control.evaluate(e=>{
+   const s=getComputedStyle(e);
+   return {fg:s.color,bg:s.backgroundColor,image:s.backgroundImage,hover:e.matches(':hover'),
+    focus:e.matches(':focus-visible'),outline:s.outlineStyle,outlineWidth:parseFloat(s.outlineWidth)};
+  });
+  assert.equal(style.image,'none',label+' '+state+' must have one measurable background');
+  assert.match(style.bg,/^rgb\(/,label+' '+state+' background must be opaque');
+  const levels=[luminance(rgb(style.fg)),luminance(rgb(style.bg))].sort((a,b)=>a-b);
+  const contrast=(levels[1]+.05)/(levels[0]+.05);
+  assert.ok(contrast>=4.5,label+' '+state+' contrast '+contrast.toFixed(2));
+  if(state==='hover')assert.equal(style.hover,true,label+' must receive pointer');
+  if(state==='focus')assert.ok(style.focus&&(!checkRing||(style.outline!=='none'&&style.outlineWidth>=2)),label+' keyboard focus');
+  console.log('PASS office contrast',label,state,contrast.toFixed(2));
+ };
+ await page.mouse.move(1,1);await control.evaluate(e=>e.blur());await page.waitForTimeout(200);
+ await sample('normal');
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+ await page.waitForTimeout(200);await sample('hover');
+ await page.mouse.move(1,1);await page.keyboard.press('Tab');await control.focus();
+ await page.waitForTimeout(200);await sample('focus');
+ await control.evaluate(e=>e.blur());
+}
+
 try{
- for(const [role,width,height,tz] of [['moderator',390,844,'Europe/Moscow'],['moderator',390,844,'Asia/Yekaterinburg'],['moderator',1440,900,'Europe/Moscow'],['moderator',1440,900,'Asia/Yekaterinburg'],['admin',390,844,'Europe/Moscow'],['admin',899,700,'Europe/Moscow'],['admin',900,700,'Europe/Moscow'],['admin',962,768,'Europe/Moscow'],['admin',1024,768,'Europe/Moscow'],['admin',1440,900,'Europe/Moscow'],['admin',1920,1080,'Europe/Moscow']]){
+ for(const [role,width,height,tz] of [['moderator',390,844,'Europe/Moscow'],['moderator',390,844,'Asia/Yekaterinburg'],['moderator',1440,900,'Europe/Moscow'],['moderator',1440,900,'Asia/Yekaterinburg'],['admin',320,568,'Europe/Moscow'],['admin',390,844,'Europe/Moscow'],['admin',568,320,'Europe/Moscow'],['admin',899,700,'Europe/Moscow'],['admin',900,700,'Europe/Moscow'],['admin',962,768,'Europe/Moscow'],['admin',1024,768,'Europe/Moscow'],['admin',1440,900,'Europe/Moscow'],['admin',1920,1080,'Europe/Moscow']]){
   const token=await auth(role);
-  const c=await b.newContext({viewport:{width,height},timezoneId:tz,locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width===390?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  const c=await b.newContext({viewport:{width,height},timezoneId:tz,locale:'ru-RU',serviceWorkers:'block',reducedMotion:width===1440?'no-preference':'reduce',...(width<=568?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   await c.addInitScript(({token,role})=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode',role);localStorage.setItem('traksos.cookie','1');},{token,role});
   await c.routeWebSocket('**/ws?*',()=>{});
   await c.route('**/*',r=>{
@@ -35,12 +66,15 @@ try{
   const page=await c.newPage();page.setDefaultTimeout(9000);if(role==='moderator')await page.clock.setFixedTime(t0);
   await page.goto(base+(role==='moderator'?'/#/moderation/cases':'/#/admin/section/dispatch'));
   if(role==='moderator'){
-    await page.getByRole('button',{name:'Журнал решений',exact:true}).first().click();
+    const journal=page.getByRole('button',{name:'Журнал решений',exact:true}).first();
+    await journal.click();
     const snap=page.locator('[data-refresh-status="moderator-queue"]').filter({hasText:'Подтверждённый снимок'}), row=page.getByRole('link').filter({hasText:'№6401 · Учебное дело'}).first();
     await snap.waitFor();await row.waitFor();await snap.evaluate(e=>e.scrollIntoView({block:'center'}));
     assert.match(await snap.innerText(),/10 дек., 15:00 МСК/);
     assert.match(await row.locator('time').innerText(),/14:30 МСК/);
     assert.equal(await snap.locator('time').getAttribute('datetime'),new Date(t0).toISOString());
+    assert.equal(await journal.getAttribute('aria-pressed'),'true');
+    if(tz==='Europe/Moscow')await checkReadable(page,journal,'journal '+width,width>=900);
 
   }else{
    const panel=page.locator('.dispatcher-desk'), row=panel.locator('tbody tr').first();
@@ -80,6 +114,8 @@ try{
      assert.ok(await visible(link),'action must receive pointer across its width at '+width);
    };
    await checkRow();
+   assert.equal(await link.getAttribute('href'),'#/order/'+ids[0]);
+   if([320,390,568,900,1440].includes(width))await checkReadable(page,link,'dispatch '+width);
    if(width===1920){
      await link.focus();await page.setViewportSize({width:1024,height:768});
      await panel.locator('.dispatcher-table-wrap[data-compact]').waitFor();
