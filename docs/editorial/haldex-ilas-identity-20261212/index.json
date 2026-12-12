@@ -1,0 +1,575 @@
+{
+  "scope": "Haldex ILAS lift axle valve identification; editorial only",
+  "version": 1,
+  "sources": {
+    "A": [
+      "Haldex 006100029 GB, стр. 5",
+      "https://www.haldex.com/globalassets/europe/61.-documents/air-suspension--lift-axle/006100029_gb.pdf#page=5"
+    ],
+    "B": [
+      "006700150 EN, печатная стр. 64",
+      "https://www.haldex.com/globalassets/europe/61.-documents/haldex/006700150_en.pdf#page=33"
+    ],
+    "C": [
+      "ILAS-EP, таблица Variants",
+      "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/lift-axle/ilas-ep/variants/"
+    ],
+    "D": [
+      "ILAS-E, TRS, L31245 (08/08), стр. 1",
+      "https://www.haldex.com/globalassets/north-america/documents/suspension-controls/l31245.pdf#page=1"
+    ],
+    "E": [
+      "ILAS-III, L31227 (11/17), стр. 1",
+      "https://www.haldex.com/globalassets/north-america/documents/suspension-controls/l31227#page=1"
+    ],
+    "F": [
+      "Европейский Trailer Application Guide",
+      "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/lift-axle/"
+    ]
+  },
+  "ids": [
+    {
+      "part": "352080001",
+      "family": "EU E+",
+      "variant": "I",
+      "nominalV": 24,
+      "secondSupply": true,
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "family": "EU E+",
+      "variant": "II",
+      "nominalV": 24,
+      "secondSupply": false,
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "family": "EU E+",
+      "variant": "III",
+      "nominalV": 12,
+      "secondSupply": true,
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "family": "EU E+",
+      "variant": "IV",
+      "nominalV": 12,
+      "secondSupply": false,
+      "source": "A"
+    },
+    {
+      "part": "352094011",
+      "family": "EU EP",
+      "nominalV": 24,
+      "orientationDeg": 0,
+      "source": "C"
+    },
+    {
+      "part": "352094001",
+      "family": "EU EP",
+      "nominalV": 24,
+      "orientationDeg": 0,
+      "source": "C"
+    },
+    {
+      "part": "352094002",
+      "family": "EU EP",
+      "nominalV": 24,
+      "orientationDeg": 90,
+      "source": "C"
+    },
+    {
+      "part": "352094101",
+      "family": "EU EP",
+      "nominalV": 24,
+      "orientationDeg": 0,
+      "source": "C"
+    },
+    {
+      "part": "352094201",
+      "family": "EU EP",
+      "nominalV": 24,
+      "orientationDeg": 0,
+      "source": "C"
+    },
+    {
+      "part": "352094015",
+      "family": "EU EP",
+      "nominalV": 12,
+      "orientationDeg": 0,
+      "source": "C"
+    },
+    {
+      "part": "352094105",
+      "family": "EU EP",
+      "nominalV": 12,
+      "orientationDeg": 0,
+      "source": "C"
+    },
+    {
+      "part": "352094205",
+      "family": "EU EP",
+      "nominalV": 12,
+      "orientationDeg": 0,
+      "source": "C"
+    },
+    {
+      "part": "90555326",
+      "family": "NA E",
+      "fitting": "3/8″ PTC",
+      "kit": "62101005",
+      "harness": "814012131",
+      "source": "D"
+    },
+    {
+      "part": "90555325",
+      "family": "NA E",
+      "fitting": "1/4″ PTC",
+      "kit": "62101006",
+      "harness": "814012131",
+      "source": "D"
+    },
+    {
+      "part": "90555288",
+      "family": "NA III",
+      "control": "Пневматический, автоматический",
+      "fitting": "3/8″ PTC",
+      "source": "E"
+    },
+    {
+      "part": "90555293",
+      "family": "NA III",
+      "control": "Пневматический, подъём кнопкой",
+      "fitting": "3/8″ PTC",
+      "source": "E"
+    }
+  ],
+  "portRoles": {
+    "supply": "Подвод воздуха",
+    "main": "К подвеске опорной оси",
+    "support": "Несущие пневмобаллоны подъёмной оси",
+    "lift": "Пневмобаллоны подъёма",
+    "exhaust": "Выпуск в атмосферу"
+  },
+  "ports": [
+    {
+      "part": "352080001",
+      "mark": "1.1",
+      "role": "supply",
+      "source": "A"
+    },
+    {
+      "part": "352080001",
+      "mark": "1.2",
+      "role": "supply",
+      "source": "A"
+    },
+    {
+      "part": "352080001",
+      "mark": "11",
+      "role": "main",
+      "source": "A"
+    },
+    {
+      "part": "352080001",
+      "mark": "21.1",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080001",
+      "mark": "21.2",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080001",
+      "mark": "22.1",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080001",
+      "mark": "22.2",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080001",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "mark": "1.1",
+      "role": "supply",
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "mark": "11",
+      "role": "main",
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "mark": "21.1",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "mark": "21.2",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "mark": "22.1",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "mark": "22.2",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080011",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "1.1",
+      "role": "supply",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "1.2",
+      "role": "supply",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "11",
+      "role": "main",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "21.1",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "21.2",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "22.1",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "22.2",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080021",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "mark": "1.1",
+      "role": "supply",
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "mark": "11",
+      "role": "main",
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "mark": "21.1",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "mark": "21.2",
+      "role": "support",
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "mark": "22.1",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "mark": "22.2",
+      "role": "lift",
+      "source": "A"
+    },
+    {
+      "part": "352080031",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "A"
+    },
+    {
+      "part": "90555326",
+      "mark": "1",
+      "role": "supply",
+      "source": "D"
+    },
+    {
+      "part": "90555326",
+      "mark": "11",
+      "role": "main",
+      "source": "D"
+    },
+    {
+      "part": "90555326",
+      "mark": "21",
+      "role": "support",
+      "source": "D"
+    },
+    {
+      "part": "90555326",
+      "mark": "22",
+      "role": "lift",
+      "source": "D"
+    },
+    {
+      "part": "90555326",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "D"
+    },
+    {
+      "part": "90555325",
+      "mark": "1",
+      "role": "supply",
+      "source": "D"
+    },
+    {
+      "part": "90555325",
+      "mark": "11",
+      "role": "main",
+      "source": "D"
+    },
+    {
+      "part": "90555325",
+      "mark": "21",
+      "role": "support",
+      "source": "D"
+    },
+    {
+      "part": "90555325",
+      "mark": "22",
+      "role": "lift",
+      "source": "D"
+    },
+    {
+      "part": "90555325",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "D"
+    },
+    {
+      "part": "90555288",
+      "mark": "1",
+      "role": "supply",
+      "source": "E"
+    },
+    {
+      "part": "90555288",
+      "mark": "11",
+      "role": "main",
+      "source": "E"
+    },
+    {
+      "part": "90555288",
+      "mark": "21",
+      "role": "support",
+      "source": "E"
+    },
+    {
+      "part": "90555288",
+      "mark": "22",
+      "role": "support",
+      "source": "E"
+    },
+    {
+      "part": "90555288",
+      "mark": "23",
+      "role": "lift",
+      "source": "E"
+    },
+    {
+      "part": "90555288",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "E"
+    },
+    {
+      "part": "90555293",
+      "mark": "1",
+      "role": "supply",
+      "source": "E"
+    },
+    {
+      "part": "90555293",
+      "mark": "11",
+      "role": "main",
+      "source": "E"
+    },
+    {
+      "part": "90555293",
+      "mark": "21",
+      "role": "support",
+      "source": "E"
+    },
+    {
+      "part": "90555293",
+      "mark": "22",
+      "role": "support",
+      "source": "E"
+    },
+    {
+      "part": "90555293",
+      "mark": "23",
+      "role": "lift",
+      "source": "E"
+    },
+    {
+      "part": "90555293",
+      "mark": "3",
+      "role": "exhaust",
+      "source": "E"
+    }
+  ],
+  "replacement": [
+    {
+      "oldPart": "352061101",
+      "newPart": "352094011",
+      "note": "DIN",
+      "source": "C"
+    },
+    {
+      "oldPart": "352061111",
+      "newPart": "352094011",
+      "note": "REF",
+      "source": "C"
+    },
+    {
+      "oldPart": "352062101",
+      "newPart": "352094001",
+      "note": "DIN",
+      "source": "C"
+    },
+    {
+      "oldPart": "352062111",
+      "newPart": "352094001",
+      "note": "REF",
+      "source": "C"
+    },
+    {
+      "oldPart": "352070121",
+      "newPart": "352094101",
+      "note": "REF",
+      "source": "C"
+    },
+    {
+      "oldPart": "352080011",
+      "newPart": "352094101",
+      "note": "REF",
+      "source": "C"
+    },
+    {
+      "oldPart": "352070101",
+      "newPart": "352094201",
+      "note": "DIN",
+      "source": "C"
+    },
+    {
+      "oldPart": "352070111",
+      "newPart": "352094201",
+      "note": "REF",
+      "source": "C"
+    },
+    {
+      "oldPart": "352080001",
+      "newPart": "352094201",
+      "note": "REF",
+      "source": "C"
+    },
+    {
+      "oldPart": "352061121",
+      "newPart": "352094015",
+      "note": "PORT",
+      "source": "C"
+    },
+    {
+      "oldPart": "352065111",
+      "newPart": "352094105",
+      "note": "PORT",
+      "source": "C"
+    },
+    {
+      "oldPart": "352080031",
+      "newPart": "352094105",
+      "note": "REF",
+      "source": "C"
+    },
+    {
+      "oldPart": "352080021",
+      "newPart": "352094205",
+      "note": "REF",
+      "source": "C"
+    }
+  ],
+  "holds": [
+    {
+      "scope": "EU E+ 352080001 / 352080011",
+      "field": "coil-current-and-power",
+      "A": "100 mA / 2.5 W",
+      "B": "150 mA / 3.5 W",
+      "publicValue": null,
+      "why": "Разные данные производителя; до сверки конкретной катушки не публиковать, не выводить норму сопротивления."
+    },
+    {
+      "scope": "EU EP",
+      "field": "per-variant-port-map",
+      "source": "C",
+      "publicValue": null,
+      "why": "Нет полной карты точного артикула в таблице выбора. Не переносить карту E+."
+    },
+    {
+      "scope": "Все",
+      "field": "VIN/год, цвета/пины проводов, применимость DTC",
+      "source": "F",
+      "publicValue": null,
+      "why": "Эта группа источников не подтверждает связи с конкретным прицепом."
+    }
+  ]
+}
