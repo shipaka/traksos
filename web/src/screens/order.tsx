@@ -123,6 +123,8 @@ function OrderForSession({id,initialTab,userId}:{
     if(o.error)chatResume.current={draft:'',oldest:null};
   },[o.error]);
   const [chatOpen, setChatOpen] = useState(() => new URLSearchParams(location.hash.split('?')[1] || '').get('chat') === '1');
+  // Layout preference only; survives a same-order read and is reset by OrderForSession's key.
+  const [clientSearchCollapsed,setClientSearchCollapsed]=useState(false);
   useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
   if (!o.data) return <main className="stack"><Back to={backTo} />
@@ -237,7 +239,7 @@ function OrderForSession({id,initialTab,userId}:{
               completedAt={d.completedAt} isAdmin={false} />
         : <>
       {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
-      {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} />}
+      {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} collapsed={clientSearchCollapsed} onCollapsedChange={setClientSearchCollapsed} />}
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 

@@ -1,7 +1,7 @@
 // Живой поиск исполнителя: радар, счётчики, отклики появляются по одному.
 // Один список — разные сортировки: «Рекомендуем / Дешевле / Быстрее / Ближе».
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { get, post, rub, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
 import { offerCardActions, offerConflictRequiresReadback, offerReadbackMatches } from './offerFormPolicy20261211.ts';
 import { useAction, useToast } from '../ui.tsx';
@@ -34,12 +34,14 @@ function reviewOf(offer:any):OfferReview|null {
 const sameTerms=(a:OfferReview,b:OfferReview)=>
   a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes;
 
-type SearchProps = { d: any; onChosen: () => void };
+type SearchProps = { d: any; onChosen: () => void; collapsed?: boolean; onCollapsedChange?: (value:boolean)=>void };
 export function Search(props: SearchProps) {
   const token = getToken();
   return <SearchForSession key={JSON.stringify([props.d.id, token])} {...props} sessionToken={token} />;
 }
-function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { sessionToken: string | null }) {
+function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, sessionToken }: SearchProps & { sessionToken: string | null }) {
+  const desktopClient=d.you==='client'&&!!onCollapsedChange;
+  const detailId=useId();
   const toast = useToast();
   const { busy, run } = useAction();
   // Приоритет из формы вызова: «Ближе / Дешевле / Быстрее» — сразу сортирует отклики
@@ -183,10 +185,25 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
   }
 
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <div className={'stack'+(desktopClient?' pc-client-search':'')} style={{ gap: 14 }}>
       {d.service !== 'consult' && <RoadsideMap
         point={Number.isFinite(d.lat)&&Number.isFinite(d.lng)?{lat:d.lat,lng:d.lng}:null}
         address={d.address} synthetic={String(d.id).startsWith('demo-')} />}
+      {desktopClient&&<div className="pc-client-search-head">
+        <div>
+          <b>Поиск исполнителя</b>
+          {collapsed&&<span role="status">{loadError?'Не удалось обновить отклики'
+            : verifying?'Проверяем актуальность откликов…'
+            : offers.length?`${offers.length} ${plural(offers.length,'отклик','отклика','откликов')}`:'Пока без откликов'}
+            {!loadError&&left===0?' · Ждём подтверждения сервера':''}</span>}
+        </div>
+        <button type="button" className="pc-client-search-toggle" aria-expanded={!collapsed}
+          aria-controls={detailId} onClick={()=>onCollapsedChange?.(!collapsed)}>
+          {collapsed?'Раскрыть поиск':'Свернуть поиск'}
+        </button>
+      </div>}
+      <div id={detailId} className="pc-client-search-frame" data-collapsed={desktopClient&&collapsed?'yes':undefined}>
+       <div className="pc-client-search-content">
       <div className="card search-card">
         <Radar dots={Math.min(d.search?.candidates ?? 0, 8)} hits={offers.length} />
         {loadError && <div className="and19-search-error" role="alert">Не удалось получить свежие отклики. <button type="button" onClick={() => refreshRef.current()}>Повторить</button><small>{loadError}</small></div>}
@@ -261,6 +278,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           </div>
         </>
       )}
+      </div></div>
       {review && <dialog ref={dialog} className="card" aria-labelledby="review-offer-title"
         style={{width:440,maxWidth:'calc(100% - 24px)',maxHeight:'calc(100% - 24px)',overflowY:'auto',color:'var(--fg)'}}
         onCancel={event=>{event.preventDefault();if(!choosingRef.current)setReview(null);}}>
@@ -290,6 +308,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
 
 /** Радар: расходящиеся круги, точки — исполнители, которые видят заявку; загораются, когда откликнулись */
 function Radar({ dots, hits }: { dots: number; hits: number }) {
+  const [phase]=useState(()=>Date.now()%8000);
   const pts = Array.from({ length: Math.max(dots, hits) }, (_, i) => {
     const a = (i * 137.5 * Math.PI) / 180;
     const r = 28 + ((i * 23) % 44);
@@ -298,7 +317,7 @@ function Radar({ dots, hits }: { dots: number; hits: number }) {
   return (
     <div className="radar" aria-hidden="true">
       <span className="wave" /><span className="wave w2" /><span className="wave w3" />
-      <span className="sweep" />
+      <span className="sweep" style={{'--pc-search-sweep-delay': `-${phase}ms`} as CSSProperties} />
       {pts.map((p, i) => <span key={i} className={`blip ${p.on ? 'on' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${p.delay}s` }} />)}
       <span className="core">🚛</span>
     </div>
