@@ -64,6 +64,8 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [trailers,setTrailers]=useState<Trailer[]>([]);
   const [vehicleStatus,setVehicleStatus]=useState<GarageStatus>('loading'),[trailerStatus,setTrailerStatus]=useState<GarageStatus>('loading');
   const garageBusy=vehicleStatus==='loading'||trailerStatus==='loading';
+  const [historyRefresh,setHistoryRefresh]=useState({pending:false,revision:0});
+  const fullRefreshLock=useRef(false);
   const [historyBusy,setHistoryBusy]=useState(false),[historyError,setHistoryError]=useState(''),[historyLoaded,setHistoryLoaded]=useState(false),[failedCursor,setFailedCursor]=useState<Cursor|null>(null);
   const [lastPage,setLastPage]=useState(false);
   const [uncertainDelete,setUncertainDelete]=useState<string|null>(null);
@@ -101,7 +103,19 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       }
     }
   }
-  function refreshAllGarage(){void refreshGarage('vehicle');void refreshGarage('trailer');}
+  function refreshAllGarage(){return Promise.all([refreshGarage('vehicle'),refreshGarage('trailer')]);}
+  function refreshSubscriptionAndHistory(){
+    if(fullRefreshLock.current)return;
+    fullRefreshLock.current=true;
+    setHistoryRefresh(old=>({...old,pending:true}));
+    void refreshSub();
+    // Only the explicit combined refresh waits for both garage reads.
+    // Individual section retries still belong to their own section.
+    void refreshAllGarage().finally(()=>{
+      fullRefreshLock.current=false;
+      if(alive.current)setHistoryRefresh(old=>({pending:false,revision:old.revision+1}));
+    });
+  }
   async function load(cursor?:Cursor,filter=filterRef.current){
     if(filter!==filterRef.current)return;
     const n=++historySeq.current;setHistoryBusy(true);setHistoryError('');setFailedCursor(null);
@@ -116,8 +130,11 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   }
   const retryHistory=()=>{void load(failedCursor??undefined).catch(()=>{});};
   function changeFilter(v:string){if(v===vehicleId)return;retryFocus.cancel('history');historySeq.current++;filterRef.current=v;setVehicleId(v);setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');setFailedCursor(null);}
-  useEffect(()=>{alive.current=true;void refreshSub();refreshAllGarage();return()=>{alive.current=false;subSeq.current++;vehicleSeq.current++;trailerSeq.current++;historySeq.current++;};},[]);
-  useEffect(()=>{if(allowed)void load(undefined,vehicleId).catch(()=>{});else{historySeq.current++;setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');}},[vehicleId,allowed]);
+  useEffect(()=>{alive.current=true;void refreshSub();void refreshAllGarage();return()=>{alive.current=false;subSeq.current++;vehicleSeq.current++;trailerSeq.current++;historySeq.current++;};},[]);
+  useEffect(()=>{
+    if(!allowed){historySeq.current++;setRows([]);setNext(null);setLastPage(false);setHistoryLoaded(false);setHistoryBusy(false);setHistoryError('');return;}
+    if(!historyRefresh.pending&&!fullRefreshLock.current)void load(undefined,vehicleId).catch(()=>{});
+  },[vehicleId,allowed,historyRefresh.pending,historyRefresh.revision]);
   const historyStatus=miniHistoryStatus(historyBusy,historyError,historyLoaded,rows.length);
   const subscriptionRetry=subBusy&&retryFocus.active('subscription');
   const vehicleRetry=vehicleStatus==='loading'&&retryFocus.active('vehicles');
@@ -138,7 +155,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     });
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
-    <button className="btn ghost" disabled={busy||subBusy||garageBusy||historyBusy} onClick={()=>{void refreshSub();refreshAllGarage();if(allowed)void load().catch(()=>{});}}>Обновить подписку и мои диагностики</button><p className="note">Полученные сводки мастеров обновляются отдельно в своём разделе.</p>
+    <button className="btn ghost" disabled={busy||subBusy||garageBusy||historyBusy||historyRefresh.pending} onClick={refreshSubscriptionAndHistory}>Обновить подписку и мои диагностики</button><p className="note">Полученные сводки мастеров обновляются отдельно в своём разделе.</p>
     {(vehicleStatus==='error'||vehicleRetry)&&<div role={vehicleRetry?'status':'alert'} className="banner warn stack">
       {vehicleRetry?'Перечитываем список машин…':'Не удалось загрузить машины.'}
       <button type="button" className="btn ghost small" aria-disabled={vehicleRetry}
