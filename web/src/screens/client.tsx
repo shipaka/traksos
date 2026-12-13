@@ -1210,6 +1210,7 @@ export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'cli
   return <OrdersForAccount key={JSON.stringify([me?.id??'guest',as,as==='client'?getSessionEpoch():null])} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
 }
 const archiveOpenedKey='traksosArchiveOpened20261212';
+const archiveKeyboardReturnKey='traksosArchiveKeyboardReturn20261213';
 function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
   const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
   const [tabStop,setTabStop]=useState<ClientOrdersSection>(ctab);
@@ -1304,6 +1305,27 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       archiveRestored.current=true;
       stopArchiveHold.current?.();
       stopArchiveHold.current=link?holdArchiveAnchor(main,link,saved.top):null;
+
+      // A keyboard departure is an intent on this history entry, not on
+      // every scroll/reload of the archive. Never refocus a pointer return
+      // or interrupt someone who already chose another control.
+      const state=history.state;
+      const keyboard=readArchiveReturn({[archiveReturnKey]:state?.[archiveKeyboardReturnKey]},userId);
+      if(!keyboard?.href)return;
+      try{history.replaceState({...state,[archiveKeyboardReturnKey]:null},'');}catch{/* optional history focus */}
+      if(document.activeElement&&document.activeElement!==document.body)return;
+      const target=keyboard.href===saved.href?link:
+        Array.from(main.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>a.getAttribute('href')===keyboard.href);
+      if(target){
+        target.focus({preventScroll:true});
+      }else{
+        const historyTab=main.querySelector<HTMLButtonElement>('[role="tablist"][aria-label="Разделы заявок"] [role="tab"][aria-selected="true"]');
+        if(historyTab){
+          historyTab.focus({preventScroll:true});
+          historyTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+          keepQueueControlVisible(historyTab);
+        }
+      }
     });
     return()=>cancelAnimationFrame(frame);
   },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
@@ -1377,7 +1399,11 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   const activeBookings = (bookings.data ?? []).filter(isOpenBooking);
   const showingNow = as === 'client' && ctab === 'now';
   return (
-    <main ref={archiveMain} className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'} onClickCapture={e=>{
+    <main ref={archiveMain} className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'}
+      onFocus={e=>{
+        if(isArchive&&e.target instanceof HTMLAnchorElement&&/^#\/(?:order|booking)\/[^/?#]+$/.test(e.target.getAttribute('href')??''))
+          keepQueueControlVisible(e.target);
+      }} onClickCapture={e=>{
       if(!isArchive||userId==='guest'||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
       const link=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[href]'):null;
       const href=link?.getAttribute('href');
@@ -1386,7 +1412,8 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
       const entry={account:userId,href,top:link.getBoundingClientRect().top,y:window.scrollY};
       const token=archiveEntry.current;
       if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* optional tab cache */}}
-      try{history.replaceState({...history.state,[archiveReturnKey]:entry,[archiveOpenedKey]:entry},'');}catch{/* Navigation must still work when history state is unavailable. */}
+      try{history.replaceState({...history.state,[archiveReturnKey]:entry,[archiveOpenedKey]:entry,
+        [archiveKeyboardReturnKey]:e.detail===0?entry:null},'');}catch{/* Navigation must still work when history state is unavailable. */}
     }}>
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}
