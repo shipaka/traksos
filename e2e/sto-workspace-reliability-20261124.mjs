@@ -134,7 +134,8 @@ const money=(amount)=>({
   summary:{toPay:amount,awaiting:0,unpaid:0,disputed:0,paid:0,points:0},
   months:[],items:[],rule:{pct:5,max:500000,referralPct:0}
 });
-const booking=(name)=>({
+const booking=(name,id)=>({
+  id,
   number:5101,needName:'Электрика',status:'clarify',statusName:'Уточнение',
   whenDay:'2026-12-10',arrival:'self',client:{name:'Клиент'},vehicle:{brand:'Scania'},
   center:{name,address:'Синтетический адрес'},
@@ -405,7 +406,7 @@ try{
   await page.evaluate(()=>{window.__sto.changeBooking('booking-1');window.__sto.changeView('booking');});
   await waitGet('/api/bookings/booking-1');
   const oldBooking=await page.evaluate(()=>window.__sto.pending.findIndex(x=>x.path==='/api/bookings/booking-1'));
-  await answer(oldBooking,booking('первой записи'));
+  await answer(oldBooking,booking('первой записи','booking-1'));
   await page.getByText('Уточнение для первой записи').waitFor();
   assert(await page.getByText('Ночной приём по согласованию',{exact:true}).count()===0,
     'Night agreement appeared without server capability');
@@ -416,7 +417,7 @@ try{
   assert(await page.getByText('Уточнение для первой записи').count()===0,
     'Old booking shown after route switch');
   const nextBooking=await page.evaluate(()=>window.__sto.pending.findIndex(x=>x.path==='/api/bookings/booking-2'));
-  await answer(nextBooking,booking('второй записи'));
+  await answer(nextBooking,booking('второй записи','booking-2'));
   await page.getByText('Уточнение для второй записи').waitFor();
   assert(await page.getByPlaceholder('Ответ сервису').inputValue()==='',
     'New booking inherited the previous private answer');
@@ -432,7 +433,7 @@ try{
     'Duplicate booking answer POST');
   const indexAnswer=await page.evaluate(()=>window.__sto.pending.findIndex(
     x=>x.path==='/api/bookings/booking-2/answer'));
-  await answer(indexAnswer,{...booking('второй записи'),status:'expected',statusName:'Ожидаем'});
+  await answer(indexAnswer,{...booking('второй записи','booking-2'),status:'expected',statusName:'Ожидаем'});
   await page.getByText(/^Сервис ждёт вас · /).waitFor();
   await page.getByText('Опаздываете или передумали — отмените запись, чтобы место отдали другим.',{exact:true}).waitFor();
   await page.getByText('Точные координаты не указаны. Уточните въезд у СТО.',{exact:true}).waitFor();
