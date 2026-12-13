@@ -1559,12 +1559,26 @@ function MyPerformers({ black }: { black: boolean }) {
   );
 }
 
+type PerformerOrderView='active'|'history';
+type PerformerOrderReturn={userId:string;view:PerformerOrderView;page:number;query:string;href:string;keyboard:boolean};
+const performerOrderHistoryKey='traksosPerformerOrderReturn20261213';
+const validPerformerOrderQuery=(value:string)=>value===''||(/^[0-9]{1,10}$/.test(value)&&Number(value)>0&&Number(value)<=2147483647);
+function readPerformerOrderReturn(userId:string):PerformerOrderReturn|null{
+  const x=history.state?.[performerOrderHistoryKey];
+  return location.hash==='#/work/jobs'&&userId!=='guest'&&x?.userId===userId&&
+    (x.view==='active'||x.view==='history')&&Number.isSafeInteger(x.page)&&x.page>=1&&x.page<=100000&&
+    typeof x.query==='string'&&validPerformerOrderQuery(x.query)&&typeof x.href==='string'&&
+    /^#\/order\/[^/?#]+$/.test(x.href)&&typeof x.keyboard==='boolean'?x:null;
+}
 function PerformerOrderPages({userId}:{userId:string}) {
-  const [view,setView]=useState<'active'|'history'>('active');
-  const [page,setPage]=useState(1);
-  const [input,setInput]=useState('');
-  const [query,setQuery]=useState('');
-  const valid=input.trim()===''||(/^[0-9]{1,10}$/.test(input.trim())&&Number(input.trim())>0&&Number(input.trim())<=2147483647);
+  const [returned]=useState(()=>readPerformerOrderReturn(userId));
+  const [view,setView]=useState<PerformerOrderView>(returned?.view??'active');
+  const [page,setPage]=useState(returned?.page??1);
+  const [input,setInput]=useState(returned?.query??'');
+  const [query,setQuery]=useState(returned?.query??'');
+  const host=useRef<HTMLElement>(null);
+  const restored=useRef(false);
+  const valid=validPerformerOrderQuery(input.trim());
   const params=new URLSearchParams({view,page:String(page),q:query});
   const path='/api/performer/orders/page?'+params;
   const list=usePrivateRead<{items:any[];page:number;pageSize:number;hasNext:boolean}>(async()=>{
@@ -1572,8 +1586,22 @@ function PerformerOrderPages({userId}:{userId:string}) {
     if(!result||!Array.isArray(result.items)||result.page!==page||result.pageSize!==30||
       result.items.length>30||typeof result.hasNext!=='boolean')throw new Error('Некорректный ответ списка заявок');
     return result;
-  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||e.type==='reconnect');
-  return <section className="stack" aria-label="Заявки исполнителя">
+  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||(e.type==='connection_restored'&&e.reconnected===true));
+  useLayoutEffect(()=>{
+    if(restored.current||!returned)return;
+    if(returned.view!==view||returned.page!==page||returned.query!==query){restored.current=true;return;}
+    if(list.loading||!list.data)return;
+    restored.current=true;
+    if(document.activeElement!==document.body)return;
+    const target=Array.from(host.current?.querySelectorAll<HTMLAnchorElement>('[data-performer-order-row]')??[])
+      .find(link=>link.getAttribute('href')===returned.href);
+    if(returned.keyboard){
+      const focus=target??host.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      focus?.focus({preventScroll:true});
+      if(focus){focus.scrollIntoView({block:'center',behavior:'instant'});keepQueueControlVisible(focus);}
+    }else if(target&&window.scrollY===0)target.scrollIntoView({block:'center',behavior:'instant'});
+  },[returned,list.data,list.loading,view,page,query]);
+  return <section ref={host} className="stack" aria-label="Заявки исполнителя">
     <div className="grid2" role="group" aria-label="Раздел заявок">
       {(['active','history'] as const).map(v=><button type="button" className="seg" key={v}
         aria-pressed={view===v} onClick={()=>{setView(v);setPage(1);}}>{v==='active'?'Активные':'История'}</button>)}
@@ -1591,7 +1619,12 @@ function PerformerOrderPages({userId}:{userId:string}) {
     {list.error?<div className="card stack" role="alert"><b>Не удалось загрузить заявки</b>
       <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>Повторить загрузку заявок</button></div>
       :!list.data?<Loading/>:list.data.items.length===0?<div className="empty">{query?'В этом разделе заявка с таким номером не найдена.':view==='active'?'Активных заявок сейчас нет.':'На этой странице нет завершённых заявок.'}</div>
-      :<div className="rows">{list.data.items.map(o=><a key={o.id} href={`#/order/${o.id}`} className="list-item">
+      :<div className="rows">{list.data.items.map(o=><a key={o.id} href={`#/order/${o.id}`} className="list-item"
+        data-performer-order-row onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
+          if(userId==='guest'||e.button!==0||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;
+          const state:PerformerOrderReturn={userId,view,page,query,href:e.currentTarget.getAttribute('href')??'',keyboard:e.detail===0};
+          try{history.replaceState({...history.state,[performerOrderHistoryKey]:state},'');}catch{/* returning remains possible */}
+        }}>
         <div className="stack" style={{gap:2}}><b>№{o.number} · {SERVICES[o.service]?.name??o.service}{o.is_sos?' · SOS':''}</b>
           <span className="note">{fmtTime(o.created_at)} · {o.address??o.estimate?.zoneName}</span></div>
         <span className={`pill ${STATUS[o.status]?.tone??''}`}>{o.unilateral_status==='disputed'?'Разбирательство':o.unilateral_status==='pending_client'?'На подтверждении':STATUS[o.status]?.name??o.status}</span>
