@@ -7,7 +7,7 @@ import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
-import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
+import {profileFields,profilePatch,profileConflicts,readProfileFields,remainingProfileDraft} from '../profileRecovery.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingList, isOpenBooking } from './base.tsx';
@@ -2335,9 +2335,21 @@ function ProfileForAccount() {
   const profileAlive=useRef(true);
   useEffect(()=>{profileAlive.current=true;return()=>{profileAlive.current=false;};},[]);
   const [profileNotice,setProfileNotice]=useState('');
-  const [needsCheck,setNeedsCheck]=useState(false);
+  const [checkStage,setCheckStage]=useState<'read'|'write'|null>(null);
   const [profileWorking,setProfileWorking]=useState(false);
   const profileLock=useRef(false);
+  const profileCheck=useRef<HTMLButtonElement>(null);
+  const profileStatus=useRef<HTMLParagraphElement>(null);
+  const profileReturnFocus=useRef<{anchor:Element|null;target:'retry'|'status'}|null>(null);
+  useLayoutEffect(()=>{
+    if(profileWorking||!profileReturnFocus.current)return;
+    const pending=profileReturnFocus.current;profileReturnFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==pending.anchor)return;
+    const target=pending.target==='retry'?profileCheck.current:profileStatus.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[profileWorking]);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -2365,34 +2377,49 @@ function ProfileForAccount() {
   const draft={name,company,inn};
   const changes=profilePatch(baseline.current,draft,canEditCompany);
   async function saveProfile(checkOnly:boolean) {
-    if(profileLock.current||!me||(!checkOnly&&(needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length)))return;
+    if(profileLock.current||!me||(!checkOnly&&(checkStage||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length)))return;
     profileLock.current=true;setProfileWorking(true);
-    const token=getToken(),id=me.id;
-    const active=()=>profileAlive.current&&getToken()===token;
+    const anchor=document.activeElement,token=getToken(),epoch=getSessionEpoch(),id=me.id;
+    const active=()=>profileAlive.current&&getToken()===token&&getSessionEpoch()===epoch;
     const before=baseline.current;
+    let writeSent=false;
+    const adopt=(fields:ReturnType<typeof profileFields>,remaining=fields)=>{
+      baseline.current=fields;setName(remaining.name);setCompany(remaining.company);setInn(remaining.inn);
+    };
+    const finish=(message:string,retry:'read'|'write'|null=null)=>{
+      setCheckStage(retry);setProfileNotice(message);
+      profileReturnFocus.current={anchor,target:retry?'retry':'status'};
+    };
     try {
-      const latest=await get('/api/me');
-      if(!active()||latest.id!==id)return;
-      const fields=profileFields(latest);
+      const latest=await get<unknown>('/api/me');
+      if(!active())return;
+      const fields=readProfileFields(latest,id,canEditCompany);
+      if(!fields)throw new Error('incomplete profile read');
       const conflicts=profileConflicts(before,draft,fields,canEditCompany);
-      if(checkOnly||conflicts.length){
-        // Keep only unsaved edits; untouched or already saved values follow the server.
-        setName(draft.name===before.name?fields.name:draft.name);
-        setCompany(draft.company===before.company?fields.company:draft.company);
-        setInn(draft.inn===before.inn?fields.inn:draft.inn);
-        baseline.current=fields;setNeedsCheck(false);
-        const remaining={name:draft.name===before.name?fields.name:draft.name,company:draft.company===before.company?fields.company:draft.company,inn:draft.inn===before.inn?fields.inn:draft.inn};
-        const pending=Object.keys(profilePatch(fields,remaining,canEditCompany)).length;
-        setProfileNotice(conflicts.length?'Данные изменились в другом сеансе. Текущее значение на сервере: '+conflicts.map(k=>({name:'Имя',company:'Компания',inn:'ИНН'}[k])+': '+(fields[k]||'не указано')).join('; ')+'. Проверьте черновик перед новым сохранением.':pending?'Статус проверен. Проверьте черновик перед сохранением.':'Данные уже сохранены на сервере.');
+      // Only local edits still different from the fresh server snapshot may be sent.
+      const remaining=remainingProfileDraft(before,draft,fields,canEditCompany);
+      const pending=profilePatch(fields,remaining,canEditCompany);
+      const hasPending=Object.keys(pending).length>0;
+      if(checkOnly||conflicts.length||!hasPending){
+        adopt(fields,remaining);
+        finish(conflicts.length?'Данные изменились в другом сеансе. Текущее значение на сервере: '+conflicts.map(k=>({name:'Имя',company:'Компания',inn:'ИНН'}[k])+': '+(fields[k]||'не указано')).join('; ')+'. Проверьте черновик перед новым сохранением.':hasPending?'Статус проверен. Проверьте черновик перед сохранением.':'Данные уже сохранены на сервере.');
         void reload();return;
       }
-      const saved=await patchMe(changes);
-      if(!active()||saved.id!==id)return;
-      const next=profileFields(saved);
-      baseline.current=next;setName(next.name);setCompany(next.company);setInn(next.inn);
-      setNeedsCheck(false);setProfileNotice('Сохранено');void reload();
+      writeSent=true;
+      const saved=await patchMe(pending);
+      if(!active())return;
+      const next=readProfileFields(saved,id,canEditCompany);
+      if(!next)throw new Error('incomplete profile write receipt');
+      adopt(next);
+      finish('Сохранено');void reload();
     } catch {
-      if(active()){setNeedsCheck(true);setProfileNotice('Не удалось подтвердить сохранение. Проверьте данные на сервере; повторной записи автоматически не будет.');}
+      if(active()){
+        const uncertain=writeSent||checkStage==='write';
+        finish(uncertain
+          ?'Не удалось подтвердить сохранение. Проверьте данные на сервере; повторной записи автоматически не будет.'
+          :'Не удалось прочитать профиль. Изменения не отправлены. Проверьте данные на сервере.',
+          uncertain?'write':'read');
+      }
     } finally {profileLock.current=false;if(active())setProfileWorking(false);}
   }
   return (
@@ -2421,7 +2448,7 @@ function ProfileForAccount() {
           {(me as any).personalFee && <><dt>Ваш сбор</dt><dd>{(me as any).feePct}% — персональные условия</dd></>}
         </dl>
       </div>
-      <form className="stack" onSubmit={async (e) => {
+      <form className="stack" aria-busy={profileWorking} onSubmit={async (e) => {
         e.preventDefault();
         await saveProfile(false);
       }}>
@@ -2432,12 +2459,12 @@ function ProfileForAccount() {
         {!me.owner_id && !me.roles.includes('driver') && (
           <>
             <Field label="Компания · если работаете от юрлица"><input className="field" value={company} maxLength={200} disabled={profileWorking} onChange={(e) => setCompany(e.target.value)} /></Field>
-            <Field label="ИНН компании" hint="Для счетов и закрывающих документов по ЭДО"><InnInput value={inn} onChange={value=>{if(!profileWorking)setInn(value);}} /></Field>
+            <Field label="ИНН компании" hint="Для счетов и закрывающих документов по ЭДО"><InnInput value={inn} onChange={setInn} disabled={profileWorking} /></Field>
           </>
         )}
-        {profileNotice&&<p role="status">{profileNotice}</p>}
-        {needsCheck&&<button type="button" className="btn ghost" disabled={profileWorking} onClick={()=>void saveProfile(true)}>Проверить данные на сервере</button>}
-        <button className="btn" disabled={profileWorking||needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length}>Сохранить</button>
+        {profileNotice&&<p role="status" tabIndex={-1} ref={profileStatus}>{profileNotice}</p>}
+        {checkStage&&<button ref={profileCheck} type="button" className="btn ghost" disabled={profileWorking} onClick={()=>void saveProfile(true)}>Проверить данные на сервере</button>}
+        <button className="btn" disabled={profileWorking||!!checkStage||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length}>Сохранить</button>
       </form>
       <div className="card stack">
         <b>Безопасность аккаунта</b>
