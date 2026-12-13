@@ -10,6 +10,8 @@ import {addressMapLinks} from './destinationPoint.ts';
 import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type RefObject} from 'react';
 import {get,put,post,onEvent} from '../api.ts';
 import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
+import {useReturnedQueueFocus,type QueueReturnFocus} from './partnerQueueNavigation20261210.tsx';
+import {rememberCourierQueueReturn,takeCourierQueueReturn} from '../courierQueueReturn20261213.ts';
 import {useAction,useLoad,useMe} from '../ui.tsx';
 import './courierApproved20261120.css';
 
@@ -91,7 +93,7 @@ function CourierStatusSwitch(){
     {reconciling?'Сверяем статус…':p.data?(p.data.online?'На линии':'Не на линии'):'Проверяем статус…'} <span aria-hidden="true" className="courier-switch-track"/>
   </button>;
 }
-function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
+function CourierJobLink({job,focus=false,onOpen}:{job:CourierJob;focus?:boolean;onOpen?:(event:MouseEvent<HTMLAnchorElement>)=>void}){
   const itemCount=job.items.reduce((n,i)=>n+(i.qty||0),0);
   const url='#/courier/jobs/'+encodeURIComponent(job.id);
   return <article className={'courier-trip'+(focus?' focus':'')}>
@@ -105,23 +107,34 @@ function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
     </div>
     <div className="courier-trip-address"><b>⌖</b><span>{job.deliveryAddress||'Адрес в заявке ещё не указан'}</span></div>
     <CourierProgress status={job.status}/>
-    <a className="courier-primary" href={url}>Открыть доставку <span aria-hidden="true">›</span></a>
+    <a className="courier-primary" href={url} onClick={onOpen}>Открыть доставку <span aria-hidden="true">›</span></a>
   </article>;
 }
 type QueueView=CourierQueueView;
 type CourierQueueFocus={key:string;origin:HTMLElement};
 const courierQueueKey=(view:QueueView,page:number,number:string)=>JSON.stringify([view,page,number]);
-function CourierQueue(){
+function CourierQueue({scope}:{scope:string}){
   const [view,setView]=useState<QueueView>('active');
   const [page,setPage]=useState(1);
   const [draft,setDraft]=useState('');
   const [number,setNumber]=useState('');
+  const [initialized,setInitialized]=useState(false);
+  const [returnFocus,setReturnFocus]=useState<QueueReturnFocus|null>(null);
+  const queueHost=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const saved=takeCourierQueueReturn(scope);
+    if(saved){
+      setView(saved.view);setPage(saved.page);setDraft(saved.number);setNumber(saved.number);
+      setReturnFocus({key:courierQueueKey(saved.view,saved.page,saved.number),href:'#/courier/jobs/'+encodeURIComponent(saved.id)});
+    }
+    setInitialized(true);
+  },[scope]);
   const input=useRef<HTMLInputElement>(null);
   const queueFocus=useRef<CourierQueueFocus|null>(null);
   const select=(next:QueueView)=>{setView(next);setNumber(draft);setPage(1);};
-  return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
+  return <main ref={queueHost} className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b>Курьер TrakSOS</b><CourierStatusSwitch/></div>
-    <h1>Мои доставки</h1>
+    <h1 tabIndex={-1} data-queue-return-heading>Мои доставки</h1>
     <div className="row partner-queue-filters" role="group" aria-label="Разделы доставок">
       <button type="button" className="chip" aria-pressed={view==='active'} onClick={()=>select('active')}>Активные</button>
       <button type="button" className="chip" aria-pressed={view==='history'} onClick={()=>select('history')}>История</button>
@@ -133,13 +146,20 @@ function CourierQueue(){
         {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{input.current?.focus();setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
     {draft!==number&&<p className="note" role="status">Поиск изменён; сейчас показан {number?'номер '+number:'весь список'}. Нажмите «Найти» или выберите раздел.</p>}
-    <CourierQueuePage key={courierQueueKey(view,page,number)} view={view} page={page} number={number} move={setPage} focus={queueFocus}/>
+    {initialized&&<CourierQueuePage key={courierQueueKey(view,page,number)} view={view} page={page}
+      number={number} move={setPage} focus={queueFocus} host={queueHost} returned={returnFocus}
+      clearReturn={()=>setReturnFocus(null)} onOpen={(event,id)=>rememberCourierQueueReturn(event,{scope,id,view,page,number})}/>}
   </main>;
 }
-function CourierQueuePage({view,page,number,move,focus}:{view:QueueView;page:number;number:string;move:(page:number)=>void;focus:RefObject<CourierQueueFocus|null>}){
+function CourierQueuePage({view,page,number,move,focus,host,returned,clearReturn,onOpen}:{
+  view:QueueView;page:number;number:string;move:(page:number)=>void;focus:RefObject<CourierQueueFocus|null>;
+  host:RefObject<HTMLElement|null>;returned:QueueReturnFocus|null;clearReturn:()=>void;
+  onOpen:(event:MouseEvent<HTMLAnchorElement>,id:string)=>void;
+}){
   const current=useCourierQueueRead<CourierJob>(view,page,number);
   const status=useRef<HTMLParagraphElement>(null),retry=useRef<HTMLButtonElement>(null);
   const key=courierQueueKey(view,page,number);
+  useReturnedQueueFocus(host,returned,key,!!current.data,clearReturn);
   const keyboardTarget=(e:MouseEvent<HTMLButtonElement>,targetPage:number)=>{
     focus.current=e.detail===0?{key:courierQueueKey(view,targetPage,number),origin:e.currentTarget}:null;
   };
@@ -164,7 +184,7 @@ function CourierQueuePage({view,page,number,move,focus}:{view:QueueView;page:num
       <p ref={status} className="note" role="status" tabIndex={-1}>
         {outOfRange?`Найдено: ${data.total} · Страница ${page} больше недоступна. Последняя доступная: ${pages}.`:`Найдено: ${data.total} · страница ${page} из ${pages}`}
       </p>
-      {!outOfRange&&(data.items.length?data.items.map(j=><CourierJobLink job={j} key={j.id}/>):
+      {!outOfRange&&(data.items.length?data.items.map(j=><CourierJobLink job={j} key={j.id} onOpen={event=>onOpen(event,j.id)}/>):
         <section className="courier-trip">В этом разделе доставок не найдено.</section>)}
     </>}
     {(page>1||data)&&<nav className="row" aria-label="Страницы доставок">
@@ -176,7 +196,7 @@ function CourierQueuePage({view,page,number,move,focus}:{view:QueueView;page:num
 }
 export function CourierDesk({section='home'}:{section?:'home'|'jobs'|'chat'}={}){
   const {me}=useMe();
-  return section==='jobs'?<CourierQueue key={me?.id??'guest'}/>:
+  return section==='jobs'?<CourierQueue key={me?.id??'guest'} scope={me?.id??''}/>:
     <CourierDeskHome key={(me?.id??'guest')+':'+section} section={section}/>;
 }
 function CourierDeskHome({section}:{section:'home'|'chat'}){
