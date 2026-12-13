@@ -1643,6 +1643,14 @@ export function Garage({focusVehicleId}:{focusVehicleId?:string}={}) {
   return <GarageForAccount key={JSON.stringify([me?.id??'guest',getSessionEpoch()])} focusVehicleId={focusVehicleId}
     userId={me?.id??'guest'}/>;
 }
+function decodeGarageServiceSummary(value:unknown){
+  const validOptional=(value:unknown)=>value==null||typeof value==='string';
+  if(!Array.isArray(value)||!value.every(row=>row&&typeof row.id==='string'&&typeof row.kind==='string'
+    &&(row.kind!=='insurance'||(typeof row.vehicle_id==='string'&&typeof row.status==='string'
+      &&validOptional(row.insurance_stage)&&validOptional(row.brand)&&validOptional(row.model)&&validOptional(row.plate)))))
+    throw new Error('Получена неполная страховая сводка');
+  return value;
+}
 function GarageForAccount({focusVehicleId,userId}:{
   focusVehicleId?:string;userId:string;
 }) {
@@ -1724,10 +1732,33 @@ function GarageForAccount({focusVehicleId,userId}:{
   // One account-scoped summary preserves active insurance visibility without
   // mounting each vehicle's private service history in a large garage.
   const multipleTrucks=trucks.length>1;
-  const garageServices=usePrivateRead<any[]>(()=>multipleTrucks?get('/api/vehicle-service-requests'):Promise.resolve([]),
+  const garageServices=usePrivateRead<any[]>(async()=>multipleTrucks?decodeGarageServiceSummary(await get('/api/vehicle-service-requests')):[],
     'garage-active-services:'+userId+':'+multipleTrucks+':'+serviceHistoryVersion,
-    e=>e.type==='vehicle_service'||e.type==='connection_restored');
+    e=>e.type==='vehicle_service'||(e.type==='connection_restored'&&e.reconnected===true));
   const garageInsurance=(garageServices.data??[]).filter(r=>r.kind==='insurance'&&isOpenInsuranceRequest(r.status));
+  const insuranceReadLock=useRef(false),insuranceReadSource=useRef<HTMLButtonElement|null>(null);
+  const insuranceReadHeading=useRef<HTMLHeadingElement>(null);
+  const [insuranceReading,setInsuranceReading]=useState(false),[insuranceReadRequested,setInsuranceReadRequested]=useState(false);
+  useEffect(()=>{
+    const respectFocus=(event:FocusEvent)=>{
+      if(event.target!==insuranceReadSource.current&&event.target!==document.body)insuranceReadSource.current=null;
+    };
+    document.addEventListener('focusin',respectFocus);
+    return ()=>document.removeEventListener('focusin',respectFocus);
+  },[]);
+  useLayoutEffect(()=>{
+    const source=insuranceReadSource.current;
+    if(!source)return;
+    if(!multipleTrucks){insuranceReadSource.current=null;return;}
+    if(insuranceReading||garageServices.loading){keepQueueControlVisible(source);return;}
+    insuranceReadSource.current=null;
+    if(document.activeElement!==source&&document.activeElement!==document.body)return;
+    if(garageServices.data){
+      const heading=insuranceReadHeading.current;
+      heading?.focus({preventScroll:true});
+      if(heading){heading.scrollIntoView({block:'center',behavior:'instant'});keepQueueControlVisible(heading);}
+    }else if(garageServices.error)keepQueueControlVisible(source);
+  },[multipleTrucks,insuranceReading,garageServices.loading,garageServices.data,garageServices.error]);
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
   const query = normalized(vehicleQuery);
   const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
@@ -1825,18 +1856,27 @@ function GarageForAccount({focusVehicleId,userId}:{
         <span className="note">Она не найдена в вашем гараже. Можно вернуться к списку и выбрать другую.</span>
         <a className="btn ghost small" href="#/garage">К списку машин</a>
       </section>}
-      {multipleTrucks&&garageServices.error&&<section className="card stack" role="alert">
-        <b>Не удалось загрузить активные страховые заявки</b>
-        <button type="button" className="btn ghost small" onClick={()=>void garageServices.reload()}>Повторить загрузку страховых заявок</button>
+      {multipleTrucks&&(garageServices.error||insuranceReading)&&<section className="card stack" aria-label="Повтор страховой сводки">
+        {garageServices.error?<b role="alert">Не удалось загрузить активные страховые заявки</b>:<p role="status">Загружаем страховые заявки…</p>}
+        <button type="button" className="btn ghost small" aria-disabled={insuranceReading}
+          onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
+            if(insuranceReadLock.current||garageServices.loading)return;
+            insuranceReadLock.current=true;
+            insuranceReadSource.current=e.detail===0&&document.activeElement===e.currentTarget?e.currentTarget:null;
+            setInsuranceReading(true);setInsuranceReadRequested(true);
+            void garageServices.reload().finally(()=>{insuranceReadLock.current=false;setInsuranceReading(false);});
+          }}>Повторить загрузку страховых заявок</button>
       </section>}
-      {multipleTrucks&&garageInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
+      {multipleTrucks&&!insuranceReading&&!!garageServices.data&&(garageInsurance.length>0||insuranceReadRequested)&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
+        <h2 tabIndex={-1} ref={insuranceReadHeading}>Активные страховые заявки</h2>
+        {!garageInsurance.length&&<p role="status" className="note">Активных страховых заявок нет.</p>}
         {garageInsurance.map(r=>{
           const state=insurancePresentation(r.insurance_stage,r.status);
           const vehicle=trucks.find(v=>v.id===r.vehicle_id);
           return <article className={'insurance-garage-live tone-'+state.tone} key={r.id}>
             <span className="insurance-step-title">{[r.brand??vehicle?.brand,r.model??vehicle?.model,r.plate??vehicle?.plate].filter(Boolean).join(' · ')||'Активная страховка'}</span>
             <strong>{state.label}</strong><p>{state.next}</p>
-            {r.insurance_stage?<a className="btn small" href={'#/insurance/request/'+encodeURIComponent(r.id)}>Открыть заявку и предложения →</a>
+            {r.insurance_stage?<a className="btn small insurance-garage-offers-action" onFocus={e=>keepQueueControlVisible(e.currentTarget)} href={'#/insurance/request/'+encodeURIComponent(r.id)}>Открыть заявку и предложения →</a>
               :vehicle?<button className="btn ghost small" type="button" onClick={()=>{pendingGarageFocus.current=vehicle.id;setVehicleQuery('');setExpandedVehicleId(vehicle.id);const heading=document.getElementById('garage-vehicle-heading-'+vehicle.id);if(heading){pendingGarageFocus.current=null;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}}}>Открыть машину</button>:null}
           </article>;
         })}
