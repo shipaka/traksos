@@ -1,5 +1,5 @@
 // Role-aware first-run education. Read-only: no test order or financial API writes.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {resolveLearningRole} from './learningRolePresentation20261209.ts';
 import { rub } from '../api.ts';
 import { useMe } from '../ui.tsx';
@@ -134,12 +134,20 @@ export function Training({ chapter }: { chapter?: string }) {
   const move=(next:number)=>{if(next!==index){focusLesson.current=true;setIndex(next);}};
   useEffect(()=>{if(focusLesson.current){focusLesson.current=false;heading.current?.focus();}},[index]);
   const [completed, setCompleted] = useState(false);
+  const completedSummary=useRef<HTMLDivElement>(null),focusCompleted=useRef(false);
+  useLayoutEffect(()=>{
+    if(!completed||!focusCompleted.current)return;
+    focusCompleted.current=false;
+    const target=completedSummary.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[completed]);
   const key = me ? localFlag(me.id, role) : '';
   useEffect(() => { setIndex(0); try { setCompleted(key ? localStorage.getItem(key) === 'done' : false); } catch { setCompleted(false); } }, [key]);
   const items = role==='owner'&&!admin&&!me?.roles.includes('owner')&&!me?.company_name?lessons.owner.filter(item=>item.title!=='Водители и ограничения'):lessons[role];
   const lesson = items[Math.min(index, items.length - 1)];
   const finish = () => { if (key) { try { localStorage.setItem(key, 'done'); } catch {} } setCompleted(true); };
-  const next = () => { if (index >= items.length - 1) {if(!completed)finish();} else move(index+1); };
+  const next = (keyboard:boolean) => { if (index >= items.length - 1) {if(!completed){focusCompleted.current=keyboard;finish();}} else move(index+1); };
   const amountNote = !pricing
     ? 'Актуальные ставки загрузятся из настроек площадки. Окончательную сумму смотрите в заявке до подтверждения.'
     : role === 'owner' || role === 'driver'
@@ -168,7 +176,7 @@ export function Training({ chapter }: { chapter?: string }) {
           <span style={{ width: (Math.min(index+1,items.length) / items.length) * 100 + '%' }} />
         </div>
       </div>
-      {completed && <div className="banner good" role="status">Обзор ранее отмечен завершённым. Это не проверка знаний; можно снова открыть любой шаг.</div>}
+      {completed && <div ref={completedSummary} className="banner good tr-training-completed" role="status" tabIndex={-1}>Обзор ранее отмечен завершённым. Это не проверка знаний; можно снова открыть любой шаг.</div>}
       <div className="tr-training-lesson" key={role + index}>
         <span className="label">ШАГ {index + 1}</span>
         <h2 ref={heading} tabIndex={-1}>{lesson.title}</h2>
@@ -180,7 +188,7 @@ export function Training({ chapter }: { chapter?: string }) {
       </div>
       <div className="tr-training-controls">
         <button type="button" className="btn ghost" disabled={index === 0} onClick={() => move(Math.max(0,index-1))}>Назад</button>
-        <button type="button" className="btn" disabled={completed&&index>=items.length-1} onClick={next}>{index >= items.length - 1 ? completed?'Обзор отмечен':'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
+        <button type="button" className="btn" disabled={completed&&index>=items.length-1} onClick={e=>next(e.detail===0)}>{index >= items.length - 1 ? completed?'Обзор отмечен':'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
         {completed&&index>=items.length-1&&<button type="button" className="btn ghost" onClick={()=>move(0)}>Просмотреть снова</button>}
       </div>
       <nav className="tr-training-step-links" aria-label="Все шаги">
