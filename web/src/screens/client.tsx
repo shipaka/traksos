@@ -1206,7 +1206,7 @@ export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'cli
       plannedVisitPilotEnabled={as==='client'&&(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true}
       plannedVisitOwner={!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver')}
       plannedVisitNegotiationEnabled={(me as (typeof me & {plannedVisitNegotiationEnabled?:boolean}))?.plannedVisitNegotiationEnabled===true&&(as==='client'?!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver'):!!me&&me.roles.some(role=>role==='master'||role==='tow'))}/>;
-  return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
+  return <OrdersForAccount key={JSON.stringify([me?.id??'guest',as,as==='client'?getSessionEpoch():null])} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
 }
 const archiveOpenedKey='traksosArchiveOpened20261212';
 function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
@@ -1221,9 +1221,12 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   const clientOrdersVisible=as==='client'&&(ctab==='now'||ctab==='hist');
   const readOrders=clientOrdersVisible||(as==='performer'&&tab==='cars');
   const list=usePrivateRead<any[]>(()=>readOrders?get(`/api/orders?as=${as}`):Promise.resolve([]),
-    'orders:'+userId+':'+as+':'+readOrders,e=>readOrders&&e.type==='order');
+    'orders:'+userId+':'+as+':'+readOrders,
+    e=>readOrders&&(e.type==='order'||(clientOrdersVisible&&e.type==='connection_restored'&&e.reconnected===true)),clientOrdersVisible);
   const bookings=usePrivateRead<any[]>(()=>clientOrdersVisible?get('/api/bookings'):Promise.resolve([]),
-    'bookings:'+userId+':'+as+':'+clientOrdersVisible,e=>clientOrdersVisible&&e.type==='booking');
+    'bookings:'+userId+':'+as+':'+clientOrdersVisible,
+    e=>clientOrdersVisible&&(e.type==='booking'||(e.type==='connection_restored'&&e.reconnected===true)),clientOrdersVisible);
+  const recheckingOrders=clientOrdersVisible&&((list.loading&&list.data)||(bookings.loading&&bookings.data));
   const currentOrdersRetry=useRef<HTMLButtonElement|null>(null);
   const currentOrdersRetryButton=useRef<HTMLButtonElement>(null);
   const currentOrdersHeading=useRef<HTMLHeadingElement>(null);
@@ -1404,6 +1407,7 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
             tabIndex={tabStop==='calendar'?0:-1} onFocus={()=>setTabStop('calendar')} onClick={e=>activateSection('calendar',e.detail===0)}>Календарь</button>
         </div>
       )}
+      {recheckingOrders&&<p className="note" role="status">Сверяем заявки и записи с сервером. Пока показаны результаты последней загрузки.</p>}
       {clientOrdersVisible&&ctab==='now'&&list.error&&<section className="card stack" role="alert">
         <b>Не удалось загрузить заявки</b>
         <button ref={currentOrdersRetryButton} type="button" className="btn ghost small"

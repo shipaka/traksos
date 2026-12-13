@@ -19,9 +19,9 @@ export function usePrivateRead<T>(
   });
   const reload=useCallback(async()=>{
     const serial=++requestRef.current;
-    // Only the staff discovery boundary opts in to retaining a same-key
-    // snapshot during refresh. It hides the entire subtree while checking.
-    // All other callers still discard cached private values immediately.
+    // Opt-in callers may keep the same-key snapshot only while reading.
+    // They must distinguish a pending read from a confirmed fresh result.
+    // Errors and switches to another key still discard cached private values.
     setSnapshot(old=>({key,data:retainWhileChecking&&old.key===key?old.data:null,error:null,loading:true}));
     try{
       const data=await fetchRef.current();
