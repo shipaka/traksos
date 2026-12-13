@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="514" viewBox="0 0 360 514" role="img" aria-labelledby="title description">
+ <title id="title">Условные позиции колёс по названиям в таблице кодов Iveco ABS WABCO D</title>
+ <desc id="description">Вид сверху, перед по ходу движения сверху; левое и правое обозначены по ходу. Датчики 40B01–40B04, модуляторы 40B07–40B0A. Это не схема монтажа или разводки, не число осей реальной машины.</desc>
+ <rect x="1" y="1" width="358" height="512" rx="18" fill="#102037" stroke="#748da7" stroke-width="2"/>
+ <g font-family="system-ui,sans-serif" fill="#f3f8ff">
+  <text x="20" y="34" font-size="17" font-weight="700">Как отличить каналы колёс</text>
+  <text x="20" y="58" font-size="14" fill="#b9d1e8">Iveco LA · ABS WABCO D</text>
+  <path d="M180 104V77m-7 7 7-7 7 7" fill="none" stroke="#ffc075" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="94" fill="#ffcf96" font-size="14">Вперёд</text>
+  <text x="24" y="130" font-size="14" font-weight="700">Левая сторона</text>
+  <text x="202" y="130" font-size="14" font-weight="700">Правая сторона</text>
+  <g fill="#203653" stroke="#8dadcd">
+   <rect x="20" y="146" width="150" height="98" rx="9"/>
+   <rect x="190" y="146" width="150" height="98" rx="9"/>
+   <rect x="20" y="268" width="150" height="98" rx="9"/>
+   <rect x="190" y="268" width="150" height="98" rx="9"/>
+  </g>
+  <g font-size="14">
+   <text x="31" y="171" font-weight="700">Переднее левое</text>
+   <text x="201" y="171" font-weight="700">Переднее правое</text>
+   <text x="31" y="293" font-weight="700">Заднее левое</text>
+   <text x="201" y="293" font-weight="700">Заднее правое</text>
+   <g fill="#c1e6ff"><text x="31" y="197">Датчик 40B01</text><text x="201" y="197">Датчик 40B02</text>
+    <text x="31" y="319">Датчик 40B03</text><text x="201" y="319">Датчик 40B04</text></g>
+   <g fill="#ffd29d"><text x="31" y="221">Модулятор 40B07</text><text x="201" y="221">Модулятор 40B08</text>
+    <text x="31" y="343">Модулятор 40B09</text><text x="201" y="343">Модулятор 40B0A</text></g>
+  </g>
+  <path d="M171 195h18m-18 122h18m-9-112v102" stroke="#90a5bc" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <rect x="20" y="390" width="320" height="99" rx="10" fill="#163544" stroke="#7296ac"/>
+  <text x="34" y="416" font-size="14" font-weight="700">Положение читается по ходу машины.</text>
+  <text x="34" y="440" font-size="14">К HEX подставляйте FMI из отчёта.</text>
+  <text x="34" y="466" font-size="14" fill="#bed4ea">Это не электросхема и не монтажный вид.</text>
+ </g>
+</svg>
