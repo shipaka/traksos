@@ -15,6 +15,9 @@ on:
       - 'e2e/client-history-navigation-20261208.mjs'
       - 'e2e/client-current-orders-retry-20261211.mjs'
       - 'e2e/owner-garage-mini-edo-20261211.mjs'
+      - 'e2e/air-send-readback-20261213.mjs'
+      - 'server/src/services/driverAir.ts'
+      - 'server/migrations/20261213_driver_air_send_receipts.sql'
       - 'e2e/fleet-history-performers-retry-20261211.mjs'
       - 'e2e/partner-background-queue-20261211.mjs'
       - 'e2e/partner-pc-background-selection-20261211.mjs'
@@ -108,6 +111,7 @@ jobs:
           node --import tsx e2e/sto-reconnect-helper-20261211.mjs
           node --import tsx e2e/sto-exact-selection-20261212.mjs
           node --import tsx e2e/owner-garage-mini-edo-20261211.mjs
+          node --import tsx e2e/air-send-readback-20261213.mjs
           node --import tsx e2e/fleet-history-performers-retry-20261211.mjs
           node --import tsx e2e/partner-background-queue-20261211.mjs
           node --import tsx e2e/partner-pc-background-selection-20261211.mjs

@@ -1854,3 +1854,27 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
   outline-offset: 3px;
   scroll-margin-block: 6rem;
 }
+
+
+/* Public Air composer: give the draft space and keep actions sized to content. */
+.driver-air-composer{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px;align-items:end;min-width:0}
+.driver-air-composer > textarea.field{
+  width:100%;min-width:0;min-height:66px;resize:vertical;line-height:1.45;
+  background:#102f41;color:#f0f8ff;border-color:#587d91;
+}
+.driver-air-composer > .btn[type="submit"]{width:auto!important;min-width:44px;min-height:44px;padding-inline:12px;align-self:end}
+.driver-air-composer > .driver-air-send-state{grid-column:1/-1;min-width:0}
+.driver-air-send-state p:empty{margin:0}
+.driver-air-send-state .row{flex-wrap:wrap}
+@media(max-width:420px){.driver-air-composer > .btn[type="submit"]{font-size:12px;padding-inline:9px}}
+html.traksos-browser .driver-air-composer > .btn[type="submit"]:enabled{
+  background:#f7af70!important;color:#221b16!important;border-color:#ffc692!important;
+}
+html.traksos-browser .driver-air-composer > .btn[type="submit"]:enabled:hover{background:#ffbf88!important}
+html.traksos-browser .app:not(.guest-app) .driver-air-composer > textarea.field{
+  background:#102f41!important;color:#f0f8ff!important;caret-color:#f0f8ff;
+}
+html.traksos-browser .driver-air-composer > textarea.field::placeholder{color:#abd2e7}
+html.traksos-browser .driver-air-composer > .btn[type="submit"]:disabled{
+  background:#1e3b4e!important;color:#c1d9e7!important;border-color:#587181!important;opacity:.82;
+}

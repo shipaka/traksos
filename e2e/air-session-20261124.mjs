@@ -4,7 +4,10 @@ import { build } from 'esbuild';
 import { chromium } from 'playwright';
 
 const apiStub = `
+  export class ApiError extends Error {constructor(status,code,message){super(message);this.status=status;this.code=code;}}
+  export const getSessionEpoch=()=>0;
   export function get(path) {
+    if(path.startsWith('/api/air/send-receipts/')){window.__airTest.receipts.push(path);return Promise.resolve({state:'missing'});}
     if(path!=='/api/air/messages')throw Error('Unexpected GET: '+path);
     const queue=window.__airTest.gets;
     return new Promise((resolve,reject)=>queue.push({resolve,reject}));
@@ -25,7 +28,7 @@ const bundle=await build({
       import React,{useState} from 'react';
       import {createRoot} from 'react-dom/client';
       import {DriverAir} from './web/src/screens/driverAir.tsx';
-      window.__airTest={gets:[],posts:[]};
+      window.__airTest={gets:[],posts:[],receipts:[]};
       function Demo(){
         const [me,setMe]=useState({id:'owner-A',roles:['client']});
         window.__airIdentity=me;
@@ -147,10 +150,13 @@ try{
   assert(await page.evaluate(()=>window.__airTest.posts[0].path)==='/api/air/messages',
     'Wrong public-air endpoint');
   await page.evaluate(()=>window.__airTest.posts[0].reject(Error('Потеря ответа POST')));
-  await page.getByText('Потеря ответа POST').waitFor();
+  await page.getByRole('status').filter({hasText:'Подтверждения пока нет'}).waitFor();
+  assert(await page.evaluate(()=>window.__airTest.receipts.length===1&&window.__airTest.receipts[0].endsWith(window.__airTest.posts[0].body.requestId)),
+    'Expected one receipt lookup bound to the exact failed write');
   await page.waitForFunction(()=>window.__airTest.gets.length>=5);
   await page.evaluate(data=>window.__airTest.gets[4].resolve(data),
     snapshot(['Связь восстановлена']));
+  await compose.waitFor();
   assert(await page.getByRole('textbox',{name:'Сообщение в эфир'}).inputValue()==='Не отправлять повторно автоматически',
     'Failed send erased user draft');
   assert(await page.evaluate(()=>window.__airTest.posts.length)===1,
