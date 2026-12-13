@@ -87,3 +87,6 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS: trailer garage loading, archive filter, single write, refresh failure, revision and session isolation');
 }finally{await browser.close();}
+
+// Confirm the existing vehicle creation receipt through the real Garage page.
+await import('./garage-create-receipt-20261213.mjs');

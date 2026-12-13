@@ -423,3 +423,6 @@ try{
   await clientCtx.close();
 } finally { await browser.close(); }
 console.log('Insurance and inspection E2E: partner assignment, role restrictions, history and mobile screens OK');
+
+// Confirm recovery through the real insurance screen with a synthetic thread.
+await import('./insurance-message-recovery-20261213.mjs');
