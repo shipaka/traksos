@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="388" viewBox="0 0 320 388" role="img" aria-labelledby="t d">
+<title id="t">Hino Dutro · N04C: 00400058EB</title><desc id="d">Карта четырёх страниц, семь кодов остаются разветвлёнными по ЭБУ.</desc>
+<rect width="320" height="388" rx="20" fill="#121e2b"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="35" fill="#eafffb" font-size="21" font-weight="700">Hino Dutro · N04C</text>
+<text x="20" y="60" fill="#a5cecc" font-size="15">Март 2007 / июнь 2009</text>
+<rect x="20" y="80" width="280" height="56" rx="12" fill="#22464a"/>
+<text x="35" y="105" fill="#fff" font-size="17" font-weight="650">DENSO · 00400058EB</text>
+<text x="35" y="127" fill="#d2efed" font-size="15">Таблица SAE · редакция 12.2009</text>
+<path d="M37 136v119m0-102h16m-16 34h16m-16 34h16m-16 34h16" fill="none" stroke="#77e1cb" stroke-width="2"/>
+<g fill="#e9f2fb" font-size="16"><text x="60" y="158">Страница 1-29 · 29 ключей</text><text x="60" y="192">Страница 1-30 · 20 ключей</text><text x="60" y="226">Страница 1-31 · 32 ключа</text><text x="60" y="260">Страница 1-32 · 7 ключей</text></g>
+<rect x="20" y="282" width="280" height="86" rx="12" fill="#40352c"/>
+<g fill="#ffe2ae" font-size="15"><text x="35" y="306">7 кодов ведут в две строки</text><text x="35" y="328">Уточнить ЭБУ и комплектацию</text><text x="35" y="351">SAE не подменять кодом TCCS</text></g>
+</g></svg>
