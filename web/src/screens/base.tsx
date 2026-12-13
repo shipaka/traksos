@@ -1420,12 +1420,13 @@ function BookFormPanel({ id }: { id: string }) {
   const d = c.data;
   const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || d.staff?.[k]==='own' || d.staff?.[k]==='invite');
   const validNeed=needs.some(([k])=>k===need);
+  const timeInvalid=!!time.trim()&&!validStoClock(time.trim());
   async function send() {
-    if (submitting.current||!validNeed||!trailerValid||((caseOrderId||from)&&!source.data)) return;
+    if (submitting.current||!validNeed||timeInvalid||!trailerValid||((caseOrderId||from)&&!source.data)) return;
     submitting.current = true;
     try {
       const result = await run(() => post(`/api/services/${id}/book`, {
-        vehicleId: vehicleId || null, garageTrailerId:trailerId||null, need, day, time: time || null, arrival,
+        vehicleId: vehicleId || null, garageTrailerId:trailerId||null, need, day, time: time.trim() || null, arrival,
         comment: comment || null, fromOrderId: from, caseOrderId, recommendationId
       }), 'Запрос отправлен — сервис ответит уведомлением');
       if (result) go(`booking/${result.id}`);
@@ -1475,7 +1476,11 @@ function BookFormPanel({ id }: { id: string }) {
             <input className="field" type="date" min={mskDay()} value={day} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 170 }} />
           </div>
         </Field>
-        <Field label="Примерное время"><input className="field" placeholder="Примерно к … (например, 14:00)" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+        <Field label="Примерное время"><input className="field" placeholder="Например, 14:00" value={time} maxLength={20} aria-invalid={timeInvalid||undefined}
+          aria-describedby="sto-book-time-help" onChange={(e) => setTime(e.target.value)} />
+          <span id="sto-book-time-help" className={timeInvalid?'err':'note'} role={timeInvalid?'status':undefined}>
+            {timeInvalid?'Укажите время в формате ЧЧ:ММ, от 00:00 до 23:59, или оставьте поле пустым.':'Время необязательно. Укажите его в формате ЧЧ:ММ по Москве.'}
+          </span></Field>
         <div className="grid2">
           <button type="button" className="seg" aria-pressed={arrival === 'self'} onClick={() => setArrival('self')}>Своим ходом</button>
           <button type="button" className="seg" aria-pressed={arrival === 'tow'} onClick={() => setArrival('tow')}>На эвакуаторе</button>
@@ -1491,7 +1496,7 @@ function BookFormPanel({ id }: { id: string }) {
           Повторить загрузку заявки
         </button>
       </div>}
-      <button className="btn" disabled={busy || !validNeed || !day || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
+      <button className="btn" disabled={busy || timeInvalid || !validNeed || !day || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>
   );
