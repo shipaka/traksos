@@ -147,33 +147,38 @@ try{
       });
       await page.getByRole('tab',{name:'Календарь',exact:true}).click();
       const calendar=page.getByRole('region',{name:'Календарь заявок'});
+      // Status labels also appear in filter options. Assert the exact,
+      // visible cards and their privacy boundary after a failed read.
+      const stoCalendarRow=calendar.locator('a[href="#/booking/test-sto"]');
+      const roadCalendarRow=calendar.locator('a[href="#/order/'+archivedOrders[0].id+'"]');
       await calendar.getByLabel('Начало периода').fill('2026-12-02');
       await page.waitForURL('**/#/orders/calendar/2026-12-02');
-      await calendar.getByText('Желаемое время: 11:00').waitFor();
-      await calendar.getByText('Ожидает подтверждения',{exact:true}).waitFor();
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await stoCalendarRow.getByText('Желаемое время: 11:00',{exact:true}).waitFor();
+      await stoCalendarRow.getByText('Ожидает подтверждения',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await calendar.getByRole('button',{name:'7 дней →',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-09');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
-      await calendar.locator('a[href="#/order/'+archivedOrders[0].id+'"]').click();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.click();
       await page.waitForURL('**/#/order/'+archivedOrders[0].id);
       await page.goBack();
       await page.waitForURL('**/#/orders/calendar/2026-12-09');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       failCalendar=true;
       await calendar.getByRole('button',{name:'Обновить календарь'}).click();
       await calendar.getByRole('alert').waitFor();
-      assert.equal(await calendar.getByText('Подтверждено',{exact:true}).count(),0,'failed read must clear old private results');
+      assert.equal(await roadCalendarRow.count(),0,'failed read must clear the old private order');
+      assert.equal(await stoCalendarRow.count(),0,'failed read must also clear the old private booking');
       failCalendar=false;
       await calendar.getByRole('button',{name:'Повторить загрузку календаря'}).click();
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await page.screenshot({path:`${OUT}/client-calendar-${device}.png`});
       await calendar.getByRole('button',{name:'День',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-09/day');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await calendar.getByRole('button',{name:'День →',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-10/day');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await calendar.getByRole('button',{name:'Неделя',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-10');
 

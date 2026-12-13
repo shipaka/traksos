@@ -204,78 +204,96 @@ export function StationAvailability(){
   const token=getToken();
   return <StationAvailabilitySession key={JSON.stringify([me?.id,token])} token={token}/>;
 }
+type StationAdmission = {paused:boolean;verification:string;hours:string|null};
+function decodeStationAdmission(value:unknown):StationAdmission {
+  if(!value||typeof value!=='object')throw new Error('Получен неполный статус приёма СТО');
+  const data=value as Record<string,unknown>;
+  if(typeof data.paused!=='boolean'||typeof data.verification!=='string'||!data.verification.trim())
+    throw new Error('Получен неполный статус приёма СТО');
+  return {paused:data.paused, verification:data.verification,
+    hours:typeof data.hours==='string'&&data.hours.trim()?data.hours.trim():null};
+}
 function StationAvailabilitySession({token}:{token:string|null}){
-  const state=useBaseLoad<{paused:boolean;verification:string;hours:string}>(
-    ()=>baseGet('/api/base/availability'),[token],
-    e=>e.type==='service_availability_changed'||e.type==='connection_restored');
+  const pending=useRef(false),manualPending=useRef(false),mounted=useRef(true);
+  const state=useBaseLoad<StationAdmission>(
+    async()=>decodeStationAdmission(await baseGet('/api/base/availability')),[token],
+    e=>!pending.current&&!manualPending.current
+      &&(e.type==='service_availability_changed'||(e.type==='connection_restored'&&e.reconnected===true)));
   const [open,setOpen]=useState(false);
   const [saving,setSaving]=useState(false);
-  const [error,setError]=useState(false);
-  const pending=useRef(false),mounted=useRef(true);
-  const statusButton=useRef<HTMLButtonElement>(null);
-  const focusAfterChoice=useRef(false);
+  const statusButton=useRef<HTMLButtonElement>(null),retryButton=useRef<HTMLButtonElement>(null);
   const focusOrigin=useRef<Element|null>(null);
   const requestedStatus=useRef<boolean|null>(null);
   const [notice,setNotice]=useState<{text:string;paused:boolean;verification:string}|null>(null);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const current=()=>mounted.current&&getToken()===token;
   useEffect(()=>{
-    const refresh=()=>{if(current()&&!pending.current)void state.reload();};
+    const refresh=()=>{if(current()&&!pending.current&&!manualPending.current)void state.reload();};
     const visible=()=>{if(document.visibilityState==='visible')refresh();};
     window.addEventListener('online',refresh);
     document.addEventListener('visibilitychange',visible);
     return()=>{window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',visible);};
   },[state.reload,token]);
-  const confirmed=!state.loading&&!state.error&&typeof state.data?.paused==='boolean';
+  const confirmed=!state.loading&&!state.error&&state.data!==null;
   const approved=confirmed&&state.data!.verification==='approved';
   useLayoutEffect(()=>{
-    if(!focusAfterChoice.current||state.loading||saving)return;
-    if(!confirmed)return;
-    focusAfterChoice.current=false;
-    const expected=requestedStatus.current;
-    requestedStatus.current=null;
-    if(expected!==null){
+    if(state.loading||saving)return;
+    const origin=focusOrigin.current;
+    focusOrigin.current=null;
+    if(confirmed&&requestedStatus.current!==null){
+      const expected=requestedStatus.current;
+      requestedStatus.current=null;
       const actual=state.data!.paused;
       const verification=state.data!.verification;
       const text=actual===expected?(actual?'Приём приостановлен. Статус подтверждён сервером.':verification==='approved'?'Приём разрешён. Статус подтверждён сервером.':'Настройка сохранена. Приём недоступен до проверки СТО.')
         :'Запрошенный статус не подтверждён. Показано текущее состояние.';
       setNotice({text,paused:actual,verification});
+      if(actual===expected)setOpen(false);
     }
-    const active=document.activeElement, from=focusOrigin.current;
-    focusOrigin.current=null;
-    if(active===document.body||active===from)statusButton.current?.focus({preventScroll:true});
+    const active=document.activeElement;
+    if(origin&&(active===document.body||active===origin)){
+      const target=confirmed?statusButton.current:retryButton.current;
+      target?.focus();
+      if(target&&window.CSS?.supports?.('selector(:focus-visible)'))keepQueueControlVisible(target);
+    }
   },[confirmed,state.loading,state.data,saving]);
+  async function retry(trigger:HTMLButtonElement){
+    if(manualPending.current||pending.current||!current())return;
+    if(document.activeElement===trigger)focusOrigin.current=trigger;
+    manualPending.current=true;
+    try{await state.reload();}finally{manualPending.current=false;}
+  }
   async function choose(paused:boolean){
-    if(!confirmed||pending.current||!current())return;
-    focusAfterChoice.current=true;
-    focusOrigin.current=document.activeElement;
-    requestedStatus.current=paused;
+    if(!confirmed||pending.current||manualPending.current||!current())return;
     setNotice(null);
-    if(state.data!.paused===paused){setOpen(false);statusButton.current?.focus({preventScroll:true});focusAfterChoice.current=false;focusOrigin.current=null;requestedStatus.current=null;return;}
-    pending.current=true;setSaving(true);setError(false);
-    let failed=false;
+    if(state.data!.paused===paused){setOpen(false);statusButton.current?.focus({preventScroll:true});return;}
+    focusOrigin.current=document.activeElement!==document.body?document.activeElement:null;
+    requestedStatus.current=paused;
+    pending.current=true;setSaving(true);
     try{await basePut('/api/base/availability',{paused});}
-    catch{failed=true;if(current())setError(true);}
+    catch{/* A lost receipt does not decide whether the update took effect. */}
     finally{
       if(current()){
         await state.reload();
-        if(current()){setSaving(false);if(!failed)setOpen(false);}
+        if(current())setSaving(false);
       }
       pending.current=false;
     }
   }
   return <div className="stack" aria-label="Доступность СТО для новых записей">
     <button ref={statusButton} className="opt" type="button" disabled={!confirmed||saving} aria-expanded={open&&confirmed}
-      onClick={()=>{setOpen(v=>!v);setError(false);setNotice(null);}}>
+      onClick={()=>{setOpen(v=>!v);setNotice(null);}}>
       <span className={'dot '+(approved&&!state.data!.paused?'on':'')} aria-hidden="true"/>
       Статус · {confirmed?(state.data!.paused?'Приём приостановлен':approved?'Приём разрешён':'Недоступен до проверки'):'Уточняется'} ⌄
     </button>
-    {confirmed&&state.data!.verification!=='approved'&&<small>Приём клиентов доступен только после проверки СТО.</small>}
-    {confirmed&&<small>Часы работы: {state.data!.hours}. Запись зависит также от графика.</small>}
-    {state.error&&<div role="alert">Не удалось проверить статус. <button type="button" onClick={()=>void state.reload()}>Повторить</button></div>}
+    {confirmed&&!approved&&<small>Приём клиентов доступен только после проверки СТО.</small>}
+    {confirmed&&<small>Часы работы: {state.data!.hours??'не указаны'}. Запись зависит также от графика.</small>}
+    {state.error&&!saving&&<div className="stack">
+      <small role="alert">{requestedStatus.current!==null?'Изменение не подтверждено: не удалось проверить статус.':'Не удалось проверить статус.'}</small>
+      <button ref={retryButton} type="button" className="btn ghost small" style={{minHeight:44}} onClick={e=>void retry(e.currentTarget)}>Повторить</button>
+    </div>}
     {saving&&<small role="status">Проверяем сохранённый статус…</small>}
     {confirmed&&!saving&&notice?.paused===state.data!.paused&&notice.verification===state.data!.verification&&<small role="status">{notice.text}</small>}
-    {error&&<small role="alert">Не удалось подтвердить изменение. Проверьте статус и повторите при необходимости.</small>}
     {open&&confirmed&&<div className="stack">
       <button className="opt" type="button" disabled={saving} aria-pressed={!state.data!.paused} onClick={()=>void choose(false)}>{approved?'Разрешить новые записи':'Разрешить записи после проверки'}</button>
       <button className="opt" type="button" disabled={saving} aria-pressed={state.data!.paused} onClick={()=>void choose(true)}>Приостановить приём</button>
