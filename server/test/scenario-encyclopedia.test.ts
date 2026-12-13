@@ -80,6 +80,17 @@ test('every case has three meaningful decisions and one recommended outcome per 
   }
 });
 
+test('dispatch conflict guidance is admin-only and teaches readback, not automatic retry',()=>{
+  const item=allowedScenario('admin','dispatch-setting-conflict');
+  assert.ok(item);
+  assert.equal(allowedScenario('moderator','dispatch-setting-conflict'),null);
+  assert.equal(allowedScenario('owner','dispatch-setting-conflict'),null);
+  assert.equal(item.link,'/admin/section/dispatch');
+  assert.match(item.steps[0].choices.find(x=>x.recommended)?.label??'',/Перечитать/);
+  assert.match(item.steps[1].choices.find(x=>x.recommended)?.feedback??'',/Нового запроса на запись/);
+  assert.match(item.steps[2].choices.find(x=>x.recommended)?.feedback??'',/не превращается автоматически/);
+});
+
 test('invalid scenario inputs never advance or complete',()=>{
   const s=scenarioLibrary[0];
   for(const [stage,answer] of [[-1,0],[s.steps.length,0],[0,-1],[0,42],[1,1.5]]){
