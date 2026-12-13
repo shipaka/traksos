@@ -1,0 +1,2672 @@
+{
+  "schema": 1,
+  "kind": "existing_cards_oem_document_page_index",
+  "publish": false,
+  "publicationRights": "not_cleared",
+  "vehicleApplicability": "source_edition_only_no_vin_or_ecu_firmware_validation",
+  "noImport": true,
+  "manuals": [
+    {
+      "id": "TWDE0926",
+      "edition": "2009-11",
+      "scope": "4M50T7/T8 • FE/FG • EPA04 • AU/NZ",
+      "group": "13",
+      "format": "tester_p_code_with_separate_optional_warning_lamp_display",
+      "source": {
+        "url": "https://www.scribd.com/document/932564459/FUSO-4M50",
+        "type": "public_html_transcription_of_oem_manual_not_original_pdf",
+        "htmlSha256": "17d186fe1e1d3d5d86536a4689715ae2f013b027e691699415c21e6f5527aaac",
+        "normalizedExtractSha256": "69b969b1c0f482a8aa8bf4d1d5e25e155c724848f2f80ef463d46b2cd59969aa",
+        "transcriptRows": "1-based in locally normalized extract starting at dedicated table header; use printedPage to find the original independently"
+      },
+      "input": {
+        "path": "server/data/dtc-editorial/fuso-4m50-twde0926-cards.json",
+        "blob": "41386a836146562bfc65b4b8eaf8dc0e18cf5574"
+      },
+      "tablePages": {
+        "13-26": 42,
+        "13-27": 19
+      },
+      "procedurePointers": 57,
+      "cards": [
+        {
+          "inputIndex": 0,
+          "code": "P0107",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 7
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-27",
+              "transcriptRow": 74,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "19",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 1,
+          "code": "P0108",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 8
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-27",
+              "transcriptRow": 89,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "19",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 2,
+          "code": "P0112",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 9
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-28",
+              "transcriptRow": 106,
+              "kind": "code_heading"
+            },
+            {
+              "printedPage": "17-9",
+              "transcriptRow": 3562,
+              "kind": "same_manual_group_17"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "44",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 3,
+          "code": "P0113",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 10
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-28",
+              "transcriptRow": 117,
+              "kind": "code_heading"
+            },
+            {
+              "printedPage": "17-9",
+              "transcriptRow": 3573,
+              "kind": "same_manual_group_17"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "44",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 4,
+          "code": "P0117",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 11
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-28",
+              "transcriptRow": 128,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "21",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 5,
+          "code": "P0118",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 12
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-28",
+              "transcriptRow": 143,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "21",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 6,
+          "code": "P0121",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 13
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-29",
+              "transcriptRow": 160,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "58",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 7,
+          "code": "P0122",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 14
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-29",
+              "transcriptRow": 174,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "24",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 8,
+          "code": "P0123",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 15
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-29",
+              "transcriptRow": 192,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "24",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 9,
+          "code": "P0192",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 16
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-30",
+              "transcriptRow": 214,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "11",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 10,
+          "code": "P0193",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 17
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-30",
+              "transcriptRow": 227,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "11",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 11,
+          "code": "P0200",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 18
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-30",
+              "transcriptRow": 240,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "82",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 12,
+          "code": "P0201",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 19
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-31",
+              "transcriptRow": 255,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "37",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 13,
+          "code": "P0202",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 20
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-31",
+              "transcriptRow": 276,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "38",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 14,
+          "code": "P0203",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 21
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-31",
+              "transcriptRow": 297,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "39",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 15,
+          "code": "P0204",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 22
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-32",
+              "transcriptRow": 320,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "8",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 16,
+          "code": "P0219",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 23
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-32",
+              "transcriptRow": 341,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "7",
+            "redMarked": true,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 17,
+          "code": "P0222",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 24
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-32",
+              "transcriptRow": 350,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "16",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 18,
+          "code": "P0223",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 25
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-33",
+              "transcriptRow": 370,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "16",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 19,
+          "code": "P0234",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 26
+          },
+          "procedureLocators": [],
+          "lamp": {
+            "printedFlashes": "54",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "hold": "table_found_no_separate_code_heading"
+        },
+        {
+          "inputIndex": 20,
+          "code": "P0237",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 27
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-33",
+              "transcriptRow": 390,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "32",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 21,
+          "code": "P0238",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 28
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-33",
+              "transcriptRow": 403,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "32",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 22,
+          "code": "P0251",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 29
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-34",
+              "transcriptRow": 418,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "36",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 23,
+          "code": "P0253",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 30
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-34",
+              "transcriptRow": 444,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "22",
+            "redMarked": true,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 24,
+          "code": "P0254",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 31
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-34",
+              "transcriptRow": 469,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "23",
+            "redMarked": true,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 25,
+          "code": "P0335",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 32
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-35",
+              "transcriptRow": 489,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "15",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 26,
+          "code": "P0340",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 33
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-35",
+              "transcriptRow": 510,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "12",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 27,
+          "code": "P0380",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 34
+          },
+          "procedureLocators": [],
+          "lamp": {
+            "printedFlashes": "26",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "54",
+          "hold": "referenced_group_54_not_verified_in_this_copy"
+        },
+        {
+          "inputIndex": 28,
+          "code": "P0381",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 35
+          },
+          "procedureLocators": [],
+          "lamp": {
+            "printedFlashes": "89",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "54",
+          "hold": "referenced_group_54_not_verified_in_this_copy"
+        },
+        {
+          "inputIndex": 29,
+          "code": "P0403",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 36
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "17-9",
+              "transcriptRow": 3586,
+              "kind": "same_manual_group_17"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "67",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "17"
+        },
+        {
+          "inputIndex": 30,
+          "code": "P0500",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 37
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-35",
+              "transcriptRow": 529,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "25",
+            "redMarked": true,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 31,
+          "code": "P0506",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 38
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-36",
+              "transcriptRow": 544,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "31",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 32,
+          "code": "P0507",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 39
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-36",
+              "transcriptRow": 563,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "31",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 33,
+          "code": "P0510",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 40
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-36",
+              "transcriptRow": 582,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "65",
+            "redMarked": false,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 34,
+          "code": "P0560",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 41
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-37",
+              "transcriptRow": 596,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "79",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 35,
+          "code": "P0605",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 42
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-37",
+              "transcriptRow": 605,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "33",
+            "redMarked": true,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 36,
+          "code": "P0615",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 43
+          },
+          "procedureLocators": [],
+          "lamp": {
+            "printedFlashes": "48",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "54",
+          "hold": "referenced_group_54_not_verified_in_this_copy"
+        },
+        {
+          "inputIndex": 37,
+          "code": "P0616",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 44
+          },
+          "procedureLocators": [],
+          "lamp": {
+            "printedFlashes": "48",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "54",
+          "hold": "referenced_group_54_not_verified_in_this_copy"
+        },
+        {
+          "inputIndex": 38,
+          "code": "P0617",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 45
+          },
+          "procedureLocators": [],
+          "lamp": {
+            "printedFlashes": "48",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "54",
+          "hold": "referenced_group_54_not_verified_in_this_copy"
+        },
+        {
+          "inputIndex": 39,
+          "code": "P1171",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 46
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-37",
+              "transcriptRow": 634,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "34",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 40,
+          "code": "P1172",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 47
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-37",
+              "transcriptRow": 647,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "34",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 41,
+          "code": "P1200",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-26",
+            "transcriptRow": 48
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-38",
+              "transcriptRow": 662,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "82",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 42,
+          "code": "P1251",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 54
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-38",
+              "transcriptRow": 675,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "63",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 43,
+          "code": "P1255",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 55
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-38",
+              "transcriptRow": 692,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "63",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 44,
+          "code": "P1256",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 56
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-39",
+              "transcriptRow": 711,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "63",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 45,
+          "code": "P1335",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 57
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-39",
+              "transcriptRow": 734,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "14",
+            "redMarked": true,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 46,
+          "code": "P1460",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 58
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-39",
+              "transcriptRow": 747,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "93",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 47,
+          "code": "P1462",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 59
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-39",
+              "transcriptRow": 760,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "93",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 48,
+          "code": "P1463",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 60
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-40",
+              "transcriptRow": 775,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "93",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 49,
+          "code": "P1562",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 61
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-40",
+              "transcriptRow": 788,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 50,
+          "code": "P1563",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 62
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-40",
+              "transcriptRow": 806,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 51,
+          "code": "P1567",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 63
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-40",
+              "transcriptRow": 824,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 52,
+          "code": "P1568",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 64
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-41",
+              "transcriptRow": 840,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 53,
+          "code": "P1572",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 65
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-41",
+              "transcriptRow": 854,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 54,
+          "code": "P1573",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 66
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-41",
+              "transcriptRow": 865,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 55,
+          "code": "P1577",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 67
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-41",
+              "transcriptRow": 876,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 56,
+          "code": "P1578",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 68
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-41",
+              "transcriptRow": 885,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "81",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 57,
+          "code": "P1605",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 69
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-42",
+              "transcriptRow": 900,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "33",
+            "redMarked": false,
+            "orangeMarked": true
+          }
+        },
+        {
+          "inputIndex": 58,
+          "code": "P1606",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 70
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13-42",
+              "transcriptRow": 907,
+              "kind": "code_heading"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "33",
+            "redMarked": true,
+            "orangeMarked": false
+          }
+        },
+        {
+          "inputIndex": 59,
+          "code": "P1625",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 71
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "17-10",
+              "transcriptRow": 3610,
+              "kind": "same_manual_group_17"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "84",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "17"
+        },
+        {
+          "inputIndex": 60,
+          "code": "P1630",
+          "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+          "table": {
+            "section": "3.1",
+            "printedPage": "13-27",
+            "transcriptRow": 72
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "17-10",
+              "transcriptRow": 3635,
+              "kind": "same_manual_group_17"
+            }
+          ],
+          "lamp": {
+            "printedFlashes": "95",
+            "redMarked": false,
+            "orangeMarked": true
+          },
+          "tableCrossReferenceGroup": "17"
+        }
+      ],
+      "ambiguousLampDisplays": {
+        "11": [
+          "P0192",
+          "P0193"
+        ],
+        "16": [
+          "P0222",
+          "P0223"
+        ],
+        "19": [
+          "P0107",
+          "P0108"
+        ],
+        "21": [
+          "P0117",
+          "P0118"
+        ],
+        "24": [
+          "P0122",
+          "P0123"
+        ],
+        "31": [
+          "P0506",
+          "P0507"
+        ],
+        "32": [
+          "P0237",
+          "P0238"
+        ],
+        "33": [
+          "P0605",
+          "P1605",
+          "P1606"
+        ],
+        "34": [
+          "P1171",
+          "P1172"
+        ],
+        "44": [
+          "P0112",
+          "P0113"
+        ],
+        "48": [
+          "P0615",
+          "P0616",
+          "P0617"
+        ],
+        "63": [
+          "P1251",
+          "P1255",
+          "P1256"
+        ],
+        "81": [
+          "P1562",
+          "P1563",
+          "P1567",
+          "P1568",
+          "P1572",
+          "P1573",
+          "P1577",
+          "P1578"
+        ],
+        "82": [
+          "P0200",
+          "P1200"
+        ],
+        "93": [
+          "P1460",
+          "P1462",
+          "P1463"
+        ]
+      }
+    },
+    {
+      "id": "00ELT0002",
+      "edition": "2011-07",
+      "scope": "4P10T2/T4/T6 • EURO 5/V • рынок конкретной машины не установлен",
+      "group": "13E",
+      "format": "fuso_oem_hyphenated_literal",
+      "source": {
+        "url": "https://www.scribd.com/document/932565911/FUSO-4P10",
+        "type": "public_html_transcription_of_oem_manual_not_original_pdf",
+        "htmlSha256": "0fd2573a09bb1c51c31e025a7832dda00400849324604f1e41faaa7de7709502",
+        "normalizedExtractSha256": "137f800aebb5f92f607780ffd3859a11e4ff2051ae1782917d7b4f967d671d11",
+        "transcriptRows": "1-based in locally normalized extract starting at dedicated table header; use printedPage to find the original independently"
+      },
+      "input": {
+        "path": "server/data/dtc-editorial/fuso-4p10-2011-cards.json",
+        "blob": "edb4195ef5244b1dbb16b703917cab4915f33c50"
+      },
+      "tablePages": {
+        "13E-22": 18,
+        "13E-23": 13,
+        "13E-24": 24,
+        "13E-25": 4,
+        "13E-26": 8
+      },
+      "procedurePointers": 67,
+      "cards": [
+        {
+          "inputIndex": 0,
+          "code": "27-15",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 6
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-36",
+              "transcriptRow": 981,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 1,
+          "code": "27-17",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 9
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-36",
+              "transcriptRow": 1006,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 2,
+          "code": "91-2",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 15
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-39",
+              "transcriptRow": 1181,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 3,
+          "code": "91-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 17
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-39",
+              "transcriptRow": 1216,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 4,
+          "code": "91-4",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 20
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-40",
+              "transcriptRow": 1242,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 5,
+          "code": "100-2",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 23
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-41",
+              "transcriptRow": 1289,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 6,
+          "code": "100-31",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 24
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-41",
+              "transcriptRow": 1311,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 7,
+          "code": "102-0",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 26
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-42",
+              "transcriptRow": 1337,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 8,
+          "code": "102-1",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 29
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-43",
+              "transcriptRow": 1404,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 9,
+          "code": "102-15",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 31
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-44",
+              "transcriptRow": 1471,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 10,
+          "code": "102-17",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 32
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-45",
+              "transcriptRow": 1517,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 11,
+          "code": "110-0",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 46
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-49",
+              "transcriptRow": 1737,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 12,
+          "code": "110-1",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 49
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-50",
+              "transcriptRow": 1816,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 13,
+          "code": "110-12",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 52
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-51",
+              "transcriptRow": 1895,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 14,
+          "code": "110-31",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 55
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-52",
+              "transcriptRow": 1941,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 15,
+          "code": "111-1",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 57
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-52",
+              "transcriptRow": 1985,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 16,
+          "code": "129-16",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 58
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-53",
+              "transcriptRow": 2010,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 17,
+          "code": "129-18",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-22",
+            "transcriptRow": 59
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-54",
+              "transcriptRow": 2049,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 18,
+          "code": "156-0",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 86
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-62",
+              "transcriptRow": 2524,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 19,
+          "code": "156-1",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 87
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-63",
+              "transcriptRow": 2589,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 20,
+          "code": "156-16",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 88
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-64",
+              "transcriptRow": 2650,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 21,
+          "code": "156-18",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 89
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-65",
+              "transcriptRow": 2697,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 22,
+          "code": "158-0",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 90
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-66",
+              "transcriptRow": 2744,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 23,
+          "code": "158-1",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 91
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-66",
+              "transcriptRow": 2772,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 24,
+          "code": "174-0",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 108
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-72",
+              "transcriptRow": 3032,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 25,
+          "code": "174-1",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 111
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-72",
+              "transcriptRow": 3063,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 26,
+          "code": "190-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 114
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-73",
+              "transcriptRow": 3096,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 27,
+          "code": "190-4",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 117
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-73",
+              "transcriptRow": 3114,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 28,
+          "code": "190-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 119
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-73",
+              "transcriptRow": 3132,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 29,
+          "code": "190-12",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 120
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-74",
+              "transcriptRow": 3152,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 30,
+          "code": "355-31",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-23",
+            "transcriptRow": 130
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-77",
+              "transcriptRow": 3326,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 31,
+          "code": "636-9",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 149
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-82",
+              "transcriptRow": 3615,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 32,
+          "code": "651-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 151
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-83",
+              "transcriptRow": 3676,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 33,
+          "code": "651-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 152
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-84",
+              "transcriptRow": 3720,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 34,
+          "code": "651-6",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 154
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-85",
+              "transcriptRow": 3761,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 35,
+          "code": "652-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 156
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-86",
+              "transcriptRow": 3800,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 36,
+          "code": "652-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 157
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-87",
+              "transcriptRow": 3844,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 37,
+          "code": "652-6",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 159
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-88",
+              "transcriptRow": 3885,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 38,
+          "code": "653-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 161
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-89",
+              "transcriptRow": 3924,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 39,
+          "code": "653-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 162
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-90",
+              "transcriptRow": 3968,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 40,
+          "code": "653-6",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 164
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-91",
+              "transcriptRow": 4009,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 41,
+          "code": "654-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 166
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-92",
+              "transcriptRow": 4048,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 42,
+          "code": "654-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 167
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-93",
+              "transcriptRow": 4092,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 43,
+          "code": "654-6",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 169
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-94",
+              "transcriptRow": 4133,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 44,
+          "code": "676-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 171
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-94",
+              "transcriptRow": 4170,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 45,
+          "code": "676-4",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 172
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-95",
+              "transcriptRow": 4203,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 46,
+          "code": "676-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 173
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-96",
+              "transcriptRow": 4236,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 47,
+          "code": "676-12",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 174
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-98",
+              "transcriptRow": 4322,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 48,
+          "code": "677-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 175
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-99",
+              "transcriptRow": 4389,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 49,
+          "code": "677-4",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 176
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-99",
+              "transcriptRow": 4420,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 50,
+          "code": "677-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 177
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-100",
+              "transcriptRow": 4449,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 51,
+          "code": "931-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 186
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-103",
+              "transcriptRow": 4619,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 52,
+          "code": "931-4",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 187
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-103",
+              "transcriptRow": 4646,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 53,
+          "code": "931-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 188
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-104",
+              "transcriptRow": 4672,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 54,
+          "code": "931-12",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-24",
+            "transcriptRow": 189
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-104",
+              "transcriptRow": 4693,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 55,
+          "code": "1442-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-25",
+            "transcriptRow": 240
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-121",
+              "transcriptRow": 5558,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 56,
+          "code": "1442-4",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-25",
+            "transcriptRow": 243
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-122",
+              "transcriptRow": 5601,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 57,
+          "code": "1442-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-25",
+            "transcriptRow": 245
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-123",
+              "transcriptRow": 5639,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 58,
+          "code": "1442-12",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-25",
+            "transcriptRow": 247
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-124",
+              "transcriptRow": 5683,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 59,
+          "code": "2791-3",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 286
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-136",
+              "transcriptRow": 6328,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 60,
+          "code": "2791-4",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 289
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-137",
+              "transcriptRow": 6377,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 61,
+          "code": "2791-5",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 291
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-138",
+              "transcriptRow": 6426,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 62,
+          "code": "2791-7",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 292
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-139",
+              "transcriptRow": 6482,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 63,
+          "code": "2791-12",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 293
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-140",
+              "transcriptRow": 6525,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 64,
+          "code": "2791-31",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 301
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-143",
+              "transcriptRow": 6669,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 65,
+          "code": "2900-2",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 324
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-153",
+              "transcriptRow": 7186,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        },
+        {
+          "inputIndex": 66,
+          "code": "2900-9",
+          "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+          "table": {
+            "section": "1.1",
+            "printedPage": "13E-26",
+            "transcriptRow": 326
+          },
+          "procedureLocators": [
+            {
+              "printedPage": "13E-153",
+              "transcriptRow": 7207,
+              "kind": "code_heading"
+            }
+          ],
+          "format": "fuso_oem_hyphenated_literal"
+        }
+      ],
+      "ambiguousLampDisplays": {}
+    }
+  ]
+}
