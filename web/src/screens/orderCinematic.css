@@ -86,3 +86,14 @@
 html.traksos-reduced-motion .pc-client-search .radar *,
 html.traksos-reduced-motion .pc-client-search .offer.fresh{animation:none!important}
 html.traksos-reduced-motion .pc-client-search .pc-client-search-frame{transition:none}
+
+.order-cancel-reasons{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.order-cancel-reasons .chip{min-height:44px;white-space:normal;text-align:left}
+.app .order-cancel-panel .btn.bad.order-cancel-confirm:not(:disabled) {
+  color:#fff !important;
+  background:linear-gradient(115deg,#99283a,#a52b44) !important;
+  border-color:#c75966 !important;
+}
+.app .order-cancel-panel .btn.bad.order-cancel-confirm:not(:disabled):hover {
+  background:linear-gradient(115deg,#a52d43,#ac344b) !important;
+}

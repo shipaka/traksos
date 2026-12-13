@@ -12,6 +12,7 @@ import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE } from '../dic
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingList, isOpenBooking } from './base.tsx';
 import { groupClosedCases, closedCaseTimeline } from './fleetArchiveQa20261210.ts';
+import {archiveStepMatches,noArchiveFilters,type ArchiveFilters} from './clientArchiveFilters20261213.ts';
 import { DriverRules } from './fleet.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
@@ -2617,8 +2618,14 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
 
 /** Архив задач: одна поломка — одна задача. Консультация, выезды по ней и ремонт в сервисе по совету мастера — вместе. */
 function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retryBookings }: { orders:any[]|null;orderError:string|null;retryOrders:()=>void;bookings:any[]|null;bookingError:string|null;retryBookings:()=>void }) {
-  const {list,loose}=groupClosedCases(orders??[],(bookings??[]).filter(x=>!isOpenBooking(x)));
-  if (!list.length && !loose.length && orders && bookings && !orderError && !bookingError) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
+  const [filters,setFilters]=useState<ArchiveFilters>(noArchiveFilters);
+  const queryInput=useRef<HTMLInputElement>(null);
+  const grouped=groupClosedCases(orders??[],(bookings??[]).filter(x=>!isOpenBooking(x)));
+  const filtering=Boolean(filters.query.trim())||filters.kind!=='all'||filters.status!=='all';
+  const complete=!!(orders&&bookings&&!orderError&&!bookingError);
+  const list=filtering?grouped.list.filter(g=>g.orders.some(row=>archiveStepMatches(row,'order',filters))||g.bookings.some(row=>archiveStepMatches(row,'booking',filters))):grouped.list;
+  const loose=filtering?grouped.loose.filter(row=>archiveStepMatches(row,'booking',filters)):grouped.loose;
+  if (!grouped.list.length && !grouped.loose.length && complete && !filtering) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
   const paymentInOrder=(o:any)=>o.status==='completed'&&o.payment_method!=='cash';
   const paymentNote=(o:any)=>o.work_payment_pending===true?'Работа подтверждена · ожидает оплаты':'Статус оплаты в карточке';
@@ -2629,6 +2636,27 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
       {orderError?<div className="card stack" role="alert"><b>Не удалось загрузить историю заявок.</b><button type="button" className="btn ghost small" onClick={retryOrders}>Повторить загрузку заявок</button></div>:!orders?<Loading/>:null}
       {(!orders||!bookings)&&<span className="note" role="status">История неполная: связи и суммы задач уточнятся после загрузки обеих частей.</span>}
       {bookingError?<div className="card stack" role="alert"><b>Не удалось загрузить историю записей на СТО.</b><button type="button" className="btn ghost small" onClick={retryBookings}>Повторить загрузку записей</button></div>:!bookings?<Loading/>:null}
+      {(grouped.list.length>0||grouped.loose.length>0||filtering)&&<details className="card flat">
+        <summary onFocus={e=>keepQueueControlVisible(e.currentTarget)}>Фильтры истории{filtering?' · применены':''}</summary>
+        <div className="stack" style={{marginTop:12}} onFocus={e=>{if(e.target instanceof HTMLElement)keepQueueControlVisible(e.target);}}>
+          <label className="stack"><span className="label">Номер, марка или модель</span>
+            <input ref={queryInput} className="field" type="search" maxLength={100} autoComplete="off" placeholder="Например, №9501 или Volvo FH"
+              value={filters.query} onChange={e=>setFilters({...filters,query:e.target.value})}/></label>
+          <label className="stack"><span className="label">Тип работы</span>
+            <select className="field" value={filters.kind} onChange={e=>setFilters({...filters,kind:e.target.value as ArchiveFilters['kind']})}>
+              <option value="all">Все работы</option><option value="order">Заявка на помощь</option><option value="booking">Запись на СТО</option>
+            </select></label>
+          <label className="stack"><span className="label">Результат работы</span>
+            <select className="field" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value as ArchiveFilters['status']})}>
+              <option value="all">Все результаты</option><option value="finished">Завершено</option><option value="cancelled">Отменено</option><option value="no_performer">Никто не взял заявку</option>
+            </select></label>
+          <span className="note">Поиск только по загруженной истории. Если совпал один шаг, покажем всю задачу.</span>
+          {filtering&&<button type="button" className="btn ghost small" onClick={()=>{setFilters(noArchiveFilters);queryInput.current?.focus();}}>Сбросить фильтры</button>}
+        </div>
+      </details>}
+      {filtering&&<p role="status" className="note">{list.length+loose.length>0
+        ?'Задач в загруженной истории: '+(list.length+loose.length)
+        :complete?'В загруженной истории совпадений нет.':'Совпадений в доступной части нет. Дождитесь загрузки или повторите её.'}</p>}
       {list.map((g) => {
         const first = g.orders[0];
         const total = g.orders.reduce((a, o) => a + sum(o), 0) + g.bookings.reduce((a, x) => a + (x.status === 'closed' ? x.toPay ?? 0 : 0), 0);
