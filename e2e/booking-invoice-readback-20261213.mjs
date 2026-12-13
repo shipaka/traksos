@@ -51,7 +51,7 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900],[390,8
   const focus=()=>p.evaluate(()=>{const e=document.activeElement;return {tag:e?.tagName,text:e===document.body?'BODY':e?.textContent?.trim().slice(0,100),place:e?.getAttribute('placeholder')};});
   const shot=label=>process.env.QA_SHOTS&&([320,1440].includes(width)&&who==='owner')?p.screenshot({path:process.env.QA_SHOTS+'/'+who+'-'+width+'-'+label+'.png'}):Promise.resolve();
   const sockReady=async(prev=0)=>{for(let i=0;i<100&&sockets.length<=prev;i++)await p.waitForTimeout(50);if(sockets.length<=prev)throw Error('socket unavailable');};
-  const open=async(initial='invoiced')=>{status=initial;shape='ok';write='ok';if(p.url()===href)await p.reload();else await p.goto(href);if(initial==='invoiced')await invoice.waitFor();await sockReady();};
+  const open=async(initial='invoiced')=>{const previousSockets=sockets.length;status=initial;shape='ok';write='ok';if(p.url()===href)await p.reload();else await p.goto(href);if(initial==='invoiced')await invoice.waitFor();await sockReady(previousSockets);};
   const retry=p.getByRole('button',{name:'Проверить запись без повтора'});
   const receipt=p.locator('.banner').filter({hasText:'Работы подтверждены'});
   const focused=loc=>loc.evaluate(e=>document.activeElement===e);
