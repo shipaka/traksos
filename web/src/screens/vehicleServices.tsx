@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, patch, fmtTime, onEvent } from '../api.ts';
 import { useMe } from '../ui.tsx';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import { insurancePresentation } from '../insurancePresentation.ts';
 
 const validFutureDate=(value:string):boolean=>{
@@ -93,11 +94,11 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
 }
 
 /** История страхования и техосмотра доступна прямо в карточке машины. */
-export function VehicleServiceHistory(props: { id: string; isDriver: boolean; refreshVersion: number; hideActivePreview?:boolean }) {
+export function VehicleServiceHistory(props: { id: string; isDriver: boolean; refreshVersion: number; hideActivePreview?:boolean; garageChecking?:boolean }) {
   const {me}=useMe();
   return <ScopedVehicleServiceHistory key={JSON.stringify([me?.id??null,props.id,props.isDriver])} {...props}/>;
 }
-function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePreview=false}:{id:string;isDriver:boolean;refreshVersion:number;hideActivePreview?:boolean}){
+function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePreview=false,garageChecking=false}:{id:string;isDriver:boolean;refreshVersion:number;hideActivePreview?:boolean;garageChecking?:boolean}){
   const { me } = useMe();
   const [open, setOpen] = useState(false);
   const identity=(me?.id??'')+':'+id;
@@ -116,21 +117,46 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
   const [writeMessage,setWriteMessage]=useState('');
   const [busy,setBusy]=useState(false),[needsCheck,setNeedsCheck]=useState(false);
   const writePending=useRef(false),checkRequired=useRef(false);
+  const latestRenewal=useRef<{id:string;expiry:string}|null>(null);
+  const targetRenewal=useRef<string|null>(null);
+  const inputRef=useRef<HTMLInputElement>(null);
+  const returnId=useRef<string|null>(null),changeButtons=useRef(new Map<string,HTMLButtonElement>());
+  const checkRef=useRef<HTMLButtonElement>(null),messageRef=useRef<HTMLParagraphElement>(null),readRetryRef=useRef<HTMLButtonElement>(null);
+  const focusedIntent=useRef<{from:HTMLElement;next:'input'|'return'|'result'}|null>(null);
+  function marker(next:'input'|'return'|'result',from?:HTMLElement){
+    if(from&&document.activeElement===from)focusedIntent.current={from,next};
+  }
+  useEffect(()=>{
+    const mark=(event:FocusEvent)=>{
+      if(focusedIntent.current&&event.target!==focusedIntent.current.from&&event.target!==document.body)focusedIntent.current=null;
+    };
+    document.addEventListener('focusin',mark);
+    return ()=>document.removeEventListener('focusin',mark);
+  },[]);
+  useLayoutEffect(()=>{
+    const intent=focusedIntent.current;
+    if(!intent||busy||history.loading)return;
+    const target=intent.next==='input'?inputRef.current:intent.next==='return'?(returnId.current?changeButtons.current.get(returnId.current):null):
+      history.error?readRetryRef.current:needsCheck?checkRef.current:messageRef.current;
+    if(!target)return;
+    if(document.activeElement!==intent.from&&document.activeElement!==document.body)return;
+    focusedIntent.current=null;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'instant'});keepQueueControlVisible(target);
+  },[history.loading,history.error,busy,renewing,needsCheck,writeMessage]);
   const reloadHistory=()=>{
     if(!alive.current||ended.current)return;
     pending.current=true;
-    setHistory({identity,items:null,error:'',loading:true});
+    setHistory(old=>({identity,items:old.identity===identity?old.items:null,error:'',loading:true}));
     setReloadVersion(version=>version+1);
   };
   // No shared toast: even a successful response belongs to its original
   // account and vehicle. A rejected transport is not proof of no mutation.
-  const runWrite=async(fn:()=>Promise<unknown>,success:string,failure:string,onConfirmed?:()=>void)=>{
-    if(!alive.current||ended.current||pending.current||writePending.current||checkRequired.current)return;
-    writePending.current=true;setBusy(true);setWriteMessage('');
+  const runWrite=async(fn:()=>Promise<unknown>,success:string,failure:string,onConfirmed?:()=>void,renewal?:{id:string;expiry:string})=>{
+    if(!alive.current||ended.current||pending.current||writePending.current||checkRequired.current||garageChecking)return;
+    writePending.current=true;latestRenewal.current=renewal??null;setBusy(true);setWriteMessage('');
     try{
       await fn();
       if(!alive.current||ended.current)return;
-      onConfirmed?.();setWriteMessage(success);reloadHistory();
+      latestRenewal.current=null;onConfirmed?.();setWriteMessage(success);reloadHistory();
     }catch{
       if(!alive.current||ended.current)return;
       checkRequired.current=true;setNeedsCheck(true);setWriteMessage(failure);
@@ -142,7 +168,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
   useLayoutEffect(()=>{
     alive.current=true;
     const invalidate=()=>{
-      ended.current=true;serialRef.current++;pending.current=false;trailing.current=false;
+      ended.current=true;serialRef.current++;pending.current=false;trailing.current=false;latestRenewal.current=null;focusedIntent.current=null;targetRenewal.current=null;
       setHistory({identity,items:null,error:'',loading:false});
       setOpen(false);setRenewing(null);setExpiry('');setSavingError('');setWriteMessage('');setBusy(false);setNeedsCheck(false);setSessionEnded(true);
     };
@@ -159,7 +185,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
     // release the retry fence.
     const startedAfterUncertainWrite=checkRequired.current;
     pending.current=true;trailing.current=false;
-    setHistory({identity,items:null,error:'',loading:true});
+    setHistory(old=>({identity,items:old.identity===identity?old.items:null,error:'',loading:true}));
     const current=()=>alive.current&&!ended.current&&serial===serialRef.current&&identityRef.current===requestedBy;
     const publish=(items:any[]|null,error:string)=>{
       if(!current())return;
@@ -169,14 +195,30 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
         // Do not publish a potentially obsolete intermediate snapshot.
         trailing.current=false;reloadHistory();return;
       }
-      if(items!==null&&checkRequired.current&&startedAfterUncertainWrite){
-        checkRequired.current=false;setNeedsCheck(false);
-        setWriteMessage('История обновлена. Проверьте текущий результат перед повтором.');
+      if(items!==null){
+        const renewal=latestRenewal.current;
+        const editing=targetRenewal.current;
+        const exact=editing?items.filter(row=>row?.id===editing):[];
+        const policy=exact.length===1&&exact[0].kind==='insurance'&&exact[0].status==='completed'?exact[0]:null;
+        let finalMessage='';
+        if(editing&&!policy){
+          marker('result',inputRef.current??undefined);
+          finalMessage='Полис больше недоступен для изменения срока. Дата не отправлена повторно.';
+          setRenewing(null);setExpiry('');targetRenewal.current=null;
+        }else if(renewal&&startedAfterUncertainWrite&&policy?.id===renewal.id&&
+          typeof policy.policy_expires_on==='string'&&policy.policy_expires_on.slice(0,10)===renewal.expiry){
+          finalMessage='Новый срок полиса подтверждён: '+renewal.expiry+'.';
+          setRenewing(null);setExpiry('');targetRenewal.current=null;
+        }
+        if(checkRequired.current&&startedAfterUncertainWrite){
+          latestRenewal.current=null;checkRequired.current=false;setNeedsCheck(false);
+          setWriteMessage(finalMessage||'История обновлена. Проверьте текущий результат перед повтором.');
+        }else if(finalMessage)setWriteMessage(finalMessage);
       }
       setHistory({identity:requestedBy,items,error,loading:false});
     };
     get<any[]>(`/api/vehicles/${id}/service-history`).then(result=>{
-      if(!Array.isArray(result))throw new Error('Некорректный ответ истории');
+      if(!Array.isArray(result)||result.some(row=>!row||typeof row.id!=='string'||typeof row.kind!=='string'||typeof row.status!=='string'))throw new Error('Некорректный ответ истории');
       publish(result,'');
     }).catch(e=>publish(null,e instanceof Error?e.message:'Не удалось получить историю'));
     return ()=>{serialRef.current++;pending.current=false;trailing.current=false;};
@@ -189,7 +231,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
     }
   }),[id]);
   useEffect(()=>{
-    setOpen(false);setRenewing(null);setExpiry('');setSavingError('');
+    setOpen(false);setRenewing(null);setExpiry('');setSavingError('');targetRenewal.current=null;
     const show=(event:Event)=>{
       if(!ended.current&&(event as CustomEvent).detail?.vehicleId===id){
         setOpen(true);reloadHistory();
@@ -206,7 +248,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
   if (!items) return <div className="stack" role="status">
     {current?.error ? <div className="banner warn" role="alert">
       Не удалось загрузить историю услуг: {current.error}
-      <button type="button" className="btn ghost small" onClick={reloadHistory}>
+      <button ref={readRetryRef} type="button" className="btn ghost small" onClick={e=>{marker('result',e.currentTarget);reloadHistory();}}>
         Повторить загрузку истории
       </button>
     </div> : <div className="note">Загружаем историю страхования и техосмотра…</div>}
@@ -226,7 +268,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
     cancelled: 'Заявка отменена и больше не обрабатывается.',
   };
   return (
-    <div className="stack">
+    <div className="stack" onFocus={e=>keepQueueControlVisible(e.target)}>
       <button type="button" className="linkrow" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span><b>Страхование и техосмотр · {items.length}</b>
           <small>{activeInsurance.length>0
@@ -234,8 +276,12 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
             : 'Заявки, статусы и сроки полисов'}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
-      {writeMessage&&<p role={needsCheck?'alert':'status'}>{writeMessage}</p>}
-      {needsCheck&&<button type="button" className="btn ghost small" disabled={busy} onClick={reloadHistory}>Проверить историю перед повтором</button>}
+      {current?.loading&&<p className="note" role="status">Сверяем актуальную историю услуг…</p>}
+      {writeMessage&&<p ref={messageRef} tabIndex={-1} role={needsCheck?'alert':'status'}>{writeMessage}</p>}
+      {needsCheck&&<button ref={checkRef} type="button" className="btn ghost small" aria-disabled={!!current?.loading||busy} onClick={e=>{
+        if(pending.current||writePending.current)return;
+        marker('result',e.currentTarget);reloadHistory();
+      }}>Проверить историю перед повтором</button>}
       {!open&&!hideActivePreview&&activeInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
         {activeInsurance.slice(0,2).map(r=>{
           const state=insurancePresentation(r.insurance_stage,r.status);
@@ -284,7 +330,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
             {r.kind === 'insurance' && r.insurance_stage && <a className="btn ghost small"
               href={`#/insurance/request/${r.id}`}>Открыть страховую переписку и предложения →</a>}
             {['submitted', 'in_review', 'need_documents'].includes(r.status) && (!isDriver || r.requested_by === me?.id) && (
-              <button type="button" className="btn ghost small" disabled={busy||needsCheck}
+              <button type="button" className="btn ghost small" disabled={busy||needsCheck||garageChecking||!!current?.loading}
                 onClick={() => {
                   if(writePending.current||pending.current||checkRequired.current||ended.current)return;
                   if (!window.confirm('Отменить заявку? После отмены её нельзя будет возобновить.')) return;
@@ -313,7 +359,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
                 {renewing === r.id ? (
                   <div className="stack">
                     <label>Новая дата окончания полиса
-                      <input type="date" value={expiry} disabled={busy||needsCheck} min={new Date(Date.now()+86400000).toISOString().slice(0, 10)}
+                      <input ref={inputRef} type="date" value={expiry} disabled={busy||needsCheck} min={new Date(Date.now()+86400000).toISOString().slice(0, 10)}
                         aria-invalid={!!expiry&&!validFutureDate(expiry)||undefined}
                         onChange={(e) => {setExpiry(e.target.value);setSavingError('');}} />
                     </label>
@@ -321,17 +367,22 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion,hideActivePrevi
                       <p className="note" role="alert">Новая дата должна быть корректной и позже сегодняшнего дня.</p>}
                     {savingError&&<div className="banner warn" role="alert">{savingError}</div>}
                     <div className="row">
-                      <button className="btn small" disabled={busy||needsCheck||!validFutureDate(expiry)} onClick={() => {
-                        if(!validFutureDate(expiry))return;
+                      <button className="btn small" disabled={busy||needsCheck||!validFutureDate(expiry)} aria-disabled={garageChecking||!!current?.loading} onClick={e => {
+                        if(garageChecking||pending.current||!validFutureDate(expiry))return;
+                        marker('result',e.currentTarget);
                         void runWrite(()=>patch(`/api/vehicle-service-requests/${r.id}/renewal`,{expiresOn:expiry}),
                           'Изменение срока принято. История обновляется.','Срок не подтверждён. Проверьте историю заявки перед повторной отправкой.',
-                          ()=>{setRenewing(null);setSavingError('');});
+                          ()=>{targetRenewal.current=null;setRenewing(null);setSavingError('');},{id:r.id,expiry});
                       }}>Сохранить срок</button>
-                      <button className="btn ghost small" disabled={busy}
-                        onClick={()=>{setRenewing(null);setSavingError('');}}>Отмена</button>
+                      <button className="btn ghost small" disabled={busy||needsCheck}
+                        onClick={e=>{returnId.current=r.id;marker('return',e.currentTarget);targetRenewal.current=null;setRenewing(null);setSavingError('');}}>Отмена</button>
                     </div>
                   </div>
-                ) : <button className="btn ghost small" disabled={busy||needsCheck} onClick={() => { setExpiry(r.policy_expires_on?.slice(0, 10) ?? '');setSavingError('');setRenewing(r.id); }}>Указать новый срок полиса</button>}
+                ) : <button ref={node=>{if(node)changeButtons.current.set(r.id,node);else changeButtons.current.delete(r.id);}} className="btn ghost small" disabled={busy||needsCheck} aria-disabled={garageChecking||!!current?.loading} onClick={e => {
+                  if(garageChecking||pending.current)return;
+                  marker('input',e.currentTarget);targetRenewal.current=r.id;
+                  setExpiry(typeof r.policy_expires_on==='string'?r.policy_expires_on.slice(0,10):'');setSavingError('');setRenewing(r.id);
+                }}>Указать новый срок полиса</button>}
               </div>
             )}
           </div>

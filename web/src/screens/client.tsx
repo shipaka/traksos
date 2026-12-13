@@ -1699,7 +1699,7 @@ function GarageForAccount({focusVehicleId,userId}:{
 }) {
   const {me}=useMe();
   const list=usePrivateRead<any[]>(async()=>decodeGarageVehicles(await get('/api/vehicles')),'garage:'+userId,
-    e=>e.type==='connection_restored'&&e.reconnected===true);
+    e=>e.type==='connection_restored'&&e.reconnected===true,true);
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
   const addLock=useRef(false);
@@ -1972,6 +1972,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         const collapsible=trucks.length>1||unavailableTruck;
         const expanded=!collapsible||expandedVehicleId===v.id;
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
+          {list.loading&&expanded&&<p className="note" role="status">Сверяем актуальный список машин…</p>}
           {collapsible && <button type="button" className="linkrow" aria-expanded={expanded}
             onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
@@ -1989,7 +1990,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           {!isDriver&&detailsReceipt?.id===v.id&&<p role="status">{detailsReceipt.text}</p>}
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={receipt=>{setDetailsReceipt(receipt?{id:v.id,text:receipt}:null);void list.reload();}} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
-          <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
+          <VehicleServiceHistory id={v.id} isDriver={isDriver} garageChecking={list.loading} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
           <a className="btn ghost small" href={'#/mini-diagnostic/'+encodeURIComponent(v.id)}>Мои диагностики этой машины</a>
 
