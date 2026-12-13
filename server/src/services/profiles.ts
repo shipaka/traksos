@@ -273,6 +273,19 @@ export class ProfilesService {
     return this.db.query(`select * from vehicles where owner_id=$1 and ${own} order by created_at`, user.owner_id ? [ownerId, user.id] : [ownerId]);
   }
 
+  async vehicleCreateReceipt(user:AuthUser,requestId:string) {
+    if(user.owner_id||!user.roles.includes('client')||user.roles.includes('driver'))
+      throw forbidden('Машины добавляет владелец');
+    const receipt=await this.db.one<{id:string|null}>(`
+      select v.id from vehicle_create_receipts r
+      join users u on u.id=r.owner_id and u.owner_id is null and u.status='active' and u.deleted_at is null
+          and 'client'=any(u.roles) and not ('driver'=any(u.roles))
+      left join vehicles v on v.id=r.vehicle_id and v.owner_id=r.owner_id
+      where r.owner_id=$1 and r.request_id=$2
+    `,[user.id,requestId]);
+    return !receipt?{state:'missing'}:receipt.id?{state:'saved',vehicleId:receipt.id}:{state:'removed'};
+  }
+
   async addVehicle(user: AuthUser, v: { brand: string; model?: string; year?: number; plate?: string; trailerPlate?: string; requestId?: string }) {
     if (user.owner_id || !user.roles.includes('client') || user.roles.includes('driver')) throw forbidden('Машины добавляет владелец');
     const values=[v.brand,v.model??null,v.year??null,v.plate?.toUpperCase()??null,v.trailerPlate?.toUpperCase()??null];
