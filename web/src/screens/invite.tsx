@@ -1,9 +1,10 @@
 // «Пригласить»: личная ссылка и QR, баллы и за что они, кого пригласили. 1 балл = 1 ₽ скидки на сбор или комиссию TrakSOS.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { get, getToken, fmtTime } from '../api.ts';
 import { useToast, Loading, useMe } from '../ui.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { qrSvg } from '../qr.ts';
+import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 
 const pts = (k: number) => Math.round(k / 100).toLocaleString('ru-RU');
 const KIND: Record<string, string> = {
@@ -29,8 +30,38 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
   const current=()=>active.current && getToken()===token;
   const toast = useToast();
   const linkInput = useRef<HTMLInputElement>(null);
-  if (d.error) return <main><div className="card stack" role="alert"><span>Не удалось загрузить актуальные баллы и приглашения.</span><button type="button" className="btn small" onClick={()=>void d.reload()}>Повторить загрузку</button>{invitedPage>0&&<button type="button" className="btn ghost small" onClick={()=>setInvitedPage(n=>Math.max(0,n-1))}>К предыдущей странице</button>}</div></main>;
-  if (!d.data) return <main><Loading /></main>;
+  const balanceHeading=useRef<HTMLSpanElement>(null), pageHeading=useRef<HTMLSpanElement>(null), issueHeading=useRef<HTMLParagraphElement>(null);
+  const paginationFocus=useRef<{page:number;anchor:HTMLElement}|null>(null);
+  const moveFocus=(page:number,anchor:HTMLElement)=>{paginationFocus.current={page,anchor};};
+  const movePage=(page:number,anchor:HTMLElement)=>{
+    if(page===invitedPage)return;
+    moveFocus(page,anchor);setInvitedOpen(true);setInvitedPage(page);
+  };
+  useLayoutEffect(()=>{
+    const focus=paginationFocus.current;
+    if(!focus||d.loading)return;
+    paginationFocus.current=null;
+    if(focus.page!==invitedPage||(document.activeElement!==document.body&&document.activeElement!==focus.anchor))return;
+    const resultHeading=pageHeading.current?.closest('details')?.open?pageHeading.current:balanceHeading.current;
+    const target=(d.error?issueHeading.current:resultHeading)??balanceHeading.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[invitedPage,d.loading,d.error,d.data]);
+  const heading=<div>
+    <h1>Пригласить в TrakSOS</h1>
+    <div className="sub">Баллы за приглашения гасят сбор и комиссию TrakSOS. 1 балл = 1 ₽ скидки, в деньги не выводятся.</div>
+  </div>;
+  const terms=<span className="note">Баллы — скидка на услуги площадки; ставки и примеры смотрите в разделе <a href="#/economics">«Комиссии, баллы и рефералы»</a>. Правовые условия — в оферте или договоре, относящемся к вашему кабинету.</span>;
+  // Keep the static nodes mounted at the same positions across reads.
+  const shell=(body:ReactNode)=><main>{heading}{body}{terms}</main>;
+  if(!d.data)return shell(<>
+    {d.error ? <div className="card stack">
+      <p className="note" role="alert" ref={issueHeading} tabIndex={-1}>Страница {invitedPage+1}. Не удалось загрузить актуальные баллы и приглашения.</p>
+      <button type="button" className="btn small" onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{moveFocus(invitedPage,e.currentTarget);void d.reload();}}>Повторить загрузку страницы {invitedPage+1}</button>
+      {invitedPage>0&&<button type="button" className="btn ghost small" onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>movePage(invitedPage-1,e.currentTarget)}>К предыдущей странице</button>}
+    </div>:<><p className="note" role="status">Загружаем страницу {invitedPage+1}.</p><Loading /></>}
+  </>);
   const r = d.data.rules;
   const total = Number.isSafeInteger(d.data.invitedTotal) && d.data.invitedTotal >= 0 ? d.data.invitedTotal : null;
   const pageSize = d.data.invitedPageSize === 100 ? 100 : null;
@@ -64,15 +95,10 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
     linkInput.current?.select();
     toast('Не удалось скопировать автоматически. Ссылка выделена — скопируйте вручную.');
   }
-  return (
-    <main>
-      <div>
-        <h1>Пригласить в TrakSOS</h1>
-        <div className="sub">Баллы за приглашения гасят сбор и комиссию TrakSOS. 1 балл = 1 ₽ скидки, в деньги не выводятся.</div>
-      </div>
+  return shell(<>
 
       <div className="card" style={{ alignItems: 'center', textAlign: 'center' }}>
-        <span className="label">Ваши баллы</span>
+        <span className="label" ref={balanceHeading} tabIndex={-1}>Ваши баллы</span>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 32 }}>{pts(d.data.balance)}</div>
         {d.data.expiringSoon > 0 && <span className="pill warn">{pts(d.data.expiringSoon)} сгорят в ближайший месяц</span>}
         <span className="note">{mode==='client'
@@ -115,10 +141,10 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
               <div key={i} className="sum"><span>{x.name}<small className="note" style={{ display: 'block' }}>{WHO[x.who]??WHO.other} · с {fmtTime(x.at)}</small></span><b>+{pts(x.earned)}</b></div>
             ))}
           {pageSize!==null&&total!==null&&<div className="stack">
-            <span className="note">Страница {invitedPage+1} · показано {d.data.invited.length} из {total}. Список обновляется при загрузке.</span>
+            <span className="note" role="status" tabIndex={-1} ref={pageHeading}>Страница {invitedPage+1} · показано {d.data.invited.length} из {total}. Список обновляется при загрузке.</span>
             <div className="row" role="group" aria-label="Страницы приглашённых">
-              <button type="button" className="btn ghost small" disabled={invitedPage===0} onClick={()=>setInvitedPage(n=>Math.max(0,n-1))}>Предыдущая</button>
-              <button type="button" className="btn ghost small" disabled={!canNext} onClick={()=>setInvitedPage(n=>n+1)}>Следующая</button>
+              <button type="button" className="btn ghost small" disabled={invitedPage===0} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>movePage(invitedPage-1,e.currentTarget)}>Предыдущая</button>
+              <button type="button" className="btn ghost small" disabled={!canNext} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>movePage(invitedPage+1,e.currentTarget)}>Следующая</button>
             </div>
           </div>}
         </div>
@@ -135,7 +161,5 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
           ))}
         </div>
       )}
-      <span className="note">Баллы — скидка на услуги площадки; ставки и примеры смотрите в разделе <a href="#/economics">«Комиссии, баллы и рефералы»</a>. Правовые условия — в оферте или договоре, относящемся к вашему кабинету.</span>
-    </main>
-  );
+  </>);
 }
