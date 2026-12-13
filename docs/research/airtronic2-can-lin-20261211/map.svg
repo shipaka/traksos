@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="408" viewBox="0 0 520 408" role="img" aria-labelledby="title info">
+  <title id="title">Eberspächer Airtronic 2: длинный и короткий коды</title>
+  <desc id="info">Код LIN 010 связан с двумя строками CAN P000310 и P000311. Не выбирать одну без уточнения.</desc>
+  <rect x="2" y="2" width="516" height="404" rx="26" fill="#141e2c"/>
+  <g font-family="DejaVu Sans,sans-serif">
+    <text x="32" y="47" font-size="30" font-weight="700" fill="#f4f9ff">Airtronic 2 · S2 / M2</text>
+    <text x="32" y="77" font-size="19" fill="#b8cede">Тип пульта и шина → код с дисплея</text>
+    <rect x="32" y="101" width="456" height="50" rx="12" fill="#263b53"/>
+    <text x="52" y="132" font-size="20" fill="#f4f9ff">LIN · 010</text>
+    <text x="236" y="132" font-size="17" fill="#cae2fb">Две строки в источнике</text>
+    <path d="M260 152v33H144v27M260 185h116v27" fill="none" stroke="#8bd5d1" stroke-width="2.5"/>
+    <rect x="32" y="212" width="218" height="100" rx="13" fill="#204447"/>
+    <rect x="270" y="212" width="218" height="100" rx="13" fill="#2c4058"/>
+    <text x="48" y="247" font-size="21" fill="#d4fff7">CAN · P000310</text>
+    <text x="286" y="247" font-size="21" fill="#dae9ff">CAN · P000311</text>
+    <text x="48" y="278" font-size="17" fill="#f4f9ff">Отключение ЭБУ</text>
+    <text x="286" y="278" font-size="17" fill="#f4f9ff">Отопитель отключён</text>
+    <text x="32" y="355" font-size="18" fill="#ffd493">Нет длинного кода → оставить оба варианта</text>
+    <text x="32" y="381" font-size="17" fill="#b8cede">0B / 0D • пример поиска, не инструкция</text>
+  </g>
+</svg>
