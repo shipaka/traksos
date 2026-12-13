@@ -121,13 +121,16 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const [intent, setIntent] = useState<Intent | null>(driver ? 'login' : entry ?? null);
   const [heroSlide, setHeroSlide] = useState(0);
   const nativeServicesRef=useRef<HTMLDetailsElement>(null);
+  const [nativeServicesOpen,setNativeServicesOpen]=useState(false);
   useLayoutEffect(()=>{
-    if(!native.isApp||intent||!nativeServicesRef.current)return;
+    if(!native.isApp||intent||!nativeServicesRef.current||!['','#','#/'].includes(location.hash))return;
     const id=takeNativeGuestTile();
     if(!id)return;
     const drawer=nativeServicesRef.current;
     const tile=Array.from(drawer.querySelectorAll<HTMLAnchorElement>('a[data-native-service]')).find(el=>el.dataset.nativeService===id);
     if(!tile)return;
+    // Keep React and the native disclosure in sync across routed Back/remount.
+    setNativeServicesOpen(true);
     drawer.open=true;
     tile.focus({preventScroll:true});
     tile.scrollIntoView({block:'nearest'});
@@ -770,8 +773,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         </div>
         <small>TrakSOS — платформа для всей России. Выездная помощь зависит от подключения партнёров в регионе.</small>
       </section>
-      <details className="tr-native-welcome-services" id="public-services" ref={nativeServicesRef}>
-        <summary>Услуги TrakSOS <span><span className="tr-native-services-show">Показать все</span><span className="tr-native-services-hide">Свернуть</span> <span className="tr-native-services-arrow" aria-hidden="true">⌄</span></span></summary>
+      <details className="tr-native-welcome-services" id="public-services" ref={nativeServicesRef} open={nativeServicesOpen}>
+        <summary onClick={event=>{event.preventDefault();setNativeServicesOpen(open=>!open);}}>Услуги TrakSOS <span><span className="tr-native-services-show">Показать все</span><span className="tr-native-services-hide">Свернуть</span> <span className="tr-native-services-arrow" aria-hidden="true">⌄</span></span></summary>
         <nav className="tr-native-welcome-service-list" aria-label="Услуги TrakSOS">
           {PUBLIC_HOME_TILES.map(({id,title,href}) => (
             <a key={id} href={href} data-native-service={id} className={'public-service-tile tr-native-welcome-service-'+id}
