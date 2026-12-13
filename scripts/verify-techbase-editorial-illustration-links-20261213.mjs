@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {build,explicitAsset,linkedAsset,indexPacks} from './build-techbase-editorial-illustration-links-20261213.mjs';
+
+const manifest=new URL('../docs/technical-base/editorial-exact-illustration-links-20261213.json',import.meta.url);
+const result=await build();
+assert.deepEqual(result,JSON.parse(await readFile(manifest,'utf8')));
+assert.equal(result.publish,false);
+assert.equal(result.totals.withExplicitSvg+result.totals.withoutExplicitSvg,result.totals.exactCards);
+assert.equal(new Set(result.routes.map(x=>x.asset)).size,result.routes.length);
+const reused=result.routes.find(x=>x.asset==='voith-wsk-edition-map.svg');
+assert.ok(reused?.reuseNeedsExactScope);
+assert.equal(reused.linked.length,2);
+assert.notDeepEqual(reused.linked[0].scope,reused.linked[1].scope);
+const wheel=result.routes.find(x=>x.asset==='volvo-mid136-wheel.svg');
+assert.ok(wheel?.reuseNeedsExactScope);
+
+const src={package:'fixture.json',make:'TEST',protocol:'OEM',ecu:'QA',variant:'A',code:'01'};
+const withLink=(ru,en)=>({...src,editorial:{ru:{illustrations:ru},en:{illustrations:en}}});
+const assets=new Map([['qa.svg','source-fixture'],['other.svg','other-fixture']]);
+const sample=withLink('illustrations/qa.svg — редакционная рубрика','qa.svg: archive scope');
+assert.equal(linkedAsset(sample,assets),'qa.svg');
+assert.equal(linkedAsset(withLink('',''),assets),null);
+assert.throws(()=>linkedAsset(withLink('qa.svg: архив',''),assets),/RU\/EN/);
+assert.throws(()=>linkedAsset(withLink('qa.svg: архив','other.svg: archive'),assets),/RU\/EN/);
+assert.throws(()=>linkedAsset(withLink('missing.svg: архив','missing.svg: archive'),assets),/not found/);
+assert.throws(()=>explicitAsset('../qa.svg: архив','ru'),/Unsupported/);
+assert.throws(()=>explicitAsset('https://example.invalid/qa.svg: archive','en'),/Unsupported/);
+assert.throws(()=>explicitAsset('qa.svg: not other.svg','en'),/ambiguous/);
+assert.throws(()=>explicitAsset('QA.svg: unknown case','en'),/Unsupported/);
+assert.throws(()=>indexPacks(new Map([['test-cards.json',{rows:[sample,sample],sha:'fixture'}]]),assets),/Duplicate exact/);
+const split=indexPacks(new Map([['test-cards.json',{rows:[sample,{...sample,variant:'B'},{...src,ecu:'NO-ASSET'}],sha:'fixture'}]]),assets);
+assert.equal(split.totals.exactCards,3);
+assert.equal(split.totals.withoutExplicitSvg,1);
+assert.ok(split.routes[0].reuseNeedsExactScope);
+assert.deepEqual(split.routes[0].linked.map(x=>x.rowIndices),[[0],[1]]);
+assert.deepEqual(split.routes[0].linked.map(x=>x.scope.at(-1)),['A','B']);
+console.log(JSON.stringify(result.totals,null,2));
