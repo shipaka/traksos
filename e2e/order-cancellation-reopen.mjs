@@ -14,7 +14,7 @@ const plugin={
     p.onLoad({filter:/.*/,namespace:'cancel-fixture'},args=>({
       loader:'js',resolveDir:process.cwd(),
       contents:args.path.endsWith('api.ts')
-        ? 'export async function post(path,body){window.posts.push({path,body});return {ok:true};}'
+        ? 'export const getToken=()=>null; export async function post(path,body){window.posts.push({path,body});return {ok:true};}'
         : 'export function useAction(){return {busy:false,run:async fn=>fn()};}'
     }));
   }

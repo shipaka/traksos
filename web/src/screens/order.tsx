@@ -23,7 +23,7 @@ import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
-import { Cancel } from './orderCancellation.tsx';
+import { Cancel,useOrderCancelDraft } from './orderCancellation.tsx';
 import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
@@ -51,6 +51,23 @@ function OrderForSession({id,initialTab,userId}:{
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
     (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
+  const cancelDraft=useOrderCancelDraft();
+  const [cancelDraftNotice,setCancelDraftNotice]=useState('');
+  useEffect(()=>{
+    if(o.loading)return;
+    if(cancelDraft.phase==='settled'){
+      cancelDraft.change(o.data?.id===id&&o.data.status==='cancelled'?'confirmed':'unknown');
+      return;
+    }
+    if(cancelDraft.phase==='unknown'&&o.data?.id===id&&o.data.status==='cancelled'){
+      cancelDraft.change('confirmed');return;
+    }
+    if(cancelDraft.phase==='idle'&&cancelDraft.open&&o.data
+      &&(o.data.status==='cancelled'||o.data.status==='completed'||!o.data.actions?.includes('cancel'))){
+      cancelDraft.setOpen(false);cancelDraft.setReason('');
+      setCancelDraftNotice('Состояние заявки изменилось. Отмена недоступна, выбранная причина не отправлялась.');
+    }
+  },[id,o.loading,o.data,o.error,cancelDraft.phase,cancelDraft.open]);
   const retryOrderButton=useRef<HTMLButtonElement>(null);
   const retryOrderHeading=useRef<HTMLHeadingElement>(null);
   const retryOrderIntent=useRef<{button:HTMLButtonElement;handoff:boolean}|null>(null);
@@ -162,6 +179,8 @@ function OrderForSession({id,initialTab,userId}:{
   useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
   if (!o.data) return <main className="stack"><Back to={backTo} />
+    {cancelDraft.phase==='checking'&&<p role="status">Сверяем состояние заявки с сервером.</p>}
+    {cancelDraft.phase==='unknown'&&<p role="status">Отмена не подтверждена. Повторите только загрузку заявки.</p>}
     {departure==='uncertain'&&<p role="status">Проверяем, сохранилась ли отметка выезда. Не повторяйте её без проверки.</p>}
     <Loading error={o.error}/>{(o.error||retryOrderIntent.current)&&<button type="button" className="btn ghost small"
       ref={retryOrderButton} aria-disabled={o.loading} onClick={retryOrder}>Повторить загрузку заявки</button>}</main>;
@@ -184,6 +203,7 @@ function OrderForSession({id,initialTab,userId}:{
       </div>
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
+      {cancelDraftNotice&&<p role="status" className="note">{cancelDraftNotice}</p>}
       {completedClientPayment&&<section aria-labelledby="closed-work-payment" className="stack">
         <h2 id="closed-work-payment">Оплата завершённой заявки</h2>
         <p className="note">Работа завершена. Поступление денег проверяется отдельно по операциям ниже.</p>
@@ -274,7 +294,7 @@ function OrderForSession({id,initialTab,userId}:{
         : <>
       {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
       {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} collapsed={clientSearchCollapsed} onCollapsedChange={setClientSearchCollapsed} />}
-      {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
+      {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} draft={cancelDraft} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
@@ -332,7 +352,10 @@ function OrderForSession({id,initialTab,userId}:{
 
       {d.you !== 'admin' && d.you !== 'candidate' && !(d.you === 'client' && d.status === 'no_performer') &&
         <a className="btn ghost" href={`#/support/new?order=${d.id}`}>Позвать поддержку</a>}
-      {!done && d.status !== 'searching' && d.actions.includes('cancel') && !isPerformer && !(isConsult && d.status === 'awaiting_confirmation') && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
+      {!done && d.status !== 'searching' && d.actions.includes('cancel') && !isPerformer && !(isConsult && d.status === 'awaiting_confirmation') && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} draft={cancelDraft} />}
+      {!done && !d.actions?.includes('cancel') && d.you==='client' &&
+        ['checking','settled','unknown','sending'].includes(cancelDraft.phase) &&
+        <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} draft={cancelDraft} />}
     </main>
   );
 }

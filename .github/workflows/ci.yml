@@ -204,6 +204,7 @@ jobs:
           node e2e/garage-list-read-and-shortcuts-20261213.mjs
           node e2e/verification-photo-retry.mjs
           node e2e/order-cancellation-reopen.mjs
+          node e2e/order-cancel-readback-20261213.mjs
           node e2e/search-offer-revalidation.mjs
           node e2e/pc-client-search-disclosure-20261212.mjs
           # Sign-in, client registration and partner onboarding must stay above the approved public page.
