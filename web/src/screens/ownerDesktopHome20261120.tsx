@@ -34,6 +34,10 @@ function rememberAllowed(key:string){
   else if(key==='ecu'||key==='air'||key==='club'||key==='tech') rememberGuestAction(key);
 }
 function route(key:string) { return '#/explore/' + key; }
+function closeDetails(element:HTMLElement){
+  const details=element.closest('details');
+  if(details)details.open=false;
+}
 function OwnerIcon({kind}:{kind:string}) {
   if(['van','tow','sto','consult','parts','insurance','tech','ecu','inspection'].includes(kind))
     return <TrakServiceIcon kind={kind as TrakServiceIconKind}/>;
@@ -85,7 +89,12 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
       <span className="owner20-tagline">Платформа помощи и сервисов<br/>для грузового транспорта</span>
       <nav className="owner20-topnav" aria-label="Основные разделы">
         <details onMouseLeave={dismissOnMouseLeave}><summary>О платформе</summary><div><a href="#/company">О нас</a></div></details>
-        <details onMouseLeave={dismissOnMouseLeave}><summary>Сервисы</summary><div>{primary.map(([title,,key])=>key==='trakbot' ? <a href="#/trakbot" key={key} onClick={event=>{event.preventDefault();requestTrakBotOpen(event.currentTarget);}}>{title}</a> : <a href={route(key)} key={key} onClick={() => rememberAllowed(key)}>{title}</a>)}<a href="#/explore/parts" onClick={() => rememberAllowed("parts")}>Запчасти</a><a href="#/explore/insurance" onClick={() => rememberAllowed("insurance")}>Страхование</a><a href="#/explore/ecu" onClick={() => rememberAllowed("ecu")}>Специалисты ЭБУ</a></div></details>
+        <details onMouseLeave={dismissOnMouseLeave} className="owner20-services-menu">
+          <summary>Сервисы</summary><div>
+            {primary.map(([title,,key])=>key==='trakbot' ? <a href="#/trakbot" key={key} onClick={event=>{event.preventDefault();requestTrakBotOpen(event.currentTarget);}}>{title}</a> : <a href={route(key)} key={key} onClick={event=>{closeDetails(event.currentTarget);rememberAllowed(key);}}>{title}</a>)}
+            {features.map(([title,,key])=><a href={route(key)} key={key} onClick={event=>{closeDetails(event.currentTarget);rememberAllowed(key);}}>{title}</a>)}
+          </div>
+        </details>
         <details onMouseLeave={dismissOnMouseLeave}><summary>Сообщество</summary><div><a href="#/explore/air">Эфир</a><a href="#/explore/club">Клуб TrakSOS</a></div></details>
         <details onMouseLeave={dismissOnMouseLeave}><summary>Партнёрам</summary><div><a href="#/join">Хотим работать</a></div></details>
         <a href="#/login">Поддержка</a>
@@ -93,12 +102,18 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
       <details className="owner20-compact-menu" onMouseLeave={dismissOnMouseLeave}>
         <summary>☰ Разделы</summary>
         <nav aria-label="Разделы сайта на небольшом экране ПК">
-          <a href="#/company">О платформе</a><a href="#/explore/van">Сервисы</a>
+          <a href="#/company">О платформе</a>
+          <button type="button" aria-controls="public-services" onClick={e=>{
+            closeDetails(e.currentTarget);
+            const services=document.getElementById('public-services');
+            services?.focus({preventScroll:true});
+            services?.scrollIntoView({block:'start',behavior:'instant'});
+          }}>Сервисы</button>
           <a href="#/explore/air">Эфир</a><a href="#/explore/club">Клуб TrakSOS</a>
           <a href="#/join">Партнёрам</a><a href="#/login">Поддержка</a>
         </nav>
       </details>
-      <details className="owner20-region" onMouseLeave={dismissOnMouseLeave}><summary>⌖ Доступность по регионам</summary><div className="owner20-region-menu"><b>TrakSOS — вся Россия</b><p>Регистрация и личный кабинет доступны по всей России.</p><small>Выездные услуги зависят от наличия подключённых партнёров в конкретном регионе.</small><a href="#/login">Уточнить доступность →</a></div></details>
+      <details className="owner20-region" onMouseLeave={dismissOnMouseLeave}><summary>⌖ Доступность по регионам</summary><div className="owner20-region-menu"><b>TrakSOS — вся Россия</b><p>Регистрация и личный кабинет доступны по всей России.</p><small>Выездные услуги зависят от партнёров в вашем регионе. После входа выберите услугу и укажите адрес заявки.</small><a href="#/login" onClick={e=>closeDetails(e.currentTarget)}>Войти для проверки доступности →</a></div></details>
       <a href="#/login" className="owner20-signin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2.2a7 7 0 0 1 14 0V21"/></svg><span>Войти</span></a>
     </header>
     <section className="owner20-hero" aria-labelledby="owner20-heading">
@@ -126,7 +141,7 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
         <button type="button" className="owner20-map-footer-open" onClick={event=>partnerMap.show(event.currentTarget)}>Подробнее о покрытии →</button>
       </aside>
     </section>
-    <nav className="owner20-quick" aria-label="Основные услуги" id="public-services">
+    <nav className="owner20-quick" aria-label="Основные услуги" id="public-services" tabIndex={-1}>
       {primary.map(([title,hint,key])=>key==='trakbot'
         ? <a href="#/trakbot" key={key} className="owner20-quick-trakbot" aria-label="Открыть TrakBot — ИИ-помощник" onClick={event=>{event.preventDefault();requestTrakBotOpen(event.currentTarget);}}><span className="owner20-quick-icon" aria-hidden="true"><TrakBotMascot reaction="hello" size="small" ambient /></span><span className="owner20-quick-copy"><b>{title}</b><small>{hint}</small></span></a>
         : <a href={route(key)} key={key} className={'owner20-quick-'+key} onClick={() => rememberAllowed(key)}><span className="owner20-quick-icon" aria-hidden="true"><OwnerIcon kind={key}/></span><span className="owner20-quick-copy"><b>{title}</b><small>{hint}</small></span><ApprovedServiceIllustration kind={key==='van'?'repair':key==='tow'?'tow':key==='sto'?'service':'consult'}/></a>)}

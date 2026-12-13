@@ -204,15 +204,27 @@ try {
         await guestAuth(page,key,selector,landing);
       }
 
-      // The second hero action now opens login rather than an old public guide.
+      // Browser entry actions stay on the first screen in the header; the
+      // hero leads to services without duplicate auth or an old guest guide.
       await page.goto(BASE+'/#/');
-      const signin=page.locator('.public-actions a.public-button-outline');
-      check(await signin.count()===1 &&
-        await signin.getAttribute('href')==='#/login',
-        'Second hero CTA must lead to sign-in, not a guide');
+      const hero=page.locator('.public-actions');
+      const services=hero.getByRole('button',{name:'Посмотреть услуги',exact:true});
+      await services.press('Enter');
+      check(new URL(page.url()).hash==='#/' &&
+        await page.locator('#public-services').evaluate(el=>document.activeElement===el),
+        'Mobile hero must reveal the actual services without unrelated navigation');
+      check(await hero.locator('a[href="#/login"], a[href="#/register"], a[href="#/explore/guide"]').count()===0,
+        'Mobile hero duplicates header auth or opens an obsolete guest guide');
+      const signin=page.locator('.guest-header-actions').getByRole('link',{name:'Войти',exact:true});
+      check(await signin.getAttribute('href')==='#/login','First-screen sign-in path changed');
       await signin.click();
       await page.waitForURL('**/#/login');
       await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
+      await page.goto(BASE+'/#/');
+      const register=page.locator('.guest-header-actions').getByRole('link',{name:'Зарегистрироваться',exact:true});
+      await register.click();
+      await page.waitForURL('**/#/register');
+      await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
 
       await page.goto(BASE+'/#/');
       const menu=page.locator('.guest-mobile-catalog');
