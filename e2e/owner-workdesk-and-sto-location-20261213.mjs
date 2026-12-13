@@ -64,7 +64,8 @@ async function owner(width,height,fault){
    if(fault==='fleet-retry'){
     const retry=pane.getByRole('button',{name:'Обновить',exact:true});
     await retry.waitFor();assert.ok(await pane.getByText('Учебный сбой',{exact:false}).isVisible());
-    await retry.press('Enter');assert.equal(fleetReads.length,2);
+    const readback=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/fleet'&&r.request().method()==='GET'&&r.ok());
+    await retry.press('Enter');await readback;assert.equal(fleetReads.length,2);
    }
    const photo=pane.locator('a.approved-pc-fleet-vehicle');
    await photo.first().waitFor(); assert.equal(await photo.count(),2);

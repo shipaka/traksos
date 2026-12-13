@@ -295,6 +295,7 @@ function CustomerDesk({owner}:{owner:boolean}){
               <span>История и документы ›</span>
             </a>)}
           </div>:<Empty>Машины ещё не добавлены в автопарк.</Empty>}
+        {cars.length>5&&<p className="approved-pc-caveat">Показано 5 из {cars.length} машин</p>}
         <a className="approved-pc-small-link" href="#/fleet">Весь автопарк и доступ водителей →</a>
       </Pane>
       <div className="approved-pc-fleet-footer-grid">
