@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { get } from '../api.ts';
+import { get,getSessionEpoch } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
 import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
@@ -31,17 +31,33 @@ function sourceAction(d:TechDoc) {
 }
 const yearValue=(s:string)=>/^\d{4}$/.test(s)&&Number(s)>=1900&&Number(s)<=2100?Number(s):null;
 
+type AudienceFilters={kind:keyof typeof KIND_LABELS;make:string;model:string;year:string};
+type AudienceTransfer={session:string;from:Audience;to:Audience;filters:AudienceFilters;keyboard:boolean};
+let audienceTransfer:AudienceTransfer|null=null;
+if(typeof window!=='undefined'){
+  window.addEventListener('traksos-auth-session-change',()=>{audienceTransfer=null;});
+  window.addEventListener('hashchange',()=>{
+    if(!/^#\/techbase\/(driver|master)(?:[/?].*)?$/.test(location.hash))audienceTransfer=null;
+  });
+}
+const transferableText=(value:string)=>value.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,100);
 export function TechBase({ audience, initialVehicleId = '' }: { audience:Audience; initialVehicleId?:string }) {
   const { me } = useMe();
   const isMaster = audience === 'master';
+  const transferSession=JSON.stringify([me?.id,getSessionEpoch()]);
+  const transfer=me?.id&&audienceTransfer?.session===transferSession&&
+    (audienceTransfer.to===audience||audienceTransfer.from===audience)?audienceTransfer:null;
+  const [incoming]=useState(()=>initialVehicleId?null:transfer);
+  const activeAudienceLink=useRef<HTMLAnchorElement>(null);
+  const audienceFocusPending=useRef(incoming?.keyboard&&incoming.to===audience);
   const [payload,setPayload] = useState<Payload|null>(null);
   const [vehicles,setVehicles] = useState<GarageVehicle[]>([]);
   const [verifiedGarageScope,setVerifiedGarageScope] = useState<string|null>(null);
   const [vehicleId,setVehicleId] = useState(initialVehicleId);
-  const [kind,setKind] = useState<'all'|'truck'|'trailer'|'component'>('all');
-  const [make,setMake] = useState('');
-  const [model,setModel] = useState('');
-  const [year,setYear] = useState('');
+  const [kind,setKind] = useState<AudienceFilters['kind']>(incoming?.filters.kind??(initialVehicleId?'truck':'all'));
+  const [make,setMake] = useState(incoming?.filters.make??'');
+  const [model,setModel] = useState(incoming?.filters.model??'');
+  const [year,setYear] = useState(incoming?.filters.year??'');
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const codesEntry = useRef<HTMLDivElement>(null);
   const moveToCodes = useRef(false);
@@ -145,10 +161,11 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setVehicles([]);setVerifiedGarageScope(null);
     setVehicleId(initialVehicleId);
     setVehicleError('');
-    setMake(''); setModel(''); setYear(''); setSystem(''); setDocumentType('');
-    setKind(initialVehicleId?'truck':'all'); setQuery(''); setView('materials');
+    const filters=incoming?.session===transferSession&&!initialVehicleId?incoming.filters:null;
+    setMake(filters?.make??''); setModel(filters?.model??''); setYear(filters?.year??''); setSystem(''); setDocumentType('');
+    setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(''); setView('materials');
     setMaterialRecovery(null);materialFocus.current=null;
-  }, [me?.id, initialVehicleId]);
+  }, [transferSession,initialVehicleId,incoming]);
   useEffect(() => {
     if (isMaster) return;
     let active = true;
@@ -230,6 +247,19 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     : '';
   const dtcKind=kind==='component'?'component':kind==='trailer'?'trailer':'truck';
   const canSeeMaster = !!payload?.audiences.includes('master');
+  useLayoutEffect(()=>{
+    if(!canSeeMaster||!audienceFocusPending.current)return;
+    audienceFocusPending.current=false;
+    if(document.activeElement===document.body)focusInView(activeAudienceLink.current);
+  },[canSeeMaster,audience]);
+
+  function transferAudience(e:MouseEvent<HTMLAnchorElement>,target:Audience){
+    if(target===audience){e.preventDefault();return;}
+    if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!me?.id||!canSeeMaster)return;
+    audienceTransfer={session:transferSession,from:audience,to:target,keyboard:e.detail===0,filters:{
+      kind,make:transferableText(selectedMake),model:transferableText(selectedModel),year:selectedYear===null?'':String(selectedYear),
+    }};
+  }
   const updateCodeScope=(scope:TechScope)=>{setVehicleId('');setKind(scope.kind);setMake(scope.make);setModel(scope.model);setYear(scope.year);setSystem('');};
   const codeOptions=(nextKind:TechScope['kind'],nextMake:string)=>{
     const matching=(payload?.documents??[]).filter(d=>d.kind===nextKind);
@@ -242,7 +272,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <h1>{isMaster?'ТехБаза мастера':'ТехБаза водителя'}</h1>
       <p>{isMaster?'Схемы, диагностика, ремонт и документация производителя — с проверкой применимости.':'Эксплуатация, безопасные проверки, инструкции и обслуживание вашего транспорта.'}</p>
       <div className="techbase-hero-actions">
-        {canSeeMaster && <><a href="#/techbase/driver" className={!isMaster?'selected':''}>Для водителя</a><a href="#/techbase/master" className={isMaster?'selected':''}>Для мастера</a></>}
+        {canSeeMaster && <><a href="#/techbase/driver" ref={!isMaster?activeAudienceLink:undefined} aria-current={!isMaster?'page':undefined} onClick={e=>transferAudience(e,'driver')} className={!isMaster?'selected':''}>Для водителя</a><a href="#/techbase/master" ref={isMaster?activeAudienceLink:undefined} aria-current={isMaster?'page':undefined} onClick={e=>transferAudience(e,'master')} className={isMaster?'selected':''}>Для мастера</a></>}
       </div>
     </section>
     <nav className="techbase-section-nav" aria-label="Разделы ТехБазы">
