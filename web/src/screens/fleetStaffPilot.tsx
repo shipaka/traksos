@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
-import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
 import {uncertainStaffWrite,staffDate} from './staffRecovery20261209.ts';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
@@ -203,6 +203,7 @@ function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void
   };
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
+  const focus=useStaffReadFocus(read,context.membershipId+':'+(after??''));
   useEffect(()=>{
     if(read.loading)return;
     if(read.error||!read.data||!read.data.vehicles.some(v=>v.scopeId===selected)){
@@ -210,9 +211,9 @@ function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void
       setSelectedState(null);
     }
   },[read.loading,read.error,read.data,selected,selection,selectionKey]);
-  return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
+  return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3 tabIndex={-1} ref={focus.heading}>Закреплённая техника</h3>
     {read.loading&&<p role="status">Загружаем технику…</p>}
-    {read.error?<StaffReadError error={read.error} reload={read.reload}/>:
+    {read.error?<StaffReadError error={read.error} reload={focus.reload} retryRef={focus.retry}/>:
       read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
         {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId} ref={node=>{
           const remembered=selection.get(selectionKey);
@@ -303,9 +304,10 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
   const [after,setAfter]=useState<string|null>(null);
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
-  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
+  const focus=useStaffReadFocus(read,context.membershipId+':'+(after??''));
+  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3 tabIndex={-1} ref={focus.heading}>Реестр счетов</h3>
     <p className="note">Только документы, явно привязанные к этой компании. Статус документа и статус оплаты показываются отдельно. Редактирование и движение денег недоступны.</p>
-    {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError error={read.error} reload={read.reload}/>:
+    {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError error={read.error} reload={focus.reload} retryRef={focus.retry}/>:
       read.data&&<>{!read.data.invoices.length&&<p className="empty">Нет счетов с подтверждённой привязкой к этому автопарку.</p>}
         {read.data.invoices.map(i=><article className="card stack" key={i.id}>
           <div className="row"><b>Счёт № {i.invoiceNumber}</b><b>{money(i.amountKopecks)}</b></div>

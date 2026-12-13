@@ -22,3 +22,10 @@
  grid-column:1/-1;margin:2px 0 4px!important;
  font-size:clamp(18px,4vw,25px)!important;line-height:1.16!important;
 }
+
+/* The recovered work title is a focus destination, not a new Tab stop. */
+.tr-staff-workspace h2[tabindex="-1"]:focus-visible,
+.tr-staff-workspace h3[tabindex="-1"]:focus-visible{
+ outline:2px solid currentColor;outline-offset:3px;border-radius:4px;
+}
+.tr-staff-workspace button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}

@@ -45,7 +45,10 @@ export class SettingsService {
     return this.mergeRows(await q.query<{key:string;value:any}>('select key,value from settings'));
   }
 
-  async all(): Promise<Settings> {
+  async all(q?:Queryable): Promise<Settings> {
+    // A caller holding a transaction must not borrow a second connection
+    // when the global cache expires under concurrent settlement.
+    if(q)return this.mergeRows(await q.query<{key:string;value:any}>('select key, value from settings'));
     const age = this.cache ? Date.now() - this.cache.at : Infinity;
     if (this.cache && age >= 0 && age < 5_000) return structuredClone(this.cache.value);
     const version = this.cacheVersion;
@@ -60,8 +63,8 @@ export class SettingsService {
     return structuredClone(merged);
   }
 
-  async get<K extends SettingsKey>(key: K): Promise<Settings[K]> {
-    return (await this.all())[key];
+  async get<K extends SettingsKey>(key: K,q?:Queryable): Promise<Settings[K]> {
+    return (await this.all(q))[key];
   }
 
   // Editor snapshots must not come from another server instance's cached read.

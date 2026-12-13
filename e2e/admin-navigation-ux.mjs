@@ -424,3 +424,6 @@ try {
   }
   console.log('Admin: all '+sections.length+' sections, search, real deep links, responsive layout and screenshots OK');
 }finally{await browser.close();}
+
+// Cover the separate result search and keyboard visibility of document actions.
+await import("./admin-global-search-20261213.mjs");
