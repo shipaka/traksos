@@ -128,7 +128,7 @@ async function run([width,height],role){
    const luminance=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
     .reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
    const fg=luminance(get(style.color)),bg=luminance(get(style.backgroundColor)),r=e.getBoundingClientRect();
-   return {ratio:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),height:r.height,outline:style.outlineStyle,background:style.backgroundImage};
+   return {ratio:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),height:r.height,outline:style.outlineStyle,background:style.backgroundImage,fg:style.color,bg:style.backgroundColor,hover:e.matches(':hover'),active:e.matches(':active')};
   });
   await page.goto(base+'/#/support/'+open);
   const close=button(role==='client'?'Вопрос решён — закрыть':'Закрыть обращение');
@@ -169,8 +169,8 @@ async function run([width,height],role){
   await page.keyboard.press('Tab');await focused(next);
   const keyed=await measure(next);assert.ok(keyed.ratio>=4.5&&keyed.outline!=='none');
   if(width>=900){
-   await next.hover();const hover=await measure(next);assert.ok(hover.ratio>=4.5);
-   await page.mouse.down();assert.ok((await measure(next)).ratio>=4.5);
+   await next.hover();const hover=await measure(next);assert.ok(hover.ratio>=4.5,JSON.stringify(hover));
+   await page.mouse.down();const active=await measure(next);assert.ok(active.ratio>=4.5,JSON.stringify(active));
    await page.mouse.move(1,1);await page.mouse.up();
   }
   if(shots)await page.screenshot({path:resolve(shots,'support-'+id+'-closed-accessible.png')});

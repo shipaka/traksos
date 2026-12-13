@@ -7,6 +7,9 @@
   background: #fa8b39;
   border-color: #fa8b39;
   box-shadow: none;
+  /* The desktop shell animates all buttons. Switch solid colors atomically so
+     an inherited theme cannot surface a low-contrast interpolated frame. */
+  transition: none !important;
 }
 .app:not(.guest-app) .support-thread .btn.support-thread-new-action:hover {
   color: #14202c;
