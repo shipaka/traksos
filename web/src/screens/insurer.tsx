@@ -117,11 +117,15 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
   },[path,scope,enabled,version,queueHost,queuePath,retainOnBackground,retainRetry]);
   useEffect(()=>{
     if(!live||!enabled)return;
+    // The lists still listen to all cases. An open inspection must not replace
+    // its form because another case was assigned to the same partner.
+    const inspectionId=retainRetry?decodeURIComponent(path.split('/').at(-1)??''):null;
     return onEvent(e=>{
-      if(e.type==='vehicle_service'||e.type==='connection_restored')
+      if(e.type==='connection_restored'||(e.type==='vehicle_service'&&
+        (!inspectionId||e.requestId==null||String(e.requestId)===inspectionId)))
         setVersion(v=>({n:v.n+1,background:true}));
     });
-  },[live,enabled,scope]);
+  },[live,enabled,scope,path,retainRetry]);
   const current=state.scope===scope?state:null;
   return {data:enabled?current?.data??null:null,error:enabled?current?.error??'':'',
     loading:enabled?current?.loading??true:false,reload};
@@ -466,7 +470,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <strong ref={completedInspectionRef} tabIndex={-1}>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
         {item.status==='completed'&&<p className="note">Официальная диагностическая карта оформляется отдельно уполномоченным оператором. Этот результат не является картой.</p>}
         {inspectionRecordedTime(item,fmtTime)&&<p className="note">{inspectionRecordedTime(item,fmtTime)}</p>}
-        {item.staff_note&&<p><b>Результат / причина оператора:</b> {item.staff_note}</p>}
+        {item.staff_note&&<p style={{overflowWrap:'anywhere'}}><b>Результат / причина оператора:</b> {item.staff_note}</p>}
       </section>}
     </main>;
   }
