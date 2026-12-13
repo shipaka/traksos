@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="344" viewBox="0 0 320 344" role="img" aria-labelledby="t d">
+<title id="t">MR: группы DOC/DPF · Mercedes · архив MR</title>
+<desc id="d">Архивная карта разделов для редактора. Не распиновка, не схема и не проверка применимости.</desc>
+<rect width="320" height="344" rx="18" fill="#121e2c"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#f3f6fc">
+<text x="18" y="27" font-size="15" font-weight="bold" fill="#ffc185">TRAKSOS · ТЕХБАЗА / MINI</text>
+<text x="18" y="55" font-size="19" font-weight="bold">MR: группы DOC/DPF</text>
+<text x="18" y="80" font-size="15" fill="#d9e8f4">Mercedes · архив MR</text>
+<rect x="14" y="98" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="120" font-size="15" font-weight="bold" fill="#ffc185">01</text>
+<text x="56" y="120" font-size="15">Температура до DOC</text>
+<rect x="14" y="138" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="160" font-size="15" font-weight="bold" fill="#ffc185">02</text>
+<text x="56" y="160" font-size="15">Температура после DOC</text>
+<rect x="14" y="178" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="200" font-size="15" font-weight="bold" fill="#ffc185">03</text>
+<text x="56" y="200" font-size="15">Перепад давления</text>
+<rect x="14" y="218" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="240" font-size="15" font-weight="bold" fill="#ffc185">04</text>
+<text x="56" y="240" font-size="15">Состояние DPF</text>
+<rect x="14" y="268" width="292" height="58" rx="9" fill="#273c49" stroke="#ffc185"/>
+<text x="25" y="291" font-size="15">Состав зависит от версии</text>
+<text x="25" y="311" font-size="15">Без расположения деталей</text>
+</g>
+</svg>
