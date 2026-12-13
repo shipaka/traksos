@@ -6,6 +6,7 @@ import {chromium} from 'playwright';
 
 const stubs={
   '../api.ts': `
+    export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
     export function getToken(){return window.__privacyMock.token;}
     export function onEvent(){return ()=>{};}
     export function compressImage(){return new Promise(resolve=>{window.__privacyMock.compress=resolve;});}
