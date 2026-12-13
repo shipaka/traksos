@@ -255,3 +255,6 @@ try{await Promise.all([[720,320],[740,360],[844,390],[900,360]].map(async([width
   console.log('PASS short public map',width,height);
  }finally{await c.close();}
 }));}finally{await shortBrowser.close();}
+
+// Cluster choice and basemap recovery use the same local-only acceptance suite.
+await import("./public-map-cluster-tile-retry-20261213.mjs");
