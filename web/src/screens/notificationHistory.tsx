@@ -1,12 +1,17 @@
 import {useEffect,useRef,useState} from 'react';
 import {get,post,fmtTime,onEvent,ApiError,getSessionEpoch} from '../api.ts';
 import {Back,go,Loading,useMe,useToast} from '../ui.tsx';
+import {flagNoticeReadFailure,markNoticeTarget,noticeReadFailureEvent,noticeReturnScope,readNoticeReturn,saveNoticeReturn} from './notificationHistoryReturn20261213.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 const exactId=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(x);
+const recordId=(x:unknown):x is string=>typeof x==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(x);
+const serviceBookingTitles=new Set(['Новый запрос в сервис','Клиент ответил','Клиент отменил запись',
+  'Клиент подтвердил работы','Клиент не согласен с работами','Выплата отправлена']);
 function noticeDestination(n:Notice,roles:readonly string[]):{path?:string;courier?:true;unavailable?:string}{
   const d=n.data;
   if(d?.caseId){
@@ -19,6 +24,16 @@ function noticeDestination(n:Notice,roles:readonly string[]):{path?:string;couri
   if(n.kind==='shop'&&roles.includes('courier')&&d?.shopOrderId)return {courier:true};
   const shop=shopNoticeRoute(n.kind,d?.shopOrderId);
   if(shop)return {path:shop};
+  if(d?.bookingId){
+    if(!recordId(d.bookingId))return {unavailable:'Не удалось определить точную запись СТО. Проверьте её в кабинете.'};
+    // A provider notification with a known producer opens the provider card.
+    // The common booking route resolves ownership itself for older events.
+    return {path:(roles.includes('service')&&serviceBookingTitles.has(n.title??'')?'base/car/':'booking/')+d.bookingId};
+  }
+  if(n.kind==='normal'&&n.title==='Готовый страховой полис'){
+    if(recordId(d?.requestId))return {path:'insurance/request/'+d.requestId};
+    return {unavailable:'Не удалось определить страховое дело. Проверьте его в истории автомобиля.'};
+  }
   if(exactId(d?.orderId))return {path:'order/'+d.orderId};
   if(exactId(d?.ticketId))return {path:'support/'+d.ticketId};
   if(n.kind==='verification')return {path:'work/docs'};
@@ -34,16 +49,23 @@ const transient=(error:unknown)=>error instanceof ApiError&&(
 // The enclosing session is keyed by account; each cursor page is separately
 // keyed so old requests cannot update or navigate a different page.
 export function NotificationHistory(){
-  const [cursors,setCursors]=useState<(number|null)[]>([null]);
+  const {me}=useMe();
+  const scope=noticeReturnScope(me?.id??'guest',getSessionEpoch());
+  const [saved]=useState(()=>readNoticeReturn(scope));
+  const [cursors,setCursors]=useState<(number|null)[]>(saved?.cursors??[null]);
+  const returning=useRef(saved?.noticeId??null);
   const before=cursors[cursors.length-1];
+  const resetFocus=()=>{returning.current=null;};
   return <NotificationPage key={String(before)} before={before} pageNumber={cursors.length}
-    older={cursor=>setCursors(previous=>previous.includes(cursor)?previous:[...previous,cursor])}
-    newer={()=>setCursors(previous=>previous.length>1?previous.slice(0,-1):previous)}
-    newest={()=>setCursors([null])}/>;
+    scope={scope} cursors={cursors} returning={returning} returnKey={saved?.key}
+    older={cursor=>{resetFocus();setCursors(previous=>previous.includes(cursor)?previous:[...previous,cursor]);}}
+    newer={()=>{resetFocus();setCursors(previous=>previous.length>1?previous.slice(0,-1):previous);}}
+    newest={()=>{resetFocus();setCursors([null]);}}/>;
 }
 
-function NotificationPage({before,pageNumber,older,newer,newest}:{
-  before:number|null;pageNumber:number;older:(cursor:number)=>void;newer:()=>void;newest:()=>void
+function NotificationPage({before,pageNumber,scope,cursors,returning,returnKey,older,newer,newest}:{
+  before:number|null;pageNumber:number;scope:string;cursors:(number|null)[];
+  returning:{current:number|null};returnKey?:string;older:(cursor:number)=>void;newer:()=>void;newest:()=>void
 }){
   const {me}=useMe();
   const toast=useToast();
@@ -58,6 +80,10 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState<string|null>(null);
   const [readError,setReadError]=useState('');
+  const [returnReadFailed,setReturnReadFailed]=useState(()=>!!returnKey&&!!readNoticeReturn(scope)?.readFailed);
+  const [returnMissing,setReturnMissing]=useState(false);
+  const pageHeading=useRef<HTMLHeadingElement>(null);
+  const rows=useRef<HTMLDivElement>(null);
   const [bulkResult,setBulkResult]=useState('');
   const [markingAll,setMarkingAll]=useState(false);
   const [openingId,setOpeningId]=useState<number|null>(null);
@@ -107,6 +133,38 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       window.removeEventListener('focus',schedule);
     };
   },[before]);
+  useEffect(()=>{
+    if(!returnKey)return;
+    const fail=(event:Event)=>{
+      if((event as CustomEvent).detail===returnKey&&readNoticeReturn(scope)?.key===returnKey)setReturnReadFailed(true);
+    };
+    window.addEventListener(noticeReadFailureEvent,fail);
+    return ()=>window.removeEventListener(noticeReadFailureEvent,fail);
+  },[returnKey,scope]);
+  useEffect(()=>{
+    if(returning.current===null)return;
+    const stop=()=>{returning.current=null;};
+    document.addEventListener('focusin',stop,true);
+    document.addEventListener('pointerdown',stop,true);
+    return ()=>{
+      document.removeEventListener('focusin',stop,true);
+      document.removeEventListener('pointerdown',stop,true);
+    };
+  },[returning]);
+  useEffect(()=>{
+    const id=returning.current;
+    if(loading||error||!data||id===null)return;
+    returning.current=null;
+    const row=rows.current?.querySelector<HTMLButtonElement>('[data-notice-id="'+id+'"]');
+    if(!row)setReturnMissing(true);
+    if(document.activeElement!==document.body)return;
+    const target=row??pageHeading.current;
+    if(target){
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:'instant'});
+      keepQueueControlVisible(target);
+    }
+  },[returning,loading,error,data]);
   const busy=loading||markingAll||openingId!==null;
   const nextBefore=data?.nextBefore;
   const canOlder=typeof nextBefore==='number'&&Number.isSafeInteger(nextBefore)&&nextBefore>0
@@ -124,14 +182,18 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
     if(target.path){
       navigationLock.current=true;
       const session=getSessionEpoch();
+      const checkpoint=saveNoticeReturn(scope,cursors,n.id);
       // This write is independent of opening the exact, access-checked page.
       if(!n.read_at)void post(endpoint+'/'+n.id+'/read').then(()=>{
         if(getSessionEpoch()===session)window.dispatchEvent(new Event('traksos:notifications-read'));
       }).catch(e=>{
-        if(getSessionEpoch()===session&&(!(e instanceof ApiError)||e.code!=='session_changed'))
+        if(getSessionEpoch()===session&&(!(e instanceof ApiError)||e.code!=='session_changed')){
+          flagNoticeReadFailure(checkpoint);
           toast('Не удалось отметить уведомление прочитанным. Его можно открыть снова из истории.');
+        }
       });
       go(target.path);
+      markNoticeTarget(checkpoint,'#/'+target.path);
       return;
     }
     setOpeningId(n.id);
@@ -155,7 +217,10 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
           const jobs=explicit?[await get('/api/courier/jobs/'+encodeURIComponent(explicit))]:await get<{id:string;shopOrderId:string}[]>('/api/courier/jobs');
           if(!alive.current)return;
           const job=jobs.find(j=>j.shopOrderId===n.data?.shopOrderId&&typeof j.id==='string'&&j.id);
-          if(job)go('courier/jobs/'+encodeURIComponent(job.id));
+          if(job){
+            saveNoticeReturn(scope,cursors,n.id);
+            go('courier/jobs/'+encodeURIComponent(job.id));
+          }
           else setReadError('Доставка не найдена в доступном списке. Откройте «Мои доставки» и проверьте историю.');
         }catch{if(alive.current)setReadError('Не удалось открыть доставку. Возможно, назначение изменилось или нет связи. Проверьте «Мои доставки».');}
       }
@@ -194,13 +259,15 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   };
   return <main>
     <Back to=""/>
-    <div className="between notifications-header"><h1>Уведомления</h1>
+    <div className="between notifications-header"><h1 ref={pageHeading} tabIndex={-1}>Уведомления</h1>
       <button type="button" className="btn ghost small" disabled={busy||!!error||!data?.unread}
         aria-describedby="notification-bulk-scope"
         onClick={()=>void markAll()}>Прочитать все{data?.unread?' · '+data.unread:''}</button>
     </div>
     <p className="note" id="notification-bulk-scope">Отметка действует на всю историю. Время местное, по настройкам устройства.</p>
     {readError&&<p className="err" role="alert">{readError}</p>}
+    {returnReadFailed&&<p className="note" role="status">Предыдущую отметку прочтения не удалось подтвердить. Повторно отметка не отправлялась.</p>}
+    {returnMissing&&<p className="note" role="status">Ранее открытого уведомления больше нет на этой странице.</p>}
     {bulkResult&&<p className="note" role="status">{bulkResult}</p>}
     {markingAll&&<p className="note" role="status">Отмечаем все уведомления…</p>}
     {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления… Действия станут доступны после проверки.</p>}
@@ -211,8 +278,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       <button type="button" className="btn ghost small" onClick={()=>void reload()}>Повторить загрузку уведомлений</button>
     </div>}
     {!data?(!error&&<Loading/>):!data.items.length?<div className="empty">{pageNumber>1?
-      'Более старых уведомлений нет. Вернитесь к более новым.':'Пока ничего'}</div>:<div className="rows">
-      {data.items.map(n=><button type="button" key={n.id} className="list-item"
+      'Более старых уведомлений нет. Вернитесь к более новым.':'Пока ничего'}</div>:<div className="rows" ref={rows}>
+      {data.items.map(n=><button type="button" key={n.id} data-notice-id={n.id} className="list-item"
         aria-label={'Уведомление: '+(n.title??'TrakSOS')+'. '+(n.read_at?'Прочитано':'Не прочитано')+
           (typeof n.body==='string'&&n.body.trim()?'. '+n.body.trim():'')}
         aria-busy={openingId===n.id}
