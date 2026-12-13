@@ -12,6 +12,8 @@ import {wholeExtraDraft,validWholeExtra,tariffHint,extraErrorTab} from './perfor
 import { FEE_PURPOSE } from '../dict.ts';
 import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
+import {usePrivateRead} from './privateRead20261124.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 
 const SPECIALTIES: { id: string; name: string }[] = [
   { id: 'electric', name: 'Электрика' }, { id: 'diag', name: 'Диагностика' }, { id: 'air', name: 'Пневма, тормоза' },
@@ -952,20 +954,64 @@ function FilterSectionForUser({scope}:{scope:string}) {
 
 const LEVELS: [string, string, string][] = [['newbie', 'Новичок', 'первые заказы'], ['verified', 'Проверенный', 'обычная работа'], ['best', 'Лучший', 'рейтинг выше нормы, без неприездов и проигранных споров']];
 
+type PerformerStandingRead={
+  level:'newbie'|'verified'|'best';jobs:number;rating:number|null;drops:number;lostDisputes:number;
+  thresholds:{newbieJobs:number;minHintCases:number};
+  toBest:null|{jobs:number;rating:number;ratingOk:boolean;clean:boolean};
+  accuracy:{counted:boolean;cases:number;value:number|null;norm:number|null;strongIn:string[]};
+};
+const standingRecord=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
+const standingCount=(value:unknown)=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
+const standingNumber=(value:unknown,max:number)=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=max;
+function readPerformerStanding(value:unknown):PerformerStandingRead{
+  if(!standingRecord(value)||typeof value.level!=='string'||!['newbie','verified','best'].includes(value.level)||
+    !standingCount(value.jobs)||!standingCount(value.drops)||!standingCount(value.lostDisputes)||
+    (value.rating!==null&&!standingNumber(value.rating,5))||
+    !standingRecord(value.thresholds)||!standingCount(value.thresholds.newbieJobs)||!standingCount(value.thresholds.minHintCases)||
+    !standingRecord(value.accuracy)||typeof value.accuracy.counted!=='boolean'||!standingCount(value.accuracy.cases)||
+    ((value.accuracy.counted||value.accuracy.value!==null)&&!standingNumber(value.accuracy.value,1))||
+    (value.accuracy.norm!==null&&!standingNumber(value.accuracy.norm,1))||
+    !Array.isArray(value.accuracy.strongIn)||!value.accuracy.strongIn.every(x=>typeof x==='string')||
+    (value.toBest!==null&&(!standingRecord(value.toBest)||!standingCount(value.toBest.jobs)||
+      !standingNumber(value.toBest.rating,5)||typeof value.toBest.ratingOk!=='boolean'||typeof value.toBest.clean!=='boolean')))
+    throw new Error('Получена неполная сводка уровня');
+  return value as unknown as PerformerStandingRead;
+}
+
 /** Мой уровень и точность подсказок — видно только вам */
 export function LevelSection() {
-  const { me } = useMe();
-  // An account switch must discard the previous user's form draft and API data.
-  return <LevelSectionForUser key={me?.id ?? 'signed-out'} />;
+  const {me}=useMe();
+  const scope=JSON.stringify(['standing',me?.id??'signed-out',getSessionEpoch()]);
+  return <LevelSectionForUser key={scope} scope={scope}/>;
 }
-function LevelSectionForUser() {
-  const s = useLoad(() => get('/api/performer/standing'), []);
-  const d = s.data;
+function LevelSectionForUser({scope}:{scope:string}) {
+  const pending=useRef(false);
+  const [manual,setManual]=useState<'retry'|'refresh'|null>(null);
+  const s=usePrivateRead(
+    async()=>readPerformerStanding(await get<unknown>('/api/performer/standing')),scope,
+    e=>e.type==='connection_restored'&&e.reconnected===true&&!pending.current,true);
+  const d=s.data;
+  const busy=s.loading||manual!==null;
+  const retry=!!s.error||manual==='retry';
+  const refresh=()=>{
+    if(s.loading||pending.current)return;
+    pending.current=true;
+    setManual(s.error?'retry':'refresh');
+    void s.reload().finally(()=>{pending.current=false;setManual(null);});
+  };
   return (
     <main>
       <Back to="work/me" label="Профиль" />
       <div><h1>Мой уровень</h1><div className="sub">Считается по выполненным заказам за всю историю, текущему рейтингу, неприездам и проигранным спорам за 90 дней. Видно только вам.</div></div>
-      {s.error ? <div className="stack"><Loading error={s.error}/><button type="button" className="btn ghost small" onClick={()=>void s.reload()}>Повторить загрузку уровня</button></div> : !d ? <Loading/> : <>
+      <div className="row">
+        <button type="button" className="btn ghost small" aria-disabled={busy} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={refresh}>
+          {retry?'Повторить загрузку уровня':'Обновить уровень'}
+        </button>
+      </div>
+      {s.error&&<p role="alert" className="note">Не удалось загрузить уровень. Повторите чтение.</p>}
+      {busy&&<p role="status" className="note">{d?'Сверяем уровень. Показаны последние полученные данные.':'Загружаем уровень…'}</p>}
+      {d&&!busy&&<p className="note" role="status">Уровень обновлён.</p>}
+      {d&&<>
         <div className="card">
           {LEVELS.map(([k, n, h]) => (
             <div key={k} className="between">
@@ -990,7 +1036,7 @@ function LevelSectionForUser() {
               <dt>Норма по платформе</dt><dd>{d.accuracy.norm != null ? `${Math.round(d.accuracy.norm * 100)}%` : '—'}</dd>
               {d.accuracy.strongIn.length > 0 && <><dt>Значок для клиентов</dt><dd>Сильный в {d.accuracy.strongIn.join(', ')}</dd></>}
             </dl>
-          ) : <span className="note">Проверено подсказок: {d.accuracy.cases} из {d.thresholds.minHintCases}. Пока меньше {d.thresholds.minHintCases} случаев — точность не считается, вы на уровне нормы.</span>}
+          ) : <span className="note">Проверено подсказок: {d.accuracy.cases} из {d.thresholds.minHintCases}. Пока меньше {d.thresholds.minHintCases} случаев, точность не рассчитана.</span>}
           <span className="note">Точность считается сама: мастер на выезде отмечает, подтвердилась ли ваша подсказка. Свою же консультацию подтвердить нельзя. Ошибка по телефону — не нарушение и не снижает рейтинг.</span>
         </div>
       </>}

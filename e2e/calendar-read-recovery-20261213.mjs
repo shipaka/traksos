@@ -15,6 +15,13 @@ async function run(role,[width,height]){
  const page=await c.newPage();page.setDefaultTimeout(16000);
  const errors=[],reads=[],writes=[];page.on('pageerror',e=>errors.push(String(e)));
  let socket=null,phase='fail',held=null,release;
+ let releaseIntercept=null;
+ const intercepted=()=>new Promise((resolve,reject)=>{
+  assert.equal(releaseIntercept,null,'wait for only one calendar interception at a time');
+  const timeout=setTimeout(()=>{releaseIntercept=null;reject(new Error('Calendar API was not intercepted'));},16000);
+  timeout.unref();
+  releaseIntercept=record=>{clearTimeout(timeout);resolve(record);};
+ });
  const pause=()=>{held=new Promise(resolve=>{release=resolve;});const finish=release;return()=>{held=null;finish();};};
  let nextLabel='active';
  const route=performer?'#/work/jobs/calendar/'+day:'#/orders/calendar/'+day;
@@ -29,9 +36,13 @@ async function run(role,[width,height]){
   if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
   if(p==='/api/me')return r.fulfill({json:{id:'qa-'+role,name:'Учебный участник',roles:[role],...(performer?{performer:{kind:role,id:'qa-performer',active:true}}:{})}});
   if(p===path){
-   const current=phase,ordinal=reads.length+1;
-   reads.push({ordinal,phase:current,url:u.search});
-   if(held)await held;
+   // Playwright's browser request event can precede this callback.
+   // Snapshot the response and its gate before notifying the scenario.
+   const current=phase,gate=held;
+   const record={ordinal:reads.length+1,phase:current,url:u.search};
+   reads.push(record);
+   const report=releaseIntercept;releaseIntercept=null;report?.(record);
+   if(gate)await gate;
    if(current==='fail')
     return r.fulfill({status:503,json:{error:'Временный учебный отказ'}});
    const from=u.searchParams.get('from'),to=u.searchParams.get('to');
@@ -72,8 +83,9 @@ async function run(role,[width,height]){
   const openedDeadline=Date.now()+3500;
   while(!socket&&Date.now()<openedDeadline)await new Promise(r=>setTimeout(r,25));
   assert.ok(socket);assert.equal(reads.length,1);assert.equal(await empty.count(),0);
-  phase='ok';const start=reads.length;const done=pause(),firstGet=page.waitForRequest(calendarRequest);
-  await retry.press('Enter');await firstGet;
+  phase='ok';const start=reads.length;const done=pause();
+  const [,firstGet]=await Promise.all([retry.press('Enter'),intercepted()]);
+  assert.equal(firstGet.phase,'ok');
   assert.equal(await sameFocus(retry),true);assert.equal(await retry.getAttribute('aria-disabled'),'true');
   await page.keyboard.press('Enter');await page.keyboard.press('Space');await shot('retry-pending');
   assert.equal(reads.length,start+1);
@@ -91,17 +103,21 @@ async function run(role,[width,height]){
   await alert.waitFor();assert.equal(await empty.count(),0);
   phase='empty';await retry.press('Enter');await empty.waitFor();assert.equal(await alert.count(),0);
   await shot('confirmed-empty');
-  phase='ok';let begin=reads.length;const unhold=pause();const active=page.waitForRequest(calendarRequest);
-  await refresh.press('Enter');await active;await page.keyboard.press('Enter');
+  phase='ok';const begin=reads.length;const unhold=pause();
+  await Promise.all([refresh.press('Enter'),intercepted()]);await page.keyboard.press('Enter');
   await weekButton.focus();assert.equal(await sameFocus(weekButton),true);unhold();await row.waitFor();
   assert.equal(reads.length,begin+1);assert.equal(await sameFocus(weekButton),true);
 
   // The pending week request cannot overwrite the selected day once it resolves.
-  phase='fail';const finishOld=pause();const outdated=page.waitForRequest(calendarRequest);
-  await refresh.press('Enter');await outdated;held=null;phase='ok';
+  phase='fail';const finishOld=pause();
+  const [,outdated]=await Promise.all([refresh.press('Enter'),intercepted()]);
+  assert.equal(outdated.phase,'fail');
+  assert.equal(new URLSearchParams(outdated.url).get('to'),'2026-12-19');
+  held=null;phase='ok';
   const selected=nextRequest(day,day);
   await dayButton.press('Enter');await selected;await page.waitForURL(u=>u.hash.endsWith('/day'));await row.waitFor();
-  responded=page.waitForResponse(r=>calendarRequest(r)&&r.status()===503);finishOld();await responded;
+  responded=page.waitForResponse(r=>calendarRequest(r)&&r.status()===503&&new URL(r.url()).search===outdated.url);
+  finishOld();await responded;
   assert.equal(await alert.count(),0);assert.equal(await row.count(),1);
   assert.equal(await dayButton.getAttribute('aria-pressed'),'true');
   const originalWeek=nextRequest(day,'2026-12-19');

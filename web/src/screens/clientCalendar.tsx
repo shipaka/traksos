@@ -76,6 +76,7 @@ function timeLabel(item:CalendarItem){
 
 export function ClientCalendar({userId,date,as='client',period='week',plannedVisitPilotEnabled=false,plannedVisitOwner=false,plannedVisitNegotiationEnabled=false}:{userId:string;date:string;as?:'client'|'performer';period?:'day'|'week';plannedVisitPilotEnabled?:boolean;plannedVisitOwner?:boolean;plannedVisitNegotiationEnabled?:boolean}){
   const performer=as==='performer';
+  const [calendarTabStop,setCalendarTabStop]=useState<'list'|'calendar'>('calendar');
   const [negotiationRevision,setNegotiationRevision]=useState(0);
   const root=performer?'work/jobs':'orders';
   const route=root+'/calendar';
@@ -114,15 +115,19 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
   const groups=Array.from(new Set([...items.map(item=>item.day),...maintenance.map(item=>item.day)])).sort();
   return <main className={(performer?'performer-orders-page':'client-orders-page')+' stack'}>
     <h1>Заявки</h1>
-    <div className="scroll-x" role="tablist" aria-label="Разделы заявок" onKeyDown={e=>{
+    <div className="scroll-x" role="tablist" aria-label="Разделы заявок"
+      onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setCalendarTabStop('calendar');}}
+      onKeyDown={e=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
       const tabs=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
       const i=tabs.indexOf(document.activeElement as HTMLButtonElement);
       const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
       e.preventDefault();tabs[next]?.focus();
     }}>
-      <button className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go(root)}>{performer?'История':'Сейчас'}</button>
-      <button className="chip" role="tab" aria-selected={true} aria-pressed={true}>Календарь</button>
+      <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false}
+        tabIndex={calendarTabStop==='list'?0:-1} onFocus={()=>setCalendarTabStop('list')} onClick={()=>go(root)}>{performer?'История':'Сейчас'}</button>
+      <button type="button" className="chip" role="tab" aria-selected={true} aria-pressed={true}
+        tabIndex={calendarTabStop==='calendar'?0:-1} onFocus={()=>setCalendarTabStop('calendar')}>Календарь</button>
     </div>
     {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner} onNegotiated={plannedVisitNegotiationEnabled&&plannedVisitOwner?()=>setNegotiationRevision(x=>x+1):undefined}/>}
     {plannedVisitNegotiationEnabled&&(performer||plannedVisitOwner)&&<PlannedNegotiationPanel key={userId+':'+as} userId={userId} side={performer?'performer':'owner'} revision={negotiationRevision}/>}

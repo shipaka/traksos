@@ -178,6 +178,7 @@ jobs:
           node e2e/support-diagnostic-origin-20261130.mjs
           node e2e/notification-history-pagination.mjs
           node e2e/calendar-read-recovery-20261213.mjs
+          node e2e/performer-calendar-history-return-20261213.mjs
           node e2e/public-service-routing.mjs
           node e2e/public-map-directory-20261211.mjs
           node e2e/legacy-guest-deeplinks.mjs
@@ -231,6 +232,7 @@ jobs:
           node e2e/performer-request-settings.mjs e2e/shots
           # Real performer React profile: same-route account isolation, schedule/finance and form contracts.
           node e2e/performer-profile-20261124.mjs
+          node e2e/performer-standing-read-20261213.mjs
           node e2e/master-work-templates-20261129.mjs
           # An unverified desktop master can work; old GPS sessions cannot leak.
           node e2e/performer-line-session-20261124.mjs
