@@ -65,6 +65,12 @@ try{
  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Сохранить').disabled);
  assert.equal(await page.getByLabel('Марка',{exact:true}).inputValue(),'Kogel');
  // A fresh revision must not silently overwrite changes from another device.
+ // An uncommitted add draft is still present: explicitly approve the switch.
+ await button('Изменить').click({trial:true});
+ page.once('dialog',async dialog=>{
+   assert.match(dialog.message(),/Отбросить несохранённые изменения прицепа/);
+   await dialog.accept();
+ });
  await button('Изменить').click();
  await page.getByLabel('Марка',{exact:true}).fill('Draft edit');
  await refresh.click();await wait(8);
@@ -90,3 +96,6 @@ try{
 
 // Confirm the existing vehicle creation receipt through the real Garage page.
 await import('./garage-create-receipt-20261213.mjs');
+
+// Check per-trailer history panes and protection of unsaved drafts.
+await import("./garage-trailer-drafts-history-20261213.mjs");

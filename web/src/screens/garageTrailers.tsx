@@ -4,13 +4,17 @@ import {TrailerTimeline} from './miniTimeline.tsx';
 type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,archived_at:string|null,revision:number,truck_id:string|null,truck_label:string|null};
 type Truck={id:string,brand:string,model?:string|null,plate?:string|null};
 type Coupling={id:string,truck_id:string,truck_label:string|null,started_at:string,ended_at:string|null};
+type CouplingHistory={items:Coupling[];loading:boolean;loaded:boolean;stale:boolean;error:string;next:string|null;retryAfter:string|null};
+const emptyHistory:CouplingHistory={items:[],loading:false,loaded:false,stale:false,error:'',next:null,retryAfter:null};
 const blank={brand:'',model:'',year:'',plate:''};
 export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks?:Truck[],readOnly?:boolean,focusTrailerId?:string}){
  const [rows,setRows]=useState<Trailer[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
  const [form,setForm]=useState(blank),[editing,setEditing]=useState<Trailer|null>(null),[archived,setArchived]=useState(false);
- const [coupling,setCoupling]=useState<Trailer|null>(null),[truckId,setTruckId]=useState(''),[history,setHistory]=useState<Coupling[]>([]),[historyId,setHistoryId]=useState(''),[historyStale,setHistoryStale]=useState(false);
- const [historyLoading,setHistoryLoading]=useState(false),[historyError,setHistoryError]=useState(''),[historyNext,setHistoryNext]=useState<string|null>(null);
- const [historyLoaded,setHistoryLoaded]=useState(false),[retryAfter,setRetryAfter]=useState<string|null>(null);
+ const [coupling,setCoupling]=useState<Trailer|null>(null),[truckId,setTruckId]=useState('');
+ const [histories,setHistories]=useState<Record<string,CouplingHistory>>({});
+ const couplingOrigin=useRef<HTMLButtonElement|null>(null);
+ const couplingSelect=useRef<HTMLSelectElement|null>(null);
+ const focusCoupling=useRef<'editor'|'return'|null>(null);
  const [archiveNotice,setArchiveNotice]=useState(''),[query,setQuery]=useState('');
  const search=useRef<HTMLInputElement|null>(null);
  const editor=useRef<HTMLElement|null>(null);
@@ -34,9 +38,21 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    }
  },[editing]);
  const archiveStatus=useRef<HTMLParagraphElement|null>(null);
- const historyFocus=useRef<HTMLElement|null>(null);
+ const historyFocus=useRef<{id:string;origin:HTMLElement}|null>(null);
  useEffect(()=>{if(archiveNotice)archiveStatus.current?.focus();},[archiveNotice]);
- useEffect(()=>{if(!historyLoading&&historyFocus.current&&!historyFocus.current.isConnected)document.getElementById('trailer-couplings-'+historyId)?.focus();},[historyLoading,historyId]);
+ useLayoutEffect(()=>{
+   const pending=historyFocus.current;
+   if(!pending||histories[pending.id]?.loading)return;
+   historyFocus.current=null;
+   if(!pending.origin.isConnected&&document.activeElement===document.body)
+     focusVisible(document.getElementById('trailer-couplings-'+pending.id));
+ },[histories]);
+ useLayoutEffect(()=>{
+   const target=focusCoupling.current;
+   if(target==='editor'&&coupling)focusVisible(couplingSelect.current);
+   if(target==='return'&&!coupling&&document.activeElement===document.body)focusVisible(couplingOrigin.current);
+   focusCoupling.current=null;
+ },[coupling]);
  const endpoint='/api/me/mini-trailers';
  const inFlight=useRef<AbortController|null>(null),active=useRef(false),[fresh,setFresh]=useState(false),[sessionEnded,setSessionEnded]=useState(false);
  const eligibleRows=rows.filter(t=>archived||!t.archived_at||(!readOnly&&t.id===focusTrailerId));
@@ -68,7 +84,9 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    const r=await api<{items:Trailer[]}>('GET',endpoint,undefined,{signal});
    if(signal.aborted)return;
    setRows(r.items);setLoaded(true);setFresh(true);
-   if(historyId){if(!r.items.some(t=>t.id===historyId)){setHistoryId('');setHistory([]);}else{setHistoryStale(true);setHistoryNext(null);setRetryAfter(null);}}
+   const available=new Set(r.items.map(t=>t.id));
+   setHistories(old=>Object.fromEntries(Object.entries(old).filter(([id])=>available.has(id))
+     .map(([id,h])=>[id,{...h,stale:true,next:null,retryAfter:null}])));
    // Never silently submit a draft with an obsolete revision, or rebase
    // user-entered values over a change made elsewhere.
    const outdated=(t:Trailer)=>!r.items.some(next=>next.id===t.id&&next.revision===t.revision&&!next.archived_at);
@@ -78,7 +96,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
     setMsg('Карточка изменилась. Откройте редактирование заново.');
    return r.items;
   }
-  catch{if(!signal.aborted){setFresh(false);setHistoryStale(true);setMsg(afterWrite?'Изменение принято, но список не удалось обновить. Нажмите «Обновить».':'Не удалось загрузить список прицепов. Нажмите «Обновить».');}}
+  catch{if(!signal.aborted){setFresh(false);setHistories(old=>Object.fromEntries(Object.entries(old).map(([id,h])=>[id,{...h,stale:true,next:null,retryAfter:null}])));setMsg(afterWrite?'Изменение принято, но список не удалось обновить. Нажмите «Обновить».':'Не удалось загрузить список прицепов. Нажмите «Обновить».');}}
  }
  async function run(fn:(signal:AbortSignal)=>Promise<void>,write=false){
   if(!active.current||inFlight.current)return;
@@ -92,22 +110,32 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
   }}
   finally{if(inFlight.current===controller){inFlight.current=null;setBusy(false);}}
  }
- function openHistory(titleId:string,after:string|null,trigger:HTMLElement){
+ function patchHistory(id:string,patch:(previous:CouplingHistory)=>CouplingHistory){
+   setHistories(old=>({...old,[id]:patch(old[id]??emptyHistory)}));
+ }
+ function closeHistory(id:string){
+   setHistories(old=>{const next={...old};delete next[id];return next;});
+ }
+ function openHistory(id:string,after:string|null,trigger:HTMLElement){
    if(!active.current||inFlight.current)return;
-   historyFocus.current=trigger;
-   if(!after&&historyId!==titleId){setHistory([]);setHistoryLoaded(false);setHistoryNext(null);}
-   setHistoryId(titleId);setHistoryError('');setHistoryLoading(true);setRetryAfter(after);
+   historyFocus.current={id,origin:trigger};
+   patchHistory(id,old=>({...old,error:'',loading:true,retryAfter:after}));
    void run(async signal=>{
     try{
-     const target=endpoint+'/'+titleId+'/couplings'+(after?'?after='+encodeURIComponent(after):'');
+     const target=endpoint+'/'+id+'/couplings'+(after?'?after='+encodeURIComponent(after):'');
      const r=await api<{items:Coupling[],next?:string|null}>('GET',target,undefined,{signal});
      if(signal.aborted)return;
      if(!Array.isArray(r?.items))throw Error('Invalid coupling history');
-     setHistory(old=>after?[...old,...r.items.filter(row=>!old.some(x=>x.id===row.id))]:r.items);
-     setHistoryNext(typeof r.next==='string'?r.next:null);setHistoryStale(false);setHistoryLoaded(true);
+     patchHistory(id,old=>({...old,
+       items:after?[...old.items,...r.items.filter(row=>!old.items.some(x=>x.id===row.id))]:r.items,
+       next:typeof r.next==='string'?r.next:null,stale:false,loaded:true,loading:false}));
     }catch(error){
-     if(!signal.aborted){setHistoryError(error instanceof ApiError&&error.status===409?'История изменилась. Перечитайте с начала.':'Не удалось загрузить историю сцепок.');if(error instanceof ApiError&&error.status===409){setRetryAfter(null);setHistoryStale(true);setHistoryNext(null);}}
-    }finally{if(!signal.aborted)setHistoryLoading(false);}
+     if(signal.aborted)return;
+     const moved=error instanceof ApiError&&error.status===409;
+     patchHistory(id,old=>({...old,loading:false,
+       error:moved?'История изменилась. Перечитайте с начала.':'Не удалось загрузить историю сцепок.',
+       ...(moved?{retryAfter:null,stale:true,next:null}:{})}));
+    }
    });
  }
  const writeDisabled=busy||!fresh;
@@ -116,7 +144,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
   const onSession=()=>{
    active.current=false;inFlight.current?.abort();inFlight.current=null;
    setRows([]);setLoaded(false);setFresh(false);setBusy(false);setMsg('');
-   editFocus.current=null;editOrigin.current=null;setQuery('');setEditing(null);setForm(blank);setArchived(false);setCoupling(null);setTruckId('');setHistory([]);setHistoryId('');setHistoryLoading(false);setHistoryError('');setHistoryNext(null);setArchiveNotice('');
+   editFocus.current=null;editOrigin.current=null;setQuery('');setEditing(null);setForm(blank);setArchived(false);setCoupling(null);setTruckId('');setHistories({});historyFocus.current=null;focusCoupling.current=null;couplingOrigin.current=null;setArchiveNotice('');
    setSessionEnded(true);
   };
   window.addEventListener('traksos-auth-session-change',onSession);
@@ -129,7 +157,8 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  const edited=!!editing&&(Object.keys(form) as Array<keyof typeof form>).some(key=>form[key]!==trailerDraft(editing)[key]);
  function edit(t:Trailer,origin:HTMLButtonElement){
    if(editing?.id===t.id){focusVisible(editor.current);return;}
-   if(edited&&!window.confirm('Отбросить несохранённые изменения прицепа?'))return;
+   const addingDraft=!editing&&Object.values(form).some(v=>v.trim());
+   if((edited||addingDraft)&&!window.confirm('Отбросить несохранённые изменения прицепа?'))return;
    editOrigin.current=origin;editFocus.current='editor';setEditing(t);setForm(trailerDraft(t));
  }
  function cancelEdit(){
@@ -138,6 +167,15 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  }
  const occupiedBy=(id:string)=>rows.find(t=>!t.archived_at&&t.id!==coupling?.id&&t.truck_id===id);
  const couplingChanged=!!coupling&&truckId!==(coupling.truck_id??'');
+ function editCoupling(t:Trailer,origin:HTMLButtonElement){
+   if(coupling?.id===t.id){focusVisible(couplingSelect.current);return;}
+   if(couplingChanged&&!window.confirm('Отбросить несохранённый выбор тягача?'))return;
+   couplingOrigin.current=origin;focusCoupling.current='editor';setCoupling(t);setTruckId(t.truck_id??'');
+ }
+ function cancelCoupling(){
+   if(couplingChanged&&!window.confirm('Отбросить несохранённый выбор тягача?'))return;
+   focusCoupling.current='return';setCoupling(null);setTruckId('');
+ }
  if(sessionEnded)return <section className="card stack"><h2>Прицепы и полуприцепы</h2><p role="status">Сессия изменилась. Откройте раздел снова.</p></section>;
  return <section className="card stack"><h2>Прицепы и полуприцепы</h2><p className="note">Отдельные карточки, независимо от тягача и смены госномера.</p>
   <div className="row"><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(async signal=>{if(!fresh){setEditing(null);if(editing)setForm(blank);setCoupling(null);}await load(signal);})}>Обновить</button>{!readOnly&&<label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Показать архив</label>}</div>
@@ -148,7 +186,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
     <a className="btn ghost small" href="#/garage">К списку в гараже</a></div>}
   {!loaded&&busy&&<p role="status">Загрузка прицепов…</p>}
   {loaded&&fresh&&!visibleRows.length&&<p role="status">{normalizedQuery&&eligibleRows.length?'Прицепы по этому запросу не найдены.':rows.length?'Активных прицепов нет.':'Прицепы ещё не добавлены.'}</p>}
-  {visibleRows.map(t=><div key={t.id} id={'garage-trailer-'+t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
+  {visibleRows.map(t=>{const history=histories[t.id];return <div key={t.id} id={'garage-trailer-'+t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
     {t.archived_at&&t.id===focusTrailerId&&!archived&&<p className="note">Архивная карточка открыта по прямой ссылке. Остальные архивные прицепы скрыты.</p>}
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)} aria-label={'История диагностик прицепа '+[t.brand,t.model,t.plate].filter(Boolean).join(' ')}>История диагностик прицепа</a>
     {!readOnly&&<div className="row">{!t.archived_at&&<a className="btn ghost small" href={'#/shop?trailerId='+encodeURIComponent(t.id)}>Запчасти для прицепа</a>}<a className="btn ghost small" href={'#/shop/history/trailer-'+encodeURIComponent(t.id)}>История покупок</a></div>}
@@ -156,28 +194,27 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
     <TrailerTimeline id={t.id}/>
     <p>{t.truck_label?'Сцепка: '+t.truck_label:'Без сцепки'}</p>
     {!readOnly&&<><div className="row">
-      {!t.archived_at&&<button type="button" className="btn ghost small" disabled={writeDisabled} onClick={()=>{setCoupling(t);setTruckId(t.truck_id??'');}}>Изменить сцепку</button>}
-      <button type="button" className="btn ghost small" aria-disabled={busy||undefined} aria-expanded={historyId===t.id} aria-controls={historyId===t.id?'trailer-couplings-'+t.id:undefined} onClick={e=>{
+      {!t.archived_at&&<button type="button" className="btn ghost small" disabled={writeDisabled} onClick={e=>editCoupling(t,e.currentTarget)}>Изменить сцепку</button>}
+      <button type="button" className="btn ghost small" aria-disabled={busy||undefined} aria-expanded={!!history} aria-controls={history?'trailer-couplings-'+t.id:undefined} onClick={e=>{
         if(busy)return;
-        if(historyId===t.id&&historyStale){openHistory(t.id,null,e.currentTarget);return;}
-        if(historyId===t.id){setHistoryId('');setHistory([]);setHistoryLoaded(false);setHistoryError('');setHistoryNext(null);return;}
+        if(history){closeHistory(t.id);return;}
         openHistory(t.id,null,e.currentTarget);
-      }}>{historyId===t.id?(historyStale?'Перечитать историю сцепок':'Свернуть историю сцепок'):'История сцепок'}</button></div>
-      {coupling?.id===t.id&&<div className="stack"><label>Тягач<select className="field" value={truckId} disabled={writeDisabled} onChange={e=>setTruckId(e.target.value)}>
+      }}>{history?'Свернуть историю сцепок':'История сцепок'}</button></div>
+      {coupling?.id===t.id&&<div className="stack"><label>Тягач<select ref={couplingSelect} className="field" value={truckId} disabled={writeDisabled} onChange={e=>setTruckId(e.target.value)}>
        <option value="">Без сцепки</option>{trucks.map(v=>{
         const occupied=!!occupiedBy(v.id)&&v.id!==t.truck_id;
         return <option key={v.id} value={v.id} disabled={occupied}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}{occupied?' · в другой сцепке':''}</option>;
        })}</select></label>
-       <button type="button" className="btn" disabled={writeDisabled||!couplingChanged||!!occupiedBy(truckId)} onClick={()=>{if(writeDisabled||!couplingChanged||occupiedBy(truckId))return;void run(async signal=>{await api('POST',endpoint+'/'+t.id+'/coupling',{truckId:truckId||null,revision:t.revision},{signal});if(signal.aborted)return;setCoupling(null);setHistoryId('');setHistory([]);await load(signal,true);},true);}}>Сохранить сцепку</button>
-       <button type="button" className="btn ghost" disabled={busy} onClick={()=>setCoupling(null)}>Отмена</button></div>}
-      {historyId===t.id&&<section id={'trailer-couplings-'+t.id} className="stack" tabIndex={-1} aria-label="История сцепок">
-       {historyLoading&&<p role="status">Загружаем историю сцепок…</p>}
-       {historyStale&&<p role="status">История не сверена после обновления карточки.</p>}
-       {historyError&&<p role="alert">{historyError}</p>}
-       {(historyError||historyStale)&&<button type="button" className="btn ghost small" aria-disabled={busy||undefined} onClick={e=>{if(!busy)openHistory(t.id,historyError?retryAfter:null,e.currentTarget);}}>Повторить загрузку истории</button>}
-       {historyLoaded&&!historyLoading&&!historyError&&!historyStale&&history.length===0&&<p>Истории пока нет.</p>}
-       {history.map(h=><p key={h.id}>{h.truck_label||'Тягач недоступен'} · {new Date(h.started_at).toLocaleString('ru-RU')} — {h.ended_at?new Date(h.ended_at).toLocaleString('ru-RU'):historyStale?'на момент предыдущего чтения':'сейчас'}</p>)}
-       {historyNext&&!historyStale&&!historyError&&<button type="button" className="btn ghost small" aria-disabled={busy||undefined} onClick={e=>{if(!busy)openHistory(t.id,historyNext,e.currentTarget);}}>Показать более ранние сцепки</button>}
+       <button type="button" className="btn" disabled={writeDisabled||!couplingChanged||!!occupiedBy(truckId)} onClick={()=>{if(writeDisabled||!couplingChanged||occupiedBy(truckId))return;void run(async signal=>{await api('POST',endpoint+'/'+t.id+'/coupling',{truckId:truckId||null,revision:t.revision},{signal});if(signal.aborted)return;setCoupling(null);await load(signal,true);},true);}}>Сохранить сцепку</button>
+       <button type="button" className="btn ghost" disabled={busy} onClick={cancelCoupling}>Отмена</button></div>}
+      {history&&<section id={'trailer-couplings-'+t.id} className="stack" tabIndex={-1} aria-label="История сцепок">
+       {history.loading&&<p role="status">Загружаем историю сцепок…</p>}
+       {history.stale&&<p role="status">История не сверена после обновления карточки.</p>}
+       {history.error&&<p role="alert">{history.error}</p>}
+       {(history.error||history.stale)&&<button type="button" className="btn ghost small" aria-disabled={busy||undefined} onClick={e=>{if(!busy)openHistory(t.id,history.error?history.retryAfter:null,e.currentTarget);}}>Повторить загрузку истории</button>}
+       {history.loaded&&!history.loading&&!history.error&&!history.stale&&history.items.length===0&&<p>Истории пока нет.</p>}
+       {history.items.map(h=><p key={h.id}>{h.truck_label||'Тягач недоступен'} · {new Date(h.started_at).toLocaleString('ru-RU')} — {h.ended_at?new Date(h.ended_at).toLocaleString('ru-RU'):history.stale?'на момент предыдущего чтения':'сейчас'}</p>)}
+       {history.next&&!history.stale&&!history.error&&<button type="button" className="btn ghost small" aria-disabled={busy||undefined} onClick={e=>{if(!busy)openHistory(t.id,history.next,e.currentTarget);}}>Показать более ранние сцепки</button>}
       </section>}
 
     <div className="row">{!t.archived_at&&<button type="button" className="btn ghost small" disabled={writeDisabled} onClick={e=>edit(t,e.currentTarget)}>Изменить</button>}
@@ -200,7 +237,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
         else setMsg('Сервер принял изменение, но состояние карточки не подтверждено. Обновите список.');
       },true);
     }}}>{t.archived_at?'Восстановить':'В архив'}</button></div></>}
-  </div>)}
+  </div>;})}
   {!readOnly&&<form className="stack" onSubmit={e=>{e.preventDefault();if(!valid||writeDisabled)return;void run(async signal=>{
     const body={brand:form.brand.trim(),model:form.model.trim(),year:form.year?Number(form.year):null,plate:form.plate.trim()};
     if(editing)await api('PATCH',endpoint+'/'+editing.id,{...body,revision:editing.revision},{signal});else await api('POST',endpoint,body,{signal});

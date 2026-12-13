@@ -516,13 +516,16 @@ expect(shell.includes('guest-mobile-catalog') && shell.includes('guest-nav-group
   'guest catalogue links work on mobile and desktop');
 // A guest now enters the approved auth sheet, not a stale guided tour.
 // Keep the primary registration action and verify the new secondary destination.
-expect(landing.includes("heroSlide === 0 ? go('register')") &&
+expect(landing.includes("if(native.isApp){go('register');return;}") &&
   landing.includes("const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО']") &&
-  landing.includes('HERO_ACTIONS.map((label,index)') &&
+  landing.includes("const BROWSER_HERO_ACTIONS = ['Посмотреть услуги',HERO_ACTIONS[1],HERO_ACTIONS[2]]") &&
+  landing.includes('BROWSER_HERO_ACTIONS.map((label,index)') &&
   landing.includes('aria-hidden={heroSlide!==index||undefined}>{label}</span>') &&
+  landing.includes("getElementById('public-services')") &&
   landing.includes('href="#/login">Войти в TrakSOS</a>') &&
+  unifiedShell.includes('<a href="#/login">Войти</a><a href="#/register" className="register">Зарегистрироваться</a>') &&
   !landing.includes('href="#/explore/guide">Как это работает</a>'),
-  'approved mobile hero retains registration and opens sign-in, not old guide');
+  'approved first screen keeps native registration and browser header sign-in/registration; browser hero opens services');
 expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
   !/^\s*\[(?:[^\n]*?,)?\s*'ЭБУ',/m.test(ownerPcHeader) &&
   ownerPcHeader.includes('aria-label="Развернуть карту партнёров"') &&

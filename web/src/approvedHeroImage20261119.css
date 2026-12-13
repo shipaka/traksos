@@ -152,3 +152,17 @@
 .guest-app .public-landing .public-app-card .public-app-phone>span:last-child{
   display:none!important;
 }
+
+/* Browser only: send first-slide visitors to the current service cards.
+   The native first slide retains its approved start actions. */
+@media(max-width:899px){
+ html.traksos-browser.traksos-compact-guest .guest-app .public-landing .public-actions{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html.traksos-browser .guest-app .public-landing .public-real-services[tabindex="-1"]{
+  scroll-margin-top:100px;
+ }
+ html.traksos-browser .guest-app .public-landing .public-real-services:focus-visible{
+  outline:2px solid #82d6ef;outline-offset:3px;
+ }
+}
