@@ -249,6 +249,38 @@ try{
  check(await page.getByText('В222ВВ').count()===1,'Second car missing');
  check(await page.getByText('А111АА').count()===0,'Old car shown to new account');
  check(await page.evaluate(()=>window.__mockRealtimeListeners.size)===0,'Finance realtime listener leaked after leaving the screen');
+ // PERF36-11/14: preserve old minutes and stop announcing an automation
+ // value as current once the performer manually chooses a different one.
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await render('CarsSection','second');
+  await page.evaluate(()=>{
+    window.__users.first.performer.schedule={on:true,days:{mon:true,tue:false,wed:false,thu:false,fri:false,sat:false,sun:false},
+      from:'09:15',to:'10:15',phoneTo:'10:45'};
+  });
+  const savesBefore=await page.evaluate(()=>window.__saves.length);
+  await render('ScheduleSection','first');
+  const hours=page.locator('details').filter({hasText:'Выезды и телефон'});
+  if(await hours.getAttribute('open')===null)await hours.locator('summary').click();
+  check(await start.inputValue()==='09:15'&&await end.inputValue()==='10:15'&&await phone.inputValue()==='10:45',
+    'Stored non-grid minutes were rounded');
+  await start.selectOption('11:00');
+  const note=page.getByRole('status').filter({hasText:/автоматическая подстройка/i});
+  await note.waitFor();
+  check((await note.innerText()).includes('Конец выездов: 11:30')&&(await note.innerText()).includes('Телефон до: 11:30'),
+    'Both adjusted values must be shown');
+  await phone.selectOption('13:30');
+  check((await note.innerText()).includes('Конец выездов: 11:30')&&!(await note.innerText()).includes('Телефон до:'),
+    'Manually overwritten phone time is still described as automatic');
+  await end.selectOption('12:30');
+  check(await note.count()===0,'Notice survives after both automatic values were overwritten');
+  await end.selectOption('14:00');
+  await note.waitFor();
+  check((await note.innerText()).includes('Телефон до: 14:00'),'Automatic follow-up phone time was not explained');
+  await phone.selectOption('15:00');
+  check(await note.count()===0,'Manually selected phone time did not dismiss its notice');
+  check(await page.evaluate(()=>window.__saves.length)===savesBefore,'Changing hours issued an automatic write');
+ }
  check(errors.length===0,'Browser error: '+errors.join('; '));
  console.log('PASS: real performer React schedule, session isolation, money errors, pricing form guards');
 } finally { await browser.close(); }
