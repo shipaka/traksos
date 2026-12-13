@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import { ApiError, get } from '../api.ts';
 import {clearTechScope,exactSpnFmi,techSearchHint,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
@@ -39,11 +40,15 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const [groupSnapshot,setGroupSnapshot]=useState<{query:string;groups:Group[];unfilteredTotal:number}|null>(null);
   const resultFocus=useRef<HTMLHeadingElement>(null), retryFocus=useRef<HTMLButtonElement>(null), groupFocus=useRef<HTMLSelectElement>(null);
   const pendingFocus=useRef<'result'|'group'|null>(null);
+  const queryFocus=useRef<HTMLInputElement>(null);
+  const pagingOrigin=useRef<HTMLButtonElement|null>(null);
+  const [pageCarry,setPageCarry]=useState<{page:number;hasMore:boolean;target:number}|null>(null);
   const submitByPointer=useRef(false);
   const pendingSubmit=useRef<HTMLElement|null>(null);
   useEffect(()=>{
     const cancel=(e:FocusEvent)=>{
       if(pendingSubmit.current&&e.target!==pendingSubmit.current)pendingSubmit.current=null;
+      if(pagingOrigin.current&&e.target!==pagingOrigin.current)pagingOrigin.current=null;
     };
     document.addEventListener('focusin',cancel);
     return ()=>document.removeEventListener('focusin',cancel);
@@ -58,7 +63,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     // leave entered code untouched and never send the request on its own.
     setFilterVehicle(true);setScopeNotice('');
     setExtra({key:'',generation:'',variant:''});
-    pendingFocus.current=null;pendingSubmit.current=null;setGroupSnapshot(null);setSearch(null);setData(null);setError('');setLoading(false);
+    pendingFocus.current=null;pendingSubmit.current=null;pagingOrigin.current=null;setPageCarry(null);
+    setGroupSnapshot(null);setSearch(null);setData(null);setError('');setLoading(false);
   },[scopeRequest]);
   useEffect(()=>{
     if(!search)return;
@@ -89,7 +95,24 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const dirty=!!search&&(malformedPair||search.query!==queryParams());
   const groupData=groupSnapshot?.query===search?.query&&!dirty?groupSnapshot:null;
   useLayoutEffect(()=>{
-    if(dirty){pendingFocus.current=null;pendingSubmit.current=null;return;}
+    if(dirty){pendingFocus.current=null;pendingSubmit.current=null;pagingOrigin.current=null;if(pageCarry)setPageCarry(null);return;}
+    if(pageCarry){
+      const origin=pagingOrigin.current;
+      if(loading){
+        if(origin&&document.activeElement===origin)keepQueueControlVisible(origin);
+        return;
+      }
+      pagingOrigin.current=null;setPageCarry(null);
+      const active=document.activeElement;
+      if(!origin||(active!==origin&&!(active===document.body&&(!origin.isConnected||origin.disabled))))return;
+      const target=error?retryFocus.current:resultFocus.current;
+      if(target){
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center',behavior:'instant'});
+        keepQueueControlVisible(target);
+      }
+      return;
+    }
     if(!data&&!error)return;
     const origin=pendingSubmit.current;
     pendingSubmit.current=null;
@@ -107,7 +130,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     if(document.activeElement!==document.body)return;
     const control=error?retryFocus.current:target==='group'?groupFocus.current??resultFocus.current:resultFocus.current;
     control?.focus();
-  },[data,dirty,error]);
+  },[data,dirty,error,loading,pageCarry]);
   // Keep the full published record and revision intact. Only label the
   // associations satisfying this submitted scope; other variants are separate.
   function associationMatches(a:Association){
@@ -120,18 +143,38 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       &&(!y||(a.year_from!==null&&a.year_to!==null&&Number(y)>=a.year_from&&Number(y)<=a.year_to));
   }
   function submit(origin:HTMLElement|null){
-    pendingFocus.current=null;pendingSubmit.current=origin;
+    pendingFocus.current=null;pendingSubmit.current=origin;pagingOrigin.current=null;setPageCarry(null);
     setGroupSnapshot(null);setData(null);setError('');setLoading(true);
     setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
   function prepare(target:'result'|'group'){
-    pendingSubmit.current=null;pendingFocus.current=target;setData(null);setError('');setLoading(true);
+    pendingSubmit.current=null;pendingFocus.current=target;pagingOrigin.current=null;setPageCarry(null);
+    setData(null);setError('');setLoading(true);
   }
-  function page(n:number){prepare('result');setSearch(old=>old?{...old,page:n}:null);}
+  function page(n:number,event?:MouseEvent<HTMLButtonElement>){
+    if(loading||!data)return;
+    const last=data;
+    prepare('result');
+    if(event){
+      // Keep navigation and one way back to criteria, not stale records or counts.
+      pendingFocus.current=null;
+      pagingOrigin.current=event.detail===0&&document.activeElement===event.currentTarget?event.currentTarget:null;
+      setPageCarry({page:last.page,hasMore:last.hasMore,target:n});
+    }
+    setSearch(old=>old?{...old,page:n}:null);
+  }
+  function focusQuery(){
+    const target=queryFocus.current;
+    if(!target)return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:'instant'});
+    keepQueueControlVisible(target);
+  }
   function selectGroup(group:string){prepare('group');setSearch(old=>old?{...old,group,page:1}:null);}
   function retry(){prepare('result');setSearch(old=>old?{...old,attempt:old.attempt+1}:null);}
   const selectedSystem=search?.group?data?.groups.find(g=>g.id===search.group)?.system:undefined;
   const pageOutOfRange=!!data&&data.page>1&&!data.records.length;
+  const pagination=!dirty?(data??pageCarry):null;
 
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
   const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
@@ -148,7 +191,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       submit(!pointer&&origin instanceof HTMLElement&&e.currentTarget.contains(origin)?origin:null);
     }}>
       <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN:FMI — два поля</option></select></label>
-      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi(spn,"0")} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi("0",fmi)} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
+      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" ref={queryFocus} maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" ref={queryFocus} inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi(spn,"0")} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi("0",fmi)} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
         {malformedPair?'SPN: до 6 цифр (0–524287); FMI: до 2 (0–31). Запрос не отправлен.'
           :exactCode?'Точный код: '+exactCode+'. Проверьте протокол в результате.'
           :filterVehicle?'Оставьте оба поля пустыми для поиска по модели или введите SPN и FMI.'
@@ -172,7 +215,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         onClick={e=>{submitByPointer.current=e.detail>0;}}>{submitLabel}</button>
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. {valid?'Нажмите «'+submitLabel+'», чтобы обновить результаты.':'Исправьте ввод, чтобы обновить результаты.'}</p>}
-    <p className={loading&&!dirty?undefined:'techbase-code-announcement'} role="status" aria-atomic="true">{!dirty&&(loading?'Ищем в ТехБазе…':data?data.page>1&&!data.records.length?'Результаты изменились, откройте первую страницу.':'Поиск завершён, результатов: '+data.total+'.':'')}</p>
+    <p className={loading&&!dirty&&!pageCarry?undefined:'techbase-code-announcement'} role="status" aria-atomic="true">{!dirty&&!pageCarry&&(loading?'Ищем в ТехБазе…':data?data.page>1&&!data.records.length?'Результаты изменились, откройте первую страницу.':'Поиск завершён, результатов: '+data.total+'.':'')}</p>
     {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" ref={retryFocus} className="btn ghost small" onClick={retry}>Повторить поиск</button></div>}
       {groupData&&(groupData.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
         <select ref={groupFocus} aria-busy={loading} className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
@@ -197,7 +240,14 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
         <span className="note">Источник: {r.source_url}</span>
       </article>)}
-      <div className="between"><button className="btn ghost small" disabled={data.page<=1} onClick={()=>page(data.page-1)}>Назад</button><button className="btn ghost small" disabled={!data.hasMore} onClick={()=>page(data.page+1)}>Далее</button></div>
     </div>}
+    {pagination&&<nav aria-label="Страницы кодов неисправностей" className="techbase-code-pagination">
+      <button type="button" className="btn ghost small" disabled={pagination.page<=1&&!pageCarry} aria-disabled={!!pageCarry||undefined}
+        onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>page(pagination.page-1,e)}>Назад</button>
+      <button type="button" className="btn ghost small" disabled={!pagination.hasMore&&!pageCarry} aria-disabled={!!pageCarry||undefined}
+        onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>page(pagination.page+1,e)}>Далее</button>
+      <button type="button" className="btn ghost small" onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={focusQuery}>К условиям поиска</button>
+      {pageCarry&&<p className="note" role="status">Загружаем страницу {pageCarry.target}…</p>}
+    </nav>}
   </section>;
 }

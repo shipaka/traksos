@@ -1,7 +1,8 @@
 import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import './supportThreadActions20261213.css';
 import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken, getSessionEpoch, ApiError } from '../api.ts';
 
 const ENTRY_KIND: Record<string, string> = {
@@ -174,14 +175,44 @@ function SupportThreadSession({ id }: { id: string }) {
   const [closePhase,setClosePhase]=useState<'idle'|'posting'|'verify'|'checking'>('idle');
   const [closeNote,setCloseNote]=useState('');
   const closeBlocked=closePhase!=='idle';
+  const closeTrigger=useRef<HTMLButtonElement>(null),verifyTrigger=useRef<HTMLButtonElement>(null);
+  const closeFeedback=useRef<HTMLParagraphElement>(null);
+  const closeFocusOrigin=useRef<HTMLButtonElement|null>(null);
+  const rememberCloseFocus=(event:MouseEvent<HTMLButtonElement>)=>{
+    const button=event.currentTarget;
+    closeFocusOrigin.current=event.detail===0&&document.activeElement===button?button:null;
+  };
+  useEffect(()=>{
+    const cancel=(e:FocusEvent)=>{
+      if(closeFocusOrigin.current&&e.target!==closeFocusOrigin.current)closeFocusOrigin.current=null;
+    };
+    document.addEventListener('focusin',cancel);
+    return ()=>document.removeEventListener('focusin',cancel);
+  },[]);
+  useLayoutEffect(()=>{
+    const source=closeFocusOrigin.current;
+    if(!source||closePhase==='posting'||closePhase==='checking')return;
+    closeFocusOrigin.current=null;
+    const active=document.activeElement;
+    if(active!==source&&!(active===document.body&&(!source.isConnected||source.disabled)))return;
+    const target=closePhase==='verify'?verifyTrigger.current
+      :closedConfirmed||th.data?.status==='closed'?closeFeedback.current
+      :closeTrigger.current?.disabled?closeFeedback.current:closeTrigger.current;
+    if(!target?.isConnected)return;
+    target.focus({preventScroll:true});
+    keepQueueControlVisible(target);
+  },[closePhase,closedConfirmed,th.data?.status,closeNote]);
   useEffect(()=>{
     // Closure is terminal. A normal reconnect may also confirm the result.
     if(th.data?.status==='closed'&&(closePhase==='verify'||closePhase==='checking')&&current()){
+      const verify=verifyTrigger.current;
+      if(verify&&document.activeElement===verify&&verify.matches(':focus-visible'))closeFocusOrigin.current=verify;
       closedRef.current=true;setClosedConfirmed(true);setClosePhase('idle');setCloseNote('Состояние подтверждено: обращение закрыто.');
     }
   },[th.data,closePhase]);
-  async function closeTicket(){
+  async function closeTicket(event:MouseEvent<HTMLButtonElement>){
     if(closingRef.current||sendingRef.current||closedRef.current||!current()||busy||th.error||text.trim()||closeBlocked)return;
+    rememberCloseFocus(event);
     closingRef.current=true;setClosePhase('posting');setCloseNote('');
     try{
       const answer=await post(`/api/support/${encodeURIComponent(id)}/close`);
@@ -199,8 +230,9 @@ function SupportThreadSession({ id }: { id: string }) {
         'Обращение не закрыто: '+(error instanceof Error?error.message:'операция отклонена'));
     }finally{closingRef.current=false;}
   }
-  async function verifyClose(){
+  async function verifyClose(event:MouseEvent<HTMLButtonElement>){
     if(closingRef.current||!current()||closePhase!=='verify')return;
+    rememberCloseFocus(event);
     closingRef.current=true;setClosePhase('checking');
     try{
       const actual=await readThread();
@@ -245,7 +277,7 @@ function SupportThreadSession({ id }: { id: string }) {
   const isOpen = t.status === 'open' && !closedConfirmed;
   const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
   return (
-    <main>
+    <main className="support-thread">
       <Back to={backTo} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
@@ -314,13 +346,16 @@ function SupportThreadSession({ id }: { id: string }) {
         <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && isOpen && !closeBlocked}/>}
       {isOpen && text.trim() && <p className="note">Перед закрытием отправьте или очистите черновик сообщения.</p>}
       {isOpen && th.error && <p className="note">Перед закрытием обновите переписку и проверьте её статус.</p>}
-      {closeNote&&<p role={closePhase==='verify'?'alert':'status'} className="note">{closeNote}</p>}
-      {closePhase==='verify'&&<button type="button" className="btn ghost small" onClick={()=>void verifyClose()}>Проверить состояние обращения</button>}
+      {closeNote&&<p ref={closeFeedback} tabIndex={-1} role={closePhase==='verify'?'alert':'status'} className="note support-thread-close-feedback">{closeNote}</p>}
+      {(closePhase==='verify'||closePhase==='checking')&&<button type="button" ref={verifyTrigger} className="btn ghost small"
+        aria-disabled={closePhase==='checking'||undefined} onClick={e=>void verifyClose(e)}>Проверить состояние обращения</button>}
       {closePhase==='checking'&&<p role="status">Проверяем состояние обращения…</p>}
-      {isOpen && <button type="button" className="btn ghost" disabled={closeBlocked||busy||!!th.error||!!text.trim()} onClick={()=>void closeTicket()}>
+      {isOpen && <button type="button" ref={closeTrigger} className="btn ghost"
+        aria-disabled={closePhase==='posting'||undefined} disabled={closePhase==='verify'||closePhase==='checking'||busy||!!th.error||!!text.trim()}
+        onClick={e=>void closeTicket(e)}>
         {closePhase==='posting'?'Закрываем…':staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}
       </button>}
-      {(t.status === 'closed' || closedConfirmed) && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : courierDelivery?'support/new?delivery='+encodeURIComponent(courierDelivery):'support/new')}>Новое обращение</button>}
+      {(t.status === 'closed' || closedConfirmed) && <button type="button" className="btn ghost support-thread-new-action" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : courierDelivery?'support/new?delivery='+encodeURIComponent(courierDelivery):'support/new')}>Новое обращение</button>}
     </main>
   );
 }

@@ -98,3 +98,5 @@ try{for(const audience of ['driver','master'])for(const [width,height] of [[320,
 }}finally{await b.close();}
 
 await import('./techbase-dtc-keyboard-first-20261213.mjs');
+
+await import('./techbase-dtc-page-keyboard-20261213.mjs');
