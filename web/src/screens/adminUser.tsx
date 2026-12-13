@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { MiniSubscriptionAdmin } from './miniCabinet.tsx';
-import { post, rub, fmtPhone, fmtTime } from '../api.ts';
+import { get, post, rub, fmtPhone, fmtTime, getSessionEpoch, ApiError } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import {useAction,useMe,Back,RubInput,go} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
@@ -16,11 +16,74 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
+type FeeOperation={requested:number|null;phase:'writing'|'checking'|'unverified'|'read';ack:boolean;observed?:number|null};
+type FeeControls={operation:FeeOperation|null;error:string;save:(pct:number|null,reason:string)=>Promise<void>;read:()=>Promise<void>;release:()=>void};
+const validFeeValue=(v:unknown):v is number|null=>v===null||(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=30);
+const feeLabel=(v:number|null)=>v===null?'Общий сбор площадки':v+'%';
+
 export function AdminUser({ id }: { id: string }) {
   const {me}=useMe();
   const admin=!!me?.roles.includes('admin');
-  const scope=(me?.id??'signed-out')+':admin-user:'+id;
-  const card=useAdminScopedResource<any>(`/api/admin/users/${encodeURIComponent(id)}`,scope,admin);
+  const epoch=getSessionEpoch();
+  const scope=JSON.stringify([me?.id??null,epoch,id,admin]);
+  return <AdminUserForSession key={scope} id={id} scope={scope} admin={admin} epoch={epoch}/>;
+}
+function AdminUserForSession({id,scope,admin,epoch}:{id:string;scope:string;admin:boolean;epoch:number}){
+  const path='/api/admin/users/'+encodeURIComponent(id);
+  const card=useAdminScopedResource<any>(path,scope,admin);
+  const [operation,setOperation]=useState<FeeOperation|null>(null);
+  const [feeError,setFeeError]=useState('');
+  const lock=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const current=()=>mounted.current&&admin&&getSessionEpoch()===epoch;
+  async function reconcile(op:FeeOperation){
+    if(!current())return;
+    setOperation({...op,phase:'checking',observed:undefined});setFeeError('');
+    try{
+      const latest=await get<any>(path);
+      if(!current())return;
+      if(latest?.user?.id!==id||!validFeeValue(latest?.pricing?.feePctOverride)||!Array.isArray(latest?.audit))
+        throw Error('Неполная карточка или ответ другого пользователя');
+      setOperation({...op,phase:'read',observed:latest.pricing.feePctOverride});
+      // Refreshing can unmount ProfileTab. The pending guard belongs to this
+      // account/user session and therefore survives profile-tab/card reload.
+      card.reload();
+    }catch(error){
+      if(current()){setOperation({...op,phase:'unverified'});setFeeError(error instanceof Error?error.message:'Не удалось сверить текущий сбор');}
+    }
+  }
+  async function save(pct:number|null,reason:string){
+    if(!current()||lock.current||operation||card.loading||card.error||card.data?.user?.id!==id||
+       !validFeeValue(pct)||reason.trim().length<3||reason.trim().length>300)return;
+    if(!window.confirm('Изменить сервисный сбор этого пользователя на «'+feeLabel(pct)+'»?'))return;
+    lock.current=true;setFeeError('');
+    let op:FeeOperation={requested:pct,phase:'writing',ack:false};setOperation(op);
+    try{
+      try{
+        const result=await post<any>(path+'/fee',{pct,reason:reason.trim()});
+        if(!current())return;
+        op={...op,ack:result?.ok===true&&result.feePct===pct};
+      }catch(error){
+        if(!current())return;
+        if(error instanceof ApiError&&error.status===400){
+          setOperation(null);setFeeError(error.message||'Сервер отклонил изменение');return;
+        }
+      }
+      await reconcile(op);
+    }finally{lock.current=false;}
+  }
+  async function read(){
+    if(!current()||lock.current||!operation||operation.phase==='writing'||operation.phase==='checking')return;
+    lock.current=true;try{await reconcile(operation);}finally{lock.current=false;}
+  }
+  function release(){
+    if(!current()||lock.current||operation?.phase!=='read'||card.loading||card.error||
+      card.data?.user?.id!==id||card.data?.pricing?.feePctOverride!==operation.observed)return;
+    if(!window.confirm('Вы сверили текущий сбор и журнал? Это не доказывает авторство записи при потерянном ответе. Разрешить новое изменение?'))return;
+    setOperation(null);setFeeError('');
+  }
+  const feeControls:FeeControls={operation,error:feeError,save,read,release};
   const [tab,setTab]=useState<Tab>('profile');
   useEffect(()=>setTab('profile'),[scope]);
   if(!admin)return <main><Back to="admin"/>
@@ -57,7 +120,7 @@ export function AdminUser({ id }: { id: string }) {
         {c.performer && <span className="pill">{LINE[c.performer.line_status]}</span>}
       </div>
       <div className="scroll-x">{tabs.map(([k, n]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
-      {tab==='profile'&&<><ProfileTab key={scope+':profile'} c={c} reload={card.reload}/><MiniSubscriptionAdmin key={scope+':mini'} id={id}/></>}
+      {tab==='profile'&&<><ProfileTab key={scope+':profile'} c={c} reload={card.reload} feeControls={feeControls}/><MiniSubscriptionAdmin key={scope+':mini'} id={id}/></>}
       {tab === 'orders' && <OrdersTab key={scope+':orders'} c={c} />}
       {tab === 'cars' && <CarsTab c={c} />}
       {tab==='performer'&&c.performer&&<PerformerTab key={scope+':performer'} c={c} reload={card.reload}/>}
@@ -68,7 +131,7 @@ export function AdminUser({ id }: { id: string }) {
   );
 }
 
-function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
+function ProfileTab({ c, reload, feeControls }: { c: any; reload: () => void;feeControls:FeeControls }) {
   const { busy, run } = useAction();
   const u = c.user;
   const [roles, setRoles] = useState<string[]>(u.roles);
@@ -78,9 +141,14 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
   const [bonusReason, setBonusReason] = useState('');
   const [blockReason, setBlockReason] = useState('');
   const [profileError,setProfileError]=useState('');
-  const parsedFee=fee.trim()===''?null:Number(fee);
-  const validFee=fee.trim()===''||(/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(fee)&&
-    Number.isFinite(parsedFee)&&parsedFee!==null&&parsedFee>=0&&parsedFee<=30);
+  const [resetFee,setResetFee]=useState(false);
+  const normalizedFee=fee.trim().replace(',','.');
+  const parsedFee=resetFee?null:Number(normalizedFee);
+  const validFee=resetFee||(/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(normalizedFee)&&validFeeValue(parsedFee));
+  const feeBlocked=busy||!!feeControls.operation;
+  const op=feeControls.operation;
+  const verified=op?.phase==='read'&&c.pricing.feePctOverride===op.observed;
+  const validFeeReason=feeReason.trim().length>=3&&feeReason.trim().length<=300;
   const validBonus=bonus!==null&&Number.isSafeInteger(bonus)&&bonus>0;
   const act=(fn:()=>Promise<unknown>,message:string,confirmation?:string)=>{
     if(confirmation&&!window.confirm(confirmation))return;
@@ -107,17 +175,26 @@ function ProfileTab({ c, reload }: { c: any; reload: () => void }) {
       <div className="card">
         <b>Цена для этого клиента</b>
         <span className="note">Общий сбор площадки — {c.pricing.defaultFeePct}%. Персональный действует на новые заявки. Скидки и бонусы оплачивает площадка — исполнитель получает полностью.</span>
+        <span className="note">Текущий сбор: {validFeeValue(c.pricing.feePctOverride)?feeLabel(c.pricing.feePctOverride):'Не подтверждён'}</span>
+        {feeControls.error&&<p role="alert">{feeControls.error}</p>}
+        {op&&<div className="banner warn stack" role="status">
+          <b>{op.ack?'Сервер подтвердил отправленное изменение.':'Результат изменения не подтверждён.'}</b>
+          <span>Запрошено: {feeLabel(op.requested)}</span>
+          {op.phase==='writing'||op.phase==='checking'?<span>Сверяем карточку пользователя…</span>:<>
+            {op.phase==='read'&&op.observed!==undefined&&<span>По свежему чтению: {feeLabel(op.observed)}. {op.observed===op.requested?'Значение совпадает.':'Значение отличается.'} При потерянном ответе совпадение не доказывает авторство записи.</span>}
+            <button type="button" className="btn ghost small" onClick={()=>void feeControls.read()}>Перечитать текущий сбор</button>
+            {verified&&<button type="button" className="btn ghost small" onClick={feeControls.release}>Разрешить новое изменение сбора</button>}
+            <span className="note">Проверьте также вкладку «Журнал». Автоматического повтора записи нет.</span>
+          </>}
+        </div>}
         <div className="compose">
-          <input className="field" inputMode="decimal" aria-label="Персональный сбор, %" placeholder={`Сбор, % (пусто — ${c.pricing.defaultFeePct}%)`}
-            value={fee} onChange={e=>setFee(e.target.value.replace(/[^\d.,]/g,'').replace(',','.'))} />
+          <input className="field" inputMode="decimal" aria-label="Персональный сбор, %" placeholder="Сбор от 0 до 30%"
+            value={fee} disabled={feeBlocked||resetFee} aria-invalid={!validFee} onChange={e=>setFee(e.target.value)} />
         </div>
-        <input className="field" placeholder="Причина: свой клиент, компания с парком…" value={feeReason} onChange={(e) => setFeeReason(e.target.value)} />
-        {!validFee&&<span className="note" role="alert">Сбор должен быть от 0 до 30%, не более двух знаков после запятой.</span>}
-        <button className="btn small" disabled={busy||!validFee||feeReason.trim().length<3} onClick={()=>void act(
-          ()=>post(`/api/admin/users/${u.id}/fee`,{pct:parsedFee,reason:feeReason.trim()}),
-          fee===''?'Вернули общий сбор':`Сбор клиента — ${fee}%`,
-          'Подтвердить персональный сервисный сбор для этого пользователя?'
-        )}>Сохранить сбор</button>
+        <label className="row"><input type="checkbox" checked={resetFee} disabled={feeBlocked} onChange={e=>setResetFee(e.target.checked)}/> Вернуть общий сбор ({c.pricing.defaultFeePct}%)</label>
+        <input className="field" placeholder="Причина: свой клиент, компания с парком…" value={feeReason} maxLength={300} disabled={feeBlocked} onChange={(e) => setFeeReason(e.target.value)} />
+        {!validFee&&<span className="note" role="alert">Введите сбор от 0 до 30%, не более двух знаков после запятой, или явно выберите общий сбор.</span>}
+        <button className="btn small" disabled={feeBlocked||!validFee||!validFeeReason} onClick={()=>void feeControls.save(parsedFee,feeReason)}>Сохранить сбор</button>
 
         <div className="hr" />
         <div className="between"><b>Бонусы</b><span className="pill good">{rub(c.pricing.bonus)}</span></div>
