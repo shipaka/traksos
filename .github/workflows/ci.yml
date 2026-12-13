@@ -166,6 +166,8 @@ jobs:
           node e2e/owner20-layout-check.mjs
           # Actual authenticated PC-workspace React actions with local test data.
           node e2e/approved-pc-active-work.mjs
+          mkdir -p e2e/shots/owner-workdesk-and-sto-location
+          QA_SHOTS=e2e/shots/owner-workdesk-and-sto-location node e2e/owner-workdesk-and-sto-location-20261213.mjs
           # Approved Android 618.png uses real role components, synthetic safe fixtures.
           node e2e/android-apk-design-review.mjs
           node e2e/ui-smoke.mjs
