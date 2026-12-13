@@ -136,6 +136,25 @@ test('CRM registry: real roles, regional source, combined filters, export and au
       }
     }
 
+    // Phone display and domestic formats must work identically in list and CSV.
+    for(const q of ['+7 999 555-00-01','8 (999) 555-00-01','+79995550001']){
+      const filter={q,role:'client'};
+      const listed=ok(await t.api('GET','/api/admin/registry?'+new URLSearchParams(filter),undefined,admin.token));
+      assert.deepEqual(listed.items.map((x:any)=>x.id),[client.id]);
+      const exported=ok(await t.api('POST','/api/admin/registry/export',filter,admin.token));
+      assert.equal(exported.count,1);assert.ok(exported.csv.includes(client.id));
+    }
+    const tagVariants=['Срочно','срочно','VIP',...Array(12).fill('СРОЧНО')];
+    ok(await t.api('POST',`/api/admin/registry/${master.id}/metadata`,{tags:tagVariants},admin.token));
+    for(const tag of ['Срочно','срочно','СРОЧНО','vip']){
+      const filter={tag};
+      const listed=ok(await t.api('GET','/api/admin/registry?'+new URLSearchParams(filter),undefined,admin.token));
+      assert.deepEqual(listed.items.map((x:any)=>x.id),[master.id]);
+      assert.deepEqual(listed.items[0].tags,['Срочно','VIP']);
+      const exported=ok(await t.api('POST','/api/admin/registry/export',filter,admin.token));
+      assert.equal(exported.count,1);assert.ok(exported.csv.includes(master.id));
+    }
+    assert.equal((await t.api('POST',`/api/admin/registry/${master.id}/metadata`,{tags:Array.from({length:13},(_,i)=>'tag'+i)},admin.token)).status,400);
     const invalid=await t.api('POST',`/api/admin/registry/${client.id}/metadata`,{note:'a'.repeat(2001)},admin.token);
     assert.equal(invalid.status,400);
     assert.equal((await t.api('GET','/api/admin/registry?region=unassigned',undefined,admin.token)).status,200);

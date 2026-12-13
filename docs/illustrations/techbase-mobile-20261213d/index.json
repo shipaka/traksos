@@ -1,0 +1,388 @@
+{
+  "type": "editorial_only",
+  "cards": [
+    {
+      "file": "mercedes-legacy-mr-start.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-mr-start.svg",
+      "sourceBlob": "4ee2477a397be8c82f0df0a15245ffbc607247cd",
+      "scope": "Mercedes · архив MR",
+      "title": "MR: питание и запуск",
+      "editorialGroups": [
+        "Группа клеммы 15",
+        "Группа клеммы 50",
+        "Выход запуска",
+        "Реле и стартер",
+        "Аккумулятор"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-cab-dash.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-cab-dash.svg",
+      "sourceBlob": "ce61810ad14860ea92c064c9b2e2a78469378be4",
+      "scope": "Volvo · архив MID 140",
+      "title": "MID 140: панель",
+      "editorialGroups": [
+        "Давление",
+        "Температура",
+        "Уровень топлива",
+        "Получаемые параметры",
+        "Питание панели",
+        "Отдельный VN Cummins"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-cab-ecs.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-cab-ecs.svg",
+      "sourceBlob": "c3864e1f2bcc125c3d91c561ed7e2bab9077d7fe",
+      "scope": "Volvo · архив MID 150",
+      "title": "MID 150: подвеска",
+      "editorialGroups": [
+        "Клапаны осей",
+        "Высота",
+        "Давление",
+        "Питание и управление",
+        "Прицеп и TRIDEM",
+        "Калибровка и связь"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-cab-lcm.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-cab-lcm.svg",
+      "sourceBlob": "7d9f7a4bb8738313ff453f6e875e6c4d185bec97",
+      "scope": "Volvo · архив MID 216",
+      "title": "MID 216: освещение",
+      "editorialGroups": [
+        "Передний свет",
+        "Задний свет тягача",
+        "Освещение прицепа",
+        "Управление и выходы",
+        "Сеть и память",
+        "Отдельные бюллетени NA"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-cab-vecu.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-cab-vecu.svg",
+      "sourceBlob": "61234c16694851987eefc74bd01db8da83b05bd9",
+      "scope": "Volvo · архив MID 144",
+      "title": "MID 144: сигналы",
+      "editorialGroups": [
+        "Педаль и IVS",
+        "Питание",
+        "Скорость",
+        "Пуск, КОМ и нейтраль",
+        "Воздушная система",
+        "Сетевой обмен"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-eecu-28410208-engine.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-eecu-28410208-engine.svg",
+      "sourceBlob": "a592a5d9f13618ef7d9d8d6eb2edc6371e7a201e",
+      "scope": "Volvo · EECU 284-102-08",
+      "title": "EECU: двигатель",
+      "editorialGroups": [
+        "Топливо",
+        "Смазка",
+        "Воздух и охлаждение",
+        "Синхронизация",
+        "Питание и запуск",
+        "Моторный тормоз"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-eecu-28410208-network.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-eecu-28410208-network.svg",
+      "sourceBlob": "120041e05b17d215101500c014e7582954c87c27",
+      "scope": "Volvo · EECU 284-102-08",
+      "title": "EECU: сетевые коды",
+      "editorialGroups": [
+        "VECU MID 144",
+        "Панель MID 140",
+        "TECU MID 130",
+        "Круиз-контроль",
+        "CAN1 и CAN2 раздельно"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-eecu-28410208-scr.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-eecu-28410208-scr.svg",
+      "sourceBlob": "1c252d013c78b9d22645fb525b5da4bdbb3cbe24",
+      "scope": "Volvo · EECU 284-102-08",
+      "title": "EECU: группы SCRT",
+      "editorialGroups": [
+        "NOx и температура",
+        "Давление и насос",
+        "Уровень и бак",
+        "Дозирование",
+        "Обогрев",
+        "Питание и данные"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-ishift-4301301-clutch.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-ishift-4301301-clutch.svg",
+      "sourceBlob": "161b564d170b5640e9edd69625d3142d5df927ae",
+      "scope": "Volvo · I-Shift 430-13-01",
+      "title": "I-Shift: сцепление",
+      "editorialGroups": [
+        "Команда TCM",
+        "Воздух и давление",
+        "Клапаны",
+        "Цилиндр и сцепление",
+        "Каналы обратной связи",
+        "Износ и калибровка"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-ishift-4301301-gear.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-ishift-4301301-gear.svg",
+      "sourceBlob": "c115c67200025b4a0a8346e890c413699cd106d8",
+      "scope": "Volvo · I-Shift 430-13-01",
+      "title": "I-Shift: механизмы",
+      "editorialGroups": [
+        "Диапазон",
+        "Делитель",
+        "Первый цилиндр",
+        "Второй цилиндр",
+        "КОМ и тормоз КПП"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-ishift-4301301-signals.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-ishift-4301301-signals.svg",
+      "sourceBlob": "954d18c32bc7f3444841dc9e8c7f6429d2a9fae5",
+      "scope": "Volvo · I-Shift 430-13-01",
+      "title": "I-Shift: сигналы",
+      "editorialGroups": [
+        "Частота валов",
+        "Температура",
+        "Питание",
+        "Данные",
+        "Связь",
+        "Отдельная CAN2",
+        "Разрешение и память"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid136-brake.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid136-brake.svg",
+      "sourceBlob": "9ab04c0b668272c237dd274938377c34f8627b2a",
+      "scope": "Volvo · архив MID 136",
+      "title": "MID 136: торможение",
+      "editorialGroups": [
+        "Педальный узел",
+        "Управление прицепом",
+        "Модуляторы EBS",
+        "Отдельные клапаны ABS",
+        "Контуры и нагрузка",
+        "ACU: предварительно"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid136-network.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid136-network.svg",
+      "sourceBlob": "db85fbe2ab9b994ef0587cb23276df32f2f4009a",
+      "scope": "Volvo · архив MID 136",
+      "title": "MID 136: сеть",
+      "editorialGroups": [
+        "J1939 EBS",
+        "Источники сообщений",
+        "Связь с прицепом",
+        "Питание",
+        "Конфигурация ESP",
+        "Память и ЭБУ",
+        "ACU: предварительно"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-modern-acm.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-modern-acm.svg",
+      "sourceBlob": "aa92aab113eea1c3850d1ca0574588511ba0fb9d",
+      "scope": "Volvo · архив ACM",
+      "title": "ACM: питание и реагент",
+      "editorialGroups": [
+        "Отдельный сценарий NA",
+        "Связь датчиков",
+        "Таблица питания",
+        "Реагент",
+        "Температура выхлопа"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-modern-fuel.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-modern-fuel.svg",
+      "sourceBlob": "cb2170524e4b94c1cb91ee18d2d93157adbabcfe",
+      "scope": "Volvo · топливный архив",
+      "title": "Volvo: подача топлива",
+      "editorialGroups": [
+        "Сценарий RD19-026",
+        "Подача топлива",
+        "Бюллетень FSB 284-070",
+        "Различия двигателей"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-modern-fuses.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-modern-fuses.svg",
+      "sourceBlob": "be0b2fe65b5d67b1213a5a6d0cccc50d023ff9d0",
+      "scope": "Volvo · архив FH4",
+      "title": "FH4: защита и реле",
+      "editorialGroups": [
+        "Перечни предохранителей",
+        "Реле с назначением",
+        "Группы состояний контактов",
+        "Отдельная рубрика F41"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-modern-lighting.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-modern-lighting.svg",
+      "sourceBlob": "f1049787168c536b89455b4cefd0b1404c4a49c6",
+      "scope": "Volvo · архив FH4",
+      "title": "FH4: освещение",
+      "editorialGroups": [
+        "Свет тягача",
+        "Стоп-сигналы прицепа",
+        "Габариты прицепа",
+        "Повороты прицепа",
+        "Отдельная группа VMCU"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-modern-signals.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-modern-signals.svg",
+      "sourceBlob": "eb7a762450e25133c30a6cc60d99703292323c95",
+      "scope": "Volvo · архив FH4",
+      "title": "FH4: группы сигналов",
+      "editorialGroups": [
+        "EMS",
+        "VMCU: педаль и питание",
+        "VMCU: данные",
+        "CIOM",
+        "TGW"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-clc-flap-feedback.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-clc-flap-feedback.svg",
+      "sourceBlob": "e0962ac4d26f7ffe19fcb6f31988d1a4de74ea82",
+      "scope": "Iveco LA · CLC",
+      "title": "CLC: группы заслонок",
+      "editorialGroups": [
+        "Обдув ног",
+        "Обдув стекла",
+        "Два уровня подачи",
+        "Рециркуляция",
+        "Сигнал отдельно от привода"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-ibc2-turn-monitor.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-ibc2-turn-monitor.svg",
+      "sourceBlob": "a4265de1223b94b06639db81d70a916d35ef2018",
+      "scope": "Iveco LA · BC IBC2",
+      "title": "IBC2: поворотники",
+      "editorialGroups": [
+        "Ток ламп автомобиля",
+        "Прицеп: выключен выход",
+        "Защита включённого выхода"
+      ],
+      "publish": false
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-ports.svg",
+      "source": "server/data/dtc-editorial/illustrations/bendix-tabs6-advanced-mc-ports.svg",
+      "sourceBlob": "a046593398794a13bcfa81601b594745d0b8be6e",
+      "scope": "Bendix · TABS-6 Advanced MC",
+      "title": "TABS-6 MC: роли портов",
+      "editorialGroups": [
+        "Питание воздухом",
+        "Управляющий вход",
+        "Давление нагрузки",
+        "Группа выхода 21",
+        "Группа выхода 22"
+      ],
+      "publish": false
+    },
+    {
+      "file": "fuso-4m50-blink-disambiguation.svg",
+      "source": "server/data/dtc-editorial/illustrations/fuso-4m50-blink-disambiguation.svg",
+      "sourceBlob": "785a67be896fd4a22946d4ed2fec545c4b4d716b",
+      "scope": "Fuso 4M50 · EPA04 AU/NZ",
+      "title": "4M50: код лампы",
+      "editorialGroups": [
+        "Группа индикации 19",
+        "Группа индикации 82",
+        "Группа индикации 81",
+        "Полный P-код отдельно"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-est42-bcdr-monitor.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-est42-bcdr-monitor.svg",
+      "sourceBlob": "d880a46eacbd677c9a71d5ca1d2028b85b7009b8",
+      "scope": "Iveco LA · ZF EST42",
+      "title": "EST42: группы событий",
+      "editorialGroups": [
+        "Недостоверная ступень",
+        "Ступень в BC_DR",
+        "Ожидание BC_DR",
+        "Состояние Bus-Off"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-ibc3-network-monitor.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-ibc3-network-monitor.svg",
+      "sourceBlob": "5dbbcd385473c73903c6a1a7c2e3f1546e936c5d",
+      "scope": "Iveco LA · BC IBC3",
+      "title": "IBC3: сеть или узел",
+      "editorialGroups": [
+        "Сеть автомобиля VDB",
+        "Кузовная сеть BCB",
+        "Спальное место",
+        "Двери кабины",
+        "Отопители",
+        "Зеркала и MET",
+        "Климат"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-met-headlamp-output-index.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-met-headlamp-output-index.svg",
+      "sourceBlob": "978518910b6781a6a188a3adcc3e407d056de15e",
+      "scope": "Iveco LA · BC MET",
+      "title": "MET: каналы фар",
+      "editorialGroups": [
+        "Ближний · левый",
+        "Ближний · правый",
+        "Дальний · левый",
+        "Дальний · правый",
+        "Группы контроля нагрузки"
+      ],
+      "publish": false
+    }
+  ]
+}

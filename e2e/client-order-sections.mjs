@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {verifyTowOrderCopy} from './tow-order-copy.mjs';
+import {verifyOrderRetryFocus} from './order-detail-retry-focus-20261212.mjs';
 
 const BASE=process.env.BASE_URL??'http://localhost:8080';
 const OUT=process.argv[2]??'e2e/shots';
@@ -60,6 +61,18 @@ assert.equal(clientOrder.service,sharedRepair.service);
 const browser=await chromium.launch();
 try{
   await verifyTowOrderCopy({browser,BASE,auth,workerAuth,workerOrder,clientOrder});
+  const myProfile=await get('/api/me');
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]])for(const owner of [true,false]){
+    const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+      ...(width<900?{isMobile:true,hasTouch:true}:{})});
+    try{
+      await ctx.addInitScript(token=>{localStorage.setItem('traksos.token',token);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1');},auth.token);
+      await ctx.routeWebSocket('**/ws?*',()=>{});
+      await ctx.route(u=>u.pathname==='/api/me',r=>r.fulfill({json:{...myProfile,owner_id:owner?null:'fixture-fleet-owner'}}));
+      const page=await ctx.newPage();
+      await verifyOrderRetryFocus({page,url:BASE+'/#/order/'+clientOrder.id,order:clientOrder,owner,width});
+    }finally{await ctx.close();}
+  }
   for(const [width,height,device] of [[390,844,'mobile'],[1440,900,'desktop']]){
     const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
     try{
@@ -98,6 +111,25 @@ try{
         device+': current-only STO section must not appear in History');
       await page.screenshot({path:`${OUT}/client-orders-history-${device}.png`});
 
+      // QA24H-36-05: route remount must preserve keyboard navigation.
+      const sectionTabs=page.getByRole('tablist',{name:'Разделы заявок'});
+      const historyTab=sectionTabs.getByRole('tab',{name:'История',exact:true});
+      const blackTab=sectionTabs.getByRole('tab',{name:'Чёрный список',exact:true});
+      assert.equal(await sectionTabs.locator('[role="tab"][tabindex="0"]').count(),1);
+      await historyTab.focus();
+      await historyTab.press('ArrowRight');
+      await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Чёрный список');
+      assert.equal(await blackTab.getAttribute('tabindex'),'0');
+      assert.equal(await historyTab.getAttribute('tabindex'),'-1');
+      await blackTab.press('Enter');
+      await page.waitForURL('**/#/orders/blacklist');
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-selected')==='true'&&document.activeElement?.textContent?.trim()==='Чёрный список');
+      assert.equal(await sectionTabs.locator('[role="tab"][tabindex="0"]').count(),1);
+      await blackTab.press('ArrowLeft');
+      await historyTab.press('Enter');
+      await page.waitForURL('**/#/orders/history');
+      await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='История');
+
       // Real calendar API on the same authenticated customer; fixture only
       // for deterministic UI states and failed/late network responses below.
       const real=await get('/api/client/calendar?from=2026-12-02&to=2026-12-08');
@@ -115,33 +147,38 @@ try{
       });
       await page.getByRole('tab',{name:'Календарь',exact:true}).click();
       const calendar=page.getByRole('region',{name:'Календарь заявок'});
+      // Status labels also appear in filter options. Assert the exact,
+      // visible cards and their privacy boundary after a failed read.
+      const stoCalendarRow=calendar.locator('a[href="#/booking/test-sto"]');
+      const roadCalendarRow=calendar.locator('a[href="#/order/'+archivedOrders[0].id+'"]');
       await calendar.getByLabel('Начало периода').fill('2026-12-02');
       await page.waitForURL('**/#/orders/calendar/2026-12-02');
-      await calendar.getByText('Желаемое время: 11:00').waitFor();
-      await calendar.getByText('Ожидает подтверждения',{exact:true}).waitFor();
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await stoCalendarRow.getByText('Желаемое время: 11:00',{exact:true}).waitFor();
+      await stoCalendarRow.getByText('Ожидает подтверждения',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await calendar.getByRole('button',{name:'7 дней →',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-09');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
-      await calendar.locator('a[href="#/order/'+archivedOrders[0].id+'"]').click();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.click();
       await page.waitForURL('**/#/order/'+archivedOrders[0].id);
       await page.goBack();
       await page.waitForURL('**/#/orders/calendar/2026-12-09');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       failCalendar=true;
       await calendar.getByRole('button',{name:'Обновить календарь'}).click();
       await calendar.getByRole('alert').waitFor();
-      assert.equal(await calendar.getByText('Подтверждено',{exact:true}).count(),0,'failed read must clear old private results');
+      assert.equal(await roadCalendarRow.count(),0,'failed read must clear the old private order');
+      assert.equal(await stoCalendarRow.count(),0,'failed read must also clear the old private booking');
       failCalendar=false;
       await calendar.getByRole('button',{name:'Повторить загрузку календаря'}).click();
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await page.screenshot({path:`${OUT}/client-calendar-${device}.png`});
       await calendar.getByRole('button',{name:'День',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-09/day');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await calendar.getByRole('button',{name:'День →',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-10/day');
-      await calendar.getByText('Подтверждено',{exact:true}).waitFor();
+      await roadCalendarRow.getByText('Подтверждено',{exact:true}).waitFor();
       await calendar.getByRole('button',{name:'Неделя',exact:true}).click();
       await page.waitForURL('**/#/orders/calendar/2026-12-10');
 

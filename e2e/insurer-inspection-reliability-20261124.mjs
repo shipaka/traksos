@@ -93,7 +93,7 @@ try{
     ({path,index,outcome,data,method})=>{
       const x=window.__partnerMock.pending.filter(x=>x.path===path&&x.method===method)[index];
       if(!x)throw Error('missing '+path+' '+index);
-      x[outcome](outcome==='reject'?Error(data):data);
+      x[outcome](outcome==='reject'?(typeof data==='string'?Error(data):Object.assign(Error(data.message),data)):data);
     },{path,index,outcome,data,method});
 
   const result=items=>({items,active:items.length,history:0,action:items.length,working:0,completed:0,stages:{received:items.length},page:1,pageSize:30});
@@ -180,6 +180,41 @@ try{
     .fill('Выполнены синтетические проверки оператора A');
   assertion(!await complete.isDisabled(),'Fully verified inspection cannot be submitted');
 
+  // QA24H-38-07: same-case background GET restores the actual caret/selection.
+  const noteA=page.getByRole('textbox',{name:'Комментарий / результат осмотра'});
+  const draftA=await noteA.inputValue();
+  await noteA.focus();
+  await noteA.evaluate(el=>el.setSelectionRange(4,12,'backward'));
+  const detailBeforeLive=await n(D);
+  await page.evaluate(()=>window.__partnerMock.subscribers.forEach(fn=>fn({type:'vehicle_service'})));
+  await wait(D,detailBeforeLive+1);
+  assertion(await noteA.count()===0,'Stale inspection remained actionable during background read');
+  await finish(D,detailBeforeLive,'resolve',visit('same-case','SECRET-INSPECT-A'));
+  await page.waitForFunction(()=>document.activeElement?.id==='inspection-note-same-case');
+  assertion(await noteA.inputValue()===draftA,'Inspection draft lost on same-case refresh');
+  assertion(await noteA.evaluate(el=>el.selectionStart===4&&el.selectionEnd===12&&el.selectionDirection==='backward'),'Inspection selection lost');
+  // QA24H-38-08: explicit refusal must not permit another PATCH before consent readback.
+  const refuse=page.getByRole('button',{name:'Отказать с указанием причины'});
+  const patchA=await n(D,'PATCH'),beforeRefused=await n(D);
+  await refuse.click();await wait(D,patchA+1,'PATCH');
+  await finish(D,patchA,'reject',{status:403,code:'offer_required',message:'Примите новые условия'},'PATCH');
+  await wait(D,beforeRefused+1);await finish(D,beforeRefused,'resolve',visit('same-case','SECRET-INSPECT-A'));
+  await page.getByText(/Примите новые условия/).waitFor();
+  assertion(await refuse.isDisabled()&&await complete.isDisabled(),'Decision unlocked after consent refusal');
+  assertion(await noteA.inputValue()===draftA,'Consent refusal lost draft');
+  const terms='/api/me/offers';
+  const check=page.getByRole('button',{name:'Проверить принятие условий'});
+  const consent=(accepted)=>[{audience:'inspection',accepted,current:{id:'inspection-v2',audience:'inspection'}},{audience:'privacy',accepted:true,current:{id:'privacy-v2',audience:'privacy'}}];
+  await check.click();await wait(terms,1);await finish(terms,0,'resolve',consent(false));
+  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Проверить принятие условий'))?.disabled);
+  assertion(await refuse.isDisabled(),'Unaccepted conditions unlocked the write');
+  const afterTerms=await n(D);
+  await check.click();await wait(terms,2);await finish(terms,1,'resolve',consent(true));
+  await wait(D,afterTerms+1);await finish(D,afterTerms,'resolve',visit('same-case','SECRET-INSPECT-A'));
+  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Отказать с указанием причины'))?.disabled);
+  assertion(await noteA.inputValue()===draftA,'Consent readback lost draft');
+  assertion(await n(D,'PATCH')===patchA+1,'Consent readback automatically repeated PATCH');
+
   const oldV2=await n(D);
   await page.evaluate(()=>window.__partnerSetMe({id:'inspector-B',roles:['inspection_operator']}));
   await wait(D,oldV2+1);
@@ -192,14 +227,15 @@ try{
     .fill('Выполнены проверки реальным оператором B в синтетическом тесте');
   for(const label of ['Проверка документов','Осмотр транспортного средства','Результат проверки'])
     await page.getByRole('checkbox',{name:label}).check();
-  await complete.click();
   const patch='/api/insurer/inspections/same-case';
-  await wait(patch,1,'PATCH');
-  const body=await page.evaluate(path=>window.__partnerMock.calls.find(x=>
-    x.method==='PATCH'&&x.path===path)?.body,patch);
+  const beforePatchB=await n(patch,'PATCH');
+  await complete.click();
+  await wait(patch,beforePatchB+1,'PATCH');
+  const body=await page.evaluate(({path,index})=>window.__partnerMock.calls.filter(x=>
+    x.method==='PATCH'&&x.path===path)[index]?.body,{path:patch,index:beforePatchB});
   assertion(body?.status==='completed'&&body.note.includes('оператором B'),
     'Unexpected inspection decision or previous user comment');
-  await finish(patch,0,'resolve',{status:'completed'},'PATCH');
+  await finish(patch,beforePatchB,'resolve',{status:'completed'},'PATCH');
   await wait(D,oldV2+2);
   await finish(D,oldV2+1,'resolve',{...visit('same-case','INSPECT-B'),status:'completed'});
   await page.getByText('Заявка завершена').waitFor();
@@ -221,8 +257,23 @@ try{
   const beforeList=await n(V);
   await page.evaluate(()=>window.__partnerSetRoute(['inspections']));
   await wait(V,beforeList+1);
-  await finish(V,beforeList,'resolve',{...result([visit('new-active','ACTIVE-PLATE')]),active:1,history:105,completed:105,stages:{}});
+  const longComment='Ж'.repeat(80),longStaffNote='Й'.repeat(82);
+  await finish(V,beforeList,'resolve',{...result([{...visit('new-active','ACTIVE-PLATE'),comment:longComment,staff_note:longStaffNote}]),active:1,history:105,completed:105,stages:{}});
   await page.getByText('ACTIVE-PLATE',{exact:false}).waitFor();
+  // QA24H-122-01: actual mobile queue component, not the detail view.
+  const card=page.locator('article').filter({hasText:'ACTIVE-PLATE'});
+  await card.evaluate(e=>{e.style.width='238px';});
+  for(const content of [longComment,longStaffNote]){
+    const line=card.getByText(content,{exact:true});
+    const actual=await line.evaluate(e=>{
+      const q=document.createRange();q.selectNodeContents(e);
+      const lines=[...q.getClientRects()],r=e.getBoundingClientRect();
+      return {lines:lines.length,contained:lines.every(x=>x.left>=r.left-1&&x.right<=r.right+1),hasText:e.textContent.length};
+    });
+    assertion(actual.lines>1&&actual.contained&&actual.hasText===content.length,
+      'Inspection queue comment or staff note escapes the narrow card: '+JSON.stringify(actual));
+  }
+  console.log('PASS: inspection queue wraps long customer and staff notes');
   await page.getByRole('button',{name:'История техосмотров'}).click();
   const HV='/api/insurer/inspections/page?view=history&page=1&q=';
   await wait(HV,1);
@@ -308,3 +359,6 @@ try{
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
   console.log('PASS: insurer finance/queues/chat isolation and actual inspector checklist');
 }finally{await browser.close();}
+
+// Real hash routing is necessary for queue → detail → queue identity and focus.
+await import('./partner-queue-exact-return-20261213.mjs');

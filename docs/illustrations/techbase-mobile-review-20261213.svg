@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="366" viewBox="0 0 288 366" role="img" aria-labelledby="t d">
+<title id="t">Приёмка карточки ТехБазы на телефоне</title>
+<desc id="d">Сначала проверить точное исполнение и права, затем вынести смысл в текст карточки, а проверенную схему открывать крупно.</desc>
+<rect width="288" height="366" rx="19" fill="#121e2c"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#f3f6fc">
+ <text x="17" y="27" fill="#ffc185" font-size="12" font-weight="bold">TRAKSOS · ТЕХБАЗА / MINI</text>
+ <text x="17" y="54" font-size="19" font-weight="bold">Карточка на телефоне</text>
+ <rect x="14" y="71" width="260" height="77" rx="12" fill="#203849"/>
+ <text x="27" y="94" font-size="15" font-weight="bold">1 · Точное исполнение</text>
+ <text x="27" y="117" font-size="13">Модель, год, блок и источник.</text>
+ <text x="27" y="136" font-size="13">Нет совпадения — уточнить.</text>
+ <rect x="14" y="158" width="260" height="77" rx="12" fill="#203849"/>
+ <text x="27" y="181" font-size="15" font-weight="bold">2 · Смысл обычным текстом</text>
+ <text x="27" y="204" font-size="13">Главное видно и без рисунка.</text>
+ <text x="27" y="223" font-size="13">Нет данных — так и написать.</text>
+ <rect x="14" y="245" width="260" height="79" rx="12" fill="#293d48" stroke="#ffc185"/>
+ <text x="27" y="269" font-size="15" font-weight="bold">3 · Открыть крупно</text>
+ <text x="27" y="292" font-size="13">Только проверенная схема.</text>
+ <text x="27" y="310" font-size="13">Закрыть и вернуться в карточку.</text>
+ <text x="17" y="348" font-size="12" fill="#dfebf6">Редакционный эскиз · не схема</text>
+</g>
+</svg>

@@ -5,6 +5,7 @@ import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } f
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
+import { requestTrakBotOpen } from '../trakbotEvents.ts';
 import { OfferForm } from './search.tsx';
 import { WorkerNotices } from './ops.tsx';
 import { useToast } from '../ui.tsx';
@@ -17,6 +18,9 @@ import { PerformerHub } from './performerCabinet.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
+import {vehiclePlateSearchKey} from './vehiclePlateSearch.ts';
+import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
+import { isSubmittedPerformerReview, performerReviewLabel, performerOfferPlace } from './performerReviewSearch20261211.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
 
@@ -38,8 +42,8 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
     return () => mq.removeEventListener('change', sync);
   }, []);
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
-  const jobs = useLoad(() => get('/api/orders?as=performer'), [], (e) => e.type === 'order');
-  const auctions = useLoad(() => get('/api/performer/auctions'), [], (e) => e.type === 'auction' || e.type === 'order');
+  const jobs = useLoad(() => get('/api/orders?as=performer'), [], (e) => e.type === 'order'||e.type==='connection_restored');
+  const auctions = useLoad(() => get('/api/performer/auctions'), [], (e) => e.type === 'auction' || e.type === 'order' || e.type==='connection_restored');
   useEffect(() => onEvent((e) => { if (e.type === 'line_status') reload(); }), [reload]);
   const p = me?.performer;
   if (p?.kind === 'ecu') return <EcuStationWorkspace />;
@@ -77,8 +81,9 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   </main>;
 
   if (compact && !background) return <MobilePerformerWork p={p} personName={me?.name ?? undefined} ratingLabel={ownRatingLabel(me)}
-    active={active} awaiting={toReview} jobs={jobs.data ?? []} incoming={auctions.data ?? []}
-    onOfferDone={auctions.reload} balance={balance.data} online={online}
+    active={jobs.error?[]:active} awaiting={jobs.error?[]:(jobs.data ?? []).filter(isSubmittedPerformerReview)} jobs={jobs.error?[]:(jobs.data ?? [])} incoming={auctions.error?[]:auctions.data??[]}
+    onOfferDone={auctions.reload} balance={balance.data} online={online} jobsError={jobs.error}
+    offersError={auctions.error} jobsLoading={!jobs.data&&!jobs.error} offersLoading={!auctions.data&&!auctions.error} onJobsRetry={jobs.reload}
     />;
 
   return (
@@ -169,31 +174,68 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
  * /api/orders?as=performer and /api/performer/auctions. No global client lookup.
  * Current orders API returns the most recent 100 assigned jobs.
  */
-function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
-  jobs:any[]; incoming:any[]; onOfferDone:()=>void;
+const mobileOfferId=(id:string)=>'work-mobile-offer-'+encodeURIComponent(id);
+function MobileOfferBrief({description}:{description:unknown}){
+  const brief=typeof description==='string'?description.trim():'';
+  return brief?<p className="note work-mobile-offer-brief" style={{margin:0,overflowWrap:'anywhere'}}>{brief}</p>:null;
+}
+const offerLabel=(o:any)=>[o.number!=null?'№'+o.number:'',o.is_sos?'SOS':'',SERVICES[o.service]?.name??o.service].filter(Boolean).join(' · ');
+function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoading,offersLoading}:{
+  jobs:any[]; incoming:any[]; jobsError:string|null; offersError:string|null; jobsLoading:boolean; offersLoading:boolean;
   intent:{scope:'incoming'|'mine'|'archive';count:number};
 }) {
   const [expanded,setExpanded] = useState(false);
   const [query,setQuery] = useState('');
   const [scope,setScope] = useState<'mine'|'incoming'|'archive'>('mine');
+  const [shown,setShown]=useState<{key:string;limit:number}|null>(null);
+  const newResult=useRef<HTMLElement|null>(null);
+  const focusNewResult=useRef(false);
+  const focusedIntent=useRef(0);
+  const incomingResults=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     if(!intent.count) return;
     setScope(intent.scope);
+    setQuery('');
     setExpanded(true);
-    document.getElementById('work-mobile-search')?.scrollIntoView({behavior:'smooth',block:'start'});
   },[intent.count,intent.scope]);
+  useLayoutEffect(()=>{
+    const target=incomingResults.current;
+    if(!expanded||scope!=='incoming'||intent.scope!=='incoming'||!intent.count||focusedIntent.current===intent.count||!target)return;
+    focusedIntent.current=intent.count;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  },[expanded,scope,intent.count,intent.scope]);
   const normalize=(x:unknown)=>String(x??'').toLocaleLowerCase('ru-RU').trim();
   const needle=normalize(query);
+  const plate=vehiclePlateSearchKey(query);
+  // The number shown on a card is a usable search token, not address text.
+  // Limit exact matching to the visible № prefix; plain queries keep their existing behavior.
+  const printedNumber=needle.match(/^№\s*(\d+)$/u)?.[1];
   const searchText=(o:any)=>[
     o.number,o.address,o.v_plate,o.v_brand,o.v_model,o.brand,o.problem,o.description,
   ].map(normalize).join(' ');
   const selected = scope==='incoming'
-    ? incoming.filter((o:any)=>[o.number,o.order_id,o.address,o.brand,o.description]
+    ? incoming.filter((o:any)=>[o.number,o.order_id,performerOfferPlace(o),o.destination,o.brand,o.description,offerLabel(o)]
         .map(normalize).join(' ').includes(needle))
     : jobs.filter((o:any)=>scope==='archive'
         ? ['completed','cancelled'].includes(o.status)
         : !['completed','cancelled'].includes(o.status))
-        .filter((o:any)=>searchText(o).includes(needle));
+        .filter((o:any)=>printedNumber!==undefined?String(o.number??'')===printedNumber:
+          plate?vehiclePlateSearchKey(o.v_plate)===plate:searchText(o).includes(needle));
+  const readError=scope==='incoming'?offersError:jobsError;
+  const readLoading=scope==='incoming'?offersLoading:jobsLoading;
+  const pageKey=scope+':'+needle;
+  const limit=shown?.key===pageKey?shown.limit:20;
+  const moreFrom=shown?.key===pageKey?shown.limit-20:-1;
+  useLayoutEffect(()=>{
+    if(!focusNewResult.current)return;
+    focusNewResult.current=false;
+    const target=newResult.current;
+    if(target){
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:'auto'});
+    }
+  },[limit]);
   return <section id="work-mobile-search" className="work-mobile-search" aria-label="Поиск заявок мастера">
     <div className="work-mobile-searchbar">
       <span aria-hidden="true" className="work-mobile-search-icon">⌕</span>
@@ -216,26 +258,37 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
       <p className="work-mobile-searchinfo">
         {scope==='mine'?'Только назначенные вам открытые заявки'
         :scope==='archive'?'Последние завершённые и отменённые вами заявки'
-        :'Только реально поступившие вам предложения'} · найдено {selected.length}
+        :'Только реально поступившие вам предложения'} · {readError?'данные не подтверждены':readLoading?'загрузка…':'найдено '+selected.length}
       </p>
-      <div className="work-mobile-searchresults" role="region" aria-label="Найденные заявки">
-        {selected.length===0
+      <div className="work-mobile-searchresults" role="region" aria-label="Найденные заявки"
+        id={scope==='incoming'?'work-mobile-incoming-results':undefined} ref={scope==='incoming'?incomingResults:undefined} tabIndex={-1}>
+        {readError?<p role="status">Не удалось загрузить список. Повторите чтение в рабочем столе.</p>:readLoading?<p role="status">Загружаем список…</p>:selected.length===0
           ? <p className="work-mobile-search-empty">Ничего не найдено. Проверьте номер или переключите фильтр.</p>
-          : selected.slice(0,20).map((o:any)=>scope==='incoming'
-            ? <article key={o.order_id} className="work-mobile-search-result">
-                <b>{o.is_sos?'SOS · ':''}{SERVICES[o.service]?.name??o.service}</b>
-                <span className="note">{o.address || 'Адрес в предложении'}</span>
-                <OfferForm orderId={o.order_id} limits={o.limits} myPrice={o.my_price}
-                  onDone={onOfferDone}/>
+          : selected.slice(0,limit).map((o:any,index:number)=>scope==='incoming'
+            ? <article key={o.order_id} className="work-mobile-search-result"
+                ref={index===moreFrom?newResult as React.Ref<HTMLElement>:undefined} tabIndex={index===moreFrom?-1:undefined}>
+                <b>{offerLabel(o)}</b>
+                <span className="note">{performerOfferPlace(o)}{o.destination?' → '+o.destination:''}</span>
+                <MobileOfferBrief description={o.description}/>
+                <button type="button" className="btn ghost" aria-label={'К отклику: '+offerLabel(o)} onClick={()=>{
+                  const card=document.getElementById(mobileOfferId(String(o.order_id)));
+                  card?.focus({preventScroll:true});
+                  card?.scrollIntoView({block:'center',behavior:'auto'});
+                }}>К отклику</button>
               </article>
-            : <a key={o.id} href={`#/order/${o.id}`} className="work-mobile-search-result">
+            : <a key={o.id} href={`#/order/${o.id}`} className="work-mobile-search-result"
+                ref={index===moreFrom?newResult as React.Ref<HTMLAnchorElement>:undefined}>
                 <b>№{o.number} · {SERVICES[o.service]?.name??o.service}</b>
                 <span>{o.v_plate || o.v_model || o.brand || 'Грузовой транспорт'}</span>
                 <span className="note">{o.address || 'Адрес в заявке'} · {o.status==='completed'?'Завершена':
                   o.status==='cancelled'?'Отменена':o.unilateral_status==='disputed'?'Спор':
                   'Открыть'}</span>
               </a>)}
-        {selected.length>20 && <p className="work-mobile-searchinfo">Показаны первые 20 из {selected.length} найденных.</p>}
+        {!readError&&!readLoading&&selected.length>20 && <p className="work-mobile-searchinfo" role="status">Показано {Math.min(limit,selected.length)} из {selected.length} найденных.</p>}
+        {!readError&&!readLoading&&selected.length>limit && <button type="button" className="btn ghost small"
+          onClick={()=>{focusNewResult.current=true;setShown({key:pageKey,limit:limit+20});}}>
+          Показать ещё {Math.min(20,selected.length-limit)}
+        </button>}
       </div>
       <p className="work-mobile-searchinfo">Поиск только по доступным вам данным; архив API ограничен последними 100 заявками. Календарные записи открываются в графике.</p>
     </>}
@@ -247,12 +300,24 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
  * responses as the desktop. No fake progress, no offline status mutations.
  */
 function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs, incoming, onOfferDone,
-  balance, online}: {
+  balance, online,jobsError,offersError,jobsLoading,offersLoading,onJobsRetry}: {
   p:any; personName?:string; ratingLabel:string; active:any[]; awaiting:any[]; jobs:any[]; incoming:any[];
-  onOfferDone:()=>void; balance:any; online:boolean;
-}) {
+  onOfferDone:()=>void; balance:any; online:boolean; jobsError:string|null; offersError:string|null;
+  jobsLoading:boolean; offersLoading:boolean; onJobsRetry:()=>void;}) {
   const first = active[0];
   const [searchIntent,setSearchIntent] = useState<{scope:'incoming'|'mine'|'archive';count:number}>({scope:'mine',count:0});
+  const retryOfferFocus=useRef<HTMLButtonElement|null>(null);
+  const incomingHeading=useRef<HTMLHeadingElement>(null);
+  const incomingLauncher=useRef<HTMLButtonElement>(null);
+  useLayoutEffect(()=>{
+    const anchor=retryOfferFocus.current;
+    if(!anchor||offersError||offersLoading)return;
+    retryOfferFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==anchor)return;
+    const target=document.getElementById('work-mobile-incoming-results')??incomingHeading.current??incomingLauncher.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[offersError,offersLoading,incoming.length]);
   const stage:Record<string,string> = {
     accepted:'Принята — пора выезжать', en_route:'Вы в пути', arrived:'Вы на месте',
     working:'Идёт работа', awaiting_confirmation:'Ждём подтверждения клиента',
@@ -260,17 +325,34 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
   return <main className="work-mobile" aria-label="Мобильное рабочее место исполнителя">
     <header className="work-mobile-header">
       <span className="work-mobile-kicker">TrakSos · {p.kind === 'tow' ? 'эвакуация' : 'выездной мастер'}</span>
-      <h1>Рабочая смена</h1>
+      <div className="work-mobile-title">
+        <h1>Рабочая смена</h1>
+        {!native.isApp&&(p.kind==='master'||p.kind==='tow')&&
+          <button type="button" className="work-mobile-helper" aria-label="Открыть TrakBot" title="TrakBot"
+            aria-haspopup="dialog" onClick={e=>requestTrakBotOpen(e.currentTarget)}>
+            <img src="/trakbot-approved-hello.webp" width={34} height={34} alt="" />
+          </button>}
+      </div>
       <div className="work-mobile-person">
         <span>{personName || (p.kind==='tow' ? 'Эвакуаторщик' : 'Мастер')}</span>
+        <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
       </div>
-      <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
       <PcPerformerAvailability mobile onChanged={onOfferDone}/>
     </header>
+    {jobsError&&<section className="card stack" aria-label="Ошибка чтения заявок">
+      <p role="status">Не удалось подтвердить список моих заявок.</p>
+      <button type="button" className="btn ghost" onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={onJobsRetry}>Повторить загрузку моих заявок</button>
+    </section>}
+    {offersError&&<section className="card stack" aria-label="Ошибка чтения предложений">
+      <p role="status">Не удалось загрузить новые предложения.</p>
+      <button type="button" className="btn ghost" onClick={e=>{
+        retryOfferFocus.current=e.currentTarget;onOfferDone();
+      }}>Повторить загрузку предложений</button>
+    </section>}
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
         <span className="work-mobile-kicker">СЕЙЧАС В РАБОТЕ</span>
         <h2>№{first.number} · {SERVICES[first.service]?.name || first.service}</h2>
-        <a className="btn work-mobile-primary" href={`#/order/${first.id}`}>{({
+        <a className="btn work-mobile-primary" onFocus={e=>keepQueueControlVisible(e.currentTarget)} href={`#/order/${first.id}`}>{({
           accepted:'Открыть · подтвердить выезд',
           en_route:'Открыть · отметить прибытие',
           arrived:'Открыть · начать работу',
@@ -301,15 +383,19 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         </div>
         {active.length > 1 && <span className="note">Других активных заявок: {active.length-1}</span>}
       </section>
-      : <section className="work-mobile-current work-mobile-empty card" aria-label="Нет текущих работ">
-          <span className="work-mobile-kicker">{online ? 'ГОТОВ К НОВЫМ ЗАЯВКАМ' : 'СЕЙЧАС НЕ НА ЛИНИИ'}</span>
-          <h2>{online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
-          <p className="note">Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.</p>
+      : !jobsError&&<section className="work-mobile-current work-mobile-empty card" aria-label="Нет текущих работ">
+          <span className="work-mobile-kicker">{online ? 'НА ЛИНИИ' : 'СЕЙЧАС НЕ НА ЛИНИИ'}</span>
+          <h2>{jobsLoading?'Проверяем текущие работы…':offersError?'Нет текущих работ':offersLoading?'Проверяем новые предложения…':
+            incoming.length?'Есть новые предложения':online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
+          <p className="note">{offersError?'Список входящих не подтверждён. Повторите его загрузку выше.':
+            offersLoading?'Статус входящих появится после ответа сервера.':
+            incoming.length?'Откройте «Новые вызовы» и проверьте условия отклика.':
+            'Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.'}</p>
         </section>}
     <WorkerNotices />
-    <MobileWorkSearch jobs={jobs} incoming={incoming} onOfferDone={onOfferDone} intent={searchIntent}/>
+    <MobileWorkSearch jobs={jobs} incoming={incoming} intent={searchIntent} jobsError={jobsError} offersError={offersError} jobsLoading={jobsLoading} offersLoading={offersLoading}/>
     <nav className="work-mobile-launcher" aria-label="Быстрые рабочие действия">
-      <button type="button" className="work-mobile-launcher-new"
+      <button ref={incomingLauncher} type="button" className="work-mobile-launcher-new"
         onClick={()=>setSearchIntent(v=>({scope:'incoming',count:v.count+1}))}>
         <span className="work-mobile-launcher-icon"><NavGlyph glyph="⚡"/></span>
         <span>Новые вызовы</span>
@@ -335,19 +421,20 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         <span>{stage[o.status] || o.status} ›</span></a>)}
     </section>}
     {incoming.length>0 && <section className="work-mobile-list" aria-label="Новые предложения">
-      <h2>Новые предложения · {incoming.length}</h2>
-      {incoming.map((a:any)=><div className="card stack" key={a.order_id}>
-        <div className="between"><b>{a.is_sos?'SOS · ':''}{SERVICES[a.service]?.name || a.service}</b>
+      <h2 ref={incomingHeading} tabIndex={-1}>Новые предложения · {incoming.length}</h2>
+      {incoming.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
+        <div className="between"><b>{offerLabel(a)}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
-        <span className="note">{a.address || a.estimate?.zoneName || 'Адрес уточняется'}</span>
+        <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
+        <MobileOfferBrief description={a.description}/>
         <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
           onDone={onOfferDone}/></div>)}
     </section>}
     {awaiting.length>0 && <section className="work-mobile-list" aria-label="Сданные работы на проверке">
-      <h2>Ждём ответа клиента · {awaiting.length}</h2>
+      <h2>Сданные работы на проверке · {awaiting.length}</h2>
       {awaiting.map((o:any)=><a key={o.id} className="work-mobile-list-item"
         href={`#/order/${o.id}`}><strong>№{o.number}</strong>
-        <span>{o.unilateral_status==='disputed'?'Спор рассматривается':'Работа сдана — деньги не подтверждены'} ›</span></a>)}
+        <span>{performerReviewLabel(o)} ›</span></a>)}
     </section>}
     <a className="work-mobile-notices-link" href="#/notifications">Уведомления и сообщения <span aria-hidden="true">›</span></a>
     {balance && <div className="work-mobile-balance note">
@@ -710,7 +797,7 @@ function AuctionCallScreen({ call, onClose }: { call: any; onClose: () => void }
         {call.description && <div className="note" style={{ fontSize: 14 }}>{call.description}</div>}
       </div>
       <div className="stack" style={{ gap: 12 }}>
-        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} />
+        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} onConflict={() => { stopRing(); setSilent(true); }} />
         <button className="btn ghost" onClick={() => { stopRing(); onClose(); }}>Позже — заявка останется в «Заявки рядом»</button>
       </div>
     </div>

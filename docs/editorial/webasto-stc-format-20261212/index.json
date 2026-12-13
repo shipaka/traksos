@@ -1,0 +1,501 @@
+{
+  "schema": "editorial-webasto-index/1",
+  "status": "review_only_no_import",
+  "family": "WEBASTO_AIR_TOP_2000_STC",
+  "builtFrom": "e780ccc3a24f4043a2120dd71bd2747a9280f230",
+  "sources": {
+    "workshop": {
+      "url": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf",
+      "locator": "§§2.5, 5.3–5.5; печатные 202 и 502–507; B бензин, D дизель"
+    },
+    "operator": {
+      "url": "https://dealers.webasto.com/service/files_content.aspx?Files_FileId=30916#page=6",
+      "locator": "9032569C, §8, PDF стр. 6"
+    },
+    "mini": {
+      "path": "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/HeaterReference.kt",
+      "hexEdition": "WEBASTO_AT2000STC_HEX",
+      "fxxEdition": "WEBASTO_AT2000STC_F",
+      "introducedBy": "#403 via #428"
+    }
+  },
+  "nodes": {
+    "control": "Управление и конфигурация",
+    "combustion": "Розжиг и горение",
+    "power": "Питание",
+    "thermal": "Температура и защита",
+    "pump": "Дозирование топлива",
+    "air": "Вентилятор и воздух",
+    "bus": "Связь пульта и ЭБУ",
+    "ignition": "Свеча и контроль пламени"
+  },
+  "workshopHex": [
+    {
+      "node": "control",
+      "code": "00",
+      "labelRu": "Записанного сбоя нет",
+      "page": 503,
+      "applicability": "status_not_fault",
+      "miniKey": null
+    },
+    {
+      "node": "control",
+      "code": "01",
+      "labelRu": "Электронный блок или его конфигурация",
+      "page": 503,
+      "applicability": "review_exact_device",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|01"
+    },
+    {
+      "node": "combustion",
+      "code": "02",
+      "labelRu": "Розжиг не состоялся",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|02"
+    },
+    {
+      "node": "combustion",
+      "code": "03",
+      "labelRu": "Горение прервалось",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|03"
+    },
+    {
+      "node": "power",
+      "code": "04",
+      "labelRu": "Напряжение выше предела",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|04"
+    },
+    {
+      "node": "combustion",
+      "code": "05",
+      "labelRu": "Сигнал пламени до розжига",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|05"
+    },
+    {
+      "node": "thermal",
+      "code": "06",
+      "labelRu": "Сработала защита от перегрева",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|06"
+    },
+    {
+      "node": "thermal",
+      "code": "07",
+      "labelRu": "Отопитель заблокирован",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|07"
+    },
+    {
+      "node": "pump",
+      "code": "08",
+      "labelRu": "Цепь дозатора замкнута на массу",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|08"
+    },
+    {
+      "node": "air",
+      "code": "09",
+      "labelRu": "Цепь двигателя вентилятора замкнута на массу",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|09"
+    },
+    {
+      "node": "control",
+      "code": "11",
+      "labelRu": "Конфигурация вида топлива не соответствует",
+      "page": 503,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|11"
+    },
+    {
+      "node": "bus",
+      "code": "12",
+      "labelRu": "Нарушена связь W-bus",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|12"
+    },
+    {
+      "node": "thermal",
+      "code": "14",
+      "labelRu": "Температурный датчик: замыкание на массу",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|14"
+    },
+    {
+      "node": "air",
+      "code": "15",
+      "labelRu": "Вентилятор заблокирован",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|15"
+    },
+    {
+      "node": "thermal",
+      "code": "17",
+      "labelRu": "Слишком быстрый нагрев теплообменника",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|17"
+    },
+    {
+      "node": "bus",
+      "code": "18",
+      "labelRu": "Сбой шины конкретной установки",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|18"
+    },
+    {
+      "node": "ignition",
+      "code": "19",
+      "labelRu": "Замыкание в цепи узла розжига/контроля пламени",
+      "page": 504,
+      "applicability": "review_exact_device",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|19"
+    },
+    {
+      "node": "control",
+      "code": "81",
+      "labelRu": "Не сходится контрольная сумма заводских данных",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|81"
+    },
+    {
+      "node": "combustion",
+      "code": "82",
+      "labelRu": "Не запустился в режиме теста",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|82"
+    },
+    {
+      "node": "combustion",
+      "code": "83",
+      "labelRu": "Повторяющееся гашение пламени",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|83"
+    },
+    {
+      "node": "power",
+      "code": "84",
+      "labelRu": "Напряжение ниже предела",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|84"
+    },
+    {
+      "node": "pump",
+      "code": "88",
+      "labelRu": "Дозатор: обрыв или замыкание на питание",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|88"
+    },
+    {
+      "node": "air",
+      "code": "89",
+      "labelRu": "Вентилятор: обрыв или замыкание на питание",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|89"
+    },
+    {
+      "node": "control",
+      "code": "91",
+      "labelRu": "Не подходит кодировка блока",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|91"
+    },
+    {
+      "node": "bus",
+      "code": "92",
+      "labelRu": "Прервалось обновление команды",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|92"
+    },
+    {
+      "node": "thermal",
+      "code": "94",
+      "labelRu": "Температурный датчик: обрыв или замыкание на питание",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|94"
+    },
+    {
+      "node": "thermal",
+      "code": "97",
+      "labelRu": "Слишком малый прирост температуры при пуске",
+      "page": 504,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|97"
+    },
+    {
+      "node": "ignition",
+      "code": "99",
+      "labelRu": "Цепь узла розжига: обрыв или замыкание на питание",
+      "page": 504,
+      "applicability": "review_exact_device",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|99"
+    },
+    {
+      "node": "ignition",
+      "code": "0A",
+      "labelRu": "Замыкание в цепи свечи/контроля пламени",
+      "page": 504,
+      "applicability": "review_exact_device",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|0A"
+    },
+    {
+      "node": "ignition",
+      "code": "1A",
+      "labelRu": "Датчик пламени: замыкание на массу",
+      "page": 504,
+      "applicability": "review_petrol_only_sensor",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|1A"
+    },
+    {
+      "node": "thermal",
+      "code": "1B",
+      "labelRu": "Датчик перегрева: замыкание на массу",
+      "page": 505,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|1B"
+    },
+    {
+      "node": "ignition",
+      "code": "8A",
+      "labelRu": "Цепь розжига/контроля пламени: обрыв или замыкание на питание",
+      "page": 505,
+      "applicability": "review_exact_device",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|8A"
+    },
+    {
+      "node": "ignition",
+      "code": "9A",
+      "labelRu": "Датчик пламени: обрыв или замыкание на питание",
+      "page": 505,
+      "applicability": "review_petrol_only_sensor",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|9A"
+    },
+    {
+      "node": "control",
+      "code": "9B",
+      "labelRu": "Регулятор заданной температуры: обрыв или замыкание на питание",
+      "page": 505,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|9B"
+    },
+    {
+      "node": "thermal",
+      "code": "AB",
+      "labelRu": "Датчик перегрева: обрыв или замыкание на питание",
+      "page": 505,
+      "applicability": "stc_manual_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_HEX|internal_hex|AB"
+    }
+  ],
+  "operatorEdition": [
+    {
+      "display": "F00",
+      "hex": "00",
+      "decimal": 0,
+      "summaryRu": "В памяти нет ошибки",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": "F00",
+      "hex": "A0",
+      "decimal": 160,
+      "summaryRu": "Отопитель не запустился",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": "F01",
+      "hex": "02",
+      "decimal": 2,
+      "summaryRu": "Отопитель не запустился",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": "F01",
+      "hex": "83",
+      "decimal": 131,
+      "summaryRu": "Нагрев прекратился",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": "F02",
+      "hex": "03",
+      "decimal": 3,
+      "summaryRu": "Нагрев прекратился",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": "F03",
+      "hex": "84",
+      "decimal": 132,
+      "summaryRu": "Не стартует или нагрев прекратился",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": "F10",
+      "hex": "06",
+      "decimal": 6,
+      "summaryRu": "Защита заблокировала отопитель",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": null,
+      "hex": "17",
+      "decimal": 23,
+      "summaryRu": "Не стартует или нагрев прекратился",
+      "relation": "same_row_of_9032569C_only"
+    },
+    {
+      "display": null,
+      "hex": "32",
+      "decimal": 50,
+      "summaryRu": "Нет запуска после паузы регулирования",
+      "relation": "same_row_of_9032569C_only"
+    }
+  ],
+  "existingFxx": [
+    {
+      "code": "F00",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F00",
+      "decision": "editor_review",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F00"
+    },
+    {
+      "code": "F01",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F01",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F01"
+    },
+    {
+      "code": "F02",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F02",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F02"
+    },
+    {
+      "code": "F03",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F03",
+      "decision": "editor_review",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F03"
+    },
+    {
+      "code": "F04",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F04",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F04"
+    },
+    {
+      "code": "F05",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F05",
+      "decision": "editor_review",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F05"
+    },
+    {
+      "code": "F06",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F06",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F06"
+    },
+    {
+      "code": "F07",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F07",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F07"
+    },
+    {
+      "code": "F08",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F08",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F08"
+    },
+    {
+      "code": "F09",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F09",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F09"
+    },
+    {
+      "code": "F10",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F10",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F10"
+    },
+    {
+      "code": "F11",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F11",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F11"
+    },
+    {
+      "code": "F12",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F12",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F12"
+    },
+    {
+      "code": "F14",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F14",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F14"
+    },
+    {
+      "code": "F15",
+      "cardKey": "OEM|WEBASTO|AIR_TOP_2000_STC_D|AIR_TOP_2000_STC_D_FXX_WORKSHOP|F15",
+      "decision": "reuse_this_source_only",
+      "miniKey": "auxiliary:WEBASTO_AT2000STC_F|display_alarm|F15"
+    }
+  ],
+  "holds": [
+    {
+      "key": "F00",
+      "note": "Workshop: блок/программирование; 9032569C: две разные строки 00h и A0h."
+    },
+    {
+      "key": "F03",
+      "note": "Workshop Fxx и 9032569C расходятся; WTT 04 и 84 различают направления, не приравнивать к F03."
+    },
+    {
+      "key": "F05",
+      "note": "Карточка дизельной серии ссылается на отдельный датчик пламени; Workshop §2.5 ограничивает этот отдельный датчик бензиновым исполнением. Не переносить на дизель."
+    },
+    {
+      "key": "F08",
+      "note": "Короткий код не различает электрическую цепь и блокировку вентилятора; выбирать подтип автоматически нельзя."
+    },
+    {
+      "key": "F10",
+      "note": "Не приравнивать WTT 06 и 07: перегрев и блокировка разные состояния."
+    },
+    {
+      "key": "A0/32",
+      "note": "Есть в 9032569C; нет в проверенных строках Workshop §5.4. Не добавлять туда."
+    },
+    {
+      "key": "F13/F16–F19",
+      "note": "F13 нет в архиве; прочерк на дисплее диагностическим кодом не считается."
+    }
+  ]
+}

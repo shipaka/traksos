@@ -9,7 +9,8 @@ import { EconomicsGuide } from './economicsGuide.tsx';
 import './offerGateApproved.css';
 
 /** Любой ответ сервера «offer_required» открывает окно согласия */
-export const offerRequired = new EventTarget();
+import {offerRequired} from './offerConsentEvents.ts';
+export {offerRequired};
 export function reportApiError(e: unknown) {
   if (e instanceof ApiError && (e.code === 'offer_required' || e.code === 'offer_outdated')) offerRequired.dispatchEvent(new Event('need'));
 }
@@ -86,7 +87,7 @@ function OfferModal({ item, left, onDone, token }: { item: any; left: number; on
     <div className="call tr-offer-consent" role="dialog" aria-modal="true" aria-label={item.name}>
       <span className="label" style={{ color: 'var(--accent)' }}>Условия изменились{left > 1 ? ` · ещё ${left - 1}` : ''}</span>
       <h1>{item.name}</h1>
-      <span className="note">Редакция {item.current.version} · с {new Date(item.current.effective_at).toLocaleDateString('ru-RU')}</span>
+      <span className="note">Редакция {item.current.version} · с {new Date(item.current.effective_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})} МСК</span>
       {String(item.current.version).toLowerCase().includes('черновик') && <p className="note" role="note">Тестовый черновик для проверки интерфейса. Это не согласованный юридический документ и не окончательный текст для публикации.</p>}
       {item.current.summary && <div className="card"><b>Что изменилось</b><span>{item.current.summary}</span></div>}
       <div className="card offer-text">{loadError ? (
@@ -133,6 +134,14 @@ function OfferPageEdition({audience}:{audience:string}) {
   const title = documentTitles.get(audience) ?? 'Документ';
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const retryOwnedFocus=useRef(false);
+  const retryButton=useRef<HTMLButtonElement>(null),editionNotice=useRef<HTMLSpanElement>(null),unpublishedTitle=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    if(!retryOwnedFocus.current||(!loadError&&o===undefined))return;
+    retryOwnedFocus.current=false;
+    if(document.activeElement!==document.body)return;
+    (loadError?retryButton.current:o===null?unpublishedTitle.current:editionNotice.current)?.focus();
+  },[loadError,o]);
 
   useEffect(() => {
     let active = true;
@@ -158,19 +167,22 @@ function OfferPageEdition({audience}:{audience:string}) {
 
   return (
     <main className="public-offer-page">
-      <a href="#/" className="guest-explore-back">← На главную</a>
+      <nav aria-label="Навигация по документам" className="row"><a href="#/offers" className="guest-explore-back">← К документам</a><a href="#/" className="guest-explore-back">На главную</a></nav>
       {loadError ? (
         <section className="offer-unpublished" role="alert">
           <h1>{title}</h1>
           <p>Не удалось загрузить документ</p>
           <p>Сервер не ответил или произошла ошибка соединения. Это не означает, что документ не опубликован.</p>
-          <button type="button" className="btn" onClick={() => setRetry(value => value + 1)}>Попробовать снова</button>
+          <button type="button" className="btn" ref={retryButton} onClick={event=>{
+            retryOwnedFocus.current=document.activeElement===event.currentTarget;
+            setRetry(value=>value+1);
+          }}>Попробовать снова</button>
         </section>
       ) : o === undefined ? (
         <div className="empty" role="status">Загружаем документ…</div>
       ) : o === null ? (
         <section className="offer-unpublished" role="status">
-          <h1>{title}</h1>
+          <h1 tabIndex={-1} ref={unpublishedTitle}>{title}</h1>
           <p>Документ пока не опубликован</p>
           <p>На сервере пока нет доступной действующей редакции для этого раздела. Мы не заменяем юридический текст примером или черновиком.</p>
           <a href="#/login">Войти для обращения в поддержку</a>
@@ -178,11 +190,12 @@ function OfferPageEdition({audience}:{audience:string}) {
       ) : (
         <>
           <div className="card offer-text">
-            <span className="note">Редакция {o.version} · с {new Date(o.effective_at).toLocaleDateString('ru-RU')}</span>
+            <span className="note" tabIndex={-1} ref={editionNotice}>Редакция {o.version} · с {new Date(o.effective_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})} МСК</span>
             <Markdown text={o.body ?? ''} />
           </div>
           {audience !== 'privacy' && <EconomicsGuide inOffer />}
-          {(audience === 'client' || audience === 'performer') && <p className="note" role="note">Количество приглашённых и записи личной истории баллов — информационные сведения кабинета, а не самостоятельное основание для вознаграждения. Применяются условия действующей редакции договора.</p>}
+          {(audience === 'client' || audience === 'performer') && <p className="note" role="note">Для SOS окончание сбора откликов само по себе не назначает исполнителя. Это пояснение к работе приложения, не изменение принятой редакции.</p>}
+          {(audience === 'client' || audience === 'performer') && <p className="note" role="note">Количество приглашённых и примеры расчёта не подтверждают начисление. Фактическую запись можно сверить в личной истории баллов; основание вознаграждения определяется применимой редакцией договора.</p>}
           {(audience === 'client' || audience === 'performer') && <p className="note" role="note">Предварительные переговоры о плановом выезде в закрытом пилоте не являются заказом, бронированием или согласием на оплату. Проверка готовности не заменяет принятие действующих документов. Реальное оформление пока недоступно. Это информационное пояснение, не изменение опубликованной редакции выше.</p>}
           {audience === 'client' && <p className="note" role="note">Информационное пояснение: В карточке заявки «Запрос на возврат проверяется» означает незавершённую операцию, а не подтверждённое поступление денег. Претензия к качеству не создаёт платный выезд и не запускает возврат автоматически. Это не изменение опубликованной редакции выше.</p>}
           {audience === 'performer' && <p className="note" role="note">Информация для исполнителя: в конкретном выездном заказе ставка комиссии сохраняется при его создании; временная акция от 0 до 5% не меняет старые заказы. При 0% удержание и списание баллов в счёт комиссии отсутствуют. Это пояснение к текущему расчёту, а не изменение текста опубликованной редакции договора выше.</p>}

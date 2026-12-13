@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { get, post, fmtPhone } from '../api.ts';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { get, post, fmtPhone, getSessionEpoch } from '../api.ts';
 import { useLoad, useMe, Loading } from '../ui.tsx';
 import './adminRegistry.css';
 import {registryFilterKey,registryTags,validRegistryPage,validRegistryExport,registryDateError} from './adminRegistryPresentation20261209.ts';
@@ -97,11 +97,22 @@ function RegistryEdit({item,onSaved,onCancel,onBusy,onDirty}:{item:any;onSaved:(
   </form>;
 }
 
+// Only an explicit same-tab card navigation creates a return checkpoint.
+// The browser history entry holds an opaque marker, never the filter text.
+let registryReturnSequence=0;
+let registryReturn:{marker:number;scope:string;filters:Filters;page:number;rowId:string}|null=null;
 export function AdminRegistry() {
+  const {me}=useMe();
+  const scope=(me?.id??'signed-out')+':'+getSessionEpoch();
+  if(registryReturn&&registryReturn.scope!==scope)registryReturn=null;
+  return <ScopedRegistry key={scope} scope={scope}/>;
+}
+function ScopedRegistry({scope}:{scope:string}) {
   const { me } = useMe();
-  const [draft,setDraft]=useState<Filters>({...DEFAULT});
-  const [applied,setApplied]=useState<Filters>({...DEFAULT});
-  const [page,setPage]=useState(1);
+  const [returning]=useState(()=>registryReturn?.scope===scope&&history.state?.registryReturnMarker===registryReturn.marker?registryReturn:null);
+  const [draft,setDraft]=useState<Filters>(()=>({...returning?.filters??DEFAULT}));
+  const [applied,setApplied]=useState<Filters>(()=>({...returning?.filters??DEFAULT}));
+  const [page,setPage]=useState(returning?.page??1);
   const [reloadToken,setReloadToken]=useState(0);
   const [editing,setEditing]=useState<string|null>(null);
   const [editorBusy,setEditorBusy]=useState(false);
@@ -111,6 +122,16 @@ export function AdminRegistry() {
   const onBusy=useRef((v:boolean)=>{editorBusyRef.current=v;setEditorBusy(v);}).current;
   const focusId=useRef<string|null>(null);
   const resultsHeading=useRef<HTMLElement>(null);
+  const retryButton=useRef<HTMLButtonElement>(null);
+  const pageFocus=useRef<HTMLButtonElement|null>(null);
+  const returnRow=useRef(returning?.rowId??null);
+  function openCard(e:MouseEvent<HTMLAnchorElement>,rowId:string){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    if(!leaveEditor()){e.preventDefault();return;}
+    const marker=++registryReturnSequence;
+    registryReturn={marker,scope,filters:{...applied},page,rowId};
+    history.replaceState({...history.state,registryReturnMarker:marker},'');
+  }
   const [savedId,setSavedId]=useState<string|null>(null);
   const [pageNotice,setPageNotice]=useState('');
   function leaveEditor(){if(editorBusyRef.current)return false;if(dirtyRef.current&&!window.confirm('Сбросить несохранённые внутренние данные участника?'))return false;dirtyRef.current=false;setEditing(null);return true;}
@@ -127,10 +148,8 @@ export function AdminRegistry() {
   activeFilters.current=filterSnapshot;
   const changed=filterSnapshot!==registryFilterKey(draft);
   useEffect(()=>{
-    setDraft({...DEFAULT});setApplied({...DEFAULT});
-    setPage(1);setReloadToken(0);
-    setEditing(null);dirtyRef.current=false;onBusy(false);setSavedId(null);focusId.current=null;setPageNotice('');setExportError('');setExportInfo('');setFilterError('');
-  },[me?.id]);
+    if(returning&&registryReturn===returning)registryReturn=null;
+  },[returning]);
   const params=useMemo(()=>{
     const p=selection(applied);p.set('page',String(page));p.set('pageSize','30');
     return p.toString();
@@ -145,6 +164,33 @@ export function AdminRegistry() {
   const pages=Math.max(1,Math.ceil(total/30));
   useEffect(()=>{if(data&&page>pages){setPageNotice('Выдача изменилась. Переходим на последнюю доступную страницу.');setPage(pages);}},[data,page,pages]);
   useEffect(()=>{if(data&&focusId.current){const target=document.getElementById('registry-trigger-'+focusId.current);focusId.current=null;(target??resultsHeading.current)?.focus();}},[data]);
+  useLayoutEffect(()=>{
+    if(!data&& !result.error)return;
+    if(data&&page>pages)return;
+    if(data&&returnRow.current){
+      const target=document.getElementById('registry-card-'+returnRow.current)??resultsHeading.current;
+      returnRow.current=null;
+      // The enclosing admin screen may initially focus its own heading.
+      const active=document.activeElement;
+      if(active===document.body||active?.matches('.admin-stage-head h2')){
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:'center'});
+      }
+    }
+    const opener=pageFocus.current;
+    if(!opener)return;
+    pageFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==opener)return;
+    const target=data?resultsHeading.current:retryButton.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center'});
+  },[data,result.error,page,pages]);
+  function changePage(next:number,opener:HTMLButtonElement){
+    if(!leaveEditor())return;
+    returnRow.current=null;
+    pageFocus.current=opener;
+    setPage(next);
+  }
   function set<K extends keyof Filters>(key:K,value:Filters[K]) {
     setDraft(prev=>{const next={...prev,[key]:value};if(key==='from'||key==='to')setFilterError(registryDateError(next.from,next.to));return next;});
   }
@@ -280,14 +326,14 @@ export function AdminRegistry() {
     </div>
     {!data ? <div className="stack">
       <Loading error={result.error}/>
-      {result.error&&<button type="button" className="btn ghost small"
-        onClick={()=>void result.reload()}>Повторить загрузку реестра</button>}
+      {result.error&&<button ref={retryButton} type="button" className="btn ghost small"
+        onClick={e=>{pageFocus.current=e.currentTarget;setReloadToken(v=>v+1);}}>Повторить загрузку реестра</button>}
     </div> : <>
       {data.items.length===0 && <div className="empty">По заданным параметрам участников нет. Измените фильтры.</div>}
       {data.items.map((item:any)=><article className="tr-registry-card card" key={item.id}>
         <div className="between">
           <div className="stack tr-registry-identity">
-            <a href={'#/admin/user/'+item.id}><b>{item.company_name||item.center_name||item.name||'Без имени'}</b></a>
+            <a href={'#/admin/user/'+item.id} onClick={e=>openCard(e,item.id)}><b>{item.company_name||item.center_name||item.name||'Без имени'}</b></a>
             {item.company_name && item.name && <span className="note">Контакт: {item.name}</span>}
             <span className="note">{fmtPhone(item.phone)}{item.company_inn||item.center_inn||item.worker_inn ? ' · ИНН '+(item.company_inn||item.center_inn||item.worker_inn):''}</span>
           </div>
@@ -315,8 +361,8 @@ export function AdminRegistry() {
         </div>
         {item.note && <p className="note"><b>Заметка:</b> {item.note}</p>}
         <div className="row">
-          <a className="btn ghost small" href={'#/admin/user/'+item.id}>Полная карточка и история</a>
-          <button id={'registry-trigger-'+item.id} type="button" className="btn ghost small" disabled={editorBusy} aria-expanded={editing===item.id} aria-controls={editing===item.id?'registry-edit-'+item.id:undefined} aria-label={(editing===item.id?'Свернуть заметки: ':'Регион, теги и заметки: ')+(item.company_name||item.center_name||item.name||item.id)} onClick={()=>{if(editing===item.id){closeEditor();return;}if(leaveEditor())setEditing(item.id);}}>
+          <a id={'registry-card-'+item.id} className="btn ghost small" href={'#/admin/user/'+item.id} onClick={e=>openCard(e,item.id)}>Полная карточка и история</a>
+          <button id={'registry-trigger-'+item.id} type="button" className="btn ghost small" disabled={editorBusy} aria-expanded={editing===item.id} aria-controls={editing===item.id?'registry-edit-'+item.id:undefined} aria-label={(editing===item.id?'Свернуть заметки: ':'Регион, теги и заметки: ')+(item.company_name||item.center_name||item.name||item.id)} onClick={()=>{if(editing===item.id){closeEditor();return;}if(leaveEditor()){setSavedId(null);setEditing(item.id);}}}>
             {editing===item.id?'Свернуть заметки':'Регион, теги и заметки'}
           </button>
         </div>
@@ -325,14 +371,14 @@ export function AdminRegistry() {
           onSaved={()=>{dirtyRef.current=false;onBusy(false);setSavedId(item.id);focusId.current=item.id;setEditing(null);setReloadToken(v=>v+1);}}
           onCancel={closeEditor}/>}
       </article>)}
-      {pages>1 && <div className="row tr-registry-pagination">
-        <button type="button" className="btn ghost small" disabled={page<=1||editorBusy}
-          onClick={()=>{if(leaveEditor())setPage(p=>p-1);}}>← Предыдущая</button>
-        <span className="note">Страница {page} из {pages}</span>
-        <button type="button" className="btn ghost small" disabled={page>=pages||editorBusy}
-          onClick={()=>{if(leaveEditor())setPage(p=>p+1);}}>Следующая →</button>
-      </div>}
     </>}
+    {((data&&pages>1)||page>1) && <div className="row tr-registry-pagination">
+      <button type="button" className="btn ghost small" disabled={page<=1||editorBusy}
+        onClick={e=>changePage(page-1,e.currentTarget)}>← Предыдущая</button>
+      <span className="note">Страница {page}{data?' из '+pages:''}</span>
+      <button type="button" className="btn ghost small" disabled={!data||page>=pages||editorBusy}
+        onClick={e=>changePage(page+1,e.currentTarget)}>Следующая →</button>
+    </div>}
     <p className="note">Выгрузка доступна только администратору и записывается в журнал. В CSV входят персональные данные — храните файл в защищённом месте. Не более 5 000 записей за одну выгрузку.</p>
   </section>;
 }

@@ -77,7 +77,8 @@ export class InsuranceQuoteFlow {
     const proposals=await q.query(`select id,company,product,premium_kopecks,description,coverage,created_at
       from insurance_proposals where request_id=$1 order by premium_kopecks asc,company,id`,[id]);
     const messages=await q.query(`select m.id,m.kind,m.body,m.created_at,
-      case when m.sender_id=$2 then 'you' when m.sender_id=$3 then 'agent' else 'system' end as sender
+      case when m.sender_id=$2 then 'you' when m.sender_id=$3 then 'agent' when m.kind='message' and m.sender_id in (r.owner_id,r.requested_by) then 'client' else 'system' end as sender,
+      case when m.sender_id=$2 then m.request_key else null end as request_key
       from insurance_thread_messages m
       join vehicle_service_requests r on r.id=m.request_id
       where m.request_id=$1 order by m.id`,[id,user.id,r.assigned_to]);
@@ -144,16 +145,20 @@ export class InsuranceQuoteFlow {
     });
   }
 
-  async message(user:AuthUser,id:string,text:string) {
+  async message(user:AuthUser,id:string,text:string,requestKey?:string) {
     const message=text.trim();
     if(message.length<1||message.length>2000)throw bad('invalid_message','Сообщение должно быть от 1 до 2000 символов');
     return this.db.tx(async q=>{
       const r=await this.case(q,id,'update');
       const allowed=await this.access(q,user,r);
       if(!allowed.isClient&&!allowed.isPartner)throw forbidden('Сотрудник может наблюдать заявку, но не писать от имени агента или клиента');
+      if(requestKey){
+        const existing=await q.one(`select id,body,kind,created_at,request_key from insurance_thread_messages where request_id=$1 and sender_id=$2 and request_key=$3 and kind='message'`,[id,user.id,requestKey]);
+        if(existing){if(existing.body!==message)throw bad('request_key_reused','Этот ключ относится к другому сообщению');return existing;}
+      }
       if(['cancelled','rejected'].includes(r.status))throw bad('closed','Заявка закрыта');
-      return q.one(`insert into insurance_thread_messages(request_id,sender_id,kind,body)
-        values($1,$2,'message',$3) returning id,body,kind,created_at`,[id,user.id,message]);
+      return q.one(`insert into insurance_thread_messages(request_id,sender_id,kind,body,request_key)
+        values($1,$2,'message',$3,$4) returning id,body,kind,created_at,request_key`,[id,user.id,message,requestKey??null]);
     });
   }
 

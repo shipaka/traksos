@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="600" viewBox="0 0 320 600" role="img" aria-labelledby="title description">
+ <title id="title">Volvo: как найти нужный архивный указатель</title>
+ <desc id="description">Сначала формат, потом ЭБУ, архивный вариант и точный код. 216 кодов встречаются в нескольких сочетаниях. Картинка описывает навигацию, не ремонт.</desc>
+ <rect width="320" height="600" fill="#071325"/>
+ <path d="M25 121v325" stroke="#305370" stroke-width="2"/>
+ <g font-family="system-ui, sans-serif">
+  <text x="16" y="33" fill="#78e6db" font-size="12" font-weight="700" letter-spacing="2">ТЕХБАЗА / MINI · РЕДАКЦИЯ</text>
+  <text x="16" y="67" fill="#fff" font-size="24" font-weight="700">Как найти код Volvo</text>
+  <text x="16" y="90" fill="#becfde" font-size="13">1 850 ссылок · 60 точных сочетаний</text>
+  <g fill="#132841" stroke="#2b4d69">
+   <rect x="41" y="108" width="263" height="72" rx="12"/><rect x="41" y="190" width="263" height="72" rx="12"/>
+   <rect x="41" y="272" width="263" height="72" rx="12"/><rect x="41" y="354" width="263" height="83" rx="12"/>
+  </g>
+  <g fill="#78e6db"><circle cx="25" cy="127" r="10"/><circle cx="25" cy="209" r="10"/>
+   <circle cx="25" cy="291" r="10"/><circle cx="25" cy="373" r="10"/></g>
+  <g fill="#071325" text-anchor="middle" font-size="12" font-weight="700">
+   <text x="25" y="131">1</text><text x="25" y="213">2</text><text x="25" y="295">3</text><text x="25" y="377">4</text>
+  </g>
+  <g fill="#fff" font-size="15" font-weight="700">
+   <text x="55" y="131">Формат кода</text><text x="55" y="213">Точный электронный блок</text>
+   <text x="55" y="295">Вариант архивного источника</text><text x="55" y="377">Код и указатель</text>
+  </g>
+  <g fill="#c6d9e8" font-size="13">
+   <text x="55" y="151">J1587 · OEM · Blink</text><text x="55" y="168">Не преобразовывать между ними.</text>
+   <text x="55" y="233">Например, EECU или I-Shift TCM.</text><text x="55" y="250">Одинаковый формат не заменяет ЭБУ.</text>
+   <text x="55" y="315">Выбрать точное издание или набор.</text><text x="55" y="332">Название модели не заменяет выбор.</text>
+   <text x="55" y="397">Открыть архивную ссылку и</text><text x="55" y="415">функциональную иллюстрацию.</text>
+  </g>
+  <rect x="16" y="457" width="288" height="79" rx="12" fill="#402e20" stroke="#ae7834"/>
+  <text x="29" y="481" fill="#ffcc83" font-size="15" font-weight="700">216 кодов повторяются</text>
+  <text x="29" y="501" fill="#fff1df" font-size="13">Не выбран вариант? Уточнить.</text>
+  <text x="29" y="519" fill="#fff1df" font-size="13">Нет точного совпадения? Не найдено.</text>
+  <text x="16" y="567" fill="#becfde" font-size="13">Не схема ремонта. VIN не подтверждён.</text>
+ </g>
+</svg>

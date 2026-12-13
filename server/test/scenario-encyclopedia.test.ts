@@ -80,6 +80,17 @@ test('every case has three meaningful decisions and one recommended outcome per 
   }
 });
 
+test('dispatch conflict guidance is admin-only and teaches readback, not automatic retry',()=>{
+  const item=allowedScenario('admin','dispatch-setting-conflict');
+  assert.ok(item);
+  assert.equal(allowedScenario('moderator','dispatch-setting-conflict'),null);
+  assert.equal(allowedScenario('owner','dispatch-setting-conflict'),null);
+  assert.equal(item.link,'/admin/section/dispatch');
+  assert.match(item.steps[0].choices.find(x=>x.recommended)?.label??'',/Перечитать/);
+  assert.match(item.steps[1].choices.find(x=>x.recommended)?.feedback??'',/Нового запроса на запись/);
+  assert.match(item.steps[2].choices.find(x=>x.recommended)?.feedback??'',/не превращается автоматически/);
+});
+
 test('invalid scenario inputs never advance or complete',()=>{
   const s=scenarioLibrary[0];
   for(const [stage,answer] of [[-1,0],[s.steps.length,0],[0,-1],[0,42],[1,1.5]]){
@@ -262,7 +273,7 @@ test('order chat course teaches explicit same-key recovery, archive and current 
 test('station admission course keeps existing repairs and verification separate',()=>{
   const item=allowedScenario('service','station-admission-pause');
   assert.ok(item);
-  assert.equal(item.steps.length,3);
+  assert.equal(item.steps.length,4);
   assert.equal(item.link,'/help');
   const text=item.steps.map(s=>s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.feedback).join(' ')).join(' ');
   assert.match(text,/текущие записи и ремонты сохраняются/);
@@ -270,6 +281,15 @@ test('station admission course keeps existing repairs and verification separate'
   assert.match(text,/Если виды приёма изменились, перечитайте настройки и подтвердите актуальный список заново/);
   assert.match(text,/не заменяет проверку СТО и график/);
   assert.match(text,/не гарантирует свободное время/);
+  const booking=item.steps[3];
+  assert.match(booking.situation,/25:99/);
+  const correct=booking.choices.findIndex(x=>x.recommended);
+  const decision=chooseScenarioOption(item,3,correct);
+  assert.equal(decision.finished,true);
+  assert.match(decision.feedback,/00:00–23:59/);
+  assert.match(decision.feedback,/до 300 символов/);
+  const unsafe=booking.choices.findIndex(x=>x.label.includes('Подтвердить 25:99'));
+  assert.equal(chooseScenarioOption(item,3,unsafe).finished,false);
   for(const role of ['owner','driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'station-admission-pause'),null);
 });
@@ -458,4 +478,38 @@ test('repeat invitation course explains live eligibility rather than guaranteed 
   const item=allowedScenario('master','repeat-after-emergency-release');
   assert.ok(item);
   assert.ok(item.steps.some(step=>step.choices.some(choice=>choice.recommended&&choice.feedback.includes('повторно проверяет роль, профиль и доступность'))));
+});
+
+test('completed work payment course separates confirmation from payment and prevents duplicate writes',()=>{
+  const item=allowedScenario('owner','completed-work-payment-status');
+  assert.ok(item);
+  assert.ok(allowedScenario('driver',item.id));
+  assert.equal(allowedScenario('master',item.id),null);
+  assert.match(item.steps[0].why,/подтверждение работы не означает поступление денег/);
+  assert.match(item.steps[1].why,/не означает, что платёж прошёл/);
+  assert.match(item.steps[2].choices[0].feedback,/не создавайте повторный платёж/);
+  for(let stage=0;stage<item.steps.length;stage++){
+    assert.equal(chooseScenarioOption(item,stage,0).recommended,true);
+    assert.equal(chooseScenarioOption(item,stage,1).recommended,false);
+  }
+});
+
+
+test('optional performer settings reset course remains role-scoped',()=>{
+  const id='performer-reset-optional-settings';
+  for(const role of ['master','tow'] as const)assert.ok(allowedScenario(role,id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.equal(allowedScenario('driver',id),null);
+});
+
+test('insurance recovery teaches readback and same-intent retry only to intended roles',()=>{
+  const item=allowedScenario('insurer','insurance-docs');
+  assert.ok(item);
+  assert.ok(allowedScenario('owner','insurance-docs'));
+  assert.equal(allowedScenario('master','insurance-docs'),null);
+  const step=item.steps.find(s=>s.situation.includes('Ответ на отправку уточнения потерян'));
+  assert.ok(step);
+  const correct=step.choices.find(c=>c.recommended);
+  assert.match(correct?.label??'',/Сверить переписку без новой отправки/);
+  assert.match(correct?.feedback??'',/тот же ключ/);
 });

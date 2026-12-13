@@ -1,0 +1,286 @@
+{
+  "type": "editorial_only",
+  "cards": [
+    {
+      "file": "mercedes-legacy-bs-brake.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-bs-brake.svg",
+      "sourceBlob": "71df30c2d9599ab0654423d0157dd79275cf8fbc",
+      "scope": "Mercedes · архив BS",
+      "title": "BS: тормозные группы",
+      "editorialGroups": [
+        "Запрос торможения",
+        "Релейный клапан",
+        "Осевой модулятор",
+        "Управление прицепом",
+        "Сетевые и прочие коды"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-psm-can.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-psm-can.svg",
+      "sourceBlob": "578b98bf66f17940b6001ffcbf99f2a7bb91c16f",
+      "scope": "Mercedes · архив PSM",
+      "title": "PSM: три группы CAN",
+      "editorialGroups": [
+        "Сеть автомобиля",
+        "Сеть кузова",
+        "Сеть прицепа"
+      ],
+      "publish": false
+    },
+    {
+      "file": "atego-ags-a92-functional-map.svg",
+      "source": "server/data/dtc-editorial/illustrations/atego-ags-a92-functional-map.svg",
+      "sourceBlob": "d0a882248c0ded70fc2cf2d208959ebb649b8f0b",
+      "scope": "Atego · учебный GE1 G60",
+      "title": "AGS: группы A92",
+      "editorialGroups": [
+        "Выбор ряда",
+        "Чётные и нечётные",
+        "Модуляция давления",
+        "Размыкание сцепления",
+        "Замыкание сцепления"
+      ],
+      "publish": false
+    },
+    {
+      "file": "atego-ags-speed-sources.svg",
+      "source": "server/data/dtc-editorial/illustrations/atego-ags-speed-sources.svg",
+      "sourceBlob": "1acea797d86c7e88be713e7fb21b734c5342d969",
+      "scope": "Atego · учебный GE1",
+      "title": "AGS: сигналы скорости",
+      "editorialGroups": [
+        "Промежуточный вал",
+        "Выходной вал КПП",
+        "Дополнительный датчик",
+        "Скорость автомобиля"
+      ],
+      "publish": false
+    },
+    {
+      "file": "fuso-4p10-injector-code-map.svg",
+      "source": "server/data/dtc-editorial/illustrations/fuso-4p10-injector-code-map.svg",
+      "sourceBlob": "3e88e5daac4eab1e371e5835e4fe0ffcc6046e7a",
+      "scope": "Fuso 4P10 · архив 07/2011",
+      "title": "4P10: группы форсунок",
+      "editorialGroups": [
+        "Группа цилиндра 1",
+        "Группа цилиндра 2",
+        "Группа цилиндра 3",
+        "Группа цилиндра 4",
+        "Суффикс исходной таблицы"
+      ],
+      "publish": false
+    },
+    {
+      "file": "gsii-7155-return-groups.svg",
+      "source": "server/data/dtc-editorial/illustrations/gsii-7155-return-groups.svg",
+      "sourceBlob": "70c31d6ace879de5e31389b6af3120d2beff705e",
+      "scope": "Actros · архив GS II",
+      "title": "GS II: обратные цепи",
+      "editorialGroups": [
+        "MKUE/MKUB: группа 1",
+        "Группа MS и MR",
+        "MGE, MUE, MGB, MUB",
+        "MKUE/MKUB: группа 2"
+      ],
+      "publish": false
+    },
+    {
+      "file": "gsii-source-groups.svg",
+      "source": "server/data/dtc-editorial/illustrations/gsii-source-groups.svg",
+      "sourceBlob": "1d06627d1908f3ca84917f1a0ac76d19bd51234e",
+      "scope": "Actros · архив GS II",
+      "title": "GS II: источники кода",
+      "editorialGroups": [
+        "Сеть автомобиля",
+        "Отдельный сигнал INS",
+        "Сеть коробки",
+        "Обороты валов и датчиков",
+        "Тахограф"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-bs-wheel.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-bs-wheel.svg",
+      "sourceBlob": "adb746664fa6b09f2f008c91a788061b798238b4",
+      "scope": "Mercedes · архив BS",
+      "title": "BS: колёсные каналы",
+      "editorialGroups": [
+        "Передний левый",
+        "Передний правый",
+        "Задний левый",
+        "Задний правый",
+        "Питание датчиков износа"
+      ],
+      "publish": false
+    },
+    {
+      "file": "scania-opticruise-feedback-phases.svg",
+      "source": "server/data/dtc-editorial/illustrations/scania-opticruise-feedback-phases.svg",
+      "sourceBlob": "38354edc1237ec73cb7fd47084dee10300fb7f02",
+      "scope": "Scania · Opticruise 1995",
+      "title": "Opticruise: этапы кода",
+      "editorialGroups": [
+        "Ход не подтверждён",
+        "Сигнал исчез после хода",
+        "Состояние выхода отдельно"
+      ],
+      "publish": false
+    },
+    {
+      "file": "voith-wsk-edition-map.svg",
+      "source": "server/data/dtc-editorial/illustrations/voith-wsk-edition-map.svg",
+      "sourceBlob": "19cd9ee951e021f153b23fef5869956a551c170f",
+      "scope": "Actros · отдельные архивы",
+      "title": "Ретардер: RS и WSK",
+      "editorialGroups": [
+        "Voith RS / RET",
+        "Voith: вариант A",
+        "Voith: вариант B",
+        "Mercedes WSK",
+        "Похожий номер GS II"
+      ],
+      "publish": false
+    },
+    {
+      "file": "webasto-stc-d-flows.svg",
+      "source": "server/data/dtc-editorial/illustrations/webasto-stc-d-flows.svg",
+      "sourceBlob": "2703efa18861aede2b43c238be354f2b2d3335d7",
+      "scope": "Webasto · Air Top 2000 STC D",
+      "title": "STC D: три контура",
+      "editorialGroups": [
+        "Воздух обогрева",
+        "Воздух горения и выхлоп",
+        "Топливный контур"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid136-wheel.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid136-wheel.svg",
+      "sourceBlob": "1c99146ae8ccad337622f02e4263991dd6e695c7",
+      "scope": "Volvo · архив MID 136",
+      "title": "MID 136: ось и сторона",
+      "editorialGroups": [
+        "Ось 1 · левая",
+        "Ось 1 · правая",
+        "Ось 2 · левая",
+        "Ось 2 · правая",
+        "Ось 3 · левая",
+        "Ось 3 · правая",
+        "Эффективность торможения"
+      ],
+      "publish": false
+    },
+    {
+      "file": "airtronic-d2-d4-diagnostic-map.svg",
+      "source": "server/data/dtc-editorial/illustrations/airtronic-d2-d4-diagnostic-map.svg",
+      "sourceBlob": "a08b769ef2c8ca46fa816befff9c7480c9823bee",
+      "scope": "Eberspächer · Airtronic D2/D4",
+      "title": "Airtronic: группы кодов",
+      "editorialGroups": [
+        "Питание",
+        "Свеча и розжиг",
+        "Вентилятор",
+        "Дозирующий насос",
+        "Пламя",
+        "Защита и блокировка"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-fr-inputs.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-fr-inputs.svg",
+      "sourceBlob": "accfd277f42c439750c163f136f6738cd1c3b0bf",
+      "scope": "Mercedes · архив FR",
+      "title": "FR: входные сигналы",
+      "editorialGroups": [
+        "Сцепление",
+        "Тормозные выключатели",
+        "Круиз, ART и КПП",
+        "Обороты и скорость",
+        "Педаль газа",
+        "Адаптация"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-fr-network.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-fr-network.svg",
+      "sourceBlob": "6e23c37dc82d46f6f1ab2bd35c746a76ac7acc09",
+      "scope": "Mercedes · архив FR",
+      "title": "FR: сетевые коды",
+      "editorialGroups": [
+        "ABS, GS, RS, INS, PSM",
+        "MR: двигатель",
+        "FLA: скоростная сеть",
+        "Коробка передач",
+        "Прочие данные"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-fr-outputs.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-fr-outputs.svg",
+      "sourceBlob": "110d44a50b908f424deb0c419f82601586bd5f72",
+      "scope": "Mercedes · архив FR",
+      "title": "FR: выходные группы",
+      "editorialGroups": [
+        "Группа GSV1",
+        "Группы 1/4 и 2/3",
+        "Группы клапанов 1/2",
+        "Делитель"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-mr-dpf.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-mr-dpf.svg",
+      "sourceBlob": "69db55c9cb3664d72bff891aa31c31daa8aaf316",
+      "scope": "Mercedes · архив MR",
+      "title": "MR: группы DOC/DPF",
+      "editorialGroups": [
+        "Температура до DOC",
+        "Температура после DOC",
+        "Перепад давления",
+        "Состояние DPF"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-mr-engine.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-mr-engine.svg",
+      "sourceBlob": "a3874095de86ea52020352055548346b5c0c28e1",
+      "scope": "Mercedes · архив MR",
+      "title": "MR: двигатель",
+      "editorialGroups": [
+        "Топливо",
+        "Масло",
+        "Воздух и турбина",
+        "Температура",
+        "EGR и дроссель",
+        "Коррекция цилиндров"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-legacy-mr-scr.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-legacy-mr-scr.svg",
+      "sourceBlob": "2ffc65e3da4579a6ba426fe56e93c03bbe480075",
+      "scope": "Mercedes · архив MR",
+      "title": "MR: группы SCR",
+      "editorialGroups": [
+        "Жидкость",
+        "Давление",
+        "Дозирование",
+        "Подогрев",
+        "Воздух SCR",
+        "NOx и качество"
+      ],
+      "publish": false
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import {PlatformStaffCabinetPilot} from '../services/platformStaffCabinetPilot.t
 type Live={live(ids:string[],event:Record<string,unknown>):void};
 const role=z.enum(['accountant','analyst','advertiser']);
 const id=z.string().uuid();
+const pageNumber=z.coerce.number().int().min(1).max(1000);
 const root='/api/platform-staff/cabinet';
 export function registerPlatformStaffCabinetPilotRoutes(r:Router,db:Db,requested:boolean,notifier:Live){
   const enabled=requested&&db.driver==='pg';
@@ -12,7 +13,10 @@ export function registerPlatformStaffCabinetPilotRoutes(r:Router,db:Db,requested
   r.get(root,true,(c:AuthedCtx)=>enabled?service.discover(c.user):{enabled:false,canManage:false,assignments:[]});
   if(!enabled)return false;
   const signal=(a:string,b:string)=>notifier.live([a,b],{type:'platform_staff_cabinet'});
-  r.get(root+'/manage',true,(c:AuthedCtx)=>service.list(c.user));
+  r.get(root+'/manage',true,(c:AuthedCtx)=>{
+    const page=c.query.get('page');
+    return page===null?service.list(c.user):service.listPage(c.user,parse(pageNumber,page));
+  });
   r.post(root+'/invite',true,async(c:AuthedCtx)=>{
     const b=parse(z.object({phone:z.string().min(7).max(30),role}).strict(),c.body);
     const out=await service.invite(c.user,b.phone,b.role);signal(c.user.id,out.recipientId);return out.assignment;

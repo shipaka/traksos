@@ -3,19 +3,22 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 const stubs={
- '../api.ts': 'export const getToken=()=>window.fixture.token;export const get=path=>new Promise((resolve,reject)=>window.fixture.reads.push({path,resolve,reject}));export const post=(path,body)=>new Promise((resolve,reject)=>window.fixture.writes.push({path,body,resolve,reject}));export const del=()=>Promise.resolve(null);export const rub=n=>Math.round(n/100)+" ₽";export const onEvent=fn=>{window.fixture.listener=fn;return ()=>{if(window.fixture.listener===fn)window.fixture.listener=null;};};',
+ '../api.ts': 'export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}export const getToken=()=>window.fixture.token;export const getSessionEpoch=()=>window.fixture.epoch;export const get=path=>new Promise((resolve,reject)=>window.fixture.reads.push({path,resolve,reject}));export const post=(path,body)=>new Promise((resolve,reject)=>window.fixture.writes.push({path,body,resolve,reject}));export const del=path=>new Promise((resolve,reject)=>window.fixture.writes.push({path,method:"DELETE",resolve,reject}));export const rub=n=>Math.round(n/100)+" ₽";export const onEvent=fn=>{window.fixture.listener=fn;return ()=>{if(window.fixture.listener===fn)window.fixture.listener=null;};};',
  '../ui.tsx':'export const useAction=()=>({busy:false,run:async fn=>{try{return await fn()}catch{return undefined}}});export const useToast=()=>message=>window.fixture.toasts.push(message);',
  './roadsideMap.tsx':'export const RoadsideMap=()=>null;'
 };
+stubs['./web/src/api.ts']=stubs['../api.ts'];
+// Resolve both import paths to one module identity for instanceof checks.
+const canonicalStub=path=>path==='./web/src/api.ts'?'../api.ts':path;
 const bundle=await build({
  stdin:{sourcefile:'search-guard-fixture.tsx',resolveDir:process.cwd(),loader:'tsx',contents:
-   "import {useState} from 'react';import {createRoot} from 'react-dom/client';import {Search} from './web/src/screens/search.tsx';"+
-   "window.fixture={token:'session-A',reads:[],writes:[],toasts:[],done:0};"+
-   "function App(){const [d,setD]=useState({id:'synthetic-A',service:'electric'});window.changeOrder=(id,service,token)=>{window.fixture.token=token;setD({id,service})};return <Search d={{...d,search:{candidates:2},autoPick:true,auctionUntil:new Date(Date.now()+600000).toISOString()}} onChosen={()=>window.fixture.done++}/>;}"+
-   "createRoot(document.getElementById('root')).render(<App/>);"},
+   "import {useState} from 'react';import {createRoot} from 'react-dom/client';import {Search,OfferForm} from './web/src/screens/search.tsx';import {ApiError} from './web/src/api.ts';"+
+   "window.fixture={token:'session-A',epoch:0,reads:[],writes:[],toasts:[],done:0};"+
+   "function App(){const [d,setD]=useState({id:'synthetic-A',service:'electric'});window.changeOrder=(id,service,token)=>{if(window.fixture.token!==token)window.fixture.epoch++;window.fixture.token=token;setD({id,service})};return <Search d={{...d,search:{candidates:2},autoPick:true,auctionUntil:new Date(Date.now()+600000).toISOString()}} onChosen={()=>window.fixture.done++}/>;}"+
+   "createRoot(document.getElementById('root')).render(<App/>);const host=document.createElement('div');host.id='performer-offer-fixture';document.body.appendChild(host);const offerRoot=createRoot(host);window.mountOfferForm=(orderId)=>offerRoot.render(<OfferForm orderId={orderId} compact limits={{usual:100000,floor:90000,ceil:120000}} myPrice={105000} onDone={()=>window.fixture.offerReads=(window.fixture.offerReads||0)+1}/>);window.rejectOfferConflict=i=>window.fixture.writes[i].reject(new ApiError(409,'too_late','Conflict'));"},
  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
  plugins:[{name:'synthetic-search',setup(b){
-   b.onResolve({filter:/./},a=>Object.hasOwn(stubs,a.path)?{path:a.path,namespace:'stub'}:undefined);
+   b.onResolve({filter:/./},a=>Object.hasOwn(stubs,a.path)?{path:canonicalStub(a.path),namespace:'stub'}:undefined);
    b.onLoad({filter:/./,namespace:'stub'},a=>({contents:stubs[a.path],loader:'js'}));
  }}]
 });
@@ -135,6 +138,56 @@ try{
    assert.equal(await countdown.count(),0);
    assert.equal(await page.locator('.search-card .progress').count(),0);
  }
+ // Exercise the real performer form as well as the client-side search above.
+ await page.evaluate(()=>window.mountOfferForm('performer-A'));
+ const form=page.locator('#performer-offer-fixture');
+ const withdraw=form.getByRole('button',{name:'Отозвать отклик'});
+ await withdraw.waitFor();
+ assert.equal(await form.getByRole('button',{name:/Беру за/}).count(),0);
+ await form.getByRole('button',{name:'Изменить цену'}).click();
+ const plus=form.getByRole('button',{name:'Увеличить цену на 50 ₽'});
+ await plus.click();
+ await form.getByRole('button',{name:'Предложить 1100 ₽'}).waitFor();
+ await form.getByRole('button',{name:'Назад к отклику'}).click();
+ await withdraw.waitFor();
+ const before=await page.evaluate(()=>window.fixture.writes.length);
+ await withdraw.evaluate(el=>{el.click();el.click();});
+ await page.waitForFunction(n=>window.fixture.writes.length===n+1,before);
+ assert.deepEqual(await page.evaluate(i=>({path:window.fixture.writes[i].path,method:window.fixture.writes[i].method}),before),
+   {path:'/api/orders/performer-A/offers',method:'DELETE'});
+ await page.evaluate(i=>window.rejectOfferConflict(i),before);
+ await form.getByRole('status').filter({hasText:'Повторный отклик заблокирован'}).waitFor();
+ assert.equal(await withdraw.count(),0);
+ assert.equal(await page.evaluate(()=>window.fixture.offerReads??0),0);
+ const verify=form.getByRole('button',{name:'Сверить список предложений'});
+ await verify.waitFor();
+ assert.equal(await verify.evaluate(e=>e===document.activeElement),true);
+ const readBefore=await page.evaluate(()=>window.fixture.reads.length);
+ await verify.click();
+ await reads(readBefore+1);
+ assert.equal(await page.evaluate(i=>window.fixture.reads[i].path,readBefore),'/api/performer/auctions');
+ await page.evaluate(i=>window.fixture.reads[i].reject(new Error('offline')),readBefore);
+ await form.getByRole('alert').filter({hasText:'Не удалось сверить'}).waitFor();
+ assert.equal(await withdraw.count(),0);
+ await verify.click();await reads(readBefore+2);
+ await page.evaluate(i=>window.fixture.reads[i].resolve([{order_id:'other-offer',my_price:105000,limits:{usual:100000,floor:90000,ceil:120000}}]),readBefore+1);
+ await form.getByRole('alert').filter({hasText:'Карточка изменилась'}).waitFor();
+ assert.equal(await withdraw.count(),0);
+ assert.equal(await page.evaluate(()=>window.fixture.writes.length),before+1);
+ assert.equal(await page.evaluate(()=>window.fixture.offerReads),1);
+ await verify.click();await reads(readBefore+3);
+ await page.evaluate(i=>window.fixture.reads[i].resolve([{order_id:'performer-A',my_price:105000,limits:{usual:100000,floor:90000,ceil:120000}}]),readBefore+2);
+ await withdraw.waitFor();
+ assert.equal(await page.evaluate(()=>window.fixture.offerReads),1);
+ assert.equal(await page.evaluate(()=>window.fixture.writes.length),before+1);
+ // A different order is a new form, not a write retry against the old order.
+ await page.evaluate(()=>window.mountOfferForm('performer-B'));
+ await withdraw.waitFor();
+ await withdraw.click();
+ await page.waitForFunction(n=>window.fixture.writes.length===n+2,before);
+ assert.equal(await page.evaluate(i=>window.fixture.writes[i].path,before+1),'/api/orders/performer-B/offers');
+ await page.evaluate(i=>window.fixture.writes[i].resolve(null),before+1);
+ await page.waitForFunction(()=>window.fixture.offerReads===2);
  assert.deepEqual(errors,[]);
  console.log('PASS Search: stale offers, recovery, retry, single choose, session fence and authoritative deadline',width+'×'+height);
 }finally{await browser.close();}

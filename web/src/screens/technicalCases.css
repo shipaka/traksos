@@ -1,0 +1,31 @@
+/* Keep the established orange actions and the pink mobile search. */
+.technical-case-primary.btn:not(:disabled) {
+  color: #141221 !important;
+  background: linear-gradient(115deg, #ed6724, #fb8835) !important;
+}
+.technical-case-primary.btn:not(:disabled):hover {
+  background: linear-gradient(115deg, #f67837, #ffa14a) !important;
+}
+@media (max-width: 760px) {
+  .technical-case-search.btn:not(:disabled) {
+    background: linear-gradient(125deg, #ff4d9d, #f0448d) !important;
+  }
+  .technical-case-search.btn:not(:disabled):hover {
+    background: linear-gradient(125deg, #ff6baa, #f9589b) !important;
+  }
+}
+.technical-case-field {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  color: var(--text, #e8eef5);
+  font-size: .875rem;
+  font-weight: 650;
+  min-width: 0;
+}
+.technical-case-field > .field { width: 100%; min-width: 0; }
+@media (min-width: 900px) {
+  .app[class*="role-"] .desktop-content .btn.technical-case-primary:not(.ghost):not(.bad):not(.good):not([disabled]) {
+    color: #141221 !important;
+  }
+}

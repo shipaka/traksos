@@ -7,10 +7,11 @@ import {readFile} from 'node:fs/promises';
 const stubs={
   '../api.ts':`
     export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
+    export function getSessionEpoch(){return 0;}
     export function get(path){
       const m=window.__techMock;
       m.calls.push({method:'GET',path});
-      return new Promise((resolve,reject)=>m.pending.push({method:'GET',path,resolve,reject}));
+      return new Promise((resolve,reject)=>m.pending.push({method:'GET',path,resolve,reject,rejectApi:(status,code,message)=>reject(new ApiError(status,code,message))}));
     }
     export function post(path,body){
       const m=window.__techMock;
@@ -72,7 +73,8 @@ const bundle=await build({
   }],
 });
 
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+  ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']} : {});
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg)};
 const doc=(title,make)=>({
   id:title,title,audience:'driver',kind:'truck',vehicleMake:make,
@@ -118,11 +120,21 @@ try{
   await page.getByRole('button',{name:'Повторить загрузку каталога'}).click();
   await page.getByRole('button',{name:'Повторить загрузку гаража'}).click();
   await pending('GET',catalog,2);await pending('GET',garage,2);
-  await settle('GET',catalog,1,'resolve',{audiences:['driver','master'],documents:[{...doc('Документ владельца A','Scania'),source:'SyntheticLocalManufacturerReferenceWithVeryLongUnbrokenIdentifier01234567890123456789012345678901234567890123456789'},{...doc('Renault 2022+','Renault'),models:['T'],modelYearFrom:2022,source:'Вторичный справочник'},{...doc('Carrier отдельно',''),kind:'component',vehicleMake:null,componentMake:'Carrier',system:'Рефрижератор',source:'Публичная копия руководства'}]});
+  await settle('GET',catalog,1,'resolve',{audiences:['driver','master'],documents:[{...doc('Документ владельца A','Scania'),source:'SyntheticLocalManufacturerReferenceWithVeryLongUnbrokenIdentifier01234567890123456789012345678901234567890123456789'},{...doc('Другое руководство Scania','Scania'),url:'https://example.org/other-manual'},{...doc('Renault 2022+','Renault'),models:['T'],modelYearFrom:2022,source:'Вторичный справочник'},{...doc('Carrier отдельно',''),kind:'component',vehicleMake:null,componentMake:'Carrier',system:'Рефрижератор',source:'Публичная копия руководства'}]});
   await settle('GET',garage,1,'resolve',[{id:'vehicle-A',brand:'Scania',model:'R450',year:2021,plate:'А111АА'}]);
   ensure(await page.locator('.techbase-system[open]').count()===0,'Long catalog should initially be collapsed');
   await page.locator('.techbase-system summary').filter({hasText:'Электрика'}).click();
   await page.getByRole('heading',{name:'Документ владельца A'}).waitFor();
+  for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
+    await page.setViewportSize({width,height});
+    for (const [title,url] of [['Документ владельца A','https://example.org/manual'],['Другое руководство Scania','https://example.org/other-manual']]) {
+      const link=page.getByRole('link',{name:'Открыть источник: '+title,exact:true});
+      await link.waitFor();
+      ensure(await link.getAttribute('href')===url && await link.getAttribute('target')==='_blank' &&
+        (await link.getAttribute('rel')).split(/\s+/).includes('noopener'),'Wrong source link: '+title+' '+width);
+      ensure((await link.innerText()).trim()==='Открыть источник ↗','Changed visible source caption '+width);
+    }
+  }
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     const report=await page.locator('.techbase-page').evaluate(el=>{
@@ -154,6 +166,56 @@ try{
   await page.getByRole('combobox',{name:'Машина из моего гаража'}).selectOption('vehicle-A');
   ensure(await page.getByRole('combobox',{name:'Машина из моего гаража'}).inputValue()==='vehicle-A','Garage vehicle A cannot be selected');
 
+  const materialsButton=page.getByRole('button',{name:'Материалы',exact:true});
+  const plainCodesButton=page.getByRole('button',{name:'Коды',exact:true});
+  const selectedVehicleCodes=page.getByRole('button',{name:'Коды для выбранной техники',exact:true});
+  const vehicleFilter=page.getByRole('checkbox',{name:'Поиск по модели техники'});
+  const codeField=page.getByRole('textbox',{name:'Код ошибки'});
+  const codeButton=page.getByRole('button',{name:'Найти расшифровку'});
+  const snapshots=()=>page.evaluate(()=>window.__techMock.calls.filter(c=>c.path.startsWith('/api/techbase/dtc?')).length);
+  const results=(total,title)=>({records:title?[{
+    id:'synthetic',revision:'1',protocol:'TEST',make:'Scania',ecu:'TEST',
+    code:'TEST',title_ru:title,title_en:title,source_url:'https://example.org/synthetic',applicability:[],
+  }]:[],page:1,total,unfilteredTotal:total,groups:[],hasMore:false});
+  for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
+    await page.setViewportSize({width,height});
+    const code='FLEX-'+width;
+    await selectedVehicleCodes.press('Enter');
+    await vehicleFilter.uncheck();
+    await codeField.fill(code);
+    await codeButton.press('Enter');
+    const generic='/api/techbase/dtc?audience=driver&code='+code+'&page=1';
+    await pending('GET',generic,1);
+    if (width!==568) {
+      await settle('GET',generic,0,'resolve',results(1,'Общий результат '+width));
+      await page.getByRole('heading',{name:'TEST — Общий результат '+width}).waitFor();
+    }
+    const oldCount=await snapshots();
+    await materialsButton.press('Enter');
+    await plainCodesButton.press('Enter');
+    ensure(!await vehicleFilter.isChecked(),'Ordinary Codes tab silently changed generic search: '+width);
+    await materialsButton.press('Enter');
+    await selectedVehicleCodes.press('Enter');
+    ensure(await vehicleFilter.isChecked(),'Explicit chosen-vehicle CTA did not restore model filter: '+width);
+    ensure(await codeField.inputValue()===code,'Explicit CTA discarded code draft: '+width);
+    ensure(await page.getByRole('heading',{name:'TEST — Общий результат '+width}).count()===0,'Generic result displayed under selected vehicle: '+width);
+    ensure(await page.getByRole('combobox',{name:'Марка',exact:true}).inputValue()==='Scania' &&
+      await page.getByRole('combobox',{name:'Модель',exact:true}).inputValue()==='R450' &&
+      await page.getByRole('textbox',{name:'Год выпуска',exact:true}).inputValue()==='2021','Selected context lost: '+width);
+    ensure(await snapshots()===oldCount,'Explicit CTA submitted a request without consent: '+width);
+    if (width===568) {
+      await settle('GET',generic,0,'resolve',results(1,'Общий результат '+width));
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      ensure(await page.getByRole('heading',{name:'TEST — Общий результат '+width}).count()===0,'Late generic result overwritten scoped draft: '+width);
+    }
+    await codeButton.press('Enter');
+    const scoped='/api/techbase/dtc?audience=driver&code='+code+'&kind=truck&make=Scania&model=R450&year=2021&page=1';
+    await pending('GET',scoped,1);
+    await settle('GET',scoped,0,'resolve',results(1,'Результат по технике '+width));
+    await page.getByRole('heading',{name:'TEST — Результат по технике '+width}).waitFor();
+    await materialsButton.press('Enter');
+    console.log('PASS: selected-vehicle scope and accessible material names '+width+'×'+height);
+  }
   // WEB-01/02/04/05/06/07/11: visible navigation, independent aggregate scope,
   // aliases, explicit year and a query snapshot rather than stale code cards.
   const selectedCodes=page.getByRole('button',{name:'Коды для выбранной техники',exact:true});
@@ -211,10 +273,38 @@ try{
   ensure(await page.getByText('OldMake R450',{exact:false}).count()===0,
     'Late, stale repair search replaced the latest result');
 
+  // Same-query 503 preserves only the verified prior selection, not another query.
+  const search=page.getByRole('textbox',{name:'Поиск кейса'});
+  const searchButton=page.getByRole('button',{name:'Поиск',exact:true});
+  const scaniaPath='/api/tech/repair-cases?q=Scania',dafPath='/api/tech/repair-cases?q=DAF';
+  await searchButton.click();await pending('GET',scaniaPath,2);
+  await settle('GET',scaniaPath,1,'rejectApi',{status:503,code:'unavailable',message:'Временная ошибка'});
+  await page.getByText('Последняя подтверждённая выборка по этому запросу. Не удалось обновить.',{exact:true}).waitFor();
+  ensure(await page.getByText('Scania R450',{exact:false}).count()===1,'same-query 503 erased verified case');
+  await search.fill('DAF');await searchButton.click();await pending('GET',dafPath,1);
+  ensure(await page.getByText('Scania R450',{exact:false}).count()===0,'new query shows stale cases');
+  await settle('GET',dafPath,0,'rejectApi',{status:503,code:'unavailable',message:'Временная ошибка'});
+  await page.getByRole('button',{name:'Повторить загрузку кейсов'}).click();await pending('GET',dafPath,2);
+  await settle('GET',dafPath,1,'resolve',{items:[caseFile('case-daf','DAF')]});
+  await page.getByText('DAF R450',{exact:false}).waitFor();
+  await searchButton.click();await pending('GET',dafPath,3);
+  await settle('GET',dafPath,2,'rejectApi',{status:403,code:'forbidden',message:'Доступ отозван'});
+  const revoked=page.getByRole('alert').filter({hasText:'Доступ отозван'});
+  await revoked.waitFor({state:'visible'});
+  await revoked.getByRole('button',{name:'Повторить загрузку кейсов',exact:true}).waitFor({state:'visible'});
+  ensure(await page.getByText('DAF R450',{exact:false}).count()===0,'403 must not display cached cases');
+  await page.getByRole('button',{name:'Повторить загрузку кейсов'}).click();await pending('GET',dafPath,4);
+  await settle('GET',dafPath,3,'resolve',{items:[caseFile('case-daf','DAF')]});
+  await page.getByText('DAF R450',{exact:false}).waitFor();
+  await searchButton.click();await pending('GET',dafPath,5);
+  await settle('GET',dafPath,4,'rejectApi',{status:503,code:'unavailable',message:'Временная ошибка'});
+  await page.getByText('Последняя подтверждённая выборка по этому запросу. Не удалось обновить.',{exact:true}).waitFor();
+  console.log('PASS QA24H-12-28 retained same-query cases only on 5xx');
+
   await page.evaluate(()=>window.__setTechMe({id:'master-B',roles:['master'],
     performer:{verification:'approved'}}));
   await pending('GET','/api/tech/repair-cases?q=',2);
-  ensure(await page.getByText('Scania R450',{exact:false}).count()===0,
+  ensure(await page.getByText('Scania R450',{exact:false}).count()===0&&await page.getByText('DAF R450',{exact:false}).count()===0,
     'Private repair result leaked into another master account');
   await settle('GET','/api/tech/repair-cases?q=',1,'reject','offline');
   await page.getByRole('button',{name:'Повторить загрузку кейсов'}).click();
@@ -289,3 +379,9 @@ try{
   ensure(errors.length===0,'React/browser errors: '+errors.join('; '));
   console.log('PASS: TechBase recovery, garage isolation, repair search races, draft retry and admin review ACL');
 }finally{await browser.close();}
+
+// Material filter acceptance runs on route-fulfilled data and the built app.
+await import('./techbase-material-empty-recovery-20261211.mjs');
+
+// Verify the case screens in the real built web app at phone and PC widths.
+await import('./technical-case-recovery-20261213.mjs');

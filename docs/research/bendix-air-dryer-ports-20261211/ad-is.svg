@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="455" viewBox="0 0 520 455" role="img" aria-labelledby="heading info">
+<title id="heading">Bendix AD-IS: движение воздуха</title>
+<desc id="info">Вход 1 IN; UNL / RES / EXH — отдельно у D-2A. Маркировка узлов, не монтажная схема.</desc>
+<rect x="2" y="2" width="516" height="451" rx="26" fill="#121d28"/>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0L6 3L0 6Z" fill="#7cdcca"/></marker></defs>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="36" y="47" font-size="30" fill="#f3f8ff">Bendix AD-IS</text>
+<text x="36" y="76" font-size="18" fill="#b8cede">Функциональная карта • наполнение</text>
+<rect x="36" y="98" width="448" height="39" rx="10" fill="#214451"/>
+<text x="50" y="123" font-size="19" fill="#f3f8ff">1 IN</text>
+<text x="180" y="123" font-size="17" fill="#dbe9f3">Вход от компрессора</text>
+<path d="M260 138v21" stroke="#7cdcca" stroke-width="2.6" marker-end="url(#a)"/>
+<rect x="36" y="164" width="448" height="39" rx="10" fill="#25405b"/>
+<text x="50" y="189" font-size="19" fill="#f3f8ff">Осушитель</text>
+<text x="180" y="189" font-size="17" fill="#dbe9f3">Внутри узла: подготовка воздуха</text>
+<path d="M260 204v14H25v163" fill="none" stroke="#7cdcca" stroke-width="2.6"/>
+<rect x="36" y="230" width="448" height="39" rx="10" fill="#1b3c45"/>
+<text x="50" y="255" font-size="19" fill="#f3f8ff">21 PRI</text>
+<text x="180" y="255" font-size="17" fill="#dbe9f3">Первичный ресивер</text>
+<path d="M25 250h12" stroke="#7cdcca" stroke-width="2.1" marker-end="url(#a)"/>
+<rect x="36" y="273" width="448" height="39" rx="10" fill="#1b3c45"/>
+<text x="50" y="298" font-size="19" fill="#f3f8ff">22 SEC</text>
+<text x="180" y="298" font-size="17" fill="#dbe9f3">Вторичный ресивер</text>
+<path d="M25 293h12" stroke="#7cdcca" stroke-width="2.1" marker-end="url(#a)"/>
+<rect x="36" y="316" width="448" height="39" rx="10" fill="#1b3c45"/>
+<text x="50" y="341" font-size="19" fill="#f3f8ff">24 AUX 1</text>
+<text x="180" y="341" font-size="17" fill="#dbe9f3">Вспомогательные ветви ×4</text>
+<path d="M25 336h12" stroke="#7cdcca" stroke-width="2.1" marker-end="url(#a)"/>
+<rect x="36" y="359" width="448" height="39" rx="10" fill="#1b3c45"/>
+<text x="50" y="384" font-size="19" fill="#f3f8ff">23 AUX 2</text>
+<text x="180" y="384" font-size="17" fill="#dbe9f3">Вспомогательная ветвь ×1</text>
+<path d="M25 379h12" stroke="#7cdcca" stroke-width="2.1" marker-end="url(#a)"/>
+<text x="36" y="415" font-size="17" fill="#ffd69a">UNL / RES / EXH — отдельно у D-2A</text>
+<text x="36" y="438" font-size="16" fill="#b8cede">Не схема подключения или размещения.</text>
+</g></svg>

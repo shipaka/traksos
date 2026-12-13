@@ -12,6 +12,8 @@ import { AdminDiagnostics } from './adminDiagnostics.tsx';
 import { AdminTechnicalOverview } from './adminTechnicalOverview.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
+import { AdminGlobalSearch } from './adminGlobalSearch20261213.tsx';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
 import { AdminLedgerReconciliation } from './adminLedgerReconciliation.tsx';
 import { useState, useEffect, useRef } from 'react';
@@ -19,7 +21,7 @@ import { SupportQueue } from './support.tsx';
 import { Stats } from './stats.tsx';
 import { OpsDashboard, WorkerCommunications } from './ops.tsx';
 import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
-import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
+import { get, post, put, rub, fmtPhone, fmtTime, authedImage, ApiError } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
@@ -148,6 +150,16 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
   },[]);
   const searchRef=useRef<HTMLInputElement>(null);
   const workRef=useRef<HTMLElement>(null);
+  const dispatchSettings=useRef<HTMLDetailsElement>(null);
+  const navToggle=useRef<HTMLButtonElement>(null);
+  const openDispatchSettings=()=>{
+    const details=dispatchSettings.current;
+    const summary=details?.querySelector('summary');
+    if(!details||!summary)return;
+    details.open=true;
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'center',inline:'nearest'});
+  };
   const focusWork=()=>{
     const section=workRef.current;
     const heading=section?.querySelector<HTMLElement>('.admin-stage-head h2');
@@ -211,13 +223,18 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
         </div>
       </section>}
       <div className="admin-shell">
-        <button type="button" className="admin-nav-toggle" aria-controls="admin-section-navigation"
+        <button ref={navToggle} type="button" className="admin-nav-toggle" aria-controls="admin-section-navigation"
           aria-expanded={navOpen} onClick={() => setNavOpen(open => !open)}>
           <span><small>Разделы управления</small><b>{selected.name}</b></span>
           <span aria-hidden="true">{navOpen ? '−' : '+'}</span>
         </button>
         <nav id="admin-section-navigation" className={'admin-navigation' + (navOpen ? ' expanded' : '')}
-          aria-label="Разделы администрации">
+          aria-label="Разделы администрации" onKeyDown={event=>{
+            const toggle=navToggle.current;
+            if(event.key!=='Escape'||!navOpen||!toggle?.getClientRects().length)return;
+            event.preventDefault();event.stopPropagation();setNavOpen(false);
+            toggle.focus({preventScroll:true});toggle.scrollIntoView({block:'center',inline:'nearest'});
+          }}>
           <div className="admin-nav-intro"><b>Управление TrakSOS</b><span>Все рабочие инструменты в одном месте</span></div>
           <label className="admin-nav-search"><span className="label">Быстрый поиск раздела</span>
             <input className="field" type="search" placeholder="Например, заявки или страхование"
@@ -247,7 +264,7 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
             {tab === 'demand' && <OpsDashboard />}
             {tab === 'announcements' && <WorkerCommunications />}
             {tab === 'registry' && <AdminRegistry />}
-            {tab === 'search' && <Search />}
+            {tab === 'search' && <AdminGlobalSearch />}
             {tab === 'support' && <SupportQueue />}
             {tab === 'verify' && <Verify />}
             {tab === 'bases' && <AdminServices />}
@@ -265,8 +282,8 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
             {tab === 'cases' && <AdminCaseCenter />}
             {tab === 'orders' && <AllOrders />}
             {tab === 'dispatch' && <div className="stack">
-              <DispatcherDesk />
-              <details className="card">
+              <DispatcherDesk onOpenSettings={openDispatchSettings}/>
+              <details ref={dispatchSettings} className="card">
                 <summary>Настройки распределения и торгов</summary>
                 <Dispatch />
               </details>
@@ -440,25 +457,114 @@ export function Flagged() {
   );
 }
 
+type DispatchSnapshot={priorityFirst:boolean;ringSeconds:number;auctionMinutes:number;sosAuctionSeconds:number;offerFloor:number;offerCeil:number};
+async function readDispatchSnapshot():Promise<DispatchSnapshot>{
+  const response=await get('/api/admin/settings/dispatch/compare');
+  const d=response?.dispatch;
+  if(!d||Array.isArray(d)||typeof d.priorityFirst!=='boolean'||
+    ![d.ringSeconds,d.auctionMinutes,d.sosAuctionSeconds,d.offerFloor,d.offerCeil].every(Number.isFinite))
+    throw Error('Некорректный ответ настроек распределения');
+  return d;
+}
 function Dispatch() {
-  const settings = useLoad(() => get('/api/admin/settings'), []);
+  const {me}=useMe();
+  return <DispatchForAdmin key={me?.id??'signed-out'}/>;
+}
+function DispatchForAdmin(){
+  const settings = useLoad(readDispatchSnapshot,[]);
   const { busy, run } = useAction();
-  const [form, setForm] = useState<{auctionMinutes:string;sosAuctionSeconds:string;floor:string;ceil:string}|null>(null);
-  if (!settings.data) return <div className="stack"><Loading error={settings.error}/>{settings.error&&<button className="btn ghost" onClick={settings.reload}>Повторить загрузку настроек</button>}</div>;
-  const d = settings.data.dispatch;
-  const f = form ?? { auctionMinutes: String(d.auctionMinutes), sosAuctionSeconds: String(d.sosAuctionSeconds), floor: String(Math.round(d.offerFloor * 100)), ceil: String(Math.round(d.offerCeil * 100)) };
-  const save = (patch: unknown, text = 'Сохранено', clearDraft = true) => run(() => put('/api/admin/settings/dispatch', patch), text).then((r) => { if (r) { if(clearDraft)setForm(null); settings.reload(); } });
-  const num = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({...f,[k]:e.currentTarget.value});
-  const ranges={auctionMinutes:[1,Number.MAX_SAFE_INTEGER],sosAuctionSeconds:[30,Number.MAX_SAFE_INTEGER],floor:[50,100],ceil:[100,200]} as const;
-  const parsed=(k:keyof typeof f)=>rawWholeNumber(f[k],ranges[k][0],ranges[k][1]);
-  const valid=Object.keys(f).every(k=>parsed(k as keyof typeof f)!==null);
-  const fieldError=(k:keyof typeof f)=>parsed(k)===null;
-  const help=(k:keyof typeof f)=>fieldError(k)?<span className="note">Введите целое число {k==='floor'?'50–100':k==='ceil'?'100–200':'не меньше '+ranges[k][0]}.</span>:null;
+  const labels={auctionMinutes:'Обычная заявка, мин',sosAuctionSeconds:'SOS, секунд',offerFloor:'Пол цены, % обычной',offerCeil:'Потолок, %'} as const;
+  type Field=keyof typeof labels;
+  const [draft,setDraft]=useState<Partial<Record<Field,{text:string;expected:number}>>>({});
+  const [issue,setIssue]=useState('');
+  const [checked,setChecked]=useState(false);
+  const [rechecking,setRechecking]=useState(false);
+  const [uncertain,setUncertain]=useState<'priority'|'compare'|null>(null);
+  const operationLock=useRef(false);
+  const generation=useRef(0);
+  useEffect(()=>{
+    generation.current++;operationLock.current=false;
+    setDraft({});setRechecking(false);setUncertain(null);
+    return ()=>{generation.current++;};
+  },[]);
+  const readSettings=async()=>{
+    if(operationLock.current)return;
+    const owner=generation.current;
+    operationLock.current=true;setRechecking(true);
+    try{
+      if(!settings.data||settings.error){await settings.reload();return;}
+      const latest=await readDispatchSnapshot();
+      if(generation.current===owner){settings.setData(latest);setChecked(true);}
+    }catch{if(generation.current===owner){setChecked(false);setIssue('Не удалось перечитать настройки. Черновик сохранён.');}}
+    finally{if(generation.current===owner){operationLock.current=false;setRechecking(false);}}
+  };
+  if (!settings.data||settings.error) return <div className="stack">
+    {settings.error?<div role="alert" className="banner warn">{settings.error}</div>:<Loading/>}
+    {uncertain&&<p role="status" className="note">Результат записи не подтверждён. Новые изменения заблокированы до проверки настроек.</p>}
+    {settings.error&&<button type="button" className="btn ghost" disabled={rechecking||busy} onClick={()=>void readSettings()}>Повторить загрузку настроек</button>}
+  </div>;
+  const d = settings.data;
+  const keys=Object.keys(labels) as Field[];
+  const factor=(k:Field)=>k==='offerFloor'||k==='offerCeil'?100:1;
+  const display=(k:Field,value:number)=>String(Math.round(value*factor(k)));
+  const input=(k:Field)=>draft[k]?.text??display(k,d[k]);
+  const edited=keys.filter(k=>draft[k]&&input(k)!==display(k,draft[k]!.expected));
+  const blocked=busy||rechecking||!!uncertain;
+  const save = async (target:string,patch:unknown,text:string,clearDraft:boolean)=>{
+    if(operationLock.current||blocked)return;
+    const owner=generation.current;
+    operationLock.current=true;setRechecking(true);setChecked(false);
+    try{
+      const result=await run(async()=>{
+        try{await put(target,patch);return true;}
+        catch(e){
+          if(generation.current===owner)setIssue(e instanceof ApiError&&e.code==='settings_changed'
+            ?'Другой администратор изменил одно из полей. Ваши значения не сохранены.'
+            :'Результат сохранения не подтверждён. Не отправляйте ту же правку вслепую.');
+          throw e;
+        }
+      },text);
+      if(generation.current!==owner)return;
+      if(result===true){if(clearDraft)setDraft({});await settings.reload();}
+      else {
+        setUncertain(clearDraft?'compare':'priority');
+        if(!clearDraft)await settings.reload();
+      }
+    }finally{if(generation.current===owner){operationLock.current=false;setRechecking(false);}}
+  };
+  const ranges={auctionMinutes:[1,Number.MAX_SAFE_INTEGER],sosAuctionSeconds:[30,Number.MAX_SAFE_INTEGER],offerFloor:[50,100],offerCeil:[100,200]} as const;
+  const parsed=(k:Field)=>rawWholeNumber(input(k),ranges[k][0],ranges[k][1]);
+  const valid=edited.every(k=>parsed(k)!==null);
+  const saveDraft=()=>{
+    if(!valid||!edited.length)return;
+    const patch=Object.fromEntries(edited.map(k=>[k,parsed(k)!/factor(k)]));
+    const expected=Object.fromEntries(edited.map(k=>[k,draft[k]!.expected]));
+    void save('/api/admin/settings/dispatch/compare',{patch,expected},'Сохранено',true);
+  };
 
   return (
     <div className="stack">
-      <button className="opt" aria-pressed={d.priorityFirst} disabled={busy}
-        onClick={() => save({ priorityFirst: !d.priorityFirst }, d.priorityFirst ? 'Заявки сразу идут на общие торги' : 'Заявки сначала звонят вам', false)}>
+      {uncertain&&<div className="banner warn stack" role="alert">
+        <span>{issue} Сначала перечитайте настройки; повтор автоматически не отправляется.</span>
+        {checked&&edited.length>0&&<div>{edited.map(k=><div key={k}>{labels[k]}: сейчас <b>{display(k,d[k])}</b> · в черновике {input(k)}</div>)}</div>}
+        <button type="button" className="btn ghost small" disabled={rechecking||busy} onClick={()=>void readSettings()}>Перечитать настройки</button>
+        {(checked||uncertain==='priority')&&<button type="button" className="btn ghost small" disabled={rechecking||busy}
+          onClick={()=>{
+            if(operationLock.current)return;
+            if(uncertain==='priority'){
+              if(!window.confirm('Проверили текущее состояние? Разрешить новое изменение?'))return;
+            }else{
+              if(edited.length&&!window.confirm('Сбросить черновик и открыть актуальные настройки?'))return;
+              setDraft({});
+            }
+            setUncertain(null);setIssue('');setChecked(false);
+          }}>
+          {uncertain==='priority'?'Разрешить новое изменение':edited.length?'Сбросить черновик и продолжить':'Продолжить с актуальными настройками'}
+        </button>}
+      </div>}
+      {rechecking&&<p role="status" className="note">Сверяем настройки распределения…</p>}
+      <button className="opt" aria-pressed={d.priorityFirst} disabled={blocked}
+        onClick={() => save('/api/admin/settings/dispatch',{ priorityFirst: !d.priorityFirst }, d.priorityFirst ? 'Заявки сразу идут на общие торги' : 'Заявки сначала звонят вам', false)}>
         <div className="between"><b>Сначала заявки нам</b><span className={`pill ${d.priorityFirst ? 'good' : ''}`}>{d.priorityFirst ? 'Включено' : 'Выключено'}</span></div>
         <small>{d.priorityFirst
           ? `Каждая заявка сначала ${d.ringSeconds} секунд звонит исполнителям с пометкой «Первый в очереди» (вкладка «Люди»), потом уходит на торги.`
@@ -467,22 +573,18 @@ function Dispatch() {
 
       <div className="card">
         <b>Торги</b>
-        <div className="grid2">
-          <label className="stack" style={{ gap: 6 }}><span className="label">Обычная заявка, мин</span>
-            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={busy} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
-          <label className="stack" style={{ gap: 6 }}><span className="label">SOS, секунд</span>
-            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={busy} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
-        </div>
-        <div className="grid2">
-          <label className="stack" style={{ gap: 6 }}><span className="label">Пол цены, % обычной</span>
-            <input className="field" inputMode="numeric" value={f.floor} disabled={busy} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
-          <label className="stack" style={{ gap: 6 }}><span className="label">Потолок, %</span>
-            <input className="field" inputMode="numeric" value={f.ceil} disabled={busy} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
-        </div>
-        {form&&!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
-        <span className="note">SOS: если клиент не выбрал за это время, назначаем лучшего из «Рекомендуем». Пол не даёт цене упасть до дна.</span>
-        <button className="btn" disabled={busy || !form || !valid}
-          onClick={() => {if(valid)void save({ auctionMinutes: parsed('auctionMinutes'), sosAuctionSeconds: parsed('sosAuctionSeconds'), offerFloor: parsed('floor')!/100, offerCeil: parsed('ceil')!/100 });}}>Сохранить</button>
+        <div className="grid2">{keys.map(k=><label key={k} className="stack" style={{gap:6}}>
+          <span className="label">{labels[k]}</span>
+          <input className="field" inputMode="numeric" value={input(k)} disabled={blocked}
+            aria-invalid={parsed(k)===null} onChange={event=>{
+              const text=event.currentTarget.value;
+              setDraft(old=>({...old,[k]:{text,expected:old[k]?.expected??d[k]}}));
+            }}/>
+          {parsed(k)===null&&<span className="note">Введите целое число {k==='offerFloor'?'50–100':k==='offerCeil'?'100–200':'не меньше '+ranges[k][0]}.</span>}
+        </label>)}</div>
+        {!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
+        <span className="note">SOS: исполнитель выбирается клиентом. Окончание времени сбора предложений не означает автоназначение. Пол не даёт цене упасть до дна.</span>
+        <button className="btn" disabled={blocked||!edited.length||!valid} onClick={saveDraft}>Сохранить</button>
       </div>
     </div>
   );
@@ -556,7 +658,7 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
   const review = (status: 'approved' | 'rejected') =>
     run(() => post(`/api/admin/documents/${d.id}`, status === 'rejected' ? { status, note:note.trim() } : { status }), status === 'approved' ? 'Принято' : 'Попросили переснять').then((r) => r && onDone());
   return (
-    <div className="stack" style={{ gap: 6, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
+    <div className="stack" onFocusCapture={e=>keepQueueControlVisible(e.target as HTMLElement)} style={{ gap: 6, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
       <div className="between">
         <b style={{ fontSize: 14 }}>{d.name}</b>
         <span className={`pill ${d.status === 'approved' ? 'good' : d.status === 'rejected' ? 'bad' : ''}`}>
@@ -578,41 +680,6 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
           <button className="btn small" disabled={busy||!photoReady||photoError} onClick={() => review('approved')}>Принять</button>
         </div>
       ))}
-    </div>
-  );
-}
-
-// Поиск по всему -------------------------------------------------------------
-
-function Search() {
-  const [q, setQ] = useState('');
-  const [res, setRes] = useState<any>(null);
-  const { busy, run } = useAction();
-  const find = async () => { const r = await run(() => get(`/api/admin/search?q=${encodeURIComponent(q)}`), null); if (r) setRes(r); };
-  return (
-    <div className="stack">
-      <form className="compose" onSubmit={(e) => { e.preventDefault(); find(); }}>
-        <input className="field" autoFocus placeholder="Телефон, имя, компания, № заявки, госномер" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn small" disabled={busy || q.trim().length < 2}>Найти</button>
-      </form>
-      {res && !res.users.length && !res.orders.length && <div className="empty">Ничего не нашлось</div>}
-      {res?.orders.map((o: any) => (
-        <a key={o.id} href={`#/order/${o.id}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <b>Заявка №{o.number} · {SERVICES[o.service]?.name}</b><span className="note">{STATUS[o.status]?.name} · {fmtTime(o.created_at)}</span>
-        </a>
-      ))}
-      {res?.users.length > 0 && (
-        <div className="rows">{res.users.map((u: any) => (
-          <a key={u.id} href={`#/admin/user/${u.id}`} className="list-item">
-            <div className="stack" style={{ gap: 2 }}>
-              <b>{u.name ?? 'Без имени'}{u.company_name ? ` · ${u.company_name}` : ''}</b>
-              <span className="note">{fmtPhone(u.phone)} · {u.roles.join(', ')}{u.kind ? ` · проверка: ${u.verification}` : ''}</span>
-            </div>
-            {u.status === 'blocked' ? <span className="pill bad">Заблокирован</span> : <span className="note">→</span>}
-          </a>
-        ))}</div>
-      )}
-      {!res && <span className="note">Карточка человека: профиль и персональная цена, заявки, машины, баланс исполнителя, отзывы, платежи и возвраты, журнал.</span>}
     </div>
   );
 }

@@ -42,10 +42,19 @@ export function registerTrailers(r:Router,db:Db){
   // Past fleet movements are owner-only. Drivers receive current trailer only.
   const t=await db.one('select id from garage_trailers where owner_id=$1 and id=$2',[c.user.id,id]);
   if(!t||c.user.owner_id||!c.user.roles.includes('client')||c.user.roles.includes('driver'))throw notFound();
-  return {items:await db.query(`select g.id,g.truck_id,g.started_at,g.ended_at,
+  const after=c.query.get('after');
+  const cursor=after===null?null:parse(z.string().uuid(),after);
+  if(cursor&&!await db.one('select id from garage_couplings where id=$1 and owner_id=$2 and trailer_id=$3',[cursor,c.user.id,id]))
+   throw conflict('coupling_history_changed','История изменилась. Перечитайте список с начала.');
+  const rows=await db.query<{id:string}>(`select g.id,g.truck_id,g.started_at,g.ended_at,
     case when v.id is not null then concat_ws(' · ',v.brand,v.model,v.plate) end as truck_label
     from garage_couplings g left join vehicles v on v.id=g.truck_id and v.owner_id::text=g.owner_id
-    where g.owner_id=$1 and g.trailer_id=$2 order by g.started_at desc,g.id desc limit 100`,[c.user.id,id])};
+    left join garage_couplings point on point.id=$3::uuid and point.owner_id=g.owner_id and point.trailer_id=g.trailer_id
+    where g.owner_id=$1 and g.trailer_id=$2
+    and ($3::uuid is null or (g.started_at<point.started_at or (g.started_at=point.started_at and g.id>point.id)))
+    order by g.started_at desc,g.id asc limit 101`,[c.user.id,id,cursor]);
+  const items=rows.slice(0,100);
+  return {items,next:rows.length>100?items[items.length-1].id:null};
  });
  r.post('/api/me/mini-trailers/:id/coupling',true,async(c:AuthedCtx)=>{
   const id=parse(z.string().uuid(),c.params.id),b=parse(couplingInput,c.body);

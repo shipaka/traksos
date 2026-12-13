@@ -1,0 +1,1734 @@
+{
+  "status": "editorial_pointer_no_import",
+  "blocks": [
+    {
+      "key": "cylinders",
+      "name": "Цилиндры и опоры",
+      "pr": 1346,
+      "head": "783387dfaac5b41dc2300d690460174156cc74a8",
+      "blob": "e00119d78e150cf985a2c20f43e92059efcbfda7",
+      "path": "docs/editorial/hyva-tipping-cylinder-identity-20261212/index.json",
+      "count": 102,
+      "link": "https://github.com/shipaka/traksos/blob/783387dfaac5b41dc2300d690460174156cc74a8/docs/editorial/hyva-tipping-cylinder-identity-20261212/index.json"
+    },
+    {
+      "key": "valves-tanks",
+      "name": "Клапаны, баки и фильтры",
+      "pr": 1350,
+      "head": "c6ea12f1fad0edc6e5762e7c658476bdd49ffb7a",
+      "blob": "49d4782887a7cf4a076d588a3f0c6f45a8d06a7c",
+      "path": "docs/editorial/hyva-tipping-valve-tank-identity-20261212/index.json",
+      "count": 93,
+      "link": "https://github.com/shipaka/traksos/blob/c6ea12f1fad0edc6e5762e7c658476bdd49ffb7a/docs/editorial/hyva-tipping-valve-tank-identity-20261212/index.json"
+    },
+    {
+      "key": "pumps-pto",
+      "name": "Насосы и КОМ",
+      "pr": 1354,
+      "head": "4acd62891ccb1e6a8531ad0ce36ddc0f4362117c",
+      "blob": "c513b01437acb6e0a11ee2a6c27aaf1744100c10",
+      "path": "docs/editorial/hyva-pto-pump-identity-20261212/index.json",
+      "count": 62,
+      "link": "https://github.com/shipaka/traksos/blob/4acd62891ccb1e6a8531ad0ce36ddc0f4362117c/docs/editorial/hyva-pto-pump-identity-20261212/index.json"
+    },
+    {
+      "key": "controls-lines",
+      "name": "Управление и соединения",
+      "pr": 1358,
+      "head": "12c27d5b36b457ba21818adca3907f59b377cbc8",
+      "blob": "c65f7ade7d070e4b5cc5dc6288b1573082353328",
+      "path": "docs/editorial/hyva-controls-connections-20261212/index.json",
+      "count": 76,
+      "link": "https://github.com/shipaka/traksos/blob/12c27d5b36b457ba21818adca3907f59b377cbc8/docs/editorial/hyva-controls-connections-20261212/index.json"
+    }
+  ],
+  "parts": {
+    "14015050": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14015070": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14015075": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14015076": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14015077": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14015221": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14015222": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14015223": {
+      "block": "valves-tanks",
+      "family": "tank_RM",
+      "page": 32
+    },
+    "14016504": {
+      "block": "valves-tanks",
+      "family": "tank_CM",
+      "page": 32
+    },
+    "14016509": {
+      "block": "valves-tanks",
+      "family": "tank_CM",
+      "page": 32
+    },
+    "14016518": {
+      "block": "valves-tanks",
+      "family": "tank_CM",
+      "page": 32
+    },
+    "14016519": {
+      "block": "valves-tanks",
+      "family": "tank_CM",
+      "page": 32
+    },
+    "14016580": {
+      "block": "valves-tanks",
+      "family": "tank_CM",
+      "page": 32
+    },
+    "14016581": {
+      "block": "valves-tanks",
+      "family": "tank_CM",
+      "page": 32
+    },
+    "14017254": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14017258": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14017262": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14017266": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14018270": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14018272": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14018274": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14018276": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14018292": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14020166": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 31
+    },
+    "14020167": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 31
+    },
+    "14020530": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14021010": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14021013": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14021014": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14021023": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14021024": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14021025": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14022115": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14022116": {
+      "block": "valves-tanks",
+      "family": "tank_SM",
+      "page": 31
+    },
+    "14221615": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14221620": {
+      "block": "valves-tanks",
+      "family": "tank_mount_reference",
+      "page": 32
+    },
+    "14500492": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14500589": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14535328": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14562005": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562010": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562015": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562030": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562036": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562091": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562093": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562095": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14562325": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14563028": {
+      "block": "pumps-pto",
+      "family": "gear-3h",
+      "page": 23
+    },
+    "14563033": {
+      "block": "pumps-pto",
+      "family": "gear-3h",
+      "page": 23
+    },
+    "14563034": {
+      "block": "pumps-pto",
+      "family": "gear-3h",
+      "page": 23
+    },
+    "14563043": {
+      "block": "pumps-pto",
+      "family": "gear-3h",
+      "page": 23
+    },
+    "14563052": {
+      "block": "pumps-pto",
+      "family": "gear-3h",
+      "page": 23
+    },
+    "14563061": {
+      "block": "pumps-pto",
+      "family": "gear-3h",
+      "page": 23
+    },
+    "14563082": {
+      "block": "pumps-pto",
+      "family": "gear-3h",
+      "page": 23
+    },
+    "14569223": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14569225": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14569300": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14569305": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14569310": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14569315": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14569320": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14569325": {
+      "block": "pumps-pto",
+      "family": "piston-single",
+      "page": 25
+    },
+    "14571224": {
+      "block": "pumps-pto",
+      "family": "gear-4h",
+      "page": 23
+    },
+    "14600100": {
+      "block": "pumps-pto",
+      "family": "gear-seal",
+      "page": 23
+    },
+    "14624850": {
+      "block": "pumps-pto",
+      "family": "gear-seal",
+      "page": 23
+    },
+    "14700506": {
+      "block": "valves-tanks",
+      "family": "pneumatic_ko",
+      "page": 30
+    },
+    "14700575": {
+      "block": "valves-tanks",
+      "family": "pneumatic_ko",
+      "page": 30
+    },
+    "14720171": {
+      "block": "valves-tanks",
+      "family": "hydraulic_ko",
+      "page": 30
+    },
+    "14720211": {
+      "block": "valves-tanks",
+      "family": "hydraulic_ko",
+      "page": 30
+    },
+    "14735208": {
+      "block": "valves-tanks",
+      "family": "valve_parts",
+      "page": 27
+    },
+    "14750430": {
+      "block": "controls-lines",
+      "family": "flat-control",
+      "page": 35
+    },
+    "14750440": {
+      "block": "controls-lines",
+      "family": "flat-control",
+      "page": 35
+    },
+    "14750455": {
+      "block": "controls-lines",
+      "family": "flat-control",
+      "page": 35
+    },
+    "14750460": {
+      "block": "controls-lines",
+      "family": "flat-control",
+      "page": 35
+    },
+    "14750511": {
+      "block": "controls-lines",
+      "family": "flat-mount-kit",
+      "page": 35
+    },
+    "14750512": {
+      "block": "controls-lines",
+      "family": "flat-mount-kit",
+      "page": 35
+    },
+    "14750513": {
+      "block": "controls-lines",
+      "family": "flat-mount-kit",
+      "page": 35
+    },
+    "14767111": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767113": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767115": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767117": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767119": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767122": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767125": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767128": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767135": {
+      "block": "valves-tanks",
+      "family": "ht1220",
+      "page": 29
+    },
+    "14767213": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767215": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767217": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767219": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767222": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767225": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767263": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767265": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767267": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767269": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767272": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767275": {
+      "block": "valves-tanks",
+      "family": "ht1150",
+      "page": 27
+    },
+    "14767620": {
+      "block": "valves-tanks",
+      "family": "tipping_pneumatic",
+      "page": 30
+    },
+    "14772135": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772150": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772170": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772190": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772200": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772220": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772250": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772280": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14772350": {
+      "block": "valves-tanks",
+      "family": "relief_cartridge",
+      "page": 27
+    },
+    "14780351": {
+      "block": "valves-tanks",
+      "family": "filter_housing",
+      "page": 33
+    },
+    "14780352": {
+      "block": "valves-tanks",
+      "family": "filter_housing",
+      "page": 33
+    },
+    "14780353": {
+      "block": "valves-tanks",
+      "family": "filter_housing",
+      "page": 33
+    },
+    "14780358": {
+      "block": "valves-tanks",
+      "family": "filter_housing",
+      "page": 33
+    },
+    "14780980": {
+      "block": "valves-tanks",
+      "family": "ball",
+      "page": 30
+    },
+    "14780981": {
+      "block": "valves-tanks",
+      "family": "ball",
+      "page": 30
+    },
+    "14789483": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14789486": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14789504": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14789510": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14789530": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14789549": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14789553": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790002": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790026": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790038": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790040": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790051": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790063": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790075": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790087": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790707": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790710": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790712": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790715": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790720": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790725": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790730": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790735": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790740": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790745": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14790750": {
+      "block": "controls-lines",
+      "family": "pressure-hose",
+      "page": 36
+    },
+    "14795103": {
+      "block": "controls-lines",
+      "family": "suction-hose",
+      "page": 36
+    },
+    "14795120": {
+      "block": "controls-lines",
+      "family": "suction-hose",
+      "page": 36
+    },
+    "14795853": {
+      "block": "controls-lines",
+      "family": "suction-hose",
+      "page": 36
+    },
+    "14796600": {
+      "block": "controls-lines",
+      "family": "suction-hose-clamp",
+      "page": 36
+    },
+    "14796612": {
+      "block": "controls-lines",
+      "family": "suction-hose-clamp",
+      "page": 36
+    },
+    "14844010": {
+      "block": "valves-tanks",
+      "family": "valve_parts",
+      "page": 27
+    },
+    "14895923": {
+      "block": "valves-tanks",
+      "family": "filter_plate",
+      "page": 33
+    },
+    "14895924": {
+      "block": "valves-tanks",
+      "family": "filter_plate",
+      "page": 33
+    },
+    "14895925": {
+      "block": "valves-tanks",
+      "family": "filter_plate",
+      "page": 33
+    },
+    "14895926": {
+      "block": "valves-tanks",
+      "family": "filter_plate",
+      "page": 33
+    },
+    "14896992": {
+      "block": "valves-tanks",
+      "family": "return_filter_element",
+      "page": 33
+    },
+    "70124230": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70125364": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70524210": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70525390": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70525408": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70526450": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70526490": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70526528": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70526580": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70526718": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70527550": {
+      "block": "cylinders",
+      "family": "front-cover",
+      "page": 14
+    },
+    "70544230": {
+      "block": "cylinders",
+      "family": "front-eye",
+      "page": 15
+    },
+    "70545296": {
+      "block": "cylinders",
+      "family": "front-eye",
+      "page": 15
+    },
+    "70545360": {
+      "block": "cylinders",
+      "family": "front-eye",
+      "page": 15
+    },
+    "70546526": {
+      "block": "cylinders",
+      "family": "front-eye",
+      "page": 15
+    },
+    "70546556": {
+      "block": "cylinders",
+      "family": "front-eye",
+      "page": 15
+    },
+    "70546584": {
+      "block": "cylinders",
+      "family": "front-eye",
+      "page": 15
+    },
+    "70547602": {
+      "block": "cylinders",
+      "family": "front-eye",
+      "page": 15
+    },
+    "71404203": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71404365": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71404421": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71404537": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71405291": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71405421": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71405439": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71405537": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71405623": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71405681": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71405709": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71406439": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71406509": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71406537": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71406852": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71407511": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71407681": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71407909": {
+      "block": "cylinders",
+      "family": "under-medium",
+      "page": 17
+    },
+    "71418297": {
+      "block": "cylinders",
+      "family": "under-light",
+      "page": 17
+    },
+    "71418349": {
+      "block": "cylinders",
+      "family": "under-light",
+      "page": 17
+    },
+    "71418441": {
+      "block": "cylinders",
+      "family": "under-light",
+      "page": 17
+    },
+    "71423281": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71424471": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71425181": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71425301": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71426431": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71426451": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71427531": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71427981": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71428541": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71428545": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71428551": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71428571": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71428611": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71428621": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71429201": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71429301": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71429401": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71429441": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71429781": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71429801": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "71429851": {
+      "block": "cylinders",
+      "family": "under-heavy",
+      "page": 16
+    },
+    "73104011": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104021": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104023": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104031": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104033": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104041": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104043": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104051": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73104053": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73105035": {
+      "block": "cylinders",
+      "family": "under-bracket-weld",
+      "page": 17
+    },
+    "73105036": {
+      "block": "cylinders",
+      "family": "under-bracket-weld",
+      "page": 17
+    },
+    "73105037": {
+      "block": "cylinders",
+      "family": "under-bracket-weld",
+      "page": 17
+    },
+    "73105038": {
+      "block": "cylinders",
+      "family": "under-bracket-weld",
+      "page": 17
+    },
+    "73105039": {
+      "block": "cylinders",
+      "family": "under-bracket-weld",
+      "page": 17
+    },
+    "73105071": {
+      "block": "cylinders",
+      "family": "under-bracket-bolt",
+      "page": 17
+    },
+    "73105073": {
+      "block": "cylinders",
+      "family": "under-bracket-bolt",
+      "page": 17
+    },
+    "73105076": {
+      "block": "cylinders",
+      "family": "under-bracket-bolt",
+      "page": 17
+    },
+    "73105079": {
+      "block": "cylinders",
+      "family": "under-bracket-bolt",
+      "page": 17
+    },
+    "73209014": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209015": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209016": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209024": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209025": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209026": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209034": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209035": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "73209036": {
+      "block": "cylinders",
+      "family": "under-cradle",
+      "page": 18
+    },
+    "01206801": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206813": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206825": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206837": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206849": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206850": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206862": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206874": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01206898": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01313848": {
+      "block": "controls-lines",
+      "family": "bonded-seal",
+      "page": 37
+    },
+    "01317987": {
+      "block": "valves-tanks",
+      "family": "filter_adapter",
+      "page": 33
+    },
+    "01319880": {
+      "block": "valves-tanks",
+      "family": "relief_valve",
+      "page": 30
+    },
+    "01319885": {
+      "block": "valves-tanks",
+      "family": "relief_valve",
+      "page": 30
+    },
+    "01319890": {
+      "block": "valves-tanks",
+      "family": "relief_valve",
+      "page": 30
+    },
+    "01331605": {
+      "block": "controls-lines",
+      "family": "screwed-coupling",
+      "page": 37
+    },
+    "01332500": {
+      "block": "controls-lines",
+      "family": "coupling-mounting-plate",
+      "page": 37
+    },
+    "01332569": {
+      "block": "controls-lines",
+      "family": "coupling-mounting-plate",
+      "page": 37
+    },
+    "01332600": {
+      "block": "controls-lines",
+      "family": "screwed-coupling",
+      "page": 37
+    },
+    "01332610": {
+      "block": "controls-lines",
+      "family": "dust-cap",
+      "page": 37
+    },
+    "01332625": {
+      "block": "controls-lines",
+      "family": "screwed-coupling",
+      "page": 37
+    },
+    "01332630": {
+      "block": "controls-lines",
+      "family": "screwed-coupling",
+      "page": 37
+    },
+    "01332635": {
+      "block": "controls-lines",
+      "family": "dust-cap",
+      "page": 37
+    },
+    "01506181": {
+      "block": "cylinders",
+      "family": "front-bracket",
+      "page": 15
+    },
+    "01506777": {
+      "block": "cylinders",
+      "family": "front-bracket",
+      "page": 15
+    },
+    "01509130": {
+      "block": "cylinders",
+      "family": "front-bracket",
+      "page": 15
+    },
+    "01509131": {
+      "block": "cylinders",
+      "family": "front-bracket",
+      "page": 15
+    },
+    "02050010H": {
+      "block": "pumps-pto",
+      "family": "pump-adaptor",
+      "page": 23
+    },
+    "02050531H": {
+      "block": "pumps-pto",
+      "family": "pto-adaptor",
+      "page": 21
+    },
+    "02090469H": {
+      "block": "pumps-pto",
+      "family": "pto",
+      "page": 21
+    },
+    "02090470H": {
+      "block": "pumps-pto",
+      "family": "pto",
+      "page": 21
+    },
+    "021211071": {
+      "block": "pumps-pto",
+      "family": "pto",
+      "page": 21
+    },
+    "021211075": {
+      "block": "pumps-pto",
+      "family": "pto",
+      "page": 21
+    },
+    "021211076": {
+      "block": "pumps-pto",
+      "family": "pto",
+      "page": 21
+    },
+    "021215010": {
+      "block": "pumps-pto",
+      "family": "pto",
+      "page": 21
+    },
+    "021215022": {
+      "block": "pumps-pto",
+      "family": "pto",
+      "page": 21
+    },
+    "021301000": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021307002": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021313000": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021313001": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021313010": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021314000": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021314002": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021314004": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021314005": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021314049": {
+      "block": "pumps-pto",
+      "family": "quill_shaft",
+      "page": 21
+    },
+    "021415006": {
+      "block": "pumps-pto",
+      "family": "pump-adaptor",
+      "page": 23
+    },
+    "021415022": {
+      "block": "pumps-pto",
+      "family": "pump-adaptor",
+      "page": 23
+    },
+    "021416001": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "021418011": {
+      "block": "valves-tanks",
+      "family": "diverter",
+      "page": 30
+    },
+    "021419601": {
+      "block": "pumps-pto",
+      "family": "pump-adaptor",
+      "page": 23
+    },
+    "021419605": {
+      "block": "pumps-pto",
+      "family": "pump-adaptor",
+      "page": 23
+    },
+    "021430005": {
+      "block": "pumps-pto",
+      "family": "pto-adaptor",
+      "page": 21
+    },
+    "021457000": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "021461000": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "021463000": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "021464000": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "021464002": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "021464004": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "021465006": {
+      "block": "pumps-pto",
+      "family": "mount_kit",
+      "page": 21
+    },
+    "02460001": {
+      "block": "pumps-pto",
+      "family": "gear-seal",
+      "page": 23
+    },
+    "02460005": {
+      "block": "pumps-pto",
+      "family": "gear-seal",
+      "page": 23
+    },
+    "02460007": {
+      "block": "pumps-pto",
+      "family": "gear-seal",
+      "page": 23
+    },
+    "08102116": {
+      "block": "valves-tanks",
+      "family": "breather",
+      "page": 33
+    },
+    "08102117": {
+      "block": "valves-tanks",
+      "family": "breather_element",
+      "page": 33
+    },
+    "08102121": {
+      "block": "valves-tanks",
+      "family": "level_indicator",
+      "page": 33
+    },
+    "08102864T": {
+      "block": "cylinders",
+      "family": "body-clamp",
+      "page": 15
+    },
+    "08280071A": {
+      "block": "valves-tanks",
+      "family": "breather_extension",
+      "page": 33
+    },
+    "09223001": {
+      "block": "controls-lines",
+      "family": "suction-hose-clamp",
+      "page": 36
+    },
+    "14750119K": {
+      "block": "controls-lines",
+      "family": "air-tube-kit",
+      "page": 34
+    },
+    "14750644H": {
+      "block": "controls-lines",
+      "family": "air-control-147506",
+      "page": 34
+    },
+    "14750646H": {
+      "block": "controls-lines",
+      "family": "air-control-147506",
+      "page": 34
+    },
+    "14750650H": {
+      "block": "controls-lines",
+      "family": "air-control-147506",
+      "page": 34
+    },
+    "14750652H": {
+      "block": "controls-lines",
+      "family": "air-control-147506",
+      "page": 34
+    },
+    "14750665H": {
+      "block": "controls-lines",
+      "family": "air-control-147506",
+      "page": 34
+    },
+    "14750667H": {
+      "block": "controls-lines",
+      "family": "air-control-147506",
+      "page": 34
+    },
+    "14751082H": {
+      "block": "controls-lines",
+      "family": "panel-control",
+      "page": 34
+    },
+    "14752532H": {
+      "block": "controls-lines",
+      "family": "control-mount",
+      "page": 34
+    },
+    "14752535H": {
+      "block": "controls-lines",
+      "family": "mount-kit",
+      "page": 34
+    },
+    "14799000A": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14799005A": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14799015A": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14799020A": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14799025A": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14799050A": {
+      "block": "controls-lines",
+      "family": "suction-adaptor",
+      "page": 38
+    },
+    "14897167T": {
+      "block": "cylinders",
+      "family": "body-clamp",
+      "page": 15
+    },
+    "71907430K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71907540K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71907541K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71907650K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71907651K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71908540K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71908640K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71908650K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    },
+    "71908651K": {
+      "block": "cylinders",
+      "family": "front-seal-kit",
+      "page": 15
+    }
+  },
+  "held_identity": {
+    "14569000": "pumps-pto",
+    "14569001": "pumps-pto",
+    "14569004": "pumps-pto",
+    "14569005": "pumps-pto",
+    "14569006": "pumps-pto",
+    "14569007": "pumps-pto",
+    "14569016": "pumps-pto",
+    "14569017": "pumps-pto",
+    "14569020": "pumps-pto",
+    "14569025": "pumps-pto",
+    "14767172": "valves-tanks",
+    "14767175": "valves-tanks",
+    "02090471H": "pumps-pto"
+  },
+  "held_reference": {
+    "01331630": {
+      "block": "controls-lines",
+      "carrier": "01332635",
+      "nearby": "01332630"
+    }
+  }
+}

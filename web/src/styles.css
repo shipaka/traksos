@@ -1790,3 +1790,114 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
   .app:not(.guest-app) .support-list-page .list-item > .stack{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
   .app:not(.guest-app) .support-list-page .list-item > .pill{flex:0 0 auto;}
 }
+
+/* Keep the selected support queue readable over both legacy role palettes. */
+.app:not(.guest-app) .support-ticket-queue button.seg.support-list-filter[aria-pressed="true"] {
+  background: #9b311b !important;
+  color: #fff !important;
+  border-color: #ff9264 !important;
+}
+.app .support-ticket-queue button.support-list-filter:focus-visible {
+  outline: 2px solid #ffd29d;
+  outline-offset: 3px;
+}
+
+/* Only the authorized message control; send and retry share this element. */
+.app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:not(:disabled) {
+  color:#14202c!important;background:#fa8b39!important;border-color:#fa8b39!important;
+  min-height:44px;white-space:normal;text-align:center;transition:none!important;
+}
+@media (hover:hover) {
+  .app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:not(:disabled):hover {
+    color:#14202c!important;background:#ffa155!important;border-color:#ffa155!important;
+  }
+}
+.app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:not(:disabled):active {
+  color:#14202c!important;background:#f27b2f!important;border-color:#f27b2f!important;
+}
+.app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:focus-visible {
+  outline:2px solid #ffe4c5!important;outline-offset:3px;
+}
+
+/* Keep the approved amber action while making moderator confirmation legible. */
+.app .btn.moderator-case-confirm:not(:disabled) {
+  color: #141221 !important;
+  background: linear-gradient(115deg, #ed6724, #fb8835) !important;
+}
+.app .btn.moderator-case-confirm:not(:disabled):hover {
+  background: linear-gradient(115deg, #f67837, #ffa14a) !important;
+}
+@media(min-width:900px){
+  .app[class*="role-"] .desktop-content .btn.moderator-case-confirm:not(.ghost):not(.bad):not(.good):not([disabled]) {
+    color: #141221 !important;
+  }
+}
+
+/* Only the user's appeal/review composer, not the moderator decision form. */
+.app:not(.guest-app)[class*="role-"] main .card:not(.empty) button.btn.moderation-own-submit:not(:disabled),
+.app:not(.guest-app)[class*="role-"] main .card:not(.empty) button.btn.moderation-own-submit:not(:disabled):hover,
+.app:not(.guest-app)[class*="role-"] main .card:not(.empty) button.btn.moderation-own-submit:not(:disabled):active {
+  color: #17212c !important; background: #fa8b39 !important; border-color: #ffaf73;
+}
+.app:not(.guest-app) .btn.moderation-own-submit:focus-visible {
+  outline: 2px solid #ffd198; outline-offset: 3px;
+}
+
+.app:not(.guest-app)[class*="role-"] main .masterWorkTemplates.stack form.card button.btn.masterWorkTemplateSave:not(:disabled),
+.app:not(.guest-app)[class*="role-"] main .masterWorkTemplates.stack form.card button.btn.masterWorkTemplateSave:not(:disabled):hover,
+.app:not(.guest-app)[class*="role-"] main .masterWorkTemplates.stack form.card button.btn.masterWorkTemplateSave:not(:disabled):active {
+  background: #ffba68 !important;
+  color: #242025 !important;
+}
+.masterWorkTemplates :is(button,[tabindex="-1"]):focus-visible {
+  outline: 2px solid #ffba68;
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+
+
+/* Public Air composer: give the draft space and keep actions sized to content. */
+.driver-air-composer{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px;align-items:end;min-width:0}
+.driver-air-composer > textarea.field{
+  width:100%;min-width:0;min-height:66px;resize:vertical;line-height:1.45;
+  background:#102f41;color:#f0f8ff;border-color:#587d91;
+}
+.driver-air-composer > .btn[type="submit"]{width:auto!important;min-width:44px;min-height:44px;padding-inline:12px;align-self:end}
+.driver-air-composer > .driver-air-send-state{grid-column:1/-1;min-width:0}
+.driver-air-send-state p:empty{margin:0}
+.driver-air-send-state .row{flex-wrap:wrap}
+@media(max-width:420px){.driver-air-composer > .btn[type="submit"]{font-size:12px;padding-inline:9px}}
+html.traksos-browser .driver-air-composer > .btn[type="submit"]:enabled{
+  background:#f7af70!important;color:#221b16!important;border-color:#ffc692!important;
+}
+html.traksos-browser .driver-air-composer > .btn[type="submit"]:enabled:hover{background:#ffbf88!important}
+html.traksos-browser .app:not(.guest-app) .driver-air-composer > textarea.field{
+  background:#102f41!important;color:#f0f8ff!important;caret-color:#f0f8ff;
+}
+html.traksos-browser .driver-air-composer > textarea.field::placeholder{color:#abd2e7}
+html.traksos-browser .driver-air-composer > .btn[type="submit"]:disabled{
+  background:#1e3b4e!important;color:#c1d9e7!important;border-color:#587181!important;opacity:.82;
+}
+
+/* Browser account drawer: retain the existing links and ordinary disclosure
+   keyboard behaviour; native WebView keeps its approved separate layout. */
+.account-menu .web-cabinet-menu{gap:5px}
+.web-cabinet-menu-group{min-width:0;flex-shrink:0;border:1px solid #315164;border-radius:9px;background:#102b3c;color:#eaf7ff}
+.web-cabinet-menu-group>summary{
+  display:grid;grid-template-columns:24px minmax(0,1fr) 15px;align-items:center;gap:8px;
+  min-height:44px;padding:5px 8px;list-style:none;border-radius:8px;cursor:pointer;
+  font-size:13px;font-weight:720;overflow-wrap:anywhere;
+}
+.web-cabinet-menu-group>summary::-webkit-details-marker{display:none}
+.web-cabinet-menu-group>summary:hover{background:#1b3c50}
+.web-cabinet-menu-group[open]>summary{background:#1b3c50;color:#ffe1c1}
+.web-cabinet-menu-group>summary:focus-visible{outline:2px solid #ffbc79;outline-offset:-2px}
+.web-cabinet-menu-icon{display:grid;place-items:center;color:#ffbe83}
+.web-cabinet-menu-arrow{font-size:17px;text-align:center;transition:transform .16s ease}
+.web-cabinet-menu-group[open] .web-cabinet-menu-arrow{transform:rotate(180deg)}
+.web-cabinet-menu-links{padding:3px 4px 4px}
+.account-menu nav.web-cabinet-menu .web-cabinet-menu-links a{
+  min-height:44px;padding:7px 9px;color:#e6f4fd;font-size:13px;overflow-wrap:anywhere;
+}
+.account-menu nav.web-cabinet-menu .web-cabinet-menu-links a[aria-current="page"]{background:#20495c;color:#fff}
+@media(prefers-reduced-motion:reduce){.web-cabinet-menu-arrow{transition:none}}

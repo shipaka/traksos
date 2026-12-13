@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="492" viewBox="0 0 320 492" role="img" aria-labelledby="t d">
+<title id="t">Редакторский указатель для Iveco LA / UDS DCU15</title>
+<desc id="d">Раздельные указатели V74, p910vC241 и строк без версии.</desc>
+<rect width="320" height="492" rx="14" fill="#121c28"/>
+<g font-family="system-ui, sans-serif">
+<rect x="14" y="15" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="37" fill="#ffd198" font-size="16" font-weight="650">Iveco LA · UDS DCU15</text>
+<text x="25" y="55" fill="#d2dfec" font-size="13" font-weight="410">ET-TN-440-24v32 · страницы 14–16</text>
+<rect x="14" y="91" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="113" fill="#d3efff" font-size="16" font-weight="650">V74 · 104 точных указателей</text>
+<text x="25" y="131" fill="#d2dfec" font-size="13" font-weight="410">Только строки своего блока</text>
+<rect x="14" y="167" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="189" fill="#d3efff" font-size="16" font-weight="650">Без версии · 106 указателей</text>
+<text x="25" y="207" fill="#d2dfec" font-size="13" font-weight="410">Отсутствие маркировки ≠ версия</text>
+<rect x="14" y="243" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="265" fill="#d3efff" font-size="16" font-weight="650">p910vC241 · отдельный вариант</text>
+<text x="25" y="283" fill="#d2dfec" font-size="13" font-weight="410">Позиции не подменяют V74</text>
+<rect x="14" y="319" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="341" fill="#ffd198" font-size="16" font-weight="650">На сверке · 24 карточек</text>
+<text x="25" y="359" fill="#d2dfec" font-size="13" font-weight="410">Расхождение или несколько строк</text>
+<rect x="14" y="395" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="417" fill="#d3efff" font-size="16" font-weight="650">Индекс, а не схема подключения</text>
+<text x="25" y="435" fill="#d2dfec" font-size="13" font-weight="410">Применимость по VIN не подтверждена</text>
+</g></svg>

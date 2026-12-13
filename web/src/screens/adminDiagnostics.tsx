@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { AdminOperationIncidents } from './adminOperationIncidents.tsx';
-import { diagnosticsQuery, diagnosticCsvCell, parseDiagnosticRows, type DiagnosticFilters }
+import { diagnosticsQuery, diagnosticCsvCell, parseDiagnosticRows, diagnosticCategoryLabels, diagnosticsTimeZone, formatDiagnosticTime, type DiagnosticEntry, type DiagnosticFilters }
   from './adminDiagnosticsFilters20261124.ts';
 
-type Entry = { request_id: string; occurred_at: string; category: string; method: string; path: string; status: number; code: string };
-type Result = { ownerId: string; filterKey: string; rows: Entry[]; fetchedAt: string };
+type Result = { ownerId: string; filterKey: string; rows: DiagnosticEntry[]; fetchedAt: string };
 
 export function AdminDiagnostics() {
   const { me } = useMe();
@@ -20,6 +19,10 @@ export function AdminDiagnostics() {
   const [error, setError] = useState('');
   const [appliedKey,setAppliedKey]=useState('');
   const generation = useRef(0);
+  const retryFocus = useRef(false);
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const resultSummary = useRef<HTMLParagraphElement>(null);
   const filters: DiagnosticFilters = {category,status,since,until,requestId};
   const filterKey = JSON.stringify(filters);
   const loaded = !!result && result.filterKey === filterKey && result.ownerId === me?.id;
@@ -31,13 +34,26 @@ export function AdminDiagnostics() {
     // Admin journal entries must never linger on a different authenticated
     // account or accept a response from an old in-flight admin session.
     generation.current++;
+    retryFocus.current=false;
     setResult(null);
     setLoading(false);
     setError('');setAppliedKey('');
     return () => { generation.current++; };
   }, [me?.id]);
 
-  const load = async () => {
+  useLayoutEffect(() => {
+    if (!retryFocus.current || loading) return;
+    retryFocus.current=false;
+    // If another control was deliberately focused while waiting, leave it alone.
+    if (document.activeElement !== document.body && document.activeElement !== retryButton.current) return;
+    const target = visibleError ? retryButton.current : loaded ? resultSummary.current : submitButton.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  }, [loading, loaded, visibleError]);
+
+  const load = async (restoreRetryFocus = false) => {
+    if (loading) return;
+    retryFocus.current=restoreRetryFocus;
     const ticket = ++generation.current;
     const ownerId = me?.id;
     setError('');setAppliedKey(filterKey);
@@ -66,7 +82,7 @@ export function AdminDiagnostics() {
   };
   const download = () => {
     if (!loaded || loading || !rows.length) return;
-    const columns: (keyof Entry)[] = ['occurred_at','category','status','code','method','path','request_id'];
+    const columns: (keyof DiagnosticEntry)[] = ['occurred_at','category','status','code','method','path','request_id'];
     const csv = [columns.join(','), ...rows.map(row =>
       columns.map(key => diagnosticCsvCell(row[key])).join(','))].join('\r\n');
     const url = URL.createObjectURL(new Blob(['\uFEFF', csv],{type:'text/csv;charset=utf-8'}));
@@ -79,28 +95,31 @@ export function AdminDiagnostics() {
   return <section className="stack">
     <details className="card"><summary>Инциденты операций</summary><AdminOperationIncidents /></details>
     <p className="note">Ошибки входа и сервера. Без паролей, SMS-кодов и номеров телефонов. Хранение — 30 дней, затем автоматическая очистка при обращении к журналу или записи нового события.</p>
+    <form className="stack" onSubmit={event=>{event.preventDefault(); void load();}}>
+    <p id="diagnostics-time-zone" className="note">Поля и журнал: местное время устройства ({diagnosticsTimeZone}). Время событий дополнительно содержит смещение от UTC.</p>
     <div className="grid2">
-      <label>Категория<select className="field" value={category} onChange={e => setCategory(e.target.value)}><option value="">Все</option><option value="http_server_error">Ошибка сервера</option><option value="auth_login_rejected">Отказ во входе</option></select></label>
+      <label><span id="diagnostics-category-label">Категория</span><select aria-labelledby="diagnostics-category-label" className="field" value={category} onChange={e => setCategory(e.target.value)}><option value="">Все</option>{Object.entries(diagnosticCategoryLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
       <label>HTTP-код<input className="field" type="number" min="400" max="599" value={status} onChange={e => setStatus(e.target.value)} /></label>
-      <label>С<input className="field" type="datetime-local" value={since} onChange={e => setSince(e.target.value)} /></label>
-      <label>По<input className="field" type="datetime-local" value={until} onChange={e => setUntil(e.target.value)} /></label>
+      <label>С<input className="field" type="datetime-local" aria-describedby="diagnostics-time-zone" value={since} onChange={e => setSince(e.target.value)} /></label>
+      <label>По<input className="field" type="datetime-local" aria-describedby="diagnostics-time-zone" value={until} onChange={e => setUntil(e.target.value)} /></label>
     </div>
     <label>Код обращения<input className="field" value={requestId} onChange={e => setRequestId(e.target.value)} placeholder="UUID из сообщения об ошибке" /></label>
     <div className="row">
-      <button type="button" className="btn" disabled={loading} onClick={() => void load()}>{loading?'Загружаем…':'Показать ошибки'}</button>
+      <button ref={submitButton} type="submit" className="btn" disabled={loading}>{loading?'Загружаем…':'Показать ошибки'}</button>
       <button type="button" className="btn ghost" disabled={!loaded || loading || !rows.length} onClick={download}>Скачать CSV</button>
     </div>
-    {visibleError && <div className="banner warn" role="alert">{visibleError} <button type="button" className="btn ghost small" disabled={loading} onClick={()=>void load()}>Повторить запрос</button></div>}
+    </form>
+    {visibleError && <div className="banner warn" role="alert">{visibleError} <button ref={retryButton} type="button" className="btn ghost small" disabled={loading} onClick={()=>void load(true)}>Повторить запрос</button></div>}
     {!loaded && !loading && !visibleError && !changed && <p className="note">Выберите фильтры и нажмите «Показать ошибки».</p>}
     {changed&&<p className="note" role="status">Фильтры изменены. Обновите выдачу перед просмотром и выгрузкой.</p>}
-    {loaded && <p className="note" role="status">
+    {loaded && <p ref={resultSummary} className="note" role="status" tabIndex={-1}>
       Записей: {rows.length}. Показаны максимум 1000 последних подходящих записей.
-      Сверено с сервером: {new Date(result!.fetchedAt).toLocaleString('ru-RU')}.
+      Сверено с сервером: {formatDiagnosticTime(result!.fetchedAt)}.
     </p>}
     {loaded && !rows.length && <p className="empty">Для выбранных фильтров событий нет.</p>}
     {rows.map((row,i) => <div className="card" key={row.request_id+'-'+row.occurred_at+'-'+i}>
       <b>{row.status} · {row.code}</b>
-      <span className="note">{new Date(row.occurred_at).toLocaleString('ru-RU')} · {row.category} · {row.method} {row.path}</span>
+      <span className="note">{formatDiagnosticTime(row.occurred_at)} · {diagnosticCategoryLabels[row.category]} · {row.method} {row.path}</span>
       <small>Код обращения: {row.request_id}</small>
     </div>)}
   </section>;

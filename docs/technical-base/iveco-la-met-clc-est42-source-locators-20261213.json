@@ -1,0 +1,3457 @@
+{
+  "schema": 1,
+  "kind": "editorial_cross_language_source_locators",
+  "publish": false,
+  "publicationRights": "unconfirmed",
+  "confirmedVehicleApplicability": false,
+  "verifiedTechnicalMeanings": false,
+  "recordStatus": "official_release_and_ecu_applicability_pending",
+  "scope": "Iveco LA ET-TN-440-24v32: BC MET / CLC / DR ZF EST42, not IBC2 or IBC3",
+  "source": {
+    "id": "ET-TN-440-24v32",
+    "archivedLanguage": "pt",
+    "printedDateLiteral": "8/11/2011",
+    "pagesChecked": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "copySha256": "6c13141ac3e57871374847e58433013e0d85ffca728cd19f81048601f9cd9a32",
+    "distributionAuthorityVerified": false,
+    "archive": "https://onlycars.com.br/wp-content/uploads/2025/10/codigo-de-falhas-iveco.pdf",
+    "manufacturerRmiPath": "IVECO Dealer Portal / eTIM GO; reference not confirmed on official portal",
+    "manufacturerSource": "https://www.ivecogroup.com/-/media/sustainability/publications/sustainability_report/docs/2023_Iveco_Group_Sustainability_Report.pdf?rev=bcc200fdf45144d7975d135fb7d5c6d8#page=169"
+  },
+  "candidate": {
+    "path": "server/data/dtc-candidates/iveco-met-clc-est42-la-r8.json",
+    "blob": "e2c4e125793683d691208c19a75b0c539983a735"
+  },
+  "historicalHolds": {
+    "BC MET": [
+      "26D6A",
+      "26DA1",
+      "26DC5"
+    ],
+    "ZF EST42": [
+      "4103C FMI 04",
+      "4103E FMI 04"
+    ]
+  },
+  "matches": 95,
+  "rows": [
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 0,
+      "candidateIndex": 0,
+      "block": "BC MET",
+      "codeHex": "26D01",
+      "fmiDecimal": "12",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D01",
+          "codeCellY": 165.7,
+          "fmiCellY": 165.7,
+          "decimalFmi": 12,
+          "hexFmi": "0C",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D01",
+        "codeCellY": 165.7,
+        "fmiCellY": 165.7,
+        "decimalFmi": 12,
+        "hexFmi": "0C",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 1,
+      "candidateIndex": 1,
+      "block": "BC MET",
+      "codeHex": "26D02",
+      "fmiDecimal": "12",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D02",
+          "codeCellY": 173.2,
+          "fmiCellY": 173.2,
+          "decimalFmi": 12,
+          "hexFmi": "0C",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D02",
+        "codeCellY": 173.2,
+        "fmiCellY": 173.2,
+        "decimalFmi": 12,
+        "hexFmi": "0C",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 2,
+      "candidateIndex": 2,
+      "block": "BC MET",
+      "codeHex": "26D03",
+      "fmiDecimal": "12",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D03",
+          "codeCellY": 186.7,
+          "fmiCellY": 186.7,
+          "decimalFmi": 12,
+          "hexFmi": "0C",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D03",
+        "codeCellY": 186.7,
+        "fmiCellY": 186.7,
+        "decimalFmi": 12,
+        "hexFmi": "0C",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 3,
+      "candidateIndex": 3,
+      "block": "BC MET",
+      "codeHex": "26D0C",
+      "fmiDecimal": "02",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D0C",
+          "codeCellY": 200.3,
+          "fmiCellY": 200.3,
+          "decimalFmi": 2,
+          "hexFmi": "02",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D0C",
+        "codeCellY": 200.3,
+        "fmiCellY": 200.3,
+        "decimalFmi": 2,
+        "hexFmi": "02",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 4,
+      "candidateIndex": 4,
+      "block": "BC MET",
+      "codeHex": "26D20",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D20",
+          "codeCellY": 224.7,
+          "fmiCellY": 224.7,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26D20",
+          "codeCellY": 224.7,
+          "fmiCellY": 231.4,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D20",
+        "codeCellY": 224.7,
+        "fmiCellY": 224.7,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 5,
+      "candidateIndex": 5,
+      "block": "BC MET",
+      "codeHex": "26D20",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D20",
+          "codeCellY": 224.7,
+          "fmiCellY": 224.7,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26D20",
+          "codeCellY": 224.7,
+          "fmiCellY": 231.4,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D20",
+        "codeCellY": 224.7,
+        "fmiCellY": 231.4,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 6,
+      "candidateIndex": 6,
+      "block": "BC MET",
+      "codeHex": "26D21",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D21",
+          "codeCellY": 244.9,
+          "fmiCellY": 244.9,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26D21",
+          "codeCellY": 244.9,
+          "fmiCellY": 251.7,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D21",
+        "codeCellY": 244.9,
+        "fmiCellY": 244.9,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 7,
+      "candidateIndex": 7,
+      "block": "BC MET",
+      "codeHex": "26D21",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D21",
+          "codeCellY": 244.9,
+          "fmiCellY": 244.9,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26D21",
+          "codeCellY": 244.9,
+          "fmiCellY": 251.7,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D21",
+        "codeCellY": 244.9,
+        "fmiCellY": 251.7,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 8,
+      "candidateIndex": 8,
+      "block": "BC MET",
+      "codeHex": "26D51",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D51",
+          "codeCellY": 265.2,
+          "fmiCellY": 265.2,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D51",
+        "codeCellY": 265.2,
+        "fmiCellY": 265.2,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 9,
+      "candidateIndex": 9,
+      "block": "BC MET",
+      "codeHex": "26D55",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D55",
+          "codeCellY": 397.0,
+          "fmiCellY": 397.0,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D55",
+        "codeCellY": 397.0,
+        "fmiCellY": 397.0,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 10,
+      "candidateIndex": 10,
+      "block": "BC MET",
+      "codeHex": "26D5A",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D5A",
+          "codeCellY": 535.7,
+          "fmiCellY": 535.7,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D5A",
+        "codeCellY": 535.7,
+        "fmiCellY": 535.7,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 11,
+      "candidateIndex": 11,
+      "block": "BC MET",
+      "codeHex": "26D5B",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D5B",
+          "codeCellY": 575.2,
+          "fmiCellY": 575.2,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D5B",
+        "codeCellY": 575.2,
+        "fmiCellY": 575.2,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 12,
+      "candidateIndex": 12,
+      "block": "BC MET",
+      "codeHex": "26D6D",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D6D",
+          "codeCellY": 842.8,
+          "fmiCellY": 842.8,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D6D",
+        "codeCellY": 842.8,
+        "fmiCellY": 842.8,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 13,
+      "candidateIndex": 13,
+      "block": "BC MET",
+      "codeHex": "26D52",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D52",
+          "codeCellY": 318.4,
+          "fmiCellY": 318.4,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D52",
+        "codeCellY": 318.4,
+        "fmiCellY": 318.4,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 14,
+      "candidateIndex": 14,
+      "block": "BC MET",
+      "codeHex": "26D53",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D53",
+          "codeCellY": 344.5,
+          "fmiCellY": 344.5,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D53",
+        "codeCellY": 344.5,
+        "fmiCellY": 344.5,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 15,
+      "candidateIndex": 15,
+      "block": "BC MET",
+      "codeHex": "26D54",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D54",
+          "codeCellY": 370.7,
+          "fmiCellY": 370.7,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D54",
+        "codeCellY": 370.7,
+        "fmiCellY": 370.7,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 16,
+      "candidateIndex": 16,
+      "block": "BC MET",
+      "codeHex": "26D56",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D56",
+          "codeCellY": 424.3,
+          "fmiCellY": 424.3,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D56",
+        "codeCellY": 424.3,
+        "fmiCellY": 424.3,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 17,
+      "candidateIndex": 17,
+      "block": "BC MET",
+      "codeHex": "26D58",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D58",
+          "codeCellY": 483.3,
+          "fmiCellY": 483.3,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D58",
+        "codeCellY": 483.3,
+        "fmiCellY": 483.3,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 18,
+      "candidateIndex": 18,
+      "block": "BC MET",
+      "codeHex": "26D59",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D59",
+          "codeCellY": 509.5,
+          "fmiCellY": 509.5,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D59",
+        "codeCellY": 509.5,
+        "fmiCellY": 509.5,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 19,
+      "candidateIndex": 19,
+      "block": "BC MET",
+      "codeHex": "26D60",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D60",
+          "codeCellY": 677.0,
+          "fmiCellY": 677.0,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D60",
+        "codeCellY": 677.0,
+        "fmiCellY": 677.0,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 20,
+      "candidateIndex": 20,
+      "block": "BC MET",
+      "codeHex": "26D62",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D62",
+          "codeCellY": 703.2,
+          "fmiCellY": 703.2,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D62",
+        "codeCellY": 703.2,
+        "fmiCellY": 703.2,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 21,
+      "candidateIndex": 21,
+      "block": "BC MET",
+      "codeHex": "26D68",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D68",
+          "codeCellY": 729.4,
+          "fmiCellY": 729.4,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D68",
+        "codeCellY": 729.4,
+        "fmiCellY": 729.4,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 22,
+      "candidateIndex": 22,
+      "block": "BC MET",
+      "codeHex": "26D69",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D69",
+          "codeCellY": 755.6,
+          "fmiCellY": 755.6,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D69",
+        "codeCellY": 755.6,
+        "fmiCellY": 755.6,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 23,
+      "candidateIndex": 23,
+      "block": "BC MET",
+      "codeHex": "26D6B",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D6B",
+          "codeCellY": 796.3,
+          "fmiCellY": 796.3,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D6B",
+        "codeCellY": 796.3,
+        "fmiCellY": 796.3,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 24,
+      "candidateIndex": 24,
+      "block": "BC MET",
+      "codeHex": "26D6C",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D6C",
+          "codeCellY": 822.4,
+          "fmiCellY": 822.4,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D6C",
+        "codeCellY": 822.4,
+        "fmiCellY": 822.4,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 25,
+      "candidateIndex": 25,
+      "block": "BC MET",
+      "codeHex": "26D6E",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26D6E",
+          "codeCellY": 863.2,
+          "fmiCellY": 863.2,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26D6E",
+        "codeCellY": 863.2,
+        "fmiCellY": 863.2,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 34,
+      "candidateIndex": 34,
+      "block": "BC MET",
+      "codeHex": "26DC3",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC3",
+          "codeCellY": 937.8,
+          "fmiCellY": 937.8,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC3",
+          "codeCellY": 937.8,
+          "fmiCellY": 944.5,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC3",
+        "codeCellY": 937.8,
+        "fmiCellY": 937.8,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 35,
+      "candidateIndex": 35,
+      "block": "BC MET",
+      "codeHex": "26DC3",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC3",
+          "codeCellY": 937.8,
+          "fmiCellY": 937.8,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC3",
+          "codeCellY": 937.8,
+          "fmiCellY": 944.5,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC3",
+        "codeCellY": 937.8,
+        "fmiCellY": 944.5,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 36,
+      "candidateIndex": 36,
+      "block": "BC MET",
+      "codeHex": "26DC8",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 969.6,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 976.3,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 983.1,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC8",
+        "codeCellY": 969.6,
+        "fmiCellY": 983.1,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 37,
+      "candidateIndex": 37,
+      "block": "BC MET",
+      "codeHex": "26DC8",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 969.6,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 976.3,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 983.1,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC8",
+        "codeCellY": 969.6,
+        "fmiCellY": 969.6,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 38,
+      "candidateIndex": 38,
+      "block": "BC MET",
+      "codeHex": "26DC8",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 969.6,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 976.3,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC8",
+          "codeCellY": 969.6,
+          "fmiCellY": 983.1,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC8",
+        "codeCellY": 969.6,
+        "fmiCellY": 976.3,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 39,
+      "candidateIndex": 39,
+      "block": "BC MET",
+      "codeHex": "26DC9",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 996.7,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 1003.5,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 1010.4,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC9",
+        "codeCellY": 996.7,
+        "fmiCellY": 1010.4,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 40,
+      "candidateIndex": 40,
+      "block": "BC MET",
+      "codeHex": "26DC9",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 996.7,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 1003.5,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 1010.4,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC9",
+        "codeCellY": 996.7,
+        "fmiCellY": 996.7,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 41,
+      "candidateIndex": 41,
+      "block": "BC MET",
+      "codeHex": "26DC9",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 996.7,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 1003.5,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DC9",
+          "codeCellY": 996.7,
+          "fmiCellY": 1010.4,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DC9",
+        "codeCellY": 996.7,
+        "fmiCellY": 1003.5,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 42,
+      "candidateIndex": 42,
+      "block": "BC MET",
+      "codeHex": "26DCA",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1023.8,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1030.7,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1037.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCA",
+        "codeCellY": 1023.8,
+        "fmiCellY": 1037.5,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 43,
+      "candidateIndex": 43,
+      "block": "BC MET",
+      "codeHex": "26DCA",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1023.8,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1030.7,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1037.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCA",
+        "codeCellY": 1023.8,
+        "fmiCellY": 1023.8,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 44,
+      "candidateIndex": 44,
+      "block": "BC MET",
+      "codeHex": "26DCA",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1023.8,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1030.7,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCA",
+          "codeCellY": 1023.8,
+          "fmiCellY": 1037.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCA",
+        "codeCellY": 1023.8,
+        "fmiCellY": 1030.7,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 45,
+      "candidateIndex": 45,
+      "block": "BC MET",
+      "codeHex": "26DCD",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1050.9,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1057.8,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1064.6,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCD",
+        "codeCellY": 1050.9,
+        "fmiCellY": 1064.6,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 46,
+      "candidateIndex": 46,
+      "block": "BC MET",
+      "codeHex": "26DCD",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1050.9,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1057.8,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1064.6,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCD",
+        "codeCellY": 1050.9,
+        "fmiCellY": 1050.9,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 47,
+      "candidateIndex": 47,
+      "block": "BC MET",
+      "codeHex": "26DCD",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1050.9,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1057.8,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCD",
+          "codeCellY": 1050.9,
+          "fmiCellY": 1064.6,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCD",
+        "codeCellY": 1050.9,
+        "fmiCellY": 1057.8,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 48,
+      "candidateIndex": 48,
+      "block": "BC MET",
+      "codeHex": "26DCE",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1078.1,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1084.9,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1091.7,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCE",
+        "codeCellY": 1078.1,
+        "fmiCellY": 1091.7,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 49,
+      "candidateIndex": 49,
+      "block": "BC MET",
+      "codeHex": "26DCE",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1078.1,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1084.9,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1091.7,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCE",
+        "codeCellY": 1078.1,
+        "fmiCellY": 1078.1,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-met-cards.json",
+      "cardBlob": "e7a05b1322954302fa03292d2f4d37ed9190ba6d",
+      "cardIndex": 50,
+      "candidateIndex": 50,
+      "block": "BC MET",
+      "codeHex": "26DCE",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1078.1,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1084.9,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "26DCE",
+          "codeCellY": 1078.1,
+          "fmiCellY": 1091.7,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "26DCE",
+        "codeCellY": 1078.1,
+        "fmiCellY": 1084.9,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 0,
+      "candidateIndex": 89,
+      "block": "ZF EST42",
+      "codeHex": "41001",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41001",
+          "codeCellY": 172.5,
+          "fmiCellY": 172.5,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41001",
+        "codeCellY": 172.5,
+        "fmiCellY": 172.5,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 1,
+      "candidateIndex": 90,
+      "block": "ZF EST42",
+      "codeHex": "41002",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41002",
+          "codeCellY": 186.0,
+          "fmiCellY": 186.0,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41002",
+        "codeCellY": 186.0,
+        "fmiCellY": 186.0,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 2,
+      "candidateIndex": 91,
+      "block": "ZF EST42",
+      "codeHex": "41003",
+      "fmiDecimal": "10",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41003",
+          "codeCellY": 199.6,
+          "fmiCellY": 199.6,
+          "decimalFmi": 10,
+          "hexFmi": "0A",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41003",
+        "codeCellY": 199.6,
+        "fmiCellY": 199.6,
+        "decimalFmi": 10,
+        "hexFmi": "0A",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 3,
+      "candidateIndex": 92,
+      "block": "ZF EST42",
+      "codeHex": "41007",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41007",
+          "codeCellY": 218.4,
+          "fmiCellY": 218.4,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41007",
+        "codeCellY": 218.4,
+        "fmiCellY": 218.4,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 4,
+      "candidateIndex": 93,
+      "block": "ZF EST42",
+      "codeHex": "41008",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41008",
+          "codeCellY": 232.1,
+          "fmiCellY": 232.1,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41008",
+        "codeCellY": 232.1,
+        "fmiCellY": 232.1,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 5,
+      "candidateIndex": 94,
+      "block": "ZF EST42",
+      "codeHex": "41009",
+      "fmiDecimal": "10",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41009",
+          "codeCellY": 245.7,
+          "fmiCellY": 245.7,
+          "decimalFmi": 10,
+          "hexFmi": "0A",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41009",
+        "codeCellY": 245.7,
+        "fmiCellY": 245.7,
+        "decimalFmi": 10,
+        "hexFmi": "0A",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 6,
+      "candidateIndex": 95,
+      "block": "ZF EST42",
+      "codeHex": "41016",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41016",
+          "codeCellY": 264.6,
+          "fmiCellY": 264.6,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41016",
+        "codeCellY": 264.6,
+        "fmiCellY": 264.6,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 7,
+      "candidateIndex": 96,
+      "block": "ZF EST42",
+      "codeHex": "41017",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41017",
+          "codeCellY": 285.9,
+          "fmiCellY": 285.9,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41017",
+        "codeCellY": 285.9,
+        "fmiCellY": 285.9,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 8,
+      "candidateIndex": 97,
+      "block": "ZF EST42",
+      "codeHex": "41019",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41019",
+          "codeCellY": 307.1,
+          "fmiCellY": 307.1,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41019",
+        "codeCellY": 307.1,
+        "fmiCellY": 307.1,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 9,
+      "candidateIndex": 98,
+      "block": "ZF EST42",
+      "codeHex": "4101A",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4101A",
+          "codeCellY": 320.7,
+          "fmiCellY": 320.7,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4101A",
+        "codeCellY": 320.7,
+        "fmiCellY": 320.7,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 10,
+      "candidateIndex": 99,
+      "block": "ZF EST42",
+      "codeHex": "4101B",
+      "fmiDecimal": "10",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4101B",
+          "codeCellY": 334.2,
+          "fmiCellY": 334.2,
+          "decimalFmi": 10,
+          "hexFmi": "0A",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4101B",
+        "codeCellY": 334.2,
+        "fmiCellY": 334.2,
+        "decimalFmi": 10,
+        "hexFmi": "0A",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 11,
+      "candidateIndex": 100,
+      "block": "ZF EST42",
+      "codeHex": "4101C",
+      "fmiDecimal": "09",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4101C",
+          "codeCellY": 347.7,
+          "fmiCellY": 347.7,
+          "decimalFmi": 9,
+          "hexFmi": "09",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4101C",
+        "codeCellY": 347.7,
+        "fmiCellY": 347.7,
+        "decimalFmi": 9,
+        "hexFmi": "09",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 12,
+      "candidateIndex": 101,
+      "block": "ZF EST42",
+      "codeHex": "4101D",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4101D",
+          "codeCellY": 361.2,
+          "fmiCellY": 361.2,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4101D",
+        "codeCellY": 361.2,
+        "fmiCellY": 361.2,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 13,
+      "candidateIndex": 102,
+      "block": "ZF EST42",
+      "codeHex": "4101E",
+      "fmiDecimal": "06",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4101E",
+          "codeCellY": 380.2,
+          "fmiCellY": 380.2,
+          "decimalFmi": 6,
+          "hexFmi": "06",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4101E",
+        "codeCellY": 380.2,
+        "fmiCellY": 380.2,
+        "decimalFmi": 6,
+        "hexFmi": "06",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 14,
+      "candidateIndex": 103,
+      "block": "ZF EST42",
+      "codeHex": "41022",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41022",
+          "codeCellY": 399.1,
+          "fmiCellY": 399.1,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41022",
+        "codeCellY": 399.1,
+        "fmiCellY": 399.1,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 15,
+      "candidateIndex": 104,
+      "block": "ZF EST42",
+      "codeHex": "41025",
+      "fmiDecimal": "10",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41025",
+          "codeCellY": 417.3,
+          "fmiCellY": 417.3,
+          "decimalFmi": 10,
+          "hexFmi": "0A",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41025",
+        "codeCellY": 417.3,
+        "fmiCellY": 417.3,
+        "decimalFmi": 10,
+        "hexFmi": "0A",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 16,
+      "candidateIndex": 105,
+      "block": "ZF EST42",
+      "codeHex": "41026",
+      "fmiDecimal": "07",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41026",
+          "codeCellY": 424.1,
+          "fmiCellY": 424.1,
+          "decimalFmi": 7,
+          "hexFmi": "07",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41026",
+        "codeCellY": 424.1,
+        "fmiCellY": 424.1,
+        "decimalFmi": 7,
+        "hexFmi": "07",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 17,
+      "candidateIndex": 106,
+      "block": "ZF EST42",
+      "codeHex": "41027",
+      "fmiDecimal": "02",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41027",
+          "codeCellY": 431.6,
+          "fmiCellY": 431.6,
+          "decimalFmi": 2,
+          "hexFmi": "02",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41027",
+        "codeCellY": 431.6,
+        "fmiCellY": 431.6,
+        "decimalFmi": 2,
+        "hexFmi": "02",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 18,
+      "candidateIndex": 107,
+      "block": "ZF EST42",
+      "codeHex": "41028",
+      "fmiDecimal": "01",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41028",
+          "codeCellY": 445.1,
+          "fmiCellY": 445.1,
+          "decimalFmi": 1,
+          "hexFmi": "01",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41028",
+        "codeCellY": 445.1,
+        "fmiCellY": 445.1,
+        "decimalFmi": 1,
+        "hexFmi": "01",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 19,
+      "candidateIndex": 108,
+      "block": "ZF EST42",
+      "codeHex": "41029",
+      "fmiDecimal": "10",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41029",
+          "codeCellY": 458.0,
+          "fmiCellY": 458.0,
+          "decimalFmi": 10,
+          "hexFmi": "0A",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41029",
+        "codeCellY": 458.0,
+        "fmiCellY": 458.0,
+        "decimalFmi": 10,
+        "hexFmi": "0A",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 20,
+      "candidateIndex": 109,
+      "block": "ZF EST42",
+      "codeHex": "4102A",
+      "fmiDecimal": "01",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4102A",
+          "codeCellY": 464.7,
+          "fmiCellY": 464.7,
+          "decimalFmi": 1,
+          "hexFmi": "01",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4102A",
+        "codeCellY": 464.7,
+        "fmiCellY": 464.7,
+        "decimalFmi": 1,
+        "hexFmi": "01",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 21,
+      "candidateIndex": 110,
+      "block": "ZF EST42",
+      "codeHex": "4102B",
+      "fmiDecimal": "02",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4102B",
+          "codeCellY": 471.4,
+          "fmiCellY": 471.4,
+          "decimalFmi": 2,
+          "hexFmi": "02",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4102B",
+        "codeCellY": 471.4,
+        "fmiCellY": 471.4,
+        "decimalFmi": 2,
+        "hexFmi": "02",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 23,
+      "candidateIndex": 112,
+      "block": "ZF EST42",
+      "codeHex": "4102D",
+      "fmiDecimal": "00",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4102D",
+          "codeCellY": 498.5,
+          "fmiCellY": 498.5,
+          "decimalFmi": 0,
+          "hexFmi": "00",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4102D",
+        "codeCellY": 498.5,
+        "fmiCellY": 498.5,
+        "decimalFmi": 0,
+        "hexFmi": "00",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 24,
+      "candidateIndex": 113,
+      "block": "ZF EST42",
+      "codeHex": "4102E",
+      "fmiDecimal": "00",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4102E",
+          "codeCellY": 505.3,
+          "fmiCellY": 505.3,
+          "decimalFmi": 0,
+          "hexFmi": "00",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4102E",
+        "codeCellY": 505.3,
+        "fmiCellY": 505.3,
+        "decimalFmi": 0,
+        "hexFmi": "00",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 25,
+      "candidateIndex": 114,
+      "block": "ZF EST42",
+      "codeHex": "4102F",
+      "fmiDecimal": "00",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4102F",
+          "codeCellY": 512.0,
+          "fmiCellY": 512.0,
+          "decimalFmi": 0,
+          "hexFmi": "00",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4102F",
+        "codeCellY": 512.0,
+        "fmiCellY": 512.0,
+        "decimalFmi": 0,
+        "hexFmi": "00",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 26,
+      "candidateIndex": 115,
+      "block": "ZF EST42",
+      "codeHex": "41033",
+      "fmiDecimal": "00",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41033",
+          "codeCellY": 530.0,
+          "fmiCellY": 530.0,
+          "decimalFmi": 0,
+          "hexFmi": "00",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41033",
+        "codeCellY": 530.0,
+        "fmiCellY": 530.0,
+        "decimalFmi": 0,
+        "hexFmi": "00",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 27,
+      "candidateIndex": 116,
+      "block": "ZF EST42",
+      "codeHex": "41031",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41031",
+          "codeCellY": 518.8,
+          "fmiCellY": 518.8,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41031",
+        "codeCellY": 518.8,
+        "fmiCellY": 518.8,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 28,
+      "candidateIndex": 117,
+      "block": "ZF EST42",
+      "codeHex": "41034",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41034",
+          "codeCellY": 536.8,
+          "fmiCellY": 536.8,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41034",
+        "codeCellY": 536.8,
+        "fmiCellY": 536.8,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 29,
+      "candidateIndex": 118,
+      "block": "ZF EST42",
+      "codeHex": "41039",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41039",
+          "codeCellY": 563.8,
+          "fmiCellY": 563.8,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41039",
+        "codeCellY": 563.8,
+        "fmiCellY": 563.8,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 30,
+      "candidateIndex": 120,
+      "block": "ZF EST42",
+      "codeHex": "4103F",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4103F",
+          "codeCellY": 586.9,
+          "fmiCellY": 586.9,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4103F",
+        "codeCellY": 586.9,
+        "fmiCellY": 586.9,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 31,
+      "candidateIndex": 121,
+      "block": "ZF EST42",
+      "codeHex": "41040",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41040",
+          "codeCellY": 599.7,
+          "fmiCellY": 599.7,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41040",
+        "codeCellY": 599.7,
+        "fmiCellY": 599.7,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 32,
+      "candidateIndex": 122,
+      "block": "ZF EST42",
+      "codeHex": "41042",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41042",
+          "codeCellY": 606.5,
+          "fmiCellY": 606.5,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41042",
+        "codeCellY": 606.5,
+        "fmiCellY": 606.5,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 34,
+      "candidateIndex": 124,
+      "block": "ZF EST42",
+      "codeHex": "41035",
+      "fmiDecimal": "00",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41035",
+          "codeCellY": 543.5,
+          "fmiCellY": 543.5,
+          "decimalFmi": 0,
+          "hexFmi": "00",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41035",
+        "codeCellY": 543.5,
+        "fmiCellY": 543.5,
+        "decimalFmi": 0,
+        "hexFmi": "00",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-est42-cards.json",
+      "cardBlob": "05fac279f1e56991da9b39480756c75098d370c8",
+      "cardIndex": 36,
+      "candidateIndex": 126,
+      "block": "ZF EST42",
+      "codeHex": "41038",
+      "fmiDecimal": "00",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41038",
+          "codeCellY": 557.0,
+          "fmiCellY": 557.0,
+          "decimalFmi": 0,
+          "hexFmi": "00",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41038",
+        "codeCellY": 557.0,
+        "fmiCellY": 557.0,
+        "decimalFmi": 0,
+        "hexFmi": "00",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 0,
+      "candidateIndex": 51,
+      "block": "CLC",
+      "codeHex": "41905",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41905",
+          "codeCellY": 1105.3,
+          "fmiCellY": 1105.3,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41905",
+          "codeCellY": 1105.3,
+          "fmiCellY": 1111.4,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41905",
+        "codeCellY": 1105.3,
+        "fmiCellY": 1105.3,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 1,
+      "candidateIndex": 52,
+      "block": "CLC",
+      "codeHex": "41905",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41905",
+          "codeCellY": 1105.3,
+          "fmiCellY": 1105.3,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41905",
+          "codeCellY": 1105.3,
+          "fmiCellY": 1111.4,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41905",
+        "codeCellY": 1105.3,
+        "fmiCellY": 1111.4,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 2,
+      "candidateIndex": 53,
+      "block": "CLC",
+      "codeHex": "41906",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41.906",
+          "codeCellY": 1118.9,
+          "fmiCellY": 1118.9,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41.906",
+          "codeCellY": 1118.9,
+          "fmiCellY": 1125.0,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41.906",
+        "codeCellY": 1118.9,
+        "fmiCellY": 1118.9,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_typography_documented"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 3,
+      "candidateIndex": 54,
+      "block": "CLC",
+      "codeHex": "41906",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41.906",
+          "codeCellY": 1118.9,
+          "fmiCellY": 1118.9,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41.906",
+          "codeCellY": 1118.9,
+          "fmiCellY": 1125.0,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41.906",
+        "codeCellY": 1118.9,
+        "fmiCellY": 1125.0,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_typography_documented"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 4,
+      "candidateIndex": 55,
+      "block": "CLC",
+      "codeHex": "41907",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41907",
+          "codeCellY": 1132.4,
+          "fmiCellY": 1132.4,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41907",
+          "codeCellY": 1132.4,
+          "fmiCellY": 1138.7,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41907",
+        "codeCellY": 1132.4,
+        "fmiCellY": 1132.4,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 5,
+      "candidateIndex": 56,
+      "block": "CLC",
+      "codeHex": "41907",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41907",
+          "codeCellY": 1132.4,
+          "fmiCellY": 1132.4,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41907",
+          "codeCellY": 1132.4,
+          "fmiCellY": 1138.7,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41907",
+        "codeCellY": 1132.4,
+        "fmiCellY": 1138.7,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 6,
+      "candidateIndex": 57,
+      "block": "CLC",
+      "codeHex": "41908",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41908",
+          "codeCellY": 1146.0,
+          "fmiCellY": 1146.0,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41908",
+          "codeCellY": 1146.0,
+          "fmiCellY": 1152.2,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41908",
+        "codeCellY": 1146.0,
+        "fmiCellY": 1146.0,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 7,
+      "candidateIndex": 58,
+      "block": "CLC",
+      "codeHex": "41908",
+      "fmiDecimal": "05",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 7,
+          "printedCode": "41908",
+          "codeCellY": 1146.0,
+          "fmiCellY": 1146.0,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 7,
+          "printedCode": "41908",
+          "codeCellY": 1146.0,
+          "fmiCellY": 1152.2,
+          "decimalFmi": 5,
+          "hexFmi": "05",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 7,
+        "printedCode": "41908",
+        "codeCellY": 1146.0,
+        "fmiCellY": 1152.2,
+        "decimalFmi": 5,
+        "hexFmi": "05",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 16,
+      "candidateIndex": 67,
+      "block": "CLC",
+      "codeHex": "41914",
+      "fmiDecimal": "07",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 8,
+          "printedCode": "41914",
+          "codeCellY": 85.2,
+          "fmiCellY": 85.2,
+          "decimalFmi": 7,
+          "hexFmi": "07",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 8,
+        "printedCode": "41914",
+        "codeCellY": 85.2,
+        "fmiCellY": 85.2,
+        "decimalFmi": 7,
+        "hexFmi": "07",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 17,
+      "candidateIndex": 68,
+      "block": "CLC",
+      "codeHex": "4190E",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 92.8,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 99.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 105.6,
+          "decimalFmi": 7,
+          "hexFmi": "07",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 8,
+        "printedCode": "4190E",
+        "codeCellY": 92.8,
+        "fmiCellY": 99.5,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 18,
+      "candidateIndex": 69,
+      "block": "CLC",
+      "codeHex": "4190E",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 92.8,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 99.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 105.6,
+          "decimalFmi": 7,
+          "hexFmi": "07",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 8,
+        "printedCode": "4190E",
+        "codeCellY": 92.8,
+        "fmiCellY": 92.8,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 19,
+      "candidateIndex": 70,
+      "block": "CLC",
+      "codeHex": "4190E",
+      "fmiDecimal": "07",
+      "repoEnglishPdfPage": 4,
+      "portugueseObservations": [
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 92.8,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 99.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 8,
+          "printedCode": "4190E",
+          "codeCellY": 92.8,
+          "fmiCellY": 105.6,
+          "decimalFmi": 7,
+          "hexFmi": "07",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 8,
+        "printedCode": "4190E",
+        "codeCellY": 92.8,
+        "fmiCellY": 105.6,
+        "decimalFmi": 7,
+        "hexFmi": "07",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 32,
+      "candidateIndex": 83,
+      "block": "CLC",
+      "codeHex": "4190D",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4190D",
+          "codeCellY": 130.9,
+          "fmiCellY": 130.9,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4190D",
+        "codeCellY": 130.9,
+        "fmiCellY": 130.9,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 33,
+      "candidateIndex": 84,
+      "block": "CLC",
+      "codeHex": "4190F",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "4190F",
+          "codeCellY": 137.8,
+          "fmiCellY": 137.8,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "4190F",
+        "codeCellY": 137.8,
+        "fmiCellY": 137.8,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 34,
+      "candidateIndex": 85,
+      "block": "CLC",
+      "codeHex": "41915",
+      "fmiDecimal": "03",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41915",
+          "codeCellY": 145.3,
+          "fmiCellY": 145.3,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 9,
+          "printedCode": "41915",
+          "codeCellY": 145.3,
+          "fmiCellY": 151.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41915",
+        "codeCellY": 145.3,
+        "fmiCellY": 151.5,
+        "decimalFmi": 3,
+        "hexFmi": "03",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 35,
+      "candidateIndex": 86,
+      "block": "CLC",
+      "codeHex": "41915",
+      "fmiDecimal": "04",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41915",
+          "codeCellY": 145.3,
+          "fmiCellY": 145.3,
+          "decimalFmi": 4,
+          "hexFmi": "04",
+          "consistentFmiColumns": true
+        },
+        {
+          "pdfPage": 9,
+          "printedCode": "41915",
+          "codeCellY": 145.3,
+          "fmiCellY": 151.5,
+          "decimalFmi": 3,
+          "hexFmi": "03",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41915",
+        "codeCellY": 145.3,
+        "fmiCellY": 145.3,
+        "decimalFmi": 4,
+        "hexFmi": "04",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 36,
+      "candidateIndex": 87,
+      "block": "CLC",
+      "codeHex": "41916",
+      "fmiDecimal": "25",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41916",
+          "codeCellY": 158.2,
+          "fmiCellY": 158.2,
+          "decimalFmi": 25,
+          "hexFmi": "19",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41916",
+        "codeCellY": 158.2,
+        "fmiCellY": 158.2,
+        "decimalFmi": 25,
+        "hexFmi": "19",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_page_and_key_match"
+    },
+    {
+      "cardFile": "server/data/dtc-editorial/iveco-la-clc-cards.json",
+      "cardBlob": "f9b6f09c09d2d331f22647cfbb69d849a9dc6018",
+      "cardIndex": 37,
+      "candidateIndex": 88,
+      "block": "CLC",
+      "codeHex": "41917",
+      "fmiDecimal": "02",
+      "repoEnglishPdfPage": 5,
+      "portugueseObservations": [
+        {
+          "pdfPage": 9,
+          "printedCode": "41.917",
+          "codeCellY": 164.9,
+          "fmiCellY": 164.9,
+          "decimalFmi": 2,
+          "hexFmi": "02",
+          "consistentFmiColumns": true
+        }
+      ],
+      "checkedLocator": {
+        "pdfPage": 9,
+        "printedCode": "41.917",
+        "codeCellY": 164.9,
+        "fmiCellY": 164.9,
+        "decimalFmi": 2,
+        "hexFmi": "02",
+        "consistentFmiColumns": true
+      },
+      "status": "archive_typography_documented"
+    }
+  ]
+}

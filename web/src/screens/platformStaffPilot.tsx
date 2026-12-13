@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
-import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
-import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting} from './staffRecovery20261209.ts';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
+import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -21,6 +21,8 @@ function checkedReport(value:unknown,role:Role):Report{
   if(keys.some(k=>!Object.hasOwn(r.data!,k)))throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
   const counts=role==='accountant'?['entries','platformEntries','clientPaymentEntries','clientRefundEntries']:keys;
   if(counts.some(k=>r.data![k]!=null&&!staffCount(r.data![k])))throw Error('Сервер вернул некорректное количество. Повторите загрузку.');
+  if(role==='analyst'&&!staffAnalystBreakdownConsistent(r.data!))
+    throw Error('Показатели отчёта не согласованы: разбивка не совпадает с общим числом заявок. Повторите загрузку.');
   return r as Report;
 }
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
@@ -69,7 +71,8 @@ function Session({token}:{token:string}){
   return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
-  const access=useStaffRead(()=>get<Discovery>(root),'platform-staff',true);
+  const draftScope=useRef<HTMLDivElement>(null);
+  const access=useStaffRead(()=>get<Discovery>(root),'platform-staff',true,draftScope);
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -80,7 +83,7 @@ function Desk({token}:{token:string}){
     catch(e){if(alive.current&&getToken()===token){if(path==='/invite'&&e instanceof ApiError&&e.status===400){setError(e.message);return 'invalid' as const;}setError(uncertainStaffWrite);await refresh();}return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <div className="tr-staff-workspace stack">
+  return <div ref={draftScope} className="tr-staff-workspace stack">
     <StaffWorkspaceHeader title="Рабочее пространство TrakSOS" reload={access.reload} checking={access.loading}/>
     {access.loading&&<p role="status">Проверяем доступ…</p>}
     {access.error?<StaffReadError error={access.error} reload={access.reload}/>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
@@ -97,22 +100,52 @@ function Desk({token}:{token:string}){
 }
 type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<boolean|'invalid'>;
 function Manage({run,busy}:{run:Run;busy:boolean}){
-  const data=useStaffRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
+  const [page,setPage]=useState(1);
+  const data=useStaffRead(async()=>{
+    const result=await get<{items:Assignment[];page:number;pageSize:number;total:number}>(root+'/manage?page='+page);
+    if(!result||result.page!==page||result.pageSize!==30||!Number.isSafeInteger(result.total)||result.total<0||
+       !Array.isArray(result.items)||result.items.length>result.pageSize)
+      throw Error('Список назначений не подтвердился. Повторите загрузку.');
+    return result;
+  },'manage:'+page);
   const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant'),[inviteUncertain,setInviteUncertain]=useState(false);
-  const invite=async()=>{if(busy||inviteUncertain||data.loading||data.error||!data.data)return;const ok=await run('/invite',{phone,role},data.reload);if(ok===true)setPhone('');else if(ok!=='invalid')setInviteUncertain(true);};
+  const invite=async()=>{
+    if(busy||inviteUncertain||data.loading||data.error||!data.data)return;
+    const ok=await run('/invite',{phone,role},data.reload);
+    if(ok===true){setPhone('');setPage(1);}
+    else if(ok!=='invalid')setInviteUncertain(true);
+  };
+  const pages=data.data?Math.max(1,Math.ceil(data.data.total/data.data.pageSize)):null;
+  const pageNote=useRef<HTMLSpanElement>(null),awaitFocus=useRef(false);
+  function move(p:number){awaitFocus.current=true;setPage(p);}
+  useLayoutEffect(()=>{
+    if(awaitFocus.current&&data.data){
+      awaitFocus.current=false;
+      if(document.activeElement===document.body||pageNote.current?.parentElement?.contains(document.activeElement))pageNote.current?.focus();
+    }
+  },[data.data]);
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <form className="stack" onSubmit={e=>{e.preventDefault();void invite();}}>
-      <label>Телефон существующего аккаунта<input type="tel" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
+      <label>Телефон существующего аккаунта<input type="tel" data-staff-draft-focus="" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
       <label>Должность<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||inviteUncertain||data.loading||!!data.error||!data.data||!phone.trim()}>Пригласить сотрудника</button>
       {inviteUncertain&&<div className="stack" role="alert"><p>Сверьте список назначений. Телефон получателя в списке недоступен. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||data.loading||!!data.error||!data.data} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
     </form>
+    {(page>1||(pages??0)>1)&&<nav className="row" aria-label="Страницы назначений платформы">
+      <button type="button" className="btn ghost small" disabled={busy||page<=1} onClick={()=>move(page-1)}>Назад</button>
+      <span ref={pageNote} tabIndex={-1} role="status">{pages===null?`Страница ${page}`:`Страница ${page} из ${pages} · всего ${data.data?.total}`}</span>
+      <button type="button" className="btn ghost small" disabled={busy||pages===null||page>=pages||page>=1000} onClick={()=>move(page+1)}>Далее</button>
+      {pages!==null&&page>pages&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>move(pages)}>К последней странице</button>}
+    </nav>}
     {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<StaffReadError error={data.error} reload={data.reload}/>:data.data&&<>
-      {!data.data.items.length&&<p>Нет назначений.</p>}
+      {!data.data.items.length&&<p>{data.data.total?'На этой странице больше нет назначений.':'Нет назначений.'}</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
-        <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочий доступ сотрудника?'))void run('/'+a.id+'/end',{},data.reload);}}>Отозвать доступ</button>
+        <button className="btn ghost" disabled={busy} onClick={()=>{
+          const text=a.state==='active'?'Прекратить рабочий доступ сотрудника?':'Убрать приглашение из списка?';
+          if(confirm(text))void run('/'+a.id+'/end',{},data.reload);
+        }}>{a.state==='active'?'Отозвать доступ':a.state==='expired'?'Убрать истёкшее приглашение':'Отменить приглашение'}</button>
       </div>)}
     </>}
   </section>;
@@ -124,11 +157,12 @@ function rub(v:string|null|undefined){
 }
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
   const report=useStaffRead(async()=>checkedReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role),a.id+':'+a.role);
-  return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
-    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
+  const focus=useStaffReadFocus(report,a.id+':'+a.role);
+  return <section className="card stack"><h2 tabIndex={-1} ref={focus.heading}>{names[a.role]} TrakSOS</h2>
+    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={focus.reload} retryRef={focus.retry}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
       {a.role==='accountant'?<><h3>Сводка существующих проводок</h3>
-        {partialStaffAccounting(report.data.data)&&<div role="status" className="banner warn stack">Часть показателей отсутствует. Это неполный отчёт.<button className="btn ghost" onClick={()=>void report.reload()}>Повторить загрузку отчёта</button></div>}
+        {partialStaffAccounting(report.data.data)&&<div role="status" className="banner warn stack">Часть показателей отсутствует. Это неполный отчёт.<button className="btn ghost" onClick={focus.reload}>Повторить загрузку отчёта</button></div>}
         {report.data.data.entries==='0'?<p className="empty">За указанный месяц в реестре нет проводок.</p>:<>
         <div className="card"><small>Проводки</small><h2>{report.data.data.entries??'Недоступно'}</h2></div>
         <div className="card"><small>Сальдо проводок по счёту платформы</small><h2>{rub(report.data.data.platformNet)}</h2></div>
@@ -162,7 +196,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
       </>}
     </>}
     {report.data&&<p className="note" role="status">{report.data.calculatedAt&&Number.isFinite(Date.parse(report.data.calculatedAt))?'Отчёт сформирован: '+new Date(report.data.calculatedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':'Время формирования отчёта не передано сервером.'}</p>}
-    <button type="button" className="btn ghost" disabled={report.loading} onClick={()=>void report.reload()}>Обновить отчёт</button>
+    <button type="button" className="btn ghost" aria-disabled={report.loading} onClick={focus.reload}>Обновить отчёт</button>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение? Для возвращения потребуется новое приглашение. Обычный выход в меню сохраняет назначение.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }

@@ -1,0 +1,1859 @@
+{
+  "schema": 1,
+  "kind": "editorial_origin_locator_review",
+  "publish": false,
+  "publicationRights": "unconfirmed",
+  "vehicleApplicability": "unconfirmed",
+  "comparesDescriptions": false,
+  "counts": {
+    "reviewedLocators": 74,
+    "allison": 65,
+    "allison2021Presence": 64,
+    "webasto": 9,
+    "flags": 4
+  },
+  "sourceCopies": {
+    "allison-capacity": {
+      "issuer": "Allison Transmission, Inc.",
+      "document": "OM8491EN",
+      "edition": "2023-06",
+      "section": "6.3.3.5 / table 6–2",
+      "route": "manufacturer_document_partner_copy",
+      "url": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "officialCatalog": "https://allisontransmission.com/aftermarket-and-channel/parts-and-service/service-tools--information/publications",
+      "sha256": "5cb9aa0c3f592e934757819dd0da5174646f54646b72968af48c749ba13dec47"
+    },
+    "allison-cross": {
+      "issuer": "Allison Transmission, Inc.",
+      "document": "OM8491EN",
+      "edition": "2021-09",
+      "section": "6.3.3.5 / table 6–2",
+      "route": "other_edition_cross_check_only",
+      "url": "https://d20zhcxsm1cs5t.cloudfront.net/uploads/documents/Allison-3000-4000-Operators-Manual-OM8491EN_202109.pdf",
+      "sha256": "cb08cb0be86f356ce25ce6033dc06ae96b311463b560eb1653bb93ab49b1a52c"
+    },
+    "webasto-partner": {
+      "issuer": "Webasto Thermo & Comfort SE",
+      "document": "9032573A",
+      "edition": "2015-12 colophon",
+      "section": "5.5 / workshop FXX",
+      "route": "manufacturer_document_partner_copy",
+      "url": "https://www.butlertechnik.com/downloads/cms/7339/webasto-air-top-2000-stc-heater-workshop-repair-manual.pdf",
+      "officialCatalog": "https://www.webasto.com/en-int/heating/air-heater/air-top-2000-stc.html",
+      "differentOfficialDocument": "https://dealers.webasto.com/service/files_content.aspx?Files_FileId=30921#page=6",
+      "sha256": "02d12fbd08aeeabf458515370772203f576375265272986c4c37688aad7df6c1"
+    }
+  },
+  "rows": [
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 0,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "C1312",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 1,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "C1313",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 2,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P060C",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 3,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0600",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 4,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0603",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 5,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0604",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 6,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0607",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 7,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0614",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 8,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0642",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 9,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0652",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 10,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0658",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 11,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0659",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 12,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0702",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": true
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": true
+      },
+      "reviewFlag": "manufacturer_asterisk_preserve_limits"
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 13,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0703",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 14,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0708",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 15,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P070C",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 16,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P070D",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 17,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0715",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 18,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0717",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 19,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P071A",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 20,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P071D",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 21,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0720",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 22,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0721",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 23,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0722",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 24,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0725",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 25,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0726",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 26,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0727",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 27,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0729",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 28,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0731",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 29,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0732",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 30,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0733",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 31,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0734",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 32,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0735",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 33,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0736",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 34,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0741",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 35,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0752",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 36,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P076F",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": "not_listed_in_2021_table_do_not_backfill"
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 37,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0776",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 38,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0777",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 123,
+        "printedPage": 122,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 39,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P077F",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 40,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P07CE",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 41,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0796",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 42,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0797",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 43,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0842",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 44,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0843",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 45,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0847",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 46,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0848",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 47,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P085D",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 48,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P085E",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 49,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0880",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 50,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0881",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 51,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0882",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-gen56-r6-gap-cards.json",
+      "inputBlob": "1516eb881371f273b757a79c9812aa796deba8a2",
+      "cardIndex": 52,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0883",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 124,
+        "printedPage": 123,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 4,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0122",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 5,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0123",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 6,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0218",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 7,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0562",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 8,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0602",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 120,
+        "printedPage": 119,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 117,
+        "printedPage": 116,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 9,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0610",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": true
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": true
+      },
+      "reviewFlag": "manufacturer_asterisk_preserve_limits"
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 10,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0634",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 11,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0657",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 121,
+        "printedPage": 120,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 118,
+        "printedPage": 117,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 12,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0711",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 13,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0712",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 14,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0713",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "allison-3000-4000-cards.json",
+      "inputBlob": "ad117e197a9d86c01d45f9af25b6ceccb557f6f9",
+      "cardIndex": 15,
+      "scope": [
+        "allison-3000-4000-gen5-6.json",
+        "ALLISON",
+        "OEM",
+        "TRANSMISSION TCM",
+        "3000/4000 GEN 5/6"
+      ],
+      "code": "P0716",
+      "source": "allison-capacity",
+      "locator": {
+        "pdfPage": 122,
+        "printedPage": 121,
+        "asterisk": false
+      },
+      "crossEdition": {
+        "pdfPage": 119,
+        "printedPage": 118,
+        "asterisk": false
+      },
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 0,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F00",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 27,
+        "printedPage": 506,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": "workshop_FXX_not_operating_instructions_00h"
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 3,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F03",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 27,
+        "printedPage": 506,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 5,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F05",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 27,
+        "printedPage": 506,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 6,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F06",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 27,
+        "printedPage": 506,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 9,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F09",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 27,
+        "printedPage": 506,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 11,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F11",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 27,
+        "printedPage": 506,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 12,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F12",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 28,
+        "printedPage": 507,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 13,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F14",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 28,
+        "printedPage": 507,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    },
+    {
+      "file": "webasto-stc-d-fxx-cards.json",
+      "inputBlob": "381d8ce7431e2b39b500e0bba83b3ebef13c2eb2",
+      "cardIndex": 14,
+      "scope": [
+        "mercedes-webasto-stc-w37.json",
+        "WEBASTO",
+        "OEM",
+        "AIR_TOP_2000_STC_D",
+        "AIR_TOP_2000_STC_D_FXX_WORKSHOP"
+      ],
+      "code": "F15",
+      "source": "webasto-partner",
+      "locator": {
+        "pdfPage": 28,
+        "printedPage": 507,
+        "asterisk": false
+      },
+      "crossEdition": null,
+      "reviewFlag": null
+    }
+  ]
+}

@@ -1,0 +1,5676 @@
+{
+  "schema": 1,
+  "kind": "editorial_document_locator_index",
+  "publish": false,
+  "publicationRights": "not_cleared",
+  "vehicleApplicability": "not_validated",
+  "manufacturerDocument": {
+    "name": "Iveco Electronics ET-TN-440-24v32",
+    "downloadedMirror": "https://sd652bdd95dd972a2.jimcontent.com/download/version/1646643427/module/11656177572/name/IVECO%20LA%20Vehicles%20Fault%20Codes%20DTC.pdf",
+    "originalCardMirror": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf",
+    "archiveSha256": "5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e",
+    "pdfPages": 16,
+    "relevantPages": [
+      14,
+      15,
+      16
+    ]
+  },
+  "input": {
+    "path": "server/data/dtc-editorial/iveco-dcu15-cards.json",
+    "gitBlob": "a7ebbbdd036576cf1cd2aa0f577ef96fae21bbf7"
+  },
+  "keyPolicy": "Match OEM HEX + FMI [DEC] and the same printed block software marker and page. Do not equate p910vC241, V74 or unlabelled blocks. Not a generic SAE SPN/FMI mapping.",
+  "rowPolicy": "1-based printed DCU group per page and FMI entry within group; PDF-to-text lines are supplemental (pdftotext -layout). Printed software marker can be inherited only from the same contiguous component group on that page. It does not prove compatibility.",
+  "counts": {
+    "existingCards": 234,
+    "qualifiedPointers": 210,
+    "rowsByPage": {
+      "14": 139,
+      "15": 112,
+      "16": 82
+    },
+    "groupsByPage": {
+      "14": 50,
+      "15": 45,
+      "16": 39
+    },
+    "byEditorialState": {
+      "exact_editorial_locator_only": 210,
+      "hold_version_or_page_discrepancy": 17,
+      "hold_numeric_pair_not_located": 2,
+      "hold_multiple_strict_source_rows": 5
+    },
+    "sourceRowsByMarker": {
+      "p910vC241": 89,
+      "V74": 112,
+      "not_printed": 132
+    }
+  },
+  "cards": [
+    {
+      "rowIndex": 0,
+      "existingCode": "HEX 003D13 FMI 03",
+      "oemHex": "003D13",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 2,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 32,
+        "anchorLayoutLine": 32,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 1,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 28,
+          "anchorLayoutLine": 28,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 1,
+      "existingCode": "HEX 003D13 FMI 04",
+      "oemHex": "003D13",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 2,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 33,
+        "anchorLayoutLine": 32,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 1,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 29,
+          "anchorLayoutLine": 28,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 2,
+      "existingCode": "HEX 003D15 FMI 03",
+      "oemHex": "003D15",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 4,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 36,
+          "anchorLayoutLine": 36,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 3,
+      "existingCode": "HEX 003D15 FMI 04",
+      "oemHex": "003D15",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 4,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 37,
+          "anchorLayoutLine": 36,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 4,
+      "existingCode": "HEX 003D16 FMI 03",
+      "oemHex": "003D16",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 6,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 42,
+        "anchorLayoutLine": 42,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 5,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 38,
+          "anchorLayoutLine": 38,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 5,
+      "existingCode": "HEX 003D16 FMI 04",
+      "oemHex": "003D16",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 6,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 43,
+        "anchorLayoutLine": 42,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 5,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 39,
+          "anchorLayoutLine": 38,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 6,
+      "existingCode": "HEX 003D17 FMI 03",
+      "oemHex": "003D17",
+      "fmiDec": 3,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 7,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 44,
+        "anchorLayoutLine": 44,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 7,
+      "existingCode": "HEX 003D17 FMI 04",
+      "oemHex": "003D17",
+      "fmiDec": 4,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 7,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 45,
+        "anchorLayoutLine": 44,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 8,
+      "existingCode": "HEX 003D18 FMI 03",
+      "oemHex": "003D18",
+      "fmiDec": 3,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 8,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 46,
+        "anchorLayoutLine": 46,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 9,
+      "existingCode": "HEX 003D18 FMI 04",
+      "oemHex": "003D18",
+      "fmiDec": 4,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 8,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 47,
+        "anchorLayoutLine": 46,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 10,
+      "existingCode": "HEX 003D19 FMI 02",
+      "oemHex": "003D19",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 9,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 50,
+        "anchorLayoutLine": 48,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 11,
+      "existingCode": "HEX 003D19 FMI 03",
+      "oemHex": "003D19",
+      "fmiDec": 3,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 9,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 48,
+        "anchorLayoutLine": 48,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 12,
+      "existingCode": "HEX 003D19 FMI 04",
+      "oemHex": "003D19",
+      "fmiDec": 4,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 9,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 49,
+        "anchorLayoutLine": 48,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 13,
+      "existingCode": "HEX 003D1A FMI 03",
+      "oemHex": "003D1A",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 11,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 55,
+        "anchorLayoutLine": 55,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 10,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 51,
+          "anchorLayoutLine": 51,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 14,
+      "existingCode": "HEX 003D1A FMI 04",
+      "oemHex": "003D1A",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 11,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 56,
+        "anchorLayoutLine": 55,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 10,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 52,
+          "anchorLayoutLine": 51,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 15,
+      "existingCode": "HEX 003D1B FMI 00",
+      "oemHex": "003D1B",
+      "fmiDec": 0,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 12,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 57,
+          "anchorLayoutLine": 57,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "00",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 16,
+      "existingCode": "HEX 003D1B FMI 01",
+      "oemHex": "003D1B",
+      "fmiDec": 1,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 12,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 58,
+          "anchorLayoutLine": 57,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "01",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 17,
+      "existingCode": "HEX 003D21 FMI 05",
+      "oemHex": "003D21",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 62,
+        "anchorLayoutLine": 61,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 13,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 60,
+          "anchorLayoutLine": 59,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 18,
+      "existingCode": "HEX 003D21 FMI 06",
+      "oemHex": "003D21",
+      "fmiDec": 6,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 61,
+        "anchorLayoutLine": 61,
+        "softwareMarker": "V74",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 19,
+      "existingCode": "HEX 003D22 FMI 03",
+      "oemHex": "003D22",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 66,
+        "anchorLayoutLine": 66,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 15,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 63,
+          "anchorLayoutLine": 63,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 20,
+      "existingCode": "HEX 003D22 FMI 04",
+      "oemHex": "003D22",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 67,
+        "anchorLayoutLine": 66,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 15,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 65,
+          "anchorLayoutLine": 63,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 21,
+      "existingCode": "HEX 003D22 FMI 05",
+      "oemHex": "003D22",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 68,
+        "anchorLayoutLine": 66,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 15,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 64,
+          "anchorLayoutLine": 63,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 22,
+      "existingCode": "HEX 003D23 FMI 03",
+      "oemHex": "003D23",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 18,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 72,
+        "anchorLayoutLine": 72,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 17,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 69,
+          "anchorLayoutLine": 69,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 23,
+      "existingCode": "HEX 003D23 FMI 04",
+      "oemHex": "003D23",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 18,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 73,
+        "anchorLayoutLine": 72,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 17,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 71,
+          "anchorLayoutLine": 69,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 24,
+      "existingCode": "HEX 003D23 FMI 05",
+      "oemHex": "003D23",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 18,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 74,
+        "anchorLayoutLine": 72,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 17,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 70,
+          "anchorLayoutLine": 69,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 25,
+      "existingCode": "HEX 003D24 FMI 03",
+      "oemHex": "003D24",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 20,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 80,
+        "anchorLayoutLine": 79,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 19,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 75,
+          "anchorLayoutLine": 75,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 26,
+      "existingCode": "HEX 003D24 FMI 04",
+      "oemHex": "003D24",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 20,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 79,
+        "anchorLayoutLine": 79,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 19,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 76,
+          "anchorLayoutLine": 75,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 27,
+      "existingCode": "HEX 003D31 FMI 02",
+      "oemHex": "003D31",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 21,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 83,
+          "anchorLayoutLine": 81,
+          "softwareMarker": "V74",
+          "printedFmiHex": "02",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 28,
+      "existingCode": "HEX 003D31 FMI 03",
+      "oemHex": "003D31",
+      "fmiDec": 3,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 21,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 81,
+          "anchorLayoutLine": 81,
+          "softwareMarker": "V74",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 29,
+      "existingCode": "HEX 003D31 FMI 04",
+      "oemHex": "003D31",
+      "fmiDec": 4,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 21,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 82,
+          "anchorLayoutLine": 81,
+          "softwareMarker": "V74",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 30,
+      "existingCode": "HEX 003D32 FMI 03",
+      "oemHex": "003D32",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 22,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 84,
+        "anchorLayoutLine": 84,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 31,
+      "existingCode": "HEX 003D32 FMI 04",
+      "oemHex": "003D32",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 22,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 85,
+        "anchorLayoutLine": 84,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 32,
+      "existingCode": "HEX 003D34 FMI 00",
+      "oemHex": "003D34",
+      "fmiDec": 0,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 5,
+        "layoutLine": 90,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "V74",
+        "printedFmiHex": "00",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 33,
+      "existingCode": "HEX 003D34 FMI 01",
+      "oemHex": "003D34",
+      "fmiDec": 1,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 6,
+        "layoutLine": 91,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "V74",
+        "printedFmiHex": "01",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 34,
+      "existingCode": "HEX 003D34 FMI 02",
+      "oemHex": "003D34",
+      "fmiDec": 2,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 89,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "V74",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 35,
+      "existingCode": "HEX 003D34 FMI 05",
+      "oemHex": "003D34",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 86,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 36,
+      "existingCode": "HEX 003D34 FMI 06",
+      "oemHex": "003D34",
+      "fmiDec": 6,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 87,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "V74",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 37,
+      "existingCode": "HEX 003D34 FMI 07",
+      "oemHex": "003D34",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 88,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 38,
+      "existingCode": "HEX 003D34 FMI 12",
+      "oemHex": "003D34",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 7,
+        "layoutLine": 92,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 39,
+      "existingCode": "HEX 003D35 FMI 02",
+      "oemHex": "003D35",
+      "fmiDec": 2,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 24,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 95,
+        "anchorLayoutLine": 93,
+        "softwareMarker": "V74",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 40,
+      "existingCode": "HEX 003D35 FMI 03",
+      "oemHex": "003D35",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 24,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 94,
+        "anchorLayoutLine": 93,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 41,
+      "existingCode": "HEX 003D35 FMI 04",
+      "oemHex": "003D35",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 24,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 93,
+        "anchorLayoutLine": 93,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 42,
+      "existingCode": "HEX 003D41 FMI 03",
+      "oemHex": "003D41",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 26,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 100,
+        "anchorLayoutLine": 99,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 25,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 97,
+          "anchorLayoutLine": 96,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 43,
+      "existingCode": "HEX 003D41 FMI 04",
+      "oemHex": "003D41",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 26,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 99,
+        "anchorLayoutLine": 99,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 44,
+      "existingCode": "HEX 003D41 FMI 05",
+      "oemHex": "003D41",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 26,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 101,
+        "anchorLayoutLine": 99,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 25,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 98,
+          "anchorLayoutLine": 96,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 45,
+      "existingCode": "HEX 003D52 FMI 03",
+      "oemHex": "003D52",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 28,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 107,
+        "anchorLayoutLine": 106,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 27,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 103,
+          "anchorLayoutLine": 102,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 46,
+      "existingCode": "HEX 003D52 FMI 04",
+      "oemHex": "003D52",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 28,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 106,
+        "anchorLayoutLine": 106,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 47,
+      "existingCode": "HEX 003D52 FMI 05",
+      "oemHex": "003D52",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 28,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 108,
+        "anchorLayoutLine": 106,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 27,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 104,
+          "anchorLayoutLine": 102,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 48,
+      "existingCode": "HEX 003D52 FMI 07",
+      "oemHex": "003D52",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 28,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 109,
+        "anchorLayoutLine": 106,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 49,
+      "existingCode": "HEX 003D53 FMI 02",
+      "oemHex": "003D53",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 112,
+        "anchorLayoutLine": 110,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 50,
+      "existingCode": "HEX 003D53 FMI 07",
+      "oemHex": "003D53",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 110,
+        "anchorLayoutLine": 110,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 51,
+      "existingCode": "HEX 003D53 FMI 08",
+      "oemHex": "003D53",
+      "fmiDec": 8,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 111,
+        "anchorLayoutLine": 110,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "08",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 52,
+      "existingCode": "HEX 003D53 FMI 12",
+      "oemHex": "003D53",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 113,
+        "anchorLayoutLine": 110,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 53,
+      "existingCode": "HEX 003D55 FMI 05",
+      "oemHex": "003D55",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 117,
+        "anchorLayoutLine": 116,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 30,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 115,
+          "anchorLayoutLine": 114,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 54,
+      "existingCode": "HEX 003D55 FMI 06",
+      "oemHex": "003D55",
+      "fmiDec": 6,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 116,
+        "anchorLayoutLine": 116,
+        "softwareMarker": "V74",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 55,
+      "existingCode": "HEX 003D56 FMI 06",
+      "oemHex": "003D56",
+      "fmiDec": 6,
+      "catalogVersion": "not_printed",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 32,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 118,
+        "anchorLayoutLine": 118,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 56,
+      "existingCode": "HEX 003D57 FMI 03",
+      "oemHex": "003D57",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 34,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 124,
+        "anchorLayoutLine": 123,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 33,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 121,
+          "anchorLayoutLine": 120,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 57,
+      "existingCode": "HEX 003D57 FMI 04",
+      "oemHex": "003D57",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 34,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 123,
+        "anchorLayoutLine": 123,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 58,
+      "existingCode": "HEX 003D57 FMI 05",
+      "oemHex": "003D57",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 34,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 125,
+        "anchorLayoutLine": 123,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 33,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 122,
+          "anchorLayoutLine": 120,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 59,
+      "existingCode": "HEX 003D58 FMI 05",
+      "oemHex": "003D58",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 128,
+        "anchorLayoutLine": 126,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 60,
+      "existingCode": "HEX 003D58 FMI 06",
+      "oemHex": "003D58",
+      "fmiDec": 6,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 127,
+        "anchorLayoutLine": 126,
+        "softwareMarker": "V74",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 61,
+      "existingCode": "HEX 003D58 FMI 12",
+      "oemHex": "003D58",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 126,
+        "anchorLayoutLine": 126,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 62,
+      "existingCode": "HEX 003D59 FMI 05",
+      "oemHex": "003D59",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 36,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 130,
+        "anchorLayoutLine": 129,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 63,
+      "existingCode": "HEX 003D59 FMI 06",
+      "oemHex": "003D59",
+      "fmiDec": 6,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 36,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 129,
+        "anchorLayoutLine": 129,
+        "softwareMarker": "V74",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 64,
+      "existingCode": "HEX 003D5A FMI 05",
+      "oemHex": "003D5A",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 37,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 132,
+          "anchorLayoutLine": 131,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 65,
+      "existingCode": "HEX 003D5A FMI 06",
+      "oemHex": "003D5A",
+      "fmiDec": 6,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 37,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 131,
+          "anchorLayoutLine": 131,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "06",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 66,
+      "existingCode": "HEX 003D5B FMI 07",
+      "oemHex": "003D5B",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 38,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 133,
+          "anchorLayoutLine": 133,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 67,
+      "existingCode": "HEX 003D61 FMI 03",
+      "oemHex": "003D61",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 40,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 138,
+        "anchorLayoutLine": 137,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 68,
+      "existingCode": "HEX 003D61 FMI 04",
+      "oemHex": "003D61",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 40,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 137,
+        "anchorLayoutLine": 137,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 69,
+      "existingCode": "HEX 003D61 FMI 05",
+      "oemHex": "003D61",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 40,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 139,
+        "anchorLayoutLine": 137,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 39,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 135,
+          "anchorLayoutLine": 134,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 70,
+      "existingCode": "HEX 003D63 FMI 03",
+      "oemHex": "003D63",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 42,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 144,
+        "anchorLayoutLine": 143,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 141,
+          "anchorLayoutLine": 140,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 71,
+      "existingCode": "HEX 003D63 FMI 04",
+      "oemHex": "003D63",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 42,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 143,
+        "anchorLayoutLine": 143,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 72,
+      "existingCode": "HEX 003D63 FMI 05",
+      "oemHex": "003D63",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 42,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 145,
+        "anchorLayoutLine": 143,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 142,
+          "anchorLayoutLine": 140,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 73,
+      "existingCode": "HEX 003D64 FMI 03",
+      "oemHex": "003D64",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 44,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 150,
+        "anchorLayoutLine": 149,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 43,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 147,
+          "anchorLayoutLine": 146,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 74,
+      "existingCode": "HEX 003D64 FMI 04",
+      "oemHex": "003D64",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 44,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 149,
+        "anchorLayoutLine": 149,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 75,
+      "existingCode": "HEX 003D64 FMI 05",
+      "oemHex": "003D64",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 44,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 151,
+        "anchorLayoutLine": 149,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 43,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 148,
+          "anchorLayoutLine": 146,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 76,
+      "existingCode": "HEX 003D65 FMI 03",
+      "oemHex": "003D65",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 46,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 156,
+        "anchorLayoutLine": 155,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 45,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 153,
+          "anchorLayoutLine": 152,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 77,
+      "existingCode": "HEX 003D65 FMI 04",
+      "oemHex": "003D65",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 46,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 155,
+        "anchorLayoutLine": 155,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 78,
+      "existingCode": "HEX 003D65 FMI 05",
+      "oemHex": "003D65",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 46,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 157,
+        "anchorLayoutLine": 155,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 45,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 154,
+          "anchorLayoutLine": 152,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 79,
+      "existingCode": "HEX 003D67 FMI 03",
+      "oemHex": "003D67",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 50,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 168,
+        "anchorLayoutLine": 167,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 49,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 165,
+          "anchorLayoutLine": 164,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 80,
+      "existingCode": "HEX 003D67 FMI 04",
+      "oemHex": "003D67",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 50,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 167,
+        "anchorLayoutLine": 167,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 81,
+      "existingCode": "HEX 003D67 FMI 05",
+      "oemHex": "003D67",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 50,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 169,
+        "anchorLayoutLine": 167,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 49,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 166,
+          "anchorLayoutLine": 164,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 82,
+      "existingCode": "HEX 003D66 FMI 03",
+      "oemHex": "003D66",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 48,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 162,
+        "anchorLayoutLine": 161,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 14,
+          "pageDcuBlock": 47,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 159,
+          "anchorLayoutLine": 158,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+        }
+      ]
+    },
+    {
+      "rowIndex": 83,
+      "existingCode": "HEX 003D66 FMI 04",
+      "oemHex": "003D66",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 48,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 161,
+        "anchorLayoutLine": 161,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 84,
+      "existingCode": "HEX 003D66 FMI 07",
+      "oemHex": "003D66",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 14,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 14,
+        "pageDcuBlock": 48,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 163,
+        "anchorLayoutLine": 161,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=14"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 85,
+      "existingCode": "HEX 003D68 FMI 03",
+      "oemHex": "003D68",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 2,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 13,
+        "anchorLayoutLine": 12,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 1,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 10,
+          "anchorLayoutLine": 9,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 86,
+      "existingCode": "HEX 003D68 FMI 04",
+      "oemHex": "003D68",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 2,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 12,
+        "anchorLayoutLine": 12,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 87,
+      "existingCode": "HEX 003D68 FMI 05",
+      "oemHex": "003D68",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 2,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 14,
+        "anchorLayoutLine": 12,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 1,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 11,
+          "anchorLayoutLine": 9,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 88,
+      "existingCode": "HEX 003D69 FMI 03",
+      "oemHex": "003D69",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 4,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 19,
+        "anchorLayoutLine": 18,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 3,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 16,
+          "anchorLayoutLine": 15,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 89,
+      "existingCode": "HEX 003D69 FMI 04",
+      "oemHex": "003D69",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 4,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 18,
+        "anchorLayoutLine": 18,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 90,
+      "existingCode": "HEX 003D69 FMI 05",
+      "oemHex": "003D69",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 4,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 20,
+        "anchorLayoutLine": 18,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 3,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 17,
+          "anchorLayoutLine": 15,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 91,
+      "existingCode": "HEX 003D6A FMI 03",
+      "oemHex": "003D6A",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 6,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 25,
+        "anchorLayoutLine": 24,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 5,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 22,
+          "anchorLayoutLine": 21,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 92,
+      "existingCode": "HEX 003D6A FMI 04",
+      "oemHex": "003D6A",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 6,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 24,
+        "anchorLayoutLine": 24,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 93,
+      "existingCode": "HEX 003D6A FMI 05",
+      "oemHex": "003D6A",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 5,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 23,
+          "anchorLayoutLine": 21,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "05",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 94,
+      "existingCode": "HEX 003D73 FMI 07",
+      "oemHex": "003D73",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 8,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 29,
+        "anchorLayoutLine": 29,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 7,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 27,
+          "anchorLayoutLine": 27,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 95,
+      "existingCode": "HEX 003D74 FMI 02",
+      "oemHex": "003D74",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 9,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 31,
+        "anchorLayoutLine": 31,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 96,
+      "existingCode": "HEX 003D75 FMI 07",
+      "oemHex": "003D75",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_numeric_pair_not_located",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 97,
+      "existingCode": "HEX 003D76 FMI 07",
+      "oemHex": "003D76",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 11,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 34,
+        "anchorLayoutLine": 34,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 98,
+      "existingCode": "HEX 003D77 FMI 07",
+      "oemHex": "003D77",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 12,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 36,
+        "anchorLayoutLine": 36,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 99,
+      "existingCode": "HEX 003D78 FMI 07",
+      "oemHex": "003D78",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 13,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 38,
+        "anchorLayoutLine": 38,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 100,
+      "existingCode": "HEX 003D78 FMI 08",
+      "oemHex": "003D78",
+      "fmiDec": 8,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 13,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 39,
+        "anchorLayoutLine": 38,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "08",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 101,
+      "existingCode": "HEX 003D78 FMI 09",
+      "oemHex": "003D78",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 13,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 40,
+        "anchorLayoutLine": 38,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 102,
+      "existingCode": "HEX 003D78 FMI 10",
+      "oemHex": "003D78",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 13,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 41,
+        "anchorLayoutLine": 38,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 103,
+      "existingCode": "HEX 003D7A FMI 05",
+      "oemHex": "003D7A",
+      "fmiDec": 5,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 47,
+        "anchorLayoutLine": 46,
+        "softwareMarker": "V74",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 104,
+      "existingCode": "HEX 003D7A FMI 06",
+      "oemHex": "003D7A",
+      "fmiDec": 6,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 46,
+        "anchorLayoutLine": 46,
+        "softwareMarker": "V74",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 105,
+      "existingCode": "HEX 003D7B FMI 07",
+      "oemHex": "003D7B",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 15,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 48,
+          "anchorLayoutLine": 48,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 106,
+      "existingCode": "HEX 003D7C FMI 07",
+      "oemHex": "003D7C",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 50,
+        "anchorLayoutLine": 50,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 107,
+      "existingCode": "HEX 003D7E FMI 03",
+      "oemHex": "003D7E",
+      "fmiDec": 3,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 17,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 53,
+          "anchorLayoutLine": 52,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 108,
+      "existingCode": "HEX 003D7E FMI 04",
+      "oemHex": "003D7E",
+      "fmiDec": 4,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 17,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 52,
+          "anchorLayoutLine": 52,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 109,
+      "existingCode": "HEX 003D82 FMI 02",
+      "oemHex": "003D82",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 18,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 54,
+        "anchorLayoutLine": 54,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 110,
+      "existingCode": "HEX 003D83 FMI 02",
+      "oemHex": "003D83",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 19,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 56,
+        "anchorLayoutLine": 56,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 111,
+      "existingCode": "HEX 003D85 FMI 02",
+      "oemHex": "003D85",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 20,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 58,
+        "anchorLayoutLine": 58,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 112,
+      "existingCode": "HEX 003D93 FMI 07",
+      "oemHex": "003D93",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 21,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 60,
+        "anchorLayoutLine": 60,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 113,
+      "existingCode": "HEX 003D94 FMI 07",
+      "oemHex": "003D94",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 22,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 62,
+        "anchorLayoutLine": 61,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 114,
+      "existingCode": "HEX 003D94 FMI 12",
+      "oemHex": "003D94",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 22,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 61,
+        "anchorLayoutLine": 61,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 115,
+      "existingCode": "HEX 003D95 FMI 07",
+      "oemHex": "003D95",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 63,
+        "anchorLayoutLine": 63,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 116,
+      "existingCode": "HEX 003D96 FMI 07",
+      "oemHex": "003D96",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 24,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 64,
+        "anchorLayoutLine": 64,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 117,
+      "existingCode": "HEX 003D9A FMI 12",
+      "oemHex": "003D9A",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 25,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 66,
+          "anchorLayoutLine": 66,
+          "softwareMarker": "V74",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 118,
+      "existingCode": "HEX 003D9C FMI 07",
+      "oemHex": "003D9C",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 27,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 70,
+        "anchorLayoutLine": 70,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 26,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 69,
+          "anchorLayoutLine": 69,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 119,
+      "existingCode": "HEX 003D9D FMI 07",
+      "oemHex": "003D9D",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "hold_numeric_pair_not_located",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 120,
+      "existingCode": "HEX 003DA1 FMI 02",
+      "oemHex": "003DA1",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 74,
+        "anchorLayoutLine": 72,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 121,
+      "existingCode": "HEX 003DA1 FMI 07",
+      "oemHex": "003DA1",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 5,
+        "layoutLine": 76,
+        "anchorLayoutLine": 72,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 122,
+      "existingCode": "HEX 003DA1 FMI 09",
+      "oemHex": "003DA1",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 72,
+        "anchorLayoutLine": 72,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 123,
+      "existingCode": "HEX 003DA1 FMI 10",
+      "oemHex": "003DA1",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 73,
+        "anchorLayoutLine": 72,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 124,
+      "existingCode": "HEX 003DA1 FMI 12",
+      "oemHex": "003DA1",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_multiple_strict_source_rows",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [
+        {
+          "page": 15,
+          "pageDcuBlock": 29,
+          "fmiRowWithinBlock": 4,
+          "layoutLine": 75,
+          "anchorLayoutLine": 72,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        },
+        {
+          "page": 15,
+          "pageDcuBlock": 29,
+          "fmiRowWithinBlock": 6,
+          "layoutLine": 77,
+          "anchorLayoutLine": 72,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        },
+        {
+          "page": 15,
+          "pageDcuBlock": 29,
+          "fmiRowWithinBlock": 7,
+          "layoutLine": 78,
+          "anchorLayoutLine": 72,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        },
+        {
+          "page": 15,
+          "pageDcuBlock": 29,
+          "fmiRowWithinBlock": 8,
+          "layoutLine": 79,
+          "anchorLayoutLine": 72,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 125,
+      "existingCode": "HEX 003DA2 FMI 02",
+      "oemHex": "003DA2",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 30,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 86,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 126,
+      "existingCode": "HEX 003DA2 FMI 12",
+      "oemHex": "003DA2",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 30,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 87,
+        "anchorLayoutLine": 86,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 127,
+      "existingCode": "HEX 003DA3 FMI 02",
+      "oemHex": "003DA3",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 93,
+        "anchorLayoutLine": 90,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 128,
+      "existingCode": "HEX 003DA3 FMI 07",
+      "oemHex": "003DA3",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 5,
+        "layoutLine": 94,
+        "anchorLayoutLine": 90,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 129,
+      "existingCode": "HEX 003DA3 FMI 09",
+      "oemHex": "003DA3",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 90,
+        "anchorLayoutLine": 90,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 130,
+      "existingCode": "HEX 003DA3 FMI 10",
+      "oemHex": "003DA3",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 91,
+        "anchorLayoutLine": 90,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 131,
+      "existingCode": "HEX 003DA3 FMI 12",
+      "oemHex": "003DA3",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 92,
+        "anchorLayoutLine": 90,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 132,
+      "existingCode": "HEX 003DA4 FMI 02",
+      "oemHex": "003DA4",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 32,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 101,
+        "anchorLayoutLine": 98,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 133,
+      "existingCode": "HEX 003DA4 FMI 09",
+      "oemHex": "003DA4",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 32,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 98,
+        "anchorLayoutLine": 98,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 134,
+      "existingCode": "HEX 003DA4 FMI 10",
+      "oemHex": "003DA4",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 32,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 99,
+        "anchorLayoutLine": 98,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 135,
+      "existingCode": "HEX 003DA4 FMI 12",
+      "oemHex": "003DA4",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 32,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 100,
+        "anchorLayoutLine": 98,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 136,
+      "existingCode": "HEX 003DA6 FMI 02",
+      "oemHex": "003DA6",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 33,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 107,
+        "anchorLayoutLine": 104,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 137,
+      "existingCode": "HEX 003DA6 FMI 09",
+      "oemHex": "003DA6",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 33,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 104,
+        "anchorLayoutLine": 104,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 138,
+      "existingCode": "HEX 003DA6 FMI 10",
+      "oemHex": "003DA6",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 33,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 105,
+        "anchorLayoutLine": 104,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 139,
+      "existingCode": "HEX 003DA6 FMI 12",
+      "oemHex": "003DA6",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 33,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 106,
+        "anchorLayoutLine": 104,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 140,
+      "existingCode": "HEX 003DA7 FMI 09",
+      "oemHex": "003DA7",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 34,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 110,
+        "anchorLayoutLine": 110,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 141,
+      "existingCode": "HEX 003DA7 FMI 10",
+      "oemHex": "003DA7",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 34,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 111,
+        "anchorLayoutLine": 110,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 142,
+      "existingCode": "HEX 003DA7 FMI 12",
+      "oemHex": "003DA7",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 34,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 112,
+        "anchorLayoutLine": 110,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 143,
+      "existingCode": "HEX 003DA8 FMI 02",
+      "oemHex": "003DA8",
+      "fmiDec": 2,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 117,
+        "anchorLayoutLine": 114,
+        "softwareMarker": "V74",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 144,
+      "existingCode": "HEX 003DA8 FMI 09",
+      "oemHex": "003DA8",
+      "fmiDec": 9,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 114,
+        "anchorLayoutLine": 114,
+        "softwareMarker": "V74",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 145,
+      "existingCode": "HEX 003DA8 FMI 10",
+      "oemHex": "003DA8",
+      "fmiDec": 10,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 115,
+        "anchorLayoutLine": 114,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 146,
+      "existingCode": "HEX 003DA8 FMI 12",
+      "oemHex": "003DA8",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 116,
+        "anchorLayoutLine": 114,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 147,
+      "existingCode": "HEX 003DA9 FMI 09",
+      "oemHex": "003DA9",
+      "fmiDec": 9,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 37,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 123,
+        "anchorLayoutLine": 123,
+        "softwareMarker": "V74",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 36,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 120,
+          "anchorLayoutLine": 120,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "09",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 148,
+      "existingCode": "HEX 003DA9 FMI 10",
+      "oemHex": "003DA9",
+      "fmiDec": 10,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 37,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 124,
+        "anchorLayoutLine": 123,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 36,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 121,
+          "anchorLayoutLine": 120,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "0A",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 149,
+      "existingCode": "HEX 003DAA FMI 02",
+      "oemHex": "003DAA",
+      "fmiDec": 2,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 39,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 136,
+        "anchorLayoutLine": 134,
+        "softwareMarker": "V74",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 38,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 127,
+          "anchorLayoutLine": 125,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "02",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 150,
+      "existingCode": "HEX 003DAA FMI 03",
+      "oemHex": "003DAA",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 39,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 134,
+        "anchorLayoutLine": 134,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 38,
+          "fmiRowWithinBlock": 4,
+          "layoutLine": 128,
+          "anchorLayoutLine": 125,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 151,
+      "existingCode": "HEX 003DAA FMI 04",
+      "oemHex": "003DAA",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 39,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 135,
+        "anchorLayoutLine": 134,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 38,
+          "fmiRowWithinBlock": 5,
+          "layoutLine": 129,
+          "anchorLayoutLine": 125,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 152,
+      "existingCode": "HEX 003DAC FMI 09",
+      "oemHex": "003DAC",
+      "fmiDec": 9,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 40,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 140,
+        "anchorLayoutLine": 140,
+        "softwareMarker": "V74",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 153,
+      "existingCode": "HEX 003DAC FMI 10",
+      "oemHex": "003DAC",
+      "fmiDec": 10,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 40,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 141,
+        "anchorLayoutLine": 140,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 154,
+      "existingCode": "HEX 003DAC FMI 12",
+      "oemHex": "003DAC",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 40,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 142,
+        "anchorLayoutLine": 140,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 155,
+      "existingCode": "HEX 003DAD FMI 07",
+      "oemHex": "003DAD",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_multiple_strict_source_rows",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [
+        {
+          "page": 15,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 7,
+          "layoutLine": 150,
+          "anchorLayoutLine": 144,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        },
+        {
+          "page": 15,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 8,
+          "layoutLine": 151,
+          "anchorLayoutLine": 144,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 156,
+      "existingCode": "HEX 003DAD FMI 09",
+      "oemHex": "003DAD",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 41,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 144,
+        "anchorLayoutLine": 144,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 157,
+      "existingCode": "HEX 003DAD FMI 10",
+      "oemHex": "003DAD",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 41,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 145,
+        "anchorLayoutLine": 144,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 158,
+      "existingCode": "HEX 003DAD FMI 12",
+      "oemHex": "003DAD",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_multiple_strict_source_rows",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [
+        {
+          "page": 15,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 146,
+          "anchorLayoutLine": 144,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        },
+        {
+          "page": 15,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 4,
+          "layoutLine": 147,
+          "anchorLayoutLine": 144,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        },
+        {
+          "page": 15,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 5,
+          "layoutLine": 148,
+          "anchorLayoutLine": 144,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        },
+        {
+          "page": 15,
+          "pageDcuBlock": 41,
+          "fmiRowWithinBlock": 6,
+          "layoutLine": 149,
+          "anchorLayoutLine": 144,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 159,
+      "existingCode": "HEX 003DB1 FMI 02",
+      "oemHex": "003DB1",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 42,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 155,
+        "anchorLayoutLine": 152,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 160,
+      "existingCode": "HEX 003DB1 FMI 09",
+      "oemHex": "003DB1",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 42,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 152,
+        "anchorLayoutLine": 152,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 161,
+      "existingCode": "HEX 003DB1 FMI 10",
+      "oemHex": "003DB1",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 42,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 153,
+        "anchorLayoutLine": 152,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 162,
+      "existingCode": "HEX 003DB1 FMI 12",
+      "oemHex": "003DB1",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 42,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 154,
+        "anchorLayoutLine": 152,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 163,
+      "existingCode": "HEX 003DB8 FMI 02",
+      "oemHex": "003DB8",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 43,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 161,
+        "anchorLayoutLine": 158,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 164,
+      "existingCode": "HEX 003DB8 FMI 07",
+      "oemHex": "003DB8",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 43,
+        "fmiRowWithinBlock": 5,
+        "layoutLine": 162,
+        "anchorLayoutLine": 158,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 165,
+      "existingCode": "HEX 003DB8 FMI 09",
+      "oemHex": "003DB8",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 43,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 158,
+        "anchorLayoutLine": 158,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 166,
+      "existingCode": "HEX 003DB8 FMI 10",
+      "oemHex": "003DB8",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 43,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 159,
+        "anchorLayoutLine": 158,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 167,
+      "existingCode": "HEX 003DB8 FMI 12",
+      "oemHex": "003DB8",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 15,
+        "pageDcuBlock": 43,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 160,
+        "anchorLayoutLine": 158,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 168,
+      "existingCode": "HEX 003DBC FMI 07",
+      "oemHex": "003DBC",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 44,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 166,
+          "anchorLayoutLine": 166,
+          "softwareMarker": "V74",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 169,
+      "existingCode": "HEX 003DBD FMI 07",
+      "oemHex": "003DBD",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 15,
+      "editorialState": "hold_version_or_page_discrepancy",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 15,
+          "pageDcuBlock": 45,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 168,
+          "anchorLayoutLine": 168,
+          "softwareMarker": "V74",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "rowIndex": 170,
+      "existingCode": "HEX 003DBE FMI 09",
+      "oemHex": "003DBE",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 1,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 9,
+        "anchorLayoutLine": 9,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 171,
+      "existingCode": "HEX 003DBE FMI 10",
+      "oemHex": "003DBE",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 1,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 10,
+        "anchorLayoutLine": 9,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 172,
+      "existingCode": "HEX 003DBE FMI 12",
+      "oemHex": "003DBE",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 1,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 11,
+        "anchorLayoutLine": 9,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 173,
+      "existingCode": "HEX 003DC1 FMI 09",
+      "oemHex": "003DC1",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 2,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 13,
+        "anchorLayoutLine": 13,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 174,
+      "existingCode": "HEX 003DC1 FMI 10",
+      "oemHex": "003DC1",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 2,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 14,
+        "anchorLayoutLine": 13,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 175,
+      "existingCode": "HEX 003DC2 FMI 13",
+      "oemHex": "003DC2",
+      "fmiDec": 13,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 3,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 16,
+        "anchorLayoutLine": 16,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0D",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 176,
+      "existingCode": "HEX 003DC3 FMI 02",
+      "oemHex": "003DC3",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 4,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 20,
+        "anchorLayoutLine": 18,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 177,
+      "existingCode": "HEX 003DC3 FMI 09",
+      "oemHex": "003DC3",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 4,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 18,
+        "anchorLayoutLine": 18,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 178,
+      "existingCode": "HEX 003DC3 FMI 10",
+      "oemHex": "003DC3",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 4,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 19,
+        "anchorLayoutLine": 18,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 179,
+      "existingCode": "HEX 003DC3 FMI 12",
+      "oemHex": "003DC3",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "hold_multiple_strict_source_rows",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [
+        {
+          "page": 16,
+          "pageDcuBlock": 4,
+          "fmiRowWithinBlock": 4,
+          "layoutLine": 21,
+          "anchorLayoutLine": 18,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        },
+        {
+          "page": 16,
+          "pageDcuBlock": 4,
+          "fmiRowWithinBlock": 5,
+          "layoutLine": 22,
+          "anchorLayoutLine": 18,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 180,
+      "existingCode": "HEX 003DC4 FMI 02",
+      "oemHex": "003DC4",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 5,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 28,
+        "anchorLayoutLine": 26,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 181,
+      "existingCode": "HEX 003DC4 FMI 09",
+      "oemHex": "003DC4",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 5,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 26,
+        "anchorLayoutLine": 26,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 182,
+      "existingCode": "HEX 003DC4 FMI 10",
+      "oemHex": "003DC4",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 5,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 27,
+        "anchorLayoutLine": 26,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 183,
+      "existingCode": "HEX 003DC5 FMI 02",
+      "oemHex": "003DC5",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 6,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 32,
+        "anchorLayoutLine": 30,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 184,
+      "existingCode": "HEX 003DC5 FMI 09",
+      "oemHex": "003DC5",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 6,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 30,
+        "anchorLayoutLine": 30,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 185,
+      "existingCode": "HEX 003DC5 FMI 10",
+      "oemHex": "003DC5",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 6,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 31,
+        "anchorLayoutLine": 30,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 186,
+      "existingCode": "HEX 003DC6 FMI 02",
+      "oemHex": "003DC6",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 7,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 35,
+        "anchorLayoutLine": 34,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 187,
+      "existingCode": "HEX 003DC6 FMI 09",
+      "oemHex": "003DC6",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 7,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 34,
+        "anchorLayoutLine": 34,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 188,
+      "existingCode": "HEX 003DC7 FMI 09",
+      "oemHex": "003DC7",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 8,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 37,
+        "anchorLayoutLine": 37,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 189,
+      "existingCode": "HEX 003DC7 FMI 10",
+      "oemHex": "003DC7",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 8,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 38,
+        "anchorLayoutLine": 37,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 190,
+      "existingCode": "HEX 003DC8 FMI 02",
+      "oemHex": "003DC8",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 9,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 41,
+        "anchorLayoutLine": 39,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 191,
+      "existingCode": "HEX 003DC8 FMI 09",
+      "oemHex": "003DC8",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 9,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 39,
+        "anchorLayoutLine": 39,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 192,
+      "existingCode": "HEX 003DC8 FMI 10",
+      "oemHex": "003DC8",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 9,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 40,
+        "anchorLayoutLine": 39,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 193,
+      "existingCode": "HEX 003DC9 FMI 09",
+      "oemHex": "003DC9",
+      "fmiDec": 9,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 10,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 43,
+        "anchorLayoutLine": 43,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "09",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 194,
+      "existingCode": "HEX 003DC9 FMI 10",
+      "oemHex": "003DC9",
+      "fmiDec": 10,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 10,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 44,
+        "anchorLayoutLine": 43,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0A",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 195,
+      "existingCode": "HEX 003DCA FMI 03",
+      "oemHex": "003DCA",
+      "fmiDec": 3,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 11,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 45,
+        "anchorLayoutLine": 45,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 196,
+      "existingCode": "HEX 003DCA FMI 04",
+      "oemHex": "003DCA",
+      "fmiDec": 4,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 11,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 46,
+        "anchorLayoutLine": 45,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 197,
+      "existingCode": "HEX 003DCB FMI 00",
+      "oemHex": "003DCB",
+      "fmiDec": 0,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 12,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 47,
+        "anchorLayoutLine": 47,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "00",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 198,
+      "existingCode": "HEX 003DCB FMI 01",
+      "oemHex": "003DCB",
+      "fmiDec": 1,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 12,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 48,
+        "anchorLayoutLine": 47,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "01",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 199,
+      "existingCode": "HEX 003DCC FMI 12",
+      "oemHex": "003DCC",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 13,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 49,
+        "anchorLayoutLine": 49,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 200,
+      "existingCode": "HEX 003DD1 FMI 02",
+      "oemHex": "003DD1",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 53,
+        "anchorLayoutLine": 50,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 201,
+      "existingCode": "HEX 003DD1 FMI 07",
+      "oemHex": "003DD1",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 5,
+        "layoutLine": 54,
+        "anchorLayoutLine": 50,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 202,
+      "existingCode": "HEX 003DD1 FMI 08",
+      "oemHex": "003DD1",
+      "fmiDec": 8,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 52,
+        "anchorLayoutLine": 50,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "08",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 203,
+      "existingCode": "HEX 003DD1 FMI 12",
+      "oemHex": "003DD1",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "hold_multiple_strict_source_rows",
+      "verifiedLocator": null,
+      "sameVersionPageCandidates": [
+        {
+          "page": 16,
+          "pageDcuBlock": 14,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 50,
+          "anchorLayoutLine": 50,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        },
+        {
+          "page": 16,
+          "pageDcuBlock": 14,
+          "fmiRowWithinBlock": 6,
+          "layoutLine": 55,
+          "anchorLayoutLine": 50,
+          "softwareMarker": "not_printed",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 204,
+      "existingCode": "HEX 003DD1 FMI 13",
+      "oemHex": "003DD1",
+      "fmiDec": 13,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 14,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 51,
+        "anchorLayoutLine": 50,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0D",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 205,
+      "existingCode": "HEX 003DD2 FMI 02",
+      "oemHex": "003DD2",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 15,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 56,
+        "anchorLayoutLine": 56,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 206,
+      "existingCode": "HEX 003DD3 FMI 03",
+      "oemHex": "003DD3",
+      "fmiDec": 3,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 58,
+        "anchorLayoutLine": 57,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 207,
+      "existingCode": "HEX 003DD3 FMI 04",
+      "oemHex": "003DD3",
+      "fmiDec": 4,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 4,
+        "layoutLine": 60,
+        "anchorLayoutLine": 57,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 208,
+      "existingCode": "HEX 003DD3 FMI 05",
+      "oemHex": "003DD3",
+      "fmiDec": 5,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 59,
+        "anchorLayoutLine": 57,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "05",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 209,
+      "existingCode": "HEX 003DD3 FMI 06",
+      "oemHex": "003DD3",
+      "fmiDec": 6,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 16,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 57,
+        "anchorLayoutLine": 57,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "06",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 210,
+      "existingCode": "HEX 003DD4 FMI 07",
+      "oemHex": "003DD4",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 18,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 63,
+        "anchorLayoutLine": 63,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 17,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 61,
+          "anchorLayoutLine": 61,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 211,
+      "existingCode": "HEX 003DD4 FMI 12",
+      "oemHex": "003DD4",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 18,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 64,
+        "anchorLayoutLine": 63,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 212,
+      "existingCode": "HEX 003DE1 FMI 07",
+      "oemHex": "003DE1",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 20,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 70,
+        "anchorLayoutLine": 69,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 19,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 68,
+          "anchorLayoutLine": 66,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 213,
+      "existingCode": "HEX 003DE1 FMI 12",
+      "oemHex": "003DE1",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 20,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 69,
+        "anchorLayoutLine": 69,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 19,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 67,
+          "anchorLayoutLine": 66,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 214,
+      "existingCode": "HEX 003DE2 FMI 07",
+      "oemHex": "003DE2",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 22,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 75,
+        "anchorLayoutLine": 74,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 21,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 73,
+          "anchorLayoutLine": 71,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 215,
+      "existingCode": "HEX 003DE2 FMI 12",
+      "oemHex": "003DE2",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 22,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 74,
+        "anchorLayoutLine": 74,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 21,
+          "fmiRowWithinBlock": 2,
+          "layoutLine": 72,
+          "anchorLayoutLine": 71,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "0C",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 216,
+      "existingCode": "HEX 003DE3 FMI 12",
+      "oemHex": "003DE3",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 23,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 76,
+        "anchorLayoutLine": 76,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 217,
+      "existingCode": "HEX 003DE4 FMI 07",
+      "oemHex": "003DE4",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 25,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 81,
+        "anchorLayoutLine": 80,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 24,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 78,
+          "anchorLayoutLine": 78,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 218,
+      "existingCode": "HEX 003DE4 FMI 12",
+      "oemHex": "003DE4",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 25,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 80,
+        "anchorLayoutLine": 80,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 219,
+      "existingCode": "HEX 003DE5 FMI 07",
+      "oemHex": "003DE5",
+      "fmiDec": 7,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 27,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 85,
+        "anchorLayoutLine": 84,
+        "softwareMarker": "V74",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 26,
+          "fmiRowWithinBlock": 1,
+          "layoutLine": 82,
+          "anchorLayoutLine": 82,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "07",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 220,
+      "existingCode": "HEX 003DE5 FMI 12",
+      "oemHex": "003DE5",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 27,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 84,
+        "anchorLayoutLine": 84,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 221,
+      "existingCode": "HEX 003DE6 FMI 02",
+      "oemHex": "003DE6",
+      "fmiDec": 2,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 3,
+        "layoutLine": 97,
+        "anchorLayoutLine": 95,
+        "softwareMarker": "V74",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 28,
+          "fmiRowWithinBlock": 3,
+          "layoutLine": 88,
+          "anchorLayoutLine": 86,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "02",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 222,
+      "existingCode": "HEX 003DE6 FMI 03",
+      "oemHex": "003DE6",
+      "fmiDec": 3,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 95,
+        "anchorLayoutLine": 95,
+        "softwareMarker": "V74",
+        "printedFmiHex": "03",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 28,
+          "fmiRowWithinBlock": 4,
+          "layoutLine": 89,
+          "anchorLayoutLine": 86,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "03",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 223,
+      "existingCode": "HEX 003DE6 FMI 04",
+      "oemHex": "003DE6",
+      "fmiDec": 4,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 29,
+        "fmiRowWithinBlock": 2,
+        "layoutLine": 96,
+        "anchorLayoutLine": 95,
+        "softwareMarker": "V74",
+        "printedFmiHex": "04",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": [
+        {
+          "page": 16,
+          "pageDcuBlock": 28,
+          "fmiRowWithinBlock": 5,
+          "layoutLine": 90,
+          "anchorLayoutLine": 86,
+          "softwareMarker": "p910vC241",
+          "printedFmiHex": "04",
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "rowIndex": 224,
+      "existingCode": "HEX 003DE7 FMI 07",
+      "oemHex": "003DE7",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 30,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 100,
+        "anchorLayoutLine": 100,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 225,
+      "existingCode": "HEX 003DE8 FMI 02",
+      "oemHex": "003DE8",
+      "fmiDec": 2,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 31,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 101,
+        "anchorLayoutLine": 101,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "02",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 226,
+      "existingCode": "HEX 003DEA FMI 07",
+      "oemHex": "003DEA",
+      "fmiDec": 7,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 32,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 102,
+        "anchorLayoutLine": 102,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "07",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 227,
+      "existingCode": "HEX 003DEB FMI 01",
+      "oemHex": "003DEB",
+      "fmiDec": 1,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 33,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 104,
+        "anchorLayoutLine": 104,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "01",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 228,
+      "existingCode": "HEX 003DEC FMI 01",
+      "oemHex": "003DEC",
+      "fmiDec": 1,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 34,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 105,
+        "anchorLayoutLine": 105,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "01",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 229,
+      "existingCode": "HEX 003DF0 FMI 12",
+      "oemHex": "003DF0",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 35,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 106,
+        "anchorLayoutLine": 106,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 230,
+      "existingCode": "HEX 003DF1 FMI 12",
+      "oemHex": "003DF1",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 36,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 107,
+        "anchorLayoutLine": 107,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 231,
+      "existingCode": "HEX 003DF2 FMI 12",
+      "oemHex": "003DF2",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 37,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 108,
+        "anchorLayoutLine": 108,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 232,
+      "existingCode": "HEX 003DF3 FMI 12",
+      "oemHex": "003DF3",
+      "fmiDec": 12,
+      "catalogVersion": "V74",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 38,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 109,
+        "anchorLayoutLine": 109,
+        "softwareMarker": "V74",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    },
+    {
+      "rowIndex": 233,
+      "existingCode": "HEX 003DF4 FMI 12",
+      "oemHex": "003DF4",
+      "fmiDec": 12,
+      "catalogVersion": "not_printed",
+      "catalogPage": 16,
+      "editorialState": "exact_editorial_locator_only",
+      "verifiedLocator": {
+        "page": 16,
+        "pageDcuBlock": 39,
+        "fmiRowWithinBlock": 1,
+        "layoutLine": 111,
+        "anchorLayoutLine": 111,
+        "softwareMarker": "not_printed",
+        "printedFmiHex": "0C",
+        "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=16"
+      },
+      "sameVersionPageCandidates": [],
+      "otherPrintedPositions": []
+    }
+  ]
+}

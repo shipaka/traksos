@@ -1,0 +1,101 @@
+spn	fmi	e_locators	mbsp_exact_pages	mbsp_other_fmi	routing
+627	3	119:251			not_indexed_in_mbsp_slice
+629	5	120:254			not_indexed_in_mbsp_slice
+629	8	120:254			not_indexed_in_mbsp_slice
+629	9	121:254			not_indexed_in_mbsp_slice
+629	12	121:254			not_indexed_in_mbsp_slice
+629	13	121:254			not_indexed_in_mbsp_slice
+629	14	121:254			not_indexed_in_mbsp_slice
+630	1	119:253			not_indexed_in_mbsp_slice
+630	2	119:253			not_indexed_in_mbsp_slice
+630	12	120:253			not_indexed_in_mbsp_slice
+630	13	120:253			not_indexed_in_mbsp_slice
+630	14	120:253			not_indexed_in_mbsp_slice
+631	2	119:-			not_indexed_in_mbsp_slice
+639	2	118:231			not_indexed_in_mbsp_slice
+639	5	118:231			not_indexed_in_mbsp_slice
+639	6	118:231			not_indexed_in_mbsp_slice
+639	9	118:231			not_indexed_in_mbsp_slice
+639	10	118:231			not_indexed_in_mbsp_slice
+639	12	118:231			not_indexed_in_mbsp_slice
+639	13	118:231			not_indexed_in_mbsp_slice
+639	14	119:231			not_indexed_in_mbsp_slice
+701	3	108:-			not_indexed_in_mbsp_slice
+701	4	108:-			not_indexed_in_mbsp_slice
+701	5	108:-			not_indexed_in_mbsp_slice
+702	3	108:-			not_indexed_in_mbsp_slice
+702	4	108:-			not_indexed_in_mbsp_slice
+702	5	108:-			not_indexed_in_mbsp_slice
+705	3	109:-			not_indexed_in_mbsp_slice
+705	4	109:-			not_indexed_in_mbsp_slice
+705	5	109:-			not_indexed_in_mbsp_slice
+706	3	109:-	32	4,5,13	both_numbers_keep_separate
+706	4	109:-	32	3,5,13	both_numbers_keep_separate
+706	5	109:-	32	3,4,13	both_numbers_keep_separate
+801	3	108:13	44	4,5,13	both_numbers_keep_separate
+801	5	108:13	44	3,4,13	both_numbers_keep_separate
+801	6	108:13		3,4,5,13	spn_only_do_not_substitute
+802	4	109:14			not_indexed_in_mbsp_slice
+802	5	109:14			not_indexed_in_mbsp_slice
+802	7	109:14			not_indexed_in_mbsp_slice
+803	3	109:15			not_indexed_in_mbsp_slice
+803	4	110:15			not_indexed_in_mbsp_slice
+803	5	110:15			not_indexed_in_mbsp_slice
+803	6	110:15			not_indexed_in_mbsp_slice
+803	7	110:15			not_indexed_in_mbsp_slice
+806	3	110:18			not_indexed_in_mbsp_slice
+806	4	111:-			not_indexed_in_mbsp_slice
+806	5	111:18			not_indexed_in_mbsp_slice
+806	6	111:18			not_indexed_in_mbsp_slice
+807	1	111:19			not_indexed_in_mbsp_slice
+807	2	111:19			not_indexed_in_mbsp_slice
+807	3	111:19			not_indexed_in_mbsp_slice
+807	4	111:19			not_indexed_in_mbsp_slice
+807	5	111:19			not_indexed_in_mbsp_slice
+807	6	112:19			not_indexed_in_mbsp_slice
+807	7	112:19			not_indexed_in_mbsp_slice
+807	8	112:19			not_indexed_in_mbsp_slice
+807	9	112:19			not_indexed_in_mbsp_slice
+807	10	112:19			not_indexed_in_mbsp_slice
+807	11	112:19			not_indexed_in_mbsp_slice
+807	12	112:19			not_indexed_in_mbsp_slice
+810	8	112:22		2	spn_only_do_not_substitute
+810	14	113:22		2	spn_only_do_not_substitute
+811	5	113:23			not_indexed_in_mbsp_slice
+1045	3	110:16,113:55			not_indexed_in_mbsp_slice
+1045	5	110:16,113:55			not_indexed_in_mbsp_slice
+1045	7	113:55			not_indexed_in_mbsp_slice
+1049	3	113:-			not_indexed_in_mbsp_slice
+1049	5	113:-			not_indexed_in_mbsp_slice
+1050	1	114:-			not_indexed_in_mbsp_slice
+1052	3	114:-			not_indexed_in_mbsp_slice
+1052	5	114:-			not_indexed_in_mbsp_slice
+1055	3	114:-			not_indexed_in_mbsp_slice
+1055	5	114:-			not_indexed_in_mbsp_slice
+1056	3	114:-			not_indexed_in_mbsp_slice
+1056	4	114:-			not_indexed_in_mbsp_slice
+1056	5	114:-			not_indexed_in_mbsp_slice
+1069	1	115:79			not_indexed_in_mbsp_slice
+1204	5	115:-			not_indexed_in_mbsp_slice
+1807	1	116:89		0,2,7,8,9,12,13,14,17,18,19,31	spn_only_do_not_substitute
+1807	2	116:89	47,47	0,7,8,9,12,13,14,17,18,19,31	both_numbers_keep_separate
+1807	4	117:-		0,2,7,8,9,12,13,14,17,18,19,31	spn_only_do_not_substitute
+1807	7	117:89	47	0,2,8,9,12,13,14,17,18,19,31	both_numbers_keep_separate
+1807	8	117:89	48	0,2,7,9,12,13,14,17,18,19,31	both_numbers_keep_separate
+1807	9	117:89	48	0,2,7,8,12,13,14,17,18,19,31	both_numbers_keep_separate
+1807	12	117:89	48	0,2,7,8,9,13,14,17,18,19,31	both_numbers_keep_separate
+1807	13	117:89	48	0,2,7,8,9,12,14,17,18,19,31	both_numbers_keep_separate
+1807	14	117:89	48	0,2,7,8,9,12,13,17,18,19,31	both_numbers_keep_separate
+2622	2	115:94			not_indexed_in_mbsp_slice
+3509	3	117:-	53	4	both_numbers_keep_separate
+3509	4	117:-	53	3	both_numbers_keep_separate
+520210	1	115:88		8,10,12,13,14,19	spn_only_do_not_substitute
+520210	2	115:88		8,10,12,13,14,19	spn_only_do_not_substitute
+520210	5	115:88		8,10,12,13,14,19	spn_only_do_not_substitute
+520210	7	115:-		8,10,12,13,14,19	spn_only_do_not_substitute
+520210	9	116:88		8,10,12,13,14,19	spn_only_do_not_substitute
+520210	10	116:-	53	8,12,13,14,19	both_numbers_keep_separate
+520210	12	116:88	53	8,10,13,14,19	both_numbers_keep_separate
+520210	13	116:88	53	8,10,12,14,19	both_numbers_keep_separate
+520210	14	116:88	53	8,10,12,13,19	both_numbers_keep_separate
+520211	7	116:-			not_indexed_in_mbsp_slice

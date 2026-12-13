@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="407" viewBox="0 0 360 407" role="img" aria-labelledby="title desc">
+<title id="title">Два поиска WABCO iABS</title><desc id="desc">Сначала подтвердить семейство блока. Blink показывает группу, SPN и FMI вместе показывают локатор. Это не монтажная схема.</desc>
+<rect width="360" height="407" rx="20" fill="#121d30"/>
+<path d="M180 104v18H94v17m86-17h86v17M94 245v16h86v16m86-32v16h-86" stroke="#90b9ed" stroke-width="2" fill="none"/>
+<g font-family="DejaVu Sans,sans-serif" text-anchor="middle">
+<rect x="17" y="21" width="326" height="83" rx="14" fill="#223955"/>
+<text x="180" y="51" fill="#fff" font-size="21" font-weight="700">WABCO iABS PLC/CAN</text>
+<text x="180" y="80" fill="#cfe4ff" font-size="14">Прицеп · Тормоза · MM19001</text>
+<rect x="17" y="139" width="154" height="106" rx="14" fill="#453031"/>
+<rect x="189" y="139" width="154" height="106" rx="14" fill="#164044"/>
+<text x="94" y="170" fill="#ffe1cf" font-size="18" font-weight="700">Blink</text>
+<text x="94" y="196" fill="#fff" font-size="14">Группа строк</text>
+<text x="94" y="220" fill="#ffe1cf" font-size="13">18: не один код</text>
+<text x="266" y="170" fill="#c5fff3" font-size="18" font-weight="700">SPN + FMI</text>
+<text x="266" y="196" fill="#fff" font-size="14">Два отдельных поля</text>
+<text x="266" y="220" fill="#c5fff3" font-size="13">109 + 14: PDF 69</text>
+<rect x="17" y="277" width="326" height="76" rx="14" fill="#223955"/>
+<text x="180" y="306" fill="#fff" font-size="17" font-weight="700">Узел → строка → страница</text>
+<text x="180" y="331" fill="#cfe4ff" font-size="13">Применимость требует подтверждения</text>
+<text x="180" y="380" fill="#d0ddee" font-size="13">Навигация по PDF 40–79 · не проводка</text>
+</g></svg>

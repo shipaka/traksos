@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="446" viewBox="0 0 720 446" role="img" aria-labelledby="t d">
+<title id="t">RSSplus MM0888: группы поиска SID/FMI</title><desc id="d">Семь архивных веток; иной формат модуля расширения в эту карту не включён.</desc>
+<rect width="720" height="446" rx="26" fill="#121e2f"/>
+<g fill="#f3f6ff" font-family="sans-serif"><text x="34" y="52" font-weight="700" font-size="26">WABCO RSSplus</text><text x="34" y="86" font-size="18" fill="#99dfcb">MM0888 · экранный SID/FMI · 144 записи</text>
+<rect x="34" y="114" width="312" height="45" rx="13" fill="#253b53"/><text x="50" y="143" font-size="17">Датчики колёс · 48</text>
+<rect x="364" y="114" width="312" height="45" rx="13" fill="#253b53"/><text x="380" y="143" font-size="17">Модуляторы · 34</text>
+<rect x="34" y="173" width="312" height="45" rx="13" fill="#253b53"/><text x="50" y="202" font-size="17">Настраиваемые GIO · 29</text>
+<rect x="364" y="173" width="312" height="45" rx="13" fill="#253b53"/><text x="380" y="202" font-size="17">Давление · 15</text>
+<rect x="34" y="232" width="312" height="45" rx="13" fill="#253b53"/><text x="50" y="261" font-size="17">Нагрузка / износ / резерв · 7</text>
+<rect x="364" y="232" width="312" height="45" rx="13" fill="#253b53"/><text x="380" y="261" font-size="17">ЭБУ / конфигурация · 6</text>
+<rect x="34" y="291" width="312" height="45" rx="13" fill="#253b53"/><text x="50" y="320" font-size="17">Поперечное ускорение · 5</text>
+<path d="M34 359H686" stroke="#71859d"/><text x="34" y="391" font-size="16">Модуль расширения — отдельный формат, не SID/FMI.</text><text x="34" y="418" font-size="14" fill="#bed0e5">Карта разделов, не схема системы или подключения.</text></g></svg>

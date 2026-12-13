@@ -22,25 +22,22 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
  return '';
 }
 
-export function materialSearchText(s:string):string{
- return s.toLowerCase().replace(/[‐‑‒–—−]/g,'-');
-}
-export function materialSearchMatches(query:string,d:{
+export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
 }):boolean{
- const needle=materialSearchText(query.trim());
- return !needle||materialSearchText([d.title,d.system,d.source,d.vehicleMake,d.componentMake,...d.models].filter(Boolean).join(' ')).includes(needle);
+ const normalize=(text:string)=>text.trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ');
+ return normalize([material.title,material.system,material.source,...material.models,material.vehicleMake,material.componentMake].filter(Boolean).join(' ')).includes(normalize(query));
 }
-export function dtcEmptyState(page:number,total:number,recordCount:number):'results'|'page_changed'|'no_codes'{
- return recordCount>0?'results':page>1&&total>0?'page_changed':'no_codes';
-}
-export function dtcAssociationPrefix(filterVehicle:boolean,vehicleMatches:boolean,associationSystem:string,
- group:{selected:boolean;system?:string|null}):string{
- if(!filterVehicle)return '';
- if(!vehicleMatches)return 'Другая применимость: ';
- if(!group.selected)return 'Совпадает с условиями: ';
- if(group.system===undefined)return 'Совпадает с моделью; выбранная группа недоступна: ';
- return (associationSystem.trim()||null)===group.system
-   ? 'Совпадает с моделью и выбранной системой: '
-   : 'Совпадает с моделью; другая система: ';
+
+// A model match alone is not a match for the selected system. Keep every
+// published association, but never turn an absent group/system into a match.
+export function dtcAssociationPrefix(vehicleFiltered:boolean,vehicleMatches:boolean,associationSystem:string,
+ groupSelected:boolean,selectedSystem:string|null|undefined):string{
+ if(vehicleFiltered&&!vehicleMatches)return 'Другая применимость: ';
+ if(!groupSelected)return vehicleFiltered?'Совпадает с условиями: ':'';
+ const model=vehicleFiltered?'Совпадает с моделью; ':'';
+ if(selectedSystem===undefined)return model+'выбранная группа недоступна: ';
+ if(!associationSystem.trim()||selectedSystem===null)return model+'система не подтверждена: ';
+ if(associationSystem.trim()!==selectedSystem.trim())return model+'другая система: ';
+ return vehicleFiltered?'Совпадает с моделью и выбранной системой: ':'Выбранная система: ';
 }

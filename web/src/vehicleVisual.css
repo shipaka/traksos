@@ -21,6 +21,18 @@
   padding:9px 5px;text-align:center;background:linear-gradient(145deg,#243544,#152536);
   color:#bbcee0;border-radius:9px;border:1px dashed #637c94;font-size:11px;line-height:1.25}
 .trak-vehicle-no-photo-icon{font-size:28px;line-height:1;color:#e6a46a}
+/* Dense desktop rows have 48–73 px thumbnails; full-size captions belong to the detail card. */
+.trak-vehicle-no-photo.trak-vehicle-no-photo-thumb{box-sizing:border-box;width:100%;height:100%;
+ min-width:0;min-height:0;max-width:none;aspect-ratio:auto;gap:3px;padding:2px;
+ font-size:10px;line-height:1.1;white-space:normal}
+.trak-vehicle-no-photo-thumb .trak-vehicle-no-photo-icon{font-size:15px}
+.trak-vehicle-no-photo-thumb > span:last-child{display:block;max-width:100%;overflow-wrap:anywhere}
+/* At this breakpoint the desktop row shrinks to 48 px. Save the vertical
+   space for a wrapped label when the browser uses wider fallback glyphs. */
+@media(max-width:1350px){
+  .approved-pc-row .trak-vehicle-no-photo-thumb .trak-vehicle-no-photo-icon{display:none}
+}
+
 .trak-vehicle-photo-link.compact .trak-vehicle-no-photo{width:39%;max-width:174px;min-width:98px}
 .fleet-vehicle-media .trak-vehicle-no-photo{flex:1;min-width:0;max-width:none;width:100%;
  min-height:115px;aspect-ratio:auto;color:#edf4fc;border-radius:10px}

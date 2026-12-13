@@ -171,10 +171,65 @@ try {
       if(id==='dispatch') {
         await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
         await page.getByRole('button',{name:'Обновить данные'}).waitFor();
-        await page.getByText('Настройки распределения и торгов').waitFor();
-        const search = page.getByRole('searchbox',{name:'Найти заявку по номеру, имени или месту'});
+        const settings = page.getByText('Настройки распределения и торгов',{exact:true});
+        await settings.waitFor();
+        const search = page.getByRole('searchbox',{name:'Поиск заявки',exact:true});
         await search.fill('Тестовый поиск');
         if(await search.inputValue() !== 'Тестовый поиск') throw Error('Dispatcher search cannot be edited');
+        const disclosure = settings.locator('..');
+        if(await disclosure.getAttribute('open')!==null) throw Error('Dispatcher settings unexpectedly open');
+        await page.getByRole('button',{name:'Настройки распределения',exact:true}).press('Enter');
+        if(await disclosure.getAttribute('open')===null || !await settings.evaluate(el=>el===document.activeElement))
+          throw Error('Dispatcher settings did not open and receive keyboard focus');
+        // Isolated fixture: no settings writes reach even the local backend.
+        const configPath='**/api/admin/settings/dispatch/compare',writePath='**/api/admin/settings/dispatch',livePath='**/api/admin/live';
+        let mode='malformed',writes=0,priorityFirst=false;
+        const config=()=>({dispatch:{priorityFirst,ringSeconds:30,auctionMinutes:5,sosAuctionSeconds:60,offerFloor:.8,offerCeil:1.2}});
+        await page.route(configPath,route=>mode==='malformed'?route.fulfill({status:200,json:[]}):
+          mode==='failed'?route.fulfill({status:503,json:{error:'Учебный отказ чтения'}}):route.fulfill({status:200,json:config()}));
+        await page.route(writePath,route=>{
+          if(route.request().method()!=='PUT')throw Error('Unexpected settings operation');
+          writes++;priorityFirst=route.request().postDataJSON().priorityFirst;
+          mode='failed';return route.fulfill({status:503,json:{error:'Учебный потерянный ответ'}});
+        });
+        await page.route(livePath,route=>route.fulfill({status:200,json:[
+          {id:'dispatch-test-a',number:820,status:'searching',service:'electric',created_at:'2026-12-12T10:00:00Z',address:'Москва, учебный адрес',is_sos:false,active_total:2},
+          {id:'dispatch-test-b',number:821,status:'accepted',service:'electric',created_at:'2026-12-12T10:00:00Z',address:'Тверь',is_sos:false,active_total:2}
+        ]}));
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
+        const orderA=page.getByRole('link',{name:'Открыть заявку №820'});
+        const orderB=page.getByRole('link',{name:'Открыть заявку №821'});
+        await orderA.waitFor();await orderB.waitFor();
+        const query=page.getByRole('searchbox',{name:'Поиск заявки',exact:true});
+        await query.fill('№820');await orderA.waitFor();await orderB.waitFor({state:'hidden'});
+        await query.fill('Москва учебный');await orderA.waitFor();
+        if(await orderB.count())throw Error('Address punctuation normalization failed');
+        await page.getByRole('button',{name:'Сбросить поиск'}).click();await orderB.waitFor();
+        await page.getByRole('button',{name:'Настройки распределения',exact:true}).click();
+        const settingsPanel=page.getByText('Настройки распределения и торгов',{exact:true}).locator('..');
+        await settingsPanel.getByText('Некорректный ответ настроек распределения',{exact:true}).waitFor();
+        await orderA.waitFor();
+        mode='valid';
+        await settingsPanel.getByRole('button',{name:'Повторить загрузку настроек'}).click();
+        const toggle=settingsPanel.getByRole('button',{name:/Сначала заявки нам/});
+        await toggle.waitFor();
+        await settingsPanel.getByText(/Окончание времени сбора предложений не означает автоназначение/).waitFor();
+        if(await toggle.getAttribute('aria-pressed')!=='false')throw Error('Initial setting wrong');
+        const minutes=settingsPanel.getByRole('textbox',{name:'Обычная заявка, мин'});
+        await minutes.fill('7');
+        await toggle.click();
+        await settingsPanel.getByRole('button',{name:'Повторить загрузку настроек'}).waitFor();
+        if(await toggle.count())throw Error('Failed read exposed stale writable settings');
+        if(writes!==1)throw Error('Settings write repeated unexpectedly');
+        mode='valid';
+        await settingsPanel.getByRole('button',{name:'Повторить загрузку настроек'}).click();
+        await toggle.waitFor();
+        if(await toggle.getAttribute('aria-pressed')!=='true'||!await toggle.isDisabled())throw Error('Lost ACK must show readback and block a new change');
+        const allow=settingsPanel.getByRole('button',{name:'Разрешить новое изменение'});
+        page.once('dialog',dialog=>dialog.accept());await allow.click();
+        if(!await toggle.isEnabled()||await minutes.inputValue()!=='7'||writes!==1)throw Error('Readback lost draft or repeated write');
+        await page.unroute(configPath);await page.unroute(writePath);await page.unroute(livePath);
       }
       if(id==='ecu') {
         await page.getByText('Проверка стационарных точек ЭБУ',{exact:true}).waitFor();
@@ -220,10 +275,8 @@ try {
         await modal.getByRole('heading',{name:'Рабочая заявка №301'}).waitFor();
         await modal.getByRole('button',{name:/Автомобиль и история ТС/}).click();
         await modal.getByRole('heading',{name:'Карточка автомобиля'}).waitFor();
-        await modal.getByRole('button',{name:/Владелец · открыть профиль/}).click();
-        await modal.getByRole('heading',{name:/карточка пользователя/}).waitFor();
-        const fullProfile=modal.locator('a[href="#/admin/user/'+clientId+'"]');
-        if(await fullProfile.count()!==1)throw Error('Admin person link is not navigable');
+        const ownerProfile=modal.getByRole('link',{name:/Владелец · открыть профиль/});
+        if(await ownerProfile.getAttribute('href')!=='#/admin/user/'+clientId)throw Error('Vehicle owner must link directly to the authorized profile');
         await modal.getByRole('button',{name:/Вернуться к обращению/}).click();
         await modal.getByRole('button',{name:/СТО · запись №304/}).click();
         await modal.getByRole('heading',{name:'Запись СТО №304'}).waitFor();
@@ -240,6 +293,75 @@ try {
         await modal.getByRole('heading',{name:'Рабочая заявка №301'}).waitFor();
         await modal.getByRole('button',{name:'Закрыть окно'}).click();
         await checkLayout('case links and drilldowns');
+        await page.getByRole('button',{name:'Открыть М-000011'}).click();
+        await modal.getByRole('button',{name:/Автомобиль ·/}).click();
+        await modal.getByRole('link',{name:/Владелец · открыть профиль/}).click();
+        await page.waitForURL(url=>url.hash==='#/admin/user/'+clientId);
+        await modal.waitFor({state:'hidden'});
+        await page.goto(BASE+'/#/admin/section/cases');
+        await page.locator('.admin-stage-head h2').getByText('Заявки и мультизаявки',{exact:true}).waitFor();
+        await modal.waitFor({state:'hidden'});
+        await page.getByRole('button',{name:'Открыть М-000011'}).waitFor();
+      }
+      if(id==='registry'){
+        // QA24H-39-01..04: synthetic registry rows, metadata writes intercepted.
+        const meResponse=await fetch(BASE+'/api/me',{headers:{authorization:'Bearer '+token}});
+        if(!meResponse.ok)throw Error('Missing local admin fixture');
+        const me=await meResponse.json();
+        if(!me.id)throw Error('Missing admin fixture id');
+        const row={id:me.id,name:'Учебный участник',phone:'+79990000001',roles:['admin'],status:'active',tags:[],note:'Исходная заметка',vehicles_count:0,orders_client_count:0,orders_performer_count:0};
+        let failPage2=true, writes=0, failWrite=false;
+        const endpoint='**/api/admin/registry?*',metadata='**/api/admin/registry/'+row.id+'/metadata';
+        await page.route(endpoint,route=>{
+          const p=new URL(route.request().url()).searchParams;
+          if(p.get('page')==='2'&&failPage2){failPage2=false;return route.fulfill({status:503,json:{error:'Учебный сбой'}});}
+          return route.fulfill({json:{page:Number(p.get('page')),pageSize:30,total:31,items:[row]}});
+        });
+        await page.route(metadata,async route=>{
+          writes++;
+          if(failWrite)return route.fulfill({status:503,json:{error:'Учебный сбой записи'}});
+          row.note=route.request().postDataJSON().note;
+          return route.fulfill({json:{ok:true}});
+        });
+        const registry=page.locator('.tr-registry');
+        const searchField=registry.getByRole('searchbox',{name:'Поиск',exact:true});
+        await searchField.fill('Учебный участник');
+        await registry.getByRole('button',{name:'Найти участников'}).click();
+        await registry.getByText('Найдено участников: 31').waitFor();
+        await registry.getByRole('button',{name:'Следующая →'}).press('Enter');
+        const retry=registry.getByRole('button',{name:'Повторить загрузку реестра'});
+        await retry.waitFor();
+        if(!await registry.getByRole('button',{name:'← Предыдущая'}).isEnabled())throw Error('Page 2 error lost previous page');
+        await retry.press('Enter');
+        await registry.getByText('Страница 2 из 2').waitFor();
+        await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Найдено участников: 31');
+        const edit=registry.getByRole('button',{name:/Регион, теги и заметки:/});
+        const note=registry.getByRole('textbox',{name:'Внутренняя заметка'});
+        const card=registry.getByRole('link',{name:'Полная карточка и история'});
+        await edit.click();await note.fill('Несохранённая заметка');
+        page.once('dialog',d=>d.dismiss());
+        await card.click();
+        if(await note.inputValue()!=='Несохранённая заметка'||writes!==0)throw Error('Rejected navigation lost draft');
+        page.once('dialog',d=>d.accept());
+        await card.click();
+        await page.waitForURL('**/#/admin/user/'+row.id);
+        await page.goBack();
+        await page.waitForURL('**/#/admin/section/registry');
+        await registry.getByText('Страница 2 из 2').waitFor();
+        if(await searchField.inputValue()!=='Учебный участник')throw Error('Return lost applied search');
+        await page.waitForFunction(id=>document.activeElement?.id==='registry-card-'+id,row.id);
+        await edit.click();await note.fill('Сохранено A');
+        await registry.getByRole('button',{name:'Сохранить карточку'}).click();
+        await registry.getByText('Внутренние данные сохранены.',{exact:true}).waitFor();
+        await edit.click();await note.fill('Черновик B');
+        failWrite=true;
+        await registry.getByRole('button',{name:'Сохранить карточку'}).click();
+        await registry.getByRole('alert').waitFor();
+        if(await registry.getByText('Внутренние данные сохранены.',{exact:true}).count()||await note.inputValue()!=='Черновик B'||writes!==2)
+          throw Error('New failed write incorrectly retained previous receipt or lost draft');
+        page.once('dialog',d=>d.accept());
+        await registry.getByRole('button',{name:'Отмена',exact:true}).click();
+        await page.unroute(endpoint);await page.unroute(metadata);
       }
       if(id==='access') {
         await page.getByRole('heading',{name:'Зарегистрировать человека вручную'}).waitFor();
@@ -264,6 +386,55 @@ try {
     await page.locator('.admin-orders-zero a[href="#/admin/section/cases"]').waitFor();
     await page.screenshot({path:'e2e/shots/admin-ux/orders-empty-'+width+'.png',fullPage:true});
     await checkLayout('deep link');
+    // QA24H-04-18/19: intercepted fee mutations, never real pricing changes.
+    const feeMe=await fetch(BASE+'/api/me',{headers:{authorization:'Bearer '+token}}).then(r=>r.json());
+    const feePath='/api/admin/users/'+feeMe.id;
+    const fixture=await fetch(BASE+feePath,{headers:{authorization:'Bearer '+token}}).then(r=>r.json());
+    if(fixture.user?.id!==feeMe.id||!fixture.pricing||!Array.isArray(fixture.audit))throw Error('Missing local user fee fixture');
+    let pct=5,readFails=false,loseAck=true;
+    const posted=[];
+    await page.route('**'+feePath,route=>readFails?
+      route.fulfill({status:503,json:{error:'Учебный отказ чтения сбора'}}):
+      route.fulfill({status:200,json:{...fixture,pricing:{...fixture.pricing,feePctOverride:pct}}}));
+    await page.route('**'+feePath+'/fee',route=>{
+      if(route.request().method()!=='POST')throw Error('Unexpected fee mutation method');
+      const body=route.request().postDataJSON();posted.push(body);pct=body.pct;
+      if(loseAck){readFails=true;return route.fulfill({status:503,json:{error:'Учебная потеря ответа'}});}
+      return route.fulfill({status:200,json:{ok:true,feePct:pct}});
+    });
+    await page.goto(BASE+'/#/admin/user/'+feeMe.id);
+    const input=page.getByRole('textbox',{name:'Персональный сбор, %'});
+    const reason=page.getByPlaceholder('Причина: свой клиент, компания с парком…');
+    const saveFee=page.getByRole('button',{name:'Сохранить сбор',exact:true});
+    await input.waitFor();await reason.fill('Учебная проверка');
+    for(const invalid of ['-5','abc5','5abc','','3.255','31']){
+      await input.fill(invalid);
+      if(await input.inputValue()!==invalid||!await saveFee.isDisabled())throw Error('Invalid fee transformed or accepted: '+invalid);
+    }
+    await input.fill('3,25');
+    if(!await saveFee.isEnabled())throw Error('Valid comma decimal was rejected');
+    page.once('dialog',d=>d.accept());await saveFee.click();
+    await page.getByRole('button',{name:'Перечитать текущий сбор'}).waitFor();
+    if(posted.length!==1||posted[0].pct!==3.25||!await saveFee.isDisabled())throw Error('Lost fee ACK did not block repeat');
+    await page.getByRole('button',{name:'Журнал',exact:true}).click();
+    await page.getByRole('button',{name:'Профиль и цена',exact:true}).click();
+    if(!await saveFee.isDisabled())throw Error('Tab change released uncertain fee guard');
+    readFails=false;
+    await page.getByRole('button',{name:'Перечитать текущий сбор'}).click();
+    const release=page.getByRole('button',{name:'Разрешить новое изменение сбора'});
+    await release.waitFor();
+    await page.getByText('Текущий сбор: 3.25%',{exact:true}).waitFor();
+    if(posted.length!==1||!await saveFee.isDisabled())throw Error('Readback reissued mutation or released guard');
+    page.once('dialog',d=>d.accept());await release.click();
+    await input.fill('');await reason.fill('Учебный возврат общего сбора');
+    if(!await saveFee.isDisabled())throw Error('Blank field silently resets fee');
+    await page.getByRole('checkbox',{name:/Вернуть общий сбор/}).check();
+    loseAck=false;
+    page.once('dialog',d=>d.accept());await saveFee.click();
+    await release.waitFor();
+    await page.getByText('Текущий сбор: Общий сбор площадки',{exact:true}).waitFor();
+    if(posted.length!==2||posted[1].pct!==null)throw Error('Explicit reset did not send null exactly once');
+    await page.unroute('**'+feePath);await page.unroute('**'+feePath+'/fee');
     await context.close();
   }
   // Direct support deep links must expose the real queue without a preliminary
@@ -302,3 +473,6 @@ try {
   }
   console.log('Admin: all '+sections.length+' sections, search, real deep links, responsive layout and screenshots OK');
 }finally{await browser.close();}
+
+// Cover the separate result search and keyboard visibility of document actions.
+await import("./admin-global-search-20261213.mjs");

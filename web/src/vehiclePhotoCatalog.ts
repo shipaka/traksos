@@ -87,7 +87,9 @@ const records: ReadonlyArray<ModelRecord> = [
     sourcePage:'https://commons.wikimedia.org/wiki/File:MAN_TGX,_Gunco,_HZ_Transport.JPG',
   },
   {
-    brand:'mercedes-benz',modelPattern:/^actros(?:[0-9a-z]*)$/,yearMin:2017,yearMax:2021,yearRequired:true,
+    // An explicit MP3 designation must not silently match this later generation
+    // when an unverified trim falls outside the exact MP3 catalogue above.
+    brand:'mercedes-benz',modelPattern:/^actros(?![0-9a-z]*mp3)[0-9a-z]*$/,yearMin:2017,yearMax:2021,yearRequired:true,
     generation:'Actros (2017–2021; фото грузовика с фургонным кузовом)',
     src:DIR+'mercedes-actros-2019.webp',
     description:'Mercedes-Benz Actros с фургонным кузовом (фото модели, не конкретной машины)',

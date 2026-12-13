@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" role="img" aria-labelledby="title desc">
+<title id="title">N04C-TF: отдельно SAE и группа TCCS</title><desc id="desc">Выберите ЭБУ и нужное издание. SAE указывает на карточку, TCCS может соответствовать нескольким SAE.</desc>
+<rect width="320" height="400" rx="18" fill="#121d2c"/>
+<g font-family="system-ui,sans-serif">
+<text x="17" y="34" fill="#fff" font-size="21" font-weight="750">N04C-TF · ноябрь 2003</text>
+<text x="17" y="56" fill="#c6d6e5" font-size="13">DENSO 00400058E · Hino Dutro</text>
+<rect x="14" y="75" width="292" height="75" rx="11" fill="#22364c"/><rect x="21" y="87" width="4" height="50" rx="2" fill="#ffb67b"/><text x="34" y="98" fill="#ffb67b" font-size="15" font-weight="710">1. Сверьте справочный ЭБУ</text><text x="34" y="119" fill="#f3f6fa" font-size="13">DENSO 101758-6580</text><text x="34" y="137" fill="#c6d6e5" font-size="12">HINO 89660-37460</text><rect x="14" y="161" width="292" height="75" rx="11" fill="#22364c"/><rect x="21" y="173" width="4" height="50" rx="2" fill="#a5d9ff"/><text x="34" y="184" fill="#a5d9ff" font-size="15" font-weight="710">2. Введите точный SAE-код</text><text x="34" y="205" fill="#f3f6fa" font-size="13">77 карточек · 81 строка</text><text x="34" y="223" fill="#c6d6e5" font-size="12">Исходник: страницы 38–39</text><rect x="14" y="247" width="292" height="75" rx="11" fill="#22364c"/><rect x="21" y="259" width="4" height="50" rx="2" fill="#a6e4cc"/><text x="34" y="270" fill="#a6e4cc" font-size="15" font-weight="710">3. Есть номер TCCS?</text><text x="34" y="291" fill="#f3f6fa" font-size="13">27 групп, часть с несколькими SAE</text><text x="34" y="309" fill="#c6d6e5" font-size="12">Не смешивать с SPN/FMI</text><text x="17" y="350" fill="#ffcc7c" font-size="13">7 ключей оставлены на проверке.</text>
+<text x="17" y="372" fill="#e1e9f2" font-size="12">2007/2009 — отдельный раздел.</text>
+<text x="17" y="390" fill="#aebed0" font-size="12">Карта навигации, не схема ремонта.</text>
+</g></svg>

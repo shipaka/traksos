@@ -122,8 +122,15 @@ try{
       await p.getByRole('button',{name:'Всё верно',exact:true}).click();
       const confirm=p.getByRole('button',{name:'Подтвердить работы',exact:true});
       assert.ok(await confirm.isEnabled());
+      const path='/api/bookings/'+invoice.id+'/confirm';
+      const acknowledgement=p.waitForResponse(r=>new URL(r.url()).pathname===path&&r.request().method()==='POST');
+      const confirmed=p.locator('.banner').getByText('Работы подтверждены',{exact:true});
+      assert.equal(await confirmed.count(),0,'future timeline caption is not confirmation');
       await confirm.click();
-      await p.getByText('Работы подтверждены',{exact:true}).last().waitFor();
+      const response=await acknowledgement;
+      assert.equal(response.status(),200);
+      await confirmed.waitFor();
+      await p.getByText('Платёж ожидает подтверждения в TrakSOS.',{exact:false}).waitFor();
       const done=await api('GET','/api/bookings/'+invoice.id,customer.token);
       assert.equal(done.status,'closed');assert.equal(done.reviewStars,null);
       assert.equal(done.paymentStatus,'awaiting_payment');

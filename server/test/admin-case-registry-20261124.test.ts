@@ -92,7 +92,10 @@ test('UI isolation gates: no stale record, note, export or external GPS on accou
   const registry=read('adminRegistry.tsx');
   const map=read('AdminRouteMap.tsx');
   assert.match(cases,/\[me\?\.id,q,scope,listKey,listBefore\]/);
-  assert.match(cases,/const listKey=JSON\.stringify\(\[me\?\.id\?\?null,q,scope,refresh,listBefore\]\)/);
+  assert.match(cases,/const sessionEpoch=getSessionEpoch\(\)/);
+  assert.match(cases,/const listKey=JSON\.stringify\(\[me\?\.id\?\?null,sessionEpoch,q,scope,refresh,listBefore\]\)/);
+  assert.match(cases,/const detailKey=JSON\.stringify\(\[me\?\.id\?\?null,sessionEpoch,selected,refresh,detailRetry\]\)/);
+  assert.match(cases,/active\.current\.owner===owner&&getSessionEpoch\(\)===epoch/);
   assert.match(cases,/setListCursors\(\[null\]\);setListState\(null\);setListFailure\(null\)/);
   assert.match(cases,/listState\?\.key===listKey/);
   assert.match(cases,/detailState\?\.key===detailKey/);

@@ -19,8 +19,8 @@ const bundle=await build({
 });
 const browser=await chromium.launch();
 try{
-  for(const width of [390,1440]){
-    const context=await browser.newContext({viewport:{width,height:844},locale:'ru-RU'});
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+    const context=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
     try{
       const page=await context.newPage(),errors=[];
       page.on('pageerror',e=>errors.push(e.message));
@@ -29,6 +29,9 @@ try{
         if(path==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="ru"><body><div id="root"></div></body></html>'});
         if(path.endsWith('/kamaz-54901-k5.webp'))return route.fulfill({
           contentType:'image/webp',path:new URL('../web/public/vehicles/models/kamaz-54901-k5.webp',import.meta.url).pathname
+        });
+        if(/^\/vehicles\/models\/mercedes-actros-(?:mp3|2019)\.webp$/.test(path))return route.fulfill({
+          contentType:'image/webp',path:new URL('../web/public'+path,import.meta.url).pathname
         });
         if(path.endsWith('/scania-r520-2016.webp'))return route.fulfill({status:404,body:''});
         if(path.endsWith('/renault-premium-2006.webp'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><rect width="12" height="12" fill="black"/></svg>'});
@@ -60,6 +63,32 @@ try{
       await credit.waitFor();
       assert.match(await caption.innerText(),/Фото соответствующей модели/);
       await page.waitForFunction(()=>document.querySelector('#standalone img')?.naturalWidth>0);
+      // A variant explicitly marked MP3 cannot inherit the broad later-generation Actros image.
+      const showActros=async(model,year)=>page.evaluate(
+        data=>window.setVehicle(data),{brand:'Mercedes-Benz',model,year}
+      );
+      const waitActrosPhoto=async file=>page.waitForFunction(file=>{
+        const imgs=[...document.querySelectorAll('#linked img,#standalone img')];
+        return imgs.length===2&&imgs.every(img=>img.complete&&img.naturalWidth>0&&img.src.endsWith('/'+file));
+      },file);
+      await showActros('Actros',2019);
+      await waitActrosPhoto('mercedes-actros-2019.webp');
+      for(const model of ['Actros 1844 MP3','Actros MP3 1844']){
+        await showActros(model,2019);
+        await linked.getByRole('link',{name:new RegExp(model+' 2019')}).waitFor();
+        await linked.getByText('Точное фото модели пока не добавлено',{exact:true}).waitFor({timeout:1500});
+        await standalone.getByText('Точное фото модели пока не добавлено',{exact:true}).waitFor();
+        assert.equal(await linked.locator('img').count(),0);
+        assert.equal(await standalone.locator('img').count(),0);
+        assert.equal(await credit.count(),0);
+        assert.match(await caption.innerText(),/Фото для этой модели пока нет/);
+        assert.equal(await linked.getByRole('link').getAttribute('href'),'#/garage/truck-test');
+      }
+      await linked.getByRole('link').press('Enter');
+      await page.waitForURL('**/#/garage/truck-test');
+      await page.evaluate(()=>location.hash='');
+      await showActros('Actros 1841 MP3',2012);
+      await waitActrosPhoto('mercedes-actros-mp3.webp');
       await linked.locator('.trak-vehicle-photo-link').click();
       await page.waitForURL('**/#/garage/truck-test');
       assert.deepEqual(errors,[]);

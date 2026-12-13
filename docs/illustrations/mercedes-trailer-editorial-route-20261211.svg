@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="553" viewBox="0 0 320 553" role="img" aria-labelledby="title desc">
+  <title id="title">Mercedes: как искать электрику прицепа в ТехБазе</title>
+  <desc id="desc">Сначала подтвердите семью машины и исполнение по документации, затем сторону сцепки. Для 963 и 964 архив 04.2014 разделён на варианты SCA и single SAM. Если исполнение неизвестно, нужна проверка, а не чужая распиновка. Это карта разделов, не электросхема.</desc>
+  <rect width="320" height="553" rx="20" fill="#101c28"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f5f8fc">
+    <text x="18" y="30" font-size="13" font-weight="bold" fill="#ffb474">TRAKSOS · КАРТА СПРАВОЧНИКА</text>
+    <text x="18" y="59" font-size="22" font-weight="bold">Электрика прицепа</text>
+    <text x="18" y="81" font-size="14" fill="#e2edf7">Mercedes-Benz · не схема проводки</text>
+    <rect x="16" y="99" width="288" height="70" rx="12" fill="#1d3447"/>
+    <text x="30" y="125" font-size="17" font-weight="bold">1. Подтверди исполнение</text>
+    <text x="30" y="147" font-size="14">Семейство и вариант по документам</text>
+    <path d="M160 173v14m-5-5 5 5 5-5" stroke="#ffb474" stroke-width="2" fill="none"/>
+    <rect x="16" y="192" width="288" height="77" rx="12" fill="#1d3447"/>
+    <text x="30" y="218" font-size="17" font-weight="bold">2. Выбери сторону</text>
+    <text x="30" y="241" font-size="14">Тягач или жгут на прицепе</text>
+    <text x="30" y="259" font-size="14" fill="#e2edf7">Не переноси данные между ними</text>
+    <path d="M160 273v14m-5-5 5 5 5-5" stroke="#ffb474" stroke-width="2" fill="none"/>
+    <rect x="16" y="292" width="288" height="105" rx="12" fill="#1d3447"/>
+    <text x="30" y="318" font-size="17" font-weight="bold">3. Открой нужный вариант</text>
+    <text x="30" y="343" font-size="14">Архив 963/964 · редакция 04.2014</text>
+    <rect x="30" y="354" width="105" height="29" rx="8" fill="#152737" stroke="#ffb474"/>
+    <rect x="145" y="354" width="138" height="29" rx="8" fill="#152737" stroke="#ffb474"/>
+    <text x="82" y="374" text-anchor="middle" font-size="15" font-weight="bold">SCA</text>
+    <text x="214" y="374" text-anchor="middle" font-size="15" font-weight="bold">single SAM</text>
+    <path d="M160 401v14m-5-5 5 5 5-5" stroke="#ffb474" stroke-width="2" fill="none"/>
+    <rect x="16" y="420" width="288" height="86" rx="12" fill="#24333d" stroke="#ffb474"/>
+    <text x="30" y="447" font-size="17" font-weight="bold" fill="#ffb474">Вариант неизвестен?</text>
+    <text x="30" y="472" font-size="14">Сначала сверка, не подстановка</text>
+    <text x="30" y="491" font-size="14">контактов из похожей машины.</text>
+    <text x="18" y="532" font-size="13" fill="#e2edf7">Редакционный черновик · не для ремонта</text>
+  </g>
+</svg>

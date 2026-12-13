@@ -4,9 +4,15 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 
 const apiStub=`
+export class ApiError extends Error {
+  constructor(status,code,message,data){super(message);Object.assign(this,{status,code,data});}
+}
+
+
 export const requests=()=>window.__sto.pending;
 // The mounted night-agreement component shares this same synthetic session.
 export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
+export const getSessionEpoch=()=>0;
 export function get(path) {
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});
@@ -27,6 +33,8 @@ export function onEvent(callback){
 `;
 const uiStub=`
 import React from 'react';
+const toast=message=>{window.__sto.toasts.push(message)};
+export const useToast=()=>toast;
 export const useMe=()=>({me:window.__sto.me,reload:async()=>{},mode:'service'});
 export const go=path=>{window.__sto.go.push(path)};
 export const useAction=()=>{
@@ -93,7 +101,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>route.abort());
   await page.setContent('<div id="root"></div>');
-  await page.evaluate(()=>window.__sto={pending:[],listeners:new Set(),errors:[],go:[],me:null});
+  await page.evaluate(()=>window.__sto={pending:[],listeners:new Set(),errors:[],toasts:[],go:[],me:null});
   for(const css of bundled.outputFiles.filter(f=>f.path.endsWith('.css')))
     await page.addStyleTag({content:css.text});
   const js=bundled.outputFiles.find(f=>f.path.endsWith('.js'));
@@ -133,5 +141,6 @@ try{
   assert.equal(await count(),3,'Unexpected request');
   await settle();
   assert.deepEqual(errors,[]);
+  assert.deepEqual(await page.evaluate(()=>window.__sto.toasts),[],'Read-only legacy payout emitted a toast');
   console.log('PASS legacy station payout is read-only, registry link, failure/retry and account/role isolation');
 }finally{await browser.close()}

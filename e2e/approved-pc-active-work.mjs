@@ -346,14 +346,28 @@ try{
  const mc=await browser.newContext({viewport:{width:1440,height:900},locale:'ru-RU',serviceWorkers:'block'});
  const mp=await mc.newPage();
  const assertFailureClean=watchPageErrors(mp);
+ let assignedUnavailable=true, assignedReads=0;
  await mp.route(url=>url.pathname==='/api/orders'&&url.searchParams.get('as')==='performer',
-   route=>route.fulfill(unavailable));
+   route=>{assignedReads++;return route.fulfill(assignedUnavailable?unavailable:json([]));});
  await open(mp,master.token,master.mode,'#/work');
- await mp.locator('.approved-pc-shift-empty').getByText(/Ошибка загрузки данных/).waitFor();
+ const assignedError=mp.getByRole('region',{name:'Состояние моих заявок'});
+ await assignedError.getByRole('status').filter({hasText:/Не удалось подтвердить список моих заявок/}).waitFor();
+ const retryAssigned=assignedError.getByRole('button',{name:'Повторить загрузку моих заявок',exact:true});
+ assert(await retryAssigned.count()===1,'Master dashboard needs one read retry in the assigned-work error');
  assert(await mp.locator('.approved-pc-shift-empty [data-orders="0"]').count()===0,
    'Master dashboard must not display an empty shift until the server confirms zero orders');
+ assert(await mp.locator('.desk-priority-action,.approved-pc-next-step').count()===0,
+   'Unconfirmed assigned-work data must not present an action');
  await assertFailureClean('master API unavailable');
- report.push({role:'master API error',status:'PASS',scenarios:['no synthetic empty shift on server failure']});
+ assignedUnavailable=false;
+ const assignedBefore=assignedReads;
+ await retryAssigned.press('Enter');
+ await mp.locator('.approved-pc-shift-empty [data-orders="0"]').waitFor();
+ assert(assignedReads>assignedBefore,'Retry must perform a new assigned-work read');
+ assert(await assignedError.count()===0,'Confirmed empty state must remove its read error');
+ await assertFailureClean('master API retry');
+ report.push({role:'master API error',status:'PASS',scenarios:['no synthetic empty shift on server failure',
+   'unconfirmed data has no next action','one read retry restores confirmed empty work']});
  await mc.close();
 }finally{await browser.close()}
 await writeFile(output+'/report.json',JSON.stringify({

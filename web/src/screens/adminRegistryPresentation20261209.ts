@@ -5,7 +5,12 @@ export function registryFilterKey(filters:Record<string,string>):string{
 }
 export function registryDateError(from:string,to:string):string{return from&&to&&from>to?'Дата начала не может быть позже даты окончания.':'';}
 export function registryTags(raw:string):{tags:string[];error:string}{
-  const tags=[...new Set(raw.split(',').map(x=>x.trim()).filter(Boolean))];
+  const seen=new Set<string>();
+  const tags=raw.split(',').map(x=>x.trim()).filter(x=>{
+    const key=x.toLocaleLowerCase('ru-RU');
+    if(!key||seen.has(key))return false;
+    seen.add(key);return true;
+  });
   return {tags,error:tags.length>12?'Допускается не более 12 уникальных тегов.':tags.some(x=>x.length>40)?'Каждый тег должен быть не длиннее 40 символов.':''};
 }
 export function validRegistryPage(value:unknown,page:number,pageSize:number):boolean{

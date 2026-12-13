@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {decodePeriodResult,decodeOrderPage,periodLabel,referenceQuery,type Movements,type Report,type Comparison,type OrderPage} from './performerPeriodPresentation20261209.ts';
 import { get, getToken } from '../api.ts';
 import { Field, Loading } from '../ui.tsx';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 
 const fields: [keyof Movements,string][] = [
   ['earnings','Начисления'], ['payouts','Проводки выплат'], ['refundCharges','Возвраты и удержания'],
@@ -62,8 +63,30 @@ function usePrivateRead<T>(path:string,query:string,decode:(raw:unknown,query:st
 }
 function MovementRows({value}:{value:Movements}) {
   if(value.entries==='0')return <p className="note" role="status">За этот период проводок нет.</p>;
-  return <>{fields.map(([key,label])=><div className="sum" key={key}><span>{label}</span><b>{exactRub(value[key])}</b></div>)}
+  return <>{fields.map(([key,label])=><div className="sum performer-period-movement" key={key}><span>{label}</span><b>{exactRub(value[key])}</b></div>)}
     <span className="note">Проводок: {value.entries}. Прочих: {value.otherEntries}.</span></>;
+}
+// The region, unlike the requested page, survives a new read. Take over
+// only after an explicit control was activated, and yield if focus moves on.
+function useFinanceReadFocus(){
+  const host=useRef<HTMLDivElement>(null);
+  const intent=useRef(false);
+  const begin=useCallback((trigger:HTMLElement)=>{
+    const target=host.current,active=document.activeElement;
+    intent.current=!!target&&(active===trigger||active===target||active===document.body);
+    if(intent.current)target?.focus({preventScroll:true});
+  },[]);
+  const settle=useCallback((failed:boolean)=>{
+    if(!intent.current)return;
+    intent.current=false;
+    const target=host.current;
+    if(!target||document.activeElement!==target)return;
+    const next=target.querySelector<HTMLElement>(failed?'[data-finance-retry]':'[data-finance-result]');
+    if(!next?.getClientRects().length)return;
+    next.focus({preventScroll:true});
+    next.scrollIntoView({block:'center',behavior:'instant'});
+  },[]);
+  return {host,begin,settle};
 }
 function OrderGroups({query}:{query:string}) {
   const [cursors,setCursors]=useState<(string|null)[]>([null]);
@@ -72,23 +95,33 @@ function OrderGroups({query}:{query:string}) {
   p.delete('referenceFromDate');p.delete('referenceUntilDate');p.set('limit','20');
   const after=cursors[cursors.length-1];
   if(after)p.set('afterOrderId',after);
-  return <OrderGroupPage key={p.toString()+':'+revision} query={p.toString()} page={cursors.length}
-    first={()=>setCursors([null])} previous={()=>setCursors(xs=>xs.length>1?xs.slice(0,-1):xs)}
-    next={id=>setCursors(xs=>xs.includes(id)?xs:[...xs,id])} retry={()=>setRevision(v=>v+1)}/>;
+  const focus=useFinanceReadFocus();
+  return <div ref={focus.host} tabIndex={-1} role="region" aria-label="Детализация проводок">
+    <OrderGroupPage key={p.toString()+':'+revision} query={p.toString()} page={cursors.length}
+      first={trigger=>{focus.begin(trigger);setCursors([null]);}}
+      previous={trigger=>{focus.begin(trigger);setCursors(xs=>xs.length>1?xs.slice(0,-1):xs);}}
+      next={(id,trigger)=>{if(cursors.includes(id))return;focus.begin(trigger);setCursors(xs=>[...xs,id]);}}
+      retry={trigger=>{focus.begin(trigger);setRevision(v=>v+1);}} settled={focus.settle}/>
+  </div>;
 }
-function ReadStatus({error,retry}:{error:string|null;retry:()=>void}) {
-  return error?<div className="stack"><p role="alert">{error}</p><button className="btn ghost small" onClick={retry}>Повторить</button></div>:<div role="status"><Loading error={null}/></div>;
+type ReadTrigger=(trigger:HTMLElement)=>void;
+function ReadStatus({error,retry}:{error:string|null;retry:ReadTrigger}) {
+  return error?<div className="stack"><p role="alert">{error}</p><button type="button" className="btn ghost small" data-finance-retry
+    onClick={e=>retry(e.currentTarget)}>Повторить</button></div>:<div role="status"><Loading error={null}/></div>;
 }
-function OrderGroupPage({query,first,previous,next,page,retry}:{query:string;first:()=>void;previous:()=>void;next:(id:string)=>void;page:number;retry:()=>void}) {
+function OrderGroupPage({query,first,previous,next,page,retry,settled}:{query:string;first:ReadTrigger;previous:ReadTrigger;next:(id:string,trigger:HTMLElement)=>void;page:number;retry:ReadTrigger;settled:(failed:boolean)=>void}) {
   const {data,error}=usePrivateRead<OrderPage>('/api/performer/ledger/period/orders?'+query,query,decodeOrderPage);
-  if(!data)return <><ReadStatus error={error} retry={retry}/>{page>1&&<button className="btn ghost small" onClick={previous}>Предыдущая страница</button>}</>;
+  useLayoutEffect(()=>{if(data||error)settled(!!error);},[data,error,settled]);
+  if(!data)return <><ReadStatus error={error} retry={retry}/>{page>1&&<button type="button" className="btn ghost small" onClick={e=>previous(e.currentTarget)}>Предыдущая страница</button>}</>;
   return <div className="stack">
-    <span className="note">Заявок с проводками: {data.totalOrderGroups}. Страница {page}, групп на странице: {data.groups.length}. Страницы отражают данные на момент запроса, а не замороженную выгрузку.</span>
+    <h3 className="label" tabIndex={-1} data-finance-result>Страница проводок {page}</h3>
+    <span className="note">Заявок с проводками: {data.totalOrderGroups}. Групп на странице: {data.groups.length}. Страницы отражают данные на момент запроса, а не замороженную выгрузку.</span>
     {page===1&&data.unallocated&&<div className="card"><b>Операции без привязки к заявке</b><MovementRows value={data.unallocated}/></div>}
     {!data.groups.length&&<span className="note">На этой странице нет проводок по заявкам.</span>}
-    {data.groups.map(g=><div className="card" key={g.orderId}><a href={'#/order/'+g.orderId} aria-label={'Открыть заявку '+g.orderId}>Открыть заявку · {g.orderId?.slice(0,8)} →</a><MovementRows value={g}/></div>)}
-    {page>1&&<><button className="btn ghost small" onClick={previous}>Предыдущая страница</button><button className="btn ghost small" onClick={first}>Первая страница</button></>}
-    {data.nextAfterOrderId&&<button className="btn ghost small" onClick={()=>next(data.nextAfterOrderId!)}>Следующая страница</button>}
+    {data.groups.map(g=><div className="card" key={g.orderId}><a href={'#/order/'+g.orderId} aria-label={'Открыть заявку '+g.orderId}
+      onFocus={e=>keepQueueControlVisible(e.currentTarget)}>Открыть заявку · {g.orderId?.slice(0,8)} →</a><MovementRows value={g}/></div>)}
+    {page>1&&<><button type="button" className="btn ghost small" onClick={e=>previous(e.currentTarget)}>Предыдущая страница</button><button type="button" className="btn ghost small" onClick={e=>first(e.currentTarget)}>Первая страница</button></>}
+    {data.nextAfterOrderId&&<button type="button" className="btn ghost small" onClick={e=>next(data.nextAfterOrderId!,e.currentTarget)}>Следующая страница</button>}
   </div>;
 }
 function PeriodDetails({query,label}:{query:string;label:string}) {
@@ -96,15 +129,15 @@ function PeriodDetails({query,label}:{query:string;label:string}) {
   return <><button className="btn ghost small" aria-expanded={open} onClick={()=>{setVisited(true);setOpen(v=>!v);}}>{open?'Скрыть детализацию — '+label:'Проводки по заявкам — '+label}</button>
     {visited&&<div hidden={!open} style={!open?{display:'none'}:undefined}><OrderGroups query={query}/></div>}</>;
 }
-function PeriodResult({query,retry,settled,revision}:{query:string;retry:()=>void;settled:(revision:number)=>void;revision:number}) {
+function PeriodResult({query,retry,settled,revision}:{query:string;retry:ReadTrigger;settled:(revision:number,failed:boolean)=>void;revision:number}) {
   const {data,error,readAt}=usePrivateRead<Report|Comparison>('/api/performer/ledger/period?'+query,query,decodePeriodResult);
-  useEffect(()=>{if(data||error)settled(revision);},[data,error,revision,settled]);
+  useLayoutEffect(()=>{if(data||error)settled(revision,!!error);},[data,error,revision,settled]);
   if(!data)return <ReadStatus error={error} retry={retry}/>;
   const comparison='current' in data;
   const main=comparison?data.current:data;
   return <div className="stack">
     {readAt!==null&&<span className="note">Последнее успешное чтение: {new Date(readAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК. Не дата банковской сверки.</span>}
-    <b>Выбранный период</b><span className="note">{periodLabel(main)}</span><MovementRows value={main.movements}/>
+    <h3 className="label" tabIndex={-1} data-finance-result>Выбранный период</h3><span className="note">{periodLabel(main)}</span><MovementRows value={main.movements}/>
     {comparison&&<><b>Период сравнения</b><span className="note">{periodLabel(data.reference)}</span><MovementRows value={data.reference.movements}/>
       {data.periodsOverlap&&<span className="note">Периоды пересекаются: не складывайте их итоги.</span>}</>}
     <span className="note">Это движения внутреннего реестра, не подтверждение поступления в банк, не баланс и не прибыль. Расходы не подтверждены.</span>
@@ -131,9 +164,16 @@ function PeriodForm() {
   const query=readQuery(from,to,refFrom,refTo);
   const invalidMain=!readQuery(from,to,'','');
   const invalidRef=!!refFrom&&!!refTo&&!readQuery(refFrom,refTo,'','');
-  const settled=useCallback((revision:number)=>{if(request.current?.revision===revision){request.current.pending=false;setPending(false);}},[]);
-  function submit(value:string){
+  const {host,begin,settle}=useFinanceReadFocus();
+  const settled=useCallback((revision:number,failed:boolean)=>{
+    if(request.current?.revision!==revision)return;
+    request.current.pending=false;
+    setPending(false);
+    settle(failed);
+  },[settle]);
+  function submit(value:string,trigger:HTMLElement){
     if(request.current?.pending&&request.current.query===value)return;
+    begin(trigger);
     const revision=(request.current?.revision??0)+1;
     request.current={query:value,revision,pending:true};setPending(true);setSubmitted({query:value,revision});
   }
@@ -147,8 +187,11 @@ function PeriodForm() {
     {invalidMain&&<p id="period-main-error" role="status" className="note">Основной период: начальная дата не позже конечной, от 1 до 366 дней.</p>}
     {invalidRef&&<p role="status" className="note">Период сравнения: начальная дата не позже конечной, от 1 до 366 дней.</p>}
     {(refFrom||refTo)&&<button type="button" className="btn ghost small" onClick={()=>{setRefFrom('');setRefTo('');}}>Убрать сравнение</button>}
-    <button className="btn small" disabled={!query||(pending&&submitted?.query===query)} onClick={()=>query&&submit(query)}>{pending&&submitted?.query===query?'Загрузка статистики…':'Показать статистику'}</button>
+    <button className="btn small" disabled={!query||(pending&&submitted?.query===query)} onClick={e=>query&&submit(query,e.currentTarget)}>{pending&&submitted?.query===query?'Загрузка статистики…':'Показать статистику'}</button>
     {submitted&&submitted.query!==query&&<p role="status" className="note">Даты фильтра изменены. Ниже показан результат предыдущего запроса; для новых дат нажмите «Показать статистику».</p>}
-    {submitted&&<PeriodResult key={submitted.query+':'+submitted.revision} query={submitted.query} revision={submitted.revision} settled={settled} retry={()=>submit(submitted.query)}/>}
+    <div ref={host} tabIndex={-1} role="region" aria-label="Результат статистики">
+      {submitted&&<PeriodResult key={submitted.query+':'+submitted.revision} query={submitted.query} revision={submitted.revision}
+        settled={settled} retry={trigger=>submit(submitted.query,trigger)}/>}
+    </div>
   </div>;
 }

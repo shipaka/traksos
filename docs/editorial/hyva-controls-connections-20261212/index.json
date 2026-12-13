@@ -1,0 +1,1073 @@
+{
+  "status": "editorial_draft_no_import",
+  "source": {
+    "title": "Hyva PDCL‑0390",
+    "pdf": "https://www.hyva.com/contentassets/efd96373165a450499fda9e60ea93739/0390-hydraulic-tipping-solutions-catalogue-v2-e_lr.pdf",
+    "physical_pages": [
+      34,
+      35,
+      36,
+      37,
+      38
+    ]
+  },
+  "routes": {
+    "techbase": "Гидравлика кузова → Hyva → Управление и соединения",
+    "mini": "Справочники → Узлы → Hyva → Управление и соединения"
+  },
+  "families": {
+    "air-control-147506": 6,
+    "panel-control": 1,
+    "air-tube-kit": 1,
+    "control-mount": 1,
+    "mount-kit": 1,
+    "flat-control": 4,
+    "flat-mount-kit": 3,
+    "suction-hose": 3,
+    "suction-hose-clamp": 3,
+    "pressure-hose": 26,
+    "screwed-coupling": 4,
+    "dust-cap": 2,
+    "coupling-mounting-plate": 2,
+    "bonded-seal": 10,
+    "suction-adaptor": 9
+  },
+  "parts": [
+    {
+      "part": "14750644H",
+      "family": "air-control-147506",
+      "page": 34,
+      "table": "cab-control",
+      "row": 1,
+      "facts": {
+        "fixed_catalogue_position": true,
+        "pto_auto_disengagement_catalogue": false
+      }
+    },
+    {
+      "part": "14750646H",
+      "family": "air-control-147506",
+      "page": 34,
+      "table": "cab-control",
+      "row": 2,
+      "facts": {
+        "fixed_catalogue_position": false,
+        "pto_auto_disengagement_catalogue": false
+      }
+    },
+    {
+      "part": "14750650H",
+      "family": "air-control-147506",
+      "page": 34,
+      "table": "cab-control",
+      "row": 3,
+      "facts": {
+        "fixed_catalogue_position": true,
+        "pto_auto_disengagement_catalogue": true
+      }
+    },
+    {
+      "part": "14750652H",
+      "family": "air-control-147506",
+      "page": 34,
+      "table": "cab-control",
+      "row": 4,
+      "facts": {
+        "fixed_catalogue_position": false,
+        "pto_auto_disengagement_catalogue": true
+      }
+    },
+    {
+      "part": "14750665H",
+      "family": "air-control-147506",
+      "page": 34,
+      "table": "cab-control",
+      "row": 5,
+      "facts": {
+        "fixed_catalogue_position": true,
+        "pto_auto_disengagement_catalogue": null
+      }
+    },
+    {
+      "part": "14750667H",
+      "family": "air-control-147506",
+      "page": 34,
+      "table": "cab-control",
+      "row": 6,
+      "facts": {
+        "fixed_catalogue_position": false,
+        "pto_auto_disengagement_catalogue": null
+      }
+    },
+    {
+      "part": "14751082H",
+      "family": "panel-control",
+      "page": 34,
+      "table": "other-controls",
+      "row": 1,
+      "facts": {
+        "mark": "AIR-TF/LF-PNL"
+      }
+    },
+    {
+      "part": "14750119K",
+      "family": "air-tube-kit",
+      "page": 34,
+      "table": "other-controls",
+      "row": 2,
+      "facts": {
+        "tube_nominal_mm": 6,
+        "catalogue_length_m": 25
+      }
+    },
+    {
+      "part": "14752532H",
+      "family": "control-mount",
+      "page": 34,
+      "table": "other-controls",
+      "row": 3,
+      "facts": {
+        "source_series": "147506"
+      }
+    },
+    {
+      "part": "14752535H",
+      "family": "mount-kit",
+      "page": 34,
+      "table": "other-controls",
+      "row": 4,
+      "facts": {}
+    },
+    {
+      "part": "14750430",
+      "family": "flat-control",
+      "page": 35,
+      "table": "flat-controls",
+      "row": 1,
+      "facts": {
+        "variant_code": "TF/LF",
+        "figure_position": 1
+      }
+    },
+    {
+      "part": "14750440",
+      "family": "flat-control",
+      "page": 35,
+      "table": "flat-controls",
+      "row": 2,
+      "facts": {
+        "variant_code": "TS/LF",
+        "figure_position": 1
+      }
+    },
+    {
+      "part": "14750455",
+      "family": "flat-control",
+      "page": 35,
+      "table": "flat-controls",
+      "row": 3,
+      "facts": {
+        "variant_code": "3/2",
+        "figure_position": 2
+      }
+    },
+    {
+      "part": "14750460",
+      "family": "flat-control",
+      "page": 35,
+      "table": "flat-controls",
+      "row": 4,
+      "facts": {
+        "variant_code": "4/3",
+        "figure_position": 3
+      }
+    },
+    {
+      "part": "14750511",
+      "family": "flat-mount-kit",
+      "page": 35,
+      "table": "flat-mounts",
+      "row": 1,
+      "facts": {
+        "sections": 1
+      }
+    },
+    {
+      "part": "14750512",
+      "family": "flat-mount-kit",
+      "page": 35,
+      "table": "flat-mounts",
+      "row": 2,
+      "facts": {
+        "sections": 2
+      }
+    },
+    {
+      "part": "14750513",
+      "family": "flat-mount-kit",
+      "page": 35,
+      "table": "flat-mounts",
+      "row": 3,
+      "facts": {
+        "sections": 3
+      }
+    },
+    {
+      "part": "14795120",
+      "family": "suction-hose",
+      "page": 36,
+      "table": "suction",
+      "row": 1,
+      "facts": {
+        "family_mark": "LP28",
+        "variant_mark": "02000",
+        "nominal_from_mark_in": "1 3/4"
+      }
+    },
+    {
+      "part": "14795853",
+      "family": "suction-hose",
+      "page": 36,
+      "table": "suction",
+      "row": 2,
+      "facts": {
+        "family_mark": "LP32",
+        "variant_mark": "02000",
+        "nominal_from_mark_in": "2"
+      }
+    },
+    {
+      "part": "14795103",
+      "family": "suction-hose",
+      "page": 36,
+      "table": "suction",
+      "row": 3,
+      "facts": {
+        "family_mark": "LP28",
+        "variant_mark": "MB",
+        "nominal_from_mark_in": "1 3/4"
+      }
+    },
+    {
+      "part": "14796600",
+      "family": "suction-hose-clamp",
+      "page": 36,
+      "table": "suction",
+      "row": 4,
+      "facts": {
+        "family_mark": "LP28"
+      }
+    },
+    {
+      "part": "09223001",
+      "family": "suction-hose-clamp",
+      "page": 36,
+      "table": "suction",
+      "row": 5,
+      "facts": {
+        "family_mark": "LP28",
+        "catalogue_clamp_d_mm": 61
+      }
+    },
+    {
+      "part": "14796612",
+      "family": "suction-hose-clamp",
+      "page": 36,
+      "table": "suction",
+      "row": 6,
+      "facts": {
+        "family_mark": "LP32",
+        "catalogue_clamp_d_mm_range": [
+          60,
+          63
+        ]
+      }
+    },
+    {
+      "part": "14789483",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 1,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "1/2",
+        "diameter_code": "08",
+        "catalogue_length_mm": 700,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790087",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 1,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 3500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14789486",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 2,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "1/2",
+        "diameter_code": "08",
+        "catalogue_length_mm": 1000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790075",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 2,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 4000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14789504",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 3,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "1/2",
+        "diameter_code": "08",
+        "catalogue_length_mm": 1500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790707",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 3,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 700,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14789510",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 4,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "1/2",
+        "diameter_code": "08",
+        "catalogue_length_mm": 2000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790710",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 4,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 1000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14789530",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 5,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "1/2",
+        "diameter_code": "08",
+        "catalogue_length_mm": 2500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790712",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 5,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 1200,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14789549",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 6,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "1/2",
+        "diameter_code": "08",
+        "catalogue_length_mm": 3000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790715",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 6,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 1500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14789553",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 7,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "1/2",
+        "diameter_code": "08",
+        "catalogue_length_mm": 3500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790720",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 7,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 2000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790026",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 8,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 1000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790725",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 8,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 2500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790002",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 9,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 1200,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790730",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 9,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 3000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790038",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 10,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 1500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790735",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 10,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 3500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790040",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 11,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 2000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790740",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 11,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 4000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790051",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 12,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 2500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790745",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 12,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 4500,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790063",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 13,
+      "column": "left",
+      "facts": {
+        "nominal_from_mark_in": "3/4",
+        "diameter_code": "12",
+        "catalogue_length_mm": 3000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "14790750",
+      "family": "pressure-hose",
+      "page": 36,
+      "table": "pressure",
+      "row": 13,
+      "column": "right",
+      "facts": {
+        "nominal_from_mark_in": "1",
+        "diameter_code": "16",
+        "catalogue_length_mm": 5000,
+        "end_codes": [
+          "00",
+          "00"
+        ]
+      }
+    },
+    {
+      "part": "01332600",
+      "family": "screwed-coupling",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 1,
+      "facts": {
+        "dn_label": "DN16",
+        "end_type": "female"
+      }
+    },
+    {
+      "part": "01331605",
+      "family": "screwed-coupling",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 2,
+      "facts": {
+        "dn_label": "DN16",
+        "end_type": "male"
+      }
+    },
+    {
+      "part": "01332610",
+      "family": "dust-cap",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 3,
+      "facts": {}
+    },
+    {
+      "part": "01332625",
+      "family": "screwed-coupling",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 4,
+      "facts": {
+        "dn_label": "DN25",
+        "end_type": "female"
+      }
+    },
+    {
+      "part": "01332630",
+      "family": "screwed-coupling",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 5,
+      "facts": {
+        "dn_label": "DN25",
+        "end_type": "male"
+      }
+    },
+    {
+      "part": "01332635",
+      "family": "dust-cap",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 6,
+      "facts": {}
+    },
+    {
+      "part": "01332500",
+      "family": "coupling-mounting-plate",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 7,
+      "facts": {
+        "figure_label": "DN16 W1"
+      }
+    },
+    {
+      "part": "01332569",
+      "family": "coupling-mounting-plate",
+      "page": 37,
+      "table": "screw-couplings",
+      "row": 8,
+      "facts": {
+        "figure_label": "DN20 W2"
+      }
+    },
+    {
+      "part": "01206801",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 1,
+      "column": "left",
+      "facts": {
+        "nominal_in": "1/8"
+      }
+    },
+    {
+      "part": "01206850",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 1,
+      "column": "right",
+      "facts": {
+        "nominal_in": "3/4"
+      }
+    },
+    {
+      "part": "01206813",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 2,
+      "column": "left",
+      "facts": {
+        "nominal_in": "1/4"
+      }
+    },
+    {
+      "part": "01206862",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 2,
+      "column": "right",
+      "facts": {
+        "nominal_in": "7/8"
+      }
+    },
+    {
+      "part": "01206825",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 3,
+      "column": "left",
+      "facts": {
+        "nominal_in": "3/8"
+      }
+    },
+    {
+      "part": "01313848",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 3,
+      "column": "right",
+      "facts": {
+        "nominal_in": "1"
+      }
+    },
+    {
+      "part": "01206837",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 4,
+      "column": "left",
+      "facts": {
+        "nominal_in": "1/2"
+      }
+    },
+    {
+      "part": "01206874",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 4,
+      "column": "right",
+      "facts": {
+        "nominal_in": "1 1/4"
+      }
+    },
+    {
+      "part": "01206849",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 5,
+      "column": "left",
+      "facts": {
+        "nominal_in": "5/8"
+      }
+    },
+    {
+      "part": "01206898",
+      "family": "bonded-seal",
+      "page": 37,
+      "table": "bonded-seals",
+      "row": 5,
+      "column": "right",
+      "facts": {
+        "nominal_in": "1 1/2"
+      }
+    },
+    {
+      "part": "14500589",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "straight",
+      "row": 1,
+      "facts": {
+        "family_mark": "LP20",
+        "bend_label_degrees": 0,
+        "thread_mark": "BSPOT",
+        "d1_in": "1",
+        "d4_mm": 32
+      }
+    },
+    {
+      "part": "14799000A",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "straight",
+      "row": 2,
+      "facts": {
+        "family_mark": "LP28",
+        "bend_label_degrees": 0,
+        "thread_mark": "BSPOT",
+        "d1_in": "1",
+        "d4_mm": 44
+      }
+    },
+    {
+      "part": "14799005A",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "straight",
+      "row": 3,
+      "facts": {
+        "family_mark": "LP28",
+        "bend_label_degrees": 0,
+        "thread_mark": "BSPOT",
+        "d1_in": "1 1/4",
+        "d4_mm": 44
+      }
+    },
+    {
+      "part": "14799015A",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "straight",
+      "row": 4,
+      "facts": {
+        "family_mark": "LP28",
+        "bend_label_degrees": 0,
+        "thread_mark": "BSPOT",
+        "d1_in": "1 1/2",
+        "d4_mm": 44
+      }
+    },
+    {
+      "part": "14535328",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "straight",
+      "row": 5,
+      "facts": {
+        "family_mark": "LP32",
+        "bend_label_degrees": 0,
+        "thread_mark": "BSPOT",
+        "d1_in": "1 1/4",
+        "d4_mm": 51
+      }
+    },
+    {
+      "part": "14500492",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "straight",
+      "row": 6,
+      "facts": {
+        "family_mark": "LP32",
+        "bend_label_degrees": 0,
+        "thread_mark": "BSPOT",
+        "d1_in": "1 1/2",
+        "d4_mm": 51
+      }
+    },
+    {
+      "part": "14799020A",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "elbows",
+      "row": 1,
+      "facts": {
+        "family_mark": "LP28",
+        "bend_label_degrees": 90,
+        "thread_mark": "BSPOT",
+        "d1_in": "1",
+        "d4_mm": 44
+      }
+    },
+    {
+      "part": "14799025A",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "elbows",
+      "row": 2,
+      "facts": {
+        "family_mark": "LP28",
+        "bend_label_degrees": 90,
+        "thread_mark": "BSPOT",
+        "d1_in": "1 1/4",
+        "d4_mm": 44
+      }
+    },
+    {
+      "part": "14799050A",
+      "family": "suction-adaptor",
+      "page": 38,
+      "table": "elbows",
+      "row": 3,
+      "facts": {
+        "family_mark": "LP28",
+        "bend_label_degrees": 90,
+        "thread_mark": "BSPOT",
+        "d1_in": "1 1/2",
+        "d4_mm": 44
+      }
+    }
+  ],
+  "exact_part_edges": [
+    {
+      "from": "01332610",
+      "to": "01331605",
+      "relation": "source_exact_dust_cap_reference",
+      "page": 37,
+      "row": 3
+    }
+  ],
+  "hold": [
+    {
+      "from": "01332635",
+      "printed_reference": "01331630",
+      "nearby_catalogue_number": "01332630",
+      "page": 37,
+      "status": "unresolved_cross_reference",
+      "note": "Не переносить ссылку на соседний номер и не утверждать, что напечатанный номер является опечаткой."
+    }
+  ],
+  "excluded_claims": [
+    "vehicle_vin_fitment",
+    "swap_equivalence",
+    "line_pressure",
+    "operating_action",
+    "thread_equivalence",
+    "end_code_type_guess",
+    "installation"
+  ]
+}

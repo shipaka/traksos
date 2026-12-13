@@ -1,0 +1,236 @@
+{
+  "status": "review-only",
+  "runtime": false,
+  "sources": {
+    "0B": {
+      "sha256": "6ac1d46f6791b2bd32ee8e44efc578deac7c1c95c49f01ac492c977f21d1c6e1",
+      "offset": 15,
+      "range": [
+        1,
+        5
+      ],
+      "date": "10.2019",
+      "url": "https://www.butlertechnik.com/downloads/cms/eberspacher-airtronic-s2-m2-p000-fault-code-repair-troubleshooting-manual.pdf"
+    },
+    "0D": {
+      "sha256": "c9bdd46ecc0423d0d8706b146b4aa7396df59626de6b9756bb79d599909d16e8",
+      "offset": 0,
+      "range": [
+        16,
+        21
+      ],
+      "date": "02.2020",
+      "url": "https://eberspacherdirect.com/wp-content/uploads/2020/09/Eberspacher-Airtronic-S2D2L-Manual-Troubleshooting.pdf"
+    }
+  },
+  "linChoices": {
+    "071": [
+      "P000100"
+    ],
+    "072": [
+      "P000101"
+    ],
+    "073": [
+      "P000102"
+    ],
+    "087": [
+      "P000110"
+    ],
+    "088": [
+      "P000111"
+    ],
+    "089": [
+      "P000112"
+    ],
+    "051": [
+      "P00010A"
+    ],
+    "014": [
+      "P000114"
+    ],
+    "012": [
+      "P000115"
+    ],
+    "017": [
+      "P000116"
+    ],
+    "015": [
+      "P00011A"
+    ],
+    "064": [
+      "P000120"
+    ],
+    "065": [
+      "P000121"
+    ],
+    "057": [
+      "P000125"
+    ],
+    "053": [
+      "P000126"
+    ],
+    "054": [
+      "P000127"
+    ],
+    "055": [
+      "P000128"
+    ],
+    "056": [
+      "P000129"
+    ],
+    "052": [
+      "P00012A"
+    ],
+    "050": [
+      "P00012B"
+    ],
+    "060": [
+      "P000130"
+    ],
+    "061": [
+      "P000131"
+    ],
+    "006": [
+      "P000143"
+    ],
+    "048": [
+      "P000200"
+    ],
+    "047": [
+      "P000201"
+    ],
+    "049": [
+      "P000202"
+    ],
+    "020": [
+      "P000210"
+    ],
+    "021": [
+      "P000211"
+    ],
+    "022": [
+      "P000212"
+    ],
+    "019": [
+      "P000213"
+    ],
+    "031": [
+      "P000220"
+    ],
+    "032": [
+      "P000221"
+    ],
+    "034": [
+      "P000222"
+    ],
+    "033": [
+      "P000223"
+    ],
+    "035": [
+      "P000224"
+    ],
+    "074": [
+      "P000300"
+    ],
+    "090": [
+      "P000301",
+      "P000302"
+    ],
+    "099": [
+      "P000303"
+    ],
+    "091": [
+      "P000304"
+    ],
+    "095": [
+      "P000305"
+    ],
+    "098": [
+      "P000306"
+    ],
+    "081": [
+      "P000307"
+    ],
+    "010": [
+      "P000310",
+      "P000311"
+    ],
+    "011": [
+      "P000312",
+      "P000313"
+    ],
+    "092": [
+      "P000330"
+    ],
+    "093": [
+      "P000331"
+    ],
+    "094": [
+      "P000332"
+    ],
+    "083": [
+      "P000440"
+    ]
+  },
+  "can": [
+    {"can": "P000100", "lin": "071", "node": "outlet-sensor", "0B": {"lin": "071", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "071", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000101", "lin": "072", "node": "outlet-sensor", "0B": {"lin": "072", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "072", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000102", "lin": "073", "node": "outlet-sensor", "0B": {"lin": "073", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "073", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P00010A", "lin": "051", "node": "thermal-protection", "0B": {"lin": "051", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "051", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000110", "lin": "087", "node": "inlet-sensor", "0B": {"lin": "087", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "087", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000111", "lin": "088", "node": "inlet-sensor", "0B": {"lin": "088", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "088", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000112", "lin": "089", "node": "inlet-sensor", "0B": {"lin": "089", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "089", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000114", "lin": "014", "node": "thermal-protection", "0B": {"lin": "014", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "014", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000115", "lin": "012", "node": "thermal-protection", "0B": {"lin": "012", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "012", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P000116", "lin": "017", "node": "thermal-protection", "0B": {"lin": "017", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "017", "pdfPage": 16, "printedPage": 16}},
+    {"can": "P00011A", "lin": "015", "node": "thermal-protection", "0B": {"lin": "015", "pdfPage": 1, "printedPage": 16}, "0D": {"lin": "015", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000120", "lin": "064", "node": "flame-start", "0B": {"lin": "064", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "064", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000121", "lin": "065", "node": "flame-start", "0B": {"lin": "065", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "065", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000122", "lin": null, "node": "flame-start", "0B": {"lin": null, "pdfPage": 2, "printedPage": 17}, "0D": {"lin": null, "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000125", "lin": "057", "node": "flame-start", "0B": {"lin": "057", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "057", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000126", "lin": "053", "node": "flame-start", "0B": {"lin": "053", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "053", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000127", "lin": "054", "node": "flame-start", "0B": {"lin": "054", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "054", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000128", "lin": "055", "node": "flame-start", "0B": {"lin": "055", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "055", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P000129", "lin": "056", "node": "flame-start", "0B": {"lin": "056", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "056", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P00012A", "lin": "052", "node": "flame-start", "0B": {"lin": "052", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "052", "pdfPage": 17, "printedPage": 17}},
+    {"can": "P00012B", "lin": "050", "node": "flame-start", "0B": {"lin": "050", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "050", "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000130", "lin": "060", "node": "external-sensor", "0B": {"lin": "060", "pdfPage": 2, "printedPage": 17}, "0D": {"lin": "060", "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000131", "lin": "061", "node": "external-sensor", "0B": {"lin": "061", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "061", "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000132", "lin": null, "node": "external-sensor", "0B": {"lin": null, "pdfPage": 3, "printedPage": 18}, "0D": {"lin": null, "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000143", "lin": "006", "node": "air-pressure", "0B": {"lin": "006", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "006", "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000200", "lin": "048", "node": "fuel-pump", "0B": {"lin": "048", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "048", "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000201", "lin": "047", "node": "fuel-pump", "0B": {"lin": "047", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "047", "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000202", "lin": "049", "node": "fuel-pump", "0B": {"lin": "049", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "049", "pdfPage": 18, "printedPage": 18}},
+    {"can": "P000210", "lin": "020", "node": "glow-plug", "0B": {"lin": "020", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "020", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000211", "lin": "021", "node": "glow-plug", "0B": {"lin": "021", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "021", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000212", "lin": "022", "node": "glow-plug", "0B": {"lin": "022", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "022", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000213", "lin": "019", "node": "glow-plug", "0B": {"lin": "019", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "019", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000220", "lin": "031", "node": "blower", "0B": {"lin": "031", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "031", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000221", "lin": "032", "node": "blower", "0B": {"lin": "032", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "032", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000222", "lin": "034", "node": "blower", "0B": {"lin": "034", "pdfPage": 3, "printedPage": 18}, "0D": {"lin": "034", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000223", "lin": "033", "node": "blower", "0B": {"lin": "033", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "033", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000224", "lin": "035", "node": "blower", "0B": {"lin": "035", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "035", "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000260", "lin": null, "node": "aux-output", "0B": {"lin": null, "pdfPage": 4, "printedPage": 19}, "0D": {"lin": null, "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000261", "lin": null, "node": "aux-output", "0B": {"lin": null, "pdfPage": 4, "printedPage": 19}, "0D": {"lin": null, "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000262", "lin": null, "node": "aux-output", "0B": {"lin": null, "pdfPage": 4, "printedPage": 19}, "0D": {"lin": null, "pdfPage": 19, "printedPage": 19}},
+    {"can": "P000300", "lin": "074", "node": "controller", "0B": {"lin": "074", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "074", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000301", "lin": "090", "node": "controller", "0B": {"lin": "090", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "090", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000302", "lin": "090", "node": "controller", "0B": {"lin": "090", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "090", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000303", "lin": "099", "node": "controller", "0B": {"lin": "099", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "099", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000304", "lin": "091", "node": "controller", "0B": {"lin": "091", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "091", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000305", "lin": "095", "node": "controller", "0B": {"lin": "095", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "095", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000306", "lin": "098", "node": "controller", "0B": {"lin": "098", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "098", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000307", "lin": "081", "node": "controller", "0B": {"lin": "081", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "081", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P00030A", "lin": null, "node": "controller", "0B": {"lin": null, "pdfPage": 4, "printedPage": 19}, "0D": {"lin": null, "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000310", "lin": "010", "node": "power", "0B": {"lin": "010", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "010", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000311", "lin": "010", "node": "power", "0B": {"lin": "010", "pdfPage": 4, "printedPage": 19}, "0D": {"lin": "010", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000312", "lin": "011", "node": "power", "0B": {"lin": "011", "pdfPage": 5, "printedPage": 20}, "0D": {"lin": "011", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000313", "lin": "011", "node": "power", "0B": {"lin": "011", "pdfPage": 5, "printedPage": 20}, "0D": {"lin": "011", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000330", "lin": "092", "node": "controller", "0B": {"lin": "092", "pdfPage": 5, "printedPage": 20}, "0D": {"lin": "092", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000331", "lin": "093", "node": "controller", "0B": {"lin": "093", "pdfPage": 5, "printedPage": 20}, "0D": {"lin": "093", "pdfPage": 20, "printedPage": 20}},
+    {"can": "P000332", "lin": "094", "node": "controller", "0B": {"lin": "094", "pdfPage": 5, "printedPage": 20}, "0D": {"lin": "094", "pdfPage": 21, "printedPage": 21}},
+    {"can": "P000342", "lin": null, "node": "controller", "0B": {"lin": null, "pdfPage": 5, "printedPage": 20}, "0D": {"lin": null, "pdfPage": 21, "printedPage": 21}},
+    {"can": "P000394", "lin": null, "node": "adr", "0B": {"lin": null, "pdfPage": 5, "printedPage": 20}, "0D": {"lin": null, "pdfPage": 21, "printedPage": 21}},
+    {"can": "P000440", "lin": "083", "node": "control-panel", "0B": {"lin": "083", "pdfPage": 5, "printedPage": 20}, "0D": {"lin": "083", "pdfPage": 21, "printedPage": 21}}
+  ]
+}

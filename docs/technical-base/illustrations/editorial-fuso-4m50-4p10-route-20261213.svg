@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="640" viewBox="0 0 320 640" role="img" aria-labelledby="title detail">
+<title id="title">Fuso Canter: выбор редакции и формата кода</title><desc id="detail">Навигация по двум заводским источникам. Не схема подключения.</desc>
+<rect width="320" height="640" rx="18" fill="#122039"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="36" fill="#fff" font-size="21" font-weight="700">Fuso Canter</text>
+<text x="20" y="59" fill="#c7def2" font-size="13">Двигатель → редакция → формат кода</text>
+<path d="M160 71v26m-5-7 5 7 5-7" fill="none" stroke="#f8a052" stroke-width="2.5"/>
+<rect x="14" y="103" width="292" height="192" rx="14" fill="#17344e" stroke="#64829d"/>
+<text x="27" y="131" fill="#fff" font-size="18" font-weight="700">4M50T7/T8 • FE/FG</text>
+<text x="27" y="156" fill="#d9e8f4" font-size="13">TWDE0926 • 11.2009 • EPA04 AU/NZ</text>
+<text x="27" y="181" fill="#ffb57d" font-size="14" font-weight="600">Группа 13 • 13-26 и 13-27</text>
+<text x="27" y="207" fill="#ebf6ff" font-size="14">Код тестера: P0107 или P0108</text>
+<text x="27" y="231" fill="#ebf6ff" font-size="14">Лампа: 19 → оба варианта</text>
+<text x="27" y="255" fill="#b5d3eb" font-size="13">Не выбираем код по одной лампе.</text>
+<text x="27" y="279" fill="#b5d3eb" font-size="13">Gr54: нужны отдельные страницы.</text>
+<path d="M27 316h72m122 0h72" stroke="#64829d"/><text x="160" y="321" text-anchor="middle" fill="#c7def2" font-size="12" font-weight="600">ДРУГАЯ ВЕТКА</text>
+<rect x="14" y="335" width="292" height="182" rx="14" fill="#17344e" stroke="#64829d"/>
+<text x="27" y="364" fill="#fff" font-size="18" font-weight="700">4P10T2/T4/T6</text>
+<text x="27" y="389" fill="#d9e8f4" font-size="13">00ELT0002 • 07.2011 • EURO 5/V</text>
+<text x="27" y="412" fill="#ffb57d" font-size="14" font-weight="600">Группа 13E • 13E-22…26</text>
+<text x="27" y="438" fill="#ebf6ff" font-size="14">Код OEM: 27-15 или 27-17</text>
+<text x="27" y="462" fill="#ebf6ff" font-size="14">Дефис сохраняем; не SPN:FMI.</text>
+<text x="27" y="486" fill="#b5d3eb" font-size="13">Рынок машины требует сверки.</text>
+<rect x="14" y="536" width="292" height="85" rx="13" fill="#26354a" stroke="#7991a7"/>
+<text x="27" y="561" fill="#fff" font-size="14" font-weight="600">Издание не равно комплектации.</text>
+<text x="27" y="585" fill="#e1eef9" font-size="13">Это карта источников, не распиновка.</text>
+<text x="27" y="605" fill="#e1eef9" font-size="13">Сначала подтвердите вариант ЭБУ.</text>
+</g></svg>

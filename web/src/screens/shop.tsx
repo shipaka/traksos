@@ -149,8 +149,8 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
 export function Shop() {
   const params = partsContext();
   const contextBookingId = params.get('bookingId');
-  const contextVehicleId = params.get('vehicleId');
-  const contextTrailerId=params.get('trailerId');
+  const contextTrailerId = contextBookingId ? null : params.get('trailerId');
+  const contextVehicleId = contextBookingId || contextTrailerId ? null : params.get('vehicleId');
   const contextSuffix = partsContextSuffix(params);
   const contextualVehicle = useShopPrivateLoad<{vehicle:any}>(async () => ({
     vehicle: contextBookingId ? (await get('/api/bookings/' + encodeURIComponent(contextBookingId)))?.vehicle ?? null
@@ -160,21 +160,25 @@ export function Shop() {
   }), [contextBookingId, contextVehicleId,contextTrailerId]);
   const vehicle = contextualVehicle.data?.vehicle;
   const vehicleLabel = [vehicle?.brand, vehicle?.model, vehicle?.year].filter(Boolean).join(' ');
-  const historyHref = '#/shop/history'+(contextTrailerId?'/trailer-'+encodeURIComponent(contextTrailerId):contextVehicleId?'/'+encodeURIComponent(contextVehicleId):'');
+  const garageKey = contextTrailerId ? 'trailer-'+encodeURIComponent(contextTrailerId)
+    : contextVehicleId ? encodeURIComponent(contextVehicleId) : null;
+  const hasGarageContext = Boolean(vehicle && garageKey);
+  const historyHref = hasGarageContext ? '#/shop/history/'+garageKey : '#/shop/history';
   const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), []);
   const contextualBanner = (contextBookingId || contextVehicleId || contextTrailerId) && (
     <section className="card col" aria-label="Подбор запчастей для техники">
-      <b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : 'Запчасти для моей техники'}</b>
+      <b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : contextTrailerId ? 'Запчасти для прицепа' : 'Запчасти для моей техники'}</b>
       <span className="note" role="status">{contextualVehicle.error
-        ? 'Не удалось проверить данные машины.'
-        : !contextualVehicle.data ? 'Проверяем данные автомобиля…'
-        : !vehicle ? 'Машина недоступна. Выберите другую машину в гараже.'
-        : vehicleLabel || 'Автомобиль из заявки'}</span>
-      {contextualVehicle.error && <button className="btn ghost small" onClick={contextualVehicle.reload}>Повторить проверку машины</button>}
+        ? contextTrailerId ? 'Не удалось проверить данные прицепа.' : 'Не удалось проверить данные машины.'
+        : !contextualVehicle.data ? contextTrailerId ? 'Проверяем данные прицепа…' : 'Проверяем данные автомобиля…'
+        : !vehicle ? contextTrailerId ? 'Прицеп недоступен. Выберите другой прицеп в гараже.' : 'Машина недоступна. Выберите другую машину в гараже.'
+        : vehicleLabel || (contextTrailerId ? 'Прицеп из гаража' : 'Автомобиль из заявки')}</span>
+      {contextualVehicle.error && <button type="button" className="btn ghost small" onClick={contextualVehicle.reload}>{contextTrailerId ? 'Повторить проверку прицепа' : 'Повторить проверку машины'}</button>}
       {c.data?.enabled && vehicle && <span className="note">Поиск не подтверждает совместимость и не добавляет деталь автоматически в ремонт. Проверяйте применяемость по VIN и агрегату.</span>}
-      {vehicle && !c.data?.enabled && !contextBookingId && <a className="btn ghost small" href={historyHref}>История покупок этой техники</a>}
       {contextBookingId ? <a className="note" href={'#/booking/'+encodeURIComponent(contextBookingId)}>К заявке СТО</a>
-        : <a className="note" href="#/garage">Выбрать машину в гараже</a>}
+        : hasGarageContext
+          ? <a className="note" href={'#/garage/'+garageKey}>{contextTrailerId ? 'К карточке прицепа' : 'К карточке машины'}</a>
+          : <a className="note" href="#/garage">{contextTrailerId ? 'Выбрать прицеп в гараже' : 'Выбрать машину в гараже'}</a>}
     </section>
   );
   const [cart, setCart] = useCart();
@@ -213,7 +217,7 @@ export function Shop() {
       <section className="card hi" aria-label="Статус магазина">
         <h1>{d.closedTitle || 'Каталог запчастей пока закрыт'}</h1>
         <span className="note">{d.closedText}</span>
-        <a className="linkrow" href={vehicle ? historyHref : '#/shop/history'}><span><b>История покупок</b><small>Просмотреть предыдущие заказы</small></span><span aria-hidden="true">›</span></a>
+        <a className="linkrow" href={historyHref}><span><b>История покупок</b><small>{hasGarageContext ? contextTrailerId ? 'Покупки по этому прицепу' : 'Покупки по этой машине' : 'Просмотреть предыдущие заказы'}</small></span><span aria-hidden="true">›</span></a>
       </section>
       {contextualBanner}
     </main>

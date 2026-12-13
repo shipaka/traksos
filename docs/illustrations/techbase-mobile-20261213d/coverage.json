@@ -1,0 +1,565 @@
+{
+  "type": "editorial_coverage_only",
+  "cards": [
+    {
+      "asset": "hino-a09c-abs-at.svg",
+      "scope": "HINO · A09C / ABS / TCM",
+      "sha": "0464858a02cbb7574b73438aa7f863a9e626f957",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "hino-j05d-j08e.svg",
+      "scope": "HINO · DENSO 00400041EB",
+      "sha": "bd554bc393ab8150e3d25c545f5bfb4a5306333a",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "hino-modern-dcu-vcs.svg",
+      "scope": "HINO · DCU / ECU / VCS",
+      "sha": "0ca4ae2e7e924ca7c5c0a6674061e5b703fc11ab",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "hino-n04c-0709.svg",
+      "scope": "HINO · DENSO 00400058EB",
+      "sha": "da3263d6c95cd71f1737d89e664638720d102e1c",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "hino-n04c-e13c.svg",
+      "scope": "HINO · DENSO",
+      "sha": "6ec1da1b23959f74d0f4551c8b62c9e3190ab983",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "volvo-legacy-eecu.svg",
+      "scope": "VOLVO · MID 128",
+      "sha": "504b2c5c68cb4d46a5a12c2cf8c3235b0a47aa59",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "iveco-dcu15.svg",
+      "scope": "IVECO · DCU15 / SCR",
+      "sha": "ff424f4794965143c664db26ba0a4c4dac5532a5",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "iveco-edc7uc31.svg",
+      "scope": "IVECO · EDC7UC31",
+      "sha": "0e19827e4ce28b0511c3a74e14a3bba27fb23cb3",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "iveco-stralis-ms62.svg",
+      "scope": "IVECO STRALIS · EDC MS6.2",
+      "sha": "f369ffbdffeedf46b08cfaccaa9078df8cc6a524",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "iveco-wabco-d.svg",
+      "scope": "IVECO · ABS WABCO D",
+      "sha": "753be8d45bd2eaaa191902f92b4d03496d7d9225",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-pld-skn-1996.svg",
+      "scope": "MERCEDES · PLD/SKN 1996",
+      "sha": "d016af50738ebac2a7dcd3c970377af8a0b3f5e7",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-psm-wave30.svg",
+      "scope": "MERCEDES · PSM",
+      "sha": "bcfd738dc33596618d40745a53fbe7108626b7db",
+      "folder": "20261213",
+      "sourceDraft": 1412,
+      "publish": false
+    },
+    {
+      "asset": "man-edc7-ffr.svg",
+      "scope": "MAN · EDC7 / FFR",
+      "sha": "3cf954b1990eddc8992e2e9703aa6aad144b1153",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "man-stoneridge.svg",
+      "scope": "MAN · STONERIDGE",
+      "sha": "0ffd1f09088985eafcf873ce08cd1272c35b6273",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "man-zbr.svg",
+      "scope": "MAN · ZBR",
+      "sha": "76dd3ae10304d5a8674f9c2295e25715602aafc6",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-archive-gaps.svg",
+      "scope": "VOLVO · АРХИВ I-SHIFT",
+      "sha": "28979f911c9affe1ef0f894b8bedca3a6ffe0346",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-d6b-d16.svg",
+      "scope": "VOLVO · D6B / D16A",
+      "sha": "015728e11bb1377dc599c12202ababa48b6bd573",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-fuel-ems.svg",
+      "scope": "VOLVO · EMS / ECM / ACM",
+      "sha": "c25d8789eec7570ed6068cddf51d1727cf861b46",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-ishift-service.svg",
+      "scope": "VOLVO · I-SHIFT",
+      "sha": "4d8771929c367e256c707366d7731422f0b91e76",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid146-hvac.svg",
+      "scope": "VOLVO · HVAC MID 146",
+      "sha": "59364fda7887e3ff5a4fe944765e8c3aa152cecd",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid163-immo.svg",
+      "scope": "VOLVO · IMMO MID 163",
+      "sha": "52be96b4039759f703d93c9d4666ea5a2457c0b5",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid185-apm.svg",
+      "scope": "VOLVO · APM MID 185",
+      "sha": "d2fe38e92c05fb9b8a946cc135c30d183fca4360",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid220-tacho.svg",
+      "scope": "VOLVO · TACHO MID 220",
+      "sha": "70d23bcbce58cdd0719023609e890f22cb100259",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid249-bbm.svg",
+      "scope": "VOLVO · BBM MID 249",
+      "sha": "afafc48c17d5b8dafbfd692130c2469257e8797d",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-recu-mid222.svg",
+      "scope": "VOLVO · RECU MID 222",
+      "sha": "5645f5236c5ba974f3938d2a84fca79e4dccc1dd",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "volvo-vectro-edc.svg",
+      "scope": "VOLVO · VECTRO II / EDC",
+      "sha": "6796ecf0d0fa1dfbd8a4f0dd524f087ef3765563",
+      "folder": "20261213b",
+      "sourceDraft": 1416,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-bs-brake.svg",
+      "scope": "Mercedes · архив BS",
+      "sha": "71df30c2d9599ab0654423d0157dd79275cf8fbc",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-psm-can.svg",
+      "scope": "Mercedes · архив PSM",
+      "sha": "578b98bf66f17940b6001ffcbf99f2a7bb91c16f",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "atego-ags-a92-functional-map.svg",
+      "scope": "Atego · учебный GE1 G60",
+      "sha": "d0a882248c0ded70fc2cf2d208959ebb649b8f0b",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "atego-ags-speed-sources.svg",
+      "scope": "Atego · учебный GE1",
+      "sha": "1acea797d86c7e88be713e7fb21b734c5342d969",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "fuso-4p10-injector-code-map.svg",
+      "scope": "Fuso 4P10 · архив 07/2011",
+      "sha": "3e88e5daac4eab1e371e5835e4fe0ffcc6046e7a",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "gsii-7155-return-groups.svg",
+      "scope": "Actros · архив GS II",
+      "sha": "70c31d6ace879de5e31389b6af3120d2beff705e",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "gsii-source-groups.svg",
+      "scope": "Actros · архив GS II",
+      "sha": "1d06627d1908f3ca84917f1a0ac76d19bd51234e",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-bs-wheel.svg",
+      "scope": "Mercedes · архив BS",
+      "sha": "adb746664fa6b09f2f008c91a788061b798238b4",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "scania-opticruise-feedback-phases.svg",
+      "scope": "Scania · Opticruise 1995",
+      "sha": "38354edc1237ec73cb7fd47084dee10300fb7f02",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "voith-wsk-edition-map.svg",
+      "scope": "Actros · отдельные архивы",
+      "sha": "19cd9ee951e021f153b23fef5869956a551c170f",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "webasto-stc-d-flows.svg",
+      "scope": "Webasto · Air Top 2000 STC D",
+      "sha": "2703efa18861aede2b43c238be354f2b2d3335d7",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid136-wheel.svg",
+      "scope": "Volvo · архив MID 136",
+      "sha": "1c99146ae8ccad337622f02e4263991dd6e695c7",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "airtronic-d2-d4-diagnostic-map.svg",
+      "scope": "Eberspächer · Airtronic D2/D4",
+      "sha": "a08b769ef2c8ca46fa816befff9c7480c9823bee",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-fr-inputs.svg",
+      "scope": "Mercedes · архив FR",
+      "sha": "accfd277f42c439750c163f136f6738cd1c3b0bf",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-fr-network.svg",
+      "scope": "Mercedes · архив FR",
+      "sha": "6e23c37dc82d46f6f1ab2bd35c746a76ac7acc09",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-fr-outputs.svg",
+      "scope": "Mercedes · архив FR",
+      "sha": "110d44a50b908f424deb0c419f82601586bd5f72",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-mr-dpf.svg",
+      "scope": "Mercedes · архив MR",
+      "sha": "69db55c9cb3664d72bff891aa31c31daa8aaf316",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-mr-engine.svg",
+      "scope": "Mercedes · архив MR",
+      "sha": "a3874095de86ea52020352055548346b5c0c28e1",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-mr-scr.svg",
+      "scope": "Mercedes · архив MR",
+      "sha": "2ffc65e3da4579a6ba426fe56e93c03bbe480075",
+      "folder": "20261213c",
+      "sourceDraft": 1419,
+      "publish": false
+    },
+    {
+      "asset": "mercedes-legacy-mr-start.svg",
+      "scope": "Mercedes · архив MR",
+      "sha": "4ee2477a397be8c82f0df0a15245ffbc607247cd",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-cab-dash.svg",
+      "scope": "Volvo · архив MID 140",
+      "sha": "ce61810ad14860ea92c064c9b2e2a78469378be4",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-cab-ecs.svg",
+      "scope": "Volvo · архив MID 150",
+      "sha": "c3864e1f2bcc125c3d91c561ed7e2bab9077d7fe",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-cab-lcm.svg",
+      "scope": "Volvo · архив MID 216",
+      "sha": "7d9f7a4bb8738313ff453f6e875e6c4d185bec97",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-cab-vecu.svg",
+      "scope": "Volvo · архив MID 144",
+      "sha": "61234c16694851987eefc74bd01db8da83b05bd9",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-eecu-28410208-engine.svg",
+      "scope": "Volvo · EECU 284-102-08",
+      "sha": "a592a5d9f13618ef7d9d8d6eb2edc6371e7a201e",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-eecu-28410208-network.svg",
+      "scope": "Volvo · EECU 284-102-08",
+      "sha": "120041e05b17d215101500c014e7582954c87c27",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-eecu-28410208-scr.svg",
+      "scope": "Volvo · EECU 284-102-08",
+      "sha": "1c252d013c78b9d22645fb525b5da4bdbb3cbe24",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-ishift-4301301-clutch.svg",
+      "scope": "Volvo · I-Shift 430-13-01",
+      "sha": "161b564d170b5640e9edd69625d3142d5df927ae",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-ishift-4301301-gear.svg",
+      "scope": "Volvo · I-Shift 430-13-01",
+      "sha": "c115c67200025b4a0a8346e890c413699cd106d8",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-ishift-4301301-signals.svg",
+      "scope": "Volvo · I-Shift 430-13-01",
+      "sha": "954d18c32bc7f3444841dc9e8c7f6429d2a9fae5",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid136-brake.svg",
+      "scope": "Volvo · архив MID 136",
+      "sha": "9ab04c0b668272c237dd274938377c34f8627b2a",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-mid136-network.svg",
+      "scope": "Volvo · архив MID 136",
+      "sha": "db85fbe2ab9b994ef0587cb23276df32f2f4009a",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-modern-acm.svg",
+      "scope": "Volvo · архив ACM",
+      "sha": "aa92aab113eea1c3850d1ca0574588511ba0fb9d",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-modern-fuel.svg",
+      "scope": "Volvo · топливный архив",
+      "sha": "cb2170524e4b94c1cb91ee18d2d93157adbabcfe",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-modern-fuses.svg",
+      "scope": "Volvo · архив FH4",
+      "sha": "be0b2fe65b5d67b1213a5a6d0cccc50d023ff9d0",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-modern-lighting.svg",
+      "scope": "Volvo · архив FH4",
+      "sha": "f1049787168c536b89455b4cefd0b1404c4a49c6",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "volvo-modern-signals.svg",
+      "scope": "Volvo · архив FH4",
+      "sha": "eb7a762450e25133c30a6cc60d99703292323c95",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "iveco-clc-flap-feedback.svg",
+      "scope": "Iveco LA · CLC",
+      "sha": "e0962ac4d26f7ffe19fcb6f31988d1a4de74ea82",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "iveco-ibc2-turn-monitor.svg",
+      "scope": "Iveco LA · BC IBC2",
+      "sha": "a4265de1223b94b06639db81d70a916d35ef2018",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "bendix-tabs6-advanced-mc-ports.svg",
+      "scope": "Bendix · TABS-6 Advanced MC",
+      "sha": "a046593398794a13bcfa81601b594745d0b8be6e",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "fuso-4m50-blink-disambiguation.svg",
+      "scope": "Fuso 4M50 · EPA04 AU/NZ",
+      "sha": "785a67be896fd4a22946d4ed2fec545c4b4d716b",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "iveco-est42-bcdr-monitor.svg",
+      "scope": "Iveco LA · ZF EST42",
+      "sha": "d880a46eacbd677c9a71d5ca1d2028b85b7009b8",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "iveco-ibc3-network-monitor.svg",
+      "scope": "Iveco LA · BC IBC3",
+      "sha": "5dbbcd385473c73903c6a1a7c2e3f1546e936c5d",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    },
+    {
+      "asset": "iveco-met-headlamp-output-index.svg",
+      "scope": "Iveco LA · BC MET",
+      "sha": "978518910b6781a6a188a3adcc3e407d056de15e",
+      "folder": "20261213d",
+      "sourceDraft": null,
+      "publish": false
+    }
+  ]
+}

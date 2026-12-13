@@ -179,13 +179,26 @@ const unifiedBot = await read('web/src/trakbotMascot.css');
 const unifiedOrderPhoto = await read('web/src/approvedOrderTruck.tsx');
 const unifiedSceneStyle = await read('web/src/approvedEmptyScene.css');
 const unifiedServiceSceneStyle = await read('web/src/approvedServiceScene.css');
-const performerEmptySource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const performerCabinetsSource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const performerEmptySource=performerCabinetsSource.split('function PerformDesk(')[1]?.split('function SelectedServiceCase(')[0]??'';
 const performerEmptyStyle=await read('web/src/approvedPcCabinets20261120.css');
 expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.includes('data-orders="0"') &&
-  performerEmptySource.includes('!jobs.data?<LoadingBlock error={jobs.error} retry={jobs.reload}/>') &&
+  performerEmptySource.includes('const verifiedJobs=!jobs.error&&jobs.data;') &&
+  performerEmptySource.split('jobs.error?null:!jobs.data?<LoadingBlock/>:').length===3 &&
+  performerEmptySource.includes('aria-label="Состояние моих заявок"') &&
+  performerEmptySource.includes('Следующие действия скрыты до успешной проверки.') &&
+  performerEmptySource.includes('const review=all.filter(isSubmittedPerformerReview);') &&
+  performerEmptySource.includes('const dispatch=all.filter(o=>!isSubmittedPerformerReview(o));') &&
+  performerEmptySource.includes('const planned=dispatch.filter(') &&
+  performerEmptySource.includes('!jobs.error&&<Calendar items={dispatch}/>') &&
+  performerEmptySource.includes('!jobs.error&&<Calendar items={planned}/>') &&
+  !performerEmptySource.includes('<Calendar items={all}/>') &&
+  performerEmptySource.includes('Сданные работы на проверке · ') &&
+  performerEmptySource.includes('onClick={jobs.reload}>Повторить загрузку моих заявок</button>') &&
+  performerEmptySource.includes("onClick={()=>setMode('offers')}>Проверить предложения</button>") &&
   performerEmptyStyle.includes('.approved-pc-performer .approved-pc-shift-empty-body'),
-  'performer/tow empty shift preserves API loading, real offer CTA and cinematic illustration without fake work');
+  'performer/tow separates failed reads from loading and verified empty shifts, preserving real offer CTA and cinematic illustration');
 const unifiedPerformerEntry=await read('web/src/screens/performer.tsx');
 const nativeRoleAcceptance=await read('e2e/android-approved-workspaces.mjs');
 expect(unifiedPerformerEntry.includes('if (!p) return <PerformerHub />') &&
@@ -503,18 +516,35 @@ expect(shell.includes('guest-mobile-catalog') && shell.includes('guest-nav-group
   'guest catalogue links work on mobile and desktop');
 // A guest now enters the approved auth sheet, not a stale guided tour.
 // Keep the primary registration action and verify the new secondary destination.
-expect(landing.includes("heroSlide === 0 ? go('register')") &&
-  landing.includes("heroSlide === 0 ? 'Зарегистрироваться'") &&
+expect(landing.includes("if(native.isApp){go('register');return;}") &&
+  landing.includes("const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО']") &&
+  landing.includes("const BROWSER_HERO_ACTIONS = ['Посмотреть услуги',HERO_ACTIONS[1],HERO_ACTIONS[2]]") &&
+  landing.includes('BROWSER_HERO_ACTIONS.map((label,index)') &&
+  landing.includes('aria-hidden={heroSlide!==index||undefined}>{label}</span>') &&
+  landing.includes("getElementById('public-services')") &&
   landing.includes('href="#/login">Войти в TrakSOS</a>') &&
+  unifiedShell.includes('<a href="#/login">Войти</a><a href="#/register" className="register">Зарегистрироваться</a>') &&
   !landing.includes('href="#/explore/guide">Как это работает</a>'),
-  'approved mobile hero retains registration and opens sign-in, not old guide');
+  'approved first screen keeps native registration and browser header sign-in/registration; browser hero opens services');
 expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
   !/^\s*\[(?:[^\n]*?,)?\s*'ЭБУ',/m.test(ownerPcHeader) &&
   ownerPcHeader.includes('aria-label="Развернуть карту партнёров"') &&
   ownerPcHeader.includes('className="owner20-map-footer-open"') &&
-  ownerPcHeader.includes('<PartnerNetworkMap onClose={closeMap}/>') &&
+  ownerPcHeader.includes('useGuestPartnerMap()') &&
+  (ownerPcHeader.match(/onClick=\{event=>partnerMap\.show\(event\.currentTarget\)\}/g) ?? []).length === 2 &&
   ownerPcHeader.includes('owner20-map-demo-tag'),
   '617 preserves approved compact map and opens the real partner network without duplicate ECU');
+// Require the same real map for both guest layouts, above the replaceable
+// shell. The resize/browser suite separately exercises both entry points.
+const guestMapScope = await read('web/src/screens/guestPartnerMapScope20261211.tsx');
+expect(shell.includes("<GuestPartnerMapScope key={route.join('/')}>{guestShell}</GuestPartnerMapScope>") &&
+  landing.includes('useGuestPartnerMap()') &&
+  landing.includes('data-guest-partner-map-primary aria-haspopup="dialog"') &&
+  landing.includes('onClick={event=>partnerMap.show(event.currentTarget)}') &&
+  guestMapScope.includes("import {PartnerNetworkMap} from './PartnerNetworkMap20261123.tsx'") &&
+  guestMapScope.includes('{open&&<PartnerNetworkMap onClose={()=>setOpen(false)}/>}') &&
+  guestMapScope.includes('inert={open||undefined}'),
+  '617 and mobile guest home open one real partner map outside the responsive shell');
 expect(ownerPcHeader.includes("['TrakBot · ИИ','Наш технический помощник','trakbot']") &&
   ownerPcHeader.includes('requestTrakBotOpen(event.currentTarget)') &&
   ownerPcHeader.includes('className="owner20-quick-trakbot"') &&
@@ -816,6 +846,14 @@ for (const oldPath of ['web/src/screens/servicePreview.tsx','web/src/demo/servic
   expect(!remains, 'retired STO preview source must be deleted: '+oldPath);
 }
 const pcSource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const stationSource=await read('web/src/screens/base.tsx');
+const stationDesktop=pcSource.match(/function ServiceDeskAccount\(\)\{[\s\S]*?^\}/m)?.[0]??'';
+const stationQueue=stationSource.match(/export function useStationQueue\(\)\{[\s\S]*?^\}/m)?.[0]??'';
+expect(stationDesktop.includes('const data=useStationQueue()') &&
+  stationQueue.includes("baseGet('/api/base')") &&
+  stationQueue.includes("event.type==='connection_restored'") &&
+  stationDesktop.includes('canRespond={data.canUseQueue}'),
+  'desktop STO queue reads real API via shared hook and guards decisions after reconnect');
 const pcCss=await read('web/src/approvedPcCabinets20261120.css');
 const courierPcCss=await read('web/src/screens/approvedPcCourier20261120.css');
 const pcGeoService=await read('server/src/services/stats.ts');
@@ -836,7 +874,6 @@ expect(courierPcCss.includes('@media(min-width:900px)') &&
 expect(pcSource.includes("get<any[]>('/api/orders')") &&
   pcSource.includes("get<any[]>('/api/orders?as=performer')") &&
   pcSource.includes("get<any[]>('/api/performer/auctions')") &&
-  pcSource.includes("get<any>('/api/base')") &&
   pcSource.includes("'/api/insurer/inspections'") &&
   pcSource.includes("'/api/insurer/requests'") &&
   pcSource.includes("get<any>('/api/admin/summary')") &&
@@ -879,7 +916,8 @@ expect(pcSource.includes('function SelectedPerformerCase(') &&
   'real selected master/tow next-step sequence, picture report and internal case tabs');
 expect(pcSource.includes('function SelectedServiceCase(') &&
   pcSource.includes('RequestCard key={selected.id}') &&
-  pcSource.includes("get<any>('/api/bookings/'+booking.id)") &&
+  pcSource.includes("get<any>('/api/bookings/'+encodeURIComponent(id))") &&
+  pcSource.includes("if(String(row?.id)!==id)throw Error('Ответ не относится к выбранному ремонту')") &&
   pcSource.includes("const expected=g?.expected||[]") &&
   pcSource.includes("expected.length") &&
   (await read('web/src/screens/base.tsx')).includes('export function RequestCard('),

@@ -1,12 +1,13 @@
 // Isolated practice simulator: absolutely no API calls, messages, billing or persisted orders.
 // Scenarios are illustrative examples, not legal terms or an operational promise.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMe } from '../ui.tsx';
 import { trainingRole } from './training.tsx';
 
 type Step = { title: string; explanation: string; action: string; result: string; warning?: string };
 type Scenario = { title: string; introduction: string; steps: Step[] };
-const scenarios: Record<string, Scenario> = {
+type Role = ReturnType<typeof trainingRole>;
+const scenarios: Record<Role, Scenario> = {
   owner: { title: 'Клиент — помощь грузовику', introduction: 'Тестовая Scania встала у КАД. Пройдите пример заказа; согласование водителя — дополнительный шаг для автопарка.', steps: [
     {title:'Машина',explanation:'Укажите транспорт, чтобы подобрать нужного мастера.',action:'Выбрать Scania (пример)',result:'Машина выбрана.'},
     {title:'Заявка',explanation:'Опишите неисправность и проверьте геолокацию.',action:'Подготовить тестовую заявку',result:'Заявка подготовлена, реальным исполнителям не отправлена.'},
@@ -53,6 +54,13 @@ const scenarios: Record<string, Scenario> = {
     {title:'Готовность',explanation:'Укажите перечень работ и статус «Готова».',action:'Машина готова',result:'Статус ремонта обновлён.'},
     {title:'Счёт',explanation:'До закрытия клиент видит детализацию и может обратиться по спору.',action:'Закрыть учебный счёт',result:'Ремонт завершён в тренажёре.'},
   ]},
+  courier: { title: 'Курьер — от назначения до вручения', introduction: 'Учебная посылка и маршрут. Тренажёр не меняет рабочую смену и не показывает настоящий код вручения.', steps: [
+    {title:'Назначение',explanation:'Откройте назначенную доставку и проверьте список посылок и остановок.',action:'Открыть учебную доставку',result:'Показано учебное назначение.'},
+    {title:'Получение посылки',explanation:'Отмечайте получение после передачи посылки на точке выдачи.',action:'Отметить учебное получение',result:'Статус изменён только в тренажёре.'},
+    {title:'Прибытие',explanation:'Следуйте порядку остановок. Отмечайте прибытие только по факту.',action:'Прибыть к учебному получателю',result:'Открыт учебный шаг вручения.'},
+    {title:'Проверка кода',explanation:'Код сообщает получатель. В кабинете курьера настоящий код не отображается.',action:'Проверить условный код',result:'Условный код проверен без ввода или передачи данных.'},
+    {title:'Подтверждение покупателя',explanation:'Проверка кода не завершает доставку: дождитесь подтверждения получения со стороны покупателя.',action:'Завершить учебную доставку',result:'Закрыт только учебный пример.'},
+  ]},
   insurer: { title: 'Страхование — путь запроса', introduction: 'Учебные предложения без полисов и финансовых операций.', steps: [
     {title:'Запрос',explanation:'Проверьте назначенный страховой запрос и ТС.',action:'Принять тестовый запрос',result:'Запрос на рассмотрении.'},
     {title:'Расчёт',explanation:'Разделите премию страховщика и вознаграждение посредника.',action:'Создать учебное предложение',result:'Предложение подготовлено.'},
@@ -84,14 +92,32 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
   const { me, mode } = useMe();
   const ownRole = trainingRole(mode, me?.roles ?? [], me?.owner_id);
   const isAdmin = !!me?.roles.includes('admin');
-  const role = (isAdmin || (ownRole === 'master' && (chapter === 'consultant'||(chapter==='tow'&&me?.roles.includes('tow'))))) && chapter && scenarios[chapter] ? chapter : ownRole;
+  const requested=chapter as Role | undefined;
+  const hasScenario=!!requested&&Object.prototype.hasOwnProperty.call(scenarios,requested);
+  const role = hasScenario&&(isAdmin||(ownRole==='master'&&(requested==='consultant'||(requested==='tow'&&me?.roles.includes('tow'))))) ? requested! : ownRole;
   const scene = scenarios[role];
   const [current, setCurrent] = useState(0);
   const [done, setDone] = useState(false);
+  const stepHeading=useRef<HTMLHeadingElement>(null),doneHeading=useRef<HTMLHeadingElement>(null);
+  const focusNext=useRef<'finish'|'restart'|null>(null);
+  useLayoutEffect(()=>{
+    const next=focusNext.current;
+    if(!next)return;
+    focusNext.current=null;
+    const target=next==='finish'?doneHeading.current:stepHeading.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[done]);
   useEffect(() => { setCurrent(0); setDone(false); }, [role,me?.id]);
   const step = scene.steps[Math.min(current, scene.steps.length - 1)];
   const progress = done ? scene.steps.length : current;
-  const advance = () => { if (current === scene.steps.length - 1) setDone(true); else setCurrent(n => n + 1); };
+  const advance = (keyboard:boolean) => {
+    if(current===scene.steps.length-1){focusNext.current=keyboard?'finish':null;setDone(true);}
+    else setCurrent(n=>n+1);
+  };
+  const restart=(keyboard:boolean)=>{
+    focusNext.current=keyboard?'restart':null;setCurrent(0);setDone(false);
+  };
   return <main className="tr-training-page tr-training-practice">
     <a className="note" href={'#/training/' + role}>← Назад к обучению</a>
     <section className="tr-training-hero"><span className="label">TRAKSOS · ТРЕНИРОВКА</span>
@@ -102,14 +128,14 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
         <div className="tr-training-track" role="progressbar" aria-label="Прогресс практики" aria-valuemin={0} aria-valuemax={scene.steps.length} aria-valuenow={progress}>
           <span style={{width:(progress / scene.steps.length) * 100 + '%'}} />
         </div></div>
-      {done ? <div className="card stack" role="status"><h2>Практика завершена</h2>
+      {done ? <div className="card stack" role="status"><h2 ref={doneHeading} tabIndex={-1}>Практика завершена</h2>
           <p>Теперь можно вернуться в свой кабинет. Тестовые действия не затронули реальные данные.</p>
-          <div className="row"><button type="button" className="btn ghost" onClick={() => {setCurrent(0);setDone(false);}}>Пройти ещё раз</button><a className="btn" href={'#/training/'+role}>К инструкциям</a></div></div>
-        : <div className="tr-training-lesson"><span className="label">ШАГ {current+1}</span><h2>{step.title}</h2>
+          <div className="row"><button type="button" className="btn ghost" onClick={e=>restart(e.detail===0)}>Пройти ещё раз</button><a className="btn" href={'#/training/'+role}>К инструкциям</a></div></div>
+        : <div className="tr-training-lesson"><span className="label">ШАГ {current+1}</span><h2 ref={stepHeading} tabIndex={-1}>{step.title}</h2>
           <p className="tr-training-purpose">{step.explanation}</p>
           {step.warning && <p className="tr-training-caution">{step.warning}</p>}
           <div className="tr-training-instruction"><strong>Что произойдёт после нажатия</strong><p>{step.result}</p><small className="note">Этот шаг ещё не выполнен.</small></div>
-          <div className="row"><button className="btn ghost" type="button" disabled={current===0} onClick={()=>setCurrent(n=>Math.max(0,n-1))}>Предыдущий шаг</button><button className="btn" type="button" onClick={advance}>{step.action}</button></div>
+          <div className="row"><button className="btn ghost" type="button" disabled={current===0} onClick={()=>setCurrent(n=>Math.max(0,n-1))}>Предыдущий шаг</button><button className="btn tr-training-practice-action" type="button" onClick={e=>advance(e.detail===0)}>{step.action}</button></div>
         </div>}
       <nav className="tr-training-step-links" aria-label="Маршрут практики">
         {scene.steps.map((s,i)=><span key={s.title} className={i===current&&!done?'active':''}>{i+1}. {s.title}</span>)}

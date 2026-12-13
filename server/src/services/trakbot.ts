@@ -151,14 +151,20 @@ export function composeTrakBotReply(
 export class TrakBotService {
   constructor(private db: Db) {}
 
-  async history(user: AuthUser) {
+  async history(user: AuthUser, before?: string) {
+    if(before!==undefined&&(!/^[1-9]\d{0,18}$/.test(before)||BigInt(before)>9223372036854775807n))
+      throw bad('invalid_cursor','Некорректная страница переписки');
     // A private conversation. Never joins to broadcasts, order chats or support threads.
     await this.db.query("delete from trakbot_messages where user_id=$1 and created_at < now() - interval '90 days'", [user.id]);
     const rows = await this.db.query(
-      'select id::text as id, role, body, action_path, action_label, created_at from trakbot_messages where user_id=$1 order by id desc limit 60',
-      [user.id],
+      `select m.id::text as id, m.role, m.body, m.action_path, m.action_label, m.created_at
+       from trakbot_messages m where m.user_id=$1 and ($2::bigint is null or m.id<$2::bigint)
+       order by m.id desc limit 61`,
+      [user.id,before??null],
     );
-    return { messages: rows.reverse(), freePilot: true };
+    const page=rows.slice(0,60);
+    const nextBefore=rows.length>60?page.at(-1)?.id??null:null;
+    return { messages: page.reverse(), nextBefore, freePilot: true };
   }
 
   async clearHistory(user: AuthUser) {

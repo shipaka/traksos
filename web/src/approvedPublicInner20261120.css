@@ -422,3 +422,18 @@
   background: #203844;
   color: #fff;
 }
+
+/* Keep the only recovery action in the first screen on short phones. */
+@media(max-width:899px) and (max-height:430px) and (orientation:landscape) {
+  .guest-app:not(.guest-home) .guest-info-page.guest-not-found {padding-block:4px;}
+  .guest-app:not(.guest-home) .guest-not-found .guest-info-hero {padding:8px 14px;min-height:0;}
+  .guest-app:not(.guest-home) .guest-not-found .guest-info-overline {display:none;}
+  .guest-app:not(.guest-home) .guest-not-found .guest-info-hero h1 {
+    margin:0 0 4px;font-size:clamp(23px,4vw,27px);
+  }
+  .guest-app:not(.guest-home) .guest-not-found .guest-info-hero > p {margin:0;line-height:1.35;}
+  .guest-app:not(.guest-home) .guest-not-found .guest-info-actions {margin-top:5px;}
+  .guest-app:not(.guest-home) .guest-not-found .guest-info-actions > a:first-child {
+    min-height:44px;padding:8px 17px;
+  }
+}

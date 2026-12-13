@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 406" role="img" aria-labelledby="title desc">
+<title id="title">E13C: схема выбора формата поиска</title><desc id="desc">Сначала справочное семейство ЭБУ. Полный код ведёт к одной карточке, номер из первой колонки к подборке.</desc>
+<rect width="320" height="406" rx="18" fill="#121d2c"/>
+<g font-family="system-ui,sans-serif">
+<text x="17" y="34" fill="#fff" font-size="21" font-weight="750">Hino E13C · поиск</text>
+<text x="17" y="56" fill="#bdcfe0" font-size="13">DENSO 00400061E · февраль 2004</text>
+<rect x="14" y="75" width="292" height="75" rx="11" fill="#22364c"/><rect x="21" y="87" width="4" height="50" rx="2" fill="#ffb67b"/><text x="34" y="98" fill="#ffb67b" font-size="15" font-weight="710">1. Сверьте исполнение</text><text x="34" y="119" fill="#f3f6fa" font-size="13">General countries · справочный блок</text><text x="34" y="137" fill="#c6d6e5" font-size="12">102758-3001 / 89560-6530A</text><rect x="14" y="161" width="292" height="75" rx="11" fill="#22364c"/><rect x="21" y="173" width="4" height="50" rx="2" fill="#a5d9ff"/><text x="34" y="184" fill="#a5d9ff" font-size="15" font-weight="710">2. Введите точный P_Code</text><text x="34" y="205" fill="#f3f6fa" font-size="13">116 существующих карточек</text><text x="34" y="223" fill="#c6d6e5" font-size="12">Печатные страницы 13–21</text><rect x="14" y="247" width="292" height="75" rx="11" fill="#22364c"/><rect x="21" y="259" width="4" height="50" rx="2" fill="#a6e4cc"/><text x="34" y="270" fill="#a6e4cc" font-size="15" font-weight="710">3. Есть только номер монитора?</text><text x="34" y="291" fill="#f3f6fa" font-size="13">68 групп: номер ведёт к подборке</text><text x="34" y="309" fill="#c6d6e5" font-size="12">Не SPN/FMI и не мигающий код</text><text x="17" y="350" fill="#e1e9f2" font-size="13">Совпал код N04C? Не подменяйте ЭБУ.</text>
+<text x="17" y="373" fill="#ffcc7c" font-size="12">P0907 и P1266: редакционная проверка.</text>
+<text x="17" y="392" fill="#aebed0" font-size="12">Схема навигации, не схема ремонта.</text>
+</g></svg>

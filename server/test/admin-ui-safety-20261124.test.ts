@@ -13,6 +13,7 @@ const filters=(update:Partial<DiagnosticFilters>):DiagnosticFilters=>({...blank,
 test('admin diagnostics: only narrow, valid real server filters; no accidental unrestricted response',()=>{
   assert.equal(diagnosticsQuery(blank),'limit=1000');
   assert.match(diagnosticsQuery(filters({category:'http_server_error',status:'503'})),/category=http_server_error/);
+  assert.match(diagnosticsQuery(filters({category:'auth_sms_request_rejected'})),/category=auth_sms_request_rejected/);
   assert.match(diagnosticsQuery(filters({status:'503'})),/status=503/);
   assert.throws(()=>diagnosticsQuery(filters({status:'0'})),/400 до 599/);
   assert.throws(()=>diagnosticsQuery(filters({status:'600'})),/400 до 599/);

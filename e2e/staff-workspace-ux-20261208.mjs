@@ -125,6 +125,30 @@ try{
     }
     const pathname=url=>role==='mechanic'?url.pathname.endsWith('/vehicles'):space==='fleet'?url.pathname.endsWith('/accounting/invoices'):url.pathname.endsWith('/report/'+role);
     const path=url=>url.origin===base&&pathname(url);
+    if(space==='platform'&&role==='analyst'){
+      const period={from:'2026-11-01T00:00:00Z',to:'2026-12-01T00:00:00Z'};
+      let data={orders:'10',completedOrders:'15',unfulfilledOrders:'0',otherOrders:'0'};
+      await p.route(path,route=>route.fulfill({json:{role,period,data,calculatedAt:'2026-12-01T00:00:00Z'}}));
+      const refresh=p.getByRole('button',{name:'Обновить отчёт',exact:true});
+      const invalid=p.getByText('Показатели отчёта не согласованы: разбивка не совпадает с общим числом заявок. Повторите загрузку.',{exact:true});
+      await refresh.click();
+      await invalid.waitFor();
+      assert.equal(await p.getByRole('heading',{name:'15',exact:true}).count(),0);
+      assert.equal(await p.getByRole('heading',{name:'10',exact:true}).count(),0);
+      data={orders:'10',completedOrders:null,unfulfilledOrders:'3',otherOrders:'1'};
+      await p.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+      await p.getByText(/Разбивка скрыта для защиты данных клиентов/).waitFor();
+      assert.equal(await p.getByRole('heading',{name:'10',exact:true}).count(),1);
+      assert.equal(await p.getByText('Завершены',{exact:true}).count(),0);
+      data={orders:'10',completedOrders:'6',unfulfilledOrders:'3',otherOrders:'1'};
+      await refresh.click();
+      await p.getByText('Завершены',{exact:true}).waitFor();
+      assert.equal(await p.getByRole('heading',{name:'6',exact:true}).count(),1);
+      assert.equal(await invalid.count(),0);
+      await p.unroute(path);
+      await refresh.click();
+      await p.getByText(/Это не означает, что заявок не было/).waitFor();
+    }
     if(width===320){
       let failed=0;
       await p.route(path,async route=>{failed++;await route.fulfill({status:503,json:{error:'Временная ошибка проверки'}});});

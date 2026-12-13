@@ -1,6 +1,6 @@
 import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.tsx';
 import { TrakAppPhone } from '../trakAppPhone.tsx';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
 import { nativeNoticeDestination } from '../nativeNoticeRoute.ts';
 import { post, setToken, ApiError } from '../api.ts';
@@ -9,8 +9,7 @@ import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGu
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
 import { partnerJoinAccount, partnerJoinNeedsSpecialties, partnerJoinOffer, partnerJoinLabel, partnerJoinConfirmed, partnerJoinDestination } from './partnerJoinPresentation20261209.ts';
-import { readPartnerMapReturn } from './partnerMapReturn20261210.ts';
-import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
+import {useGuestPartnerMap} from './guestPartnerMapScope20261211.tsx';
 
 const HERO_SLIDES = [
   { id: 'approved', label: 'Единая платформа TrakSOS', eyebrow: 'TRAKSOS · ПОМОЩЬ НА ДОРОГЕ И В ДЕЛЕ',
@@ -23,6 +22,8 @@ const HERO_SLIDES = [
     description: 'Ищите грузовые СТО, планируйте ремонт и обслуживание, следите за обращениями и историей работ.',
     caption: 'Запись доступна после входа при наличии подключённых станций.' },
 ] as const;
+const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО'] as const;
+const BROWSER_HERO_ACTIONS = ['Посмотреть услуги',HERO_ACTIONS[1],HERO_ACTIONS[2]] as const;
 
 
 /** Approved 19 November visual system: recognisable service icons, not font glyph boxes. */
@@ -123,19 +124,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
-  const [partnerMapOpen, setPartnerMapOpen] = useState(()=>!native.isApp&&!driver&&!entry&&!window.matchMedia('(min-width: 900px)').matches&&!!readPartnerMapReturn());
-  const partnerMapTrigger = useRef<HTMLButtonElement>(null);
-  const restorePartnerMapFocus = useRef(false);
-  const showMobilePartnerMap = partnerMapOpen && !intent && !desktopPublic && !native.isApp;
-  useEffect(() => {
-    if (desktopPublic || intent) setPartnerMapOpen(false);
-  }, [desktopPublic, intent]);
-  useLayoutEffect(() => {
-    if (!showMobilePartnerMap && restorePartnerMapFocus.current) {
-      restorePartnerMapFocus.current = false;
-      partnerMapTrigger.current?.focus();
-    }
-  }, [showMobilePartnerMap]);
+  const partnerMap=useGuestPartnerMap();
 
   useEffect(() => {
     if (native.isApp) return;
@@ -335,7 +324,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         const dialog = document.querySelector<HTMLElement>('.tr-auth-panel');
         if (!dialog) return;
         const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
         )).filter(el => el.getClientRects().length > 0);
         if (!controls.length) return;
         const first = controls[0], last = controls[controls.length - 1];
@@ -592,7 +581,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
   const mobileLanding = (
     <main className="public-home public-landing" id="public-home"
-      inert={showOverlay || showMobilePartnerMap || undefined} aria-hidden={showOverlay || showMobilePartnerMap || undefined}>
+      inert={showOverlay || undefined} aria-hidden={showOverlay || undefined}>
       <div className="public-landing-head">
         <span className="public-landing-region">◉ TrakSOS — вся Россия</span>
         {guestSosLink}
@@ -600,13 +589,16 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
         <div className="public-hero-copy">
-          <span className="public-eyebrow">{HERO_SLIDES[heroSlide].eyebrow}</span>
-          <h1 id="public-main-title" key={'title-'+heroSlide}>
-            {heroSlide === 0 ? <><em>Trak<b>SOS</b></em> —<br/>помощь в пути</>
-            : heroSlide === 1 ? <>Эвакуация грузовиков<br/>и помощь в пути<br/>с <em>Trak<b>SOS</b></em></>
-            : <>Ремонт и запись в СТО<br/>для грузового транспорта<br/>с <em>Trak<b>SOS</b></em></>}
+          <span className="public-eyebrow public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.eyebrow}</span>)}</span>
+          <h1 className="public-hero-measured" id="public-main-title">
+            {[<><em>Trak<b>SOS</b></em> —<br/>помощь в пути</>,
+              <>Эвакуация грузовиков<br/>и помощь в пути<br/>с <em>Trak<b>SOS</b></em></>,
+              <>Ремонт и запись в СТО<br/>для грузового транспорта<br/>с <em>Trak<b>SOS</b></em></>].map((title,index)=>
+              <span key={HERO_SLIDES[index].id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{title}</span>)}
           </h1>
-          <p key={'description-'+heroSlide}>{HERO_SLIDES[heroSlide].description}</p>
+          <p className="public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.description}</span>)}</p>
           <div className="public-track-benefits" aria-label="Преимущества TrakSOS">
             <span><i aria-hidden="true">ϟ</i>Быстрое обращение</span>
             <span><i aria-hidden="true">✓</i>Проверка исполнителей</span>
@@ -615,15 +607,26 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           </div>
           <div className="public-actions">
             <button type="button" className="public-button public-button-sos"
-              onClick={() => heroSlide === 0 ? go('register') : go(heroSlide === 1 ? 'explore/tow' : 'explore/sto')}>
-              {heroSlide === 0 ? 'Зарегистрироваться' : heroSlide === 1 ? 'Узнать об эвакуации' : 'Узнать о СТО'}
+              aria-controls={!native.isApp&&heroSlide===0?'public-services':undefined}
+              onClick={() => {
+                if(heroSlide!==0){go(heroSlide===1?'explore/tow':'explore/sto');return;}
+                if(native.isApp){go('register');return;}
+                const services=document.getElementById('public-services');
+                services?.focus({preventScroll:true});
+                services?.scrollIntoView({block:'start',behavior:'instant'});
+              }}>
+              {native.isApp ? HERO_ACTIONS[heroSlide] : <span className="public-hero-action-label">
+                {BROWSER_HERO_ACTIONS.map((label,index)=><span key={label} className={heroSlide===index?'':'public-hero-inactive'}
+                  aria-hidden={heroSlide!==index||undefined}>{label}</span>)}
+              </span>}
             </button>
-            <a className="public-button public-button-outline" href="#/login">Войти в TrakSOS</a>
+            {native.isApp&&<a className="public-button public-button-outline" href="#/login">Войти в TrakSOS</a>}
           </div>
 
-          <div className="public-hero-caption" key={'caption-'+heroSlide}>{HERO_SLIDES[heroSlide].caption}</div>
+          <div className="public-hero-caption public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.caption}</span>)}</div>
         </div>
-        <div key={'slide-art-'+HERO_SLIDES[heroSlide].id} className={'public-hero-visual public-hero-slide-' + HERO_SLIDES[heroSlide].id} aria-hidden="true">
+        <div className={'public-hero-visual public-hero-slide-' + HERO_SLIDES[heroSlide].id} aria-hidden="true">
           <img className="public-hero-mobile-photo" src="/tracksos-approved-hero-owner-20261119-retouched.webp" alt="" loading="eager" decoding="async" />
         </div>
         <div className="public-hero-carousel" role="group" aria-label="Фотографии TrakSOS">
@@ -643,8 +646,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       </section>
 
       <div className="public-content-grid">
-        <section className="public-real-services" id="public-services">
-          <div className="public-section-head public-services-a11y-title"><span className="public-section-kicker">ПОМОЩЬ ГРУЗОВИКАМ</span><h2>Все услуги TrakSOS</h2></div>
+        <section className="public-real-services" id="public-services" tabIndex={-1} aria-labelledby="public-services-title">
+          <div className="public-section-head public-services-a11y-title"><span className="public-section-kicker">ПОМОЩЬ ГРУЗОВИКАМ</span><h2 id="public-services-title">Все услуги TrakSOS</h2></div>
           <div className="public-service-tiles">
             {PUBLIC_HOME_TILES.map(({id,title,hint,href}) => (
               <a href={href} className={'public-service-tile public-service-' + id}
@@ -718,8 +721,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         </div>
         <section className="public-demo-map" id="public-map" aria-label="Как выглядит карта помощи">
           <div className="public-section-head"><span className="public-section-kicker">ЗОНА ОБСЛУЖИВАНИЯ</span><h2>Карта помощи</h2></div>
-          <button type="button" className="public-map-partners" ref={partnerMapTrigger} aria-haspopup="dialog" aria-expanded={showMobilePartnerMap}
-            onClick={() => { restorePartnerMapFocus.current = true; setPartnerMapOpen(true); }}>
+          <button type="button" className="public-map-partners" data-guest-partner-map-primary aria-haspopup="dialog" aria-expanded={partnerMap.open}
+            onClick={event=>partnerMap.show(event.currentTarget)}>
             Открыть карту партнёров
           </button>
           <div className="public-map-wrap">
@@ -781,10 +784,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       <a href="#/join" className="tr-native-welcome-partner">Хотим работать с TrakSOS <span aria-hidden="true">›</span></a>
     </main>
   );
-  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : <>
-    {mobileLanding}
-    {showMobilePartnerMap && <PartnerNetworkMap onClose={() => setPartnerMapOpen(false)} />}
-  </>;
+  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : mobileLanding;
 
   return (
     <>

@@ -61,6 +61,53 @@ try{
     await p.waitForFunction(()=>document.activeElement?.matches('.insurance-live-copy > strong')&&document.activeElement?.textContent?.includes('Подготовка предложений'));
     const stage=(await db.query('select insurance_stage from vehicle_service_requests where id=$1',[ids.insurer])).rows[0].insurance_stage;
     assert.equal(stage,'preparing');await log({role,w,step:'accepted and focused',focus:await focus(p),stage});
+    // QA24H-03-03/04: delay a synthetic offer write and fail its next read.
+    // The real sandbox case stays in preparing; this test issues no real offer.
+    const detailRoute='**/api/insurance/requests/'+ids.insurer;
+    const offerRoute=detailRoute+'/offers';
+    let captured=null,failRead=false,releaseOffer;
+    const gate=new Promise(resolve=>{releaseOffer=resolve;});
+    await p.route(detailRoute,async route=>{
+      if(failRead){await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'qa_unavailable',message:'Учебный сбой чтения'})});return;}
+      await route.continue();
+    });
+    await p.route(offerRoute,async route=>{
+      captured=route.request().postDataJSON();await gate;failRead=true;
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});
+    });
+    try{
+      const field=key=>m.locator('[data-insurance-offer-field="0-'+key+'"]');
+      await field('company').fill('Учебная компания');
+      await field('product').fill('Учебный полис');
+      await field('price').fill('1000');
+      const add=m.getByRole('button',{name:'+ Ещё предложение',exact:true});
+      await add.click();
+      await m.locator('[data-insurance-offer-field="1-company"]').fill('Учебная компания 2');
+      await m.locator('[data-insurance-offer-field="1-product"]').fill('Учебный полис 2');
+      await m.locator('[data-insurance-offer-field="1-price"]').fill('1500');
+      const submit=m.getByRole('button',{name:'Отправить 2 предложений клиенту',exact:true});
+      await submit.click();
+      await p.waitForFunction(()=>document.querySelector('[data-insurance-offer-field="0-price"]')?.disabled===true);
+      assert.equal(await field('price').isDisabled(),true);
+      assert.equal(await field('company').isDisabled(),true);
+      assert.equal(await add.isDisabled(),true);
+      assert.equal(await m.getByRole('button',{name:'Удалить вариант',exact:true}).first().isDisabled(),true);
+      assert.equal(await submit.isDisabled(),true);
+      assert.equal(await field('price').inputValue(),'1000');
+      releaseOffer();
+      await m.getByText('Не удалось подтвердить актуальное состояние заявки',{exact:true}).waitFor();
+      assert.equal(captured.offers[0].premiumKopecks,100000);
+      assert.equal(captured.offers[1].premiumKopecks,150000);
+      assert.equal(await submit.isDisabled(),true);
+      assert.equal(await m.getByRole('button',{name:'Отправить сообщение',exact:true}).isDisabled(),true);
+      await m.getByRole('button',{name:/Показать переписку.*не сверено/}).waitFor();
+      failRead=false;
+      await m.getByRole('button',{name:'Повторить чтение заявки',exact:true}).click();
+      await p.waitForFunction(()=>document.querySelector('[data-insurance-offer-field="0-price"]')?.disabled===false);
+      assert.equal(await field('price').inputValue(),'1000');
+      assert.equal(await submit.isDisabled(),false);
+      await log({role,w,step:'offer snapshot frozen; failed read blocks writes; explicit read restores draft'});
+    }finally{releaseOffer();await p.unroute(offerRoute);await p.unroute(detailRoute);}
     if(w===320){
       await m.getByRole('link',{name:/К списку страховых/}).click();
       await p.waitForFunction(()=>document.activeElement?.tagName==='H2'&&document.activeElement?.textContent?.includes('Рабочая очередь'));

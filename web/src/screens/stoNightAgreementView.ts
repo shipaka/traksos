@@ -95,3 +95,11 @@ export function nightReceiptMatches(raw:unknown,v:NightView,kind:'propose'|'acce
       decoded.state==='withdrawn'&&next.withdrawnBy===v.party&&next.acceptedAtMs===prior.acceptedAtMs;
   }catch{return false;}
 }
+
+/** A matching authoritative GET can resolve a lost acceptance, not a different proposal. */
+export function sameAcceptedNightRevision(before:NightView,after:NightView){
+  const a=before.agreement,b=after.agreement;
+  return !!a&&!!b&&before.state==='pending'&&after.state==='confirmed'&&after.latestRevision===before.latestRevision+1&&
+    Object.entries(before.binding).every(([k,v])=>after.binding[k as keyof NightView['binding']]===v)&&before.party===after.party&&
+    b.proposedBy===a.proposedBy&&b.startMs===a.startMs&&b.endMs===a.endMs&&b.expiresMs===a.expiresMs&&b.acceptedAtMs!==null;
+}

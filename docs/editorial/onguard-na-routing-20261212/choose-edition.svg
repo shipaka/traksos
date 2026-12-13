@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="550" viewBox="0 0 360 550" role="img" aria-labelledby="title description">
+ <title id="title">OnGuard MM1306: редакция и точная пара</title>
+ <desc id="description">Выбор североамериканского радара, редакции документа и отдельных полей SPN и FMI.</desc>
+ <rect width="360" height="550" rx="18" fill="#071729"/>
+ <rect x="14" y="12" width="332" height="102" rx="12" fill="#132c43"/>
+ <g font-family="system-ui,sans-serif" fill="#edf6ff">
+  <text x="28" y="43" font-size="21" font-weight="700">WABCO/ZF · OnGuard NA</text>
+  <text x="28" y="70" font-size="14">Радар → MM1306 → редакция.</text>
+  <text x="28" y="94" font-size="14" fill="#fcb874">Редакторский маршрут · не схема</text>
+  <g fill="#10253b" stroke="#507087">
+   <rect x="14" y="132" width="332" height="74" rx="10"/><rect x="14" y="218" width="332" height="86" rx="10"/>
+   <rect x="14" y="316" width="332" height="92" rx="10"/>
+  </g>
+  <g font-size="16" font-weight="700">
+   <text x="28" y="160">Выпуск 08.2018</text><text x="28" y="246">Выпуск 05.2022 · версия 2</text>
+   <text x="28" y="344">Два поля: SPN и FMI</text>
+  </g>
+  <g font-size="14" fill="#c6def0">
+   <text x="28" y="186">85 точных архивных указателей.</text>
+   <text x="28" y="271">Те же пары; плюс 4 на модерации.</text>
+   <text x="28" y="290">Не подставлять локатор из 2018.</text>
+   <text x="28" y="370">Один SPN не определяет строку.</text>
+   <text x="28" y="391">Autocom и Delphi — отдельно.</text>
+  </g>
+  <rect x="14" y="423" width="332" height="109" rx="10" fill="#342b29" stroke="#a67755"/>
+  <text x="28" y="451" font-size="16" font-weight="700" fill="#ffd7a5">Не подставлять другой радар</text>
+  <text x="28" y="478" font-size="14">ALERT, MAX, EU и ABS/EBS — отдельно.</text>
+  <text x="28" y="502" font-size="14">Совместимость по VIN не подтверждена.</text>
+ </g>
+</svg>

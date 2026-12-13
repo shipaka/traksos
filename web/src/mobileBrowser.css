@@ -518,3 +518,12 @@
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
+
+/* Keep the carousel target still even when slide text wraps differently. */
+.public-hero-inactive{display:none}
+@media(max-width:899px){
+  html.traksos-browser.traksos-compact-guest .guest-app .public-hero-measured{display:grid!important;min-width:0}
+  html.traksos-browser.traksos-compact-guest .guest-app .public-hero-measured>span{grid-area:1/1;min-width:0}
+  html.traksos-browser.traksos-compact-guest .guest-app .public-hero-measured>.public-hero-inactive{display:block;visibility:hidden;pointer-events:none}
+  html.traksos-browser.traksos-compact-guest .guest-app .public-brand-hero{overflow-anchor:none}
+}

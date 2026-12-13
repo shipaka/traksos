@@ -97,3 +97,22 @@ test('TrakBot: copied code, unsupported subtype and explicit overflow', () => {
   assert.match(overflow, /Не разобраны: P0420/);
   assert.deepEqual(extractDtcCodes('P0087 P0101 P0300 P0335 P0401 P0420'), ['P0087','P0101','P0300','P0335','P0401']);
 });
+
+test('TrakBot pages preserve bigint chronology and never mix accounts',async()=>{
+  const own=await t.login('+79997777017'),other=await t.login('+79997777018');
+  await t.db.query(`insert into trakbot_messages(user_id,role,body)
+    select $1,'user','timeline fixture '||i from generate_series(1,62) as i`,[own.id]);
+  const url='/api/trakbot/messages';
+  const latest=ok(await t.api('GET',url,undefined,own.token));
+  assert.deepEqual(latest.messages.map((m:any)=>m.body),Array.from({length:60},(_,i)=>'timeline fixture '+(i+3)));
+  assert.equal(latest.nextBefore,latest.messages[0].id);
+  const early=ok(await t.api('GET',url+'?before='+latest.nextBefore,undefined,own.token));
+  assert.deepEqual(early.messages.map((m:any)=>m.body),['timeline fixture 1','timeline fixture 2']);
+  assert.equal(early.nextBefore,null);
+  assert.equal(new Set([...early.messages,...latest.messages].map(m=>m.id)).size,62);
+  const independent=ok(await t.api('GET',url+'?before='+latest.nextBefore,undefined,other.token));
+  assert.deepEqual(independent.messages,[]);
+  for(const cursor of ['0','x','9223372036854775808']){
+    assert.equal((await t.api('GET',url+'?before='+cursor,undefined,own.token)).status,400);
+  }
+});
