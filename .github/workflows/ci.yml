@@ -164,6 +164,8 @@ jobs:
           node e2e/public-shots.mjs e2e/shots
           # Approved 617.png desktop is a real responsive DOM, not a design JPEG.
           node e2e/owner20-layout-check.mjs
+          mkdir -p e2e/shots/public-tiles-banner
+          QA_SHOTS=e2e/shots/public-tiles-banner node e2e/public-service-tiles-and-app-banner-20261213.mjs
           # Actual authenticated PC-workspace React actions with local test data.
           node e2e/approved-pc-active-work.mjs
           # Approved Android 618.png uses real role components, synthetic safe fixtures.
