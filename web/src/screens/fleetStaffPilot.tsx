@@ -155,7 +155,7 @@ function Owner({context,token}:{context:Context;token:string}){
         <button className="btn" disabled={busy||inviteUncertain||read.loading||!phone.trim()} type="submit">Пригласить сотрудника</button>
         {inviteUncertain&&<div role="alert" className="stack"><p>Сверьте список приглашений и сотрудников. Сервер не раскрывает телефон получателя в списке. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||read.loading||!!read.error} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
         <p className="note">Приглашение адресное, действует один час. Сотрудник принимает его после обычного входа.</p>
-        <p className="note">Несохранённые данные могут сброситься при уходе со страницы, потере сети или изменении доступа. Перед новым приглашением проверьте список.</p>
+        <p className="note">Несохранённые номер и роль могут сброситься при уходе со страницы, потере сети или повторной проверке рабочего назначения, даже если доступ не изменился. Перед новым приглашением проверьте список.</p>
       </form>
       <h3>Ожидают принятия</h3>{read.data.pending.length===0&&<p>Нет приглашений.</p>}
       {read.data.pending.map(i=><div className="row" key={i.id}><span>{i.name} · {roleNames[i.role]} · до {new Date(i.expiresAt).toLocaleTimeString('ru-RU')}</span>

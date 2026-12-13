@@ -302,7 +302,10 @@ try{
    await p.getByRole('button',{name:'Проверить характеристики без повтора',exact:true}).press('Enter');
    await p.getByText('Сервер подтвердил характеристики: двигатель: Учебный новый двигатель',{exact:true}).waitFor();
    assert.equal(writes,1);
-   await toggle.click();assert.equal(await engine.inputValue(),'Учебный новый двигатель');
+   // Readback confirms the saved value in the editor without closing it.
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   assert.equal(await engine.inputValue(),'Учебный новый двигатель');
+   assert.equal(await save.isEnabled(),true);
    await engine.fill('Неподтверждённый черновик');await save.press('Enter');
    await p.getByText('На сервере: двигатель: Учебный новый двигатель. Черновик сохранён. Проверьте его перед новой отправкой.',{exact:true}).waitFor();
    assert.equal(await engine.inputValue(),'Неподтверждённый черновик');assert.equal(await save.isEnabled(),true);
