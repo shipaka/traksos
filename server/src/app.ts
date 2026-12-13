@@ -614,8 +614,12 @@ export function createApp(d: Deps) {
   // Driver air has isolated storage; private TrakBot and order chats remain separate.
   r.get('/api/air/messages', true, (c: AuthedCtx) =>
     driverAir.list(c.user, Number(c.query.get('after') ?? 0)));
-  r.post('/api/air/messages', true, (c: AuthedCtx) =>
-    driverAir.post(c.user, parse(z.object({body:z.string().min(1).max(400)}),c.body).body));
+  r.get('/api/air/send-receipts/:requestId', true, (c: AuthedCtx) =>
+    driverAir.sendReceipt(c.user,parse(z.string().uuid(),c.params.requestId)));
+  r.post('/api/air/messages', true, (c: AuthedCtx) => {
+    const data=parse(z.object({body:z.string().min(1).max(400),requestId:z.string().uuid().optional()}),c.body);
+    return driverAir.post(c.user,data.body,data.requestId);
+  });
   r.post('/api/admin/air/bot', ['admin'], (c: AuthedCtx) =>
     driverAir.setBot(c.user, parse(z.object({enabled:z.boolean()}),c.body).enabled));
   r.post('/api/admin/air/messages/:id/hide', staff, (c: AuthedCtx) =>

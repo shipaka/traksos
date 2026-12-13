@@ -75,10 +75,24 @@ export class DriverAirService {
     });
   }
 
-  async post(user:AuthUser,raw:string) {
+  async sendReceipt(user:AuthUser,requestId:string) {
+    allowWrite(user);
+    return this.db.tx(async q=>{
+      const actor=await currentAccount(q,user.id);
+      allowWrite(actor);
+      const receipt=await q.one<{support_suggested:boolean}>(
+        'select support_suggested from driver_air_send_receipts where sender_id=$1 and request_id=$2',[actor.id,requestId]);
+      return receipt?{state:'sent' as const,supportSuggested:receipt.support_suggested}:{state:'missing' as const};
+    });
+  }
+
+  post(user:AuthUser,raw:string):Promise<{message:ReturnType<typeof expose>[number];botMessage:ReturnType<typeof expose>[number]|null;supportSuggested:boolean}>;
+  post(user:AuthUser,raw:string,requestId:string|undefined):Promise<{message:ReturnType<typeof expose>[number]|null;botMessage:ReturnType<typeof expose>[number]|null;supportSuggested:boolean}>;
+  async post(user:AuthUser,raw:string,requestId?:string) {
     allowWrite(user);
     const text=filterMessage(raw);
     const call=recipient(text);
+    const digest=requestId?createHmac('sha256',config.secret).update('driver-air-receipt:').update(text).digest('hex'):null;
     const now=this.now();
     return this.db.tx(async q=>{
       const actor=await currentAccount(q,user.id);
@@ -87,6 +101,16 @@ export class DriverAirService {
       const state=await q.one<{bot_enabled:boolean;bot_last_at:Date|null;bot_day:string|null;bot_today:number}>(
         "select bot_enabled,bot_last_at,to_char(bot_day,'YYYY-MM-DD') as bot_day,bot_today from driver_air_state where id=true for update");
       if(!state) throw notFound('Эфир не настроен');
+      // Serialize against the same transaction lock used by existing sends.
+      // An exact replay is a receipt, not another message or bot action.
+      if(requestId){
+        const prior=await q.one<{body_digest:string;support_suggested:boolean}>(
+          'select body_digest,support_suggested from driver_air_send_receipts where sender_id=$1 and request_id=$2',[actor.id,requestId]);
+        if(prior){
+          if(prior.body_digest!==digest)throw bad('air_request_changed','Попытка относится к другому сообщению.');
+          return {message:null,botMessage:null,supportSuggested:prior.support_suggested};
+        }
+      }
       const rate=await q.one<{minute:number;day:number}>(
         "select count(*) filter(where created_at>$2::timestamptz-interval '1 minute')::int as minute, "+
         "count(*) filter(where created_at>$2::timestamptz-interval '1 day')::int as day "+
@@ -143,6 +167,9 @@ export class DriverAirService {
             [now,day,count+1]);
         }
       }
+      if(requestId)await q.query(
+        'insert into driver_air_send_receipts(sender_id,request_id,body_digest,support_suggested,created_at) values ($1,$2,$3,$4,$5)',
+        [actor.id,requestId,digest,!!call,now]);
       return {message:expose([human])[0],botMessage:bot?expose([bot])[0]:null,supportSuggested:!!call};
     });
   }
