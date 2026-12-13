@@ -21,7 +21,7 @@ async function api(method,path,token,body){
 const health=await api('GET','/api/health');
 assert.equal(health.sandbox,true);
 assert.equal(health.db,true);
-const browser=await chromium.launch();
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const routes=[
   ['#/orders/history',/^История$/],
   ['#/orders',/^Сейчас(?: · \d+)?$/],
@@ -67,7 +67,13 @@ try{
           await page.goto(base+'/#/',{waitUntil:'domcontentloaded'});
         }
         await summary.click();
-        await page.locator('.account-menu nav a[href="#/orders/history"]').click();
+        const historyNav=page.getByRole('navigation',{name:'Все разделы кабинета'});
+        const historyGroup=historyNav.locator('details[data-group="history"]');
+        const historyLink=historyGroup.getByRole('link',{name:'История заявок',exact:true});
+        await historyGroup.locator(':scope > summary').click();
+        await historyLink.waitFor({state:'visible'});
+        assert.equal(await historyLink.getAttribute('href'),'#/orders/history');
+        await historyLink.click();
         await active(routes[0]);
         for(const item of routes){
           await page.getByRole('tab',{name:item[1]}).click();
@@ -215,8 +221,26 @@ try{
           await retryClaims.click();
           await retryClaims.waitFor({state:'hidden',timeout:5000});
           await retryRequested;
-          const beforeF5=await target.evaluate(a=>{
+          const beforeF5=await target.evaluate(async a=>{
+            // The held GET is still pending. Settle the fixture's layout,
+            // not the request: the retry button can disappear before the
+            // browser finishes scroll anchoring its changing panel height.
+            await document.fonts?.ready;
             window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-320,behavior:'instant'});
+            let previous=NaN,stable=0;
+            for(let frame=0;frame<24;frame++){
+              await new Promise(resolve=>requestAnimationFrame(resolve));
+              const top=a.getBoundingClientRect().top;
+              if(Math.abs(top-320)>3){
+                window.scrollTo({top:window.scrollY+top-320,behavior:'instant'});
+                stable=0;
+              }else{
+                stable=Math.abs(top-previous)<0.5?stable+1:0;
+                if(stable>=2)break;
+              }
+              previous=top;
+            }
+            if(stable<2)throw new Error('Pending claims fixture anchor did not settle');
             const token=history.state?.traksosArchiveEntry20261211;
             let cached;
             try{cached=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
