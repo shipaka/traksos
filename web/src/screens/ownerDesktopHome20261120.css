@@ -630,3 +630,14 @@ html.traksos-reduced-motion .guest-app.guest-home .trakbot-dock-launcher .trakbo
    mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.9) 13%,#000 27%)!important;
  }
 }
+
+/* Compact desktop «Сервисы» reveals the existing cards rather than opening one service. */
+@media(min-width:900px){
+ .owner20-compact-menu nav>button{
+  appearance:none;border:0;background:transparent;color:inherit;text-align:left;
+  min-height:36px;font:inherit;padding:8px 9px;border-radius:7px;cursor:pointer
+ }
+ .owner20-compact-menu nav>button:is(:hover,:focus-visible){background:#1a3642}
+ .owner20-quick[tabindex="-1"]{scroll-margin-top:16px}
+ .owner20-quick:focus-visible{outline:2px solid #82d6ef;outline-offset:3px}
+}
