@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
-import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
 import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
@@ -157,11 +157,12 @@ function rub(v:string|null|undefined){
 }
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
   const report=useStaffRead(async()=>checkedReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role),a.id+':'+a.role);
-  return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
-    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
+  const focus=useStaffReadFocus(report,a.id+':'+a.role);
+  return <section className="card stack"><h2 tabIndex={-1} ref={focus.heading}>{names[a.role]} TrakSOS</h2>
+    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={focus.reload} retryRef={focus.retry}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
       {a.role==='accountant'?<><h3>Сводка существующих проводок</h3>
-        {partialStaffAccounting(report.data.data)&&<div role="status" className="banner warn stack">Часть показателей отсутствует. Это неполный отчёт.<button className="btn ghost" onClick={()=>void report.reload()}>Повторить загрузку отчёта</button></div>}
+        {partialStaffAccounting(report.data.data)&&<div role="status" className="banner warn stack">Часть показателей отсутствует. Это неполный отчёт.<button className="btn ghost" onClick={focus.reload}>Повторить загрузку отчёта</button></div>}
         {report.data.data.entries==='0'?<p className="empty">За указанный месяц в реестре нет проводок.</p>:<>
         <div className="card"><small>Проводки</small><h2>{report.data.data.entries??'Недоступно'}</h2></div>
         <div className="card"><small>Сальдо проводок по счёту платформы</small><h2>{rub(report.data.data.platformNet)}</h2></div>
@@ -195,7 +196,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
       </>}
     </>}
     {report.data&&<p className="note" role="status">{report.data.calculatedAt&&Number.isFinite(Date.parse(report.data.calculatedAt))?'Отчёт сформирован: '+new Date(report.data.calculatedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':'Время формирования отчёта не передано сервером.'}</p>}
-    <button type="button" className="btn ghost" disabled={report.loading} onClick={()=>void report.reload()}>Обновить отчёт</button>
+    <button type="button" className="btn ghost" aria-disabled={report.loading} onClick={focus.reload}>Обновить отчёт</button>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение? Для возвращения потребуется новое приглашение. Обычный выход в меню сохраняет назначение.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }

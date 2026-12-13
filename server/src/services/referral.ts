@@ -79,9 +79,10 @@ export class ReferralService {
     throw new Error('Не удалось выдать код');
   }
 
-  private async expiresAt() {
-    const r = await this.settings.get('referral');
-    const fees = await this.settings.get('fees');
+  private async expiresAt(q: Queryable) {
+    // When granting points during settlement, do not request another
+    // connection while this transaction is already holding one.
+    const {referral:r,fees}=await this.settings.all(q===this.db?undefined:q);
     const freeEnd = fees.freeUntil ? new Date(fees.freeUntil + 'T23:59:59+03:00').getTime() : 0;
     return new Date(Math.max(this.now().getTime(), freeEnd) + r.ttlDays * DAY);
   }
@@ -100,7 +101,7 @@ export class ReferralService {
     const inserted = await q.one<{ amount: number }>(
       `insert into points_entries(user_id, amount, kind, order_id, booking_id, ref_user_id, note, expires_at, created_at)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict do nothing returning amount`,
-      [p.userId, p.amount, p.kind, p.orderId ?? null, p.bookingId ?? null, p.refUserId ?? null, p.note, await this.expiresAt(), this.now()]);
+      [p.userId, p.amount, p.kind, p.orderId ?? null, p.bookingId ?? null, p.refUserId ?? null, p.note, await this.expiresAt(q), this.now()]);
     if (!inserted) return 0;
     const title = `+${rub(p.amount).replace(' ₽', '')} баллов`;
     if (q !== this.db) {
@@ -126,7 +127,7 @@ export class ReferralService {
   /** Погасить баллами не больше cap% от суммы. Возвращает, сколько списали */
   /** Сколько можно погасить баллами с этой суммы: min(остаток, cap% от суммы) */
   async available(userId: string, base: number, q: Queryable = this.db) {
-    const r = await this.settings.get('referral');
+    const r = await this.settings.get('referral',q===this.db?undefined:q);
     const cap = Math.max(0, Math.floor((base * r.spendCapPct) / 100));
     const { balance } = await this.balance(userId, q);
     return { balance, cap, max: Math.min(balance, cap) };
@@ -160,7 +161,7 @@ export class ReferralService {
         'update users set referred_by=$2, referred_at=$3 where id=$1 and referred_by is null returning id',
         [user.id, ref.id, this.now()]);
       if (!ok) return false;
-      const r = await this.settings.get('referral');
+      const r = await this.settings.get('referral',q);
       if (user.roles.includes('client')) await this.grant(q, {
         userId: user.id, amount: r.welcome, kind: 'welcome',
         refUserId: ref.id, note: 'Подарок за вход по приглашению — гасит сервисный сбор',
@@ -171,7 +172,7 @@ export class ReferralService {
 
   /** К клиентскому заказу: ограничение не выше 10% стоимости заказа и не выше самого сбора. */
   async clientAvailable(userId: string, orderAmount: number, clientFee: number, q: Queryable = this.db) {
-    const r = await this.settings.get('referral');
+    const r = await this.settings.get('referral',q===this.db?undefined:q);
     const { balance } = await this.balance(userId, q);
     const cap = Math.max(0, Math.min(clientFee, pct(orderAmount, r.clientSpendCapPct)));
     return { balance, cap, max: Math.min(balance, cap) };
@@ -197,8 +198,7 @@ export class ReferralService {
 
   /** После расчётов по заявке: исполнитель гасит баллами комиссию, пригласившим — их доля */
   async afterOrder(q: Queryable, order: any, amount: number) {
-    const r = await this.settings.get('referral');
-    const fees = await this.settings.get('fees');
+    const {referral:r,fees}=await this.settings.all(q);
     const perf = order.performer_id ? await q.one<{ is_priority: boolean }>('select is_priority from performer_profiles where user_id=$1', [order.performer_id]) : null;
     // A campaign's rate is frozen in the order at creation. Settlement must
     // never spend worker points against the ordinary 5% fee when this

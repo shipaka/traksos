@@ -279,3 +279,6 @@ try {
   assert(errors.length===0,'Real React runtime errors: '+errors.join('; '));
   console.log('PASS: admin settings, private account dossiers, developer reports and strict validation');
 } finally {await browser.close();}
+
+// Verify pagination with the real rendered admin route and isolated network.
+await import('./admin-user-order-pages-20261213.mjs');
