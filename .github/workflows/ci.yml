@@ -261,6 +261,7 @@ jobs:
           # Real moderator React queues: deep-link tabs, mobile deduplication, staff rights.
           node e2e/moderator-workspace-tabs-20261124.mjs
           node e2e/moderator-staff-route-20261124.mjs
+          node e2e/mod-case-detail-handoff-20261213.mjs
           node e2e/staff-cabinet-refresh-20261204.mjs
           node e2e/fleet-task-receipt-recovery-20261204.mjs
           node e2e/garage-trailer-operation-guard.mjs
