@@ -8,6 +8,17 @@ type Coupling={id:string,truck_id:string,truck_label:string|null,started_at:stri
 type CouplingHistory={items:Coupling[];loading:boolean;loaded:boolean;stale:boolean;error:string;next:string|null;retryAfter:string|null;retrying:boolean};
 const emptyHistory:CouplingHistory={items:[],loading:false,loaded:false,stale:false,error:'',next:null,retryAfter:null,retrying:false};
 const blank={brand:'',model:'',year:'',plate:''};
+function keepTrailerControlVisible(target:HTMLElement){
+ requestAnimationFrame(()=>{
+  if(!target.isConnected||document.activeElement!==target)return;
+  const r=target.getBoundingClientRect();
+  if(!target.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))){
+   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   keepQueueControlVisible(target);
+  }
+ });
+}
+
 export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks?:Truck[],readOnly?:boolean,focusTrailerId?:string}){
  const [rows,setRows]=useState<Trailer[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
  const [form,setForm]=useState(blank),[editing,setEditing]=useState<Trailer|null>(null),[archived,setArchived]=useState(false);
@@ -45,7 +56,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    const pending=historyFocus.current;
    if(!pending)return;
    if(histories[pending.id]?.loading){
-     if(document.activeElement===pending.origin)keepQueueControlVisible(pending.origin);
+     if(document.activeElement===pending.origin)keepTrailerControlVisible(pending.origin);
      return;
    }
    historyFocus.current=null;
@@ -65,7 +76,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  const refreshOnReconnect=useRef<()=>void>(()=>{});
  useLayoutEffect(()=>{
    if(listReading&&refreshButton.current&&document.activeElement===refreshButton.current)
-    keepQueueControlVisible(refreshButton.current);
+    keepTrailerControlVisible(refreshButton.current);
  },[listReading]);
 
  const inFlight=useRef<AbortController|null>(null),active=useRef(false),[fresh,setFresh]=useState(false),[sessionEnded,setSessionEnded]=useState(false);
