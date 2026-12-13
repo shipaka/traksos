@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="420" viewBox="0 0 520 420" role="img" aria-labelledby="title description">
+  <title id="title">Carrier: выбирайте контроллер до кода</title>
+  <desc id="description">Advance и APX имеют отдельные справочники. Для одного номера 00068 проверьте разные страницы и подписи. Aspen APU вне индекса.</desc>
+  <rect x="2" y="2" width="516" height="416" rx="28" fill="#121c28"/>
+  <g font-family="DejaVu Sans,sans-serif">
+    <text x="32" y="50" font-size="26" font-weight="700" fill="#f3f8ff">Carrier: сначала контроллер</text>
+    <text x="32" y="79" font-size="18" fill="#b9c9dc">ТехБаза / рефрижераторы / экранные тревоги</text>
+    <rect x="32" y="102" width="456" height="53" rx="13" fill="#23374a"/>
+    <text x="260" y="135" text-anchor="middle" font-size="20" fill="#f2f7ff">Определить название на дисплее</text>
+    <path d="M260 156v18H141v19M260 174h119v19" fill="none" stroke="#91afc8" stroke-width="2.5"/>
+    <rect x="32" y="194" width="217" height="128" rx="16" fill="#164044"/>
+    <rect x="271" y="194" width="217" height="128" rx="16" fill="#263951"/>
+    <text x="52" y="228" font-size="22" font-weight="700" fill="#b4f7ed">Advance</text>
+    <text x="291" y="228" font-size="22" font-weight="700" fill="#c6ddff">APX</text>
+    <text x="52" y="258" font-size="18" fill="white">00068 → стр. 4</text>
+    <text x="291" y="258" font-size="18" fill="white">00068 → стр. 11</text>
+    <text x="52" y="286" font-size="16.5" fill="#d2e8e4">Связь с датчиком</text>
+    <text x="52" y="307" font-size="16.5" fill="#d2e8e4">двери</text>
+    <text x="291" y="286" font-size="16.5" fill="#d9e8fc">Настройка выносного</text>
+    <text x="291" y="307" font-size="16.5" fill="#d9e8fc">испарителя</text>
+    <text x="32" y="363" font-size="18" fill="#ffc98d">Aspen APU — вне индекса</text>
+    <text x="32" y="390" font-size="17" fill="#b9c9dc">Rev D, 62-12130 • карта поиска, не схема</text>
+  </g>
+</svg>
