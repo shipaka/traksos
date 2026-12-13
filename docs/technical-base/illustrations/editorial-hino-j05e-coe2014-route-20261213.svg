@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="406" viewBox="0 0 320 406" role="img" aria-labelledby="t d">
+<title id="t">Hino 155/195 COE · 2014 · J05E</title>
+<desc id="d">Четыре группы страниц таблицы Engine; Hybrid и проверка применимости отделены.</desc>
+<rect width="320" height="406" rx="20" fill="#121e2b"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="35" fill="#eafffb" font-size="21" font-weight="700">Hino COE 2014 · J05E</text>
+<text x="20" y="61" fill="#a5cecc" font-size="15">Редакторский маршрут · США</text>
+<rect x="20" y="82" width="280" height="54" rx="12" fill="#22464a"/>
+<text x="36" y="105" fill="#fff" font-size="17" font-weight="650">S7-LXJE03C 1/7</text>
+<text x="36" y="126" fill="#d2efed" font-size="15">Двигатель · таблица кодов</text>
+<path d="M37 136v132m0-112h16m-16 36h16m-16 36h16m-16 36h16" fill="none" stroke="#77e1cb" stroke-width="2"/>
+<g fill="#e9f2fb" font-size="16"><text x="60" y="161">2-21…2-25 · 22 карточки</text><text x="60" y="197">2-26…2-30 · 45 карточек</text><text x="60" y="233">2-31…2-35 · 45 карточек</text><text x="60" y="269">2-36…2-41 · 55 карточек</text></g>
+<rect x="20" y="292" width="280" height="92" rx="12" fill="#40352c"/>
+<g fill="#ffe2ae" font-size="15"><text x="35" y="318">Hybrid — отдельная глава</text><text x="35" y="341">Проверить VIN, ЭБУ и редакцию</text><text x="35" y="364">Не схема подключения</text></g>
+</g></svg>
