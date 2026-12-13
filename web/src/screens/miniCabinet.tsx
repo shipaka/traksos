@@ -10,6 +10,8 @@ type Sub={accountId:string,expiresAt:number,active:boolean,hasKey:boolean}|null;
 type Point={lat:number,lon:number,capturedAt:number,accuracyM:number};
 type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
 type Trailer=GarageVehicle&{archived_at:string|null};
+const garageLabel=(vehicle:GarageVehicle)=>[vehicle.brand,vehicle.model,vehicle.plate].filter(Boolean).join(' · ');
+const trailerLabel=(trailer:Trailer)=>'Прицеп · '+garageLabel(trailer)+(trailer.archived_at?' (архив)':'');
 type Report={id:string,observed_at:string,received_at:string,garage_vehicle_id:string|null,garage_trailer_id:string|null,diagnostic_order_id:string|null,shared:boolean,payload:{observedAt:number,kind:string,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,route:string,origin:string,outcome:string,details:string[],diagnosticEvidence?:unknown,apkVersion:number,location:Point|null}};
 type GarageStatus='loading'|'ready'|'error';
 type Cursor={beforeAt:string,beforeId:string};
@@ -77,6 +79,9 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   filterRef.current=vehicleId;
   const scope=miniFilterState(vehicleId,vehicles,trailers,(vehicleId.startsWith('trailer-')?trailerStatus:vehicleStatus)==='ready');
   const allowed=scope==='all'||scope==='confirmed';
+  const selectedTrailer=scope==='confirmed'?trailers.find(t=>'trailer-'+t.id===vehicleId):undefined;
+  const selectedVehicle=scope==='confirmed'&&!selectedTrailer?vehicles.find(v=>v.id===vehicleId):undefined;
+  const selectedLabel=selectedTrailer?trailerLabel(selectedTrailer):selectedVehicle?garageLabel(selectedVehicle):'';
   async function run(fn:()=>Promise<void>){if(mutation.current)return;mutation.current=true;setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось подтвердить результат операции.');}finally{mutation.current=false;if(alive.current)setBusy(false);}}
   async function refreshSub(){const n=++subSeq.current;setSubBusy(true);setSubError('');setSubLoaded(false);try{
     const value=await api<Sub>('GET','/api/me/mini-subscription');
@@ -176,7 +181,8 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     <section aria-labelledby="mini-private-history"><h2 id="mini-private-history" ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
-    <label className="stack" style={{minWidth:0}}>Техника из гаража <select ref={garageFilter} className="field" style={{minWidth:0,maxWidth:"100%",width:"100%",boxSizing:"border-box",minHeight:44}} value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{'Прицеп · '+[t.brand,t.model,t.plate].filter(Boolean).join(' · ')+(t.archived_at?' (архив)':'')}</option>)}</select></label>
+    <label className="stack" style={{minWidth:0}}>Техника из гаража <select ref={garageFilter} className="field" style={{minWidth:0,maxWidth:"100%",width:"100%",boxSizing:"border-box",minHeight:44}} value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{garageLabel(v)}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{trailerLabel(t)}</option>)}</select></label>
+    {selectedLabel&&<p className="note mini-garage-selection" style={{margin:0,overflowWrap:'anywhere'}}>Выбрано: {selectedLabel}</p>}
     {allowed&&historyStatus==='loading'&&!historyRetry&&<p role="status">Загружаем историю диагностик…</p>}
     {allowed&&(historyError||historyRetry)&&<div role={historyRetry?'status':'alert'} className="stack">
       {historyRetry?'Перечитываем историю диагностик…':historyError}
