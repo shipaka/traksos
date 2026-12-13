@@ -1,0 +1,649 @@
+{
+  "schema": 1,
+  "state": "editorial_only_do_not_import",
+  "inputRef": "193d406e299e2173b4e19a89f2690e45e33a3f5c",
+  "input": {
+    "controls-a92": {
+      "path": "server/data/dtc-editorial/mercedes-atego-ags-controls-a92-cards.json",
+      "blob": "6571c37feaa1cddc984304a9e56b1d367df850a3"
+    },
+    "speed-clutch": {
+      "path": "server/data/dtc-editorial/mercedes-atego-ags-speed-clutch-cards.json",
+      "blob": "3df2e5bc9e274ddf0e388164e3994732bb96aae7"
+    }
+  },
+  "source": {
+    "publisher": "Mercedes-Benz AG",
+    "document": "AD00.19-N-9035HA",
+    "editionPrinted": "X/07/20",
+    "exportDatePrinted": "2020-07-13",
+    "tableDatePrinted": "2008-01-11",
+    "mirror": "https://pdfcoffee.com/codigo-de-fallas-atego-5-pdf-free.html",
+    "snapshotSha256": "dd51a4c821c9358a690a3871eae9fff66c15460ec2c50e36855dd81e9c03ef18",
+    "scopeLabelsPrinted": [
+      "375.1 / 375.850",
+      "970, 972, 974, 975, 976 / 972.890",
+      "958.0"
+    ]
+  },
+  "comparisonOnly": [
+    "AD00.19-N-9035CA",
+    "GE1 training",
+    "AGN",
+    "GS II / GS7",
+    "PowerShift"
+  ],
+  "pending": [
+    "obtain manufacturer copy for exact VIN/ECU match",
+    "verify interpretation separately from code index",
+    "verify republication rights"
+  ],
+  "rows": [
+    {
+      "group": "controls-a92",
+      "code": "0160",
+      "printedPage": 1,
+      "tableRow": 1
+    },
+    {
+      "group": "controls-a92",
+      "code": "0161",
+      "printedPage": 1,
+      "tableRow": 2
+    },
+    {
+      "group": "controls-a92",
+      "code": "0167",
+      "printedPage": 1,
+      "tableRow": 3
+    },
+    {
+      "group": "controls-a92",
+      "code": "0168",
+      "printedPage": 1,
+      "tableRow": 4
+    },
+    {
+      "group": "controls-a92",
+      "code": "0169",
+      "printedPage": 1,
+      "tableRow": 5
+    },
+    {
+      "group": "controls-a92",
+      "code": "0171",
+      "printedPage": 1,
+      "tableRow": 6
+    },
+    {
+      "group": "controls-a92",
+      "code": "0172",
+      "printedPage": 1,
+      "tableRow": 7
+    },
+    {
+      "group": "controls-a92",
+      "code": "0173",
+      "printedPage": 1,
+      "tableRow": 8
+    },
+    {
+      "group": "controls-a92",
+      "code": "0174",
+      "printedPage": 1,
+      "tableRow": 9
+    },
+    {
+      "group": "controls-a92",
+      "code": "0176",
+      "printedPage": 1,
+      "tableRow": 10
+    },
+    {
+      "group": "controls-a92",
+      "code": "0177",
+      "printedPage": 1,
+      "tableRow": 11
+    },
+    {
+      "group": "controls-a92",
+      "code": "0361",
+      "printedPage": 1,
+      "tableRow": 12
+    },
+    {
+      "group": "controls-a92",
+      "code": "0901",
+      "printedPage": 1,
+      "tableRow": 13
+    },
+    {
+      "group": "controls-a92",
+      "code": "0902",
+      "printedPage": 1,
+      "tableRow": 14
+    },
+    {
+      "group": "controls-a92",
+      "code": "0920",
+      "printedPage": 1,
+      "tableRow": 15
+    },
+    {
+      "group": "controls-a92",
+      "code": "1001",
+      "printedPage": 1,
+      "tableRow": 16
+    },
+    {
+      "group": "controls-a92",
+      "code": "1002",
+      "printedPage": 1,
+      "tableRow": 17
+    },
+    {
+      "group": "controls-a92",
+      "code": "1010",
+      "printedPage": 1,
+      "tableRow": 18
+    },
+    {
+      "group": "controls-a92",
+      "code": "1011",
+      "printedPage": 1,
+      "tableRow": 19
+    },
+    {
+      "group": "controls-a92",
+      "code": "1012",
+      "printedPage": 1,
+      "tableRow": 20
+    },
+    {
+      "group": "controls-a92",
+      "code": "1015",
+      "printedPage": 1,
+      "tableRow": 21
+    },
+    {
+      "group": "controls-a92",
+      "code": "1016",
+      "printedPage": 1,
+      "tableRow": 22
+    },
+    {
+      "group": "controls-a92",
+      "code": "1097",
+      "printedPage": 1,
+      "tableRow": 23
+    },
+    {
+      "group": "controls-a92",
+      "code": "1098",
+      "printedPage": 1,
+      "tableRow": 24
+    },
+    {
+      "group": "controls-a92",
+      "code": "1099",
+      "printedPage": 1,
+      "tableRow": 25
+    },
+    {
+      "group": "controls-a92",
+      "code": "1101",
+      "printedPage": 1,
+      "tableRow": 26
+    },
+    {
+      "group": "controls-a92",
+      "code": "1102",
+      "printedPage": 1,
+      "tableRow": 27
+    },
+    {
+      "group": "controls-a92",
+      "code": "1120",
+      "printedPage": 1,
+      "tableRow": 28
+    },
+    {
+      "group": "controls-a92",
+      "code": "1220",
+      "printedPage": 1,
+      "tableRow": 29
+    },
+    {
+      "group": "controls-a92",
+      "code": "1301",
+      "printedPage": 1,
+      "tableRow": 30
+    },
+    {
+      "group": "controls-a92",
+      "code": "1302",
+      "printedPage": 1,
+      "tableRow": 31
+    },
+    {
+      "group": "controls-a92",
+      "code": "1420",
+      "printedPage": 1,
+      "tableRow": 32
+    },
+    {
+      "group": "controls-a92",
+      "code": "1421",
+      "printedPage": 1,
+      "tableRow": 33
+    },
+    {
+      "group": "controls-a92",
+      "code": "1422",
+      "printedPage": 1,
+      "tableRow": 34
+    },
+    {
+      "group": "controls-a92",
+      "code": "1520",
+      "printedPage": 1,
+      "tableRow": 35
+    },
+    {
+      "group": "controls-a92",
+      "code": "1521",
+      "printedPage": 1,
+      "tableRow": 36
+    },
+    {
+      "group": "controls-a92",
+      "code": "1522",
+      "printedPage": 1,
+      "tableRow": 37
+    },
+    {
+      "group": "controls-a92",
+      "code": "1720",
+      "printedPage": 1,
+      "tableRow": 38
+    },
+    {
+      "group": "controls-a92",
+      "code": "1721",
+      "printedPage": 1,
+      "tableRow": 39
+    },
+    {
+      "group": "controls-a92",
+      "code": "1723",
+      "printedPage": 1,
+      "tableRow": 40
+    },
+    {
+      "group": "controls-a92",
+      "code": "1820",
+      "printedPage": 1,
+      "tableRow": 41
+    },
+    {
+      "group": "controls-a92",
+      "code": "1821",
+      "printedPage": 1,
+      "tableRow": 42
+    },
+    {
+      "group": "controls-a92",
+      "code": "1920",
+      "printedPage": 1,
+      "tableRow": 43
+    },
+    {
+      "group": "controls-a92",
+      "code": "1921",
+      "printedPage": 1,
+      "tableRow": 44
+    },
+    {
+      "group": "controls-a92",
+      "code": "2020",
+      "printedPage": 1,
+      "tableRow": 45
+    },
+    {
+      "group": "controls-a92",
+      "code": "3020",
+      "printedPage": 1,
+      "tableRow": 46
+    },
+    {
+      "group": "controls-a92",
+      "code": "3021",
+      "printedPage": 1,
+      "tableRow": 47
+    },
+    {
+      "group": "controls-a92",
+      "code": "3120",
+      "printedPage": 1,
+      "tableRow": 48
+    },
+    {
+      "group": "controls-a92",
+      "code": "3121",
+      "printedPage": 1,
+      "tableRow": 49
+    },
+    {
+      "group": "controls-a92",
+      "code": "3220",
+      "printedPage": 1,
+      "tableRow": 50
+    },
+    {
+      "group": "controls-a92",
+      "code": "3221",
+      "printedPage": 1,
+      "tableRow": 51
+    },
+    {
+      "group": "controls-a92",
+      "code": "3320",
+      "printedPage": 1,
+      "tableRow": 52
+    },
+    {
+      "group": "controls-a92",
+      "code": "3321",
+      "printedPage": 1,
+      "tableRow": 53
+    },
+    {
+      "group": "controls-a92",
+      "code": "3420",
+      "printedPage": 1,
+      "tableRow": 54
+    },
+    {
+      "group": "controls-a92",
+      "code": "3421",
+      "printedPage": 1,
+      "tableRow": 55
+    },
+    {
+      "group": "controls-a92",
+      "code": "3520",
+      "printedPage": 1,
+      "tableRow": 56
+    },
+    {
+      "group": "controls-a92",
+      "code": "3521",
+      "printedPage": 1,
+      "tableRow": 57
+    },
+    {
+      "group": "controls-a92",
+      "code": "3620",
+      "printedPage": 1,
+      "tableRow": 58
+    },
+    {
+      "group": "controls-a92",
+      "code": "3621",
+      "printedPage": 1,
+      "tableRow": 59
+    },
+    {
+      "group": "controls-a92",
+      "code": "3720",
+      "printedPage": 1,
+      "tableRow": 60
+    },
+    {
+      "group": "controls-a92",
+      "code": "3721",
+      "printedPage": 2,
+      "tableRow": 1
+    },
+    {
+      "group": "controls-a92",
+      "code": "3820",
+      "printedPage": 2,
+      "tableRow": 2
+    },
+    {
+      "group": "controls-a92",
+      "code": "3821",
+      "printedPage": 2,
+      "tableRow": 3
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4120",
+      "printedPage": 2,
+      "tableRow": 4
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4121",
+      "printedPage": 2,
+      "tableRow": 5
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4122",
+      "printedPage": 2,
+      "tableRow": 6
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4143",
+      "printedPage": 2,
+      "tableRow": 7
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4144",
+      "printedPage": 2,
+      "tableRow": 8
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4220",
+      "printedPage": 2,
+      "tableRow": 9
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4221",
+      "printedPage": 2,
+      "tableRow": 10
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4222",
+      "printedPage": 2,
+      "tableRow": 11
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4243",
+      "printedPage": 2,
+      "tableRow": 12
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4244",
+      "printedPage": 2,
+      "tableRow": 13
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4420",
+      "printedPage": 2,
+      "tableRow": 14
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4421",
+      "printedPage": 2,
+      "tableRow": 15
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4422",
+      "printedPage": 2,
+      "tableRow": 16
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4443",
+      "printedPage": 2,
+      "tableRow": 17
+    },
+    {
+      "group": "speed-clutch",
+      "code": "4444",
+      "printedPage": 2,
+      "tableRow": 18
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5020",
+      "printedPage": 2,
+      "tableRow": 19
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5096",
+      "printedPage": 2,
+      "tableRow": 20
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5120",
+      "printedPage": 2,
+      "tableRow": 21
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5121",
+      "printedPage": 2,
+      "tableRow": 22
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5122",
+      "printedPage": 2,
+      "tableRow": 23
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5196",
+      "printedPage": 2,
+      "tableRow": 24
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5220",
+      "printedPage": 2,
+      "tableRow": 25
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5296",
+      "printedPage": 2,
+      "tableRow": 26
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5320",
+      "printedPage": 2,
+      "tableRow": 27
+    },
+    {
+      "group": "speed-clutch",
+      "code": "5396",
+      "printedPage": 2,
+      "tableRow": 28
+    },
+    {
+      "group": "speed-clutch",
+      "code": "6020",
+      "printedPage": 2,
+      "tableRow": 29
+    },
+    {
+      "group": "speed-clutch",
+      "code": "6021",
+      "printedPage": 2,
+      "tableRow": 30
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8090",
+      "printedPage": 2,
+      "tableRow": 31
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8091",
+      "printedPage": 2,
+      "tableRow": 32
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8093",
+      "printedPage": 2,
+      "tableRow": 33
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8094",
+      "printedPage": 2,
+      "tableRow": 34
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8095",
+      "printedPage": 2,
+      "tableRow": 35
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8110",
+      "printedPage": 2,
+      "tableRow": 36
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8117",
+      "printedPage": 2,
+      "tableRow": 37
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8185",
+      "printedPage": 2,
+      "tableRow": 38
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8186",
+      "printedPage": 2,
+      "tableRow": 39
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8187",
+      "printedPage": 2,
+      "tableRow": 40
+    },
+    {
+      "group": "speed-clutch",
+      "code": "8189",
+      "printedPage": 2,
+      "tableRow": 41
+    }
+  ]
+}
