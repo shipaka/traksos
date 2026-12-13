@@ -308,12 +308,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         </label>
         <label className="stack"><b>Модель</b>
           <input id="techbase-model-input" ref={modelInput} className="field" list="techbase-models" value={selectedModel} disabled={!!chosen}
-            placeholder="Модель или поколение" onChange={e=>{setModel(e.target.value);setSystem('');}} />
+            placeholder="Модель или поколение" onChange={e=>{setModel(e.target.value);setYear('');setSystem('');}} />
           <datalist id="techbase-models">{models.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
         <label className="stack"><b>Год выпуска</b>
           <input className="field" inputMode="numeric" maxLength={4} value={chosen?String(chosen.year||''):year} disabled={!!chosen}
-            aria-invalid={!chosen&&!!year&&!selectedYear} placeholder="Например, 2023" onChange={e=>{setYear(e.target.value);setSystem('');}} />
+            aria-invalid={!chosen&&!!year&&!selectedYear} aria-describedby={!chosen&&year&&!selectedYear?'techbase-material-year-error':undefined} placeholder="Например, 2023" onChange={e=>{setYear(e.target.value);setSystem('');}} />
         </label>
         <label className="stack"><b id="techbase-material-search-label">Название, модель или система</b>
           <input className="field" value={query} placeholder="Например, Scania, BPW или EBS" aria-labelledby="techbase-material-search-label" aria-describedby="techbase-material-search-hint" onChange={e=>setQuery(e.target.value)} />
@@ -321,7 +321,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         </label>
       </div>
       <p ref={materialRecoveryStatus} id="techbase-material-recovery" role="status" aria-atomic="true" tabIndex={-1} className="note" style={materialRecoveryText?undefined:{position:'absolute'}}>{materialRecoveryText}</p>
-      {!chosen&&year&&!selectedYear&&<p className="note" role="status">Введите четырёхзначный год от 1900 до 2100; пока год не применён.</p>}
+      {!chosen&&year&&!selectedYear&&<p id="techbase-material-year-error" className="note" role="status">Введите четырёхзначный год от 1900 до 2100; пока год не применён.</p>}
       <div className="row" style={{flexWrap:'wrap',gap:8}}>
         <button type="button" className="btn ghost small" onClick={e=>recoverMaterials('all',e)}>Сбросить фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Отдельные агрегаты</button>}
@@ -367,7 +367,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     </div>
     <div hidden={view!=='codes'} ref={codesEntry} className="techbase-codes-entry" role="group" aria-label="Поиск кодов для техники" tabIndex={-1}>
       {payload?.audiences.includes(audience) ? <TechBaseDtc key={JSON.stringify([me?.id,audience])}
-        audience={audience} scopeRequest={codeScopeRequest} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
+        audience={audience} scopeRequest={codeScopeRequest} garageContextLabel={chosen?[chosen.brand,chosen.model,chosen.year].filter(Boolean).join(' '):undefined} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind}
         scope={{kind:dtcKind,make:selectedMake,model:selectedModel,year:chosen?String(chosen.year||''):year}} onScopeChange={updateCodeScope} optionsFor={codeOptions} canonicalMake={m=>codeOptions(dtcKind,m).makes.find(x=>makeKey(x)===makeKey(m))||m} /> :
         (error||catalogRetrying)?<div className={'banner '+(catalogRetrying?'info':'warn')} role={catalogRetrying?'status':'alert'}>
           {catalogRetrying?'Загружаем каталог производителя…':error}

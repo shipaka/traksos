@@ -96,3 +96,5 @@ try{for(const audience of ['driver','master'])for(const [width,height] of [[320,
  console.log(JSON.stringify({audience,width,height,brandOnCard,brandReturns,latePageRecovered:true,match,other,different,overflow}));
  }catch(e){console.error(audience,width,reads,errors,await p.locator('body').innerText());throw e;}finally{await context.close();}
 }}finally{await b.close();}
+
+await import('./techbase-dtc-keyboard-first-20261213.mjs');
