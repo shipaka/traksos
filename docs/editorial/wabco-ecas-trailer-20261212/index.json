@@ -1,0 +1,407 @@
+{
+  "schema": "techbase-wabco-ecas-trailer-editorial/1",
+  "status": "draft_no_import",
+  "scope": "Прицеп/полуприцеп → Пневмоподвеска → WABCO → отдельный ECAS / ECAS от TEBS E → блок по номеру → датчик, клапан, питание или разъём",
+  "base": "fa853c98334ceb937f04561909959170a196b2ee",
+  "sources": {
+    "legacy": {
+      "url": "https://www.wabco-customercentre.com/catalog/docs/8150100253.pdf",
+      "title": "ECAS for Trailers",
+      "locators": {
+        "height": 24,
+        "pressure": 26,
+        "variant": 27,
+        "legacyPorts": 30,
+        "legacyFig": 31,
+        "powerVariant": 32,
+        "sensorTable": 78
+      }
+    },
+    "tebs": {
+      "url": "https://www.wabco-customercentre.com/catalog/docs/8150100933.pdf#page=73",
+      "title": "TEBS E, GIO functions",
+      "locator": "стр. 73, ECAS height"
+    },
+    "catalog": {
+      "url": "https://www.wabco-customercentre.com/catalog/docs/8150102173.pdf#page=183",
+      "title": "WABCO Air suspension, towed vehicle",
+      "locator": "стр. 183"
+    },
+    "s011": {
+      "url": "https://www.wabco-customercentre.com/catalog/en_US/4410500110",
+      "locator": "Артикул и тип разъёма"
+    },
+    "s010": {
+      "url": "https://www.wabco-customercentre.com/catalog/en/4410500100",
+      "locator": "Артикул"
+    }
+  },
+  "controllers": [
+    {
+      "id": "4460550600",
+      "system": "legacy_ecas_trailer",
+      "selection": "Архивная версия VARIO C, не переносить таблицу 065",
+      "source": "legacy:27,32"
+    },
+    {
+      "id": "4460550650",
+      "system": "legacy_ecas_trailer",
+      "selection": "Самостоятельный блок для ABS; каталог разъёмов только для 065",
+      "source": "legacy:27,30–32"
+    },
+    {
+      "id": "4460550660",
+      "system": "legacy_ecas_trailer",
+      "selection": "Самостоятельный блок для EBS; питание и диагностика по отдельной колонке",
+      "source": "legacy:28,32"
+    },
+    {
+      "id": "4460550700",
+      "system": "legacy_ecas_trailer",
+      "selection": "Архивная одноконтурная модель для полуприцепа; не переносить отличие 065",
+      "source": "legacy:28"
+    },
+    {
+      "id": "TEBS_E_GIO",
+      "system": "tebs_e_integrated",
+      "selection": "Уровень кузова через GIO; отдельные X1–X20 не применяются",
+      "source": "tebs; catalog"
+    }
+  ],
+  "slots065": [
+    {
+      "port": "X1",
+      "group": "diagnosis",
+      "label": "Диагностическая розетка корпуса",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X2",
+      "group": "remote",
+      "label": "Пульт высоты",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X3",
+      "group": "power",
+      "label": "Питание и связь: применять таблицу соответствующего ЭБУ",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X4",
+      "group": "power",
+      "label": "Опция отдельного аккумулятора прицепа",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X5",
+      "group": "pressure",
+      "label": "Датчик давления пневмоподушек",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X6",
+      "group": "lamp",
+      "label": "Сигнальная лампа ECAS на прицепе",
+      "source": "legacy:30–31",
+      "pinAssignments": null,
+      "device": {
+        "nominalV": 24,
+        "nominalW": 5,
+        "source": "legacy:30",
+        "hold": "Только лампа ECAS, не стоп-сигнал. Тип цоколя и ответный разъём не указаны."
+      }
+    },
+    {
+      "port": "X7",
+      "group": "switch",
+      "label": "Вход переключателя уровня разгрузки / третьего уровня",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X8",
+      "group": "switch",
+      "label": "Вход второго уровня; ABS L-Line в таблице только для 065",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X9",
+      "group": "switch",
+      "label": "Вход запроса помощи при трогании",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X10",
+      "group": "brake",
+      "label": "Вход от цепи стоп-сигнала",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X11",
+      "group": "valve",
+      "label": "Клапанный блок ведущей оси; угловую распиновку из текстовой строки не переносить",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X12",
+      "group": "height",
+      "label": "Датчик высоты передней оси; отдельные варианты — левый датчик ведущей оси",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X13",
+      "group": "height",
+      "label": "Правый датчик высоты для двухточечного контура",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X14",
+      "group": "height",
+      "label": "Левый датчик высоты задней оси",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X15",
+      "group": "switch",
+      "label": "Вход запроса автоматического опускания подъёмной оси",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X16",
+      "group": "valve",
+      "label": "Клапан передней оси; на рисунке также указан вариант второй подъёмной оси",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X17",
+      "group": "valve",
+      "label": "Выход специального клапана функции ALB",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X18",
+      "group": "held",
+      "label": "Не назначен для 065; отдельное применение в 060",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X19",
+      "group": "valve",
+      "label": "Выход клапана режима опускания подъёмной оси",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    },
+    {
+      "port": "X20",
+      "group": "valve",
+      "label": "Выход клапана режима подъёма подъёмной оси",
+      "source": "legacy:30–31",
+      "pinAssignments": null
+    }
+  ],
+  "sensors": [
+    {
+      "id": "4410500100",
+      "label": "Датчик высоты старого исполнения",
+      "system": "legacy_ecas_trailer",
+      "source": "legacy:78; s010",
+      "connector": "Резьбовая муфта M27×1 в таблице 7",
+      "cable": "8946042152",
+      "wires": [
+        {
+          "pin": 1,
+          "color": "коричневый",
+          "signal": "31"
+        },
+        {
+          "pin": 2,
+          "color": "синий",
+          "signal": "HS"
+        }
+      ]
+    },
+    {
+      "id": "4410500110",
+      "label": "Индуктивный датчик высоты",
+      "system": "legacy_ecas_trailer",
+      "source": "legacy:24,78; s011",
+      "connector": "DIN 72585, байонет по таблице 7",
+      "cable": "4497420500",
+      "wires": [
+        {
+          "pin": 1,
+          "color": "чёрный",
+          "signal": "HS"
+        },
+        {
+          "pin": 2,
+          "color": "коричневый",
+          "signal": "31"
+        }
+      ],
+      "reportedCoilOhm": {
+        "nominalApprox": 120,
+        "source": "legacy:24",
+        "temperature": null,
+        "tolerance": null,
+        "scope": "ориентир для этой ревизии, не порог браковки"
+      }
+    },
+    {
+      "id": "4410501000",
+      "label": "Датчик хода/высоты по GIO",
+      "system": "tebs_e_integrated",
+      "source": "tebs; catalog",
+      "connector": null,
+      "cable": null,
+      "wires": null
+    },
+    {
+      "id": "4410400030",
+      "label": "Датчик давления",
+      "system": "legacy_ecas_trailer",
+      "source": "legacy:26",
+      "countsPerBar": 20,
+      "connector": "Старый байонет в руководстве",
+      "wires": null,
+      "hold": "Коэффициент источника не означает возможность прямой замены и не является контрольным давлением"
+    },
+    {
+      "id": "4410400070",
+      "label": "Датчик давления",
+      "system": "legacy_ecas_trailer",
+      "source": "legacy:26",
+      "countsPerBar": 16,
+      "connector": "DIN-байонет в руководстве",
+      "wires": null,
+      "hold": "Коэффициент источника не означает возможность прямой замены и не является контрольным давлением"
+    },
+    {
+      "id": "4410400130",
+      "label": "Датчик давления",
+      "system": "legacy_ecas_trailer",
+      "source": "legacy:26",
+      "countsPerBar": 16,
+      "connector": "DIN-байонет в руководстве",
+      "wires": null,
+      "hold": "Коэффициент источника не означает возможность прямой замены и не является контрольным давлением"
+    },
+    {
+      "id": "4410400150",
+      "label": "Датчик давления",
+      "system": "legacy_ecas_trailer",
+      "source": "legacy:26",
+      "countsPerBar": 16,
+      "connector": "DIN-байонет в руководстве",
+      "wires": null,
+      "hold": "Коэффициент источника не означает возможность прямой замены и не является контрольным давлением"
+    }
+  ],
+  "feedCompare": [
+    {
+      "id": "feed-1",
+      "port": "X1",
+      "v060": "K-Line",
+      "v065": "K-Line",
+      "v066": "K-Line от EBS к диагностической розетке",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-2",
+      "port": "X1",
+      "v060": "L-Line",
+      "v065": "L-Line",
+      "v066": "L-Line",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-3",
+      "port": "X1",
+      "v060": "Не указано",
+      "v065": "31 на диагностической розетке",
+      "v066": "Масса на диагностической розетке",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-4",
+      "port": "X1",
+      "v060": "Не указано",
+      "v065": "30 на диагностической розетке",
+      "v066": "Не указано",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-5",
+      "port": "X3",
+      "v060": "31 от блока питания",
+      "v065": "31 от диагностики ABS",
+      "v066": "Масса от диагностического подключения EBS",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-6",
+      "port": "X3",
+      "v060": "30 от блока питания",
+      "v065": "30 от диагностики ABS",
+      "v066": "+24 В от диагностического подключения EBS",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-7",
+      "port": "X3",
+      "v060": "15 от блока питания",
+      "v065": "Линия ABS L",
+      "v066": "Не указано",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-8",
+      "port": "X3",
+      "v060": "Отдельный C3",
+      "v065": "Отдельный C3",
+      "v066": "В тексте C3 указан через K-Line; не отдельный контакт X3",
+      "source": "legacy:32",
+      "physicalPin": null
+    },
+    {
+      "id": "feed-9",
+      "port": "X8",
+      "v060": "Не указано",
+      "v065": "Линия ABS L к диагностической розетке",
+      "v066": "Не указано",
+      "source": "legacy:32",
+      "physicalPin": null
+    }
+  ],
+  "publication": {
+    "newDtc": 0,
+    "vehicleApplicability": null,
+    "measuredOnVehicle": false,
+    "published": false,
+    "permissionsReviewed": false
+  }
+}
