@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 690" role="img" aria-labelledby="title desc">
+<title id="title">Редакционная карта Renault, Ford и BMC</title>
+<desc id="desc">81 каталожный локатор и 18 отдельных наблюдений Renault. Не смешивать архив, рынок и типы кодов.</desc>
+<rect width="360" height="690" rx="18" fill="#0c2031"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="22" y="32" font-size="12" font-weight="bold" fill="#ffc179">ТЕХБАЗА · R7 · ЧЕРНОВИК</text>
+<text x="22" y="66" font-size="24" font-weight="bold" fill="#fff">Сначала источник</text>
+<text x="22" y="93" font-size="14" fill="#cbdeeb">Потом рынок, версия машины и блок</text>
+<rect x="22" y="110" width="316" height="139" rx="12" fill="#17364d" stroke="#75aecd"/>
+<text x="36" y="139" font-size="17" font-weight="bold" fill="#eaf6ff">81 запись каталогов</text>
+<text x="36" y="163" font-size="14" fill="#eaf6ff">Renault 31 · Ford 38 · BMC 12</text>
+<text x="36" y="189" font-size="13" fill="#bfd7e5">Разделяйте мировой каталог,</text>
+<text x="36" y="210" font-size="13" fill="#bfd7e5">региональные и архивные версии.</text>
+<text x="36" y="231" font-size="12.5" fill="#ffce97">Каталог не подтверждает ЭБУ.</text>
+<path d="M22 269h316" stroke="#496075" stroke-dasharray="4 5"/>
+<rect x="22" y="287" width="316" height="236" rx="12" fill="#15334b" stroke="#64b6c3"/>
+<text x="36" y="317" font-size="17" font-weight="bold" fill="#eaf6ff">18 наблюдений Renault</text>
+<text x="36" y="342" font-size="13.5" fill="#c5dce8">Premium DXi 2009 · пример Delphi</text>
+<rect x="36" y="357" width="288" height="38" rx="7" fill="#234961"/>
+<text x="48" y="381" font-size="14" fill="#fff">MID 128 · двигатель · 4</text>
+<rect x="36" y="402" width="288" height="38" rx="7" fill="#234961"/>
+<text x="48" y="426" font-size="14" fill="#fff">MID 136 · EBS Basic+ · 12</text>
+<rect x="36" y="447" width="288" height="38" rx="7" fill="#234961"/>
+<text x="48" y="471" font-size="14" fill="#fff">MID 185 · осушитель · 2</text>
+<text x="36" y="508" font-size="12.5" fill="#c5dce8">MID + тип ID + номер + FMI</text>
+<rect x="22" y="543" width="316" height="124" rx="12" fill="#302b37" stroke="#f5b16b"/>
+<text x="36" y="574" font-size="16" font-weight="bold" fill="#ffcf99">Не схема подключения</text>
+<text x="36" y="600" font-size="13" fill="#f6e7dc">Один отчёт — не заводская таблица.</text>
+<text x="36" y="622" font-size="13" fill="#f6e7dc">Нет данных → показать пробел.</text>
+<text x="36" y="644" font-size="13" fill="#f6e7dc">Не переносить в другие блоки.</text>
+</g></svg>

@@ -1,0 +1,1472 @@
+{
+  "kind": "editorial_lookup_only_not_runtime",
+  "source": {
+    "title": "ET-TN-440-24v32",
+    "mirror": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf",
+    "licenseStatus": "unconfirmed",
+    "application": "exact-controller-required"
+  },
+  "policy": {
+    "missingVariant": "ask-for-controller; never infer vehicle/year/VIN",
+    "missingFmi": "ask-for-decimal-fmi when multiple rows",
+    "aliasing": "no cross-family, generic J1939, Autocom or Delphi aliases",
+    "missingEvidence": "physical location, wire and measurement not verified"
+  },
+  "counts": {
+    "scopedCards": 148,
+    "uniqueUnscopedHex": 95,
+    "uniqueUnscopedPairs": 145,
+    "sharedHex": 8,
+    "sharedExactPairs": 3,
+    "existingIllustrationPointers": 16
+  },
+  "families": {
+    "IBC2": {
+      "count": 63,
+      "pages": [
+        2,
+        3
+      ],
+      "illustration": "iveco-ibc2-turn-monitor.svg",
+      "file": "iveco-la-ibc2-cards.json"
+    },
+    "IBC3": {
+      "count": 85,
+      "pages": [
+        3,
+        4
+      ],
+      "illustration": "iveco-ibc3-network-monitor.svg",
+      "file": "iveco-la-ibc3-cards.json"
+    }
+  },
+  "familyCards": {
+    "IBC2": [
+      {
+        "hex": "22101",
+        "fmiDecimal": 12,
+        "fmiPrinted": "12",
+        "pointer": "/cards/0",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22102",
+        "fmiDecimal": 12,
+        "fmiPrinted": "12",
+        "pointer": "/cards/1",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22103",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/2",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22103",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/3",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22103",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/4",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22103",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/5",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22104",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/6",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22104",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/7",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22104",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/8",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22104",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/9",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22105",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/10",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22105",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/11",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22105",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/12",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22105",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/13",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22106",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/14",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22106",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/15",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22106",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/16",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22106",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/17",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22107",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/18",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22107",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/19",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22107",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/20",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22107",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/21",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22108",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/22",
+        "sourcePage": 2,
+        "illustration": "illustrations/iveco-ibc2-turn-monitor.svg"
+      },
+      {
+        "hex": "2210B",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/23",
+        "sourcePage": 2,
+        "illustration": "illustrations/iveco-ibc2-turn-monitor.svg"
+      },
+      {
+        "hex": "2210E",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/24",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2210F",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/25",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22110",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/26",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22112",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/27",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22113",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/28",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22114",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/29",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22116",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/30",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22118",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/31",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22119",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/32",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22109",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/33",
+        "sourcePage": 2,
+        "illustration": "illustrations/iveco-ibc2-turn-monitor.svg"
+      },
+      {
+        "hex": "2210C",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/34",
+        "sourcePage": 2,
+        "illustration": "illustrations/iveco-ibc2-turn-monitor.svg"
+      },
+      {
+        "hex": "2210A",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/35",
+        "sourcePage": 2,
+        "illustration": "illustrations/iveco-ibc2-turn-monitor.svg"
+      },
+      {
+        "hex": "2210D",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/36",
+        "sourcePage": 2,
+        "illustration": "illustrations/iveco-ibc2-turn-monitor.svg"
+      },
+      {
+        "hex": "22111",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/37",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22115",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/38",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22117",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/39",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211A",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/40",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211B",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/41",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211C",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/42",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211D",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/43",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211E",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/44",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211F",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/45",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211F",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/46",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211F",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/47",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2211F",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/48",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22120",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/49",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22120",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/50",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22120",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/51",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "22120",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/52",
+        "sourcePage": 2,
+        "illustration": null
+      },
+      {
+        "hex": "2212B",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/53",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2212B",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/54",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2212B",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/55",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2212B",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/56",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2212C",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/57",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2212D",
+        "fmiDecimal": 31,
+        "fmiPrinted": "31",
+        "pointer": "/cards/58",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22130",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/59",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22130",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/60",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22131",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/61",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22131",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/62",
+        "sourcePage": 3,
+        "illustration": null
+      }
+    ],
+    "IBC3": [
+      {
+        "hex": "22100",
+        "fmiDecimal": 31,
+        "fmiPrinted": "31",
+        "pointer": "/cards/0",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22101",
+        "fmiDecimal": 12,
+        "fmiPrinted": "12",
+        "pointer": "/cards/1",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22102",
+        "fmiDecimal": 13,
+        "fmiPrinted": "13",
+        "pointer": "/cards/2",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22103",
+        "fmiDecimal": 14,
+        "fmiPrinted": "14",
+        "pointer": "/cards/3",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2210B",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/4",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "2210C",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/5",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "231FF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/6",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "2ECFF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/7",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "2EDFF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/8",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "245FF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/9",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "244FF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/10",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "2E9FF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/11",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "26DFF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/12",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "219FF",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/13",
+        "sourcePage": 3,
+        "illustration": "illustrations/iveco-ibc3-network-monitor.svg"
+      },
+      {
+        "hex": "22120",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/14",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22120",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/15",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22121",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/16",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22121",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/17",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22122",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/18",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22122",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/19",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22130",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/20",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22131",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/21",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22140",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/22",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22140",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/23",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22142",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/24",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22142",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/25",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22143",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/26",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22143",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/27",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22144",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/28",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22144",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/29",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22144",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/30",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22144",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/31",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22145",
+        "fmiDecimal": 0,
+        "fmiPrinted": "00",
+        "pointer": "/cards/32",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22145",
+        "fmiDecimal": 1,
+        "fmiPrinted": "01",
+        "pointer": "/cards/33",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22145",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/34",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22150",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/35",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22161",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/36",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22163",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/37",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22165",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/38",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22166",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/39",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22166",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/40",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22164",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/41",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22164",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/42",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22180",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/43",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22181",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/44",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22182",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/45",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22183",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/46",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22184",
+        "fmiDecimal": 4,
+        "fmiPrinted": "04",
+        "pointer": "/cards/47",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22190",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/48",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22191",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/49",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22192",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/50",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22193",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/51",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22194",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/52",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22195",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/53",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22196",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/54",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22197",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/55",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22198",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/56",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "22199",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/57",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2219A",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/58",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "2219B",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/59",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A0",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/60",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A1",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/61",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A2",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/62",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A3",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/63",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A4",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/64",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A5",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/65",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A6",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/66",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A7",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/67",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A8",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/68",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221A9",
+        "fmiDecimal": 5,
+        "fmiPrinted": "05",
+        "pointer": "/cards/69",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221B0",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/70",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221B2",
+        "fmiDecimal": 2,
+        "fmiPrinted": "02",
+        "pointer": "/cards/71",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221C0",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/72",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221C0",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/73",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221C1",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/74",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221C1",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/75",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221C3",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/76",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221C3",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/77",
+        "sourcePage": 3,
+        "illustration": null
+      },
+      {
+        "hex": "221C4",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/78",
+        "sourcePage": 4,
+        "illustration": null
+      },
+      {
+        "hex": "221C4",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/79",
+        "sourcePage": 4,
+        "illustration": null
+      },
+      {
+        "hex": "221C5",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/80",
+        "sourcePage": 4,
+        "illustration": null
+      },
+      {
+        "hex": "221C5",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/81",
+        "sourcePage": 4,
+        "illustration": null
+      },
+      {
+        "hex": "221C6",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/82",
+        "sourcePage": 4,
+        "illustration": null
+      },
+      {
+        "hex": "221C6",
+        "fmiDecimal": 6,
+        "fmiPrinted": "06",
+        "pointer": "/cards/83",
+        "sourcePage": 4,
+        "illustration": null
+      },
+      {
+        "hex": "221C2",
+        "fmiDecimal": 3,
+        "fmiPrinted": "03",
+        "pointer": "/cards/84",
+        "sourcePage": 3,
+        "illustration": null
+      }
+    ]
+  },
+  "chooseVariant": [
+    {
+      "key": "22101/12",
+      "refs": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/0",
+          "sourcePage": 2
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/1",
+          "sourcePage": 3
+        }
+      ]
+    },
+    {
+      "key": "22120/0",
+      "refs": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/49",
+          "sourcePage": 2
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/14",
+          "sourcePage": 3
+        }
+      ]
+    },
+    {
+      "key": "22120/1",
+      "refs": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/50",
+          "sourcePage": 2
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/15",
+          "sourcePage": 3
+        }
+      ]
+    }
+  ],
+  "sharedHex": [
+    {
+      "hex": "22101",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/0",
+          "sourcePage": 2,
+          "fmiDecimal": 12
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/1",
+          "sourcePage": 3,
+          "fmiDecimal": 12
+        }
+      ]
+    },
+    {
+      "hex": "22102",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/1",
+          "sourcePage": 2,
+          "fmiDecimal": 12
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/2",
+          "sourcePage": 3,
+          "fmiDecimal": 13
+        }
+      ]
+    },
+    {
+      "hex": "22103",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/2",
+          "sourcePage": 2,
+          "fmiDecimal": 0
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/3",
+          "sourcePage": 2,
+          "fmiDecimal": 1
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/4",
+          "sourcePage": 2,
+          "fmiDecimal": 3
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/5",
+          "sourcePage": 2,
+          "fmiDecimal": 4
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/3",
+          "sourcePage": 3,
+          "fmiDecimal": 14
+        }
+      ]
+    },
+    {
+      "hex": "2210B",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/23",
+          "sourcePage": 2,
+          "fmiDecimal": 5
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/4",
+          "sourcePage": 3,
+          "fmiDecimal": 2
+        }
+      ]
+    },
+    {
+      "hex": "2210C",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/34",
+          "sourcePage": 2,
+          "fmiDecimal": 5
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/5",
+          "sourcePage": 3,
+          "fmiDecimal": 2
+        }
+      ]
+    },
+    {
+      "hex": "22120",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/49",
+          "sourcePage": 2,
+          "fmiDecimal": 0
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/50",
+          "sourcePage": 2,
+          "fmiDecimal": 1
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/51",
+          "sourcePage": 2,
+          "fmiDecimal": 3
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/52",
+          "sourcePage": 2,
+          "fmiDecimal": 4
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/14",
+          "sourcePage": 3,
+          "fmiDecimal": 0
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/15",
+          "sourcePage": 3,
+          "fmiDecimal": 1
+        }
+      ]
+    },
+    {
+      "hex": "22130",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/59",
+          "sourcePage": 3,
+          "fmiDecimal": 3
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/60",
+          "sourcePage": 3,
+          "fmiDecimal": 4
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/20",
+          "sourcePage": 3,
+          "fmiDecimal": 2
+        }
+      ]
+    },
+    {
+      "hex": "22131",
+      "rows": [
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/61",
+          "sourcePage": 3,
+          "fmiDecimal": 3
+        },
+        {
+          "variant": "IBC2",
+          "pointer": "/cards/62",
+          "sourcePage": 3,
+          "fmiDecimal": 4
+        },
+        {
+          "variant": "IBC3",
+          "pointer": "/cards/21",
+          "sourcePage": 3,
+          "fmiDecimal": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="580" viewBox="0 0 320 580" role="img" aria-labelledby="title desc">
+<title id="title">ТехБаза и Mini: сначала выберите тип источника</title>
+<desc id="desc">Каталог Renault, Ford и BMC, одно наблюдение Renault Delphi и архивные коды Iveco выбираются отдельно и не подменяют друг друга.</desc>
+<rect width="320" height="580" fill="#081629"/>
+<g font-family="system-ui, sans-serif">
+ <text x="16" y="33" fill="#80e7d8" font-size="12" font-weight="700" letter-spacing="2">ТЕХБАЗА / MINI</text>
+ <text x="16" y="70" fill="#fff" font-size="24" font-weight="700">Выберите источник</text>
+ <text x="16" y="94" fill="#becfe1" font-size="13">247 существующих указателей</text>
+ <g fill="#152a44" stroke="#315572">
+ <rect x="16" y="114" width="288" height="98" rx="13"/>
+ <rect x="16" y="224" width="288" height="103" rx="13"/>
+ <rect x="16" y="339" width="288" height="104" rx="13"/>
+ </g>
+ <g fill="#80e7d8" font-size="12" font-weight="700">
+ <text x="30" y="138">01 · 81 КАТАЛОЖНЫЙ УКАЗАТЕЛЬ</text>
+ <text x="30" y="248">02 · 18 НАБЛЮДЕНИЙ DELPHI</text>
+ <text x="30" y="363">03 · 148 КАРТОЧЕК IVECO</text>
+ </g>
+ <g fill="#fff" font-size="15" font-weight="700">
+ <text x="30" y="161">Renault Trucks · Ford Trucks · BMC</text>
+ <text x="30" y="272">Renault Premium DXi, 2009</text>
+ <text x="30" y="387">Iveco LA · IBC2 или IBC3</text>
+ </g>
+ <g fill="#c4d6e5" font-size="13">
+ <text x="30" y="184">Марка → модель → рынок → источник.</text>
+ <text x="30" y="201">Каталог не подтверждает блок.</text>
+ <text x="30" y="295">Отчёт конкретного автомобиля.</text>
+ <text x="30" y="313">Точные MID, группа и код без замены.</text>
+ <text x="30" y="410">Выберите блок → HEX → FMI (DEC).</text>
+ <text x="30" y="428">Не переводить в Delphi или Autocom.</text>
+ </g>
+ <rect x="16" y="462" width="288" height="79" rx="13" fill="#382a23" stroke="#9e673e"/>
+ <text x="30" y="488" fill="#ffd299" font-size="15" font-weight="700">Нет точного совпадения?</text>
+ <text x="30" y="511" fill="#ffe8d0" font-size="13">Уточнить источник. Не брать аналог.</text>
+ <text x="30" y="528" fill="#ffe8d0" font-size="13">VIN и права не подтверждены.</text>
+ <text x="16" y="565" fill="#becfe1" font-size="12">Редакционная карта. Не схема ремонта.</text>
+</g>
+</svg>
