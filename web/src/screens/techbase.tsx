@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent 
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
-import {catalogYearGroup,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -16,7 +16,6 @@ type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
-const materialSearchText=(s:string)=>s.toLowerCase().replace(/[‐‑‒–—−]/g,'-');
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
@@ -196,10 +195,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if (selectedModel && d.models.length && !d.models.some(m=>normalize(m)===normalize(selectedModel))) return false;
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
-    if (query) {
-      const words = materialSearchText(d.title+' '+d.system+' '+d.source+' '+d.models.join(' ')+' '+(d.componentMake||''));
-      if (!words.includes(materialSearchText(query.trim()))) return false;
-    }
+    if (!materialSearchMatches(query,d)) return false;
     return true;
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
@@ -319,8 +315,9 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           <input className="field" inputMode="numeric" maxLength={4} value={chosen?String(chosen.year||''):year} disabled={!!chosen}
             aria-invalid={!chosen&&!!year&&!selectedYear} placeholder="Например, 2023" onChange={e=>{setYear(e.target.value);setSystem('');}} />
         </label>
-        <label className="stack"><b>Название, модель или система</b>
-          <input className="field" value={query} placeholder="EBS, BPW, Vector, руководство..." onChange={e=>setQuery(e.target.value)} />
+        <label className="stack"><b id="techbase-material-search-label">Название, модель или система</b>
+          <input className="field" value={query} placeholder="Например, Scania, BPW или EBS" aria-labelledby="techbase-material-search-label" aria-describedby="techbase-material-search-hint" onChange={e=>setQuery(e.target.value)} />
+          <small id="techbase-material-search-hint" className="note">Можно ввести марку техники или производителя агрегата.</small>
         </label>
       </div>
       <p ref={materialRecoveryStatus} id="techbase-material-recovery" role="status" aria-atomic="true" tabIndex={-1} className="note" style={materialRecoveryText?undefined:{position:'absolute'}}>{materialRecoveryText}</p>
