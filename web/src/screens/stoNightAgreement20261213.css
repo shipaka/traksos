@@ -1,0 +1,19 @@
+
+.app:not(.guest-app) .sto-night-agreement .btn.sto-night-confirm:not(:disabled) {
+  color: #17212c;
+  background: #fa8b39;
+  border-color: #ffaf73;
+}
+.app:not(.guest-app) .sto-night-agreement .btn.sto-night-confirm:not(:disabled):hover { background: #ffa155; filter: none; }
+.app:not(.guest-app) .sto-night-agreement .btn.sto-night-confirm:not(:disabled):active { background: #f27b2f; filter: none; }
+.sto-night-progress { scroll-margin-block: 96px; }
+.sto-night-progress:focus, .sto-night-agreement [tabindex="-1"]:focus { outline: 2px solid #76ecf7; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .app:not(.guest-app) .sto-night-agreement .btn.sto-night-confirm { transition: none; transform: none; }
+}
+@media (min-width: 900px) {
+  /* Keep the approved desktop gradient; override only this action's text. */
+  .app[class*="role-"] .desktop-content .sto-night-agreement .btn.sto-night-confirm:not(.ghost):not(.bad):not(.good):not([disabled]) {
+    color: #17212c !important;
+  }
+}
