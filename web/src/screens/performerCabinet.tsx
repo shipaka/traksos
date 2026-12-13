@@ -5,7 +5,7 @@ import {InnInput,validInnLength} from '../innInput.tsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {ledgerOperationMatches} from './slaFinancePresentation20261209.ts';
 import {performerKindLabel,scheduleTimeOptions,adjustScheduleStart,adjustScheduleEnd,hasWorkingDay,carRemovalPrompt} from './performerSchedulePresentation20261211.ts';
-import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch } from '../api.ts';
+import { get, put, post, rub, fmtTime, fmtPhone, getSessionEpoch, onEvent } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import {sameSettingsDraft,partitionBrands,filterBrandNames,changeBrandSelection,optionalNumericReset} from './performerBrandSettings20261211.ts';
 import {wholeExtraDraft,validWholeExtra,tariffHint,extraErrorTab} from './performerPriceDraft20261211.ts';
@@ -471,21 +471,43 @@ function MoneySectionForUser() {
   const { me } = useMe();
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
   const ledger = useLoad(() => get('/api/performer/ledger'), [], (e) => e.type === 'balance' || e.type === 'order');
+  const reloadBalance=balance.reload,reloadLedger=ledger.reload;
+  const [reconnecting,setReconnecting]=useState(false);
+  useEffect(()=>{
+    let generation=0;
+    const unsubscribe=onEvent(event=>{
+      if(event.type!=='connection_restored'||event.reconnected!==true)return;
+      const reading=++generation;
+      setReconnecting(true);
+      void Promise.all([reloadBalance(),reloadLedger()]).finally(()=>{
+        if(reading===generation)setReconnecting(false);
+      });
+    });
+    return ()=>{generation++;unsubscribe();};
+  },[reloadBalance,reloadLedger]);
   const [ask, setAsk] = useState<number | null>(null);
+  const [questionDraft,setQuestionDraft]=useState('');
+  const searchField=useRef<HTMLInputElement>(null);
   const [operationQuery,setOperationQuery]=useState('');
   const returnFocus=useRef<number|null>(null);
   useEffect(()=>{
     if(ask===null&&returnFocus.current!==null){
-      document.getElementById('ledger-question-'+returnFocus.current)?.focus();returnFocus.current=null;
+      (document.getElementById('ledger-question-'+returnFocus.current)??searchField.current)?.focus();returnFocus.current=null;
     }
   },[ask]);
   const entries=Array.isArray(ledger.data)?ledger.data:[];
   const visibleEntries=entries.filter((e:any)=>ledgerOperationMatches(e,operationQuery));
+  const currentQuestionMissing=ask!==null&&!ledger.error&&!!ledger.data&&!entries.some((entry:any)=>entry.id===ask);
+  const cancelQuestion=()=>{
+    if(ask===null || (questionDraft.trim()&&!window.confirm('Отменить вопрос и удалить набранный текст?')))return;
+    returnFocus.current=ask;setQuestionDraft('');setAsk(null);
+  };
   return (
     <main>
       <Back to="work/me" label="Профиль" />
       <div><h1>Финансы</h1><div className="sub">Каждое движение денег — с причиной и заявкой. Непонятно — задайте вопрос прямо по операции.</div></div>
-      {balance.error ? <div className="stack" role="alert"><Loading error={balance.error}/><button type="button" className="btn ghost small" onClick={()=>void balance.reload()}>Повторить загрузку баланса</button></div> : !balance.data ? <Loading /> : (
+      {reconnecting&&<p className="note" role="status">Связь восстановлена. Сверяем баланс и операции…</p>}
+      {balance.error ? <div className="stack" role="alert"><Loading error={'Не удалось подтвердить актуальный баланс. '+balance.error}/><button type="button" className="btn ghost small" onClick={()=>void balance.reload()}>Повторить загрузку баланса</button></div> : !balance.data ? <Loading /> : (
         <div className="card">
           <div className="sum total"><span>К выплате</span><span>{rub(balance.data.to_pay)}</span></div>
           <div className="sum"><span>Проводки выплат</span><span>{rub(balance.data.paid)}</span></div>
@@ -503,9 +525,13 @@ function MoneySectionForUser() {
       {(me?.roles.includes('master') || me?.roles.includes('tow')) && <PerformerPeriodFinance />}
       <PointsPref />
       <span className="label">Операции</span>
-      {ledger.error ? <div className="stack" role="alert"><Loading error={ledger.error}/><button type="button" className="btn ghost small" onClick={()=>void ledger.reload()}>Повторить загрузку операций</button></div> : !ledger.data ? <Loading /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
+      {(entries.length>0||operationQuery!==''||ask!==null)&&<label className="stack"><span>Поиск в загруженных операциях</span><input className="field" ref={searchField} disabled={ask!==null} value={operationQuery} onChange={event=>setOperationQuery(event.target.value)} placeholder="Номер операции, заявки или дата"/></label>}
+      {currentQuestionMissing&&<div className="card stack"><p role="status">Операции больше нет в подтверждённом списке. Черновик сохранён, но отправить вопрос без операции нельзя.</p>
+        {questionDraft&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{questionDraft}</p>}
+        <button type="button" className="btn ghost small" onClick={cancelQuestion}>Отменить вопрос</button>
+      </div>}
+      {ledger.error ? <div className="stack" role="alert"><Loading error={'Не удалось подтвердить список операций. '+ledger.error}/><button type="button" className="btn ghost small" onClick={()=>void ledger.reload()}>Повторить загрузку операций</button></div> : !ledger.data ? <Loading /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
         <div className="stack">
-          <label className="stack"><span>Поиск в загруженных операциях</span><input className="field" disabled={ask!==null} value={operationQuery} onChange={event=>setOperationQuery(event.target.value)} placeholder="Номер операции, заявки или дата"/></label>
           <span className="note">Загружено {entries.length} из не более 300 последних операций. Поиск только в этом списке; более ранние операции могут отсутствовать.</span>
           <span className="note" role="status">Найдено: {visibleEntries.length}</span>
           {ask!==null&&<span className="note">Чтобы открыть вопрос по другой операции, сначала завершите или отмените текущий вопрос.</span>}
@@ -524,7 +550,7 @@ function MoneySectionForUser() {
                 <span className="note" style={{ color: 'var(--fg-2)' }}>{e.note || hint}</span>
                 {e.kind==='payout'&&e.note&&<span className="note">{hint}</span>}
                 {e.ticket_id ? <a className="btn ghost small" href={`#/support/${e.ticket_id}`}>Ваш вопрос по операции →</a>
-                  : ask === e.id ? <AskAbout entryId={e.id} onDone={(id) => go(`support/${id}`)} onCancel={() => {returnFocus.current=e.id;setAsk(null);}} />
+                  : ask === e.id ? <AskAbout entryId={e.id} text={questionDraft} setText={setQuestionDraft} onDone={(id) => go(`support/${id}`)} onCancel={cancelQuestion} />
                   : <button id={'ledger-question-'+e.id} className="btn ghost small" disabled={ask!==null} onClick={() => setAsk(e.id)}>Вопрос по операции</button>}
               </div>
             );
@@ -535,9 +561,8 @@ function MoneySectionForUser() {
   );
 }
 
-function AskAbout({ entryId, onDone, onCancel }: { entryId: number; onDone: (ticketId: string) => void; onCancel: () => void }) {
+function AskAbout({ entryId, text, setText, onDone, onCancel }: { entryId: number; text:string; setText:(value:string)=>void; onDone: (ticketId: string) => void; onCancel: () => void }) {
   const { busy, run } = useAction();
-  const [text, setText] = useState('');
   const field=useRef<HTMLTextAreaElement>(null);
   useEffect(()=>{field.current?.focus();},[entryId]);
   return (
@@ -548,7 +573,7 @@ function AskAbout({ entryId, onDone, onCancel }: { entryId: number; onDone: (tic
           const r = await run(() => post('/api/support', { topic: 'Вопрос по операции', text, ledgerEntryId: entryId }), 'Вопрос отправлен — поддержка видит эту операцию');
           if (r) onDone(r.id);
         }}>Отправить</button>
-        <button className="btn ghost small" disabled={busy} onClick={()=>{if(!text.trim()||window.confirm('Отменить вопрос и удалить набранный текст?'))onCancel();}}>Отмена</button>
+        <button className="btn ghost small" disabled={busy} onClick={onCancel}>Отмена</button>
       </div>
     </div>
   );
