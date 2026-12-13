@@ -12,7 +12,7 @@ const latch=()=>{let release;return {promise:new Promise(r=>release=r),release:(
 async function run([width,height],role){
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
- let listMode='first-fail',ticket=latch(),manual=null;const sockets=[];
+ let listMode='first-fail',ticket=latch(),manual=null,manualEntered=null;const sockets=[];
  const listReads=[],writes=[],errors=[];
  const requestAt=(name)=>q=>new URL(q.url()).pathname===name;
  const sample=()=>page.evaluate(()=>{
@@ -36,7 +36,9 @@ async function run([width,height],role){
    if(p==='/api/vehicles'){
     const mode=listMode;listReads.push(mode);
     if(mode==='first-fail'||mode==='socket-fail')return fail();
-    if(mode==='manual'&&manual)await manual.promise;
+    if(mode==='manual'&&manual){
+     const held=manual;manualEntered?.release();await held.promise;
+    }
      if(mode==='partial')return ok({items:cars});
     if(mode==='bad-row')return ok([{...cars[0],brand:{not:'text'}}]);
     if(mode==='empty')return ok([]);
@@ -68,8 +70,11 @@ async function run([width,height],role){
    finally{await el?.dispose();}
   }
   await page.goto(base+'/#/garage');await retry.waitFor();assert.deepEqual(listReads,['first-fail']);
-  manual=latch();listMode='manual';const first=page.waitForRequest(requestAt('/api/vehicles'));
-  await retry.press('Enter');await first;
+  // A request event can fire before this route handler snapshots listMode.
+  // Hold the real manual response before releasing the first socket ticket.
+  manual=latch();manualEntered=latch();listMode='manual';
+  await retry.press('Enter');
+  await Promise.race([manualEntered.promise, page.waitForTimeout(5000).then(()=>{throw new Error('Manual vehicles route did not enter');})]);
   listMode='socket-fail';ticket.release();ticket=null;
   const deadline=Date.now()+3500;
   while(!sockets.length&&Date.now()<deadline)await new Promise(r=>setTimeout(r,25));
