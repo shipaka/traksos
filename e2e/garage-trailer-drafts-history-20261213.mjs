@@ -6,6 +6,7 @@ import {chromium,devices} from 'playwright';
 const source=resolve('web/src/screens/garageTrailers.tsx');
 const nodeRoot=resolve('.');
 const stubApi=`
+export function onEvent(){return ()=>{};}
 export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
 export async function api(method,path,body){
  window.F.calls.push([method,path,body]);
