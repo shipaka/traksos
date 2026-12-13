@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "state": "editorial_only_do_not_import",
+  "inputRef": "998ab7ef9e1dc9fbcf0c56dd3dcdd724acee2788",
+  "inputs": {
+    "main": {
+      "path": "server/data/dtc-editorial/hino-modern-dcu-vcs-cards.json",
+      "blob": "8b823f6ee5582bf0102e3377fb5b988dae4e79f5",
+      "rowsInFile": 45
+    },
+    "supp": {
+      "path": "server/data/dtc-editorial/hino-dcu-vcs-r9r11-cards.json",
+      "blob": "7a858bb9f70960b6e6567a617669f4fad38cb35d",
+      "rowsInFile": 21
+    }
+  },
+  "sources": {
+    "vol2": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "S7-UNAE10C 2/4",
+      "pdfPages": 919,
+      "sha256": "c531648a97706aa10b771091b29e6c5e26d93b7aba2ccae0ee0634442fc1327c",
+      "url": "https://www.5021.tips/ujanja/wp-content/uploads/2023/11/HINO-www.5021.tips_.pdf",
+      "hostKind": "manufacturer_manual_mirror"
+    },
+    "vol3": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "S7-UNAE10C 3/4",
+      "pdfPages": 907,
+      "sha256": "8366e4e9417b050d11f09bfff8ff64a43b90ad099a0584607ac9f227c74f82af",
+      "url": "https://www.tgidirect.com/sqlimages/Hinosc/2014/2014%20Conventional/600series_14MY%20Workshop%20Manual%20INTERACTIVE%20PDF%20May22-Final/pdf/S7-UNAE10C_3.pdf",
+      "hostKind": "manufacturer_manual_mirror"
+    },
+    "MC-10184823-9999": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-15-021",
+      "pdfPages": 9,
+      "sha256": "3f3f305c4c3ae9ad1e11752ad17f66086da161f597499ce5a83a5c522a85b1f0",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    },
+    "MC-10153283-9999": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-18-032",
+      "pdfPages": 10,
+      "sha256": "77beff46af8840460af1e9fa76e36f4c9c45bed68cc9fbb96188112801e35dee",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10153283-9999.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    },
+    "MC-10156477-0001": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-19-008",
+      "pdfPages": 20,
+      "sha256": "62ec96e8eb61974ee0e16e808db177ac2ae2b51c900489c97d34fa39d6b616d7",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10156477-0001.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    },
+    "MC-10145230-9999": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-18-021",
+      "pdfPages": 3,
+      "sha256": "19539ec8885525acd0a8eda7b1f2939dbe359f67bb01a0cabffda06de04b7556",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10145230-9999.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    },
+    "MC-10159331-0001": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-19-012",
+      "pdfPages": 58,
+      "sha256": "363e11b4177b55398313dbdaeb9fffaad8e6e831174d2a33e9bdd0cb8b6cf5c1",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10159331-0001.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    },
+    "MC-10184967-9999": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-16-018",
+      "pdfPages": 2,
+      "sha256": "f828e5c88c426f5c6a56e140a32af7d574eb95dbc781ecc71b99bd57efab5851",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184967-9999.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    },
+    "MC-10184822-9999": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-15-020",
+      "pdfPages": 5,
+      "sha256": "a6b8b315e73ca3f1a40f99a513d3fc823ebff4c2598e91fadbdc77a79fe247a6",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184822-9999.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    },
+    "MC-10184882-9999": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "document": "SB-16-015",
+      "pdfPages": 3,
+      "sha256": "3b06b9a9464579b8da0a1979aee4d63bb7ec5d88eadc52066dc71da14cfbdcad",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10184882-9999.pdf",
+      "hostKind": "NHTSA_copy_of_manufacturer_bulletin"
+    }
+  },
+  "counts": {
+    "dcu_manual_ch5": 28,
+    "dcu_bulletin": 8,
+    "j08e_bulletin": 7,
+    "vcs_bulletin": 1,
+    "hybrid_bulletin": 1,
+    "dcu_recovered_from_other_volume": 3
+  },
+  "sameCodeSeparateSources": {
+    "P204B": [
+      "dcu_manual_ch5",
+      "dcu_bulletin"
+    ],
+    "P208A": [
+      "dcu_manual_ch5",
+      "dcu_bulletin"
+    ],
+    "P208B": [
+      "dcu_manual_ch5",
+      "dcu_bulletin"
+    ],
+    "P20A1": [
+      "dcu_manual_ch5",
+      "dcu_bulletin"
+    ]
+  },
+  "locatorConvention": "1-based physical PDF page; lines are 1-based pdftotext -layout, or OCR lines only where explicitly tagged",
+  "limits": [
+    "pdf headings and table column locators, not operating directions",
+    "identical extracted chapter index in Hino volumes 2/4 and 3/4 (PDF pages 567 and 4); exact ECU and VIN applicability not determined",
+    "do not merge same DTC across revisions, map engine P204F or TC15 to another system, or infer rights from file availability"
+  ],
+  "rows": [
+    {"input":"main","cardIndex":0,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P203D","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-114","position":{"source":"vol2","pdfPage":680,"printed":"5-114","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[14],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":1,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P2044","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-118","position":{"source":"vol2","pdfPage":684,"printed":"5-118","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[19],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":2,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P2045","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-122","position":{"source":"vol2","pdfPage":688,"printed":"5-122","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[23],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":3,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P2047","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-126","position":{"source":"vol2","pdfPage":692,"printed":"5-126","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[26],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":4,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P2048","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-129","position":{"source":"vol2","pdfPage":695,"printed":"5-129","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[30],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":5,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P2049","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-135","position":{"source":"vol2","pdfPage":701,"printed":"5-135","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[36],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":6,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P204B","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-142","position":{"source":"vol2","pdfPage":708,"printed":"5-142","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[40],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":7,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P204C","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-146","position":{"source":"vol2","pdfPage":712,"printed":"5-146","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[44],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":8,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P204D","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-153","position":{"source":"vol2","pdfPage":719,"printed":"5-153","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[50],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":9,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P205B","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-160","position":{"source":"vol2","pdfPage":726,"printed":"5-160","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[56],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":10,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P205C","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-173","position":{"source":"vol2","pdfPage":739,"printed":"5-173","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[62],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":11,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P205D","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-177","position":{"source":"vol2","pdfPage":743,"printed":"5-177","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[68],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":12,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P206A","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-181","position":{"source":"vol2","pdfPage":747,"printed":"5-181","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[72],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":13,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P208A","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-185","position":{"source":"vol2","pdfPage":751,"printed":"5-185","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[75],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":14,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P208B","group":"dcu_manual_ch5","previousLocator":"printed 5-13; procedure 5-190","position":{"source":"vol2","pdfPage":756,"printed":"5-190","lines":[4],"evidence":"procedure_dtc_header"},"table":{"source":"vol2","pdfPage":579,"printed":"5-13","lines":[78],"evidence":"dcu_column_not_ecu"},"engineDisplayCodeInThisTable":"P204F"},
+    {"input":"main","cardIndex":15,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P0071","group":"dcu_manual_ch5","previousLocator":"printed 5-17 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":583,"printed":"5-17","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":16,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P0072","group":"dcu_manual_ch5","previousLocator":"printed 5-32 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":598,"printed":"5-32","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":17,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P0073","group":"dcu_manual_ch5","previousLocator":"printed 5-49 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":608,"printed":"5-42","lines":[4],"evidence":"procedure_dtc_header"},"knownChecklist":{"source":"vol2","pdfPage":615,"printed":"5-49","lines":[4],"evidence":"checklist_header"}},
+    {"input":"main","cardIndex":18,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P142B","group":"dcu_manual_ch5","previousLocator":"printed 5-98 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":654,"printed":"5-88","lines":[4],"evidence":"procedure_dtc_header"},"knownChecklist":{"source":"vol2","pdfPage":664,"printed":"5-98","lines":[4],"evidence":"checklist_header"}},
+    {"input":"main","cardIndex":19,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P208C","group":"dcu_manual_ch5","previousLocator":"printed 5-193 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":759,"printed":"5-193","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":20,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P208D","group":"dcu_manual_ch5","previousLocator":"printed 5-197 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":763,"printed":"5-197","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":21,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P20A0","group":"dcu_manual_ch5","previousLocator":"printed 5-201 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":767,"printed":"5-201","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":22,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P20A1","group":"dcu_manual_ch5","previousLocator":"printed 5-208 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":774,"printed":"5-208","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":23,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P20A2","group":"dcu_manual_ch5","previousLocator":"printed 5-212 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":778,"printed":"5-212","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":24,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P20F4","group":"dcu_manual_ch5","previousLocator":"printed 5-278 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":840,"printed":"5-274","lines":[4],"evidence":"procedure_dtc_header"},"knownChecklist":{"source":"vol2","pdfPage":844,"printed":"5-278","lines":[4],"evidence":"checklist_header"}},
+    {"input":"main","cardIndex":25,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P2201","group":"dcu_manual_ch5","previousLocator":"printed 5-281 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":847,"printed":"5-281","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":26,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"P2202","group":"dcu_manual_ch5","previousLocator":"printed 5-294 (HTML heading/table excerpt)","position":{"source":"vol2","pdfPage":860,"printed":"5-294","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":27,"variant":"HINO 268 WORKSHOP MANUAL DCU CHAPTER 5 (EN01H16F02040F); EXACT EDITION AND ECU PART UNRESOLVED","code":"U029D","group":"dcu_manual_ch5","previousLocator":"printed 5-415 (HTML heading/table excerpt)","position":{"source":"vol3","pdfPage":67,"printed":"5-415","lines":[4],"evidence":"procedure_dtc_header"}},
+    {"input":"main","cardIndex":28,"variant":"US HINO MY2015–2016; SB-15-021 MANUALS S7-LXJE05A/08A AND S7-UNAE11A/12A","code":"P20BD","group":"dcu_bulletin","previousLocator":"p.2","position":{"source":"MC-10184823-9999","pdfPage":2,"printed":null,"lines":[13,16,42],"evidence":"rendered_dtc_heading"},"extraction":"OCR plus visual heading check"},
+    {"input":"main","cardIndex":29,"variant":"US HINO MY2015–2016; SB-15-021 MANUALS S7-LXJE05A/08A AND S7-UNAE11A/12A","code":"P20B9","group":"dcu_bulletin","previousLocator":"p.2","position":{"source":"MC-10184823-9999","pdfPage":2,"printed":null,"lines":[13,17,43],"evidence":"rendered_dtc_heading"},"extraction":"OCR plus visual heading check"},
+    {"input":"main","cardIndex":30,"variant":"US HINO MY2015–2016; SB-15-021 MANUALS S7-LXJE05A/08A AND S7-UNAE11A/12A","code":"P20C1","group":"dcu_bulletin","previousLocator":"p.2","position":{"source":"MC-10184823-9999","pdfPage":2,"printed":null,"lines":[13,18,44],"evidence":"rendered_dtc_heading"},"extraction":"OCR plus visual heading check"},
+    {"input":"main","cardIndex":31,"variant":"US CONVENTIONAL J08E MY2018–2019 / SB-18-032","code":"P2483","group":"j08e_bulletin","previousLocator":"4-1268–1269","position":{"source":"MC-10153283-9999","pdfPage":3,"printed":"4-1266","lines":[3,5],"evidence":"rendered_dtc_heading"},"extraction":"OCR plus visual heading check","previousRange":{"source":"MC-10153283-9999","pdfPages":[5,6],"printed":["4-1268","4-1269"],"evidence":"rendered_continuation"}},
+    {"input":"main","cardIndex":32,"variant":"US CONVENTIONAL J08E MY2017–2020 / SB-19-008","code":"P24FE","group":"j08e_bulletin","previousLocator":"4-1360–1361","position":{"source":"MC-10156477-0001","pdfPage":3,"printed":"4-1360","lines":[4],"evidence":"dtc_heading"},"continuation":{"source":"MC-10156477-0001","pdfPage":4,"printed":"4-1361"}},
+    {"input":"main","cardIndex":33,"variant":"US CONVENTIONAL J08E MY2013–2015; BULLETIN ALSO INDEXES COE J05E / SB-18-021","code":"P2123","group":"j08e_bulletin","previousLocator":"PDF p.3, J08E page","position":{"source":"MC-10145230-9999","pdfPage":3,"printed":null,"lines":[3],"evidence":"rendered_j08e_only"},"extraction":"OCR plus visual heading check"},
+    {"input":"main","cardIndex":34,"variant":"US CONVENTIONAL J08E MY2016–2020 / SB-19-012","code":"P0027","group":"j08e_bulletin","previousLocator":"4-90","position":{"source":"MC-10159331-0001","pdfPage":3,"printed":"4-90","lines":[4],"evidence":"dtc_heading"}},
+    {"input":"main","cardIndex":35,"variant":"US CONVENTIONAL J08E MY2016–2020 / SB-19-012","code":"P0421","group":"j08e_bulletin","previousLocator":"4-486","position":{"source":"MC-10159331-0001","pdfPage":11,"printed":"4-486","lines":[4],"evidence":"dtc_heading"}},
+    {"input":"main","cardIndex":36,"variant":"US CONVENTIONAL J08E MY2016–2020 / SB-19-012","code":"P2458","group":"j08e_bulletin","previousLocator":"4-1228","position":{"source":"MC-10159331-0001","pdfPage":28,"printed":"4-1228","lines":[4],"evidence":"dtc_heading"}},
+    {"input":"main","cardIndex":37,"variant":"US CONVENTIONAL J08E MY2016–2020 / SB-19-012","code":"P24A2","group":"j08e_bulletin","previousLocator":"4-1290","position":{"source":"MC-10159331-0001","pdfPage":45,"printed":"4-1290","lines":[4],"evidence":"dtc_heading"}},
+    {"input":"main","cardIndex":38,"variant":"US HINO COE 155/155H/195/195H MY2013–2017 / SB-16-018","code":"P161F","group":"vcs_bulletin","previousLocator":"PDF p.1","position":{"source":"MC-10184967-9999","pdfPage":1,"printed":null,"lines":[11,19],"evidence":"bulletin_scope"}},
+    {"input":"main","cardIndex":39,"variant":"US HINO 155H/195H MY2013–2016 HYBRID TROUBLESHOOTING / SB-15-020","code":"P0A78","group":"hybrid_bulletin","previousLocator":"PDF p.2; monitor alias TC15","position":{"source":"MC-10184822-9999","pdfPage":2,"printed":null,"lines":[11],"evidence":"rendered_dtc_heading"},"extraction":"OCR plus visual heading check","monitorAliasInThisBulletin":"TC15"},
+    {"input":"main","cardIndex":40,"variant":"US HINO 238/258/268/338 MY2011–2017 / SB-16-015","code":"P142A","group":"dcu_bulletin","previousLocator":"PDF p.1","position":{"source":"MC-10184882-9999","pdfPage":1,"printed":null,"lines":[25,36],"evidence":"bulletin_scope"}},
+    {"input":"main","cardIndex":41,"variant":"US HINO 238/258/268/338 MY2011–2017 / SB-16-015","code":"P204B","group":"dcu_bulletin","previousLocator":"PDF p.1","position":{"source":"MC-10184882-9999","pdfPage":1,"printed":null,"lines":[26],"evidence":"bulletin_scope"}},
+    {"input":"main","cardIndex":42,"variant":"US HINO 238/258/268/338 MY2011–2017 / SB-16-015","code":"P20A1","group":"dcu_bulletin","previousLocator":"PDF p.1","position":{"source":"MC-10184882-9999","pdfPage":1,"printed":null,"lines":[27],"evidence":"bulletin_scope"}},
+    {"input":"main","cardIndex":43,"variant":"US HINO 238/258/268/338 MY2011–2017 / SB-16-015","code":"P208A","group":"dcu_bulletin","previousLocator":"PDF p.1","position":{"source":"MC-10184882-9999","pdfPage":1,"printed":null,"lines":[37],"evidence":"bulletin_scope"}},
+    {"input":"main","cardIndex":44,"variant":"US HINO 238/258/268/338 MY2011–2017 / SB-16-015","code":"P208B","group":"dcu_bulletin","previousLocator":"PDF p.1","position":{"source":"MC-10184882-9999","pdfPage":1,"printed":null,"lines":[38],"evidence":"bulletin_scope"}},
+    {"input":"supp","cardIndex":0,"variant":"S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED","code":"P0562","group":"dcu_recovered_from_other_volume","previousLocator":"5-52","position":{"source":"vol2","pdfPage":618,"printed":"5-52","lines":[4],"evidence":"procedure_dtc_header"},"previousIndexOnly":{"source":"vol3","pdfPage":4,"printed":"5-1","lines":[30],"evidence":"matching_index_here_previously"}},
+    {"input":"supp","cardIndex":1,"variant":"S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED","code":"P068A","group":"dcu_recovered_from_other_volume","previousLocator":"5-75","position":{"source":"vol2","pdfPage":641,"printed":"5-75","lines":[4],"evidence":"procedure_dtc_header"},"previousIndexOnly":{"source":"vol3","pdfPage":4,"printed":"5-1","lines":[37],"evidence":"matching_index_here_previously"}},
+    {"input":"supp","cardIndex":2,"variant":"S7-UNAE10C-3 CHAPTER 5 DCU; EXACT ECU UNRESOLVED","code":"P202E","group":"dcu_recovered_from_other_volume","previousLocator":"5-103","position":{"source":"vol2","pdfPage":669,"printed":"5-103","lines":[4],"evidence":"procedure_dtc_header"},"previousIndexOnly":{"source":"vol3","pdfPage":4,"printed":"5-1","lines":[40],"evidence":"matching_index_here_previously"}}
+  ]
+}
