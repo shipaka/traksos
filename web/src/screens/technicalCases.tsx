@@ -115,7 +115,7 @@ export function RepairCases() {
     <p className="sub">Проверенные кейсы специалистов TrakSOS. Это опыт ремонта конкретной машины, а не заводская инструкция для всех модификаций.</p>
     <form className="compose" onSubmit={(e)=>{e.preventDefault();const next=caseSearchTerm(term);setAppliedTerm(next);void load(next);}}>
       <input className="field" aria-label="Поиск кейса" placeholder="Марка, модель, блок или код" value={term} onChange={(e)=>setTerm(e.target.value)}/>
-      <button className="btn small" disabled={loading||submitting}>{loading?'Загрузка…':'Поиск'}</button>
+      <button className="btn small technical-case-primary technical-case-search" disabled={loading||submitting}>{loading?'Загрузка…':'Поиск'}</button>
     </form>
     {caseSearchTerm(term)!==appliedTerm&&<p className="note">Нажмите «Поиск», чтобы применить новый запрос.</p>}
     <p className="note" role="status" tabIndex={-1} ref={retryFocus.target}>{loading?'Загружаем случаи ремонта…':error?'Поиск не завершён.':`Найдено в текущей выборке: ${currentItems.length}.`} Запрос: {appliedTerm||'все случаи'}.</p>
@@ -178,19 +178,19 @@ export function RepairCases() {
         {submitError&&<div role="alert" className="banner warn">{submitError}{uncertainSubmit&&<> <a href="#/support/new">Обратиться в поддержку</a>. Черновик останется до выхода из этого раздела.</>}</div>}
         <fieldset disabled={submitting||uncertainSubmit} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
         <div className="grid2">
-          <input ref={makeField} aria-invalid={validation&&!!fields.make} aria-describedby={validation&&fields.make?'repair-make-error':undefined} className="field" required maxLength={60} placeholder="Марка" aria-label="Марка" value={value.make} onChange={e=>change('make',e.target.value)} />
-          {validation&&fields.make&&<span id="repair-make-error" className="err">{fields.make}</span>}
-          <input className="field" maxLength={80} placeholder="Модель" aria-label="Модель" value={value.model} onChange={e=>change('model',e.target.value)} />
-          <input ref={yearField} aria-invalid={validation&&!!fields.year} aria-describedby={validation&&fields.year?'repair-year-error':undefined} className="field" inputMode="numeric" maxLength={4} placeholder="Год" aria-label="Год" value={value.productionYear} onChange={e=>change('productionYear',e.target.value.replace(/\D/g,'').slice(0,4))} />
-          {validation&&fields.year&&<span id="repair-year-error" className="err">{fields.year}</span>}
-          <input className="field" maxLength={80} placeholder="Блок управления" aria-label="Блок управления" value={value.ecu} onChange={e=>change('ecu',e.target.value)} />
-          <input className="field" maxLength={35} placeholder="Код ошибки" aria-label="Код ошибки" value={value.code} onChange={e=>change('code',e.target.value)} />
+          <label className="technical-case-field"><span id="repair-make-label">Марка</span><input aria-labelledby="repair-make-label" ref={makeField} aria-invalid={validation&&!!fields.make} aria-describedby={validation&&fields.make?'repair-make-error':undefined} className="field" required maxLength={60} placeholder="Марка" value={value.make} onChange={e=>change('make',e.target.value)} />
+          {validation&&fields.make&&<span id="repair-make-error" className="err">{fields.make}</span>}</label>
+          <label className="technical-case-field">Модель<input className="field" maxLength={80} placeholder="Модель" value={value.model} onChange={e=>change('model',e.target.value)} /></label>
+          <label className="technical-case-field"><span id="repair-year-label">Год</span><input aria-labelledby="repair-year-label" ref={yearField} aria-invalid={validation&&!!fields.year} aria-describedby={validation&&fields.year?'repair-year-error':undefined} className="field" inputMode="numeric" maxLength={4} placeholder="Год" value={value.productionYear} onChange={e=>change('productionYear',e.target.value.replace(/\D/g,'').slice(0,4))} />
+          {validation&&fields.year&&<span id="repair-year-error" className="err">{fields.year}</span>}</label>
+          <label className="technical-case-field">Блок управления<input className="field" maxLength={80} placeholder="Блок управления" value={value.ecu} onChange={e=>change('ecu',e.target.value)} /></label>
+          <label className="technical-case-field">Код ошибки<input className="field" maxLength={35} placeholder="Код ошибки" value={value.code} onChange={e=>change('code',e.target.value)} /></label>
         </div>
-        <textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Симптомы" aria-label="Симптомы" value={value.symptoms} onChange={e=>change('symptoms',e.target.value)} />
-        <textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Что проверяли?" aria-label="Проверки" value={value.checksPerformed} onChange={e=>change('checksPerformed',e.target.value)} />
-        <textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Подтверждённый результат ремонта" aria-label="Результат" value={value.verifiedFix} onChange={e=>change('verifiedFix',e.target.value)} />
-        <textarea className="field" maxLength={800} rows={2} placeholder="Источник: своя практика, дата, особенности (без личных данных)" aria-label="Источник" value={value.provenanceNote} onChange={e=>change('provenanceNote',e.target.value)} />
-        <button className="btn" disabled={submitting||uncertainSubmit}>{submitting?'Отправляем…':'Отправить на проверку'}</button>
+        <label className="technical-case-field">Симптомы<textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Симптомы" value={value.symptoms} onChange={e=>change('symptoms',e.target.value)} /></label>
+        <label className="technical-case-field">Проверки<textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Что проверяли?" value={value.checksPerformed} onChange={e=>change('checksPerformed',e.target.value)} /></label>
+        <label className="technical-case-field">Результат ремонта<textarea className="field" required minLength={15} maxLength={2000} rows={3} placeholder="Подтверждённый результат ремонта" value={value.verifiedFix} onChange={e=>change('verifiedFix',e.target.value)} /></label>
+        <label className="technical-case-field">Источник · необязательно<textarea className="field" maxLength={800} rows={2} placeholder="Источник: своя практика, дата, особенности (без личных данных)" value={value.provenanceNote} onChange={e=>change('provenanceNote',e.target.value)} /></label>
+        <button className="btn technical-case-primary" disabled={submitting||uncertainSubmit}>{submitting?'Отправляем…':'Отправить на проверку'}</button>
         </fieldset>
         {uncertainSubmit&&requestId.current&&<button type="submit" className="btn ghost" disabled={submitting}>Повторить ту же отправку</button>}
       </form>}
@@ -213,7 +213,24 @@ export function TechnicalCasesReview() {
   const [loading,setLoading]=useState(false);
   const retryFocus=useCaseRetryFocus(loading,error);
   const [reviewingId,setReviewingId]=useState<string|null>(null);
-  const [uncertainId,setUncertainId]=useState<string|null>(null);
+  const [uncertainIds,setUncertainIds]=useState<string[]>([]);
+  const [checkingId,setCheckingId]=useState<string|null>(null);
+  const checkLock=useRef(false);
+  const uncertainControls=useRef(new Map<string,HTMLButtonElement>());
+  const confirmedNotice=useRef<HTMLParagraphElement>(null);
+  const focusIntent=useRef<{id:string;origin:HTMLElement}|null>(null);
+  const rememberFocus=(id:string,origin:HTMLElement)=>{
+    if(document.activeElement===origin)focusIntent.current={id,origin};
+  };
+  useLayoutEffect(()=>{
+    const next=focusIntent.current;
+    if(!next||loading||reviewingId||checkingId)return;
+    const target=uncertainIds.includes(next.id)?uncertainControls.current.get(next.id):confirmedNotice.current;
+    if(!target)return;
+    focusIntent.current=null;
+    if(document.activeElement===document.body||document.activeElement===next.origin)target.focus();
+  },[loading,reviewingId,checkingId,uncertainIds,notice]);
+  const clearUncertain=(id:string)=>setUncertainIds(old=>old.filter(item=>item!==id));
   const reviewLock=useRef(false);
   const currentItems=admin&&visibleIdentity===identity?items:[];
 
@@ -242,13 +259,13 @@ export function TechnicalCasesReview() {
     requestSerial.current++;
     retryFocus.reset();
     setVisibleIdentity(identity);setItems([]);setNotes({});
-    setError('');setNotice('');setReviewingId(null);setUncertainId(null);reviewLock.current=false;
+    setError('');setNotice('');setReviewingId(null);setUncertainIds([]);setCheckingId(null);focusIntent.current=null;reviewLock.current=false;checkLock.current=false;
     if(admin)void load();
     else setLoading(false);
   },[identity]); // eslint-disable-line
 
-  const review=async(id:string,approve:boolean)=>{
-    if(!admin||reviewLock.current||reviewingId||uncertainId||loading||currentItems.find(x=>x.id===id)?.author_id===me?.id)return;
+  const review=async(id:string,approve:boolean,origin:HTMLElement)=>{
+    if(!admin||reviewLock.current||checkLock.current||reviewingId||uncertainIds.includes(id)||loading||currentItems.find(x=>x.id===id)?.author_id===me?.id)return;
     const note=(notes[id]??'').trim();
     if(approve&&note.length<10){
       setError('Для одобрения необходимо основание проверки не менее 10 символов.');
@@ -256,6 +273,7 @@ export function TechnicalCasesReview() {
     }
     if(!approve&&!window.confirm('Отклонить технический кейс №'+id+'? '+(note?'Основание: '+note:'Основание не указано.')))return;
     const requestedBy=identity;
+    const originHadFocus=document.activeElement===origin;
     reviewLock.current=true;setReviewingId(id);setError('');setNotice('');
     try{
       const receipt=await post('/api/admin/tech/repair-cases/'+id+'/review',{approve,note});
@@ -267,11 +285,11 @@ export function TechnicalCasesReview() {
       await load();
     }catch(e:any){
       if(identityRef.current===requestedBy){
-        setUncertainId(id);setNotice('Решение по кейсу №'+id+' не подтверждено. Проверяем очередь; повторная запись заблокирована.');
+        if(originHadFocus&&(document.activeElement===document.body||document.activeElement===origin))focusIntent.current={id,origin};
+        setUncertainIds(old=>old.includes(id)?old:[...old,id]);
         const fresh=await load();
         if(identityRef.current!==requestedBy)return;
-        if(fresh?.some(x=>x.id===id)){setUncertainId(null);setNotice('Кейс №'+id+' по свежей очереди ещё ожидает проверки. Проверьте данные перед новым решением.');}
-        else setNotice('Исход решения по кейсу №'+id+' неизвестен. Отсутствие в очереди не доказывает одобрение или отклонение.');
+        if(fresh?.some(x=>x.id===id)){clearUncertain(id);setNotice('Кейс №'+id+' по свежей очереди ещё ожидает проверки. Проверьте данные перед новым решением.');}
       }
     }finally{
       if(identityRef.current===requestedBy){reviewLock.current=false;setReviewingId(null);}
@@ -287,8 +305,27 @@ export function TechnicalCasesReview() {
       <button type="button" className="btn ghost small" ref={retryFocus.button} disabled={loading||!!reviewingId}
         onClick={()=>{retryFocus.begin();void load();}}>Повторить загрузку очереди</button>
     </div>}
-    {notice&&<p role="status" className="note">{notice}</p>}
-    {uncertainId&&<button className="btn ghost small" disabled={loading||!!reviewingId} onClick={async()=>{const id=uncertainId;const requestedBy=identity;const fresh=await load();if(identityRef.current!==requestedBy)return;if(fresh?.some(x=>x.id===id)){setUncertainId(null);setNotice('Кейс №'+id+' ещё ожидает проверки.');}else setNotice('Исход решения по кейсу №'+id+' не подтверждён. Проверьте через администратора.');}}>Сверить очередь повторно</button>}
+    {notice&&<p role="status" className="note" tabIndex={-1} ref={confirmedNotice}>{notice}</p>}
+    {uncertainIds.map(id=><div key={id} className="banner warn stack">
+      <p role="status" className="note">Исход решения по кейсу №{id} не подтверждён. Отсутствие в очереди не доказывает одобрение или отклонение; повторная запись этого решения заблокирована.</p>
+      <button type="button" className="btn ghost small" aria-label={'Сверить очередь повторно · кейс №'+id}
+        ref={node=>{if(node)uncertainControls.current.set(id,node);else uncertainControls.current.delete(id);}}
+        disabled={loading||!!reviewingId||!!checkingId}
+        onClick={async e=>{
+          if(checkLock.current||reviewLock.current)return;
+          rememberFocus(id,e.currentTarget);
+          const requestedBy=identity;
+          checkLock.current=true;setCheckingId(id);
+          try{
+            const fresh=await load();
+            if(identityRef.current===requestedBy&&fresh?.some(x=>x.id===id)){
+              clearUncertain(id);setNotice('Кейс №'+id+' ещё ожидает проверки. Проверьте данные перед новым решением.');
+            }
+          }finally{
+            if(identityRef.current===requestedBy){checkLock.current=false;setCheckingId(null);}
+          }
+        }}>Сверить очередь повторно</button>
+    </div>)}
     {loading&&<div className="empty" role="status">Обновляем очередь технических кейсов…</div>}
     {!currentItems.length&&!loading&&!error&&<div className="empty" tabIndex={-1} ref={retryFocus.target}>Кейсов на проверке нет</div>}
     {currentItems.map((item,index)=><section key={item.id} className="card stack" style={{overflowWrap:'anywhere',minWidth:0}}>
@@ -300,14 +337,14 @@ export function TechnicalCasesReview() {
       <span className="label">Исправление</span><p style={{whiteSpace:'pre-wrap'}}>{item.verified_fix}</p>
       <span className="note">{item.provenance_note}</span>
       <textarea className="field" placeholder="Основание решения (обязательно для одобрения)" aria-label={'Основание проверки '+item.id}
-        maxLength={1000} disabled={!!reviewingId||!!uncertainId||item.author_id===me?.id}
+        maxLength={1000} disabled={!!reviewingId||uncertainIds.includes(item.id)||item.author_id===me?.id}
         value={notes[item.id]??''} onChange={(e)=>setNotes(x=>({...x,[item.id]:e.target.value}))}/>
       <span className="note">Для одобрения — не менее 10 символов. Для отклонения укажите причину, если она известна.</span>
       <div className="row">
-        <button className="btn" disabled={loading||!!reviewingId||!!uncertainId||item.author_id===me?.id||(notes[item.id]??'').trim().length<10}
-          onClick={()=>void review(item.id,true)}>{reviewingId===item.id?'Проверяем…':'Одобрить'}</button>
-        <button className="btn ghost" disabled={loading||!!reviewingId||!!uncertainId||item.author_id===me?.id}
-          onClick={()=>void review(item.id,false)}>Отклонить</button>
+        <button className="btn technical-case-primary" disabled={loading||!!reviewingId||!!checkingId||uncertainIds.includes(item.id)||item.author_id===me?.id||(notes[item.id]??'').trim().length<10}
+          onClick={e=>void review(item.id,true,e.currentTarget)}>{reviewingId===item.id?'Проверяем…':'Одобрить'}</button>
+        <button className="btn ghost" disabled={loading||!!reviewingId||!!checkingId||uncertainIds.includes(item.id)||item.author_id===me?.id}
+          onClick={e=>void review(item.id,false,e.currentTarget)}>Отклонить</button>
       </div>
     </section>)}
   </main>;
