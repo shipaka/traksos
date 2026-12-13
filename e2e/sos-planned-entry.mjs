@@ -121,3 +121,6 @@ try {
     } finally { await context.close(); await browser.close(); browser=undefined; }
   }
 } finally { await browser?.close(); server.close(); }
+
+// Keep the planned-price lapse checks in the normal platform browser CI.
+await import('./planned-price-live-cutoff-20261212.mjs');

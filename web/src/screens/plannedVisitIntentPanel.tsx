@@ -1,12 +1,14 @@
-import {useEffect,useRef,useState} from 'react';
-import {get,post} from '../api.ts';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {ApiError,get,post} from '../api.ts';
 import {SERVICES} from '../dict.ts';
 import {Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {PlannedCandidatePicker} from './plannedVisitNegotiationPanel.tsx';
 import {checkDecision,checkPage,checkReceipt,checkVehicles,labels,supported,utc,type Filter,type Item,type Page,type Vehicle} from './plannedVisitIntentValidation.ts';
 
 const root='/api/planned-visits/intents';
+const rejectedBeforeWrite=new Set(['validation','bad_planned_id','bad_planned_service','bad_planned_key','bad_planned_time']);
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 type Decision={id:string;version:number;allow:boolean};
 export function PlannedVisitIntentPanel(props:{userId:string;owner:boolean;onNegotiated?:()=>void}){
@@ -23,8 +25,41 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
   const [online,setOnline]=useState(()=>navigator.onLine);
   const requestRef=useRef<{vehicleId:string;service:string;startsAt:string;endsAt:string;requestKey:string}|null>(null);
   const lock=useRef(false),alive=useRef(true);
+  const targetAfterRead=(target:HTMLElement|null,initiator:HTMLElement)=>{
+    const active=document.activeElement;
+    if(target&&(!active||active===document.body||active===initiator)){
+      target.focus({preventScroll:true});keepQueueControlVisible(target);
+    }
+  };
+  const pageHeading=useRef<HTMLHeadingElement>(null),vehicleField=useRef<HTMLSelectElement>(null);
+  const pageInitiator=useRef<HTMLElement|null>(null),carInitiator=useRef<HTMLElement|null>(null);
+  useLayoutEffect(()=>{
+    if(!list.loading&&pageInitiator.current){
+      if(list.data)targetAfterRead(pageHeading.current,pageInitiator.current);
+      pageInitiator.current=null;
+    }
+  },[list.loading,list.data]);
+  useLayoutEffect(()=>{
+    if(!cars.loading&&carInitiator.current){
+      if(cars.data)targetAfterRead(vehicleField.current,carInitiator.current);
+      carInitiator.current=null;
+    }
+  },[cars.loading,cars.data]);
+  useEffect(()=>{
+    if(!decision||busy||list.loading||!list.data)return;
+    const updated=list.data.items.find(x=>x.id===decision.id);
+    // Absence from the page is not proof of a server decision.
+    if(!updated||(updated.version===decision.version&&updated.status==='awaiting_owner'))return;
+    setDecision(null);setError('');setNotice('Обращение изменилось на сервере: '+labels[updated.status]+'. Прежнее решение больше не отправляется.');
+  },[decision,busy,list.loading,list.data]);
   useEffect(()=>{alive.current=true;const sync=()=>setOnline(navigator.onLine);window.addEventListener('online',sync);window.addEventListener('offline',sync);sync();return()=>{alive.current=false;window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};},[]);
   const startUtc=utc(start),endUtc=utc(end);
+  const intervalError= start&&end?
+    (!startUtc||!endUtc?'Укажите существующие даты и время.':
+      Date.parse(startUtc)<=Date.now()?'Начало должно быть в будущем.':
+      Date.parse(endUtc)<=Date.parse(startUtc)?'Конец интервала должен быть позже начала.':
+      Date.parse(endUtc)-Date.parse(startUtc)>48*3600000?'Интервал не должен превышать 48 часов.':''):'';
+
   const valid=!!vehicle&&!!cars.data?.some(x=>x.id===vehicle)&&!!startUtc&&!!endUtc&&
     Date.parse(startUtc)>Date.now()&&Date.parse(endUtc)>Date.parse(startUtc)&&Date.parse(endUtc)-Date.parse(startUtc)<=48*3600000;
   async function send(){
@@ -41,7 +76,15 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
       requestRef.current=null;setPending(false);setStart('');setEnd('');
       setNotice('Предварительное обращение сохранено. Выезд ещё не согласован.');
       await list.reload();
-    }catch(e){if(alive.current){setError(e instanceof Error?e.message:'Результат не подтверждён. Повторите тот же запрос.');await list.reload();}}
+    }catch(e){if(alive.current){
+      if(e instanceof ApiError&&e.status===400&&rejectedBeforeWrite.has(e.code)){
+        requestRef.current=null;setPending(false);
+        setError(e.message+' Обращение не сохранено. Исправьте данные и отправьте снова.');
+      }else{
+        setError(e instanceof Error?e.message:'Результат не подтверждён. Повторите тот же запрос.');
+        await list.reload();
+      }
+    }}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
   async function decide(item?:Item,allow?:boolean){
@@ -57,20 +100,21 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
     finally{if(alive.current){await list.reload();if(alive.current)setBusy(false);}lock.current=false;}
   }
   return <section className="card stack" aria-label="Плановые обращения">
-    <h2>Записаться на время</h2>
+    <h2 tabIndex={-1}>Записаться на время</h2>
     <p className="note">Пилот предварительного планирования. Пока запрос доступен только клиенту и владельцу автопарка; специалисту не отправляется. Не является бронью или платной заявкой. Для срочной помощи используйте SOS.</p>
     <form className="stack" onSubmit={e=>{e.preventDefault();void send();}}>
       <fieldset disabled={busy||pending||!!decision} className="stack" style={{minWidth:0,border:0,padding:0,margin:0}}>
-        <label className="stack">Машина<select className="field" required value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)}>
+        <label className="stack">Машина<select ref={vehicleField} aria-label="Машина" className="field" required value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)}>
           <option value="">Выберите машину из гаража</option>
           {(cars.data??[]).map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}
         </select></label>
-        {cars.error&&<p role="alert">Не удалось загрузить машины</p>}
+        {cars.error&&<div className="stack"><p role="alert">Не удалось загрузить машины</p><button type="button" className="btn ghost small" onClick={e=>{carInitiator.current=e.currentTarget;void cars.reload();}}>Повторить загрузку машин</button></div>}
         <label className="stack">Специалист<select className="field" value={service} onChange={e=>setService(e.currentTarget.value)}>
           {supported.map(id=><option value={id} key={id}>{SERVICES[id]?.name??id}</option>)}
         </select></label>
         <label className="stack">Начало желаемого интервала (МСК)<input className="field" type="datetime-local" value={start} onChange={e=>setStart(e.currentTarget.value)} required style={{minWidth:0,maxWidth:'100%'}}/></label>
-        <label className="stack">Конец желаемого интервала (МСК)<input className="field" type="datetime-local" value={end} onChange={e=>setEnd(e.currentTarget.value)} required style={{minWidth:0,maxWidth:'100%'}}/></label>
+        <label className="stack">Конец желаемого интервала (МСК)<input className="field" type="datetime-local" value={end} onChange={e=>setEnd(e.currentTarget.value)} aria-invalid={!!intervalError} aria-describedby={intervalError?'planned-interval-error':undefined} required style={{minWidth:0,maxWidth:'100%'}}/></label>
+        {intervalError&&<p id="planned-interval-error" role="alert">{intervalError}</p>}
         <p className="note">Укажите будущий интервал до 48 часов. Это желаемое окно, не подтверждённая длительность работ.</p>
       </fieldset>
       <button className="btn" type="submit" disabled={busy||!online||!!decision||(!valid&&!pending)}>{pending?'Повторить тот же запрос':'Сохранить предварительное обращение'}</button>
@@ -79,7 +123,7 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
     {!online&&<p role="status">Нет сети. Отправка станет доступна после восстановления соединения.</p>}
     {decision&&!busy&&<div className="stack"><p className="note">Результат решения не подтверждён. Повтор отправит тот же вариант и версию обращения.</p><button className="btn" type="button" disabled={!online} onClick={()=>void decide()}>Повторить то же решение</button><button className="btn ghost small" type="button" onClick={()=>{setDecision(null);setError('Решение не подтверждено. Проверьте текущий статус перед новым действием.');void list.reload();}}>Проверить статус без повтора</button></div>}
     {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
-    <h3>Мои плановые обращения</h3>
+    <h3 ref={pageHeading} tabIndex={-1}>Мои плановые обращения</h3>
     <label className="stack">Статус<select className="field" value={filter} disabled={busy} onChange={e=>{setFilter(e.currentTarget.value as Filter);setPage(1);}}>
       <option value="all">Все</option>{Object.entries(labels).map(([v,label])=><option value={v} key={v}>{label}</option>)}
     </select></label>
@@ -98,9 +142,9 @@ function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;on
         </div>}
       </article>)}
       <div className="row" style={{flexWrap:'wrap'}}>
-        <button type="button" className="btn ghost small" disabled={busy||page===1} onClick={()=>setPage(p=>p-1)}>Назад</button>
+        <button type="button" className="btn ghost small" disabled={busy||page===1} onClick={e=>{pageInitiator.current=e.currentTarget;setPage(p=>p-1);}}>Назад</button>
         <span>Страница {page}</span>
-        <button type="button" className="btn ghost small" disabled={busy||page>=10000||!list.data.hasMore} onClick={()=>setPage(p=>p+1)}>Далее</button>
+        <button type="button" className="btn ghost small" disabled={busy||page>=10000||!list.data.hasMore} onClick={e=>{pageInitiator.current=e.currentTarget;setPage(p=>p+1);}}>Далее</button>
       </div>
     </>}
   </section>;

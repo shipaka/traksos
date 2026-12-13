@@ -1,8 +1,8 @@
 import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
-import { useEffect, useRef, useState } from 'react';
-import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken, ApiError } from '../api.ts';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken, getSessionEpoch, ApiError } from '../api.ts';
 
 const ENTRY_KIND: Record<string, string> = {
   earning: 'Начислено за заявку', payout: 'Выплата', adjustment: 'Корректировка', refund_charge: 'Удержание за возврат',
@@ -11,6 +11,8 @@ const ENTRY_KIND: Record<string, string> = {
 import { useLoad, useAction, useMe, Loading, Back, go } from '../ui.tsx';
 import {SupportDiagnosticThreadPanel} from './supportDiagnosticThreadPanel.tsx';
 import {readDiagnosticOrigin,diagnosticOriginQuery,type DiagnosticOrigin} from './supportDiagnosticOrigin.ts';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
+import {rememberSupportList,restoredSupportList} from './supportListReturn20261213.ts';
 
 /** A completed old-session request may not navigate or broadcast in a new one. */
 function useSupportSessionAlive() {
@@ -148,12 +150,14 @@ export function SupportThread({ id }: { id: string }) {
 function SupportThreadSession({ id }: { id: string }) {
   const alive = useSupportSessionAlive();
   const { me, mode } = useMe();
-  const th = useLoad(async () => {
-    const value = await get(`/api/support/${id}`);
-    if (!value || !Array.isArray(value.messages) || !value.messages.every((m: any) => m && typeof m.body === 'string') || !['open','closed'].includes(value.status))
+  const readThread = async () => {
+    const value = await get(`/api/support/${encodeURIComponent(id)}`);
+    if (!value || (value.id!=null&&value.id!==id) || !Array.isArray(value.messages) ||
+      !value.messages.every((m: any) => m && typeof m.body === 'string') || !['open','closed'].includes(value.status))
       throw Error('Некорректный ответ переписки');
     return value;
-  }, [id], (e) => (e.type === 'support' && e.ticketId === id) || e.type === 'connection_restored');
+  };
+  const th = useLoad(readThread, [id], (e) => (e.type === 'support' && e.ticketId === id) || e.type === 'connection_restored');
   useEffect(() => {
     const refresh = () => void th.reload();
     window.addEventListener('online', refresh);
@@ -165,8 +169,90 @@ function SupportThreadSession({ id }: { id: string }) {
   const closingRef = useRef(false);
   const closedRef = useRef(false);
   const [closedConfirmed, setClosedConfirmed] = useState(false);
-  const sessionToken = useRef(getToken());
-  const current = () => alive.current && !!sessionToken.current && getToken() === sessionToken.current;
+  const sessionToken = useRef(getToken()), sessionEpoch=useRef(getSessionEpoch());
+  const current = () => alive.current && !!sessionToken.current && getToken() === sessionToken.current&&getSessionEpoch()===sessionEpoch.current;
+  const [closePhase,setClosePhase]=useState<'idle'|'posting'|'verify'|'checking'>('idle');
+  const [closeNote,setCloseNote]=useState('');
+  const closeBlocked=closePhase!=='idle';
+  const closeTrigger=useRef<HTMLButtonElement>(null),verifyTrigger=useRef<HTMLButtonElement>(null);
+  const closeFeedback=useRef<HTMLParagraphElement>(null);
+  const closeFocusOrigin=useRef<HTMLButtonElement|null>(null);
+  const rememberCloseFocus=(event:MouseEvent<HTMLButtonElement>)=>{
+    const button=event.currentTarget;
+    closeFocusOrigin.current=event.detail===0&&document.activeElement===button?button:null;
+  };
+  useEffect(()=>{
+    const cancel=(e:FocusEvent)=>{
+      if(closeFocusOrigin.current&&e.target!==closeFocusOrigin.current)closeFocusOrigin.current=null;
+    };
+    document.addEventListener('focusin',cancel);
+    return ()=>document.removeEventListener('focusin',cancel);
+  },[]);
+  useLayoutEffect(()=>{
+    const source=closeFocusOrigin.current;
+    if(!source)return;
+    if(closePhase==='posting'||closePhase==='checking'){
+      // The focused action stays mounted while pending, but its label and
+      // surrounding layout change. Keep it above mobile chrome after that
+      // render, including when native focus did not scroll it fully.
+      if(document.activeElement===source)keepQueueControlVisible(source);
+      return;
+    }
+    closeFocusOrigin.current=null;
+    const active=document.activeElement;
+    if(active!==source&&!(active===document.body&&(!source.isConnected||source.disabled)))return;
+    const target=closePhase==='verify'?verifyTrigger.current
+      :closedConfirmed||th.data?.status==='closed'?closeFeedback.current
+      :closeTrigger.current?.disabled?closeFeedback.current:closeTrigger.current;
+    if(!target?.isConnected)return;
+    target.focus({preventScroll:true});
+    keepQueueControlVisible(target);
+  },[closePhase,closedConfirmed,th.data?.status,closeNote]);
+  useEffect(()=>{
+    // Closure is terminal. A normal reconnect may also confirm the result.
+    if(th.data?.status==='closed'&&(closePhase==='verify'||closePhase==='checking')&&current()){
+      const verify=verifyTrigger.current;
+      if(verify&&document.activeElement===verify&&verify.matches(':focus-visible'))closeFocusOrigin.current=verify;
+      closedRef.current=true;setClosedConfirmed(true);setClosePhase('idle');setCloseNote('Состояние подтверждено: обращение закрыто.');
+    }
+  },[th.data,closePhase]);
+  async function closeTicket(event:MouseEvent<HTMLButtonElement>){
+    if(closingRef.current||sendingRef.current||closedRef.current||!current()||busy||th.error||text.trim()||closeBlocked)return;
+    rememberCloseFocus(event);
+    closingRef.current=true;setClosePhase('posting');setCloseNote('');
+    try{
+      const answer=await post(`/api/support/${encodeURIComponent(id)}/close`);
+      if(!current())return;
+      if(answer?.status!=='closed'||(answer.id!=null&&answer.id!==id)){
+        setClosePhase('verify');setCloseNote('Закрытие не подтверждено. Проверьте состояние обращения перед повтором.');return;
+      }
+      closedRef.current=true;setClosedConfirmed(true);setClosePhase('idle');setCloseNote('Обращение закрыто.');
+      void th.reload();
+    }catch(error){
+      if(!current())return;
+      const uncertain=!(error instanceof ApiError)||error.status===0||error.status>=500||error.status===408||error.status===409||error.status===429;
+      setClosePhase(uncertain?'verify':'idle');
+      setCloseNote(uncertain?'Закрытие не подтверждено. Проверьте состояние обращения перед повтором.':
+        'Обращение не закрыто: '+(error instanceof Error?error.message:'операция отклонена'));
+    }finally{closingRef.current=false;}
+  }
+  async function verifyClose(event:MouseEvent<HTMLButtonElement>){
+    if(closingRef.current||!current()||closePhase!=='verify')return;
+    rememberCloseFocus(event);
+    closingRef.current=true;setClosePhase('checking');
+    try{
+      const actual=await readThread();
+      if(!current()||closedRef.current)return;
+      if(actual.status==='closed'){
+        closedRef.current=true;setClosedConfirmed(true);setCloseNote('Состояние подтверждено: обращение закрыто.');
+      }else{
+        setCloseNote('Обращение ещё открыто. Теперь можно закрыть его вручную.');
+      }
+      setClosePhase('idle');void th.reload();
+    }catch{
+      if(current()&&!closedRef.current){setClosePhase('verify');setCloseNote('Не удалось проверить состояние обращения. Закрытие по-прежнему не подтверждено.');}
+    }finally{closingRef.current=false;}
+  }
   const box = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
   const lastMessageCount = useRef(0);
@@ -197,14 +283,14 @@ function SupportThreadSession({ id }: { id: string }) {
   const isOpen = t.status === 'open' && !closedConfirmed;
   const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
   return (
-    <main>
+    <main className="support-thread">
       <Back to={backTo} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
           <h1>№{t.number} · {t.topic}</h1>
           <div className="sub">{fmtTime(t.createdAt)}{t.order ? ` · заявка №${t.order.number}` : ''}{t.delivery?.number != null ? ` · доставка №${t.delivery.number}` : ''}</div>
         </div>
-        <span className={`pill ${isOpen ? 'accent' : ''}`}>{isOpen ? 'Открыто' : 'Закрыто'}</span>
+        <span className={`pill ${!isOpen?'':closeBlocked?'warn':'accent'}`}>{!isOpen?'Закрыто':closeBlocked?'Статус уточняется':'Открыто'}</span>
       </div>
       {th.error && <div role="alert" className="stack">
         <span className="note">Не удалось обновить переписку. Показаны последние полученные сообщения.</span>
@@ -240,7 +326,7 @@ function SupportThreadSession({ id }: { id: string }) {
         {isOpen && (
           <form className="compose" onSubmit={async (e) => {
             e.preventDefault();
-            if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || !text.trim() || text.length > 2000) return;
+            if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || closeBlocked || !text.trim() || text.length > 2000) return;
             sendingRef.current = true;
             const submitted = text;
             try {
@@ -254,8 +340,8 @@ function SupportThreadSession({ id }: { id: string }) {
               // never auto-POST the same message a second time.
             } finally { sendingRef.current = false; }
           }}>
-            <input className="field" aria-label="Сообщение поддержке" aria-describedby="support-message-limit" placeholder="Сообщение" maxLength={2000} disabled={busy && closingRef.current} value={text} onChange={(e) => setText(e.target.value)} />
-            <button type="submit" className="btn small" aria-label="Отправить сообщение" disabled={busy || !text.trim() || text.length > 2000}>➤</button>
+            <input className="field" aria-label="Сообщение поддержке" aria-describedby="support-message-limit" placeholder="Сообщение" maxLength={2000} disabled={closeBlocked} value={text} onChange={(e) => setText(e.target.value)} />
+            <button type="submit" className="btn small" aria-label="Отправить сообщение" disabled={busy || closeBlocked || !text.trim() || text.length > 2000}>➤</button>
           </form>
         )}
         {isOpen && <span id="support-message-limit" className="note">{text.length} / 2000 символов</span>}
@@ -263,22 +349,19 @@ function SupportThreadSession({ id }: { id: string }) {
         {!isOpen && text && <div className="stack"><p role="status">Обращение закрыто. Неотправленный текст можно скопировать для нового обращения.</p><textarea className="field" aria-label="Неотправленный черновик" readOnly value={text}/></div>}
       </div>
       {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
-        <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && isOpen}/>}
+        <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && isOpen && !closeBlocked}/>}
       {isOpen && text.trim() && <p className="note">Перед закрытием отправьте или очистите черновик сообщения.</p>}
       {isOpen && th.error && <p className="note">Перед закрытием обновите переписку и проверьте её статус.</p>}
-      {isOpen && <button type="button" className="btn ghost" disabled={busy || !!th.error || !!text.trim()} onClick={async () => {
-        if (closingRef.current || sendingRef.current || closedRef.current || !current() || busy || th.error || text.trim()) return;
-        closingRef.current = true;
-        try {
-          const closed = await run(() => post(`/api/support/${id}/close`), 'Обращение закрыто');
-          if (closed && current()) {
-            closedRef.current = true;
-            setClosedConfirmed(true);
-            void th.reload();
-          }
-        } finally { closingRef.current = false; }
-      }}>{staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}</button>}
-      {(t.status === 'closed' || closedConfirmed) && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : courierDelivery?'support/new?delivery='+encodeURIComponent(courierDelivery):'support/new')}>Новое обращение</button>}
+      {closeNote&&<p ref={closeFeedback} tabIndex={-1} role={closePhase==='verify'?'alert':'status'} className="note support-thread-close-feedback">{closeNote}</p>}
+      {(closePhase==='verify'||closePhase==='checking')&&<button type="button" ref={verifyTrigger} className="btn ghost small"
+        aria-disabled={closePhase==='checking'||undefined} onClick={e=>void verifyClose(e)}>Проверить состояние обращения</button>}
+      {closePhase==='checking'&&<p role="status">Проверяем состояние обращения…</p>}
+      {isOpen && <button type="button" ref={closeTrigger} className="btn ghost"
+        aria-disabled={closePhase==='posting'||undefined} disabled={closePhase==='verify'||closePhase==='checking'||busy||!!th.error||!!text.trim()}
+        onClick={e=>void closeTicket(e)}>
+        {closePhase==='posting'?'Закрываем…':staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}
+      </button>}
+      {(t.status === 'closed' || closedConfirmed) && <button type="button" className="btn ghost support-thread-new-action" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : courierDelivery?'support/new?delivery='+encodeURIComponent(courierDelivery):'support/new')}>Новое обращение</button>}
     </main>
   );
 }
@@ -300,24 +383,31 @@ const supportSlaTime = new Intl.DateTimeFormat('ru-RU',{
 });
 
 function SupportPagedList({staff}:{staff:boolean}){
-  const [status,setStatus]=useState<SupportStatus>('open');
-  const [page,setPage]=useState(1);
-  const [draft,setDraft]=useState('');
-  const [number,setNumber]=useState('');
-  const [overdue,setOverdue]=useState(false);
+  const {me,mode}=useMe();
+  const scope=JSON.stringify([me?.id,mode,staff,getSessionEpoch()]);
+  return <SupportPagedListSession key={scope} staff={staff} scope={scope}/>;
+}
+function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
+  const [restored]=useState(()=>restoredSupportList(scope));
+  const [status,setStatus]=useState<SupportStatus>(restored?.status??'open');
+  const [page,setPage]=useState(restored?.page??1);
+  const [draft,setDraft]=useState(restored?.draft??'');
+  const [number,setNumber]=useState(restored?.number??'');
+  const [overdue,setOverdue]=useState(restored?.overdue??false);
+  const [returnHref,setReturnHref]=useState(restored?.href??null);
   const [pageFocus,setPageFocus]=useState(false);
   const searchRef=useRef<HTMLInputElement>(null);
   const cleanNumber=(value:string)=>value.replace(/^0+(?=\d)/,'');
-  const apply=(value:string)=>{setPageFocus(false);setNumber(value);setPage(1);};
-  const select=(next:SupportStatus)=>{if(next===status)return;setPageFocus(false);setStatus(next);setPage(1);setOverdue(false);};
-  const move=(next:number)=>{if(next===page)return;setPageFocus(true);setPage(next);};
+  const apply=(value:string)=>{setReturnHref(null);setPageFocus(false);setNumber(value);setPage(1);};
+  const select=(next:SupportStatus)=>{if(next===status)return;setReturnHref(null);setPageFocus(false);setStatus(next);setPage(1);setOverdue(false);};
+  const move=(next:number)=>{if(next===page)return;setReturnHref(null);setPageFocus(true);setPage(next);};
   return <div className="stack support-ticket-queue">
     <div className="grid2" role="group" aria-label="Статус обращений">
       <button type="button" className="seg support-list-filter" aria-pressed={status==='open'} onClick={()=>select('open')}>Открытые</button>
       <button type="button" className="seg support-list-filter" aria-pressed={status==='closed'} onClick={()=>select('closed')}>Закрытые</button>
     </div>
     {status==='open'&&<label className="row"><input type="checkbox" checked={overdue}
-      onChange={e=>{setPageFocus(false);setOverdue(e.target.checked);setPage(1);}}/> Только просроченные</label>}
+      onChange={e=>{setReturnHref(null);setPageFocus(false);setOverdue(e.target.checked);setPage(1);}}/> Только просроченные</label>}
     <form className="stack" onSubmit={e=>{e.preventDefault();apply(cleanNumber(draft));}}>
       <label className="stack">Номер обращения, заявки или доставки
         <input ref={searchRef} className="field" type="search" inputMode="numeric" value={draft}
@@ -331,11 +421,18 @@ function SupportPagedList({staff}:{staff:boolean}){
       {cleanNumber(draft)!==number&&<span className="note" role="status">Новый номер ещё не применён. Нажмите «Найти».</span>}
     </form>
     <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue])}
-      staff={staff} status={status} page={page} number={number} overdue={overdue} move={move} focusOnLoad={pageFocus} onFocused={()=>setPageFocus(false)}/>
+      staff={staff} status={status} page={page} number={number} overdue={overdue} move={move} focusOnLoad={pageFocus} onFocused={()=>setPageFocus(false)}
+      returnHref={returnHref} onReturnHandled={()=>setReturnHref(null)}
+      remember={href=>rememberSupportList(scope,{status,page,draft,number,overdue,href})}/>
   </div>;
 }
 
-function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,onFocused}:{staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;move:(n:number)=>void;focusOnLoad:boolean;onFocused:()=>void}){
+function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,onFocused,returnHref,onReturnHandled,remember}:{
+  staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;move:(n:number)=>void;
+  focusOnLoad:boolean;onFocused:()=>void;returnHref:string|null;onReturnHandled:()=>void;remember:(href:string)=>void
+}){
+  const rowHost=useRef<HTMLDivElement>(null);
+  const [previousMissing,setPreviousMissing]=useState(false);
   const [revision,setRevision]=useState(0);
   const [result,setResult]=useState<{revision:number;data:SupportPage|null;error:boolean}|null>(null);
   const statusRef=useRef<HTMLParagraphElement>(null);
@@ -369,14 +466,21 @@ function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,o
   useEffect(()=>{
     if(!result||refreshing)return;
     const origin=retryOrigin.current;
-    if(origin){
-      retryOrigin.current=null;
-      if(document.activeElement===origin||document.activeElement===document.body){
-        (result.error?retryRef.current:statusRef.current)?.focus();
+    if(origin)retryOrigin.current=null;
+    if(returnHref&&!result.error&&result.data){
+      const row=Array.from(rowHost.current?.querySelectorAll<HTMLAnchorElement>('a')??[]).find(a=>a.getAttribute('href')===returnHref);
+      if(!row)setPreviousMissing(true);
+      if(document.activeElement===document.body||document.activeElement===origin){
+        const target=row??statusRef.current;
+        target?.focus();
+        if(target)keepQueueControlVisible(target);
       }
+      onReturnHandled();return;
     }
+    if(origin&&(document.activeElement===origin||document.activeElement===document.body))
+      (result.error?retryRef.current:statusRef.current)?.focus();
     if(focusOnLoad&&statusRef.current){statusRef.current.focus();onFocused();}
-  },[focusOnLoad,refreshing,onFocused,result]);
+  },[focusOnLoad,refreshing,onFocused,result,returnHref,onReturnHandled]);
   if(!result)return <Loading/>;
   if(!result.data)return <div className="stack">
     <p ref={statusRef} tabIndex={-1} role="alert">Не удалось загрузить обращения</p>
@@ -390,15 +494,16 @@ function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,o
   return <>
     <p ref={statusRef} tabIndex={-1} className="note" role="status">{outOfRange
       ? <>Страница {page} больше недоступна. Найдено: {total}.</>
-      : <>Найдено: {total} · страница {page} из {pages}</>}</p>
+      : <>Найдено: {total} · страница {page} из {pages}</>}{previousMissing&&' Ранее открытое обращение больше не в этой выдаче.'}</p>
     {refreshing&&<span className="note" role="status">Обновляем список…</span>}
     {!refreshing&&result.error&&<div className="stack" role="alert"><span>Не удалось обновить список. Показаны последние полученные обращения.</span><button ref={retryRef} type="button" className="btn ghost small" onClick={e=>retry(e.currentTarget)}>Повторить обновление</button></div>}
-    {!outOfRange&&items.length?<div className="rows">{items.map(t=>{
+    {!outOfRange&&items.length?<div className="rows" ref={rowHost}>{items.map(t=>{
       const created=Date.parse(t.created_at);
       const minutes=Number.isFinite(created)?Math.max(0,Math.floor((now-created)/60000)):null;
       const wait=t.first_pending&&t.status==='open'&&minutes!==null;
       const deadline=Date.parse(t.sla_deadline_at??'');
-      return <a key={t.id} href={'#/support/'+encodeURIComponent(t.id)} className="list-item">
+      const href='#/support/'+encodeURIComponent(t.id);
+      return <a key={t.id} href={href} className="list-item" onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={()=>remember(href)}>
         <div className="stack" style={{gap:2}}>
           <b>№{t.number} · {t.topic}{t.order_number? ` · заявка №${t.order_number}`:''}{t.delivery_number!=null?` · доставка №${t.delivery_number}`:''}</b>
           <span className="note">{staff&&(t.name??fmtPhone(t.phone??''))}{staff?' · ':''}{fmtTime(t.updated_at)} · {t.last?.slice(0,60)}</span>

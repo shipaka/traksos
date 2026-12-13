@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="364" viewBox="0 0 360 364" role="img" aria-labelledby="t d">
+<title id="t">OptiRide ECAS: поиск по таблице 24 В</title><desc id="d">Выберите маркировку семейства и версию таблицы. При трёх строках 97/97/3 не подставляйте однозначную расшифровку.</desc>
+<rect width="360" height="364" rx="20" fill="#121d30"/>
+<path d="M180 104v18H89v17m91-17h91v17M89 234v16h91v20m91-36v16h-91" stroke="#90b9ed" stroke-width="2" fill="none"/>
+<g font-family="DejaVu Sans,sans-serif" text-anchor="middle">
+<rect x="17" y="18" width="326" height="86" rx="14" fill="#223955"/>
+<text x="180" y="51" fill="#fff" font-size="21" font-weight="700">WABCO OptiRide ECAS</text>
+<text x="180" y="78" fill="#cfe4ff" font-size="14">CAN II · MM1315 · таблица 24 В</text>
+<rect x="17" y="139" width="144" height="95" rx="14" fill="#164044"/>
+<rect x="178" y="139" width="165" height="95" rx="14" fill="#453031"/>
+<text x="89" y="172" fill="#c5fff3" font-size="13" font-weight="700">Тройка известна?</text>
+<text x="89" y="199" fill="#fff" font-size="13">SPN · SID · FMI</text>
+<text x="89" y="217" fill="#fff" font-size="13">Затем узел и PDF</text>
+<text x="260" y="172" fill="#ffe1cf" font-size="15" font-weight="700">97 / 97 / 3</text>
+<text x="260" y="199" fill="#fff" font-size="13">Три строки · PDF 40</text>
+<text x="260" y="217" fill="#fff" font-size="13">Ручная проверка</text>
+<rect x="17" y="270" width="326" height="67" rx="14" fill="#223955"/>
+<text x="180" y="295" fill="#fff" font-size="15" font-weight="700">Не переносить на таблицу 12 В</text>
+<text x="180" y="319" fill="#cfe4ff" font-size="13">Указатель, не схема ремонта</text>
+</g></svg>

@@ -1,0 +1,728 @@
+{
+  "schema": "climate-format-review/1",
+  "status": "editorial_review_only",
+  "publishable": false,
+  "source": "docs/research/thermo-king-na-alarms-20261211/index.json",
+  "sourceBlob": "b17793b1975ef4226b1b6d2b4a3db48a27716105",
+  "scopes": [
+    [
+      "eberspacher",
+      "Airtronic 2 / Hydronic CS / Hydronic CL",
+      "#1245"
+    ],
+    [
+      "webasto",
+      "Air Top 2000 STC",
+      "#1260"
+    ],
+    [
+      "thermo-king-na",
+      "Thermo King, североамериканская редакция",
+      "#1108"
+    ]
+  ],
+  "edition": "TK 40933-8-CH Rev 15 (Sep 2021)",
+  "sections": {
+    "general": "Общий раздел бюллетеня",
+    "precedent-500": "Precedent 500",
+    "precedent-600-yanmar": "Precedent 600 / Yanmar",
+    "dsr": "DSR"
+  },
+  "routes": [
+    {
+      "printed": "-C-",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "02",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "03",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "04",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "05",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "06",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "07",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "08",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(09)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(10)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "11",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "12",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "13",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "14",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "15",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "157",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "158",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "159",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "16",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "160",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "161",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "163",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(17)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(18)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(19)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(20)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(21)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(22)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "23",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "24",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "25",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(26)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(27)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "28",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "29",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "30",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "31",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "32",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "33",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "34",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "35",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(36)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "37",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "38",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "39",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "40",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "41",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "42",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "43",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "44",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "45",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "46",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "47",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "48",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "49",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "50",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "51",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "52",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "528",
+      "section": "precedent-500",
+      "pdfPage": 3,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "529",
+      "section": "precedent-500",
+      "pdfPage": 3,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "53",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "538",
+      "section": "precedent-500",
+      "pdfPage": 3,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "539",
+      "section": "precedent-500",
+      "pdfPage": 3,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "54",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "540",
+      "section": "precedent-500",
+      "pdfPage": 3,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "55",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "56",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "57",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "61",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "62",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "(63)",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "64",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "65",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "66",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "67",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "68",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "70",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "71",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "72",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "73",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "74",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "75",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "76",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "77",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "78",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "79",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "80",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "81",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "82",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "83",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "84",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "85",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "86",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "87",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "89",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "90",
+      "section": "general",
+      "pdfPage": 1,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "91",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "92",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "93",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "94",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "95",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "96",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "97",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "98",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "99",
+      "section": "general",
+      "pdfPage": 2,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "bAt",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "dr1",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "dr2",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "HP",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "LP",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "OL",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "P1E",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "P2E",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "PSE",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    },
+    {
+      "printed": "tP4",
+      "section": "dsr",
+      "pdfPage": 4,
+      "status": "no_vehicle_applicability"
+    }
+  ],
+  "coveredSections": [
+    "dsr",
+    "general",
+    "precedent-500"
+  ]
+}

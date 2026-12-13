@@ -1,15 +1,19 @@
 import {MyWarrantyClaims} from './warrantyClaims.tsx';
+import {clearGaragePending,garageIntentHash,keepGaragePending,readGaragePending,type GarageCreatePayload} from './garageCreatePending20261213.ts';
+import './knownPerformerInvite20261212.css';
 import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type OrderGps} from './orderLocationInput.ts';
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
+import {useGarageDriverAssignment} from './garageDriverAssignment20261213.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError, get, getToken, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
-import {profileFields,profilePatch,profileConflicts} from '../profileRecovery.ts';
-import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
+import {profileFields,profilePatch,profileConflicts,readProfileFields,remainingProfileDraft} from '../profileRecovery.ts';
+import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingList, isOpenBooking } from './base.tsx';
 import { groupClosedCases, closedCaseTimeline } from './fleetArchiveQa20261210.ts';
+import {archiveStepMatches,noArchiveFilters,type ArchiveFilters} from './clientArchiveFilters20261213.ts';
 import { DriverRules } from './fleet.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
@@ -23,8 +27,10 @@ import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx'
 import { ApprovedOrderTruck } from '../approvedOrderTruck.tsx';
 import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import {decodeCollaborators,previousCallService,confirmedCollaborator,type CollaborationRow} from './clientPerformerRecovery20261209.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
+import {archiveReturnKey,readArchiveReturn,archiveReturnY,archiveEntryKey,readArchiveEntry,readArchiveTabReturn,writeArchiveTabReturn,holdArchiveAnchor} from './clientArchiveReturn20261211.ts';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 import { readTrakbotConsultation, clearTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 import {checkedOrderPricing,vehicleDraft,vehicleDelta,vehicleConflicts} from './fleetGarageQa20261210.ts';
@@ -934,7 +940,6 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
             setVehicleId(id);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');
           }} />
         ) : null}
-        {(() => { const v = vehicles.data?.find((x: any) => x.id === vehicleId); const h = v ? seriesHint(v.brand, v.year) : seriesHint(car.brand, car.year); return h ? <span className="note" style={{ color: 'var(--accent)' }}>{h}</span> : null; })()}
         {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
         <label>Обслуживаемый прицеп (необязательно)
           <select className="field" value={garageTrailerId} disabled={!!(fromConsult||parallelWith||continueFrom)||trailers.loading} onChange={e=>setGarageTrailerId(e.target.value)}>
@@ -1179,23 +1184,210 @@ function NewOrderForAccount({service,formScope,canSwitchSpecialty}:{
 
 type ClientOrdersTab = 'now' | 'my' | 'hist' | 'black';
 const clientOrdersRoutes: Record<ClientOrdersTab,string> = {now:'orders',my:'orders/masters',hist:'orders/history',black:'orders/blacklist'};
+type ClientOrdersSection=ClientOrdersTab|'calendar';
+// The route boundary remounts on navigation. Transfer only an explicit
+// keyboard/AT activation, in memory, to the matching authenticated route.
+let pendingClientOrdersFocus:{userId:string;epoch:ReturnType<typeof getSessionEpoch>;route:string;until:number}|null=null;
 export function Orders({as,calendarDate,calendarPeriod,clientTab='now'}:{as:'client'|'performer';calendarDate?:string;calendarPeriod?:'day'|'week';clientTab?:ClientOrdersTab}) {
   const {me}=useMe();
+  useLayoutEffect(()=>{
+    const request=pendingClientOrdersFocus;
+    if(!request)return;
+    const target=calendarDate!==undefined?'orders/calendar':clientOrdersRoutes[clientTab];
+    if(as!=='client'||request.userId!==(me?.id??'guest')||request.epoch!==getSessionEpoch()||request.until<Date.now()||request.route!==target){
+      pendingClientOrdersFocus=null;return;
+    }
+    // Calendar first canonicalizes its date via location.replace. Focus only
+    // the final route, not a tab that will immediately be unmounted again.
+    if(calendarDate==='')return;
+    pendingClientOrdersFocus=null;
+    if(document.activeElement&&document.activeElement!==document.body)return;
+    document.querySelector<HTMLButtonElement>('main.client-orders-page [role="tablist"][aria-label="Разделы заявок"] [role="tab"][aria-selected="true"]')?.focus();
+  },[as,calendarDate,clientTab,me?.id]);
   if(calendarDate!==undefined)
     return <ClientCalendar key={(me?.id??'guest')+':'+as} userId={me?.id??'guest'} date={calendarDate} as={as} period={calendarPeriod}
       plannedVisitPilotEnabled={as==='client'&&(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true}
       plannedVisitOwner={!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver')}
       plannedVisitNegotiationEnabled={(me as (typeof me & {plannedVisitNegotiationEnabled?:boolean}))?.plannedVisitNegotiationEnabled===true&&(as==='client'?!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver'):!!me&&me.roles.some(role=>role==='master'||role==='tow'))}/>;
-  return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
+  return <OrdersForAccount key={JSON.stringify([me?.id??'guest',as,as==='client'?getSessionEpoch():null])} as={as} userId={me?.id??'guest'} ctab={clientTab}/>;
 }
+const archiveOpenedKey='traksosArchiveOpened20261212';
+const archiveKeyboardReturnKey='traksosArchiveKeyboardReturn20261213';
 function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:string;ctab:ClientOrdersTab}) {
   const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
+  const [tabStop,setTabStop]=useState<ClientOrdersSection>(ctab);
+  const activateSection=(section:ClientOrdersSection,keyboard:boolean)=>{
+    const target=section==='calendar'?'orders/calendar':clientOrdersRoutes[section];
+    pendingClientOrdersFocus=keyboard&&target!==clientOrdersRoutes[ctab]
+      ?{userId,epoch:getSessionEpoch(),route:target,until:Date.now()+10000}:null;
+    go(target);
+  };
   const clientOrdersVisible=as==='client'&&(ctab==='now'||ctab==='hist');
   const readOrders=clientOrdersVisible||(as==='performer'&&tab==='cars');
   const list=usePrivateRead<any[]>(()=>readOrders?get(`/api/orders?as=${as}`):Promise.resolve([]),
-    'orders:'+userId+':'+as+':'+readOrders,e=>readOrders&&e.type==='order');
+    'orders:'+userId+':'+as+':'+readOrders,
+    e=>readOrders&&(e.type==='order'||(clientOrdersVisible&&e.type==='connection_restored'&&e.reconnected===true)),clientOrdersVisible);
   const bookings=usePrivateRead<any[]>(()=>clientOrdersVisible?get('/api/bookings'):Promise.resolve([]),
-    'bookings:'+userId+':'+as+':'+clientOrdersVisible,e=>clientOrdersVisible&&e.type==='booking');
+    'bookings:'+userId+':'+as+':'+clientOrdersVisible,
+    e=>clientOrdersVisible&&(e.type==='booking'||(e.type==='connection_restored'&&e.reconnected===true)),clientOrdersVisible);
+  const recheckingOrders=clientOrdersVisible&&((list.loading&&list.data)||(bookings.loading&&bookings.data));
+  const currentOrdersRetry=useRef<HTMLButtonElement|null>(null);
+  const currentOrdersRetryButton=useRef<HTMLButtonElement>(null);
+  const currentOrdersHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    const anchor=currentOrdersRetry.current;
+    if(!anchor)return;
+    if(as!=='client'||ctab!=='now'){currentOrdersRetry.current=null;return;}
+    if(list.loading)return;
+    currentOrdersRetry.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==anchor)return;
+    const target=list.error?currentOrdersRetryButton.current:list.data?currentOrdersHeading.current:null;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[as,ctab,list.loading,list.error,list.data]);
+  const activeBookingsRetry=useRef<HTMLButtonElement|null>(null);
+  const activeBookingsRetryButton=useRef<HTMLButtonElement>(null);
+  const activeBookingsHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    const anchor=activeBookingsRetry.current;
+    if(!anchor)return;
+    if(as!=='client'||ctab!=='now'){activeBookingsRetry.current=null;return;}
+    if(bookings.loading)return;
+    activeBookingsRetry.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==anchor)return;
+    const target=bookings.error?activeBookingsRetryButton.current:bookings.data?activeBookingsHeading.current:null;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[as,ctab,bookings.loading,bookings.error,bookings.data]);
+  const archiveMain=useRef<HTMLElement|null>(null);
+  const archiveRestored=useRef(false);
+  const archiveEntry=useRef<string|null>(null);
+  const archiveLeaving=useRef(false);
+  const stopArchiveHold=useRef<(()=>void)|null>(null);
+  useLayoutEffect(()=>()=>{stopArchiveHold.current?.();stopArchiveHold.current=null;},[as,ctab,userId]);
+  const [archiveHistoryWake,setArchiveHistoryWake]=useState(0);
+  useEffect(()=>{
+    const back=()=>{
+      stopArchiveHold.current?.();stopArchiveHold.current=null;
+      if(location.hash!=='#/orders/history')return;
+      // Back can arrive before the intermediate card commits, leaving this
+      // very archive instance mounted. Its prior position must still replay.
+      archiveRestored.current=false;archiveLeaving.current=false;
+      setArchiveHistoryWake(n=>n+1);
+    };
+    window.addEventListener('hashchange',back);
+    return()=>window.removeEventListener('hashchange',back);
+  },[]);
+  const [claimsSettled,setClaimsSettled]=useState(false);
+  const isArchive=as==='client'&&ctab==='hist';
+  const archiveReadable=isArchive&&!list.loading&&!bookings.loading&&!list.error&&!bookings.error&&!!list.data&&!!bookings.data;
+  // Claims are above the order rows: wait for their layout before replaying
+  // an anchor, but keep saving while the already-readable archive is visible.
+  const archiveReady=archiveReadable&&claimsSettled;
+  useLayoutEffect(()=>{
+    if(!isArchive){archiveRestored.current=false;archiveLeaving.current=false;archiveEntry.current=null;setClaimsSettled(false);return;}
+    if(archiveRestored.current||!archiveReady)return;
+    let token=readArchiveEntry(history.state);
+    if(!token&&userId!=='guest'){
+      try{token=crypto.randomUUID();history.replaceState({...history.state,[archiveEntryKey]:token},'');}
+      catch{token=null;}
+    }
+    archiveEntry.current=token;
+    let saved=readArchiveReturn(history.state,userId);
+    if(token){try{saved=readArchiveTabReturn(sessionStorage,token,userId)??saved;}catch{/* history fallback */}}
+
+    if(!saved){archiveRestored.current=true;return;}
+    const frame=requestAnimationFrame(()=>{
+      if(location.hash!=='#/orders/history'||!archiveMain.current)return;
+      const main=archiveMain.current;
+      const link=Array.from(main.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>a.getAttribute('href')===saved.href);
+      window.scrollTo({top:archiveReturnY(saved,window.scrollY,link?.getBoundingClientRect().top??null),behavior:'instant'});
+      archiveRestored.current=true;
+      stopArchiveHold.current?.();
+      stopArchiveHold.current=link?holdArchiveAnchor(main,link,saved.top):null;
+
+      // A keyboard departure is an intent on this history entry, not on
+      // every scroll/reload of the archive. Never refocus a pointer return
+      // or interrupt someone who already chose another control.
+      const state=history.state;
+      const keyboard=readArchiveReturn({[archiveReturnKey]:state?.[archiveKeyboardReturnKey]},userId);
+      if(!keyboard?.href)return;
+      try{history.replaceState({...state,[archiveKeyboardReturnKey]:null},'');}catch{/* optional history focus */}
+      if(document.activeElement&&document.activeElement!==document.body)return;
+      const target=keyboard.href===saved.href?link:
+        Array.from(main.querySelectorAll<HTMLAnchorElement>('a[href]')).find(a=>a.getAttribute('href')===keyboard.href);
+      if(target){
+        target.focus({preventScroll:true});
+      }else{
+        const historyTab=main.querySelector<HTMLButtonElement>('[role="tablist"][aria-label="Разделы заявок"] [role="tab"][aria-selected="true"]');
+        if(historyTab){
+          historyTab.focus({preventScroll:true});
+          historyTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+          keepQueueControlVisible(historyTab);
+        }
+      }
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[isArchive,userId,archiveReady,list.data,bookings.data,archiveHistoryWake]);
+  // Browser history restoration competes with the archive's own row
+  // anchor on hard reload. Own only this route, not unrelated history.
+  useLayoutEffect(()=>{
+    if(!isArchive||userId==='guest'||!('scrollRestoration' in history))return;
+    history.scrollRestoration='manual';
+    return()=>{history.scrollRestoration='auto';};
+  },[isArchive,userId]);
+  useEffect(()=>{
+    if(!archiveReadable||userId==='guest')return;
+    let timer:number|undefined;
+    const save=()=>{
+      if(!archiveRestored.current||archiveLeaving.current||location.hash!=='#/orders/history'||!archiveMain.current)return;
+      const visible=Array.from(archiveMain.current.querySelectorAll<HTMLAnchorElement>('a[href]')).filter(a=>{
+        if(!/^#\/(?:order|booking)\/[^/?#]+$/.test(a.getAttribute('href')??''))return false;
+        const r=a.getBoundingClientRect();
+        return r.height>0&&r.bottom>0&&r.top<window.innerHeight;
+      });
+      // Keep the detail the person returned from if it is still visibly in
+      // the archive. A partially visible earlier row is a worse anchor: its
+      // height/spacing can change independently while claims are reloading.
+      const lastOpened=readArchiveReturn({[archiveReturnKey]:history.state?.[archiveOpenedKey]},userId)?.href;
+      const link=visible.find(a=>{
+        if(a.getAttribute('href')!==lastOpened)return false;
+        const r=a.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return hit!==null&&a.contains(hit);
+      })??visible[0];
+      const entry={account:userId,href:link?.getAttribute('href')??null,top:link?.getBoundingClientRect().top??0,y:window.scrollY};
+      const token=archiveEntry.current;
+      if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* fallback on explicit Back */}}
+      else {try{history.replaceState({...history.state,[archiveReturnKey]:entry},'');}catch{/* optional history fallback */}}
+    };
+    const scroll=()=>{
+      if(unloading||timer!==undefined)return;
+      timer=window.setTimeout(()=>{timer=undefined;save();},120);
+    };
+    let unloading=false;
+    const beforeUnload=()=>{
+      if(timer!==undefined){window.clearTimeout(timer);timer=undefined;}
+      // Read the current row before the browser prepares the outgoing
+      // document for F5; do not overwrite that snapshot on pagehide.
+      save();unloading=true;
+    };
+    const pageHide=()=>{if(!unloading)save();};
+    const pageShow=()=>{unloading=false;};
+    window.addEventListener('scroll',scroll,{passive:true});
+    window.addEventListener('beforeunload',beforeUnload);
+    window.addEventListener('pagehide',pageHide);
+    window.addEventListener('pageshow',pageShow);
+    return()=>{
+      if(timer!==undefined)window.clearTimeout(timer);
+      window.removeEventListener('scroll',scroll);
+      window.removeEventListener('beforeunload',beforeUnload);
+      window.removeEventListener('pagehide',pageHide);
+      window.removeEventListener('pageshow',pageShow);
+    };
+  },[archiveReadable,userId]);
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a><PerformerBlacklist /></main>;
   if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
     <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
@@ -1209,11 +1401,28 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
   const activeBookings = (bookings.data ?? []).filter(isOpenBooking);
   const showingNow = as === 'client' && ctab === 'now';
   return (
-    <main className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'}>
+    <main ref={archiveMain} className={as === 'performer' ? 'performer-orders-page' : 'client-orders-page'}
+      onFocus={e=>{
+        if(isArchive&&e.target instanceof HTMLAnchorElement&&/^#\/(?:order|booking)\/[^/?#]+$/.test(e.target.getAttribute('href')??''))
+          keepQueueControlVisible(e.target);
+      }} onClickCapture={e=>{
+      if(!isArchive||userId==='guest'||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+      const link=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[href]'):null;
+      const href=link?.getAttribute('href');
+      if(!link||!href||!/^#\/(?:order|booking)\/[^/?#]+$/.test(href))return;
+      archiveLeaving.current=true;
+      const entry={account:userId,href,top:link.getBoundingClientRect().top,y:window.scrollY};
+      const token=archiveEntry.current;
+      if(token){try{writeArchiveTabReturn(sessionStorage,token,entry);}catch{/* optional tab cache */}}
+      try{history.replaceState({...history.state,[archiveReturnKey]:entry,[archiveOpenedKey]:entry,
+        [archiveKeyboardReturnKey]:e.detail===0?entry:null},'');}catch{/* Navigation must still work when history state is unavailable. */}
+    }}>
       <h1>{as === 'performer' ? 'История' : 'Заявки'}</h1>
       {as === 'performer' && <><HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a></>}
       {as === 'client' && (
-        <div className="scroll-x" role="tablist" aria-label="Разделы заявок" onKeyDown={e=>{
+        <div className="scroll-x" role="tablist" aria-label="Разделы заявок"
+          onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setTabStop(ctab);}}
+          onKeyDown={e=>{
           if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
           const tabs=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
           const i=tabs.indexOf(document.activeElement as HTMLButtonElement);
@@ -1221,19 +1430,27 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
           e.preventDefault();tabs[next]?.focus();
         }}>
           {([['now', `Сейчас${clientOrdersVisible&&list.data ? ` · ${list.data.filter(live).length}` : ''}`], ['my', 'Мои мастера'], ['hist', 'История'], ['black', 'Чёрный список']] as const).map(([k, n]) => (
-            <button key={k} className="chip" role="tab" aria-selected={ctab === k} aria-pressed={ctab === k} onClick={() => go(clientOrdersRoutes[k])}>{n}</button>
+            <button key={k} type="button" className="chip" role="tab" aria-selected={ctab === k} aria-pressed={ctab === k}
+              tabIndex={tabStop===k?0:-1} onFocus={()=>setTabStop(k)} onClick={e=>activateSection(k,e.detail===0)}>{n}</button>
           ))}
-          <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false} onClick={()=>go('orders/calendar')}>Календарь</button>
+          <button type="button" className="chip" role="tab" aria-selected={false} aria-pressed={false}
+            tabIndex={tabStop==='calendar'?0:-1} onFocus={()=>setTabStop('calendar')} onClick={e=>activateSection('calendar',e.detail===0)}>Календарь</button>
         </div>
       )}
+      {recheckingOrders&&<p className="note" role="status">Сверяем заявки и записи с сервером. Пока показаны результаты последней загрузки.</p>}
       {clientOrdersVisible&&ctab==='now'&&list.error&&<section className="card stack" role="alert">
         <b>Не удалось загрузить заявки</b>
-        <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>
+        <button ref={currentOrdersRetryButton} type="button" className="btn ghost small"
+          style={{scrollMarginBlock:'84px 76px'}} onClick={e=>{
+            currentOrdersRetry.current=e.currentTarget;
+            void list.reload();
+          }}>
           Повторить загрузку заявок
         </button>
       </section>}
-      {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
-      {as === 'client' && ctab === 'hist' && <MyWarrantyClaims/>}
+      {showingNow&&list.data&&<h2 ref={currentOrdersHeading} tabIndex={-1}
+        style={{scrollMarginBlock:'84px 76px'}}>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
+      {as === 'client' && ctab === 'hist' && <MyWarrantyClaims onSettled={setClaimsSettled}/>}
       {as === 'client' && ctab === 'hist' && <TaskArchive orders={list.data?.filter((o: any) => !live(o))??null} orderError={list.error} retryOrders={()=>void list.reload()} bookings={bookings.data} bookingError={bookings.error} retryBookings={()=>void bookings.reload()} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
@@ -1242,7 +1459,8 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
           : <div className="empty">{showingNow ? 'Активных выездов и записей на СТО сейчас нет' : 'Выездов пока нет'}</div> : (
         <div className="rows">
           {shown!.map((o: any) => (
-            <a key={o.id} href={`#/order/${o.id}`} className="list-item">
+            <a key={o.id} href={`#/order/${o.id}`} className="list-item"
+              onFocus={showingNow ? e=>keepQueueControlVisible(e.currentTarget) : undefined}>
               <div className="stack" style={{ gap: 2 }}>
                 <b>№{o.number} · {SERVICES[o.service]?.name ?? o.service}{o.is_sos ? ' · SOS' : ''}</b>
                 <span className="note">{fmtTime(o.created_at)} · {o.address ?? o.estimate?.zoneName}</span>
@@ -1253,11 +1471,14 @@ function OrdersForAccount({as,userId,ctab}:{as:'client'|'performer';userId:strin
         </div>
       )}
       {showingNow && <section className="stack" aria-label="Активные записи на СТО">
-        <h2>Записи на СТО{bookings.error||!bookings.data?'':` · ${activeBookings.length}`}</h2>
+        <h2 ref={activeBookingsHeading} tabIndex={-1} style={{scrollMarginBlock:'84px 76px'}}>Записи на СТО{bookings.error||!bookings.data?'':` · ${activeBookings.length}`}</h2>
         {bookings.error ? <div className="card stack" role="alert">
           <span className="note">Не удалось загрузить записи на СТО: {bookings.error}</span>
-          <button type="button" className="btn ghost small"
-            onClick={()=>{void bookings.reload();}}>Повторить загрузку записей</button>
+          <button ref={activeBookingsRetryButton} type="button" className="btn ghost small" style={{scrollMarginBlock:'84px 76px'}}
+            onClick={e=>{
+              activeBookingsRetry.current=document.activeElement===e.currentTarget?e.currentTarget:null;
+              void bookings.reload();
+            }}>Повторить загрузку записей</button>
         </div>
           : !bookings.data ? <Loading />
             : activeBookings.length > 0 ? <BookingList rows={activeBookings} />
@@ -1317,8 +1538,8 @@ function MyPerformers({ black }: { black: boolean }) {
       {rows.map((p: any) => (
         <div key={p.id} className="card" style={{ gap: 8 }}>
           <div className="between">
-            <div style={{ minWidth: 0 }}><b>{p.name ?? 'Исполнитель'}</b><div className="note">{p.kind === 'tow' ? 'Эвакуатор' : 'Мастер'}{p.rating ? ` · ★ ${p.rating.toFixed(1)}` : ''}{p.jobs ? ` · у вас ${p.jobs} раз` : ''}{p.last_at ? ` · последний ${fmtTime(p.last_at)}` : ''}</div></div>
-            <span className={`pill ${p.line_status === 'online' ? 'good' : ''}`}>{p.line_status === 'online' ? 'на линии' : p.line_status === 'on_job' ? 'на выезде' : 'не на линии'}</span>
+            <div style={{minWidth:0,flex:"1 1 auto",overflowWrap:"anywhere"}}><b>{p.name ?? 'Исполнитель'}</b><div className="note">{p.kind === 'tow' ? 'Эвакуатор' : 'Мастер'}{p.rating ? ` · ★ ${p.rating.toFixed(1)}` : ''}{p.jobs ? ` · у вас ${p.jobs} раз` : ''}{p.last_at ? ` · последний ${fmtTime(p.last_at)}` : ''}</div></div>
+            <span className={`pill ${p.line_status === 'online' ? 'good' : ''}`} style={{flex:"0 0 auto",maxWidth:"42%",whiteSpace:"normal",overflowWrap:"anywhere"}}>{p.line_status === 'online' ? 'на линии' : p.line_status === 'on_job' ? 'на выезде' : 'не на линии'}</span>
           </div>
           {black ? <button className="btn ghost small" disabled={busy||checking} onClick={() => set(p.id, null, 'Снова будем предлагать')}>Убрать из чёрного списка</button> : (
             <>
@@ -1326,7 +1547,7 @@ function MyPerformers({ black }: { black: boolean }) {
                 <button className="chip" disabled={busy||checking} aria-pressed={p.pref === 'fav'} onClick={() => set(p.id, p.pref === 'fav' ? null : 'fav', p.pref === 'fav' ? 'Убрано из избранного' : 'В избранном — предлагаем первым')}>{p.pref === 'fav' ? '★ В избранном' : '☆ В избранное'}</button>
                 <button className="chip" disabled={busy||checking} onClick={() => set(p.id, 'hide', 'Больше не предлагаем — он в чёрном списке')}>Не предлагать</button>
               </div>
-              {!p.jobs?<button className="btn small" disabled>Нет завершённых выездов</button>:previousCallService(p)?<button className="btn small" disabled={checking} onClick={()=>go(`new/${previousCallService(p)}?preferred=${encodeURIComponent(p.id)}`)}>Пригласить снова · {SERVICES[previousCallService(p)!]?.name??previousCallService(p)}</button>:<details>
+              {!p.jobs?<button className="btn small" disabled>Нет завершённых выездов</button>:previousCallService(p)?<button type="button" className="btn small known-performer-invite" disabled={checking} onClick={()=>go(`new/${previousCallService(p)}?preferred=${encodeURIComponent(p.id)}`)}>Пригласить снова · {SERVICES[previousCallService(p)!]?.name??previousCallService(p)}</button>:<details>
                 <summary>Выбрать услугу для повторного вызова</summary>
                 <p className="note">{p.last_service==='consult'?'Последняя услуга — консультация. Выбор конкретного консультанта в телефонной заявке недоступен.':'Предыдущая услуга не определена.'} Выберите нужное направление.</p>
                 <div className="row">{['electric','air','autonomy','tyre','diag'].map(service=><a key={service} className="chip" href={`#/new/${service}?preferred=${encodeURIComponent(p.id)}`}>{SERVICES[service]?.name??service}</a>)}</div>
@@ -1340,12 +1561,26 @@ function MyPerformers({ black }: { black: boolean }) {
   );
 }
 
+type PerformerOrderView='active'|'history';
+type PerformerOrderReturn={userId:string;view:PerformerOrderView;page:number;query:string;href:string;keyboard:boolean};
+const performerOrderHistoryKey='traksosPerformerOrderReturn20261213';
+const validPerformerOrderQuery=(value:string)=>value===''||(/^[0-9]{1,10}$/.test(value)&&Number(value)>0&&Number(value)<=2147483647);
+function readPerformerOrderReturn(userId:string):PerformerOrderReturn|null{
+  const x=history.state?.[performerOrderHistoryKey];
+  return location.hash==='#/work/jobs'&&userId!=='guest'&&x?.userId===userId&&
+    (x.view==='active'||x.view==='history')&&Number.isSafeInteger(x.page)&&x.page>=1&&x.page<=100000&&
+    typeof x.query==='string'&&validPerformerOrderQuery(x.query)&&typeof x.href==='string'&&
+    /^#\/order\/[^/?#]+$/.test(x.href)&&typeof x.keyboard==='boolean'?x:null;
+}
 function PerformerOrderPages({userId}:{userId:string}) {
-  const [view,setView]=useState<'active'|'history'>('active');
-  const [page,setPage]=useState(1);
-  const [input,setInput]=useState('');
-  const [query,setQuery]=useState('');
-  const valid=input.trim()===''||(/^[0-9]{1,10}$/.test(input.trim())&&Number(input.trim())>0&&Number(input.trim())<=2147483647);
+  const [returned]=useState(()=>readPerformerOrderReturn(userId));
+  const [view,setView]=useState<PerformerOrderView>(returned?.view??'active');
+  const [page,setPage]=useState(returned?.page??1);
+  const [input,setInput]=useState(returned?.query??'');
+  const [query,setQuery]=useState(returned?.query??'');
+  const host=useRef<HTMLElement>(null);
+  const restored=useRef(false);
+  const valid=validPerformerOrderQuery(input.trim());
   const params=new URLSearchParams({view,page:String(page),q:query});
   const path='/api/performer/orders/page?'+params;
   const list=usePrivateRead<{items:any[];page:number;pageSize:number;hasNext:boolean}>(async()=>{
@@ -1353,8 +1588,22 @@ function PerformerOrderPages({userId}:{userId:string}) {
     if(!result||!Array.isArray(result.items)||result.page!==page||result.pageSize!==30||
       result.items.length>30||typeof result.hasNext!=='boolean')throw new Error('Некорректный ответ списка заявок');
     return result;
-  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||e.type==='reconnect');
-  return <section className="stack" aria-label="Заявки исполнителя">
+  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||(e.type==='connection_restored'&&e.reconnected===true));
+  useLayoutEffect(()=>{
+    if(restored.current||!returned)return;
+    if(returned.view!==view||returned.page!==page||returned.query!==query){restored.current=true;return;}
+    if(list.loading||!list.data)return;
+    restored.current=true;
+    if(document.activeElement!==document.body)return;
+    const target=Array.from(host.current?.querySelectorAll<HTMLAnchorElement>('[data-performer-order-row]')??[])
+      .find(link=>link.getAttribute('href')===returned.href);
+    if(returned.keyboard){
+      const focus=target??host.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      focus?.focus({preventScroll:true});
+      if(focus){focus.scrollIntoView({block:'center',behavior:'instant'});keepQueueControlVisible(focus);}
+    }else if(target&&window.scrollY===0)target.scrollIntoView({block:'center',behavior:'instant'});
+  },[returned,list.data,list.loading,view,page,query]);
+  return <section ref={host} className="stack" aria-label="Заявки исполнителя">
     <div className="grid2" role="group" aria-label="Раздел заявок">
       {(['active','history'] as const).map(v=><button type="button" className="seg" key={v}
         aria-pressed={view===v} onClick={()=>{setView(v);setPage(1);}}>{v==='active'?'Активные':'История'}</button>)}
@@ -1372,7 +1621,12 @@ function PerformerOrderPages({userId}:{userId:string}) {
     {list.error?<div className="card stack" role="alert"><b>Не удалось загрузить заявки</b>
       <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>Повторить загрузку заявок</button></div>
       :!list.data?<Loading/>:list.data.items.length===0?<div className="empty">{query?'В этом разделе заявка с таким номером не найдена.':view==='active'?'Активных заявок сейчас нет.':'На этой странице нет завершённых заявок.'}</div>
-      :<div className="rows">{list.data.items.map(o=><a key={o.id} href={`#/order/${o.id}`} className="list-item">
+      :<div className="rows">{list.data.items.map(o=><a key={o.id} href={`#/order/${o.id}`} className="list-item"
+        data-performer-order-row onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
+          if(userId==='guest'||e.button!==0||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;
+          const state:PerformerOrderReturn={userId,view,page,query,href:e.currentTarget.getAttribute('href')??'',keyboard:e.detail===0};
+          try{history.replaceState({...history.state,[performerOrderHistoryKey]:state},'');}catch{/* returning remains possible */}
+        }}>
         <div className="stack" style={{gap:2}}><b>№{o.number} · {SERVICES[o.service]?.name??o.service}{o.is_sos?' · SOS':''}</b>
           <span className="note">{fmtTime(o.created_at)} · {o.address??o.estimate?.zoneName}</span></div>
         <span className={`pill ${STATUS[o.status]?.tone??''}`}>{o.unilateral_status==='disputed'?'Разбирательство':o.unilateral_status==='pending_client'?'На подтверждении':STATUS[o.status]?.name??o.status}</span>
@@ -1421,22 +1675,67 @@ function PerformerBlacklist() {
 
 export function Garage({focusVehicleId}:{focusVehicleId?:string}={}) {
   const {me}=useMe();
-  return <GarageForAccount key={me?.id??'guest'} focusVehicleId={focusVehicleId}
+  return <GarageForAccount key={JSON.stringify([me?.id??'guest',getSessionEpoch()])} focusVehicleId={focusVehicleId}
     userId={me?.id??'guest'}/>;
 }
+function decodeGarageVehicles(value:unknown){
+  const validOptional=(value:unknown)=>value==null||typeof value==='string';
+  if(!Array.isArray(value)||!value.every(row=>row&&typeof row.id==='string'&&typeof row.brand==='string'
+    &&validOptional(row.model)&&validOptional(row.plate)&&validOptional(row.trailer_plate)
+    &&(row.year==null||typeof row.year==='number'&&Number.isFinite(row.year))))
+    throw new Error('Получен неполный список транспорта');
+  return value;
+}
+function decodeGarageServiceSummary(value:unknown){
+  const validOptional=(value:unknown)=>value==null||typeof value==='string';
+  if(!Array.isArray(value)||!value.every(row=>row&&typeof row.id==='string'&&typeof row.kind==='string'
+    &&(row.kind!=='insurance'||(typeof row.vehicle_id==='string'&&typeof row.status==='string'
+      &&validOptional(row.insurance_stage)&&validOptional(row.brand)&&validOptional(row.model)&&validOptional(row.plate)))))
+    throw new Error('Получена неполная страховая сводка');
+  return value;
+}
+
 function GarageForAccount({focusVehicleId,userId}:{
   focusVehicleId?:string;userId:string;
 }) {
   const {me}=useMe();
-  const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
+  const list=usePrivateRead<any[]>(async()=>decodeGarageVehicles(await get('/api/vehicles')),'garage:'+userId,
+    e=>e.type==='connection_restored'&&e.reconnected===true,true);
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
-  const [driverFor, setDriverFor] = useState<string | null>(null);
-  const [driverPhone, setDriverPhone] = useState('+7 ');
+  const addLock=useRef(false);
+  const addAttempt=useRef<{requestId:string;payload:GarageCreatePayload}|null>(null);
+  const [storedAdd,setStoredAdd]=useState(()=>readGaragePending(userId));
+  const [adding,setAdding]=useState(false),[addPending,setAddPending]=useState(false),[addNotice,setAddNotice]=useState('');
+  const [receiptMissing,setReceiptMissing]=useState(false);
+
+  const driverAssignment=useGarageDriverAssignment(list.reload);
   const isDriver = !!me?.owner_id;
+  const canAssignGarageDriver=!!me&&!isDriver&&me.roles.includes('client')&&!me.roles.includes('driver');
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
+  const [detailsReceipt,setDetailsReceipt]=useState<{id:string;text:string}|null>(null);
   const [vehicleQuery, setVehicleQuery] = useState('');
+  const garageSearch=useRef<HTMLInputElement>(null);
+  const garageEmpty=useRef<HTMLElement>(null);
+  const unavailableTitle=useRef<HTMLElement>(null);
+  const garageRetrySource=useRef<HTMLButtonElement|null>(null);
+  const garageRetryLock=useRef(false);
+  const [garageRetrying,setGarageRetrying]=useState(false);
+  function focusGarageControl(target:HTMLElement|null){
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  }
+  useEffect(()=>{
+    const cancel=(e:FocusEvent)=>{
+      if(garageRetrySource.current&&e.target!==garageRetrySource.current&&e.target!==document.body)garageRetrySource.current=null;
+    };
+    document.addEventListener('focusin',cancel);
+    return ()=>document.removeEventListener('focusin',cancel);
+  },[]);
+
   const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
+  const detailsExitGuard=useRef<(() => boolean)|null>(null);
   const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId?null:focusVehicleId ?? null);
   const focusedTruck=useRef<string|null>(null);
   const pendingGarageFocus=useRef<string|null>(null);
@@ -1463,18 +1762,64 @@ function GarageForAccount({focusVehicleId,userId}:{
     return ()=>cancelAnimationFrame(frame);
   },[focusVehicleId,focusTrailerId,list.data]);
   const trucks = list.data ?? [];
+  const unavailableTruck=!!focusVehicleId&&!focusTrailerId&&!list.loading&&!list.error&&!!list.data&&!trucks.some(v=>v.id===focusVehicleId);
+  useLayoutEffect(()=>{
+    const source=garageRetrySource.current;
+    if(!source)return;
+    if(list.loading||garageRetrying){if(document.activeElement===source)keepQueueControlVisible(source);return;}
+    garageRetrySource.current=null;
+    if(!list.data||document.activeElement!==document.body&&document.activeElement!==source)return;
+    const exact=focusVehicleId&&!focusTrailerId&&!unavailableTruck?
+      document.getElementById('garage-vehicle-heading-'+focusVehicleId):null;
+    focusGarageControl(unavailableTruck?unavailableTitle.current:exact??garageSearch.current??garageEmpty.current);
+  },[list.data,list.loading,garageRetrying,focusVehicleId,focusTrailerId,unavailableTruck]);
+
   // One account-scoped summary preserves active insurance visibility without
   // mounting each vehicle's private service history in a large garage.
   const multipleTrucks=trucks.length>1;
-  const garageServices=usePrivateRead<any[]>(()=>multipleTrucks?get('/api/vehicle-service-requests'):Promise.resolve([]),
+  const garageServices=usePrivateRead<any[]>(async()=>multipleTrucks?decodeGarageServiceSummary(await get('/api/vehicle-service-requests')):[],
     'garage-active-services:'+userId+':'+multipleTrucks+':'+serviceHistoryVersion,
-    e=>e.type==='vehicle_service'||e.type==='connection_restored');
+    e=>e.type==='vehicle_service'||(e.type==='connection_restored'&&e.reconnected===true));
   const garageInsurance=(garageServices.data??[]).filter(r=>r.kind==='insurance'&&isOpenInsuranceRequest(r.status));
+  const insuranceReadLock=useRef(false),insuranceReadSource=useRef<HTMLButtonElement|null>(null);
+  const insuranceReadHeading=useRef<HTMLHeadingElement>(null);
+  const [insuranceReading,setInsuranceReading]=useState(false),[insuranceReadRequested,setInsuranceReadRequested]=useState(false);
+  useEffect(()=>{
+    const respectFocus=(event:FocusEvent)=>{
+      if(event.target!==insuranceReadSource.current&&event.target!==document.body)insuranceReadSource.current=null;
+    };
+    document.addEventListener('focusin',respectFocus);
+    return ()=>document.removeEventListener('focusin',respectFocus);
+  },[]);
+  useLayoutEffect(()=>{
+    const source=insuranceReadSource.current;
+    if(!source)return;
+    if(!multipleTrucks){insuranceReadSource.current=null;return;}
+    if(insuranceReading||garageServices.loading){keepQueueControlVisible(source);return;}
+    insuranceReadSource.current=null;
+    if(document.activeElement!==source&&document.activeElement!==document.body)return;
+    if(garageServices.data){
+      const heading=insuranceReadHeading.current;
+      heading?.focus({preventScroll:true});
+      if(heading){heading.scrollIntoView({block:'center',behavior:'instant'});keepQueueControlVisible(heading);}
+    }else if(garageServices.error)keepQueueControlVisible(source);
+  },[multipleTrucks,insuranceReading,garageServices.loading,garageServices.data,garageServices.error]);
   const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
   const query = normalized(vehicleQuery);
   const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  const validPlates=form.plate.length<=15&&form.trailerPlate.length<=15;
+  const scrollToSection = (id:string,keyboard:boolean,block:ScrollLogicalPosition='start') => {
+    const section=document.getElementById(id);
+    if(!section)return;
+    if(!keyboard){
+      section.scrollIntoView({block,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      return;
+    }
+    const heading=section.querySelector<HTMLElement>('[data-garage-jump-heading], h2')??section;
+    if(!heading.hasAttribute('tabindex'))heading.setAttribute('tabindex','-1');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'center',behavior:'instant'});
+    keepQueueControlVisible(heading);
   };
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) setServiceHistoryVersion(v => v + 1); };
@@ -1483,12 +1828,76 @@ function GarageForAccount({focusVehicleId,userId}:{
     return () => { document.removeEventListener('visibilitychange', refresh); window.removeEventListener('online', refresh); };
   }, []);
 
+  function finishAdd(id:string,notice:string,resetForm:boolean){
+    clearGaragePending(userId,id);addAttempt.current=null;setStoredAdd(null);
+    setAddPending(false);setReceiptMissing(false);setAddNotice(notice);
+    if(resetForm)setForm({brand:'',model:'',year:'',plate:'',trailerPlate:''});
+    void list.reload();
+  }
+  async function checkAddReceipt(){
+    const id=storedAdd?.requestId??addAttempt.current?.requestId;
+    if(!id||busy||addLock.current)return;
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    addLock.current=true;setAdding(true);setReceiptMissing(false);setAddNotice('Проверяем квитанцию…');
+    try{
+      const data=await get<{state:string;vehicleId?:string}>('/api/vehicles/create-receipts/'+encodeURIComponent(id));
+      if(!current())return;
+      if(data?.state==='saved'&&typeof data.vehicleId==='string'&&data.vehicleId){
+        finishAdd(id,'Сохранение подтверждено. Машина в гараже.',true);
+      }else if(data?.state==='removed'){
+        finishAdd(id,'Машина этой попытки удалена. Она не будет добавлена повторно.',true);
+      }else if(data?.state==='missing'){
+        setReceiptMissing(true);setAddNotice('Квитанции пока нет. Для повтора введите прежние данные машины полностью.');
+      }else throw new Error('Не удалось проверить результат');
+    }catch{if(current())setAddNotice('Не удалось проверить квитанцию. Попробуйте проверить ещё раз.');}
+    finally{addLock.current=false;if(current())setAdding(false);}
+  }
   async function add() {
-    const r = await run(() => post('/api/vehicles', {
-      brand: form.brand, model: form.model || undefined, year: form.year ? Number(form.year) : undefined,
-      plate: form.plate || undefined, trailerPlate: form.trailerPlate || undefined,
-    }), 'Машина добавлена');
-    if (r) { setForm({ brand: '', model: '', year: '', plate: '', trailerPlate: '' }); list.reload(); }
+    if(!validPlates||busy||addLock.current||!form.brand||storedAdd&&!receiptMissing)return;
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    const payload={brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined};
+    addLock.current=true;setAdding(true);
+    let id=storedAdd?.requestId??addAttempt.current?.requestId;
+    let pending=storedAdd;
+    try{
+      if(!id){
+        const bytes=crypto.getRandomValues(new Uint8Array(16));
+        bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+        const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+        id=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+      }
+      if(storedAdd){
+        if(await garageIntentHash(id,payload)!==storedAdd.fingerprint){
+          if(current())setAddNotice('Для повтора укажите прежние данные машины. Изменённые данные не отправлены.');
+          return;
+        }
+      }else if(!addAttempt.current){
+        // Never put VIN, registration marks or vehicle details in browser storage.
+        // Old WebViews without secure storage keep the prior mounted-page retry.
+        try{
+          const next={requestId:id,fingerprint:await garageIntentHash(id,payload)};
+          if(!current())return;
+          keepGaragePending(userId,next);pending=next;setStoredAdd(next);
+        }catch{/* no durable recovery; the existing in-page key still applies */}
+      }
+      if(!current())return;
+      const attempt=addAttempt.current??{requestId:id,payload};
+      addAttempt.current=attempt;setAddPending(true);setReceiptMissing(false);setAddNotice('Сохраняем машину…');
+      const result=await post('/api/vehicles',{...attempt.payload,requestId:attempt.requestId});
+      if(!current())return;
+      if(!result||typeof result.id!=='string')throw new Error('Invalid vehicle receipt');
+      finishAdd(attempt.requestId,'Машина добавлена.',true);
+    }catch(error){
+      if(!current())return;
+      if(id&&error instanceof ApiError&&error.status===400&&!storedAdd){
+        finishAdd(id,error.message,false);
+      }else if(id&&error instanceof ApiError&&['vehicle_request_removed','vehicle_request_changed'].includes(error.code)){
+        finishAdd(id,error.code==='vehicle_request_removed'?'Машина этой попытки больше недоступна.':'Данные попытки не совпали. Проверьте гараж перед новой отправкой.',true);
+      }else if(pending)setAddNotice('Результат не подтверждён. Сначала проверьте квитанцию, не добавляйте машину заново.');
+      else setAddNotice('Результат не подтверждён. Повтор той же попытки не создаст вторую машину. Не закрывайте и не обновляйте страницу до проверки.');
+    }finally{addLock.current=false;if(current())setAdding(false);}
   }
 
   return (
@@ -1497,30 +1906,44 @@ function GarageForAccount({focusVehicleId,userId}:{
         <h1>Мой гараж</h1>
         <div className="sub">Машина сохраняется один раз и выбирается одним нажатием во всех заявках.</div>
       </div>
-      {multipleTrucks&&garageServices.error&&<section className="card stack" role="alert">
-        <b>Не удалось загрузить активные страховые заявки</b>
-        <button type="button" className="btn ghost small" onClick={()=>void garageServices.reload()}>Повторить загрузку страховых заявок</button>
+      {unavailableTruck&&<section className="card stack" role="status">
+        <b ref={unavailableTitle} tabIndex={-1}>Машина по этой ссылке недоступна</b>
+        <span className="note">Она не найдена в вашем гараже. Можно вернуться к списку и выбрать другую.</span>
+        <a className="btn ghost small" href="#/garage">К списку машин</a>
       </section>}
-      {multipleTrucks&&garageInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
+      {multipleTrucks&&(garageServices.error||insuranceReading)&&<section className="card stack" aria-label="Повтор страховой сводки">
+        {garageServices.error?<b role="alert">Не удалось загрузить активные страховые заявки</b>:<p role="status">Загружаем страховые заявки…</p>}
+        <button type="button" className="btn ghost small" aria-disabled={insuranceReading}
+          onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
+            if(insuranceReadLock.current||garageServices.loading)return;
+            insuranceReadLock.current=true;
+            insuranceReadSource.current=e.detail===0&&document.activeElement===e.currentTarget?e.currentTarget:null;
+            setInsuranceReading(true);setInsuranceReadRequested(true);
+            void garageServices.reload().finally(()=>{insuranceReadLock.current=false;setInsuranceReading(false);});
+          }}>Повторить загрузку страховых заявок</button>
+      </section>}
+      {multipleTrucks&&!insuranceReading&&!!garageServices.data&&(garageInsurance.length>0||insuranceReadRequested)&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
+        <h2 tabIndex={-1} ref={insuranceReadHeading}>Активные страховые заявки</h2>
+        {!garageInsurance.length&&<p role="status" className="note">Активных страховых заявок нет.</p>}
         {garageInsurance.map(r=>{
           const state=insurancePresentation(r.insurance_stage,r.status);
           const vehicle=trucks.find(v=>v.id===r.vehicle_id);
           return <article className={'insurance-garage-live tone-'+state.tone} key={r.id}>
             <span className="insurance-step-title">{[r.brand??vehicle?.brand,r.model??vehicle?.model,r.plate??vehicle?.plate].filter(Boolean).join(' · ')||'Активная страховка'}</span>
             <strong>{state.label}</strong><p>{state.next}</p>
-            {r.insurance_stage?<a className="btn small" href={'#/insurance/request/'+encodeURIComponent(r.id)}>Открыть заявку и предложения →</a>
+            {r.insurance_stage?<a className="btn small insurance-garage-offers-action" onFocus={e=>keepQueueControlVisible(e.currentTarget)} href={'#/insurance/request/'+encodeURIComponent(r.id)}>Открыть заявку и предложения →</a>
               :vehicle?<button className="btn ghost small" type="button" onClick={()=>{pendingGarageFocus.current=vehicle.id;setVehicleQuery('');setExpandedVehicleId(vehicle.id);const heading=document.getElementById('garage-vehicle-heading-'+vehicle.id);if(heading){pendingGarageFocus.current=null;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});}}}>Открыть машину</button>:null}
           </article>;
         })}
       </section>}
       {list.data && trucks.length > 0 && <section className="card flat stack" aria-label="Поиск транспорта">
         <label className="stack" style={{gap:4}}><span className="label">Найти машину</span>
-          <input className="field" type="search" value={vehicleQuery} onChange={e=>setVehicleQuery(e.target.value)} placeholder="Марка, модель, год или госномер" />
+          <input ref={garageSearch} className="field" type="search" value={vehicleQuery} onChange={e=>setVehicleQuery(e.target.value)} placeholder="Марка, модель, год или госномер" />
         </label>
         <div className="row" style={{flexWrap:'wrap',gap:8}}>
-          {!isDriver && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-add-form')}>Добавить машину</button>}
-          {(isDriver || me?.roles.includes('client')) && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-trailers-section')}>Прицепы</button>}
-          {vehicleQuery && <button type="button" className="btn ghost small" onClick={()=>setVehicleQuery('')}>Сбросить поиск</button>}
+          {!isDriver && <button type="button" className="btn ghost small" onClick={e=>scrollToSection('garage-add-form',e.detail===0)}>Добавить машину</button>}
+          {(isDriver || me?.roles.includes('client')) && <button type="button" className="btn ghost small" onClick={e=>scrollToSection('garage-trailers-section',e.detail===0)}>Прицепы</button>}
+          {vehicleQuery && <button type="button" className="btn ghost small" onClick={e=>{setVehicleQuery('');if(e.detail===0)focusGarageControl(garageSearch.current);}}>Сбросить поиск</button>}
         </div>
         <span className="note" role="status">Показано машин: {visibleTrucks.length} из {trucks.length}</span>
       </section>}
@@ -1529,26 +1952,39 @@ function GarageForAccount({focusVehicleId,userId}:{
           <span><b>Мой парк</b><small>водители и лимиты, QR-наклейки, подтверждение заказов, ЭДО</small></span><span aria-hidden="true">›</span>
         </button>
       )}
-      {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status">
+      {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status" ref={garageEmpty} tabIndex={-1}>
         <span className="tr-approved-garage-compact-symbol" aria-hidden="true">▤</span>
         <div className="tr-approved-garage-compact-copy">
           <strong>{isDriver?'Транспорт ещё не назначен':'Ваш автопарк пока пуст'}</strong>
           <p>{isDriver?'Когда владелец закрепит за вами машину, она появится здесь.':'Добавьте первый грузовик или прицеп — здесь появятся его карточка, документы и история.'}</p>
         </div>
-        {!isDriver && <button type="button" className="tr-approved-garage-compact-link" onClick={() =>
-          document.getElementById('garage-add-form')?.scrollIntoView({
-            behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'
-          })
-        }>Добавить машину <span aria-hidden="true">↗</span></button>}
+        {!isDriver && <button type="button" className="tr-approved-garage-compact-link" onClick={e=>scrollToSection('garage-add-form',e.detail===0,'center')}>Добавить машину <span aria-hidden="true">↗</span></button>}
       </section>}
-      {!list.data ? <div className="stack"><Loading error={list.error} />
-        {list.error&&<button type="button" className="btn ghost small"
-          onClick={()=>{void list.reload();}}>Повторить загрузку транспорта</button>}</div>
+      {canAssignGarageDriver&&driverAssignment.receipt&&<p ref={driverAssignment.receiptRef} tabIndex={-1} role="status">{driverAssignment.receipt}</p>}
+      {canAssignGarageDriver&&driverAssignment.locked&&driverAssignment.draft&&list.data&&(
+        !trucks.some(v=>v.id===driverAssignment.draft?.id)
+          ? driverAssignment.editor(driverAssignment.draft.id,'Машина отсутствует в текущем списке')
+          : (trucks.length>1&&expandedVehicleId!==driverAssignment.draft.id)||!visibleTrucks.some(v=>v.id===driverAssignment.draft?.id)
+            ? <button type="button" className="btn ghost small" onClick={()=>{setVehicleQuery('');setExpandedVehicleId(driverAssignment.draft?.id??null);}}>Вернуться к текущему назначению водителя</button>
+            : null)}
+
+      {!list.data ? <div className="stack">
+        {list.error?<p className="note" role="alert">Не удалось загрузить список машин.</p>:<Loading/>}
+        {(list.error||garageRetrying)&&<button type="button" className="btn ghost small"
+          aria-disabled={garageRetrying} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
+            if(garageRetryLock.current)return;
+            garageRetryLock.current=true;
+            garageRetrySource.current=e.detail===0?e.currentTarget:null;
+            setGarageRetrying(true);
+            void list.reload().finally(()=>{garageRetryLock.current=false;setGarageRetrying(false);});
+          }}>{garageRetrying?'Транспорт загружается…':'Повторить загрузку транспорта'}</button>}</div>
         : visibleTrucks.map((v: any) => {
-        const expanded = trucks.length === 1 || expandedVehicleId === v.id;
+        const collapsible=trucks.length>1||unavailableTruck;
+        const expanded=!collapsible||expandedVehicleId===v.id;
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
-          {trucks.length > 1 && <button type="button" className="linkrow" aria-expanded={expanded}
-            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
+          {list.loading&&expanded&&<p className="note" role="status">Сверяем актуальный список машин…</p>}
+          {collapsible && <button type="button" className="linkrow" aria-expanded={expanded}
+            onClick={()=>{if(detailsExitGuard.current?.()===false)return;setExpandedVehicleId(expanded?null:v.id);driverAssignment.collapseEditor();}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
             <span>{expanded?'Свернуть':'Открыть'}</span>
           </button>}
@@ -1557,51 +1993,57 @@ function GarageForAccount({focusVehicleId,userId}:{
           <div className="between"><b id={'garage-vehicle-heading-'+v.id} tabIndex={-1}>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><span className="pill">{v.plate ?? 'без номера'}</span></div>
           {v.trailer_plate && <span className="note">Прицеп {v.trailer_plate}</span>}
           {v.fixed_at && <span className="pill good" style={{ alignSelf: 'flex-start' }}>уточнено мастером · {fmtTime(v.fixed_at)}</span>}
-          {seriesHint(v.brand, v.year) && <span className="note" style={{ color: 'var(--accent)' }}>{seriesHint(v.brand, v.year)}</span>}
           <div className="row" style={{gap:8, flexWrap:'wrap'}}>
             <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины · доступность каталога</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
-          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={()=>list.reload()} />
+          {!isDriver&&detailsReceipt?.id===v.id&&<p role="status">{detailsReceipt.text}</p>}
+          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} exitGuard={collapsible?detailsExitGuard:undefined} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={receipt=>{setDetailsReceipt(receipt?{id:v.id,text:receipt}:null);void list.reload();}} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
-          <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
+          <VehicleServiceHistory id={v.id} isDriver={isDriver} garageChecking={list.loading} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
           <a className="btn ghost small" href={'#/mini-diagnostic/'+encodeURIComponent(v.id)}>Мои диагностики этой машины</a>
 
-          {!isDriver && (driverFor === v.id ? (
-            <div className="stack">
-              <input className="field" type="tel" value={driverPhone} onChange={(e) => setDriverPhone(e.target.value)} />
-              <div className="grid2">
-                <button className="btn small" disabled={busy} onClick={async () => {
-                  if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: driverPhone }), 'Водитель закреплён. Он входит по своему номеру.')) { setDriverFor(null); list.reload(); }
-                }}>Закрепить</button>
-                <button className="btn ghost small" onClick={() => setDriverFor(null)}>Отмена</button>
-              </div>
-              <span className="note">Водитель видит только эту машину и свои заявки. SOS ему доступен всегда.</span>
-            </div>
-          ) : (
-            <div className="row">
-              <button className="btn ghost small" onClick={() => setDriverFor(v.id)}>{v.driver_id ? 'Сменить водителя' : 'Назначить водителя'}</button>
-              {v.driver_id && <button className="btn ghost small" onClick={async () => { if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: null }), 'Доступ водителя закрыт')) list.reload(); }}>Убрать водителя</button>}
-              <button className="btn bad small" onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
-            </div>
-          ))}
+          {canAssignGarageDriver && (driverAssignment.draft?.id===v.id
+            ? driverAssignment.editor(v.id,[v.brand,v.model,v.plate].filter(Boolean).join(' · '))
+            : <div className="row">
+              {driverAssignment.entry(v.id,!!v.driver_id,busy||list.loading)}
+              {v.driver_id && <button className="btn ghost small" disabled={busy||driverAssignment.locked||list.loading} onClick={async () => { if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: null }), 'Доступ водителя закрыт')) list.reload(); }}>Убрать водителя</button>}
+              <button className="btn bad small" disabled={driverAssignment.locked||list.loading} onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
+            </div>)}
           </>}
         </div>;
       })}
       {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
-      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} focusTrailerId={focusTrailerId} /></div>}
+      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section" onFocus={e=>keepQueueControlVisible(e.target)}><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} focusTrailerId={focusTrailerId} /></div>}
 
       {!isDriver && (
-        <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
-          <b>Добавить машину</b>
+        <form id="garage-add-form" className="card" onFocus={e=>keepQueueControlVisible(e.target)} onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <b role="heading" aria-level={2} tabIndex={-1} data-garage-jump-heading>Добавить машину</b>
+          <fieldset disabled={adding||(storedAdd?!receiptMissing:addPending)} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
           <VehicleFields value={{ brand: form.brand, model: form.model, year: form.year }} onChange={(v) => setForm({ ...form, ...v })} />
           <div className="grid2">
-            <input className="field" placeholder="Госномер тягача" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
-            <input className="field" placeholder="Прицеп" value={form.trailerPlate} onChange={(e) => setForm({ ...form, trailerPlate: e.target.value })} />
+            <label className="stack">
+              <span id="garage-registration-truck-label" className="label">Госномер тягача</span>
+              <input className="field" placeholder="Госномер тягача" value={form.plate}
+                aria-labelledby="garage-registration-truck-label" aria-invalid={form.plate.length>15} aria-describedby={form.plate.length>15?'garage-registration-limit garage-registration-truck-error':'garage-registration-limit'}
+                onChange={(e) => setForm({ ...form, plate: e.target.value })} />
+              {form.plate.length>15&&<span id="garage-registration-truck-error" role="alert" className="err">В госномере тягача больше 15 символов.</span>}
+            </label>
+            <label className="stack">
+              <span id="garage-registration-trailer-label" className="label">Госномер прицепа</span>
+              <input className="field" placeholder="Прицеп" value={form.trailerPlate}
+                aria-labelledby="garage-registration-trailer-label" aria-invalid={form.trailerPlate.length>15} aria-describedby={form.trailerPlate.length>15?'garage-registration-limit garage-registration-trailer-error':'garage-registration-limit'}
+                onChange={(e) => setForm({ ...form, trailerPlate: e.target.value })} />
+              {form.trailerPlate.length>15&&<span id="garage-registration-trailer-error" role="alert" className="err">В госномере прицепа больше 15 символов.</span>}
+            </label>
           </div>
+          <span id="garage-registration-limit" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>
+          </fieldset>
           <span className="note">Год влияет на подбор мастера: у разных поколений своя электрика.</span>
-          <button className="btn" disabled={busy || !form.brand}>Сохранить</button>
+          {(addNotice||storedAdd)&&<p role="status">{addNotice||'Есть незавершённая попытка. Проверьте квитанцию перед новой отправкой.'}</p>}
+          {storedAdd&&<button type="button" className="btn ghost" disabled={busy||adding} onClick={()=>void checkAddReceipt()}>Проверить квитанцию добавления</button>}
+          <button className="btn" disabled={busy||adding||!form.brand||!validPlates||!!storedAdd&&!receiptMissing}>{adding?'Подождите…':storedAdd?'Повторить ту же попытку':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
         </form>
       )}
     </main>
@@ -1609,8 +2051,8 @@ function GarageForAccount({focusVehicleId,userId}:{
 }
 
 /** More accurate spare-parts matching without making SOS registration onerous. */
-function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
-  vehicle:any;isDriver:boolean;onSaved:()=>void;initialOpen?:boolean
+function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false,exitGuard}:{
+  vehicle:any;isDriver:boolean;onSaved:(receipt?:string)=>void;initialOpen?:boolean;exitGuard?:{current:(()=>boolean)|null}
 }) {
   const [open,setOpen]=useState(initialOpen);
   useEffect(()=>{if(initialOpen)setOpen(true);},[initialOpen,v.id]);
@@ -1619,11 +2061,102 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
   const [notes,setNotes]=useState(v.configuration_notes??'');
   const [detailsBaseline,setDetailsBaseline]=useState(()=>vehicleDraft(v));
   const [detailsConflict,setDetailsConflict]=useState('');
-  const {busy,run}=useAction();
+  const [busy,setBusy]=useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const [notice,setNotice]=useState('');
+  const lock=useRef(false);
+  const mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const pending=useRef<ReturnType<typeof vehicleDelta>|null>(null);
+  const dirty=!isDriver&&(vin!==detailsBaseline.vin||engine!==detailsBaseline.engine||notes!==detailsBaseline.configurationNotes);
+  function allowClose(){
+    if(lock.current||pending.current)return false;
+    return !dirty||window.confirm('Сбросить несохранённые характеристики этой машины?');
+  }
+  useLayoutEffect(()=>{
+    if(!exitGuard)return;
+    exitGuard.current=allowClose;
+    return ()=>{if(exitGuard.current===allowClose)exitGuard.current=null;};
+  });
+  const labels={vin:'VIN',engine:'двигатель',configurationNotes:'комплектация'};
+  type DetailKey=keyof typeof labels;
+  const keys=(delta:ReturnType<typeof vehicleDelta>)=>Object.keys(delta) as DetailKey[];
+  const actualText=(row:ReturnType<typeof vehicleDraft>,delta:ReturnType<typeof vehicleDelta>)=>
+    keys(delta).map(k=>labels[k]+': '+(row[k]||'—')).join('; ');
+  async function readVehicle(){
+    const rows=await get('/api/vehicles');
+    const latest=Array.isArray(rows)?rows.find(row=>row?.id===v.id):null;
+    if(!latest||!['vin','engine','configuration_notes'].every(k=>Object.hasOwn(latest,k)&&
+      (latest[k]===null||typeof latest[k]==='string')))throw new Error('Машина или её характеристики не подтверждены в гараже.');
+    return vehicleDraft(latest);
+  }
+  async function verify(current:()=>boolean){
+    const delta=pending.current;
+    if(!delta)return;
+    try{
+      const latest=await readVehicle();
+      if(!current())return;
+      pending.current=null;setUncertain(false);
+      if(keys(delta).every(k=>latest[k]===(delta[k]??''))){
+        setDetailsBaseline(latest);setVin(latest.vin);setEngine(latest.engine);setNotes(latest.configurationNotes);
+        setDetailsConflict('');
+        onSaved('Сервер подтвердил характеристики: '+actualText(latest,delta));
+      }else{
+        setNotice('На сервере: '+actualText(latest,delta)+'. Черновик сохранён. Проверьте его перед новой отправкой.');
+      }
+    }catch{
+      if(current())setNotice('Не удалось сверить характеристики. Проверьте сервер без повторной записи.');
+    }
+  }
+  async function save(checkOnly=false){
+    if(isDriver||lock.current||(!checkOnly&&pending.current))return;
+    if(checkOnly&&!pending.current)return;
+    lock.current=true;setBusy(true);
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>mounted.current&&token===getToken()&&epoch===getSessionEpoch();
+    try{
+      if(checkOnly){await verify(current);return;}
+      const delta=vehicleDelta(detailsBaseline,{vin,engine,configurationNotes:notes});
+      if(!keys(delta).length){setDetailsConflict('Нет изменённых характеристик.');return;}
+      setDetailsConflict('');setNotice('');
+      const latest=await readVehicle();
+      if(!current())return;
+      const conflicts=vehicleConflicts(detailsBaseline,latest,delta);
+      if(conflicts.length){setDetailsConflict('На сервере изменены те же поля: '+conflicts.map(k=>labels[k]).join(', ')+'. Черновик сохранён; перечитайте карточку перед новой правкой.');return;}
+      pending.current=delta;setUncertain(true);setNotice('Сверяем характеристики…');
+      // Both a successful response and a lost response must be confirmed by a fresh owner read.
+      try{await patch('/api/vehicles/'+v.id+'/details',delta);}catch{/* The outcome may be unknown; do not resend. */}
+      if(current())await verify(current);
+    }catch{
+      if(current())setDetailsConflict('Не удалось проверить актуальные характеристики. Запись не отправлена.');
+    }finally{lock.current=false;if(current())setBusy(false);}
+  }
+  async function resetFromServer(){
+    if(lock.current||pending.current||!confirm('Перечитать карточку и сбросить черновик характеристик?'))return;
+    lock.current=true;setBusy(true);
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>mounted.current&&token===getToken()&&epoch===getSessionEpoch();
+    try{
+      const latest=await readVehicle();
+      if(!current())return;
+      setDetailsBaseline(latest);setVin(latest.vin);setEngine(latest.engine);setNotes(latest.configurationNotes);
+      setDetailsConflict('');setNotice('Показаны актуальные характеристики с сервера.');
+    }catch{if(current())setDetailsConflict('Не удалось перечитать карточку. Черновик сохранён.');}
+    finally{lock.current=false;if(current())setBusy(false);}
+  }
+  function toggleDetails(){
+    if(open&&!allowClose())return;
+    if(!isDriver){
+      const base=vehicleDraft(v);
+      setDetailsBaseline(base);setVin(base.vin);setEngine(base.engine);setNotes(base.configurationNotes);
+      setDetailsConflict('');setNotice('');
+    }
+    setOpen(x=>!x);
+  }
   const fields=[v.vin,v.engine,v.configuration_notes].filter((x:any)=>!!String(x??'').trim()).length;
   const validVin=!vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(vin.trim().toUpperCase());
   return <div className="stack" style={{gap:7}}>
-    <button type="button" className="linkrow" onClick={()=>{if(!open){const base=vehicleDraft(v);setDetailsBaseline(base);setVin(base.vin);setEngine(base.engine);setNotes(base.configurationNotes);setDetailsConflict('');}setOpen(x=>!x);}}
+    <button type="button" className="linkrow" disabled={busy||uncertain} onClick={toggleDetails}
       aria-expanded={open} aria-label="Дополнительные данные машины">
       <span><b>Характеристики для точного подбора запчастей</b>
         <small>{fields===3?'Заполнены VIN, двигатель и особенности комплектации'
@@ -1640,41 +2173,27 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
       </div> : <>
         <label className="stack" style={{gap:3}}>
           <span className="label">VIN (необязательно)</span>
-          <input className="field" value={vin} maxLength={17} autoCapitalize="characters"
+          <input className="field" value={vin} disabled={busy||uncertain} maxLength={17} autoCapitalize="characters"
             onChange={e=>setVin(e.target.value.toUpperCase())}
             placeholder="17 символов — можно оставить пустым"/>
           {!validVin&&<span role="alert" className="note">Проверьте VIN: 17 символов, буквы I, O, Q не используются</span>}
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Фактический двигатель</span>
-          <input className="field" maxLength={80} value={engine} onChange={e=>setEngine(e.target.value)}
+          <input className="field" maxLength={80} value={engine} disabled={busy||uncertain} onChange={e=>setEngine(e.target.value)}
             placeholder="Например, DCI 11 / D13 / двигатель заменён"/>
         </label>
         <label className="stack" style={{gap:3}}>
           <span className="label">Комплектация и замены</span>
-          <textarea className="field" maxLength={500} value={notes} onChange={e=>setNotes(e.target.value)}
+          <textarea className="field" maxLength={500} value={notes} disabled={busy||uncertain} onChange={e=>setNotes(e.target.value)}
             placeholder="Уточнения по коробке, мостам, установленным агрегатам и изменённым деталям"/>
         </label>
         {detailsConflict&&<div className="banner warn" role="alert">{detailsConflict}
-          <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(confirm('Перечитать карточку и сбросить черновик характеристик?'))onSaved();}}>Перечитать карточку</button>
+          <button type="button" className="btn ghost small" disabled={busy||uncertain} onClick={()=>void resetFromServer()}>Перечитать карточку</button>
         </div>}
-        <button type="button" className="btn small" disabled={busy||!validVin}
-          onClick={async()=>{
-            const delta=vehicleDelta(detailsBaseline,{vin,engine,configurationNotes:notes});
-            if(!Object.keys(delta).length){setDetailsConflict('Нет изменённых характеристик.');return;}
-            setDetailsConflict('');
-            const epoch=getSessionEpoch();
-            const result=await run(async()=>{
-              const vehicles=await get('/api/vehicles');
-              if(epoch!==getSessionEpoch())return undefined;
-              const latest=Array.isArray(vehicles)?vehicles.find(row=>row.id===v.id):null;
-              if(!latest){setDetailsConflict('Машина больше не подтверждена в гараже. Перечитайте карточку.');return undefined;}
-              const conflicts=vehicleConflicts(detailsBaseline,vehicleDraft(latest),delta);
-              if(conflicts.length){const labels={vin:'VIN',engine:'двигатель',configurationNotes:'комплектация'};setDetailsConflict('На сервере изменены те же поля: '+conflicts.map(k=>labels[k]).join(', ')+'. Черновик сохранён; перечитайте карточку перед новой правкой.');return undefined;}
-              return patch('/api/vehicles/'+v.id+'/details',delta);
-            },null);
-            if(result){onSaved();setOpen(false);}
-          }}>Сохранить характеристики</button>
+        {notice&&<p role="status">{notice}</p>}
+        {uncertain&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>void save(true)}>Проверить характеристики без повтора</button>}
+        <button type="button" className="btn small" disabled={busy||uncertain||!validVin} onClick={()=>void save()}>Сохранить характеристики</button>
       </>}
     </div>}
   </div>;
@@ -1685,6 +2204,31 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
   const {me}=useMe();
   const readScope=JSON.stringify([me?.id??'guest',getSessionEpoch(),id]);
   return <VehicleHistoryForScope key={readScope} id={id} initialOpen={initialOpen} readScope={readScope}/>;
+}
+function decodeVehicleHistory(value:unknown,expectedId:string,expectedPage:number){
+  const read=value as Record<string,any>|null;
+  const text=(v:unknown)=>typeof v==='string';
+  const optionalText=(v:unknown)=>v==null||text(v);
+  const number=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
+  const integer=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v);
+  const validDate=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v));
+  const validRepair=(o:any)=>o&&text(o.id)&&validDate(o.created_at)&&text(o.status)
+    &&optionalText(o.service)&&optionalText(o.performer_name)&&optionalText(o.description)&&optionalText(o.result_note)
+    &&(o.amount==null||number(o.amount))
+    &&(o.consult_hint==null||(Array.isArray(o.consult_hint.hints)&&o.consult_hint.hints.every(text)&&optionalText(o.consult_hint.note)))
+    &&(o.lines==null||(Array.isArray(o.lines)&&o.lines.every((l:any)=>l&&text(l.label)&&number(l.amount))));
+  const validDiagnostic=(item:any)=>item&&text(item.id)&&text(item.kind)&&validDate(item.at)
+    &&text(item.title)&&optionalText(item.subtitle);
+  if(!read||!read.summary||!integer(read.summary.total)||read.summary.total<0
+    ||(read.summary.isPage!=null&&typeof read.summary.isPage!=='boolean')
+    ||(read.summary.spent!=null&&!number(read.summary.spent))
+    ||!Array.isArray(read.items)||!read.items.every(validRepair)
+    ||(read.diagnostics!=null&&(!Array.isArray(read.diagnostics)||!read.diagnostics.every(validDiagnostic)))
+    ||(read.page!=null&&read.page!==expectedPage)
+    ||(read.nextPage!=null&&(!integer(read.nextPage)||read.nextPage!==expectedPage+1||read.nextPage>1000))
+    ||(read.vehicle?.id!=null&&read.vehicle.id!==expectedId))
+    throw new Error('Получен неполный ответ истории машины');
+  return read;
 }
 function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpen:boolean;readScope:string}){
   const [open, setOpen] = useState(initialOpen);
@@ -1699,8 +2243,8 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
   // Only the current account/vehicle can retain already verified Mini rows.
   // Retain during explicit repair pagination or retry and on transient 5xx;
   // a denial, missing vehicle or changed session must discard the snapshot.
-  const h=usePrivateRead<{kind:'ok';payload:any}|{kind:'temporary'}>(async()=>{
-    try{return {kind:'ok',payload:await get(`/api/vehicles/${id}/history?page=${page}`)};}
+  const h=usePrivateRead<{kind:'ok';payload:ReturnType<typeof decodeVehicleHistory>}|{kind:'temporary'}>(async()=>{
+    try{return {kind:'ok',payload:decodeVehicleHistory(await get(`/api/vehicles/${id}/history?page=${page}`),id,page)};}
     catch(error){
       if(error instanceof ApiError && error.status>=500 && error.status<600)return {kind:'temporary'};
       throw error;
@@ -1712,6 +2256,8 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
   const lastDiagnostics=useRef<DiagnosticTimelineItem[]>([]);
   const intent=useRef<{page:number;anchor:HTMLElement}|null>(null);
   const repairedTitle=useRef<HTMLButtonElement>(null),retryButton=useRef<HTMLButtonElement>(null);
+  const retryPending=useRef(false);
+  const retrying=h.loading&&!!retryButton.current&&intent.current?.anchor===retryButton.current;
   const showPreviousDiagnostics=!d&&!h.error&&(temporary||h.loading&&intent.current?.page===page);
   const diagnosticRows:DiagnosticTimelineItem[]=d?.diagnostics??(showPreviousDiagnostics?lastDiagnostics.current:[]);
   useLayoutEffect(()=>{
@@ -1720,8 +2266,14 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
     const next=intent.current;
     if(h.loading||!next||next.page!==page)return;
     intent.current=null;
-    if(document.activeElement===document.body||document.activeElement===next.anchor)
-      (d?repairedTitle.current:retryButton.current)?.focus();
+    if(document.activeElement===document.body||document.activeElement===next.anchor){
+      const target=d?repairedTitle.current:retryButton.current;
+      target?.focus({preventScroll:true});
+      if(target){
+        target.scrollIntoView({block:'nearest',behavior:'instant'});
+        keepQueueControlVisible(target);
+      }
+    }
   },[d,h.error,h.loading,page,temporary]);
   const paging=<div className="row">
     <button type="button" disabled={page===1} onClick={e=>{intent.current={page:page-1,anchor:e.currentTarget};setPage(page-1);}}>Назад</button>
@@ -1767,13 +2319,15 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
         </ol>
       )}
       {open&&(page>1||d.nextPage)&&paging}
-      </div>:failed?<div className="card stack" role="alert">
-        <span>Не удалось загрузить историю машины.</span>
-        <button ref={retryButton} type="button" className="btn ghost small" onClick={e=>{
+      </div>:(failed||retrying)?<div className="card stack">
+        {failed?<span role="alert">Не удалось загрузить историю машины.</span>:<span role="status">Загрузка истории машины…</span>}
+        <button ref={retryButton} type="button" className="btn ghost small" aria-disabled={retrying} onClick={e=>{
+          if(h.loading||retryPending.current)return;
+          retryPending.current=true;
           intent.current={page,anchor:e.currentTarget};
-          void h.reload();
+          void h.reload().finally(()=>{retryPending.current=false;});
         }}>Повторить загрузку истории</button>
-        {paging}
+        {!retrying&&paging}
       </div>:page>1?<div><span role="status">Загрузка истории ремонтов…</span>{paging}</div>:null}
       {diagnosticRows.length>0&&<details className="card" aria-label="Диагностики этой машины" open={diagnosticsOpen}>
         {/* The next repair page can replace this node before the native
@@ -1812,9 +2366,21 @@ function ProfileForAccount() {
   const profileAlive=useRef(true);
   useEffect(()=>{profileAlive.current=true;return()=>{profileAlive.current=false;};},[]);
   const [profileNotice,setProfileNotice]=useState('');
-  const [needsCheck,setNeedsCheck]=useState(false);
+  const [checkStage,setCheckStage]=useState<'read'|'write'|null>(null);
   const [profileWorking,setProfileWorking]=useState(false);
   const profileLock=useRef(false);
+  const profileCheck=useRef<HTMLButtonElement>(null);
+  const profileStatus=useRef<HTMLParagraphElement>(null);
+  const profileReturnFocus=useRef<{anchor:Element|null;target:'retry'|'status'}|null>(null);
+  useLayoutEffect(()=>{
+    if(profileWorking||!profileReturnFocus.current)return;
+    const pending=profileReturnFocus.current;profileReturnFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==pending.anchor)return;
+    const target=pending.target==='retry'?profileCheck.current:profileStatus.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[profileWorking]);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -1842,34 +2408,49 @@ function ProfileForAccount() {
   const draft={name,company,inn};
   const changes=profilePatch(baseline.current,draft,canEditCompany);
   async function saveProfile(checkOnly:boolean) {
-    if(profileLock.current||!me||(!checkOnly&&(needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length)))return;
+    if(profileLock.current||!me||(!checkOnly&&(checkStage||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length)))return;
     profileLock.current=true;setProfileWorking(true);
-    const token=getToken(),id=me.id;
-    const active=()=>profileAlive.current&&getToken()===token;
+    const anchor=document.activeElement,token=getToken(),epoch=getSessionEpoch(),id=me.id;
+    const active=()=>profileAlive.current&&getToken()===token&&getSessionEpoch()===epoch;
     const before=baseline.current;
+    let writeSent=false;
+    const adopt=(fields:ReturnType<typeof profileFields>,remaining=fields)=>{
+      baseline.current=fields;setName(remaining.name);setCompany(remaining.company);setInn(remaining.inn);
+    };
+    const finish=(message:string,retry:'read'|'write'|null=null)=>{
+      setCheckStage(retry);setProfileNotice(message);
+      profileReturnFocus.current={anchor,target:retry?'retry':'status'};
+    };
     try {
-      const latest=await get('/api/me');
-      if(!active()||latest.id!==id)return;
-      const fields=profileFields(latest);
+      const latest=await get<unknown>('/api/me');
+      if(!active())return;
+      const fields=readProfileFields(latest,id,canEditCompany);
+      if(!fields)throw new Error('incomplete profile read');
       const conflicts=profileConflicts(before,draft,fields,canEditCompany);
-      if(checkOnly||conflicts.length){
-        // Keep only unsaved edits; untouched or already saved values follow the server.
-        setName(draft.name===before.name?fields.name:draft.name);
-        setCompany(draft.company===before.company?fields.company:draft.company);
-        setInn(draft.inn===before.inn?fields.inn:draft.inn);
-        baseline.current=fields;setNeedsCheck(false);
-        const remaining={name:draft.name===before.name?fields.name:draft.name,company:draft.company===before.company?fields.company:draft.company,inn:draft.inn===before.inn?fields.inn:draft.inn};
-        const pending=Object.keys(profilePatch(fields,remaining,canEditCompany)).length;
-        setProfileNotice(conflicts.length?'Данные изменились в другом сеансе. Текущее значение на сервере: '+conflicts.map(k=>({name:'Имя',company:'Компания',inn:'ИНН'}[k])+': '+(fields[k]||'не указано')).join('; ')+'. Проверьте черновик перед новым сохранением.':pending?'Статус проверен. Проверьте черновик перед сохранением.':'Данные уже сохранены на сервере.');
+      // Only local edits still different from the fresh server snapshot may be sent.
+      const remaining=remainingProfileDraft(before,draft,fields,canEditCompany);
+      const pending=profilePatch(fields,remaining,canEditCompany);
+      const hasPending=Object.keys(pending).length>0;
+      if(checkOnly||conflicts.length||!hasPending){
+        adopt(fields,remaining);
+        finish(conflicts.length?'Данные изменились в другом сеансе. Текущее значение на сервере: '+conflicts.map(k=>({name:'Имя',company:'Компания',inn:'ИНН'}[k])+': '+(fields[k]||'не указано')).join('; ')+'. Проверьте черновик перед новым сохранением.':hasPending?'Статус проверен. Проверьте черновик перед сохранением.':'Данные уже сохранены на сервере.');
         void reload();return;
       }
-      const saved=await patchMe(changes);
-      if(!active()||saved.id!==id)return;
-      const next=profileFields(saved);
-      baseline.current=next;setName(next.name);setCompany(next.company);setInn(next.inn);
-      setNeedsCheck(false);setProfileNotice('Сохранено');void reload();
+      writeSent=true;
+      const saved=await patchMe(pending);
+      if(!active())return;
+      const next=readProfileFields(saved,id,canEditCompany);
+      if(!next)throw new Error('incomplete profile write receipt');
+      adopt(next);
+      finish('Сохранено');void reload();
     } catch {
-      if(active()){setNeedsCheck(true);setProfileNotice('Не удалось подтвердить сохранение. Проверьте данные на сервере; повторной записи автоматически не будет.');}
+      if(active()){
+        const uncertain=writeSent||checkStage==='write';
+        finish(uncertain
+          ?'Не удалось подтвердить сохранение. Проверьте данные на сервере; повторной записи автоматически не будет.'
+          :'Не удалось прочитать профиль. Изменения не отправлены. Проверьте данные на сервере.',
+          uncertain?'write':'read');
+      }
     } finally {profileLock.current=false;if(active())setProfileWorking(false);}
   }
   return (
@@ -1898,7 +2479,7 @@ function ProfileForAccount() {
           {(me as any).personalFee && <><dt>Ваш сбор</dt><dd>{(me as any).feePct}% — персональные условия</dd></>}
         </dl>
       </div>
-      <form className="stack" onSubmit={async (e) => {
+      <form className="stack" aria-busy={profileWorking} onSubmit={async (e) => {
         e.preventDefault();
         await saveProfile(false);
       }}>
@@ -1909,12 +2490,12 @@ function ProfileForAccount() {
         {!me.owner_id && !me.roles.includes('driver') && (
           <>
             <Field label="Компания · если работаете от юрлица"><input className="field" value={company} maxLength={200} disabled={profileWorking} onChange={(e) => setCompany(e.target.value)} /></Field>
-            <Field label="ИНН компании" hint="Для счетов и закрывающих документов по ЭДО"><InnInput value={inn} onChange={value=>{if(!profileWorking)setInn(value);}} /></Field>
+            <Field label="ИНН компании" hint="Для счетов и закрывающих документов по ЭДО"><InnInput value={inn} onChange={setInn} disabled={profileWorking} /></Field>
           </>
         )}
-        {profileNotice&&<p role="status">{profileNotice}</p>}
-        {needsCheck&&<button type="button" className="btn ghost" disabled={profileWorking} onClick={()=>void saveProfile(true)}>Проверить данные на сервере</button>}
-        <button className="btn" disabled={profileWorking||needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length}>Сохранить</button>
+        {profileNotice&&<p role="status" tabIndex={-1} ref={profileStatus}>{profileNotice}</p>}
+        {checkStage&&<button ref={profileCheck} type="button" className="btn ghost" disabled={profileWorking} onClick={()=>void saveProfile(true)}>Проверить данные на сервере</button>}
+        <button className="btn" disabled={profileWorking||!!checkStage||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length}>Сохранить</button>
       </form>
       <div className="card stack">
         <b>Безопасность аккаунта</b>
@@ -2095,10 +2676,17 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
 
 /** Архив задач: одна поломка — одна задача. Консультация, выезды по ней и ремонт в сервисе по совету мастера — вместе. */
 function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retryBookings }: { orders:any[]|null;orderError:string|null;retryOrders:()=>void;bookings:any[]|null;bookingError:string|null;retryBookings:()=>void }) {
-  const {list,loose}=groupClosedCases(orders??[],(bookings??[]).filter(x=>!isOpenBooking(x)));
-  if (!list.length && !loose.length && orders && bookings && !orderError && !bookingError) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
+  const [filters,setFilters]=useState<ArchiveFilters>(noArchiveFilters);
+  const queryInput=useRef<HTMLInputElement>(null);
+  const grouped=groupClosedCases(orders??[],(bookings??[]).filter(x=>!isOpenBooking(x)));
+  const filtering=Boolean(filters.query.trim())||filters.kind!=='all'||filters.status!=='all';
+  const complete=!!(orders&&bookings&&!orderError&&!bookingError);
+  const list=filtering?grouped.list.filter(g=>g.orders.some(row=>archiveStepMatches(row,'order',filters))||g.bookings.some(row=>archiveStepMatches(row,'booking',filters))):grouped.list;
+  const loose=filtering?grouped.loose.filter(row=>archiveStepMatches(row,'booking',filters)):grouped.loose;
+  if (!grouped.list.length && !grouped.loose.length && complete && !filtering) return <div className="empty">Здесь появятся прошлые задачи: консультация, выезды и ремонт по одной поломке — вместе.</div>;
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
   const paymentInOrder=(o:any)=>o.status==='completed'&&o.payment_method!=='cash';
+  const paymentNote=(o:any)=>o.work_payment_pending===true?'Работа подтверждена · ожидает оплаты':'Статус оплаты в карточке';
   return (
     <div className="stack">
       <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
@@ -2106,6 +2694,27 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
       {orderError?<div className="card stack" role="alert"><b>Не удалось загрузить историю заявок.</b><button type="button" className="btn ghost small" onClick={retryOrders}>Повторить загрузку заявок</button></div>:!orders?<Loading/>:null}
       {(!orders||!bookings)&&<span className="note" role="status">История неполная: связи и суммы задач уточнятся после загрузки обеих частей.</span>}
       {bookingError?<div className="card stack" role="alert"><b>Не удалось загрузить историю записей на СТО.</b><button type="button" className="btn ghost small" onClick={retryBookings}>Повторить загрузку записей</button></div>:!bookings?<Loading/>:null}
+      {(grouped.list.length>0||grouped.loose.length>0||filtering)&&<details className="card flat">
+        <summary onFocus={e=>keepQueueControlVisible(e.currentTarget)}>Фильтры истории{filtering?' · применены':''}</summary>
+        <div className="stack" style={{marginTop:12}} onFocus={e=>{if(e.target instanceof HTMLElement)keepQueueControlVisible(e.target);}}>
+          <label className="stack"><span className="label">Номер, марка или модель</span>
+            <input ref={queryInput} className="field" type="search" maxLength={100} autoComplete="off" placeholder="Например, №9501 или Volvo FH"
+              value={filters.query} onChange={e=>setFilters({...filters,query:e.target.value})}/></label>
+          <label className="stack"><span className="label">Тип работы</span>
+            <select className="field" value={filters.kind} onChange={e=>setFilters({...filters,kind:e.target.value as ArchiveFilters['kind']})}>
+              <option value="all">Все работы</option><option value="order">Заявка на помощь</option><option value="booking">Запись на СТО</option>
+            </select></label>
+          <label className="stack"><span className="label">Результат работы</span>
+            <select className="field" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value as ArchiveFilters['status']})}>
+              <option value="all">Все результаты</option><option value="finished">Завершено</option><option value="cancelled">Отменено</option><option value="no_performer">Никто не взял заявку</option>
+            </select></label>
+          <span className="note">Поиск только по загруженной истории. Если совпал один шаг, покажем всю задачу.</span>
+          {filtering&&<button type="button" className="btn ghost small" onClick={()=>{setFilters(noArchiveFilters);queryInput.current?.focus();}}>Сбросить фильтры</button>}
+        </div>
+      </details>}
+      {filtering&&<p role="status" className="note">{list.length+loose.length>0
+        ?'Задач в загруженной истории: '+(list.length+loose.length)
+        :complete?'В загруженной истории совпадений нет.':'Совпадений в доступной части нет. Дождитесь загрузки или повторите её.'}</p>}
       {list.map((g) => {
         const first = g.orders[0];
         const total = g.orders.reduce((a, o) => a + sum(o), 0) + g.bookings.reduce((a, x) => a + (x.status === 'closed' ? x.toPay ?? 0 : 0), 0);
@@ -2114,7 +2723,7 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
         if (steps === 1) return (
           <a key={first.id} href={`#/order/${first.id}`} className="list-item">
             <div className="stack" style={{ gap: 2, minWidth: 0 }}><b>{title || `№${first.number}`}</b><span className="note">№{first.number} · {SERVICES[first.service]?.name} · {fmtTime(first.created_at)}{total ? ` · ${paymentInOrder(first)?'По заявке: ':''}${rub(total)}` : ''}</span>
-              {paymentInOrder(first)&&<span className="note">Статус оплаты в карточке</span>}</div>
+              {paymentInOrder(first)&&<span className="note">{paymentNote(first)}</span>}</div>
             <span className={`pill ${STATUS[first.status]?.tone}`}>{STATUS[first.status]?.name}</span>
           </a>
         );
@@ -2126,7 +2735,7 @@ function TaskArchive({ orders,orderError,retryOrders,bookings,bookingError,retry
               {closedCaseTimeline(g).map(step=>step.kind==='order'?(
                 <li key={'order:'+step.row.id}><i className={step.row.status === 'completed' ? 'ok' : 'off'} /><a href={`#/order/${step.row.id}`}><b>{SERVICES[step.row.service]?.name ?? step.row.service}</b></a>
                   <small>{step.day||'Дата не указана'} · №{step.row.number} · {STATUS[step.row.status]?.name}{sum(step.row) ? ` · ${paymentInOrder(step.row)?'По заявке: ':''}${rub(sum(step.row))}` : ''}</small>
-                  {paymentInOrder(step.row)&&<small>Статус оплаты в карточке</small>}</li>
+                  {paymentInOrder(step.row)&&<small>{paymentNote(step.row)}</small>}</li>
               ):(
                 <li key={'booking:'+step.row.id}><i className={step.row.status === 'closed' ? 'ok' : 'off'} /><a href={`#/booking/${step.row.id}`}><b>Ремонт на рембазе «{step.row.center.name}»</b></a>
                   <small>{step.day||'Дата не указана'} · {step.row.number!=null?`№${step.row.number} · `:''}{step.row.statusName}{step.row.toPay ? ` · ${rub(step.row.toPay)}` : ''}</small></li>

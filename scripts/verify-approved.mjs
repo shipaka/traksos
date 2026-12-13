@@ -179,12 +179,22 @@ const unifiedBot = await read('web/src/trakbotMascot.css');
 const unifiedOrderPhoto = await read('web/src/approvedOrderTruck.tsx');
 const unifiedSceneStyle = await read('web/src/approvedEmptyScene.css');
 const unifiedServiceSceneStyle = await read('web/src/approvedServiceScene.css');
-const performerEmptySource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const performerCabinetsSource=await read('web/src/screens/approvedPcCabinets20261120.tsx');
+const performerEmptySource=performerCabinetsSource.split('function PerformDesk(')[1]?.split('function SelectedServiceCase(')[0]??'';
 const performerEmptyStyle=await read('web/src/approvedPcCabinets20261120.css');
 expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.includes('data-orders="0"') &&
   performerEmptySource.includes('const verifiedJobs=!jobs.error&&jobs.data;') &&
-  performerEmptySource.includes('jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:') &&
+  performerEmptySource.split('jobs.error?null:!jobs.data?<LoadingBlock/>:').length===3 &&
+  performerEmptySource.includes('aria-label="Состояние моих заявок"') &&
+  performerEmptySource.includes('Следующие действия скрыты до успешной проверки.') &&
+  performerEmptySource.includes('const review=all.filter(isSubmittedPerformerReview);') &&
+  performerEmptySource.includes('const dispatch=all.filter(o=>!isSubmittedPerformerReview(o));') &&
+  performerEmptySource.includes('const planned=dispatch.filter(') &&
+  performerEmptySource.includes('!jobs.error&&<Calendar items={dispatch}/>') &&
+  performerEmptySource.includes('!jobs.error&&<Calendar items={planned}/>') &&
+  !performerEmptySource.includes('<Calendar items={all}/>') &&
+  performerEmptySource.includes('Сданные работы на проверке · ') &&
   performerEmptySource.includes('onClick={jobs.reload}>Повторить загрузку моих заявок</button>') &&
   performerEmptySource.includes("onClick={()=>setMode('offers')}>Проверить предложения</button>") &&
   performerEmptyStyle.includes('.approved-pc-performer .approved-pc-shift-empty-body'),
@@ -506,11 +516,16 @@ expect(shell.includes('guest-mobile-catalog') && shell.includes('guest-nav-group
   'guest catalogue links work on mobile and desktop');
 // A guest now enters the approved auth sheet, not a stale guided tour.
 // Keep the primary registration action and verify the new secondary destination.
-expect(landing.includes("heroSlide === 0 ? go('register')") &&
-  landing.includes("heroSlide === 0 ? 'Зарегистрироваться'") &&
+expect(landing.includes("if(native.isApp){go('register');return;}") &&
+  landing.includes("const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО']") &&
+  landing.includes("const BROWSER_HERO_ACTIONS = ['Посмотреть услуги',HERO_ACTIONS[1],HERO_ACTIONS[2]]") &&
+  landing.includes('BROWSER_HERO_ACTIONS.map((label,index)') &&
+  landing.includes('aria-hidden={heroSlide!==index||undefined}>{label}</span>') &&
+  landing.includes("getElementById('public-services')") &&
   landing.includes('href="#/login">Войти в TrakSOS</a>') &&
+  unifiedShell.includes('<a href="#/login">Войти</a><a href="#/register" className="register">Зарегистрироваться</a>') &&
   !landing.includes('href="#/explore/guide">Как это работает</a>'),
-  'approved mobile hero retains registration and opens sign-in, not old guide');
+  'approved first screen keeps native registration and browser header sign-in/registration; browser hero opens services');
 expect(ownerPcHeader.includes("['Специалисты ЭБУ'") &&
   !/^\s*\[(?:[^\n]*?,)?\s*'ЭБУ',/m.test(ownerPcHeader) &&
   ownerPcHeader.includes('aria-label="Развернуть карту партнёров"') &&
@@ -901,7 +916,8 @@ expect(pcSource.includes('function SelectedPerformerCase(') &&
   'real selected master/tow next-step sequence, picture report and internal case tabs');
 expect(pcSource.includes('function SelectedServiceCase(') &&
   pcSource.includes('RequestCard key={selected.id}') &&
-  pcSource.includes("get<any>('/api/bookings/'+booking.id)") &&
+  pcSource.includes("get<any>('/api/bookings/'+encodeURIComponent(id))") &&
+  pcSource.includes("if(String(row?.id)!==id)throw Error('Ответ не относится к выбранному ремонту')") &&
   pcSource.includes("const expected=g?.expected||[]") &&
   pcSource.includes("expected.length") &&
   (await read('web/src/screens/base.tsx')).includes('export function RequestCard('),

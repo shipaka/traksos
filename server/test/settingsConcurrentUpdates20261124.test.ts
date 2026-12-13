@@ -201,3 +201,48 @@ test('nested consult and cancellation patches preserve siblings under the settin
   assert.equal((await t.api('PUT','/api/admin/settings/legal',{email:'not-an-email'},admin.token)).status,400);
  }finally{await t.close();}
 });
+
+test('dispatch compare: separate admin sessions preserve disjoint fields, reject stale same-field writes atomically',{timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const a=await t.login('+79990000001'),b=await t.login('+79990000001'),client=await t.login('+79995550114');
+  assert.notEqual(a.token,b.token);
+  const endpoint='/api/admin/settings/dispatch/compare';
+  const get=(token:string)=>t.api('GET',endpoint,undefined,token);
+  const put=(token:string,patch:unknown,expected:unknown)=>t.api('PUT',endpoint,{patch,expected},token);
+  assert.equal((await get(client.token)).status,403);
+  const initial=(await get(a.token)).body.dispatch;
+  assert.equal((await get(b.token)).body.dispatch.auctionMinutes,initial.auctionMinutes);
+  const minutes=initial.auctionMinutes,seconds=initial.sosAuctionSeconds;
+  const [disjointA,disjointB]=await Promise.all([
+   put(a.token,{auctionMinutes:minutes+1},{auctionMinutes:minutes}),
+   put(b.token,{sosAuctionSeconds:seconds+20},{sosAuctionSeconds:seconds})
+  ]);
+  assert.deepEqual([disjointA.status,disjointB.status],[200,200]);
+  assert.equal((await get(a.token)).body.dispatch.auctionMinutes,minutes+1);
+  assert.equal((await get(b.token)).body.dispatch.sosAuctionSeconds,seconds+20);
+  assert.equal((await put(client.token,{auctionMinutes:99},{auctionMinutes:minutes+1})).status,403);
+  for(const [patch,expected] of [
+   [{},{}],
+   [{offerFloor:.1},{offerFloor:initial.offerFloor}],
+   [{auctionMinutes:minutes+5},{sosAuctionSeconds:seconds+20}],
+   [{ringSeconds:45},{ringSeconds:30}],
+  ])assert.equal((await put(a.token,patch,expected)).status,400);
+  const stats=async()=>await t.db.one<{count:string}>("select count(*)::text as count from audit_log where action='settings.update' and target='dispatch'");
+  const before=Number((await stats())?.count);
+  const same=await Promise.all([
+   put(a.token,{auctionMinutes:minutes+2},{auctionMinutes:minutes+1}),
+   put(b.token,{auctionMinutes:minutes+3},{auctionMinutes:minutes+1})
+  ]);
+  assert.deepEqual(same.map(x=>x.status).sort(),[200,409]);
+  assert.equal(same.find(x=>x.status===409)?.body.error,'settings_changed');
+  assert.equal(Number((await stats())?.count),before+1);
+  const reread=(await get(b.token)).body.dispatch;
+  assert.equal((await put(b.token,{auctionMinutes:minutes+5},{auctionMinutes:reread.auctionMinutes})).status,200);
+  assert.equal((await t.api('PUT','/api/admin/settings/dispatch',{sosProgressive:{enabled:false,stages:[]}},a.token)).status,200);
+  const end=(await get(a.token)).body.dispatch;
+  assert.equal(end.auctionMinutes,minutes+5);
+  assert.equal(end.sosAuctionSeconds,seconds+20);
+  assert.deepEqual(end.sosProgressive,{enabled:false,stages:[]});
+ }finally{await t.close();}
+});

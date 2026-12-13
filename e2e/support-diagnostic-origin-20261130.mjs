@@ -31,6 +31,7 @@ const bundle=await build({
       contents:a.path==='native'?'export const native={isApp:false};':a.path==='api'?`
         export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
         export const getToken=()=> 'synthetic-token';
+        export const getSessionEpoch=()=>0;
         export const get=async path=>{
           window.mock.calls.push({method:'GET',path});
           if(path==='/api/support/topics')return ['Не работает приложение','Другое'];
@@ -57,6 +58,7 @@ const bundle=await build({
         export const Loading=()=> <span>Загрузка</span>;
         export const Back=()=> <a href="#/support">Назад</a>;
         export const go=()=>{};
+        export const useToast=()=>value=>{(window.__fixtureToasts??=[]).push(value);};
       `}));
   }}]
 });

@@ -1,0 +1,1831 @@
+{
+  "status": "editorial_draft_only",
+  "publishable": false,
+  "fitmentConfirmed": false,
+  "routes": {
+    "scania-opticruise-issue1": {
+      "brand": "Scania",
+      "system": "Opticruise",
+      "format": "oem-literal",
+      "source": "#1034",
+      "vehicleModel": null,
+      "vehicleYear": null,
+      "document": "05:05-02 Issue 1 EN, 1995"
+    },
+    "daf-as-tronic-davie-xd": {
+      "brand": "DAF/ZF",
+      "system": "AS Tronic",
+      "format": "davie-xd-literal",
+      "source": "#1056",
+      "vehicleModel": null,
+      "vehicleYear": null,
+      "document": "DAVIE XD, AS Tronic"
+    },
+    "daf-intarder-est42-davie-xd": {
+      "brand": "DAF/ZF",
+      "system": "Intarder EST42",
+      "format": "davie-xd-pair",
+      "source": "#1056",
+      "vehicleModel": null,
+      "vehicleYear": null,
+      "document": "DAVIE XD, раздел 15"
+    },
+    "eaton-ultrashift-plus-j1587": {
+      "brand": "Eaton",
+      "system": "UltraShift PLUS",
+      "format": "J1587",
+      "source": "#1275",
+      "vehicleModel": null,
+      "vehicleYear": null,
+      "document": "TRTS0940 EN-US, July 2024-A"
+    }
+  },
+  "records": {
+    "scania-opticruise-issue1": {
+      "E003": {
+        "node": "controller",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E003",
+        "sourceCandidate": "d6bc4679fe3ac54db154cec7074f9488426ea498943ead06528b71b92db89145",
+        "hasFunctionalIllustration": false
+      },
+      "E004": {
+        "node": "controller",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E004",
+        "sourceCandidate": "786886e937398a120b70fd59db474a9c71fecc375d32f28d656726c99a2aeb08",
+        "hasFunctionalIllustration": false
+      },
+      "E005": {
+        "node": "controller",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E005",
+        "sourceCandidate": "70fdbe5b96560c8d4fb1015419f72b9bfebe72bd41db79ab301a497210bbfd61",
+        "hasFunctionalIllustration": false
+      },
+      "E007": {
+        "node": "controller",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E007",
+        "sourceCandidate": "e8a0a06e4f0182953de86bed05c3b9c195f59e4df88c62101f8006a5c3a1e2cf",
+        "hasFunctionalIllustration": false
+      },
+      "E014": {
+        "node": "edc-control",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E014",
+        "sourceCandidate": "d8d6d34ee1589f516fc076f1b7bd79b6ff930b95866288ebdb0c00b5dc572a78",
+        "hasFunctionalIllustration": false
+      },
+      "E015": {
+        "node": "edc-control",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E015",
+        "sourceCandidate": "3b4777e5ae377138a10cc167b06d63d9ff68caf7821a5ce182de7743682a397b",
+        "hasFunctionalIllustration": false
+      },
+      "E019": {
+        "node": "driver-inputs",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E019",
+        "sourceCandidate": "e769a7dda8be4abbb5694f4a553cd8138932a3deebabea57c926f6de7205ef3b",
+        "hasFunctionalIllustration": false
+      },
+      "E022": {
+        "node": "driver-inputs",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E022",
+        "sourceCandidate": "0739161edfb8396b7c8b19ed3b6082bc3fd744fa0b871e9f6bc9ac20c5b48f4e",
+        "hasFunctionalIllustration": false
+      },
+      "E023": {
+        "node": "driver-inputs",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E023",
+        "sourceCandidate": "f8be5235f1dffacd78e970ba8885d19020d3b0343b3f8e566da8a75c13d5ec5f",
+        "hasFunctionalIllustration": false
+      },
+      "E024": {
+        "node": "driver-inputs",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E024",
+        "sourceCandidate": "7b305118aa40807c26779cd4936b1daa87be94f4598efeca14f482417beb4e0f",
+        "hasFunctionalIllustration": false
+      },
+      "E026": {
+        "node": "driver-inputs",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E026",
+        "sourceCandidate": "f1037bb78d746f9fca9d4ac73fdd6d83344165c3a18d64993d939a8862182d4d",
+        "hasFunctionalIllustration": false
+      },
+      "E027": {
+        "node": "driver-inputs",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E027",
+        "sourceCandidate": "78f2d6a743daeadb85e036b9ea5ffd2e1bf630860518097659e3f9c09bbfdc1e",
+        "hasFunctionalIllustration": false
+      },
+      "E028": {
+        "node": "speed-gear",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E028",
+        "sourceCandidate": "f57c213a14af7a87e82a410a60ad3f410f56686fdcc7e8c9ee00aefa618bc57b",
+        "hasFunctionalIllustration": false
+      },
+      "E031": {
+        "node": "speed-gear",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E031",
+        "sourceCandidate": "ee541851a42d526e0dd5605e6d80632d20c36d1e1814f4ff3923e775bb712a98",
+        "hasFunctionalIllustration": false
+      },
+      "E034": {
+        "node": "speed-gear",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E034",
+        "sourceCandidate": "5f075b96bcb5177b4b55e7c5d8ef9efbba47779b4a53168647781dc767a2a184",
+        "hasFunctionalIllustration": false
+      },
+      "E036": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E036",
+        "sourceCandidate": "02d6063f508d90067f0f719fd6754bb03fd506d18a7c2e89e6d6ad739cf27c3e",
+        "hasFunctionalIllustration": true
+      },
+      "E037": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E037",
+        "sourceCandidate": "9f9231fb21a3d729aa23bdeae5d6271b8d22d685eeed329c8fedd524a181e7f5",
+        "hasFunctionalIllustration": true
+      },
+      "E038": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E038",
+        "sourceCandidate": "a0ac68889cc0bee69ca8b22d84921e7680d1f8f6b5f730dff47073f72473ff65",
+        "hasFunctionalIllustration": true
+      },
+      "E039": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E039",
+        "sourceCandidate": "923e35d2a70a4b33c9b7987118f92792fba57127a9125c24a67a685129b3eb11",
+        "hasFunctionalIllustration": true
+      },
+      "E040": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E040",
+        "sourceCandidate": "4d4903a58e6ae695f300cadda4363cb3876f64e22ac2e127ba69f61ee414c16d",
+        "hasFunctionalIllustration": true
+      },
+      "E041": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E041",
+        "sourceCandidate": "964bc8eb310f3a1fc292299c1469fe435afb30778471dd3557c6466cb9a53678",
+        "hasFunctionalIllustration": true
+      },
+      "E042": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E042",
+        "sourceCandidate": "b8d285bcfcb95d4540388676f99e0ead31fd46946356630e1e2ff35128f324cf",
+        "hasFunctionalIllustration": true
+      },
+      "E043": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E043",
+        "sourceCandidate": "18e0566cb1a7a714b8b31bcf2b6232199ecbf28c7858a36840b1a94903690fe5",
+        "hasFunctionalIllustration": true
+      },
+      "E044": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E044",
+        "sourceCandidate": "fb8a4cf6b74088d5656716907166bc020d48c36484f28ce897533aa8bc6df4d9",
+        "hasFunctionalIllustration": true
+      },
+      "E045": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E045",
+        "sourceCandidate": "e4b24ab2f807d043955ddb7733708713624f1dfbf98059182393c650a1713b00",
+        "hasFunctionalIllustration": true
+      },
+      "E046": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E046",
+        "sourceCandidate": "9ff85e57efcc8a6377f39c9dc2b146f4ba42da81d43882a05d031e7cffc4347b",
+        "hasFunctionalIllustration": true
+      },
+      "E047": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E047",
+        "sourceCandidate": "b2b9acc52c879efb1391ba324640e835dd22e184f9d65275a897cb1c580d3e17",
+        "hasFunctionalIllustration": true
+      },
+      "E048": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E048",
+        "sourceCandidate": "eaa5f0b2af3903cc29c50a820fe8b0e18cbe75a3fa8a4c6872684ce6b26068fc",
+        "hasFunctionalIllustration": true
+      },
+      "E049": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E049",
+        "sourceCandidate": "ee896269bebb71beda31db3f583728425790fa0416f404bca3e22fa79ab6f4bf",
+        "hasFunctionalIllustration": true
+      },
+      "E052": {
+        "node": "conflicting-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E052",
+        "sourceCandidate": "640cbc37dae61b7e95a13fbfc5d11b92544e0388d693d6384c163bd5af7829f5",
+        "hasFunctionalIllustration": true
+      },
+      "E053": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E053",
+        "sourceCandidate": "67744d1af098b1ab94b4cf246fc68cefe863b187287e38483a911b3909f552b8",
+        "hasFunctionalIllustration": true
+      },
+      "E054": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E054",
+        "sourceCandidate": "69bad63e4653cfaa21d33912b969d2247323911597d9a744ca93a58c6b1417d8",
+        "hasFunctionalIllustration": true
+      },
+      "E055": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E055",
+        "sourceCandidate": "3107c7b8a3c5c1105f7a7d371d2707b35593d01334582bff6debc891d55bf8e8",
+        "hasFunctionalIllustration": true
+      },
+      "E056": {
+        "node": "initial-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E056",
+        "sourceCandidate": "4eea6908ab9e2be79651d7e1f8d734f7ec7ffc8e11ddd55670d4162062b0998d",
+        "hasFunctionalIllustration": true
+      },
+      "E057": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E057",
+        "sourceCandidate": "e71776746bef0152dcd88600f184aba7c324adca5f7f98054554c885bf4f2936",
+        "hasFunctionalIllustration": true
+      },
+      "E058": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E058",
+        "sourceCandidate": "e873470f83dbe72e0a56497e63503dfa9b90a6751ba1f948ecaf5f3a08c731f8",
+        "hasFunctionalIllustration": true
+      },
+      "E059": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E059",
+        "sourceCandidate": "11b8256af1aa331c0e2614caeca9bf629917e7bbf13c856d42ede01ec6430126",
+        "hasFunctionalIllustration": true
+      },
+      "E060": {
+        "node": "missing-feedback",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E060",
+        "sourceCandidate": "49f0f4917edb70ce2db3fb2a610d07a102306f134f983578eee956dcc00ee745",
+        "hasFunctionalIllustration": true
+      },
+      "E061": {
+        "node": "unexpected-output",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E061",
+        "sourceCandidate": "12513f5abc74dde9bb89658bfa90884ad53d6bb3570d2d9c83ae3d38a1253067",
+        "hasFunctionalIllustration": true
+      },
+      "E062": {
+        "node": "unexpected-output",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E062",
+        "sourceCandidate": "5550dc3360edf2d9269c44ce5e26fd2776f22bc2621c7416cbf42532bc540d0b",
+        "hasFunctionalIllustration": true
+      },
+      "E063": {
+        "node": "unexpected-output",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E063",
+        "sourceCandidate": "89c6aacfd960bbe66ad4f95d031163fe7cd363d5e095d4553a5721dd7b954b97",
+        "hasFunctionalIllustration": true
+      },
+      "E064": {
+        "node": "unexpected-output",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E064",
+        "sourceCandidate": "f60d986dc78301595d83e72e9fb5aef4f90e2bab5407fbeb12432be886159203",
+        "hasFunctionalIllustration": true
+      },
+      "E065": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E065",
+        "sourceCandidate": "f63112908254923d28d9bed5e5ec947e14a652ed68cae3ca31ea92fbe0934383",
+        "hasFunctionalIllustration": true
+      },
+      "E066": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E066",
+        "sourceCandidate": "001bde9d03e12a345dcc774801f64369f3a8e350404521fa2cbd44a5054d1555",
+        "hasFunctionalIllustration": true
+      },
+      "E067": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E067",
+        "sourceCandidate": "e886d58e1cb29562f3d20d33c6f098cbf7b26c3f7a95415b273f3cbc341748ab",
+        "hasFunctionalIllustration": true
+      },
+      "E068": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E068",
+        "sourceCandidate": "af01848c4c2259165f303fe7e6ed69ec3d5c597b312d4a41cc262bed9646dd55",
+        "hasFunctionalIllustration": true
+      },
+      "E069": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E069",
+        "sourceCandidate": "9aee0e4da304ab1c64894f358716ae9ea9c265cba6f2807a2e041371e27812e2",
+        "hasFunctionalIllustration": true
+      },
+      "E070": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E070",
+        "sourceCandidate": "55f2ee925f3a2bb2b88f234574300ddd6e36756a1d26998496149de544ed577f",
+        "hasFunctionalIllustration": true
+      },
+      "E071": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E071",
+        "sourceCandidate": "b9250699be6f7c22ffa7a1211a38f3676a6705e2b9006facdafab8351e163185",
+        "hasFunctionalIllustration": true
+      },
+      "E072": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E072",
+        "sourceCandidate": "2f9128074b2a47fa2b8fa5de3d456fe1b676e108600ef324274acba8730d3a71",
+        "hasFunctionalIllustration": true
+      },
+      "E073": {
+        "node": "output-current",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E073",
+        "sourceCandidate": "365c95fdaddd9c47c22ecbbdfe135105e487a840ee30097e8b9216957c7cff35",
+        "hasFunctionalIllustration": true
+      },
+      "E075": {
+        "node": "controller",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E075",
+        "sourceCandidate": "69fe4701aae2f16103c338872cedbcbcd21ba64b19ee70ee87b542a7371b86ff",
+        "hasFunctionalIllustration": false
+      },
+      "E076": {
+        "node": "edc-control",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E076",
+        "sourceCandidate": "18c4bf4d1dfae45a06d08153005b5dd970ad8cc5fa656135d86896a97161024b",
+        "hasFunctionalIllustration": false
+      },
+      "E077": {
+        "node": "edc-control",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E077",
+        "sourceCandidate": "5dd3ecabf24df26e1ef3b967d8cf1363c38fd029f8a9f50e8c7bac118debac25",
+        "hasFunctionalIllustration": false
+      },
+      "E078": {
+        "node": "edc-control",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E078",
+        "sourceCandidate": "34a37724df5b569147c61a77630b22da41a4c16f35aeb34e605b933f39c69b74",
+        "hasFunctionalIllustration": false
+      },
+      "E079": {
+        "node": "edc-control",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E079",
+        "sourceCandidate": "da37e453eea136aa50eb1c753e0fe1b5d3a5a1d1fb1a76307a34fc107223a965",
+        "hasFunctionalIllustration": false
+      },
+      "E080": {
+        "node": "edc-control",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E080",
+        "sourceCandidate": "a2038a01fbe17a8b3bafce720ad6a93d8749e1ca9814d47bac3f6c67ebe4df84",
+        "hasFunctionalIllustration": false
+      },
+      "E081": {
+        "node": "network",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E081",
+        "sourceCandidate": "32cc7715a81163b10f1e4c306ddcae1461ba68cb944accbac12a2ee3f2bcf698",
+        "hasFunctionalIllustration": false
+      },
+      "E082": {
+        "node": "network",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E082",
+        "sourceCandidate": "364d22476751a6c61a2920cce8213d0004e15d1b4b4178e11e0de836ab179b9a",
+        "hasFunctionalIllustration": false
+      },
+      "E083": {
+        "node": "network",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E083",
+        "sourceCandidate": "728a1820538765590067aea16355d5e321b953c5ad0a75ab493391558d5f46c3",
+        "hasFunctionalIllustration": false
+      },
+      "E084": {
+        "node": "network",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E084",
+        "sourceCandidate": "99fd5751f552e21e2ced489c4c330d40d3c802160d74fb67d95a612db93b24ca",
+        "hasFunctionalIllustration": false
+      },
+      "E085": {
+        "node": "driver-inputs",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E085",
+        "sourceCandidate": "5991d6c220d1473274dcffb2c89f98038c6a2cec42ac073f5ab27a9956c606c4",
+        "hasFunctionalIllustration": false
+      },
+      "E086": {
+        "node": "speed-gear",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E086",
+        "sourceCandidate": "df230907edb8f90d5394057d7abf847e9079381e9dc4d3b2ede8357d995580ea",
+        "hasFunctionalIllustration": false
+      },
+      "E087": {
+        "node": "speed-gear",
+        "sourceLocator": "05:05-02, 1995, pp. 21–52, E087",
+        "sourceCandidate": "c91149974fac45c768e9af7cd345facb2196c2d72f09ea787a843bb8d36d9437",
+        "hasFunctionalIllustration": false
+      }
+    },
+    "daf-as-tronic-davie-xd": {
+      "190": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 7
+      },
+      "512": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 8
+      },
+      "513": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 9
+      },
+      "520": {
+        "node": "retarder_engine_context",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 10
+      },
+      "556": {
+        "node": "retarder_engine_context",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 11
+      },
+      "558": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 12
+      },
+      "559": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 13
+      },
+      "561": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 14
+      },
+      "562": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 15
+      },
+      "563": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 16
+      },
+      "595": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 17
+      },
+      "597": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 18
+      },
+      "904": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 19
+      },
+      "1623": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 20
+      },
+      "3002": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 21
+      },
+      "3003": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 22
+      },
+      "3004": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 23
+      },
+      "3005": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 24
+      },
+      "3006": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 25
+      },
+      "3007": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 26
+      },
+      "3008": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 27
+      },
+      "3009": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 28
+      },
+      "3010": {
+        "node": "modulator_air_and_gear_brake",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 29
+      },
+      "3012": {
+        "node": "reverse_light_relay",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 30
+      },
+      "3017": {
+        "node": "modulator_air_and_gear_brake",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 31
+      },
+      "3018": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 32
+      },
+      "3020": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 33
+      },
+      "3021": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 34
+      },
+      "3022": {
+        "node": "speed_supply_and_network",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 35
+      },
+      "3026": {
+        "node": "retarder_engine_context",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 36
+      },
+      "3027": {
+        "node": "retarder_engine_context",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 37
+      },
+      "3033": {
+        "node": "retarder_engine_context",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 38
+      },
+      "3059": {
+        "node": "pto",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 39
+      },
+      "3060": {
+        "node": "pto",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 40
+      },
+      "3061": {
+        "node": "pto",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 41
+      },
+      "3062": {
+        "node": "pto",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 42
+      },
+      "3063": {
+        "node": "pto",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 43
+      },
+      "3064": {
+        "node": "pto",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 44
+      },
+      "3090": {
+        "node": "modulator_air_and_gear_brake",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 45
+      },
+      "3091": {
+        "node": "external_inputs",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 46
+      },
+      "3098": {
+        "node": "speed_supply_and_network",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 47
+      },
+      "3107": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 48
+      },
+      "3108": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 49
+      },
+      "3110": {
+        "node": "speed_supply_and_network",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 50
+      },
+      "3111": {
+        "node": "speed_supply_and_network",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 51
+      },
+      "3112": {
+        "node": "speed_supply_and_network",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 52
+      },
+      "3113": {
+        "node": "retarder_engine_context",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 53
+      },
+      "3114": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 54
+      },
+      "3117": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 55
+      },
+      "3118": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 56
+      },
+      "3119": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 57
+      },
+      "3120": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 58
+      },
+      "3121": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 59
+      },
+      "3122": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 60
+      },
+      "3123": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 61
+      },
+      "3124": {
+        "node": "clutch",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 62
+      },
+      "3126": {
+        "node": "modulator_air_and_gear_brake",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 63
+      },
+      "3127": {
+        "node": "modulator_air_and_gear_brake",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 64
+      },
+      "3129": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 65
+      },
+      "3132": {
+        "node": "gear_selector_and_sensors",
+        "archiveLocator": "AS Tronic, печ. 1-2–1-13",
+        "archiveLine": 66
+      }
+    },
+    "daf-intarder-est42-davie-xd": {
+      "11-11": {
+        "node": "air_and_proportional_valves",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 67
+      },
+      "11-12": {
+        "node": "air_and_proportional_valves",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 68
+      },
+      "11-13": {
+        "node": "air_and_proportional_valves",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 69
+      },
+      "13-11": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 70
+      },
+      "13-12": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 71
+      },
+      "13-13": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 72
+      },
+      "15-11": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 73
+      },
+      "15-12": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 74
+      },
+      "16-11": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 75
+      },
+      "16-12": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 76
+      },
+      "16-13": {
+        "node": "indication_and_stop_lamp",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 77
+      },
+      "18-11": {
+        "node": "stalk_input",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 78
+      },
+      "18-12": {
+        "node": "stalk_input",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 79
+      },
+      "19-11": {
+        "node": "air_and_proportional_valves",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 80
+      },
+      "19-12": {
+        "node": "air_and_proportional_valves",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 81
+      },
+      "21-11": {
+        "node": "air_and_proportional_valves",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 82
+      },
+      "21-12": {
+        "node": "air_and_proportional_valves",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 83
+      },
+      "23-16": {
+        "node": "controller_and_power",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 84
+      },
+      "23-17": {
+        "node": "controller_and_power",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 85
+      },
+      "31-15": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 86
+      },
+      "32-11": {
+        "node": "coolant_temperature",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 87
+      },
+      "32-13": {
+        "node": "coolant_temperature",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 88
+      },
+      "33-18": {
+        "node": "stalk_input",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 89
+      },
+      "41-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 90
+      },
+      "42-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 91
+      },
+      "43-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 92
+      },
+      "44-15": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 93
+      },
+      "46-15": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 94
+      },
+      "47-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 95
+      },
+      "48-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 96
+      },
+      "49-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 97
+      },
+      "51-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 98
+      },
+      "64-19": {
+        "node": "vehicle_network",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 99
+      },
+      "71-13": {
+        "node": "controller_and_power",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 100
+      },
+      "72-16": {
+        "node": "controller_and_power",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 101
+      },
+      "72-17": {
+        "node": "controller_and_power",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 102
+      },
+      "84-15": {
+        "node": "controller_and_power",
+        "archiveLocator": "раздел 15, печ. 1-2–1-6",
+        "archiveLine": 103
+      }
+    },
+    "eaton-ultrashift-plus-j1587": {
+      "130:PID:158:3": [
+        {
+          "fault": 67,
+          "generation": "gen1",
+          "section": "TS4080FC67Gen1"
+        },
+        {
+          "fault": 67,
+          "generation": "gen2",
+          "section": "TS4080FC67Gen2"
+        }
+      ],
+      "130:PID:158:4": [
+        {
+          "fault": 67,
+          "generation": "gen1",
+          "section": "TS4080FC67Gen1"
+        },
+        {
+          "fault": 67,
+          "generation": "gen2",
+          "section": "TS4080FC67Gen2"
+        }
+      ],
+      "130:PID:160:2": [
+        {
+          "fault": 57,
+          "generation": null,
+          "section": "TS4080FC57"
+        }
+      ],
+      "130:PID:160:3": [
+        {
+          "fault": 57,
+          "generation": null,
+          "section": "TS4080FC57"
+        }
+      ],
+      "130:PID:160:4": [
+        {
+          "fault": 57,
+          "generation": null,
+          "section": "TS4080FC57"
+        }
+      ],
+      "130:PID:160:5": [
+        {
+          "fault": 57,
+          "generation": null,
+          "section": "TS4080FC57"
+        }
+      ],
+      "130:PID:161:2": [
+        {
+          "fault": 56,
+          "generation": null,
+          "section": "TS4080FC56"
+        }
+      ],
+      "130:PID:161:3": [
+        {
+          "fault": 56,
+          "generation": null,
+          "section": "TS4080FC56"
+        }
+      ],
+      "130:PID:161:4": [
+        {
+          "fault": 56,
+          "generation": null,
+          "section": "TS4080FC56"
+        }
+      ],
+      "130:PID:161:5": [
+        {
+          "fault": 56,
+          "generation": null,
+          "section": "TS4080FC56"
+        }
+      ],
+      "130:PID:168:14": [
+        {
+          "fault": 34,
+          "generation": null,
+          "section": "TS4080FC34"
+        }
+      ],
+      "130:PID:168:4": [
+        {
+          "fault": 33,
+          "generation": null,
+          "section": "TS4080FC33"
+        }
+      ],
+      "130:PID:190:2": [
+        {
+          "fault": 65,
+          "generation": "gen1",
+          "section": "TS4080FC65Gen1"
+        },
+        {
+          "fault": 65,
+          "generation": "gen2",
+          "section": "TS4080FC65Gen2"
+        }
+      ],
+      "130:PID:190:3": [
+        {
+          "fault": 65,
+          "generation": "gen2",
+          "section": "TS4080FC65Gen2"
+        }
+      ],
+      "130:PID:190:4": [
+        {
+          "fault": 65,
+          "generation": "gen2",
+          "section": "TS4080FC65Gen2"
+        }
+      ],
+      "130:PID:190:5": [
+        {
+          "fault": 65,
+          "generation": "gen1",
+          "section": "TS4080FC65Gen1"
+        },
+        {
+          "fault": 65,
+          "generation": "gen2",
+          "section": "TS4080FC65Gen2"
+        }
+      ],
+      "130:PID:190:7": [
+        {
+          "fault": 74,
+          "generation": null,
+          "section": "TS4080FC74"
+        }
+      ],
+      "130:PID:191:10": [
+        {
+          "fault": 58,
+          "generation": null,
+          "section": "TS4080FC58"
+        }
+      ],
+      "130:PID:191:11": [
+        {
+          "fault": 58,
+          "generation": null,
+          "section": "TS4080FC58"
+        }
+      ],
+      "130:PID:191:2": [
+        {
+          "fault": 58,
+          "generation": null,
+          "section": "TS4080FC58"
+        }
+      ],
+      "130:PID:191:5": [
+        {
+          "fault": 58,
+          "generation": null,
+          "section": "TS4080FC58"
+        }
+      ],
+      "130:PID:191:6": [
+        {
+          "fault": 58,
+          "generation": null,
+          "section": "TS4080FC58"
+        }
+      ],
+      "130:PID:191:8": [
+        {
+          "fault": 58,
+          "generation": null,
+          "section": "TS4080FC58"
+        }
+      ],
+      "130:PID:34:12": [
+        {
+          "fault": 64,
+          "generation": "gen1",
+          "section": "TS4080FC64Gen1"
+        },
+        {
+          "fault": 64,
+          "generation": "gen2",
+          "section": "TS4080FC64Gen2"
+        }
+      ],
+      "130:PID:34:2": [
+        {
+          "fault": 64,
+          "generation": "gen1",
+          "section": "TS4080FC64Gen1"
+        },
+        {
+          "fault": 64,
+          "generation": "gen2",
+          "section": "TS4080FC64Gen2"
+        }
+      ],
+      "130:PID:34:3": [
+        {
+          "fault": 66,
+          "generation": "gen1",
+          "section": "TS4080FC66Gen1"
+        },
+        {
+          "fault": 66,
+          "generation": "gen2",
+          "section": "TS4080FC66Gen2"
+        }
+      ],
+      "130:PID:34:4": [
+        {
+          "fault": 66,
+          "generation": "gen1",
+          "section": "TS4080FC66Gen1"
+        },
+        {
+          "fault": 66,
+          "generation": "gen2",
+          "section": "TS4080FC66Gen2"
+        }
+      ],
+      "130:PID:34:7": [
+        {
+          "fault": 64,
+          "generation": "gen1",
+          "section": "TS4080FC64Gen1"
+        },
+        {
+          "fault": 64,
+          "generation": "gen2",
+          "section": "TS4080FC64Gen2"
+        }
+      ],
+      "130:PID:49:14": [
+        {
+          "fault": 22,
+          "generation": null,
+          "section": "TS4080FC22"
+        }
+      ],
+      "130:PID:49:9": [
+        {
+          "fault": 22,
+          "generation": null,
+          "section": "TS4080FC22"
+        }
+      ],
+      "130:PID:59:10": [
+        {
+          "fault": 52,
+          "generation": null,
+          "section": "TS4080FC52"
+        }
+      ],
+      "130:PID:59:11": [
+        {
+          "fault": 52,
+          "generation": null,
+          "section": "TS4080FC52"
+        }
+      ],
+      "130:PID:59:2": [
+        {
+          "fault": 52,
+          "generation": null,
+          "section": "TS4080FC52"
+        }
+      ],
+      "130:PID:59:3": [
+        {
+          "fault": 52,
+          "generation": null,
+          "section": "TS4080FC52"
+        }
+      ],
+      "130:PID:59:4": [
+        {
+          "fault": 52,
+          "generation": null,
+          "section": "TS4080FC52"
+        }
+      ],
+      "130:PID:59:7": [
+        {
+          "fault": 52,
+          "generation": null,
+          "section": "TS4080FC52"
+        }
+      ],
+      "130:PID:60:10": [
+        {
+          "fault": 51,
+          "generation": null,
+          "section": "TS4080FC51"
+        }
+      ],
+      "130:PID:60:11": [
+        {
+          "fault": 51,
+          "generation": null,
+          "section": "TS4080FC51"
+        }
+      ],
+      "130:PID:60:2": [
+        {
+          "fault": 51,
+          "generation": null,
+          "section": "TS4080FC51"
+        }
+      ],
+      "130:PID:60:3": [
+        {
+          "fault": 51,
+          "generation": null,
+          "section": "TS4080FC51"
+        }
+      ],
+      "130:PID:60:4": [
+        {
+          "fault": 51,
+          "generation": null,
+          "section": "TS4080FC51"
+        }
+      ],
+      "130:PID:70:14": [
+        {
+          "fault": 21,
+          "generation": null,
+          "section": "TS4080FC21"
+        }
+      ],
+      "130:PID:93:7": [
+        {
+          "fault": 74,
+          "generation": null,
+          "section": "TS4080FC74"
+        }
+      ],
+      "130:SID:18:12": [
+        {
+          "fault": 85,
+          "generation": null,
+          "section": "TS4080FC85"
+        }
+      ],
+      "130:SID:18:13": [
+        {
+          "fault": 84,
+          "generation": null,
+          "section": "TS4080FC84"
+        }
+      ],
+      "130:SID:18:14": [
+        {
+          "fault": 83,
+          "generation": null,
+          "section": "TS4080FC83"
+        }
+      ],
+      "130:SID:18:2": [
+        {
+          "fault": 14,
+          "generation": null,
+          "section": "TS4080FC14"
+        }
+      ],
+      "130:SID:18:4": [
+        {
+          "fault": 14,
+          "generation": null,
+          "section": "TS4080FC14"
+        }
+      ],
+      "130:SID:18:5": [
+        {
+          "fault": 14,
+          "generation": null,
+          "section": "TS4080FC14"
+        }
+      ],
+      "130:SID:18:9": [
+        {
+          "fault": 15,
+          "generation": null,
+          "section": "TS4080FC15"
+        }
+      ],
+      "130:SID:19:14": [
+        {
+          "fault": 14,
+          "generation": null,
+          "section": "TS4080FC14"
+        }
+      ],
+      "130:SID:19:2": [
+        {
+          "fault": 14,
+          "generation": null,
+          "section": "TS4080FC14"
+        }
+      ],
+      "130:SID:19:4": [
+        {
+          "fault": 14,
+          "generation": null,
+          "section": "TS4080FC14"
+        }
+      ],
+      "130:SID:19:5": [
+        {
+          "fault": 14,
+          "generation": null,
+          "section": "TS4080FC14"
+        }
+      ],
+      "130:SID:227:13": [
+        {
+          "fault": 68,
+          "generation": null,
+          "section": "TS4080FC68"
+        }
+      ],
+      "130:SID:227:14": [
+        {
+          "fault": 68,
+          "generation": null,
+          "section": "TS4080FC68"
+        }
+      ],
+      "130:SID:231:11": [
+        {
+          "fault": 13,
+          "generation": null,
+          "section": "TS4080FC13"
+        }
+      ],
+      "130:SID:231:14": [
+        {
+          "fault": 36,
+          "generation": null,
+          "section": "TS4080FC36"
+        }
+      ],
+      "130:SID:231:2": [
+        {
+          "fault": 35,
+          "generation": null,
+          "section": "TS4080FC35"
+        }
+      ],
+      "130:SID:231:8": [
+        {
+          "fault": 13,
+          "generation": null,
+          "section": "TS4080FC13"
+        }
+      ],
+      "130:SID:237:14": [
+        {
+          "fault": 17,
+          "generation": null,
+          "section": "TS4080FC17"
+        }
+      ],
+      "130:SID:237:3": [
+        {
+          "fault": 17,
+          "generation": null,
+          "section": "TS4080FC17"
+        }
+      ],
+      "130:SID:237:4": [
+        {
+          "fault": 17,
+          "generation": null,
+          "section": "TS4080FC17"
+        }
+      ],
+      "130:SID:248:2": [
+        {
+          "fault": 16,
+          "generation": "gen1",
+          "section": "TS4080FC16Gen1"
+        },
+        {
+          "fault": 16,
+          "generation": "gen2",
+          "section": "TS4080FC16Gen2"
+        }
+      ],
+      "130:SID:248:9": [
+        {
+          "fault": 19,
+          "generation": "gen1",
+          "section": "TS4080FC19Gen1"
+        },
+        {
+          "fault": 19,
+          "generation": "gen2",
+          "section": "TS4080FC19Gen2"
+        }
+      ],
+      "130:SID:251:5": [
+        {
+          "fault": 37,
+          "generation": null,
+          "section": "TS4080FC37"
+        }
+      ],
+      "130:SID:254:12": [
+        {
+          "fault": 11,
+          "generation": null,
+          "section": "TS4080FC11"
+        }
+      ],
+      "130:SID:254:13": [
+        {
+          "fault": 12,
+          "generation": null,
+          "section": "TS4080FC12"
+        }
+      ],
+      "130:SID:35:12": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:35:18": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:35:3": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:35:4": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:35:5": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:35:6": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:35:7": [
+        {
+          "fault": 41,
+          "generation": null,
+          "section": "TS4080FC41"
+        }
+      ],
+      "130:SID:35:8": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:36:12": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:36:18": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:36:3": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:36:4": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:36:5": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:36:6": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:36:7": [
+        {
+          "fault": 41,
+          "generation": null,
+          "section": "TS4080FC41"
+        }
+      ],
+      "130:SID:36:8": [
+        {
+          "fault": 43,
+          "generation": null,
+          "section": "TS4080FC43"
+        }
+      ],
+      "130:SID:372:4": [
+        {
+          "fault": 29,
+          "generation": null,
+          "section": "TS4080FC29"
+        }
+      ],
+      "130:SID:372:5": [
+        {
+          "fault": 29,
+          "generation": null,
+          "section": "TS4080FC29"
+        }
+      ],
+      "130:SID:37:12": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:37:18": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:37:3": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:37:4": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:37:5": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:37:6": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:37:7": [
+        {
+          "fault": 42,
+          "generation": null,
+          "section": "TS4080FC42"
+        }
+      ],
+      "130:SID:37:8": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:38:12": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:38:18": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:38:3": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:38:4": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:38:5": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:38:6": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:38:7": [
+        {
+          "fault": 42,
+          "generation": null,
+          "section": "TS4080FC42"
+        }
+      ],
+      "130:SID:38:8": [
+        {
+          "fault": 46,
+          "generation": null,
+          "section": "TS4080FC46"
+        }
+      ],
+      "130:SID:39:1": [
+        {
+          "fault": 61,
+          "generation": null,
+          "section": "TS4080FC61"
+        }
+      ],
+      "130:SID:39:12": [
+        {
+          "fault": 61,
+          "generation": null,
+          "section": "TS4080FC61"
+        }
+      ],
+      "130:SID:39:5": [
+        {
+          "fault": 61,
+          "generation": null,
+          "section": "TS4080FC61"
+        }
+      ],
+      "130:SID:39:6": [
+        {
+          "fault": 61,
+          "generation": null,
+          "section": "TS4080FC61"
+        }
+      ],
+      "130:SID:40:1": [
+        {
+          "fault": 63,
+          "generation": null,
+          "section": "TS4080FC63"
+        }
+      ],
+      "130:SID:40:12": [
+        {
+          "fault": 63,
+          "generation": null,
+          "section": "TS4080FC63"
+        }
+      ],
+      "130:SID:40:5": [
+        {
+          "fault": 63,
+          "generation": null,
+          "section": "TS4080FC63"
+        }
+      ],
+      "130:SID:40:6": [
+        {
+          "fault": 63,
+          "generation": null,
+          "section": "TS4080FC63"
+        }
+      ],
+      "130:SID:47:7": [
+        {
+          "fault": 81,
+          "generation": null,
+          "section": "TS4080FC81"
+        }
+      ],
+      "130:SID:54:7": [
+        {
+          "fault": 45,
+          "generation": null,
+          "section": "TS4080FC45"
+        }
+      ],
+      "130:SID:55:10": [
+        {
+          "fault": 26,
+          "generation": null,
+          "section": "TS4080FC26"
+        }
+      ],
+      "130:SID:55:13": [
+        {
+          "fault": 27,
+          "generation": null,
+          "section": "TS4080FC27"
+        }
+      ],
+      "130:SID:55:7": [
+        {
+          "fault": 27,
+          "generation": null,
+          "section": "TS4080FC27"
+        }
+      ],
+      "130:SID:58:12": [
+        {
+          "fault": 99,
+          "generation": null,
+          "section": "TS4080FC99"
+        }
+      ],
+      "130:SID:58:14": [
+        {
+          "fault": 99,
+          "generation": null,
+          "section": "TS4080FC99"
+        }
+      ],
+      "130:SID:58:7": [
+        {
+          "fault": 73,
+          "generation": null,
+          "section": "TS4080FC73"
+        }
+      ],
+      "130:SID:59:7": [
+        {
+          "fault": 72,
+          "generation": null,
+          "section": "TS4080FC72"
+        }
+      ],
+      "130:SID:60:11": [
+        {
+          "fault": 71,
+          "generation": null,
+          "section": "TS4080FC71"
+        }
+      ],
+      "130:SID:60:14": [
+        {
+          "fault": 75,
+          "generation": null,
+          "section": "TS4080FC75"
+        }
+      ],
+      "130:SID:60:7": [
+        {
+          "fault": 71,
+          "generation": null,
+          "section": "TS4080FC71"
+        }
+      ]
+    }
+  }
+}

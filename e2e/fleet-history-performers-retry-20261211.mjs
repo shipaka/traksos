@@ -16,10 +16,10 @@ const shot=(p,n,w)=>process.env.QA_LOG ? p.screenshot({path:process.env.QA_LOG+'
 try{
 for(const [w,h] of sizes){
  const p=await pageFor(owner,w,h);
- let fails=1, requests=[];
+ let fails=1, requests=[], fleetSettings={...bf.settings,mode:'limit',perOrder:200000};
  await p.route('**/api/**',async r=>{
   const u=new URL(r.request().url());if(r.request().method()!=='GET')return r.abort();
-  if(u.pathname==='/api/fleet')return r.fulfill({json:{...bf,cars:[car],pending:[]}});
+  if(u.pathname==='/api/fleet')return r.fulfill({json:{...bf,settings:fleetSettings,cars:[car],pending:[]}});
   if(u.pathname==='/api/vehicles/'+car.id+'/history'){
     const n=Number(u.searchParams.get('page'));requests.push(n);
     if(n===2&&fails-- >0)return r.fulfill({status:503,json:{error:'Временная ошибка чтения'}});
@@ -47,6 +47,23 @@ for(const [w,h] of sizes){
  assert.deepEqual(requests,[1,2,2]);assert.equal(after[1],'Страница 2');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log('PASS fleet history failure and recovery',w,h);
+ // QA24H-36-06: discard an explicitly conflicting draft, no mutation.
+ const settings=p.locator('details').filter({has:p.locator('summary').filter({hasText:'Оплата и разрешения водителей'})});
+ await settings.locator('summary').click();
+ const perOrder=settings.getByPlaceholder('без лимита').first();
+ await perOrder.fill('2500');
+ fleetSettings={...fleetSettings,perOrder:500000};
+ await p.locator('summary').filter({hasText:'Документы и ЭДО'}).click();
+ await p.getByRole('button',{name:'Проверить настройку PDF'}).click();
+ const discard=settings.getByRole('button',{name:'Использовать настройки сервера'});
+ await discard.waitFor();
+ p.once('dialog',d=>d.accept());
+ await discard.press('Enter');
+ await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Показаны текущие настройки сервера.');
+ assert.equal(await settings.evaluate(el=>el.open),true);
+ assert.equal(await perOrder.inputValue(),'5000');
+ assert.equal(await discard.count(),0);
+ console.log('PASS fleet settings conflict disclosure and focus',w,h);
  await p.close();
  const q=await pageFor(driver,w,h);
  let run=0, finishRead;
@@ -83,3 +100,61 @@ for(const [w,h] of sizes){
  await q.close()
 }
 }finally{await browser.close()}
+
+// QA24H-78-01: an accepted 44-character unbroken display name on both tabs.
+const cardBrowser=await chromium.launch({executablePath:process.env.QA_CHROMIUM});
+const longName='Александров'.repeat(4);
+const people=[
+ {id:'c7710000-0000-4000-8000-000000000001',name:longName,kind:'master',jobs:3,last_service:'diag',rating:4.9,line_status:'on_job'},
+ {id:'c7710000-0000-4000-8000-000000000002',name:longName,kind:'tow',jobs:1,last_service:'tow',line_status:'online',pref:'hide'}
+];
+try{await Promise.all([['owner',owner],['driver',driver]].flatMap(([role,token])=>sizes.map(async([w,h])=>{
+ const c=await cardBrowser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ try{
+  await c.addInitScript(tok=>{localStorage.setItem('traksos.token',tok);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
+  await c.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!==base||r.request().method()!=='GET')return r.abort();
+   return u.pathname==='/api/my-performers'?r.fulfill({json:people}):r.continue();
+  });
+  const p=await c.newPage();p.setDefaultTimeout(7500);
+  for(const tab of ['masters','blacklist']){
+   await p.goto(base+'/#/orders/'+tab);
+   const name=p.getByText(longName,{exact:true});await name.waitFor();
+   await name.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+   await shot(p,role+'-'+tab+'-name',w);
+   const fit=await name.evaluate(e=>{
+    const row=e.closest('.between'),badge=row.querySelector('.pill'),bounds=row.getBoundingClientRect(),pill=badge.getBoundingClientRect();
+    const range=document.createRange();range.selectNodeContents(e);
+    const text=Array.from(range.getClientRects());
+    return text.length>0&&text.every(r=>r.left>=bounds.left-1&&r.right<=pill.left+1)&&
+      pill.right<=bounds.right+1&&badge.scrollWidth<=badge.clientWidth+1&&
+      document.documentElement.scrollWidth<=innerWidth+1;
+   });
+   assert.ok(fit,role+' '+tab+' '+w+'x'+h+' name or status outside its own column');
+   const action=p.getByRole('button',{name:tab==='masters'?/Пригласить снова/: 'Убрать из чёрного списка'});
+   await action.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+   assert.ok(await action.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=32&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}));
+   if(tab==='masters'){
+    const measure=()=>action.evaluate(e=>{
+      const s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');
+      const luminance=color=>{c.fillStyle=color;c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data].slice(0,3)
+       .map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+       .reduce((all,x,i)=>all+x*[.2126,.7152,.0722][i],0);};
+      const fg=luminance(s.color),stops=s.backgroundImage.match(/(?:rgba?|color)\([^)]+\)/g)??[];
+      return stops.map(bg=>{const l=luminance(bg);return (Math.max(fg,l)+.05)/(Math.min(fg,l)+.05);});
+    });
+    const good=(values,n)=>assert.ok(values.length===2&&values.every(v=>v>=4.5),JSON.stringify({role,w,n,values}));
+    const contrast=await measure();good(contrast,'rest');await action.hover();const hovered=await measure();good(hovered,'hover');
+    await p.mouse.move(0,0);await p.keyboard.press('Tab');await action.focus();const focused=await measure();good(focused,'keyboard');
+    const ring=await action.evaluate(e=>{const s=getComputedStyle(e);return [e.matches(':focus-visible'),s.outlineStyle,s.outlineWidth];});
+    assert.deepEqual(ring,[true,'solid','2px']);
+    await action.press('Enter');
+    await p.waitForFunction(id=>location.hash==='#/new/diag?preferred='+encodeURIComponent(id),people[0].id);
+    console.log('PASS repeat-invite contrast/routing',role,w,h,Math.min(...contrast,...hovered,...focused).toFixed(2));
+   }
+   console.log('PASS known performer name and status',role,tab,w,h);
+  }
+ }finally{await c.close();}
+})));}finally{await cardBrowser.close();}

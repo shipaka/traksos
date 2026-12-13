@@ -59,3 +59,21 @@
 @media(max-width:650px){.tr-tour-bubble{padding:16px}.tr-training-invite-actions{flex-wrap:wrap}}
 
 .tr-tour-copy{min-height:0;overflow-y:auto;overscroll-behavior:contain}.tr-tour-copy p{margin-top:7px}.tr-tour-bubble>.label{flex-shrink:0}@media(max-height:400px){.tr-tour-bubble{padding:10px;gap:6px}.tr-tour-actions{margin-top:0}.tr-tour-bubble h2{font-size:1.05rem}}
+
+/* Training describes actions without using the emergency/magenta palette. */
+.app:not(.guest-app) main.tr-training-page.tr-training-practice .tr-training-workspace .tr-training-lesson button.btn.tr-training-practice-action{
+  color:#14202c!important;background:#fa8b39!important;border-color:#fa8b39!important;
+  min-height:44px;white-space:normal;text-align:center;transition:none!important;
+}
+@media (hover:hover) {
+  .app:not(.guest-app) main.tr-training-page.tr-training-practice .tr-training-workspace .tr-training-lesson button.btn.tr-training-practice-action:hover{
+    color:#14202c!important;background:#ffa155!important;border-color:#ffa155!important;
+  }
+}
+.app:not(.guest-app) main.tr-training-page.tr-training-practice .tr-training-workspace .tr-training-lesson button.btn.tr-training-practice-action:active{
+  color:#14202c!important;background:#f27b2f!important;border-color:#f27b2f!important;
+}
+.app:not(.guest-app) main.tr-training-page.tr-training-practice .tr-training-workspace .tr-training-lesson button.btn.tr-training-practice-action:focus-visible,
+.tr-training-completed:focus-visible,.tr-training-practice h2[tabindex="-1"]:focus-visible{
+  outline:2px solid #ffe4c5!important;outline-offset:3px;
+}

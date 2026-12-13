@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="422" viewBox="0 0 520 422" role="img" aria-labelledby="t d">
+<title id="t">Volvo NA • конец рамы</title>
+<desc id="d">Раздельные стоп и повороты • стр. 20–21. Функциональная карта, не схема монтажа.</desc>
+<rect x="2" y="2" width="516" height="418" rx="26" fill="#141e2c"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#93dfda"/></marker></defs>
+<g font-family="DejaVu Sans,sans-serif" fill="#f3f8ff">
+<text x="34" y="47" font-size="26">Volvo NA • конец рамы</text>
+<text x="34" y="76" font-size="17" fill="#c1d2e3">VN / VHD / VAH — опция VECU4</text>
+<rect x="46" y="104" width="428" height="43" rx="11" fill="#1e3a56"/>
+<text x="61" y="132" font-size="19">Жгут рамы</text>
+<text x="206" y="132" font-size="16" fill="#e4f0fa">Три отдельных вывода</text>
+<rect x="46" y="166" width="428" height="43" rx="11" fill="#29495a"/>
+<text x="61" y="194" font-size="19">480</text>
+<text x="206" y="194" font-size="16" fill="#e4f0fa">Габариты и стоп-сигналы</text>
+<rect x="46" y="228" width="428" height="43" rx="11" fill="#23494a"/>
+<text x="61" y="256" font-size="19">630</text>
+<text x="206" y="256" font-size="16" fill="#e4f0fa">Повороты и питание</text>
+<rect x="46" y="290" width="428" height="43" rx="11" fill="#2c4057"/>
+<text x="61" y="318" font-size="19">Maxi</text>
+<text x="206" y="318" font-size="16" fill="#e4f0fa">Масса</text>
+<path d="M55 149H27V311" stroke="#93dfda" stroke-width="2.5" fill="none"/>
+<path d="M27 187h17" stroke="#93dfda" stroke-width="2" marker-end="url(#a)"/>
+<path d="M27 249h17" stroke="#93dfda" stroke-width="2" marker-end="url(#a)"/>
+<path d="M27 311h17" stroke="#93dfda" stroke-width="2" marker-end="url(#a)"/>
+<text x="34" y="370" font-size="17" fill="#ffd493">Раздельные стоп и повороты • стр. 20–21</text>
+<text x="34" y="397" font-size="17" fill="#b8cede">Функциональная карта, не схема монтажа</text>
+</g></svg>

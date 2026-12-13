@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="542" viewBox="0 0 360 542" role="img" aria-labelledby="title description">
+  <title id="title">Iveco DCU15 V74: точки измерения температуры по названиям в таблице кодов</title>
+  <desc id="description">Датчик перед SCR, катализатор, датчик после SCR. В контуре реагента источник различает бак и насосный модуль. Это ориентация, не схема проводки или магистралей и не карта монтажа.</desc>
+  <rect x="1" y="1" width="358" height="540" rx="18" fill="#102037" stroke="#748da7" stroke-width="2"/>
+  <g font-family="system-ui,sans-serif" fill="#f3f8ff">
+    <text x="20" y="34" font-size="17" font-weight="700">Где измеряется температура</text>
+    <text x="20" y="58" font-size="14" fill="#bed4ea">Iveco LA · DCU15 · V74</text>
+    <text x="20" y="94" font-size="16" font-weight="700">Выпуск</text>
+    <g fill="#203653" stroke="#8dadcd">
+      <rect x="20" y="109" width="320" height="61" rx="9"/>
+      <rect x="20" y="189" width="320" height="34" rx="9"/>
+      <rect x="20" y="242" width="320" height="61" rx="9"/>
+    </g>
+    <g stroke="#ffbf70" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M180 172v14m-5-5 5 5 5-5"/><path d="M180 225v14m-5-5 5 5 5-5"/></g>
+    <text x="34" y="134" font-size="17">Датчик перед SCR</text>
+    <text x="34" y="156" font-size="14" fill="#d0e6fa">Коды 003D16 / 003DE2</text>
+    <text x="34" y="211" font-size="16">Катализатор SCR</text>
+    <text x="34" y="267" font-size="17">Канал после SCR</text>
+    <text x="34" y="289" font-size="14" fill="#d0e6fa">Коды 003DE1 / 003D73</text>
+    <text x="20" y="335" font-size="16" font-weight="700">Контур реагента: разные узлы</text>
+    <g fill="#183c45" stroke="#8fc2ce"><rect x="20" y="350" width="320" height="61" rx="9"/><rect x="20" y="424" width="320" height="61" rx="9"/></g>
+    <text x="34" y="375" font-size="17">Датчик в баке</text>
+    <text x="34" y="397" font-size="14" fill="#d6edf0">Коды 003D32 / 003DE5</text>
+    <text x="34" y="449" font-size="17">Датчик в насосном модуле</text>
+    <text x="34" y="471" font-size="14" fill="#d6edf0">Коды 003D1A / 003DE4</text>
+    <text x="20" y="514" font-size="14" fill="#bed4ea">Не распиновка и не монтажная схема.</text>
+  </g>
+</svg>

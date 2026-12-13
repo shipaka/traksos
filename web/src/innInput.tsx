@@ -6,8 +6,8 @@ export function validInnLength(value:string,personal:boolean) {
 
 // Keep identifiers as text (leading zero is significant). Reject invalid
 // pastes as a whole rather than silently truncating them to another number.
-export function InnInput({value,onChange,personal=false,placeholder}:{
-  value:string;onChange:(value:string)=>void;personal?:boolean;placeholder?:string;
+export function InnInput({value,onChange,personal=false,placeholder,disabled=false}:{
+  value:string;onChange:(value:string)=>void;personal?:boolean;placeholder?:string;disabled?:boolean;
 }) {
   const [rejected,setRejected]=useState(false);
   const invalid=!!value&&!validInnLength(value,personal);
@@ -16,7 +16,7 @@ export function InnInput({value,onChange,personal=false,placeholder}:{
     <input className="field" inputMode="numeric" type="text" maxLength={12}
       aria-label={personal?'ИНН физлица или ИП':'ИНН компании'}
       aria-invalid={invalid||rejected||undefined}
-      placeholder={placeholder} value={value}
+      placeholder={placeholder} value={value} disabled={disabled}
       onChange={e=>{
         const next=e.target.value;
         if(!/^[0-9]{0,12}$/.test(next)){setRejected(true);return;}

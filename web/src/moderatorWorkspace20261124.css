@@ -18,3 +18,16 @@
   .moderator-workspace .moderator-action { transition:none!important; }
   .moderator-workspace .moderator-action:hover { transform:none!important; }
 }
+
+/* Active case filters keep the orange cue without putting white text on it. */
+@media (min-width:900px) {
+ .app.role-moderator .desktop-content .moderator-workspace .moderator-queue-filters .chip[aria-pressed="true"] {
+  background:#502b1c!important;color:#fff2e6!important;border-color:#ffb277!important;
+ }
+ .app.role-moderator .desktop-content .moderator-workspace .moderator-queue-filters .chip[aria-pressed="true"]:is(:hover,:active) {
+  background:#663720!important;
+ }
+ .app.role-moderator .desktop-content .moderator-workspace .moderator-queue-filters .chip[aria-pressed="true"]:focus-visible {
+  outline:2px solid #e4f7ff!important;outline-offset:2px;
+ }
+}

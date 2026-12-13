@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reportStatus,reportMatches,reportDeliveryHint,liveCountLabel,zoneDemandLabel,sortZoneDemand,validIncidentCounts} from '../../web/src/screens/adminReportPresentation20261209.ts';
+import {exactReportNumber,validDeveloperReportResults,reportStatus,reportMatches,reportDeliveryHint,liveCountLabel,zoneDemandLabel,sortZoneDemand,validIncidentCounts} from '../../web/src/screens/adminReportPresentation20261209.ts';
 test('report status is independent of notification delivery',()=>{
   assert.equal(reportStatus('open'),'Открыто');assert.equal(reportStatus('resolved'),'Решено');
   assert.ok(reportMatches('ABC-123','№ abc'));assert.equal(reportMatches('ABC-123','456'),false);
@@ -16,4 +16,13 @@ test('demand ordering and separate incidents and stages',()=>{
   assert.equal(sortZoneDemand([{zone_id:'spb',created:30,no_performer:0},{zone_id:'gat',created:5,no_performer:3}])[0].zone_id,'gat');
   assert.ok(validIncidentCounts({total:2,multistage:1,stages:4}));
   assert.equal(validIncidentCounts({total:4,multistage:5,stages:3}),false);
+});
+test('full receipt number and exact lookup never accept a neighboring ticket',()=>{
+  const id='50d604cb-62a8-4528-9d8c-19253f5c564e',other='50d604cb-62a8-4528-9d8c-19253f5c564f';
+  assert.equal(exactReportNumber(' № '+id.toUpperCase()+' '),id);
+  for(const partial of ['',id.slice(0,8),id+'abc','№ 123'])assert.equal(exactReportNumber(partial),null);
+  assert.ok(validDeveloperReportResults([{id}],id));assert.ok(validDeveloperReportResults([],id));
+  for(const invalid of [[{id:other}],[{id},{id}],null,[null],{}])assert.equal(validDeveloperReportResults(invalid,id),false);
+  assert.ok(validDeveloperReportResults(Array.from({length:100},()=>({id})),null));
+  assert.equal(validDeveloperReportResults(Array.from({length:101},()=>({id})),null),false);
 });

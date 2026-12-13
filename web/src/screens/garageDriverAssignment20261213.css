@@ -1,0 +1,10 @@
+.garage-driver-editor {padding: 12px;border: 1px solid #527890;border-radius: 12px;scroll-margin-block: 85px}
+.garage-driver-editor p {margin: 0;overflow-wrap: anywhere}
+.app:not(.guest-app) .garage-driver-editor .btn.garage-driver-submit:not(:disabled) {
+  color: #17212c; background: #fa8b39; border-color: #ffaf73;
+}
+@media(min-width:900px) {
+  .app[class*="role-"] .desktop-content .garage-driver-editor .btn.garage-driver-submit:not(.ghost):not(.bad):not(.good):not([disabled]) {
+    color: #17212c!important;
+  }
+}

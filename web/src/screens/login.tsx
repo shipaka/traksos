@@ -22,6 +22,8 @@ const HERO_SLIDES = [
     description: 'Ищите грузовые СТО, планируйте ремонт и обслуживание, следите за обращениями и историей работ.',
     caption: 'Запись доступна после входа при наличии подключённых станций.' },
 ] as const;
+const HERO_ACTIONS = ['Зарегистрироваться','Узнать об эвакуации','Узнать о СТО'] as const;
+const BROWSER_HERO_ACTIONS = ['Посмотреть услуги',HERO_ACTIONS[1],HERO_ACTIONS[2]] as const;
 
 
 /** Approved 19 November visual system: recognisable service icons, not font glyph boxes. */
@@ -322,7 +324,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         const dialog = document.querySelector<HTMLElement>('.tr-auth-panel');
         if (!dialog) return;
         const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
         )).filter(el => el.getClientRects().length > 0);
         if (!controls.length) return;
         const first = controls[0], last = controls[controls.length - 1];
@@ -587,7 +589,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
         <div className="public-hero-copy">
-          <span className="public-eyebrow">{HERO_SLIDES[heroSlide].eyebrow}</span>
+          <span className="public-eyebrow public-hero-measured">{HERO_SLIDES.map((slide,index)=>
+            <span key={slide.id} className={heroSlide===index?'':'public-hero-inactive'} aria-hidden={heroSlide!==index||undefined}>{slide.eyebrow}</span>)}</span>
           <h1 className="public-hero-measured" id="public-main-title">
             {[<><em>Trak<b>SOS</b></em> —<br/>помощь в пути</>,
               <>Эвакуация грузовиков<br/>и помощь в пути<br/>с <em>Trak<b>SOS</b></em></>,
@@ -604,10 +607,20 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           </div>
           <div className="public-actions">
             <button type="button" className="public-button public-button-sos"
-              onClick={() => heroSlide === 0 ? go('register') : go(heroSlide === 1 ? 'explore/tow' : 'explore/sto')}>
-              {heroSlide === 0 ? 'Зарегистрироваться' : heroSlide === 1 ? 'Узнать об эвакуации' : 'Узнать о СТО'}
+              aria-controls={!native.isApp&&heroSlide===0?'public-services':undefined}
+              onClick={() => {
+                if(heroSlide!==0){go(heroSlide===1?'explore/tow':'explore/sto');return;}
+                if(native.isApp){go('register');return;}
+                const services=document.getElementById('public-services');
+                services?.focus({preventScroll:true});
+                services?.scrollIntoView({block:'start',behavior:'instant'});
+              }}>
+              {native.isApp ? HERO_ACTIONS[heroSlide] : <span className="public-hero-action-label">
+                {BROWSER_HERO_ACTIONS.map((label,index)=><span key={label} className={heroSlide===index?'':'public-hero-inactive'}
+                  aria-hidden={heroSlide!==index||undefined}>{label}</span>)}
+              </span>}
             </button>
-            <a className="public-button public-button-outline" href="#/login">Войти в TrakSOS</a>
+            {native.isApp&&<a className="public-button public-button-outline" href="#/login">Войти в TrakSOS</a>}
           </div>
 
           <div className="public-hero-caption public-hero-measured">{HERO_SLIDES.map((slide,index)=>
@@ -633,8 +646,8 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       </section>
 
       <div className="public-content-grid">
-        <section className="public-real-services" id="public-services">
-          <div className="public-section-head public-services-a11y-title"><span className="public-section-kicker">ПОМОЩЬ ГРУЗОВИКАМ</span><h2>Все услуги TrakSOS</h2></div>
+        <section className="public-real-services" id="public-services" tabIndex={-1} aria-labelledby="public-services-title">
+          <div className="public-section-head public-services-a11y-title"><span className="public-section-kicker">ПОМОЩЬ ГРУЗОВИКАМ</span><h2 id="public-services-title">Все услуги TrakSOS</h2></div>
           <div className="public-service-tiles">
             {PUBLIC_HOME_TILES.map(({id,title,hint,href}) => (
               <a href={href} className={'public-service-tile public-service-' + id}

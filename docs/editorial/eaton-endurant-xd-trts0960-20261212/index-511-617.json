@@ -1,0 +1,307 @@
+{
+  "scope": "ecatt-endurant-xd-trts0960-en-us-2026-12-a",
+  "format": "EATON_FC_J1939_SPN_FMI",
+  "publication": "editorial-draft",
+  "source": {
+    "family": "Eaton Cummins Endurant XD",
+    "manual": "TRTS0960",
+    "indexRevision": "December 2026 - A",
+    "sourceAddress": 3,
+    "url": "https://productinfo.serviceranger4.com/books/TRTS0960/lang/en-us/section/TS0960FCIndex",
+    "fcScope": [
+      511,
+      617
+    ]
+  },
+  "chapters": [
+    {
+      "fc": 511,
+      "spn": 5614,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        16,
+        18
+      ],
+      "group": "engage",
+      "title": "Включение сцепления, ступень 1",
+      "printedLabel": "C4",
+      "locator": "TS0960FC511",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 512,
+      "spn": 5615,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        16,
+        18
+      ],
+      "group": "engage",
+      "title": "Включение сцепления, ступень 2",
+      "printedLabel": "C3",
+      "locator": "TS0960FC512",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 513,
+      "spn": 5616,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        16,
+        18
+      ],
+      "group": "release",
+      "title": "Выключение сцепления, ступень 1",
+      "printedLabel": "C5",
+      "locator": "TS0960FC513",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 514,
+      "spn": 5617,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        16,
+        18
+      ],
+      "group": "release",
+      "title": "Выключение сцепления, ступень 2",
+      "printedLabel": "C6",
+      "locator": "TS0960FC514",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 570,
+      "spn": 787,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18
+      ],
+      "group": "inertia-brake",
+      "title": "Соленоид инерционного тормоза",
+      "printedLabel": "A5",
+      "locator": "TS0960FC570",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 576,
+      "spn": 5900,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        16,
+        17,
+        18
+      ],
+      "group": "rail-A",
+      "title": "Шток A, передний соленоид",
+      "printedLabel": "A3",
+      "locator": "TS0960FC576",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 577,
+      "spn": 5908,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        12,
+        16,
+        18
+      ],
+      "group": "rail-A",
+      "title": "Шток A, задний соленоид",
+      "printedLabel": "A2",
+      "locator": "TS0960FC577",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 596,
+      "spn": 5901,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        14,
+        16,
+        17,
+        18,
+        31
+      ],
+      "group": "rail-B",
+      "title": "Шток B, передний соленоид",
+      "printedLabel": "A5",
+      "locator": "TS0960FC596",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 597,
+      "spn": 5909,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        14,
+        16,
+        17,
+        18,
+        31
+      ],
+      "group": "rail-B",
+      "title": "Шток B, задний соленоид",
+      "printedLabel": "A1",
+      "locator": "TS0960FC597",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 616,
+      "spn": 5902,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        31
+      ],
+      "group": "rail-C",
+      "title": "Шток C, передний соленоид",
+      "printedLabel": "C1",
+      "locator": "TS0960FC616",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 617,
+      "spn": 5910,
+      "fmi": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        31
+      ],
+      "group": "rail-C",
+      "title": "Шток C, задний соленоид",
+      "printedLabel": "B1",
+      "locator": "TS0960FC617",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    }
+  ],
+  "labelsHeldForPhysicalReview": [
+    {
+      "printedLabel": "A5",
+      "references": [
+        {
+          "fc": 570,
+          "spn": 787
+        },
+        {
+          "fc": 596,
+          "spn": 5901
+        }
+      ],
+      "status": "not-a-physical-mapping"
+    }
+  ]
+}

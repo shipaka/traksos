@@ -6,6 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {expectedTabs,assertRoleTabs,assertActiveTab,assertRoleMenu,desktopActions,assertDesktopActions} from './role-click-contract.mjs';
 import {watchPageErrors} from './visual-page-errors.mjs';
 import {clickWorkingAction} from './desktop-working-action.mjs';
+import {revealHeaderAccountLink} from './role-menu-interaction-20261207.mjs';
 
 const BASE=process.env.BASE_URL||'http://127.0.0.1:8080';
 if(!['127.0.0.1','localhost'].includes(new URL(BASE).hostname))throw Error('Local visual CI only');
@@ -110,7 +111,7 @@ async function clickRoute(page,locator,href,assertClean){
 }
 async function openHeaderMenu(page){
   const menu=page.locator('.account-menu');
-  if(!(await menu.evaluate(el=>el.open)))await menu.locator('summary').click();
+  if(!(await menu.evaluate(el=>el.open)))await menu.locator(':scope > summary').click();
   await menu.locator('nav').waitFor({state:'visible'});
   return menu;
 }
@@ -122,7 +123,7 @@ async function openMobileMenu(page,assertClean){
   const sections=menu.locator('details');
   for(let i=0;i<await sections.count();i++){
     const details=sections.nth(i);
-    if(!(await details.evaluate(el=>el.open)))await details.locator('summary').click();
+    if(!(await details.evaluate(el=>el.open)))await details.locator(':scope > summary').click();
   }
   return menu;
 }
@@ -135,12 +136,23 @@ async function assertStationAdmission(page,token,assertClean){
   const control=page.getByLabel('Доступность СТО для новых записей',{exact:true});
   await control.waitFor({state:'visible',timeout:15000});
   if(await control.count()!==1)throw Error('Duplicate station admission controls');
-  const button=paused=>control.getByRole('button',{name:paused?/Статус · Приём приостановлен/:/Статус · Приём разрешён/});
+  const approved=initial.verification==='approved';
+  const unpaused=approved?'Приём разрешён':'Недоступен до проверки';
+  const button=paused=>control.getByRole('button',{name:'Статус · '+(paused?'Приём приостановлен':unpaused)+' ⌄',exact:true});
+  const assertVerification=async()=>{
+    if(!approved){
+      await control.getByText('Приём клиентов доступен только после проверки СТО.',{exact:true}).waitFor({state:'visible'});
+      if(await control.getByRole('button',{name:/Статус · Приём разрешён/}).count())
+        throw Error('Unverified station is shown as accepting customers');
+    }
+  };
   const toggle=async(from,to)=>{
     await button(from).click();
-    await control.getByRole('button',{name:to?'Приостановить приём':'Разрешить новые записи',exact:true}).click();
+    await assertVerification();
+    await control.getByRole('button',{name:to?'Приостановить приём':approved?'Разрешить новые записи':'Разрешить записи после проверки',exact:true}).click();
     await button(to).waitFor({state:'visible',timeout:15000});
     await page.waitForFunction(()=>!document.querySelector('[aria-label="Доступность СТО для новых записей"] button')?.disabled,undefined,{timeout:15000});
+    await assertVerification();
     const actual=await api(endpoint,'GET',undefined,token);
     if(actual.paused!==to||actual.hours!==initial.hours||actual.verification!==initial.verification)
       throw Error('Station admission UI does not match server, or unrelated settings changed');
@@ -278,12 +290,14 @@ try{
       let menu=await openHeaderMenu(page);
       assertRoleMenu(mode,await linksOf(menu.locator('nav a[href^="#/"]')));
       for(const href of ['#/profile','#/support','#/help']){
-        await clickRoute(page,menu.locator('nav a[href="'+href+'"]').first(),href,assertClean);
+        const link=menu.locator('nav a[href="'+href+'"]');
+        await revealHeaderAccountLink(link);
+        await clickRoute(page,link,href,assertClean);
         if(await page.locator('.account-menu').evaluate(el=>el.open))throw Error('Header menu stayed open');
         result.clicked.push(href);
         menu=await openHeaderMenu(page);
       }
-      await menu.locator('summary').press('Escape');
+      await menu.locator(':scope > summary').press('Escape');
       if(await menu.evaluate(el=>el.open))throw Error('Escape did not close desktop menu');
     }
     if(!['client','performer','service'].includes(mode)){

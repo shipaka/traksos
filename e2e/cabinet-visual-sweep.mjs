@@ -2,7 +2,7 @@
  // Captures both phone and desktop, then verifies a role-specific inner page.
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
-import { verifyRoleMenuGeometry, verifyKeyboardAccountMenu } from './role-menu-interaction-20261207.mjs';
+import { verifyRoleMenuGeometry, verifyKeyboardAccountMenu, revealHeaderAccountLink } from './role-menu-interaction-20261207.mjs';
 
 const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:8080';
 if (!['127.0.0.1','localhost'].includes(new URL(BASE).hostname))
@@ -146,7 +146,7 @@ try {
       if(links<5)throw Error(entry.name+' '+width+'px: account menu contains too few links');
       const inner = page.locator('.account-menu nav a[href="'+entry.inner+'"]');
       if(await inner.count() !== 1)throw Error(entry.name+' '+width+'px: missing or duplicate working link '+entry.inner);
-      await inner.click();
+      await revealHeaderAccountLink(inner);await inner.click();
       await page.waitForURL(url => url.hash === entry.inner);
       await verify('inner');
       if(entry.name==='driver'){

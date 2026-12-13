@@ -470,3 +470,21 @@
 @media(prefers-reduced-motion:reduce){
   .insurance-mobile-stage-chevron {transition:none;}
 }
+
+/* Only the active insurance link in the garage; approved amber, not the
+   emergency/signal gradient inherited from the generic button. */
+.app:not(.guest-app) main.client-garage-page .insurance-garage-active article.insurance-garage-live[class*="tone-"] a.btn.insurance-garage-offers-action {
+  color:#14202c!important;background:#fa8b39!important;border-color:#fa8b39!important;
+  min-height:44px;white-space:normal;text-align:center;transition:none!important;
+}
+@media (hover:hover) {
+  .app:not(.guest-app) main.client-garage-page .insurance-garage-active article.insurance-garage-live[class*="tone-"] a.btn.insurance-garage-offers-action:hover {
+    color:#14202c!important;background:#ffa155!important;border-color:#ffa155!important;
+  }
+}
+.app:not(.guest-app) main.client-garage-page .insurance-garage-active article.insurance-garage-live[class*="tone-"] a.btn.insurance-garage-offers-action:active {
+  color:#14202c!important;background:#f27b2f!important;border-color:#f27b2f!important;
+}
+.app:not(.guest-app) main.client-garage-page .insurance-garage-active article.insurance-garage-live[class*="tone-"] a.btn.insurance-garage-offers-action:focus-visible {
+  outline:2px solid #ffe4c5!important;outline-offset:3px;
+}

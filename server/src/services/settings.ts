@@ -1,5 +1,6 @@
 import type { Db, Queryable } from '../db/index.ts';
 import { legacyCashFixtureEnabled, shopFixtureEnabled, mockCheckoutFixtureEnabled, isolatedSandboxMockEnabled } from '../domain/paymentPolicy.ts';
+import { conflict } from '../http/router.ts';
 import { defaultSettings, type Settings, type SettingsKey } from '../domain/defaults.ts';
 
 /** Настройки площадки: значения по умолчанию + то, что поменял админ. Кэш на 5 секунд. */
@@ -44,7 +45,10 @@ export class SettingsService {
     return this.mergeRows(await q.query<{key:string;value:any}>('select key,value from settings'));
   }
 
-  async all(): Promise<Settings> {
+  async all(q?:Queryable): Promise<Settings> {
+    // A caller holding a transaction must not borrow a second connection
+    // when the global cache expires under concurrent settlement.
+    if(q)return this.mergeRows(await q.query<{key:string;value:any}>('select key, value from settings'));
     const age = this.cache ? Date.now() - this.cache.at : Infinity;
     if (this.cache && age >= 0 && age < 5_000) return structuredClone(this.cache.value);
     const version = this.cacheVersion;
@@ -59,11 +63,16 @@ export class SettingsService {
     return structuredClone(merged);
   }
 
-  async get<K extends SettingsKey>(key: K): Promise<Settings[K]> {
-    return (await this.all())[key];
+  async get<K extends SettingsKey>(key: K,q?:Queryable): Promise<Settings[K]> {
+    return (await this.all(q))[key];
   }
 
-  async set<K extends SettingsKey>(key: K, patch: Partial<Settings[K]>, actorId: string | null) {
+  // Editor snapshots must not come from another server instance's cached read.
+  async dispatchForEdit():Promise<Settings['dispatch']>{
+    return this.mergeRows(await this.db.query<{key:string;value:any}>("select key,value from settings where key='dispatch'")).dispatch;
+  }
+
+  async set<K extends SettingsKey>(key: K, patch: Partial<Settings[K]>, actorId: string | null, expected?:Partial<Settings[K]>) {
     if (!Object.hasOwn(defaultSettings, key)) throw new Error(`Нет такой настройки: ${key}`);
     // Key-level advisory lock serializes independent app instances, including
     // the first INSERT when the settings row does not exist yet. Read/merge,
@@ -73,6 +82,12 @@ export class SettingsService {
       const current = (await q.one<{ value: any }>(
         'select value from settings where key=$1 for update', [key]))?.value ?? {};
       const stored = current !== null && typeof current === 'object' && !Array.isArray(current) ? current : {};
+      if(expected){
+        const effective={...defaultSettings[key],...stored} as Record<string,unknown>;
+        for(const [field,prior] of Object.entries(expected)){
+          if(effective[field]!==prior)throw conflict('settings_changed','Настройки изменились в другом сеансе. Перечитайте актуальные значения.');
+        }
+      }
       const value = { ...stored, ...patch };
       // Only these documented nested editors have member-patch semantics.
       // Preserve the existing/default siblings inside the same advisory lock.

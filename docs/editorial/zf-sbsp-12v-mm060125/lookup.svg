@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 372" role="img" aria-labelledby="t"><title id="t">Редакционная карта sBSP 12 В</title><rect width="320" height="372" rx="20" fill="#0c2233"/>
+<text x="19" y="31" font-family="DejaVu Sans,sans-serif" font-size="19" fill="#8de1ff">ZF sBSP · 12 В · ABS/ESC</text>
+<text x="19" y="55" font-family="DejaVu Sans,sans-serif" font-size="13" fill="#e6f2fb">Код OEM или точная пара SPN/FMI</text>
+<rect x="16" y="72" width="288" height="34" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="27" y="94" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Клапаны APCV / CmAx</text>
+<text x="266" y="94" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">46</text>
+<rect x="16" y="113" width="288" height="34" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="27" y="135" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">ЭБУ и шлюз</text>
+<text x="266" y="135" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">7</text>
+<rect x="16" y="154" width="288" height="34" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="27" y="176" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Движение и устойчивость</text>
+<text x="266" y="176" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">37</text>
+<rect x="16" y="195" width="288" height="34" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="27" y="217" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Межблочные сигналы</text>
+<text x="266" y="217" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">12</text>
+<rect x="16" y="236" width="288" height="34" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="27" y="258" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Питание ЭБУ</text>
+<text x="266" y="258" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">4</text>
+<rect x="16" y="277" width="288" height="34" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="27" y="299" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Скорость колеса</text>
+<text x="266" y="299" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">10</text>
+<text x="19" y="337" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#8de1ff">116 связей · PDF 27–47</text>
+<text x="19" y="356" font-family="DejaVu Sans,sans-serif" font-size="11" fill="#e6f2fb">Не mBSP, iABS или RSSplus</text>
+</svg>

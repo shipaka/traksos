@@ -1,0 +1,1765 @@
+{
+  "documentKind": "EDITORIAL_NAVIGATION_ONLY",
+  "publish": false,
+  "import": false,
+  "scope": {
+    "manufacturer": "Isuzu",
+    "series": "F/G",
+    "engine": "6HK1",
+    "document": "MG6HKED-WE-0871",
+    "documentModelYears": [
+      2008,
+      2009
+    ],
+    "market": null,
+    "vehicleModel": null,
+    "ecu": null
+  },
+  "archive": {
+    "path": "mini-diagnostic/docs/research-data/isuzu-fg-6hk1-2008-2009-r9-20261207.json",
+    "sha256": "907f438af820d70d9abd6fdd42d356ca7fdde30b987d83e4ef7357f14739e909",
+    "sourceStatus": "SAME_MANUAL_HTML_TRANSCRIPTIONS_ORIGINAL_PAGES_NOT_VERIFIED"
+  },
+  "systems": [
+    {
+      "id": "synchronization",
+      "title": "Синхронизация и скорость",
+      "nodes": [
+        {
+          "key": "sync",
+          "codes": [
+            {
+              "id": "fg0809:P0016",
+              "oemCode": "P0016",
+              "flashValue": 16,
+              "tablePage": "1A-6",
+              "section": "1A-63",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0335",
+              "oemCode": "P0335",
+              "flashValue": 15,
+              "tablePage": "1A-7",
+              "section": "1A-145",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0336",
+              "oemCode": "P0336",
+              "flashValue": 15,
+              "tablePage": "1A-7",
+              "section": "1A-148",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0340",
+              "oemCode": "P0340",
+              "flashValue": 14,
+              "tablePage": "1A-7",
+              "section": "1A-150",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0341",
+              "oemCode": "P0341",
+              "flashValue": 14,
+              "tablePage": "1A-7",
+              "section": "1A-153",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "speed",
+          "codes": [
+            {
+              "id": "fg0809:P0500",
+              "oemCode": "P0500",
+              "flashValue": 25,
+              "tablePage": "1A-7",
+              "section": "1A-182",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0502",
+              "oemCode": "P0502",
+              "flashValue": 25,
+              "tablePage": "1A-7",
+              "section": "1A-185",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0503",
+              "oemCode": "P0503",
+              "flashValue": 25,
+              "tablePage": "1A-7",
+              "section": "1A-185",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P215A",
+              "oemCode": "P215A",
+              "flashValue": 25,
+              "tablePage": "1A-8",
+              "section": "1A-262",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "overspeed",
+          "codes": [
+            {
+              "id": "fg0809:P0219",
+              "oemCode": "P0219",
+              "flashValue": 543,
+              "tablePage": "1A-6",
+              "section": "1A-137",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intake",
+      "title": "Впуск и наддув",
+      "nodes": [
+        {
+          "key": "airflow",
+          "codes": [
+            {
+              "id": "fg0809:P0101",
+              "oemCode": "P0101",
+              "flashValue": 92,
+              "tablePage": "1A-6",
+              "section": "1A-89",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0102",
+              "oemCode": "P0102",
+              "flashValue": 91,
+              "tablePage": "1A-6",
+              "section": "1A-92",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0103",
+              "oemCode": "P0103",
+              "flashValue": 91,
+              "tablePage": "1A-6",
+              "section": "1A-92",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "baro",
+          "codes": [
+            {
+              "id": "fg0809:P2227",
+              "oemCode": "P2227",
+              "flashValue": 71,
+              "tablePage": "1A-8",
+              "section": "1A-264",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2228",
+              "oemCode": "P2228",
+              "flashValue": 71,
+              "tablePage": "1A-8",
+              "section": "1A-267",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2229",
+              "oemCode": "P2229",
+              "flashValue": 71,
+              "tablePage": "1A-8",
+              "section": "1A-267",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "boost",
+          "codes": [
+            {
+              "id": "fg0809:P0045",
+              "oemCode": "P0045",
+              "flashValue": 33,
+              "tablePage": "1A-6",
+              "section": "1A-65",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0234",
+              "oemCode": "P0234",
+              "flashValue": 42,
+              "tablePage": "1A-7",
+              "section": "1A-139",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0299",
+              "oemCode": "P0299",
+              "flashValue": 65,
+              "tablePage": "1A-7",
+              "section": "1A-142",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "iat",
+          "codes": [
+            {
+              "id": "fg0809:P0112",
+              "oemCode": "P0112",
+              "flashValue": 22,
+              "tablePage": "1A-6",
+              "section": "1A-100",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0113",
+              "oemCode": "P0113",
+              "flashValue": 22,
+              "tablePage": "1A-6",
+              "section": "1A-100",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "map",
+          "codes": [
+            {
+              "id": "fg0809:P0107",
+              "oemCode": "P0107",
+              "flashValue": 32,
+              "tablePage": "1A-6",
+              "section": "1A-96",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0108",
+              "oemCode": "P0108",
+              "flashValue": 32,
+              "tablePage": "1A-6",
+              "section": "1A-96",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "throttle",
+          "codes": [
+            {
+              "id": "fg0809:P0122",
+              "oemCode": "P0122",
+              "flashValue": 43,
+              "tablePage": "1A-6",
+              "section": "1A-110",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0123",
+              "oemCode": "P0123",
+              "flashValue": 43,
+              "tablePage": "1A-6",
+              "section": "1A-110",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0638",
+              "oemCode": "P0638",
+              "flashValue": 61,
+              "tablePage": "1A-7",
+              "section": "1A-205",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "title": "Подача топлива и форсунки",
+      "nodes": [
+        {
+          "key": "frp",
+          "codes": [
+            {
+              "id": "fg0809:P0192",
+              "oemCode": "P0192",
+              "flashValue": 245,
+              "tablePage": "1A-6",
+              "section": "1A-118",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0193",
+              "oemCode": "P0193",
+              "flashValue": 245,
+              "tablePage": "1A-6",
+              "section": "1A-118",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "ft",
+          "codes": [
+            {
+              "id": "fg0809:P0182",
+              "oemCode": "P0182",
+              "flashValue": 211,
+              "tablePage": "1A-6",
+              "section": "1A-114",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0183",
+              "oemCode": "P0183",
+              "flashValue": 211,
+              "tablePage": "1A-6",
+              "section": "1A-114",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "injector",
+          "codes": [
+            {
+              "id": "fg0809:P0201",
+              "oemCode": "P0201",
+              "flashValue": 271,
+              "tablePage": "1A-6",
+              "section": "1A-122",
+              "review": "HOLD_SUBTYPE_OR_VARIANT"
+            },
+            {
+              "id": "fg0809:P0202",
+              "oemCode": "P0202",
+              "flashValue": 272,
+              "tablePage": "1A-6",
+              "section": "1A-122",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0203",
+              "oemCode": "P0203",
+              "flashValue": 273,
+              "tablePage": "1A-6",
+              "section": "1A-122",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0204",
+              "oemCode": "P0204",
+              "flashValue": 274,
+              "tablePage": "1A-6",
+              "section": "1A-122",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0205",
+              "oemCode": "P0205",
+              "flashValue": 275,
+              "tablePage": "1A-6",
+              "section": "1A-122",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0206",
+              "oemCode": "P0206",
+              "flashValue": 276,
+              "tablePage": "1A-6",
+              "section": "1A-122",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1261",
+              "oemCode": "P1261",
+              "flashValue": 34,
+              "tablePage": "1A-8",
+              "section": "1A-227",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1262",
+              "oemCode": "P1262",
+              "flashValue": 34,
+              "tablePage": "1A-8",
+              "section": "1A-227",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2146",
+              "oemCode": "P2146",
+              "flashValue": 158,
+              "tablePage": "1A-8",
+              "section": "1A-256",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2149",
+              "oemCode": "P2149",
+              "flashValue": 159,
+              "tablePage": "1A-8",
+              "section": "1A-256",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "rail",
+          "codes": [
+            {
+              "id": "fg0809:P0087",
+              "oemCode": "P0087",
+              "flashValue": 225,
+              "tablePage": "1A-6",
+              "section": "1A-70",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0088",
+              "oemCode": "P0088",
+              "flashValue": 118,
+              "tablePage": "1A-6",
+              "section": "1A-74",
+              "review": "HOLD_SUBTYPE_OR_VARIANT"
+            },
+            {
+              "id": "fg0809:P0093",
+              "oemCode": "P0093",
+              "flashValue": 227,
+              "tablePage": "1A-6",
+              "section": "1A-84",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1093",
+              "oemCode": "P1093",
+              "flashValue": 227,
+              "tablePage": "1A-8",
+              "section": "1A-223",
+              "review": "HOLD_SUBTYPE_OR_VARIANT"
+            }
+          ]
+        },
+        {
+          "key": "regulator",
+          "codes": [
+            {
+              "id": "fg0809:P0089",
+              "oemCode": "P0089",
+              "flashValue": 151,
+              "tablePage": "1A-6",
+              "section": "1A-78",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0091",
+              "oemCode": "P0091",
+              "flashValue": 247,
+              "tablePage": "1A-6",
+              "section": "1A-81",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0092",
+              "oemCode": "P0092",
+              "flashValue": 247,
+              "tablePage": "1A-6",
+              "section": "1A-81",
+              "review": "HOLD_SUBTYPE_OR_VARIANT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thermal",
+      "title": "Температура и запуск",
+      "nodes": [
+        {
+          "key": "ect",
+          "codes": [
+            {
+              "id": "fg0809:P0116",
+              "oemCode": "P0116",
+              "flashValue": 23,
+              "tablePage": "1A-6",
+              "section": "1A-104",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0117",
+              "oemCode": "P0117",
+              "flashValue": 23,
+              "tablePage": "1A-6",
+              "section": "1A-106",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0118",
+              "oemCode": "P0118",
+              "flashValue": 23,
+              "tablePage": "1A-6",
+              "section": "1A-106",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0217",
+              "oemCode": "P0217",
+              "flashValue": 542,
+              "tablePage": "1A-6",
+              "section": "1A-135",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "glow",
+          "codes": [
+            {
+              "id": "fg0809:P0380",
+              "oemCode": "P0380",
+              "flashValue": 66,
+              "tablePage": "1A-7",
+              "section": "1A-155",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0381",
+              "oemCode": "P0381",
+              "flashValue": 67,
+              "tablePage": "1A-7",
+              "section": "1A-157",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exhaust",
+      "title": "Выпуск и очистка",
+      "nodes": [
+        {
+          "key": "dpd",
+          "codes": [
+            {
+              "id": "fg0809:P1455",
+              "oemCode": "P1455",
+              "flashValue": 132,
+              "tablePage": "1A-8",
+              "section": "1A-230",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1471",
+              "oemCode": "P1471",
+              "flashValue": 149,
+              "tablePage": "1A-8",
+              "section": "1A-232",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P242F",
+              "oemCode": "P242F",
+              "flashValue": 131,
+              "tablePage": "1A-8",
+              "section": "1A-271",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2452",
+              "oemCode": "P2452",
+              "flashValue": 142,
+              "tablePage": "1A-8",
+              "section": "1A-273",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2453",
+              "oemCode": "P2453",
+              "flashValue": 141,
+              "tablePage": "1A-8",
+              "section": "1A-276",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2454",
+              "oemCode": "P2454",
+              "flashValue": 47,
+              "tablePage": "1A-8",
+              "section": "1A-279",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2455",
+              "oemCode": "P2455",
+              "flashValue": 47,
+              "tablePage": "1A-8",
+              "section": "1A-279",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2456",
+              "oemCode": "P2456",
+              "flashValue": 47,
+              "tablePage": "1A-8",
+              "section": "1A-284",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2458",
+              "oemCode": "P2458",
+              "flashValue": 139,
+              "tablePage": "1A-8",
+              "section": "1A-286",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "egr",
+          "codes": [
+            {
+              "id": "fg0809:P0401",
+              "oemCode": "P0401",
+              "flashValue": 93,
+              "tablePage": "1A-7",
+              "section": "1A-160",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0404",
+              "oemCode": "P0404",
+              "flashValue": 45,
+              "tablePage": "1A-7",
+              "section": "1A-162",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0409",
+              "oemCode": "P0409",
+              "flashValue": 44,
+              "tablePage": "1A-7",
+              "section": "1A-165",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1404",
+              "oemCode": "P1404",
+              "flashValue": 45,
+              "tablePage": "1A-8",
+              "section": "1A-228",
+              "review": "HOLD_SUBTYPE_OR_VARIANT"
+            }
+          ]
+        },
+        {
+          "key": "egt",
+          "codes": [
+            {
+              "id": "fg0809:P0426",
+              "oemCode": "P0426",
+              "flashValue": 143,
+              "tablePage": "1A-7",
+              "section": "1A-168",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0427",
+              "oemCode": "P0427",
+              "flashValue": 48,
+              "tablePage": "1A-7",
+              "section": "1A-170",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0428",
+              "oemCode": "P0428",
+              "flashValue": 48,
+              "tablePage": "1A-7",
+              "section": "1A-170",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P042B",
+              "oemCode": "P042B",
+              "flashValue": 145,
+              "tablePage": "1A-7",
+              "section": "1A-175",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P042C",
+              "oemCode": "P042C",
+              "flashValue": 49,
+              "tablePage": "1A-7",
+              "section": "1A-177",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P042D",
+              "oemCode": "P042D",
+              "flashValue": 49,
+              "tablePage": "1A-7",
+              "section": "1A-177",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "exhaustvalve",
+          "codes": [
+            {
+              "id": "fg0809:P0079",
+              "oemCode": "P0079",
+              "flashValue": 38,
+              "tablePage": "1A-6",
+              "section": "1A-67",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0080",
+              "oemCode": "P0080",
+              "flashValue": 38,
+              "tablePage": "1A-6",
+              "section": "1A-67",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "title": "Управление и вспомогательные функции",
+      "nodes": [
+        {
+          "key": "brake",
+          "codes": [
+            {
+              "id": "fg0809:P0571",
+              "oemCode": "P0571",
+              "flashValue": 26,
+              "tablePage": "1A-7",
+              "section": "1A-197",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "idle",
+          "codes": [
+            {
+              "id": "fg0809:P256A",
+              "oemCode": "P256A",
+              "flashValue": 31,
+              "tablePage": "1A-8",
+              "section": "1A-292",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "pedal",
+          "codes": [
+            {
+              "id": "fg0809:P2122",
+              "oemCode": "P2122",
+              "flashValue": 121,
+              "tablePage": "1A-8",
+              "section": "1A-246",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2123",
+              "oemCode": "P2123",
+              "flashValue": 121,
+              "tablePage": "1A-8",
+              "section": "1A-246",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2127",
+              "oemCode": "P2127",
+              "flashValue": 122,
+              "tablePage": "1A-8",
+              "section": "1A-250",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2128",
+              "oemCode": "P2128",
+              "flashValue": 122,
+              "tablePage": "1A-8",
+              "section": "1A-250",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P2138",
+              "oemCode": "P2138",
+              "flashValue": 124,
+              "tablePage": "1A-8",
+              "section": "1A-254",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "pto",
+          "codes": [
+            {
+              "id": "fg0809:P253A",
+              "oemCode": "P253A",
+              "flashValue": 28,
+              "tablePage": "1A-8",
+              "section": "1A-289",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electrical",
+      "title": "Электрика, ЭБУ и связь",
+      "nodes": [
+        {
+          "key": "ecu",
+          "codes": [
+            {
+              "id": "fg0809:P0601",
+              "oemCode": "P0601",
+              "flashValue": 53,
+              "tablePage": "1A-7",
+              "section": "1A-200",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0602",
+              "oemCode": "P0602",
+              "flashValue": 154,
+              "tablePage": "1A-7",
+              "section": "1A-201",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0604",
+              "oemCode": "P0604",
+              "flashValue": 153,
+              "tablePage": "1A-7",
+              "section": "1A-203",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0606",
+              "oemCode": "P0606",
+              "flashValue": 51,
+              "tablePage": "1A-7",
+              "section": "1A-203",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P060B",
+              "oemCode": "P060B",
+              "flashValue": 36,
+              "tablePage": "1A-7",
+              "section": "1A-203",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1621",
+              "oemCode": "P1621",
+              "flashValue": 54,
+              "tablePage": "1A-8",
+              "section": "1A-237",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "immobilizer",
+          "codes": [
+            {
+              "id": "fg0809:P0633",
+              "oemCode": "P0633",
+              "flashValue": 176,
+              "tablePage": "1A-7",
+              "section": "1A-204",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P161B",
+              "oemCode": "P161B",
+              "flashValue": 179,
+              "tablePage": "1A-8",
+              "section": "1A-235",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:U0167",
+              "oemCode": "U0167",
+              "flashValue": 177,
+              "tablePage": "1A-8",
+              "section": "1A-304",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "lamp",
+          "codes": [
+            {
+              "id": "fg0809:P0650",
+              "oemCode": "P0650",
+              "flashValue": 77,
+              "tablePage": "1A-7",
+              "section": "1A-211",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1664",
+              "oemCode": "P1664",
+              "flashValue": 76,
+              "tablePage": "1A-8",
+              "section": "1A-238",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P1669",
+              "oemCode": "P1669",
+              "flashValue": 75,
+              "tablePage": "1A-8",
+              "section": "1A-241",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "network",
+          "codes": [
+            {
+              "id": "fg0809:U0073",
+              "oemCode": "U0073",
+              "flashValue": 84,
+              "tablePage": "1A-8",
+              "section": "1A-296",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:U0101",
+              "oemCode": "U0101",
+              "flashValue": 85,
+              "tablePage": "1A-8",
+              "section": "1A-300",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:U0110",
+              "oemCode": "U0110",
+              "flashValue": 87,
+              "tablePage": "1A-8",
+              "section": "1A-302",
+              "review": "HOLD_SUBTYPE_OR_VARIANT"
+            }
+          ]
+        },
+        {
+          "key": "power",
+          "codes": [
+            {
+              "id": "fg0809:P0560",
+              "oemCode": "P0560",
+              "flashValue": 155,
+              "tablePage": "1A-7",
+              "section": "1A-193",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0563",
+              "oemCode": "P0563",
+              "flashValue": 35,
+              "tablePage": "1A-7",
+              "section": "1A-196",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0685",
+              "oemCode": "P0685",
+              "flashValue": 416,
+              "tablePage": "1A-7",
+              "section": "1A-217",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0687",
+              "oemCode": "P0687",
+              "flashValue": 416,
+              "tablePage": "1A-7",
+              "section": "1A-217",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        },
+        {
+          "key": "reference",
+          "codes": [
+            {
+              "id": "fg0809:P0641",
+              "oemCode": "P0641",
+              "flashValue": 55,
+              "tablePage": "1A-7",
+              "section": "1A-208",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0651",
+              "oemCode": "P0651",
+              "flashValue": 56,
+              "tablePage": "1A-7",
+              "section": "1A-214",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            },
+            {
+              "id": "fg0809:P0697",
+              "oemCode": "P0697",
+              "flashValue": 57,
+              "tablePage": "1A-7",
+              "section": "1A-220",
+              "review": "ARCHIVE_LOCATOR_ONLY"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashIndex": [
+    {
+      "flash": 14,
+      "codes": [
+        "P0340",
+        "P0341"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 15,
+      "codes": [
+        "P0335",
+        "P0336"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 16,
+      "codes": [
+        "P0016"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 22,
+      "codes": [
+        "P0112",
+        "P0113"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 23,
+      "codes": [
+        "P0116",
+        "P0117",
+        "P0118"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 25,
+      "codes": [
+        "P0500",
+        "P0502",
+        "P0503",
+        "P215A"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 26,
+      "codes": [
+        "P0571"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 28,
+      "codes": [
+        "P253A"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 31,
+      "codes": [
+        "P256A"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 32,
+      "codes": [
+        "P0107",
+        "P0108"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 33,
+      "codes": [
+        "P0045"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 34,
+      "codes": [
+        "P1261",
+        "P1262"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 35,
+      "codes": [
+        "P0563"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 36,
+      "codes": [
+        "P060B"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 38,
+      "codes": [
+        "P0079",
+        "P0080"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 42,
+      "codes": [
+        "P0234"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 43,
+      "codes": [
+        "P0122",
+        "P0123"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 44,
+      "codes": [
+        "P0409"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 45,
+      "codes": [
+        "P0404",
+        "P1404"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 47,
+      "codes": [
+        "P2454",
+        "P2455",
+        "P2456"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 48,
+      "codes": [
+        "P0427",
+        "P0428"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 49,
+      "codes": [
+        "P042C",
+        "P042D"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 51,
+      "codes": [
+        "P0606"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 53,
+      "codes": [
+        "P0601"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 54,
+      "codes": [
+        "P1621"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 55,
+      "codes": [
+        "P0641"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 56,
+      "codes": [
+        "P0651"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 57,
+      "codes": [
+        "P0697"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 61,
+      "codes": [
+        "P0638"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 65,
+      "codes": [
+        "P0299"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 66,
+      "codes": [
+        "P0380"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 67,
+      "codes": [
+        "P0381"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 71,
+      "codes": [
+        "P2227",
+        "P2228",
+        "P2229"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 75,
+      "codes": [
+        "P1669"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 76,
+      "codes": [
+        "P1664"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 77,
+      "codes": [
+        "P0650"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 84,
+      "codes": [
+        "U0073"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 85,
+      "codes": [
+        "U0101"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 87,
+      "codes": [
+        "U0110"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 91,
+      "codes": [
+        "P0102",
+        "P0103"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 92,
+      "codes": [
+        "P0101"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 93,
+      "codes": [
+        "P0401"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 118,
+      "codes": [
+        "P0088"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 121,
+      "codes": [
+        "P2122",
+        "P2123"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 122,
+      "codes": [
+        "P2127",
+        "P2128"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 124,
+      "codes": [
+        "P2138"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 131,
+      "codes": [
+        "P242F"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 132,
+      "codes": [
+        "P1455"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 139,
+      "codes": [
+        "P2458"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 141,
+      "codes": [
+        "P2453"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 142,
+      "codes": [
+        "P2452"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 143,
+      "codes": [
+        "P0426"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 145,
+      "codes": [
+        "P042B"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 149,
+      "codes": [
+        "P1471"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 151,
+      "codes": [
+        "P0089"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 153,
+      "codes": [
+        "P0604"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 154,
+      "codes": [
+        "P0602"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 155,
+      "codes": [
+        "P0560"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 158,
+      "codes": [
+        "P2146"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 159,
+      "codes": [
+        "P2149"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 176,
+      "codes": [
+        "P0633"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 177,
+      "codes": [
+        "U0167"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 179,
+      "codes": [
+        "P161B"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 211,
+      "codes": [
+        "P0182",
+        "P0183"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 225,
+      "codes": [
+        "P0087"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 227,
+      "codes": [
+        "P0093",
+        "P1093"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 245,
+      "codes": [
+        "P0192",
+        "P0193"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 247,
+      "codes": [
+        "P0091",
+        "P0092"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 271,
+      "codes": [
+        "P0201"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 272,
+      "codes": [
+        "P0202"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 273,
+      "codes": [
+        "P0203"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 274,
+      "codes": [
+        "P0204"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 275,
+      "codes": [
+        "P0205"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 276,
+      "codes": [
+        "P0206"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 416,
+      "codes": [
+        "P0685",
+        "P0687"
+      ],
+      "review": "AMBIGUOUS_USE_EXACT_OEM_CODE"
+    },
+    {
+      "flash": 542,
+      "codes": [
+        "P0217"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    },
+    {
+      "flash": 543,
+      "codes": [
+        "P0219"
+      ],
+      "review": "SINGLE_ARCHIVE_MATCH_NOT_APPLICABILITY"
+    }
+  ],
+  "figureLocators": [
+    {
+      "id": "locator:1",
+      "node": "pedal",
+      "section": "1A-12",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:2",
+      "node": "baro",
+      "section": "1A-12",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:3",
+      "node": "map",
+      "section": "1A-12",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:4",
+      "node": "frp",
+      "section": "1A-12",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:5",
+      "node": "rail",
+      "section": "1A-12",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:6",
+      "node": "sync",
+      "section": "1A-13",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:7",
+      "node": "boost",
+      "section": "1A-13",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:8",
+      "node": "throttle",
+      "section": "1A-13",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:9",
+      "node": "egr",
+      "section": "1A-13",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:10",
+      "node": "ect",
+      "section": "1A-13",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:11",
+      "node": "ft",
+      "section": "1A-14",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:12",
+      "node": "regulator",
+      "section": "1A-14",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:13",
+      "node": "sync",
+      "section": "1A-14",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:14",
+      "node": "injector",
+      "section": "1A-14",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:15",
+      "node": "exhaustvalve",
+      "section": "1A-15",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:16",
+      "node": "egt",
+      "section": "1A-15",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:17",
+      "node": "dpd",
+      "section": "1A-15",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:18",
+      "node": "dpd",
+      "section": "1A-15",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:19",
+      "node": "airflow",
+      "section": "1A-15",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:20",
+      "node": "speed",
+      "section": "1A-16",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:21",
+      "node": "network",
+      "section": "1A-16",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    },
+    {
+      "id": "locator:22",
+      "node": "ecu",
+      "section": "1A-17",
+      "review": "CAPTION_ONLY_ORIGINAL_NOT_VERIFIED"
+    }
+  ],
+  "crossEditionWarnings": [
+    {
+      "id": "compare:P0092",
+      "current": "fg0809:P0092",
+      "comparison": "6wg1-manual:P0092",
+      "review": "DO_NOT_LINK_OR_CONVERT"
+    },
+    {
+      "id": "compare:P1093",
+      "current": "fg0809:P1093",
+      "comparison": "6wg1-manual:P1093",
+      "review": "DO_NOT_LINK_OR_CONVERT"
+    }
+  ]
+}

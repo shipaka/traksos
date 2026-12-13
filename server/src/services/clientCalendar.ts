@@ -39,6 +39,7 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
         case when b.status in ('expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready','invoiced','disputed','closed','cancelled')
           then b.accept_time else null end as confirmed_time,
         null::timestamptz as starts_at, null::timestamptz as ends_at,
+        case when b.status='cancelled' then b.cancelled_at else null end as cancelled_at,
         case when b.status='expected' then 'confirmed'
              when b.status in ('arrived','diagnostics','in_work','waiting_part','agreeing') then 'in_progress'
              when b.status='ready' then 'ready'
@@ -59,7 +60,7 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
         o.vehicle_id, o.brand, o.model,
         to_char(greatest((r.starts_at at time zone 'Europe/Moscow')::date,$2::date), 'YYYY-MM-DD') as day,
         null::text as requested_time, null::text as confirmed_time,
-        r.starts_at, r.ends_at,
+        r.starts_at, r.ends_at, null::timestamptz as cancelled_at,
         case when r.status='confirmed' then 'confirmed' when r.status in ('cancelled','completed') then r.status else 'pending' end,
         o.id as order_id, o.status as order_status
       from performer_time_reservations r join orders o on o.id=r.order_id and o.client_id=r.client_id
@@ -75,7 +76,10 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
     order by day, coalesce(confirmed_time, requested_time, ''), starts_at nulls first, kind, id
     limit 501`, [user.id, from, to]);
   const maintenanceDates = await fleetMaintenanceCalendar(db, user.id, from!, to!);
-  return { timezone: 'Europe/Moscow', from, to, items: items.slice(0, 500), truncated: items.length > 500, maintenanceDates };
+  // Keep the existing roadside wire contract identical for both participants.
+  const projected=items.slice(0,500).map(({cancelled_at,...item})=>
+    item.kind==='service'?{...item,cancelled_at}:item);
+  return { timezone: 'Europe/Moscow', from, to, items: projected, truncated: items.length > 500, maintenanceDates };
 }
 
 

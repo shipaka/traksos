@@ -6,8 +6,11 @@
   animation:tr-network-veil .2s ease-out;
 }
 .tr-network-dialog{
-  box-sizing:border-box;width:min(70vw,1450px);height:70vh;min-height:380px;
-  max-height:calc(100vh - 36px);min-width:min(520px,calc(100vw - 36px));
+  box-sizing:border-box;width:min(70vw,1450px);height:70vh;
+  /* Never let the desktop minimum override a short landscape viewport. */
+  min-height:min(380px,calc(100vh - 36px));max-height:calc(100vh - 36px);
+  min-height:min(380px,calc(100dvh - 36px));max-height:calc(100dvh - 36px);
+  min-width:min(520px,calc(100vw - 36px));
   display:flex;flex-direction:column;overflow:hidden;
   color:#f7fbff;background:#071c2a;border:1px solid #406579;
   border-radius:20px;box-shadow:0 25px 90px rgba(0,0,0,.78);
@@ -85,7 +88,7 @@
   color:#fff;background:#092637f5;box-shadow:0 10px 35px #031522cc;
   line-height:1.38;max-height:calc(100% - 30px);overflow-y:auto;overscroll-behavior:contain;
 }
-.tr-network-partner b{font-size:17px;padding-right:18px;overflow-wrap:anywhere}
+.tr-network-partner b{font-size:17px;padding-right:42px;overflow-wrap:anywhere}
 .tr-network-partner span{font-size:12px;color:#ffd68a}
 .tr-network-partner small{font-size:12px;color:#bfd2de}
 .tr-network-partner a{font-weight:800;color:#ffe0b0;text-decoration:underline}
@@ -129,9 +132,12 @@
 @media(max-width:1100px){
   .tr-network-dialog{width:min(86vw,1450px);height:78vh}
 }
+@media(max-height:400px){
+  .tr-network-viewport{min-height:0}
+}
 @media(max-width:699px){
   .tr-network-backdrop{padding:8px}
-  .tr-network-dialog{width:calc(100vw - 16px);height:calc(100vh - 16px);min-width:0;min-height:0}
+  .tr-network-dialog{width:calc(100vw - 16px);height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);min-width:0;min-height:0}
   .tr-network-heading small{font-size:11px}
   .tr-network-close span{display:none}
   .tr-network-zoom{left:8px;top:8px}
@@ -194,3 +200,9 @@
 .tr-network-feed-partial button:focus-visible{outline:2px solid #ffbd6e;outline-offset:2px}
 .tr-network-feed-partial button{pointer-events:auto}
 @media(max-height:420px) and (min-width:440px){.tr-network-feed-partial{padding-left:68px}}
+.tr-network-basemap-retry .tr-network-tile-status{flex:0 1 auto;font:inherit;color:inherit}
+.tr-network-basemap-retry button[aria-disabled="true"]{opacity:.68;cursor:progress}
+@media(max-height:420px) and (min-width:440px){
+  .tr-network-basemap-retry button{order:-1}
+  .tr-network-viewport[data-basemap-warning="true"] .tr-network-partner{max-height:calc(100% - 108px)}
+}

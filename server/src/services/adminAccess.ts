@@ -1,12 +1,12 @@
 // Ручная регистрация — исключительно администраторский процесс, без выдачи
 // пароля, обхода SMS, чужой сессии или несанкционированных штатных ролей.
+import { createHash } from 'node:crypto';
 import type { Db } from '../db/index.ts';
 import type { AuthUser } from '../http/router.ts';
 import { bad, conflict, forbidden, notFound } from '../http/router.ts';
 import { config } from '../config.ts';
 import { normalizePhone } from '../util.ts';
 import { validateRoles } from '../domain/roles.ts';
-import {adminIntentHash,readAdminReceipt,writeAdminReceipt} from './adminOperationReceipt20261210.ts';
 import { createInsurerInvitation, isInsurerInvitation } from './auth.ts';
 
 export const MANUAL_ROLES = [
@@ -100,6 +100,12 @@ export class AdminAccessService {
     });
   }
 
+  async reportReceipt(actor:AuthUser,requestId:string){
+    const row=await this.db.one<{id:string}>(
+      'select report_id as id from admin_developer_report_receipts where actor_id=$1 and request_id=$2',[actor.id,requestId]);
+    return {receipt:row??null};
+  }
+
   async fileReport(actor: AuthUser, input: {
     phone?: string; userId?: string; category: ReportCategory; details: string; requestId?:string;
   }) {
@@ -107,16 +113,24 @@ export class AdminAccessService {
     if (details.length < 10) throw bad('details_required', 'Опишите проблему подробнее (от 10 символов).');
     const normalized = input.phone?.trim() ? normalizePhone(input.phone) : null;
     if (input.phone?.trim() && !normalized) throw bad('bad_phone', 'Неверный номер телефона.');
-    const user = input.userId
-      ? await this.db.one<{ id: string; phone: string }>('select id,phone from users where id=$1', [input.userId])
-      : null;
-    if (input.userId && !user) throw notFound('Пользователь не найден.');
-    if (normalized && user && normalized !== user.phone)
-      throw bad('phone_mismatch', 'Указанный номер не принадлежит выбранному пользователю.');
-    const hash=adminIntentHash([input.userId??null,normalized,input.category,details]);
+    const requestId=input.requestId?.toLowerCase();
+    const intent=createHash('sha256').update(JSON.stringify([input.userId?.toLowerCase()??null,normalized,input.category,details])).digest('hex');
     return this.db.tx(async q => {
-      const prior=await readAdminReceipt<{id:string;status:string;created_at:Date}>(q,actor.id,'developer_report',input.requestId,hash);
-      if(prior)return prior;
+      if(requestId){
+        await q.query('select pg_advisory_xact_lock(hashtext($1))',['traksos-dev-report:'+actor.id+':'+requestId]);
+        const old=await q.one<{id:string;created_at:Date;intent_sha256:string}>(
+          'select report_id as id,created_at,intent_sha256 from admin_developer_report_receipts where actor_id=$1 and request_id=$2',[actor.id,requestId]);
+        if(old){
+          if(old.intent_sha256!==intent)throw conflict('report_intent_changed','Этот номер операции уже использован для другого обращения.');
+          return {id:old.id,status:'queued',created_at:old.created_at};
+        }
+      }
+      const user = input.userId
+        ? await q.one<{ id: string; phone: string }>('select id,phone from users where id=$1', [input.userId])
+        : null;
+      if (input.userId && !user) throw notFound('Пользователь не найден.');
+      if (normalized && user && normalized !== user.phone)
+        throw bad('phone_mismatch', 'Указанный номер не принадлежит выбранному пользователю.');
       const report = await q.one<{ id:string; status:string; created_at: Date }>(
         `insert into admin_developer_reports(created_by,user_id,phone,category,details)
            values ($1,$2,$3,$4,$5) returning id,status,created_at`,
@@ -124,18 +138,21 @@ export class AdminAccessService {
       if (!report) throw new Error('Failed to create developer report');
       await q.query('insert into audit_log(actor_id,action,target,data) values ($1,$2,$3,$4)',
         [actor.id, 'developer_report.create', report.id, { category: input.category, userId: user?.id ?? null }]);
-      await writeAdminReceipt(q,actor.id,'developer_report',input.requestId,hash,report);
+      if(requestId)await q.query(
+        'insert into admin_developer_report_receipts(actor_id,request_id,report_id,intent_sha256,created_at) values ($1,$2,$3,$4,$5)',
+        [actor.id,requestId,report.id,intent,report.created_at]);
       return report;
     });
   }
 
-  listReports() {
-    return this.db.query(
-      `select r.id, r.phone, r.category, r.details, r.status, r.user_id, r.created_at,
+  listReports(id:string|null=null) {
+    const rows=`select r.id, r.phone, r.category, r.details, r.status, r.user_id, r.created_at,
               r.resolved_at, r.delivery_sent_at, r.delivery_attempts, r.delivery_next_at,
               r.delivery_last_error, u.name as user_name
-         from admin_developer_reports r left join users u on u.id=r.user_id
-        order by case when r.status='queued' then 0 else 1 end, r.created_at desc limit 100`);
+         from admin_developer_reports r left join users u on u.id=r.user_id`;
+    // A verified full UUID looks up the primary key without the list limit.
+    return id?this.db.query(rows+' where r.id=$1',[id]):this.db.query(rows+
+      " order by case when r.status='queued' then 0 else 1 end, r.created_at desc limit 100");
   }
 
   async resolveReport(actor: AuthUser, id: string) {

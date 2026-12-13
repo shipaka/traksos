@@ -1,6 +1,6 @@
 // Настройки площадки по разделам: открыта только выбранная группа.
 import { useEffect, useRef, useState } from 'react';
-import { put, rub } from '../api.ts';
+import { get, put, rub, ApiError } from '../api.ts';
 import { useAction, useMe, RubInput } from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
 import {parseAdminSetting} from '../adminSettingsValidation20261124.ts';
@@ -77,9 +77,11 @@ export function AdminSettings() {
   const [edit,setEdit]=useState<string|null>(null);
   const [activeGroup,setActiveGroup]=useState<string|null>(null);
   const [val,setVal]=useState<any>(null);
+  const [auctionSnapshot,setAuctionSnapshot]=useState<{scope:string;value:number}|null>(null);
+  const [auctionExpected,setAuctionExpected]=useState<number|null>(null);
   const [error,setError]=useState('');
   useEffect(()=>{
-    setEdit(null);setActiveGroup(null);setVal(null);setError('');
+    setEdit(null);setActiveGroup(null);setVal(null);setError('');setAuctionSnapshot(null);setAuctionExpected(null);
   },[scope]);
   async function save(section:string,key:string,kind:Kind,input:any=val) {
     if(!admin||busy||!s.data)return;
@@ -87,6 +89,8 @@ export function AdminSettings() {
     const result=parseAdminSetting(kind,input,section,key);
     if(!result.ok){setError(result.error);return;}
     const [top,sub]=section.split('.');
+    const compare=section==='dispatch'&&key==='auctionMinutes';
+    if(compare&&auctionExpected===null){setError('Перечитайте актуальное время торгов перед сохранением.');return;}
     if(sub&&(!s.data[top]||!s.data[top][sub]||
       typeof s.data[top][sub]!=='object')){
       setError('Нет подтверждённого вложенного раздела настройки. Обновите параметры и попробуйте снова.');
@@ -98,14 +102,23 @@ export function AdminSettings() {
     const label=row?.[2]??key;
     const consequence=key==='priorityFirst'?' Это изменит порядок поиска исполнителя для новых заявок.':' Изменение влияет на будущие действия.';
     if(['fees','payments','referral','cancel','dispatch','pricing'].includes(top)&&
-      !window.confirm('«'+label+'»: '+show(path(s.data,section)?.[key],kind)+' → '+show(result.value,kind)+'.'+consequence))
+      !window.confirm('«'+label+'»: '+show(compare?auctionExpected:path(s.data,section)?.[key],kind)+' → '+show(result.value,kind)+'.'+consequence))
       return;
     setError('');
-    const updated=await run(()=>put(`/api/admin/settings/${top}`,body),
-      'Сохранено — действует для новых заявок');
+    let conflict=false;
+    const updated=await run(async()=>{
+      if(!compare)return put(`/api/admin/settings/${top}`,body);
+      try{return await put('/api/admin/settings/dispatch/compare',{patch:body,expected:{auctionMinutes:auctionExpected}});}
+      catch(e){conflict=e instanceof ApiError&&e.code==='settings_changed';throw e;}
+    },'Сохранено — действует для новых заявок');
     if(scopeRef.current!==startedAs)return;
-    if(updated){setEdit(null);setVal(null);s.reload();}
-    else setError('Настройка не подтверждена сервером. Обновите параметры и проверьте значение перед повтором.');
+    if(updated){
+      if(compare)setAuctionSnapshot({scope:startedAs,value:Number(result.value)});
+      setEdit(null);setVal(null);s.reload();
+    }else if(compare){
+      setAuctionExpected(null);
+      setError(conflict?'Другой администратор изменил время торгов. Ваша правка не применена; перечитайте значение.':'Настройка не подтверждена сервером. Не повторяйте правку без сверки.');
+    }else setError('Настройка не подтверждена сервером. Обновите параметры и проверьте значение перед повтором.');
   }
   if(!admin)return <div className="card stack">
     <h3>Настройки площадки</h3><p role="alert">Изменять параметры может только администратор.</p>
@@ -120,7 +133,8 @@ export function AdminSettings() {
       <span className="note">Выберите раздел. Остальные настройки останутся скрытыми. Новые условия применяются к новым заявкам.</span>
       {error&&<div className="banner warn" role="alert">{error}</div>}
       <button type="button" className="btn ghost small" disabled={busy}
-        onClick={()=>{if(edit&&!window.confirm('Сбросить несохранённое значение и перечитать настройки?'))return;setEdit(null);setVal(null);setError('');s.reload();}}>Сверить параметры с сервером</button>
+        onClick={()=>{if(edit&&!window.confirm('Сбросить несохранённое значение и перечитать настройки?'))return;
+          setEdit(null);setVal(null);setError('');setAuctionExpected(null);setAuctionSnapshot(null);s.reload();}}>Сверить параметры с сервером</button>
       {GROUPS.map(([g, rows]) => (
         <div key={g} className="stack">
           <button type="button" className="linkrow" aria-expanded={activeGroup === g} onClick={() => { if(busy)return;if(edit&&!window.confirm('Закрыть раздел и сбросить несохранённое значение?'))return;setActiveGroup(activeGroup === g ? null : g); setEdit(null);setError(''); }}>
@@ -129,7 +143,8 @@ export function AdminSettings() {
           {activeGroup === g &&           <div className="rows">
             {rows.map(([section, key, label, kind, hint]) => {
               const id = section + '.' + key;
-              const cur = path(s.data, section)?.[key];
+              const compare=section==='dispatch'&&key==='auctionMinutes';
+              const cur = compare&&auctionSnapshot?.scope===scope?auctionSnapshot.value:path(s.data, section)?.[key];
               return (
                 <div key={id} className="list-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
                   <button className="between" style={{ background: 'none', border: 0, color: 'inherit', padding: 0, font: 'inherit', textAlign: 'left' }}
@@ -143,6 +158,20 @@ export function AdminSettings() {
                          return;
                        }
                        if(edit===id){if(window.confirm('Закрыть редактор без сохранения?'))setEdit(null);return;}
+                       if(compare){
+                         const startedAs=scope;
+                         void run(async()=>{
+                           const current=await get('/api/admin/settings/dispatch/compare');
+                           const value=current?.dispatch?.auctionMinutes;
+                           if(!Number.isSafeInteger(value)||value<1)throw Error('Не удалось подтвердить время торгов');
+                           return Number(value);
+                         },null).then(value=>{
+                           if(scopeRef.current!==startedAs)return;
+                           if(value===undefined){setError('Не удалось перечитать время торгов. Попробуйте открыть поле ещё раз.');return;}
+                           setAuctionSnapshot({scope:startedAs,value});setAuctionExpected(value);setVal(value);setEdit(id);
+                         });
+                         return;
+                       }
                        setEdit(id);
                        setVal(kind==='share'?(typeof cur==='number'?String(Number((cur*100).toFixed(2))): ''):cur??'');
                      }}>
@@ -152,7 +181,7 @@ export function AdminSettings() {
                   {edit === id && (
                     <div className="row" style={{ flexWrap: 'nowrap' }}>
                       {kind === 'rub' ? <RubInput value={val} onChange={setVal} /> : <input className="field" aria-label={label} type={section==='legal'&&key==='email'?'email':'text'} value={val ?? ''} inputMode={kind === 'text' ? 'text' : 'decimal'} onChange={(e) => setVal(e.target.value)} placeholder={kind === 'share' || kind === 'pct' ? '%' : ''} />}
-                      <button className="btn small" disabled={busy} onClick={() => void save(section,key,kind)}>Сохранить</button>
+                      <button className="btn small" disabled={busy||(compare&&auctionExpected===null)} onClick={() => void save(section,key,kind)}>Сохранить</button>
                     </div>
                   )}
                 </div>

@@ -56,7 +56,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
  assert.deepEqual(counters.history,['?vehicleId='+id]);
  const title='Mini Diagnostic — мои диагностики';
  assert.equal(await p.getByRole('heading',{name:title,exact:true}).count(),1);
- const refresh=p.getByRole('button',{name:'Обновить подписку и историю',exact:true});
+ const refresh=p.getByRole('button',{name:'Обновить подписку и мои диагностики',exact:true});
  const box=await refresh.boundingBox();
  const hit=await refresh.evaluate(el=>{const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));});
  assert.ok(box.y>=0&&box.y+box.height<height&&hit,JSON.stringify({width,box,hit}));

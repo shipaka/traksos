@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 500" role="img" aria-labelledby="title desc">
+<title id="title">Как выбрать ветку кодов Fuso Canter</title><desc id="desc">Две отдельные редакции двигателя. Без подтверждения исполнения нельзя автоматически связывать код с машиной.</desc>
+<rect width="560" height="500" rx="27" fill="#101c2d"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f8fafc">
+<text x="31" y="44" font-size="18" font-weight="bold" fill="#91d9f4">TRAKSOS / РЕДАКЦИОННЫЙ ИНДЕКС</text>
+<text x="31" y="91" font-size="34" font-weight="bold">Fuso Canter · двигатель</text>
+<text x="31" y="126" font-size="23" fill="#cbd5e1">Сначала уточнить исполнение</text>
+<rect x="30" y="155" width="500" height="98" rx="14" fill="#182f49" stroke="#76cce9" stroke-width="2"/>
+<text x="51" y="191" font-size="27" font-weight="bold">4M50 · 61 P-код</text>
+<text x="51" y="229" font-size="21" fill="#d5e8f3">TWDE0926 · AU/NZ · не по лампе</text>
+<rect x="30" y="272" width="500" height="98" rx="14" fill="#234139" stroke="#85f0bc" stroke-width="2"/>
+<text x="51" y="309" font-size="27" font-weight="bold">4P10 · 67 кодов</text>
+<text x="51" y="347" font-size="21" fill="#e2f7ea">Раздел 13E · сохранять дефис</text>
+<path d="M31 405H529" stroke="#60748c" stroke-width="2"/>
+<text x="31" y="443" font-size="23" font-weight="bold" fill="#ffcf81">Не угадывать по названию двигателя</text>
+<text x="31" y="475" font-size="19" fill="#e9edf2">Редакция руководства ≠ модельный год</text>
+</g></svg>

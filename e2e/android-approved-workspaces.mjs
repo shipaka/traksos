@@ -157,6 +157,46 @@ try {
     if(mode==='performer'){
       const desk=page.locator('.and19-performer');
       await desk.waitFor({state:'visible'});
+      // Test production contact-card styles in the actual native role shell,
+      // without manufacturing an assigned order or calling a contact action.
+      for(const width of [320,390,480]){
+        await page.setViewportSize({width,height:640});
+        const contact=await desk.evaluate(host=>{
+          const panel=document.createElement('section');
+          panel.className='and19-panel and19-main-order';
+          panel.innerHTML='<div class="and19-order-open"><div class="and19-assigned-performer and19-client-contact"><span class="and19-assigned-icon" aria-hidden="true">◉</span><span class="and19-assigned-copy"><strong>ООО «ТрансЛогистика» · пример</strong><small>Клиент по заявке №123</small></span><a href="#/order/test/client" aria-label="Контакты клиента по заявке">☎</a><a href="#/order/test/chat" aria-label="Открыть чат заявки">▣</a></div></div>';
+          host.appendChild(panel);
+          try{
+            const card=panel.querySelector('.and19-client-contact');
+            const strong=card.querySelector('strong');
+            const links=[...card.querySelectorAll('a')];
+            const word='«ТрансЛогистика»';
+            const checkWord=()=>{
+              const range=document.createRange(),node=strong.firstChild;
+              const start=node.textContent.indexOf(word);
+              range.setStart(node,start);range.setEnd(node,start+word.length);
+              return range.getClientRects().length===1;
+            };
+            const normal=checkWord();
+            strong.style.fontSize='20px';
+            const large=checkWord();
+            strong.textContent='ДлинноеНазвание'.repeat(12);
+            const longFits=strong.scrollWidth<=strong.clientWidth+1;
+            const name=strong.getBoundingClientRect();
+            const rect=card.getBoundingClientRect();
+            const [phone,chat]=links.map(link=>link.getBoundingClientRect());
+            return {normal,large,longFits,
+              fits:card.scrollWidth<=card.clientWidth+1&&phone.left>=rect.left&&chat.right<=rect.right,
+              targets:phone.height>=44&&chat.height>=44&&phone.width>=44&&chat.width>=44,
+              separate:phone.top>=name.bottom&&chat.top>=name.bottom&&phone.right<chat.left,
+              labels:links.map(link=>link.getAttribute('aria-label'))};
+          }finally{panel.remove();}
+        });
+        if(!contact.normal||!contact.large||!contact.longFits||!contact.fits||!contact.targets||!contact.separate||
+           JSON.stringify(contact.labels)!==JSON.stringify(['Контакты клиента по заявке','Открыть чат заявки']))
+          throw Error(role+': narrow native client contact regression '+width+' '+JSON.stringify(contact));
+      }
+      await page.setViewportSize({width:390,height:844});
       const ratingResponse=await fetch(BASE+'/api/me',{headers:{authorization:'Bearer '+token}});
       if(!ratingResponse.ok)throw Error(role+': own rating profile unavailable');
       const account=await ratingResponse.json();

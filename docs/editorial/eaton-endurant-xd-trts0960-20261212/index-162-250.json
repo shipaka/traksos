@@ -1,0 +1,594 @@
+{
+  "scope": "ecatt-endurant-xd-trts0960-en-us-2026-11-a",
+  "format": "EATON_FC_J1939_SPN_FMI",
+  "publication": "editorial-draft",
+  "source": {
+    "family": "Eaton Cummins Endurant XD",
+    "manual": "TRTS0960",
+    "indexRevision": "November 2026 - A",
+    "sourceAddress": 3,
+    "url": "https://productinfo.serviceranger4.com/books/TRTS0960/lang/en-us/section/TS0960FCIndex",
+    "fcScope": [
+      162,
+      250
+    ]
+  },
+  "chapters": [
+    {
+      "fc": 162,
+      "spn": 118,
+      "fmi": [
+        9,
+        13,
+        18,
+        19
+      ],
+      "group": "brake",
+      "title": "Давление во вторичном тормозном контуре",
+      "locator": "TS0960FC162",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 163,
+      "spn": 8484,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "brake",
+      "title": "Заданное давление торможения",
+      "locator": "TS0960FC163",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 164,
+      "spn": 603,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "brake",
+      "title": "Второй выключатель рабочего тормоза",
+      "locator": "TS0960FC164",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 165,
+      "spn": 91,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "pedal",
+      "title": "Основной канал педали акселератора",
+      "locator": "TS0960FC165",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 166,
+      "spn": 29,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "pedal",
+      "title": "Второй канал педали акселератора",
+      "locator": "TS0960FC166",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 167,
+      "spn": 559,
+      "fmi": [
+        13,
+        19,
+        20
+      ],
+      "group": "pedal",
+      "title": "Выключатель kickdown",
+      "locator": "TS0960FC167",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 168,
+      "spn": 117,
+      "fmi": [
+        9,
+        13,
+        18,
+        19
+      ],
+      "group": "brake",
+      "title": "Давление в основном тормозном контуре",
+      "locator": "TS0960FC168",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 169,
+      "spn": 1087,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "brake",
+      "title": "Рабочий тормоз, контур 1",
+      "locator": "TS0960FC169",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 170,
+      "spn": 904,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "speed",
+      "title": "Скорость передней оси",
+      "locator": "TS0960FC170",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 171,
+      "spn": 190,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Частота вращения двигателя",
+      "locator": "TS0960FC171",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 172,
+      "spn": 723,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Дополнительный сигнал оборотов двигателя",
+      "locator": "TS0960FC172",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 173,
+      "spn": 898,
+      "fmi": [
+        12
+      ],
+      "group": "engine",
+      "title": "Запрошенная частота вращения",
+      "locator": "TS0960FC173",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 174,
+      "spn": 1846,
+      "fmi": [
+        12,
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Базовое ограничение момента двигателя",
+      "locator": "TS0960FC174",
+      "chapterRev": "November 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 175,
+      "spn": 518,
+      "fmi": [
+        11,
+        12,
+        14
+      ],
+      "group": "engine",
+      "title": "Запрошенный момент двигателя",
+      "locator": "TS0960FC175",
+      "chapterRev": "November 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 180,
+      "spn": 188,
+      "fmi": [
+        1,
+        9,
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Сообщение о конфигурации двигателя",
+      "locator": "TS0960FC180",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 181,
+      "spn": 6395,
+      "fmi": [
+        13
+      ],
+      "group": "engine",
+      "title": "Идентификатор конфигурации двигателя",
+      "locator": "TS0960FC181",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 183,
+      "spn": 10294,
+      "fmi": [
+        13,
+        14
+      ],
+      "group": "engine",
+      "title": "Адаптивный круиз силовой линии",
+      "locator": "TS0960FC183",
+      "chapterRev": "November 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 184,
+      "spn": 2432,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Запрос относительного момента двигателя",
+      "locator": "TS0960FC184",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 185,
+      "spn": 512,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Запрос момента от водителя",
+      "locator": "TS0960FC185",
+      "chapterRev": "November 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 186,
+      "spn": 7828,
+      "fmi": [
+        12,
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Базовый предел момента на холостом ходу",
+      "locator": "TS0960FC186",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 187,
+      "spn": 7830,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Запрет подачи топлива регулятором холостого хода",
+      "locator": "TS0960FC187",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 188,
+      "spn": 1483,
+      "fmi": [
+        12,
+        13,
+        19
+      ],
+      "group": "engine",
+      "title": "Адрес источника управления двигателем",
+      "locator": "TS0960FC188",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 190,
+      "spn": 905,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "speed",
+      "title": "Переднее левое колесо",
+      "locator": "TS0960FC190",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 191,
+      "spn": 906,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "speed",
+      "title": "Переднее правое колесо",
+      "locator": "TS0960FC191",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 192,
+      "spn": 907,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "speed",
+      "title": "Задняя ось 1, левое колесо",
+      "locator": "TS0960FC192",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 193,
+      "spn": 908,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "speed",
+      "title": "Задняя ось 1, правое колесо",
+      "locator": "TS0960FC193",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 194,
+      "spn": 1594,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "speed",
+      "title": "Заднее левое колесо",
+      "locator": "TS0960FC194",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 195,
+      "spn": 1595,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "speed",
+      "title": "Заднее правое колесо",
+      "locator": "TS0960FC195",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 199,
+      "spn": 1571,
+      "fmi": [
+        12
+      ],
+      "group": "speed",
+      "title": "Расхождение направления движения",
+      "locator": "TS0960FC199",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 200,
+      "spn": 629,
+      "fmi": [
+        0,
+        1,
+        8,
+        9,
+        10,
+        11,
+        13,
+        18,
+        19,
+        20,
+        21,
+        31
+      ],
+      "group": "tcm",
+      "title": "Работа TCM, группа 1",
+      "locator": "TS0960FC200",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 201,
+      "spn": 21150,
+      "fmi": [
+        2,
+        13,
+        14
+      ],
+      "group": "tcm",
+      "title": "Защита TCM, группа 1",
+      "locator": "TS0960FC201",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 202,
+      "spn": 21151,
+      "fmi": [
+        0,
+        1,
+        15,
+        16,
+        17,
+        18
+      ],
+      "group": "tcm",
+      "title": "Защита TCM, группа 2",
+      "locator": "TS0960FC202",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 205,
+      "spn": 609,
+      "fmi": [
+        9,
+        12,
+        19
+      ],
+      "group": "tcm",
+      "title": "Работа TCM, группа 2",
+      "locator": "TS0960FC205",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 206,
+      "spn": 628,
+      "fmi": [
+        2,
+        11,
+        12,
+        13,
+        14,
+        31
+      ],
+      "group": "tcm",
+      "title": "Программная память TCM",
+      "locator": "TS0960FC206",
+      "chapterRev": "November 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 210,
+      "spn": 127,
+      "fmi": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        18,
+        20,
+        21
+      ],
+      "group": "fluid",
+      "title": "Давление масла коробки",
+      "locator": "TS0960FC210",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 212,
+      "spn": 177,
+      "fmi": [
+        0,
+        2,
+        4,
+        5,
+        6,
+        10,
+        15,
+        16
+      ],
+      "group": "fluid",
+      "title": "Температура масла коробки",
+      "locator": "TS0960FC212",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 215,
+      "spn": 37,
+      "fmi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        10,
+        17,
+        18
+      ],
+      "group": "fluid",
+      "title": "Давление подаваемого воздуха в коробку",
+      "locator": "TS0960FC215",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3,
+      "indexOnly": [],
+      "chapterOnly": [
+        14,
+        20,
+        21,
+        31
+      ],
+      "status": "editorial-difference"
+    },
+    {
+      "fc": 250,
+      "spn": 33,
+      "fmi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        20,
+        31
+      ],
+      "group": "fluid",
+      "title": "Положение линейного привода сцепления",
+      "locator": "TS0960FC250",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    }
+  ]
+}

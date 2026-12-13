@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
-import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
 import {uncertainStaffWrite,staffDate} from './staffRecovery20261209.ts';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
@@ -82,7 +82,10 @@ function Session({token}:{token:string}){
           entry.offset=bounds.top-viewport.top;captured=true;
         }
       }
-      setEpoch(v=>v+1);
+      // Ordinary focus rechecks permissions without dropping a same-scope draft.
+      // An open mechanic card still remounts to restore its verified position.
+      if(selection.current.size===0)setPulse(v=>v+1);
+      else setEpoch(v=>v+1);
     };
     const reset=()=>{selection.current.clear();setEpoch(v=>v+1);};
     const invalidate=()=>{selection.current.clear();setInvalid(true);};
@@ -99,7 +102,8 @@ function Session({token}:{token:string}){
   return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token} selection={selection.current}/></StaffRefreshBoundary>;
 }
 function Workspace({token,selection}:{token:string;selection:Map<string,MechanicSelection>}){
-  const read=useStaffRead(()=>get<Snapshot>(root),'staff',true);
+  const draftScope=useRef<HTMLDivElement>(null);
+  const read=useStaffRead(()=>get<Snapshot>(root),'staff',true,draftScope);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -110,7 +114,7 @@ function Workspace({token,selection}:{token:string;selection:Map<string,Mechanic
     catch{if(alive.current&&getToken()===token){setError(uncertainStaffWrite);await read.reload();}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <div className="tr-staff-workspace stack">
+  return <div ref={draftScope} className="tr-staff-workspace stack">
     <StaffWorkspaceHeader title="Рабочее пространство автопарка" reload={read.reload} checking={read.loading}/>
     {read.loading&&<p role="status">Проверяем назначения…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:!read.data?.enabled?(!read.loading&&<p className="empty">Рабочие пространства пока недоступны.</p>):
@@ -146,11 +150,12 @@ function Owner({context,token}:{context:Context;token:string}){
     {read.loading&&<p role="status">Загружаем сотрудников…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
       <form className="stack" onSubmit={e=>{e.preventDefault();if(!inviteUncertain&&!read.loading&&!read.error)void run('/invite',{phone,role});}}>
-        <label>Телефон существующего личного аккаунта<input className="field" type="tel" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
+        <label>Телефон существующего личного аккаунта<input className="field" type="tel" data-staff-draft-focus="" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
         <label>Рабочее назначение<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
         <button className="btn" disabled={busy||inviteUncertain||read.loading||!phone.trim()} type="submit">Пригласить сотрудника</button>
         {inviteUncertain&&<div role="alert" className="stack"><p>Сверьте список приглашений и сотрудников. Сервер не раскрывает телефон получателя в списке. Повтор не выполняется автоматически.</p><button type="button" className="btn ghost" disabled={busy||read.loading||!!read.error} onClick={()=>{setPhone('');setInviteUncertain(false);}}>Очистить черновик после сверки</button></div>}
         <p className="note">Приглашение адресное, действует один час. Сотрудник принимает его после обычного входа.</p>
+        <p className="note">Несохранённые номер и роль могут сброситься при уходе со страницы, потере сети или повторной проверке рабочего назначения, даже если доступ не изменился. Перед новым приглашением проверьте список.</p>
       </form>
       <h3>Ожидают принятия</h3>{read.data.pending.length===0&&<p>Нет приглашений.</p>}
       {read.data.pending.map(i=><div className="row" key={i.id}><span>{i.name} · {roleNames[i.role]} · до {new Date(i.expiresAt).toLocaleTimeString('ru-RU')}</span>
@@ -198,6 +203,7 @@ function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void
   };
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
+  const focus=useStaffReadFocus(read,context.membershipId+':'+(after??''));
   useEffect(()=>{
     if(read.loading)return;
     if(read.error||!read.data||!read.data.vehicles.some(v=>v.scopeId===selected)){
@@ -205,9 +211,9 @@ function Mechanic({context,leave,busy,selection}:{context:Context;leave:()=>void
       setSelectedState(null);
     }
   },[read.loading,read.error,read.data,selected,selection,selectionKey]);
-  return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
+  return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3 tabIndex={-1} ref={focus.heading}>Закреплённая техника</h3>
     {read.loading&&<p role="status">Загружаем технику…</p>}
-    {read.error?<StaffReadError error={read.error} reload={read.reload}/>:
+    {read.error?<StaffReadError error={read.error} reload={focus.reload} retryRef={focus.retry}/>:
       read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
         {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId} ref={node=>{
           const remembered=selection.get(selectionKey);
@@ -298,9 +304,10 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
   const [after,setAfter]=useState<string|null>(null);
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
-  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
+  const focus=useStaffReadFocus(read,context.membershipId+':'+(after??''));
+  return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3 tabIndex={-1} ref={focus.heading}>Реестр счетов</h3>
     <p className="note">Только документы, явно привязанные к этой компании. Статус документа и статус оплаты показываются отдельно. Редактирование и движение денег недоступны.</p>
-    {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError error={read.error} reload={read.reload}/>:
+    {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError error={read.error} reload={focus.reload} retryRef={focus.retry}/>:
       read.data&&<>{!read.data.invoices.length&&<p className="empty">Нет счетов с подтверждённой привязкой к этому автопарку.</p>}
         {read.data.invoices.map(i=><article className="card stack" key={i.id}>
           <div className="row"><b>Счёт № {i.invoiceNumber}</b><b>{money(i.amountKopecks)}</b></div>

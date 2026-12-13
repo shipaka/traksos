@@ -40,13 +40,14 @@ window.__get=path=>{
  else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode==='owner',assignments:window.__mode.startsWith('platform_')?[{id:'assignment',role:window.__mode.slice(9),state:'active',expiresAt:'2026-12-31'}]:[]};
  else if(path.includes('/assignment/report/')){const role=path.split('/').at(-1);value={role,period:role==='advertiser'?null:{from:'2026-11-01',to:'2026-12-01'},data:role==='accountant'?{entries:'1',platformNet:'100',clientPayments:'100',refunds:'0'}:role==='analyst'?{orders:'12',completedOrders:null,unfulfilledOrders:null,otherOrders:null}:{activePromotions:'2',scheduledPromotions:'0',endedPromotions:'0',disabledPromotions:'0'}};}
  else throw Error('unexpected '+path);
+ if(window.__holdPath===path)return new Promise(resolve=>window.__pending.push(()=>resolve(value)));
  if(window.__hold&&(path==='/api/fleet/staff'||path==='/api/platform-staff/cabinet'))return new Promise(resolve=>window.__pending.push(()=>resolve(value)));
  return Promise.resolve(value);
 };
 window.__mount=kind=>root.render(kind==='fleet'?<FleetStaffPilot key={kind} accountId="ci"/>:<PlatformStaffPilot key={kind} accountId="ci"/>);
 window.__mount('fleet');
 `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'staff-synthetic',setup(b){b.onResolve({filter:/^\.\.\/api\.ts$/},()=>({path:'api',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:api,loader:'js'}));}}]});
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.QA_CHROMIUM?{executablePath:process.env.QA_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}:{});
 const assert=(x,m)=>{if(!x)throw Error(m);};
 async function verifyOfflineBoundary(page,privateField,discovery,accessStatus){
   const before=await page.evaluate(()=>window.__calls.length);
@@ -77,17 +78,64 @@ async function verifyOfflineBoundary(page,privateField,discovery,accessStatus){
 }
 
 try{
- const page=await browser.newPage({viewport:{width:390,height:844}});
+ const page=await browser.newPage({viewport:{width:Number(process.env.QA_WIDTH||390),height:Number(process.env.QA_HEIGHT||844)}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setContent('<div id="root"></div>');await page.addScriptTag({content:bundle.outputFiles[0].text});
  const input=page.getByLabel('Телефон существующего личного аккаунта');
  await input.fill('79990000001');
+ await input.evaluate(el=>{el.setSelectionRange(4,7);window.__staffDraftProbe=el;});
  await page.evaluate(()=>{window.__hold=true;window.__tick();});
  await page.getByText('Проверяем назначения…').waitFor();
  assert(!await input.isVisible(),'Private fleet subtree visible before access check');
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await input.waitFor();
+ await page.waitForFunction(()=>document.activeElement===window.__staffDraftProbe,{},{timeout:3000});
+ assert(await input.evaluate(el=>el.selectionStart===4&&el.selectionEnd===7),'Draft caret changed');
  assert(await input.inputValue()==='79990000001','Fleet draft lost on routine refresh');
+ await input.focus();
+ await page.evaluate(()=>{window.__hold=true;window.__tick();});
+ await page.getByText('Проверяем назначения…').waitFor();
+ const menuinput=page.getByRole('link',{name:/Личное меню/});
+ await menuinput.focus();
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await input.waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert(await menuinput.evaluate(el=>document.activeElement===el),'Refresh stole focus after leaving draft');
+ // Ordinary focus must recheck access, not discard an authorized owner draft.
+ await page.evaluate(()=>{window.__hold=true;window.dispatchEvent(new Event('focus'));});
+ await page.getByText('Проверяем назначения…').waitFor();
+ await page.waitForFunction(()=>window.__pending.length>0);
+ assert(!await input.isVisible(),'Owner draft exposed during focus access check');
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await input.waitFor();
+ assert(await input.inputValue()==='79990000001','Fleet draft lost on same-scope focus refresh');
+ await page.getByText(/Несохранённые номер и роль могут сброситься.*даже если доступ не изменился/).waitFor();
+ // Live assignment changes must still hard-reset drafts, even at the same scope.
+ await page.evaluate(()=>{window.__hold=true;window.__event('fleet_staff');});
+ await page.getByText('Проверяем назначения…').waitFor();
+ await page.waitForFunction(()=>window.__pending.length>0);
+ assert(await input.count()===0,'Live assignment change kept the old draft mounted');
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await input.waitFor();
+ assert(await input.inputValue()==='','Live assignment change retained owner draft');
+ await input.fill('79990000001');
+ // A failed access read must also unmount the protected form.
+ await page.evaluate(()=>{window.__failPath='/api/fleet/staff';window.dispatchEvent(new Event('focus'));});
+ await page.getByText('Временная ошибка HTTP 503').waitFor();
+ assert(await input.count()===0,'Failed focus discovery retained the owner form');
+ await page.evaluate(()=>{window.__failPath=null;});
+ await page.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+ await input.waitFor();
+ assert(await input.inputValue()==='','Old draft revived after failed discovery');
+ await input.fill('79990000001');
+ // Denied discovery during focus must remove the owner form and its draft.
+ await page.evaluate(()=>{window.__mode='revoked';window.dispatchEvent(new Event('focus'));});
+ await page.getByText(/Нет действующих назначений/).waitFor();
+ assert(await input.count()===0,'Focus refresh retained a revoked owner draft');
+ await page.evaluate(()=>{window.__mode='owner';window.__event('fleet_staff');});
+ await input.waitFor();
+ assert(await input.inputValue()==='','Old draft revived after fresh assignment');
+ await input.fill('79990000001');
  await verifyOfflineBoundary(page,input,'/api/fleet/staff','Проверяем назначения…');
  await page.evaluate(()=>{window.__mode='accountant';window.__event('fleet_staff');});
  await page.getByText('Счёт № PAGE-ONE').waitFor();
@@ -103,12 +151,24 @@ try{
  await page.evaluate(()=>{window.__mode='owner';window.__mount('platform');});
  const employee=page.getByLabel('Телефон существующего аккаунта');
  await employee.fill('79990000002');
+ await employee.evaluate(el=>{el.setSelectionRange(4,7);window.__staffDraftProbe=el;});
  await page.evaluate(()=>{window.__hold=true;window.__tick();});
  await page.getByText('Проверяем доступ…').waitFor();
  assert(!await employee.isVisible(),'Private platform subtree visible before access check');
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await employee.waitFor();
+ await page.waitForFunction(()=>document.activeElement===window.__staffDraftProbe,{},{timeout:3000});
+ assert(await employee.evaluate(el=>el.selectionStart===4&&el.selectionEnd===7),'Draft caret changed');
  assert(await employee.inputValue()==='79990000002','Platform draft lost on routine refresh');
+ await employee.focus();
+ await page.evaluate(()=>{window.__hold=true;window.__tick();});
+ await page.getByText('Проверяем доступ…').waitFor();
+ const menuemployee=page.getByRole('link',{name:/Личное меню/});
+ await menuemployee.focus();
+ await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
+ await employee.waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert(await menuemployee.evaluate(el=>document.activeElement===el),'Refresh stole focus after leaving draft');
  await verifyOfflineBoundary(page,employee,'/api/platform-staff/cabinet','Проверяем доступ…');
  await page.evaluate(()=>{window.__mode='revoked';window.__event('platform_staff_cabinet');});
  await page.getByText('Нет действующих назначений.').waitFor();
@@ -132,16 +192,60 @@ try{
    await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).waitFor();
    assert(!await page.getByText(label,{exact:true}).count(),mode+': stale protected data survived error');
    const discovery=kind==='fleet'?'/api/fleet/staff':'/api/platform-staff/cabinet';
+   const focusTitles={accountant:'Реестр счетов',mechanic:'Закреплённая техника',
+     platform_accountant:'Бухгалтер TrakSOS',platform_analyst:'Аналитик TrakSOS',platform_advertiser:'Рекламщик TrakSOS'};
+   const heading=focusTitles[mode]?page.getByRole('heading',{name:focusTitles[mode],exact:true}):null;
+   const retry=page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).locator('..').getByRole('button',{name:'Повторить загрузку',exact:true});
+   const isFocused=locator=>locator.evaluate(el=>document.activeElement===el);
+   const awaitFocus=async locator=>{
+     const h=await locator.elementHandle();
+     try{await page.waitForFunction(el=>document.activeElement===el,h,{timeout:3000});}finally{await h?.dispose();}
+   };
+   if(heading){
+     await retry.focus();await retry.press('Enter');
+     await page.waitForFunction(path=>window.__calls.filter(x=>x===path).length>=2,path);
+     await awaitFocus(retry);
+   }
    const before=await page.evaluate(({path,discovery})=>{
      window.__failPath=null;
      return [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length];
    },{path,discovery});
-   await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).locator('..').getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+   if(heading){await retry.focus();await retry.press('Enter');}else await retry.click();
    await page.getByText(label,{exact:true}).waitFor();
    const after=await page.evaluate(({path,discovery})=>
      [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length],{path,discovery});
    assert(after[0]===before[0]+1&&after[1]===before[1],mode+': retry did not target failed read only');
+   if(heading)await awaitFocus(heading);
+   if(mode.startsWith('platform_')){
+     const refresh=page.getByRole('button',{name:'Обновить отчёт',exact:true});
+     await refresh.focus();await refresh.press('Enter');await awaitFocus(heading);
+   }
+   if(mode==='mechanic'){
+     await page.evaluate(({path})=>{window.__failPath=path;window.__event('fleet_staff');},{path});
+     await retry.waitFor();
+     await page.evaluate(path=>{window.__failPath=null;window.__holdPath=path;},path);
+     await retry.focus();await retry.press('Enter');
+     await page.waitForFunction(()=>window.__pending.length>0);
+     const menu=page.getByRole('link',{name:/Личное меню/});
+     await menu.focus();
+     // Even after the user blurs to BODY, an earlier intentional move cancels restore.
+     await menu.evaluate(el=>el.blur());
+     await page.evaluate(()=>{window.__holdPath=null;for(const done of window.__pending.splice(0))done();});
+     await page.getByText(label,{exact:true}).waitFor();
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     assert(!await isFocused(heading),'Retry restored focus after manual navigation');
+     await page.evaluate(({path})=>{window.__failPath=path;window.__event('fleet_staff');},{path});
+     await retry.waitFor();
+     await page.evaluate(path=>{window.__failPath=null;window.__holdPath=path;},path);
+     await retry.focus();await retry.press('Enter');
+     await page.waitForFunction(()=>window.__pending.length>0);
+     await page.evaluate(()=>{window.__mode='revoked';window.__event('fleet_staff');});
+     await page.getByText(/Нет действующих назначений/).waitFor();
+     await page.evaluate(()=>{window.__holdPath=null;for(const done of window.__pending.splice(0))done();});
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     assert(await heading.count()===0&&await page.getByText(label,{exact:true}).count()===0,'Late retry reopened a revoked workspace');
+   }
  }
  assert(errors.length===0,'React errors: '+errors.join('; '));
- console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data, rechecks offline access and retries targeted reads for seven workspaces');
+ console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data, rechecks offline access and retries targeted reads for seven workspaces; explicit focus stays with the result, second error or user choice');
 }finally{await browser.close();}

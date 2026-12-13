@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Editorial-only verification; no import, deployment or device operation."""
+import csv, hashlib, json, subprocess, sys
+from pathlib import Path
+from xml.etree import ElementTree as ET
+ROOT=Path(__file__).resolve().parents[3]
+EXPECTED=[
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/ESC-MEMORY.md",
+    "bfbb84ecdff7e2b5b9ab0332f02a9ba96ba9545e",
+    1288
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/esc-memory-index.json",
+    "69948f22e5daa1e16947ff7cbead66deb7746159",
+    1288
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/esc-memory-route.svg",
+    "40c7b2623ee5006b36fbe52579e9126741a5d0a6",
+    1288
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/verify-esc-memory.mjs",
+    "cae6511efa5b2dd53689fa22e984aac38ffdfc9b",
+    1288
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/WHEEL-CHANNELS.md",
+    "842565924b39c13e075e4de0e3253ce8a67566b8",
+    1284
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/verify-wheel-ground.mjs",
+    "9118b0c52df1142e0c3c2074f47d2e75e1323d1a",
+    1284
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/wheel-ground-index.json",
+    "bf47384da603f8318af4d91b6d5fcac4a8d2a8aa",
+    1284
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/wheel-route.svg",
+    "75bcf59f9128844293e86c884835476285e25ed1",
+    1284
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/SIGNALS-ESC.md",
+    "768352fe4ca2233cf17e8345384a8d7ce514470c",
+    1281
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/signals-index.json",
+    "d1914b3faaa5648a032e44471276cd5ff8549e21",
+    1281
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/variant-map.svg",
+    "7b9f45352137ae701e79c3b1a9f469d0bd2a38f4",
+    1281
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/verify-signals.mjs",
+    "50cd645d954212549356e126eb1e4ee51c66d128",
+    1281
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/README.md",
+    "f9199e46e2915d36c30039c59acb1e9be4c4ddf1",
+    1278
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/index.json",
+    "c121c8104a039120b4f8c8e2da5f0564aed78355",
+    1278
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/route-map.svg",
+    "1726b0b18349af5a1fbc74f1f07ebef68b022f68",
+    1278
+  ],
+  [
+    "docs/editorial/wabco-mbsp-mm1719-2020-20261212/verify-index.mjs",
+    "6039bd37dc62f9e50c77ccb96d8bc1785e078e04",
+    1278
+  ],
+  [
+    "docs/editorial/wabco-ecas-trailer-20261212/README.md",
+    "e8d6342b8dcdc3c9f0d6be80fe6a386edb1a00b3",
+    1266
+  ],
+  [
+    "docs/editorial/wabco-ecas-trailer-20261212/index.json",
+    "46125be5053b1a5942d4ca57d9032a5a02f1d824",
+    1266
+  ],
+  [
+    "docs/editorial/wabco-ecas-trailer-20261212/loop.svg",
+    "89b01e6b82797a2900a55f51ce82744006408f61",
+    1266
+  ],
+  [
+    "docs/editorial/wabco-ecas-trailer-20261212/sensors.svg",
+    "ccde0019b68a0ab44da73da857fc43225d9c4e4f",
+    1266
+  ],
+  [
+    "docs/editorial/wabco-e-mbsp-code-separation/README.md",
+    "9e007349b6c795c6fbf313a54101507578bb7d7b",
+    1164
+  ],
+  [
+    "docs/editorial/wabco-e-mbsp-code-separation/routing.svg",
+    "1e9582f95e80819db4fe89857e9fd87f8b793fea",
+    1164
+  ],
+  [
+    "docs/editorial/wabco-e-mbsp-code-separation/routing.tsv",
+    "68637e6347152b2d5cf9467db8b52cb17742ef1c",
+    1164
+  ],
+  [
+    "docs/editorial/wabco-e-mbsp-code-separation/verify.py",
+    "65c4d5ea311be3548d0e1b64bffb9f54b2bc71cc",
+    1164
+  ],
+  [
+    "docs/editorial/wabco-abs-e-relay-esc-datalink/README.md",
+    "a9352dcfe4a1da67f57a3b968f297ca8cac4bb5c",
+    1152
+  ],
+  [
+    "docs/editorial/wabco-abs-e-relay-esc-datalink/index.tsv",
+    "bf254f93f4878e110e6664f46468469cf5dcb387",
+    1152
+  ],
+  [
+    "docs/editorial/wabco-abs-e-relay-esc-datalink/locator.svg",
+    "78920e2de5cb0eb370d708261c566b3d51372e75",
+    1152
+  ],
+  [
+    "docs/editorial/wabco-abs-e-relay-esc-datalink/verify.py",
+    "ef064de18f420f008a19c10529cc077e93e31ed4",
+    1152
+  ],
+  [
+    "docs/editorial/wabco-abs-e-wheel-sid/README.md",
+    "6b908741eed0505ce2650461a7cd5c85bfa376f8",
+    1144
+  ],
+  [
+    "docs/editorial/wabco-abs-e-wheel-sid/index.tsv",
+    "42ccf74b6c2a5146736fd4dd6487ac4cb661ef10",
+    1144
+  ],
+  [
+    "docs/editorial/wabco-abs-e-wheel-sid/namespace.svg",
+    "f422a9ecafa764a1f229948b4e131407a71c4c42",
+    1144
+  ],
+  [
+    "docs/editorial/wabco-abs-e-wheel-sid/verify.py",
+    "97f3bf8d371556f61a5e5960649763c8dfa16296",
+    1144
+  ],
+  [
+    "docs/editorial/wabco-mbsp-ecu-integrity/README.md",
+    "90d02ffa4b567901eada16f339995e2232436093",
+    1140
+  ],
+  [
+    "docs/editorial/wabco-mbsp-ecu-integrity/ecu-index.svg",
+    "4d6a469032d11f53afcd2603b5c0d54bed648f63",
+    1140
+  ],
+  [
+    "docs/editorial/wabco-mbsp-ecu-integrity/index.tsv",
+    "875b496460a4fda0e92f1d9afe45c0ae75e32f06",
+    1140
+  ],
+  [
+    "docs/editorial/wabco-mbsp-ecu-integrity/verify.py",
+    "a7fce08f6ed661cd003ee15326a95316be4bae63",
+    1140
+  ],
+  [
+    "docs/editorial/wabco-mbsp-esc-wheel-reference/README.md",
+    "e372aedf88ea4826ac565cd452e93626fc8da919",
+    1129
+  ],
+  [
+    "docs/editorial/wabco-mbsp-esc-wheel-reference/axles.svg",
+    "719a9900ab1cada4757e4baf6747d85d653e96d2",
+    1129
+  ],
+  [
+    "docs/editorial/wabco-mbsp-esc-wheel-reference/esc.svg",
+    "abc58e005a370f1d8dde479fd8f3e2fcc656edf5",
+    1129
+  ],
+  [
+    "docs/editorial/wabco-mbsp-esc-wheel-reference/index.tsv",
+    "319a214657edc792f570bdf450c474f8647f7b73",
+    1129
+  ],
+  [
+    "docs/editorial/wabco-mbsp-esc-wheel-reference/verify.py",
+    "8df8411c9cd18e97526aa7806e0ef3c87bb37bb4",
+    1129
+  ],
+  [
+    "docs/editorial/wabco-mbsp-wheel-abs/README.md",
+    "f7df62291077e7c4a9bd88cf7cc9360bf218b1cb",
+    1124
+  ],
+  [
+    "docs/editorial/wabco-mbsp-wheel-abs/axles.svg",
+    "21cbe6e3d6d0df1bb7e9f84cd8d2a8c04db52a9c",
+    1124
+  ],
+  [
+    "docs/editorial/wabco-mbsp-wheel-abs/index.tsv",
+    "fb05b2fcbe34b5ebe4da41655ced124361d063f2",
+    1124
+  ],
+  [
+    "docs/editorial/wabco-mbsp-wheel-abs/verify.py",
+    "e7a0cb760b3b79ff5d8b206c77aaa4add1e7fa45",
+    1124
+  ],
+  [
+    "docs/editorial/wabco-eap-mm1696/README.md",
+    "dbfd5c06be6c52b55016bc217891e99b8df9c6d6",
+    1120
+  ],
+  [
+    "docs/editorial/wabco-eap-mm1696/lookup.svg",
+    "393243af1e77d464ed141cb2604b5735c62e1454",
+    1120
+  ],
+  [
+    "docs/editorial/wabco-eap-mm1696/pairs.tsv",
+    "502bf874fc458683587f1fd979f15ec174ce22d8",
+    1120
+  ],
+  [
+    "docs/editorial/wabco-eap-mm1696/verify.py",
+    "5e6793c6e0e5fa70e550e1870023c0258c02e625",
+    1120
+  ]
+]
+assert len(EXPECTED)==49 and len({f for f,_,_ in EXPECTED})==49
+assert len({pr for _,_,pr in EXPECTED})==12
+for name, sha, _ in EXPECTED:
+    p=ROOT/name
+    b=p.read_bytes()
+    assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()==sha, name
+    if p.suffix=='.json':
+        assert json.loads(b), name
+    elif p.suffix=='.svg':
+        assert ET.parse(p).getroot().tag=='{http://www.w3.org/2000/svg}svg',name
+    elif p.suffix=='.tsv':
+        with p.open(encoding='utf-8',newline='') as stream:
+            rows=list(csv.reader(stream,delimiter='\t'))
+        assert len(rows)>1 and all(len(r)==len(rows[0]) for r in rows),name
+for name,_,pr in EXPECTED:
+    p=ROOT/name
+    if p.suffix in {'.py','.mjs'}:
+        subprocess.run([sys.executable if p.suffix=='.py' else 'node',str(p)],cwd=ROOT,check=True)
+        print(f'PASS #{pr}: {p.name}')
+d=json.loads((ROOT/'docs/editorial/wabco-ecas-trailer-20261212/index.json').read_bytes())
+assert len(d['controllers'])==5 and len(d['slots065'])==20 and len(d['sensors'])==7
+assert len({x['port'] for x in d['slots065']})==20 and all(x['pinAssignments'] is None for x in d['slots065'])
+assert not d['publication']['published'] and d['publication']['vehicleApplicability'] is None
+print('PASS #1266: structural and unpublished/applicability guards')
+print('PASS batch: 12 source scopes, 49 exact Git blobs')

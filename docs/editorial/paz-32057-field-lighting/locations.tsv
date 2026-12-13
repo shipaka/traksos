@@ -1,0 +1,6 @@
+id	group	zone	direction	label	status
+dash-left-upper	fuse	Слева от рулевой колонки, верхняя	Слева направо	Не подтверждено	field_observation
+dash-left-lower	fuse	Слева от рулевой колонки, нижняя	Справа налево	Не подтверждено	field_observation
+dash-right	fuse	Справа от рулевой колонки	Не подтверждено	Планка II / 2FU, 13 позиций	field_observation
+relay-door	relay	Над водительской дверью, под кожухом	Не применяется	Реле в этой зоне	field_observation
+relay-dash	relay	Под приборной панелью	Не применяется	Реле в этой зоне	field_observation

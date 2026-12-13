@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="410" viewBox="0 0 720 410" role="img" aria-labelledby="title desc">
+<title id="title">OptiRide ECAS CAN II: навигация по таблице 12 В</title><desc id="desc">Шесть групп ввода. Вариант 24 В проверяется отдельно; совпадения SID и FMI не связывают варианты.</desc>
+<rect width="720" height="410" rx="26" fill="#121e2f"/>
+<g font-family="sans-serif" fill="#f2f6ff"><text x="34" y="52" font-weight="700" font-size="26">OptiRide ECAS CAN II</text><text x="34" y="88" font-size="18" fill="#93dcc9">12 В · редакционный указатель · MM1315</text>
+<rect x="34" y="118" width="312" height="50" rx="13" fill="#253b53"/><text x="50" y="149" font-size="18">ЭБУ и параметры · 14</text>
+<rect x="364" y="118" width="312" height="50" rx="13" fill="#253b53"/><text x="380" y="149" font-size="18">CAN · 5</text>
+<rect x="34" y="184" width="312" height="50" rx="13" fill="#253b53"/><text x="50" y="215" font-size="18">Датчики высоты · 4</text>
+<rect x="364" y="184" width="312" height="50" rx="13" fill="#253b53"/><text x="380" y="215" font-size="18">Датчики давления · 9</text>
+<rect x="34" y="250" width="312" height="50" rx="13" fill="#253b53"/><text x="50" y="281" font-size="18">Клапаны · 15</text>
+<rect x="364" y="250" width="312" height="50" rx="13" fill="#253b53"/><text x="380" y="281" font-size="18">Пульт и его линии · 7</text>
+<path d="M34 338H686" stroke="#71859d"/><text x="34" y="369" font-size="16">24 В — отдельная таблица. Совпадение SID/FMI не даёт замены.</text><text x="34" y="392" font-size="13" fill="#bed0e5">Карта разделов, не монтажная схема.</text></g></svg>

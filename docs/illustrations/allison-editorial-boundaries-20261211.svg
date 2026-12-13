@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 498" role="img" aria-labelledby="title desc">
+<title id="title">Allison 3000/4000 — не смешивать поколения</title><desc id="desc">Редакционный справочник: отдельные ветки Gen4 и Gen5/6. Совпадение кода не переносит сведения между поколениями.</desc>
+<rect width="560" height="498" rx="25" fill="#0b1929"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f8fafc">
+<text x="31" y="43" font-size="18" font-weight="bold" fill="#99dbf2">TRAKSOS / РЕДАКЦИОННЫЙ ИНДЕКС</text>
+<text x="31" y="89" font-size="35" font-weight="bold">Allison 3000/4000</text>
+<text x="31" y="127" font-size="23" fill="#cfdae7">Сначала поколение TCM</text>
+<rect x="30" y="160" width="500" height="99" rx="15" fill="#193654" stroke="#84d9f5" stroke-width="2"/>
+<text x="53" y="200" font-size="27" font-weight="bold">Gen4 · 4 архивные записи</text>
+<text x="53" y="234" font-size="20" fill="#e0edf6">Температура масла и обороты</text>
+<rect x="30" y="280" width="500" height="99" rx="15" fill="#21423e" stroke="#8df0c2" stroke-width="2"/>
+<text x="53" y="320" font-size="27" font-weight="bold">Gen5/6 · 153 записи</text>
+<text x="53" y="354" font-size="20" fill="#e0f7ed">Отдельный каталог и узлы TCM</text>
+<path d="M31 410H529" stroke="#6a7d93" stroke-width="2"/>
+<text x="31" y="451" font-size="23" font-weight="bold" fill="#ffce88">Один код ≠ одна применимость</text>
+<text x="31" y="480" font-size="19" fill="#dae4ee">Нужны точное исполнение и источник</text>
+</g></svg>

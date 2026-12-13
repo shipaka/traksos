@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { diagnosticTimeline } from './miniTimeline.ts';
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
@@ -140,7 +141,7 @@ export class ProfilesService {
       );
       if (extras !== undefined) {
         await q.query(
-          'update performer_profiles set extras = extras || $2::jsonb, updated_at=now() where user_id=$1',
+          `update performer_profiles set extras = (extras || $2::jsonb) - array(select key from jsonb_each($2::jsonb) where key in ('waitRate','maxMass') and value='null'::jsonb), updated_at=now() where user_id=$1`,
           [user.id, JSON.stringify(extras)],
         );
       }
@@ -197,7 +198,7 @@ export class ProfilesService {
     const p = await this.performer(userId);
     if (!p) throw notFound('Сначала заполните профиль исполнителя');
     if (p.kind === 'tow' && e.prepAck === false) throw bad('need_ack', 'Отметьте, что отвечаете за время на сборы');
-    await this.db.query(`update performer_profiles set extras = extras || $2::jsonb, updated_at=now() where user_id=$1`, [userId, JSON.stringify(e)]);
+    await this.db.query(`update performer_profiles set extras = (extras || $2::jsonb) - array(select key from jsonb_each($2::jsonb) where key in ('waitRate','maxMass') and value='null'::jsonb), updated_at=now() where user_id=$1`, [userId, JSON.stringify(e)]);
     return this.performer(userId);
   }
 
@@ -272,12 +273,44 @@ export class ProfilesService {
     return this.db.query(`select * from vehicles where owner_id=$1 and ${own} order by created_at`, user.owner_id ? [ownerId, user.id] : [ownerId]);
   }
 
-  async addVehicle(user: AuthUser, v: { brand: string; model?: string; year?: number; plate?: string; trailerPlate?: string }) {
+  async vehicleCreateReceipt(user:AuthUser,requestId:string) {
+    if(user.owner_id||!user.roles.includes('client')||user.roles.includes('driver'))
+      throw forbidden('Машины добавляет владелец');
+    const receipt=await this.db.one<{id:string|null}>(`
+      select v.id from vehicle_create_receipts r
+      join users u on u.id=r.owner_id and u.owner_id is null and u.status='active' and u.deleted_at is null
+          and 'client'=any(u.roles) and not ('driver'=any(u.roles))
+      left join vehicles v on v.id=r.vehicle_id and v.owner_id=r.owner_id
+      where r.owner_id=$1 and r.request_id=$2
+    `,[user.id,requestId]);
+    return !receipt?{state:'missing'}:receipt.id?{state:'saved',vehicleId:receipt.id}:{state:'removed'};
+  }
+
+  async addVehicle(user: AuthUser, v: { brand: string; model?: string; year?: number; plate?: string; trailerPlate?: string; requestId?: string }) {
     if (user.owner_id || !user.roles.includes('client') || user.roles.includes('driver')) throw forbidden('Машины добавляет владелец');
-    return this.db.one(
-      `insert into vehicles(owner_id, brand, model, year, plate, trailer_plate) values ($1,$2,$3,$4,$5,$6) returning *`,
-      [user.id, v.brand, v.model ?? null, v.year ?? null, v.plate?.toUpperCase() ?? null, v.trailerPlate?.toUpperCase() ?? null],
-    );
+    const values=[v.brand,v.model??null,v.year??null,v.plate?.toUpperCase()??null,v.trailerPlate?.toUpperCase()??null];
+    const insert=(q:Pick<Db,'one'>)=>q.one(
+      'insert into vehicles(owner_id, brand, model, year, plate, trailer_plate) values ($1,$2,$3,$4,$5,$6) returning *',
+      [user.id,...values]);
+    if(!v.requestId)return insert(this.db);
+    const requestId=v.requestId;
+    const hash=createHash('sha256').update(JSON.stringify(values)).digest('hex');
+    return this.db.tx(async q=>{
+      // Serialize create attempts for this owner on the same connection.
+      const owner=await q.one('select id from users where id=$1 for update',[user.id]);
+      if(!owner)throw notFound('Владелец не найден');
+      const receipt=await q.one<{payload_hash:string;vehicle_id:string}>('select payload_hash,vehicle_id from vehicle_create_receipts where owner_id=$1 and request_id=$2',[user.id,requestId]);
+      if(receipt){
+        if(receipt.payload_hash!==hash)throw conflict('vehicle_request_changed','Попытка относится к другим данным машины');
+        const existing=await q.one('select * from vehicles where id=$1 and owner_id=$2',[receipt.vehicle_id,user.id]);
+        if(!existing)throw conflict('vehicle_request_removed','Машина этой попытки больше недоступна');
+        return existing;
+      }
+      const vehicle=await insert(q);
+      if(!vehicle)throw new Error('Vehicle insert did not return a row');
+      await q.query('insert into vehicle_create_receipts(owner_id,request_id,payload_hash,vehicle_id) values ($1,$2,$3,$4)',[user.id,requestId,hash,vehicle.id]);
+      return vehicle;
+    });
   }
 
   /** Nonblocking optional vehicle details. Owner-only and scoped to own fleet. */
