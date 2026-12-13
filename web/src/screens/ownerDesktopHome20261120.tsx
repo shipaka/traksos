@@ -153,7 +153,11 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
       <a href="#/explore/air" className="owner20-bottom-card owner20-bottom-air"><b>◉　Эфир TrakSOS</b><p>Живое сообщество водителей и специалистов. Регионы, маршруты, опыт и помощь в пути.</p><span>Войти в Эфир　→</span></a>
       <a href="#/explore/club" className="owner20-bottom-card owner20-bottom-club"><b>♧　Клуб TrakSOS</b><p>Профессиональное сообщество. Обсуждения, советы, разборы, проекты.</p><span>О Клубе　→</span></a>
       <div className="owner20-bottom-card owner20-bottom-why"><b>Почему TrakSOS</b><ul><li>Реальная помощь в дороге</li><li>Проверенные исполнители</li><li>Профессиональное сообщество</li><li>Техническая база знаний</li><li>Развитие сервисов по регионам</li></ul></div>
-      <a href="#/company" className="owner20-bottom-card owner20-bottom-app" aria-label="Приложение TrakSOS — информация о публикации"><b>Приложение TrakSOS</b><p>Все сервисы платформы в вашем телефоне</p><span className="owner20-store">Скоро в RuStore</span><TrakAppPhone/></a>
+      <aside className="owner20-bottom-card owner20-bottom-app" aria-label="Приложение TrakSOS — информация о публикации">
+        <b>Приложение TrakSOS</b><p>Заявки, специалисты, документы и связь с мастером — в одном приложении.</p>
+        <span className="owner20-store">Скоро в RuStore</span><small className="owner20-app-note">Ссылка на скачивание появится после публикации.</small>
+        <TrakAppPhone/>
+      </aside>
     </section>
     <p className="owner20-disclaimer">Демонстрационный режим. Наличие исполнителей, доступность регионов и услуг уточняется после входа.</p>
   </main>;
