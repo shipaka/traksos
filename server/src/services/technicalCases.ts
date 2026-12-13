@@ -78,13 +78,16 @@ export class TechnicalCasesService {
       const rows = await q.query(
         `select id::text as id, make,model,production_year,ecu,code,symptoms,checks_performed,verified_fix,provenance_note,reviewed_at
            from technical_repair_cases where review_state='approved' and
-             ($1='' or strpos(lower(coalesce(code,'')),$1)>0
-                    or strpos(lower(coalesce(make,'')),$1)>0
-                    or strpos(lower(coalesce(model,'')),$1)>0
-                    or strpos(lower(coalesce(ecu,'')),$1)>0)
-          order by id desc limit 30`,[value],
+             ($1='' or lower(coalesce(code,''))=$1 or not exists (
+               select 1 from unnest($2::text[]) as parts(term)
+                where strpos(lower(coalesce(code,'')),parts.term)=0
+                  and strpos(lower(coalesce(make,'')),parts.term)=0
+                  and strpos(lower(coalesce(model,'')),parts.term)=0
+                  and strpos(lower(coalesce(ecu,'')),parts.term)=0
+             ))
+          order by technical_repair_cases.id desc limit 31`,[value,value?value.split(' '):[]],
       );
-      return { items: rows, requestIdentity: true };
+      return { items: rows.slice(0,30), hasMore: rows.length>30, requestIdentity: true };
     });
   }
 

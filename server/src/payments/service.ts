@@ -78,7 +78,7 @@ export class PaymentsService implements PaymentHooks {
   async onConfirmed(order: any, q: Queryable) {
     const m = this.orders.money(order);
     const perf = await q.one<{ is_priority: boolean }>('select is_priority from performer_profiles where user_id=$1', [order.performer_id]);
-    const fees = await this.settings.get('fees');
+    const fees = await this.settings.get('fees',q);
     const s = split(fees, m.amount, { isPriority: !!perf?.is_priority, overridePct: order.commission_pct_override == null ? null : Number(order.commission_pct_override) });
 
     if (order.payment_method === 'cash') {

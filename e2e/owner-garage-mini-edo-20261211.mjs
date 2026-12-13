@@ -384,14 +384,22 @@ try{
   try{
    page.setDefaultTimeout(8000);
    await page.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
-   const plate='QA22R'+width;
-   let committed;const posts=[];
+   const plate='QA22R'+width,missingPlate='QA22N'+width,changedPlate='QA22T'+width;
+   let committed;
+   let phase='lost-committed';
+   const posts=[],receiptReads=[];
+   await page.route(url=>url.origin===base&&url.pathname.startsWith('/api/vehicles/create-receipts/'),route=>{
+     assert.equal(route.request().method(),'GET');
+     receiptReads.push(new URL(route.request().url()).pathname.split('/').at(-1));
+     return route.continue();
+   });
    await page.route(url=>url.origin===base&&url.pathname==='/api/vehicles',async route=>{
      if(route.request().method()!=='POST')return route.continue();
      posts.push(route.request().postDataJSON());
+     if(phase==='lost-before-server')return route.abort('connectionreset');
      const response=await route.fetch();
      assert.equal(response.status(),200);
-     if(posts.length===1){
+     if(phase==='lost-committed'){
        committed=(await response.json()).id;
        return route.abort('connectionreset');
      }
@@ -399,26 +407,47 @@ try{
    });
    await page.goto(base+'/#/garage');
    const form=page.locator('#garage-add-form');
-   const brand=form.getByLabel('Марка',{exact:true});
-   await brand.selectOption('Volvo');
-   await form.getByPlaceholder('Госномер тягача').fill(plate);
-   await form.getByRole('button',{name:'Сохранить',exact:true}).click();
-   const retry=form.getByRole('button',{name:'Проверить и повторить ту же попытку'});
-   await retry.waitFor();
+   const brand=form.getByLabel('Марка',{exact:true}),plateField=form.getByPlaceholder('Госномер тягача');
+   const check=form.getByRole('button',{name:'Проверить квитанцию добавления',exact:true});
+   const retry=form.getByRole('button',{name:'Повторить ту же попытку',exact:true});
+   const save=form.getByRole('button',{name:'Сохранить',exact:true});
+   const fill=async mark=>{await brand.selectOption('Volvo');await plateField.fill(mark);};
+   const savedVehicles=async mark=>(await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}))).filter(x=>x.plate===mark);
+   await fill(plate);await save.click();await check.waitFor();
    assert.ok(committed);assert.equal(posts.length,1,'a lost response must not resubmit on its own');
-   assert.ok(await brand.isDisabled(),'the same pending attempt must retain its original payload');
-   const before=await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}));
-   assert.deepEqual(before.filter(x=>x.plate===plate).map(x=>x.id),[committed]);
-   if(out)await page.screenshot({path:out+'/garage-creation-uncertain-'+width+'.jpg',quality:44});
-   await retry.click();
-   await form.getByText('Машина добавлена.',{exact:true}).waitFor();
-   assert.equal(posts.length,2);
+   assert.equal(await retry.isDisabled(),true,'no retry before reading a receipt');
    assert.match(posts[0].requestId,/^[a-f0-9-]{36}$/);
-   assert.deepEqual(posts[1],posts[0]);
-   const after=await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}));
-   assert.deepEqual(after.filter(x=>x.plate===plate).map(x=>x.id),[committed]);
-   await ok(await fetch(base+'/api/vehicles/'+committed,{method:'DELETE',headers:headers(token)}));
-   console.log('PASS garage create: actual commit, lost response, exact retry and single record',width,height);
+   assert.deepEqual((await savedVehicles(plate)).map(x=>x.id),[committed]);
+   if(out)await page.screenshot({path:out+'/garage-creation-uncertain-'+width+'.jpg',quality:44});
+   await page.reload();await check.waitFor();
+   assert.equal(await plateField.inputValue(),'','raw personal data must not be stored for reload');
+   assert.equal(await retry.isDisabled(),true);assert.equal(posts.length,1);
+   await check.click();
+   await form.getByText('Сохранение подтверждено. Машина в гараже.',{exact:true}).waitFor();
+   assert.deepEqual(receiptReads,[posts[0].requestId]);
+   assert.equal(posts.length,1,'a saved receipt is read, not POSTed again');
+   assert.deepEqual((await savedVehicles(plate)).map(x=>x.id),[committed]);
+
+   phase='lost-before-server';
+   await fill(missingPlate);await save.click();await check.waitFor();
+   assert.equal(posts.length,2);
+   assert.notEqual(posts[1].requestId,posts[0].requestId);
+   assert.deepEqual(await savedVehicles(missingPlate),[]);
+   await page.reload();await check.waitFor();await check.click();
+   await form.getByText(/Квитанции пока нет/).waitFor();
+   assert.deepEqual(receiptReads,[posts[0].requestId,posts[1].requestId]);
+   assert.equal(posts.length,2,'a negative receipt alone must not retry');
+   phase='success';
+   await fill(changedPlate);await retry.click();
+   await form.getByText(/Изменённые данные не отправлены/).waitFor();
+   assert.equal(posts.length,2);assert.deepEqual(await savedVehicles(changedPlate),[]);
+   await fill(missingPlate);await retry.click();
+   await form.getByText('Машина добавлена.',{exact:true}).waitFor();
+   assert.equal(posts.length,3);assert.deepEqual(posts[2],posts[1]);
+   const retried=await savedVehicles(missingPlate);
+   assert.equal(retried.length,1);assert.deepEqual((await savedVehicles(plate)).map(x=>x.id),[committed]);
+   for(const id of [committed,retried[0].id])await ok(await fetch(base+'/api/vehicles/'+id,{method:'DELETE',headers:headers(token)}));
+   console.log('PASS garage create: read-only committed receipt, missing receipt and exact retry',width,height);
   }finally{await page.context().close();}
  }
 } finally {await browser.close();}

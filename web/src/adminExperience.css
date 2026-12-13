@@ -369,3 +369,13 @@
   .app .desktop-content main > .list-item{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease;}
   .app .desktop-content main > .card:hover{box-shadow:0 12px 30px rgba(5,23,40,.13);}
 }
+
+/* Search result locally wraps its identity while leaving the account status visible. */
+.admin-global-search .admin-search-person-copy{flex:1 1 0;min-width:0;gap:2px;overflow-wrap:anywhere}
+.admin-global-search .admin-search-person>.pill{flex:0 0 auto;max-width:45%;white-space:normal;overflow-wrap:anywhere}
+.admin-global-search .admin-search-order{text-decoration:none;color:inherit}
+.admin-global-search [role=status],.admin-global-search [role=alert]{overflow-wrap:anywhere}
+@media(max-width:599px){
+  .admin-global-search .admin-search-person-blocked{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px}
+  .admin-global-search .admin-search-person-blocked>.pill{max-width:100%}
+}

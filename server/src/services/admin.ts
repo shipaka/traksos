@@ -30,6 +30,26 @@ export class AdminService {
     return q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)', [actor.id, action, target, data]);
   }
 
+  async userOrders(id:string,role:'client'|'performer',offset:number) {
+    // Both paths retain the CRM card's original user predicate.
+    const relation=role==='client'?'(client_id=$1 or created_by=$1)':'performer_id=$1';
+    const pageSize=50;
+    // Count and page use one read snapshot. The final ID breaks equal-time ties.
+    const r=await this.db.one<{exists:boolean;total:number;items:unknown[]}>(`
+      with page as (
+        select id,number,status,service,is_sos,payment_method,call_out_amount,work_amount,created_at,
+               case when status in ('completed','cancelled') then 1 else 0 end as archive_rank
+          from orders where ${relation} order by archive_rank,created_at desc,id desc limit ${pageSize} offset $2
+      )
+      select exists(select 1 from users where id=$1) as exists,
+             (select count(*)::int from orders where ${relation}) as total,
+             coalesce((select jsonb_agg(to_jsonb(page)-'archive_rank' order by archive_rank,created_at desc,id desc) from page),'[]'::jsonb) as items
+    `,[id,offset]);
+    if(!r?.exists)throw notFound('Пользователь не найден');
+    const end=offset+r.items.length;
+    return {items:r.items,total:r.total,offset,pageSize,nextOffset:r.items.length>0&&end<r.total&&end<=100000?end:null};
+  }
+
   /** Карточка пользователя — всё, что о нём есть, разложено по разделам */
   async userCard(id: string) {
     const u = await this.db.one(
@@ -473,21 +493,36 @@ export class AdminService {
   }
 
   /** Поиск по всему: телефон, имя, компания, номер заявки, госномер */
-  async search(q: string) {
-    const s = q.trim();
-    if (!s) return { users: [], orders: [] };
+  async search(q: string, offset = 0) {
+    const s = q.trim(), pageSize = 50;
+    if (!s) return { users: [], orders: [], usersTotal: 0, offset, pageSize };
     const like = `%${s.replace(/[%_\\]/g, '\\$&')}%`;
-    const digits = s.replace(/\D/g, '');
-    const users = await this.db.query(
-      `select u.id, u.phone, u.name, u.roles, u.status, u.company_name, p.kind, p.verification
-         from users u left join performer_profiles p on p.user_id=u.id
-        where u.phone ilike $1 or coalesce(u.name,'') ilike $1 or coalesce(u.company_name,'') ilike $1
-           or ($2 <> '' and u.phone like '%' || $2 || '%')
-           or exists (select 1 from vehicles v where v.owner_id=u.id and (v.plate ilike $1 or v.trailer_plate ilike $1))
-        order by u.created_at desc limit 50`, [like, digits.length >= 4 ? digits : '']);
-    const orders = /^\d{3,}$/.test(s)
-      ? await this.db.query(`select id, number, status, service, created_at from orders where number=$1`, [Number(s)])
+    // Formatted phone numbers can be normalized, but letters in a plate,
+    // a name or a company must not turn it into somebody else's phone.
+    const phoneDigits = /^[+\s().\d-]+$/.test(s) ? s.replace(/\D/g, '') : '';
+    const compact = s.replace(/\s+/g,'');
+    const exactPlate = /^[А-ЯA-Z]\d{3}[А-ЯA-Z]{2}\d{2,3}$/i.test(compact) ? compact.toUpperCase() : '';
+    const hits = await this.db.query<{id:string|null;users_total:number;created_at:Date|null;[key:string]:unknown}>(
+      `with matched as (
+        select u.id, u.phone, u.name, u.roles, u.status, u.company_name, u.created_at, p.kind, p.verification
+          from users u left join performer_profiles p on p.user_id=u.id
+         where ($5 = '' and (u.phone ilike $1 or coalesce(u.name,'') ilike $1 or coalesce(u.company_name,'') ilike $1
+                  or ($2 <> '' and u.phone like '%' || $2 || '%')))
+            or exists (select 1 from vehicles v where v.owner_id=u.id and
+                 (case when $5 <> '' then translate(upper(regexp_replace(v.plate,'[[:space:]]+','','g')),'абвгдежзийклмнопрстуфхцчшщъыьэюя','АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ')=$5
+                     or translate(upper(regexp_replace(v.trailer_plate,'[[:space:]]+','','g')),'абвгдежзийклмнопрстуфхцчшщъыьэюя','АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ')=$5
+                     else v.plate ilike $1 or v.trailer_plate ilike $1 end))
+       )
+       select page.*, counts.users_total
+         from (select count(*)::int as users_total from matched) counts
+         left join (select * from matched order by created_at desc,id limit $3 offset $4) page on true
+        order by page.created_at desc nulls last,page.id`,
+      [like, phoneDigits.length >= 4 ? phoneDigits : '', pageSize, offset, exactPlate]);
+    const users = hits.flatMap(({created_at,users_total,...row})=>row.id ? [row] : []);
+    const n = /^\d{3,}$/.test(s) ? Number(s) : 0;
+    const orders = n>0 && Number.isSafeInteger(n)
+      ? await this.db.query(`select id, number, status, service, created_at from orders where number=$1`, [n])
       : [];
-    return { users, orders };
+    return { users, orders, usersTotal: hits[0]?.users_total ?? 0, offset, pageSize };
   }
 }

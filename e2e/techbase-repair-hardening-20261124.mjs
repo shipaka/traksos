@@ -381,3 +381,6 @@ try{
 
 // Material filter acceptance runs on route-fulfilled data and the built app.
 await import('./techbase-material-empty-recovery-20261211.mjs');
+
+// Verify the case screens in the real built web app at phone and PC widths.
+await import('./technical-case-recovery-20261213.mjs');
