@@ -1,0 +1,25 @@
+name: Warranty draft browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'web/src/screens/warrantyClaims.tsx'
+      - 'web/src/screens/privateRead20261124.ts'
+      - 'e2e/warranty-draft-recovery-20261214.mjs'
+      - '.github/workflows/warranty-draft-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  warranty-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - run: node e2e/warranty-draft-recovery-20261214.mjs
