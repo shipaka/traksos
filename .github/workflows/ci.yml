@@ -178,6 +178,7 @@ jobs:
           node e2e/support-diagnostic-origin-20261130.mjs
           node e2e/notification-history-pagination.mjs
           node e2e/calendar-read-recovery-20261213.mjs
+          node e2e/client-calendar-filters-20261213.mjs
           node e2e/performer-calendar-history-return-20261213.mjs
           node e2e/public-service-routing.mjs
           node e2e/public-map-directory-20261211.mjs
@@ -197,6 +198,7 @@ jobs:
           node e2e/air-foreground-regression.mjs
           # Real STO account, finance, search and booking React; isolated synthetic transport.
           node e2e/sto-workspace-reliability-20261124.mjs
+          node e2e/sto-admission-reading-20261213.mjs
           # Admin payout queue must reconcile uncertain writes before another action.
           node e2e/station-payout-reconcile-20261124.mjs
           # Real React+Chromium; synthetic error responses, never private production media.
