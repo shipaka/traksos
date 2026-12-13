@@ -109,6 +109,7 @@ try{
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await input.waitFor();
  assert(await input.inputValue()==='79990000001','Fleet draft lost on same-scope focus refresh');
+ await page.getByText(/Несохранённые номер и роль могут сброситься.*даже если доступ не изменился/).waitFor();
  // Live assignment changes must still hard-reset drafts, even at the same scope.
  await page.evaluate(()=>{window.__hold=true;window.__event('fleet_staff');});
  await page.getByText('Проверяем назначения…').waitFor();
