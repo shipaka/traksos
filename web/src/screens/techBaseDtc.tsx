@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ApiError, get } from '../api.ts';
-import {clearTechScope,exactSpnFmi,techSearchHint,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {clearTechScope,exactSpnFmi,techSearchHint,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
@@ -47,7 +47,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     const params=new URLSearchParams(search.query);params.set('page',String(search.page));if(search.group)params.set('group',search.group);
     setLoading(true);setError('');setData(null);
     get('/api/techbase/dtc?'+params.toString()).then((r:Result)=>{
-      if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||!Number.isInteger(r.unfilteredTotal)||!Array.isArray(r.groups)||r.groups.some(g=>!g||typeof g.id!=='string'||!Number.isInteger(g.count))||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
+      if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||!Number.isInteger(r.unfilteredTotal)||!Array.isArray(r.groups)||r.groups.some(g=>!g||typeof g.id!=='string'||(g.system!==null&&typeof g.system!=='string')||!Number.isInteger(g.count))||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
       if(active){setData(r);setGroupSnapshot({query:search.query,groups:r.groups,unfilteredTotal:r.unfilteredTotal});}
     }).catch(cause=>{if(active){
       if(!(cause instanceof ApiError&&cause.status>=500&&cause.status<=599))setGroupSnapshot(null);
@@ -98,6 +98,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function page(n:number){prepare('result');setSearch(old=>old?{...old,page:n}:null);}
   function selectGroup(group:string){prepare('group');setSearch(old=>old?{...old,group,page:1}:null);}
   function retry(){prepare('result');setSearch(old=>old?{...old,attempt:old.attempt+1}:null);}
+  const selectedSystem=search?.group?data?.groups.find(g=>g.id===search.group)?.system:undefined;
   const pageOutOfRange=!!data&&data.page>1&&!data.records.length;
 
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
@@ -151,7 +152,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
         {(r.detail_ru||r.detail_en)&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.detail_ru||r.detail_en}</p>}
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
-          {r.applicability.map(a=><p key={a.id}>{filterVehicle&&(associationMatches(a)?'Совпадает с условиями: ':'Другая применимость: ')}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
+          {r.applicability.map(a=><p key={a.id}>{dtcAssociationPrefix(filterVehicle,associationMatches(a),a.system_name,!!search?.group,selectedSystem)}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
         <span className="note">Источник: {r.source_url}</span>
       </article>)}
