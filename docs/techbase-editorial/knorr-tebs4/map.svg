@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="529" viewBox="0 0 370 529" role="img" aria-labelledby="tit desc">
+<title id="tit">Редакционная карта Knorr TEBS4</title><desc id="desc">Семь разделов существующих ключей ECUtalk. Это не схема соединений.</desc>
+<rect width="370" height="529" rx="18" fill="#102037"/>
+<g font-family="DejaVu Sans,sans-serif">
+  <text x="24" y="46" font-size="29" font-weight="700" fill="#f3f8ff">Knorr TEBS4</text>
+  <text x="25" y="73" font-size="14" fill="#b9c9dd">Прицеп → блок → система → код</text>
+  <text x="25" y="98" font-size="13" fill="#ffc485">ECUtalk 3.3 · не сырой DTC</text>
+  <path d="M33 122v336m0-310h19m-19 46h19m-19 46h19m-19 46h19m-19 46h19m-19 46h19m-19 46h19" stroke="#718aa5" stroke-width="2" fill="none"/>
+  <g fill="#20354e"><rect x="52" y="130" width="292" height="37" rx="8"/><rect x="52" y="176" width="292" height="37" rx="8"/><rect x="52" y="222" width="292" height="37" rx="8"/><rect x="52" y="268" width="292" height="37" rx="8"/><rect x="52" y="314" width="292" height="37" rx="8"/><rect x="52" y="360" width="292" height="37" rx="8"/><rect x="52" y="406" width="292" height="37" rx="8"/></g>
+  <g fill="#f3f8ff" font-size="15" font-weight="700"><text x="65" y="154">Блок и настройки</text><text x="65" y="200">Электропитание</text><text x="65" y="246">Датчики колёс и износа</text><text x="65" y="292">Управление торможением</text><text x="65" y="338">Пневматика и давление</text><text x="65" y="384">Подвеска и нагрузка</text><text x="65" y="430">AUX и ADL</text></g>
+  <g fill="#bbdcec" font-size="14" text-anchor="end"><text data-system="ecu-config" x="329" y="154">45</text><text data-system="power" x="329" y="200">8</text><text data-system="wheel-sensors" x="329" y="246">31</text><text data-system="brake-control" x="329" y="292">8</text><text data-system="air-pressure" x="329" y="338">17</text><text data-system="suspension" x="329" y="384">4</text><text data-system="aux-adl" x="329" y="430">12</text></g>
+  <rect x="24" y="472" width="321" height="35" rx="8" fill="#433128"/>
+  <text x="38" y="494" font-size="14" font-weight="700" fill="#ffe1ae">Навигация, не схема ремонта.</text>
+</g></svg>

@@ -1,0 +1,515 @@
+{
+  "schema": "knorr-g22-editorial/1",
+  "status": "draft_no_runtime_import",
+  "base": "29e5206378fd3bc0205d8b01bf0609e1aa0c3ca2",
+  "scope": "Прицеп/полуприцеп → Тормоза и пневматика → Knorr-Bremse → TEBS G2.2 → шильдик → пневматика / электрические контакты / экранные коды",
+  "sources": {
+    "std": {
+      "doc": "Y136107 EN 007",
+      "url": "https://n0c357rmy1njbuit2friqwu.blob.core.windows.net/documents/OYLAJ4o5I0EBhB_Y136107-007-EN-WEB3.pdf",
+      "locators": {
+        "parts": 4,
+        "pneumatic": 5,
+        "electrical": 6
+      }
+    },
+    "plus": {
+      "doc": "Y172339 EN 005",
+      "url": "https://n0c357rmy1njbuit2friqwu.blob.core.windows.net/documents/U7BARSc1I0EBhB_Y172339_EN_005.pdf",
+      "locators": {
+        "parts": 4,
+        "pneumatic": 5,
+        "electrical": 5
+      }
+    },
+    "prem": {
+      "doc": "Y200882 EN 008",
+      "url": "https://n0c357rmy1njbuit2friqwu.blob.core.windows.net/documents/Y2PAGHUaI0EBhB_Y200882-008-EN-WEB.pdf",
+      "locators": {
+        "parts": 5,
+        "pneumatic": 6,
+        "electrical": 7,
+        "premiumConnectors": 9
+      }
+    },
+    "bulletin": {
+      "doc": "Y338736 EN 000",
+      "url": "https://8afjlxvy4piyx8zzzs6kqim.blob.core.windows.net/documents/IFJABMioI0EBhB_Y338736_EN_000.pdf#page=1",
+      "locators": {
+        "bulletin": 1
+      }
+    },
+    "td2077": {
+      "doc": "TD-2077, версия из комплекта Fruehauf",
+      "url": "https://www.fruehauf.co.jp/2024/06/PDF/PDF2024061305.pdf#page=200",
+      "locators": {
+        "printed": 28,
+        "pdf": 200
+      },
+      "status": "Редакционная сверка по доступному текстовому зеркалу страницы; официальный URL не открылся в этом проходе. По блоку #1079 нет права переносить применимость.",
+      "textMirror": "https://www.scribd.com/document/920465068/PDF-2024061305"
+    }
+  },
+  "variants": [
+    {
+      "part": "K055342",
+      "source": "std",
+      "type": "ES2090",
+      "p28": "no",
+      "p29": "no",
+      "locator": "parts"
+    },
+    {
+      "part": "K055352",
+      "source": "std",
+      "type": "ES2090",
+      "p28": "no",
+      "p29": "yes",
+      "locator": "parts"
+    },
+    {
+      "part": "K055362",
+      "source": "std",
+      "type": "ES2090",
+      "p28": "yes",
+      "p29": "plugged",
+      "locator": "parts"
+    },
+    {
+      "part": "K055369",
+      "source": "std",
+      "type": "ES2090",
+      "p28": "yes",
+      "p29": "yes",
+      "locator": "parts"
+    },
+    {
+      "part": "K055372",
+      "source": "plus",
+      "type": "ES2090",
+      "p28": "yes",
+      "p29": "not_listed",
+      "locator": "parts"
+    },
+    {
+      "part": "K055379",
+      "source": "plus",
+      "type": "ES2090",
+      "p28": "yes",
+      "p29": "not_listed",
+      "locator": "parts"
+    },
+    {
+      "part": "K110602",
+      "source": "prem",
+      "type": "ES2095",
+      "p28": "no",
+      "p29": "yes",
+      "locator": "parts"
+    },
+    {
+      "part": "K110612",
+      "source": "prem",
+      "type": "ES2095",
+      "p28": "yes",
+      "p29": "yes",
+      "locator": "parts"
+    },
+    {
+      "part": "K110619",
+      "source": "prem",
+      "type": "ES2095",
+      "p28": "yes",
+      "p29": "yes",
+      "locator": "parts"
+    }
+  ],
+  "pneumatic": [
+    {
+      "port": "11",
+      "edge": "Ресивер → модуль",
+      "label": "Вход от тормозного ресивера",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "12",
+      "edge": "Ресивер → модуль",
+      "label": "Второй порт подачи от тормозного ресивера",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "4",
+      "edge": "Жёлтая линия → модуль",
+      "label": "Пневматический запрос рабочего торможения",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "21",
+      "edge": "Модуль → тормозные камеры",
+      "label": "Выход контура датчика скорости D",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "22",
+      "edge": "Модуль → тормозные камеры",
+      "label": "Выход контура датчика скорости C",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "23",
+      "edge": "Модуль → стояночный контур",
+      "label": "Выход к стояночному тормозу",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "28",
+      "edge": "Модуль → контур по конфигурации",
+      "label": "Программируемый пневматический сигнал, если порт предусмотрен",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "29",
+      "edge": "Сервисная точка",
+      "label": "Зависит от номера детали; в Standard Plus издание 005 не перечисляет",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "42",
+      "edge": "Пневмоподвеска → модуль",
+      "label": "Сигнал давления пневмоподушек",
+      "locator": "pneumatic"
+    },
+    {
+      "port": "43",
+      "edge": "Контур клапана Park/Shunt",
+      "label": "Назначение порта по каталогу; трасса не определена",
+      "locator": "pneumatic"
+    }
+  ],
+  "electrical": [
+    {
+      "connector": "POWER",
+      "pin": 1,
+      "std": "Питание от АКБ (+)",
+      "plus": "Питание от АКБ (+)",
+      "prem": "Питание от АКБ (+)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "POWER",
+      "pin": 2,
+      "std": "Питание электроники (+)",
+      "plus": "Питание электроники (+)",
+      "prem": "Питание электроники (+)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "POWER",
+      "pin": 3,
+      "std": "Масса электроники (−)",
+      "plus": "Масса электроники (−)",
+      "prem": "Масса электроники (−)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "POWER",
+      "pin": 4,
+      "std": "Масса питания АКБ (−)",
+      "plus": "Масса питания АКБ (−)",
+      "prem": "Масса питания АКБ (−)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "POWER",
+      "pin": 5,
+      "std": "Сигнал предупреждающей лампы",
+      "plus": "Сигнал предупреждающей лампы",
+      "prem": "Сигнал предупреждающей лампы",
+      "locator": "electrical"
+    },
+    {
+      "connector": "POWER",
+      "pin": 6,
+      "std": "ISO 11992 CAN High (24 В)",
+      "plus": "ISO 11992 CAN High (24 В)",
+      "prem": "ISO 11992 CAN High (24 В)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "POWER",
+      "pin": 7,
+      "std": "ISO 11992 CAN Low (24 В)",
+      "plus": "ISO 11992 CAN Low (24 В)",
+      "prem": "ISO 11992 CAN Low (24 В)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 1,
+      "std": "AUXIO 1",
+      "plus": "AUXIO 1",
+      "prem": "AUXIO 1",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 2,
+      "std": "AUXIO 2",
+      "plus": "AUXIO 2",
+      "prem": "AUXIO 2",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 3,
+      "std": "AUXIO 3",
+      "plus": "AUXIO 3",
+      "prem": "AUXIO 3",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 4,
+      "std": "Масса датчика",
+      "plus": "Масса датчика",
+      "prem": "Масса датчика",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 5,
+      "std": "SENS_IN1",
+      "plus": "SENS_IN1",
+      "prem": "SENS_IN1",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 6,
+      "std": "SENS_SUP",
+      "plus": "SENS_SUP",
+      "prem": "SENS_SUP",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 7,
+      "std": "Питание от стоп-сигнала (+)",
+      "plus": "TRI_IN",
+      "prem": "Питание от стоп-сигнала (+)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 8,
+      "std": "Масса цепи стоп-сигнала (−)",
+      "plus": "DIG_IN",
+      "prem": "Масса цепи стоп-сигнала (−)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 9,
+      "std": "TI CAN Low (J1939 5 В)",
+      "plus": "TI CAN Low (J1939 5 В)",
+      "prem": "TI CAN Low (J1939 5 В)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 10,
+      "std": "TI CAN High (J1939 5 В)",
+      "plus": "TI CAN High (J1939 5 В)",
+      "prem": "TI CAN High (J1939 5 В)",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 11,
+      "std": "Возврат AUXIO 3",
+      "plus": "Возврат AUXIO 3",
+      "prem": "Возврат AUXIO 3",
+      "locator": "electrical"
+    },
+    {
+      "connector": "IN-OUT",
+      "pin": 12,
+      "std": "Возврат AUXIO 1/2",
+      "plus": "Возврат AUXIO 1/2",
+      "prem": "Возврат AUXIO 1/2",
+      "locator": "electrical"
+    },
+    {
+      "connector": "S-C",
+      "pin": null,
+      "std": "Датчик скорости C",
+      "plus": "Датчик скорости C",
+      "prem": "Датчик скорости C",
+      "locator": "electrical"
+    },
+    {
+      "connector": "S-D",
+      "pin": null,
+      "std": "Датчик скорости D",
+      "plus": "Датчик скорости D",
+      "prem": "Датчик скорости D",
+      "locator": "electrical"
+    },
+    {
+      "connector": "2.3",
+      "pin": 1,
+      "std": null,
+      "plus": null,
+      "prem": "AUXIO 4",
+      "locator": "premiumConnectors",
+      "hold": "Не установлено у K110602 по сноске 2"
+    },
+    {
+      "connector": "2.3",
+      "pin": 2,
+      "std": null,
+      "plus": null,
+      "prem": "Возврат AUXIO 4",
+      "locator": "premiumConnectors",
+      "hold": "Не установлено у K110602 по сноске 2"
+    },
+    {
+      "connector": "2.3",
+      "pin": 3,
+      "std": null,
+      "plus": null,
+      "prem": "AUXIO 5",
+      "locator": "premiumConnectors",
+      "hold": "Не установлено у K110602 по сноске 2"
+    },
+    {
+      "connector": "2.3",
+      "pin": 4,
+      "std": null,
+      "plus": null,
+      "prem": "Возврат AUXIO 5",
+      "locator": "premiumConnectors",
+      "hold": "Не установлено у K110602 по сноске 2"
+    },
+    {
+      "connector": "2.3",
+      "pin": 5,
+      "std": null,
+      "plus": null,
+      "prem": "Brake CAN Low (J1939 5 В)",
+      "locator": "premiumConnectors",
+      "hold": "Номер относится к 6-контактному разъёму модуля; маркировка 4-контактной ответной части отличается"
+    },
+    {
+      "connector": "2.3",
+      "pin": 6,
+      "std": null,
+      "plus": null,
+      "prem": "Brake CAN High (J1939 5 В)",
+      "locator": "premiumConnectors",
+      "hold": "Номер относится к 6-контактному разъёму модуля; маркировка 4-контактной ответной части отличается"
+    },
+    {
+      "connector": "2.4",
+      "pin": 1,
+      "std": null,
+      "plus": null,
+      "prem": "SENS_SUP2",
+      "locator": "premiumConnectors",
+      "hold": "Уточнить ответную часть по Y142784"
+    },
+    {
+      "connector": "2.4",
+      "pin": 2,
+      "std": null,
+      "plus": null,
+      "prem": "Масса датчика 2",
+      "locator": "premiumConnectors",
+      "hold": "Уточнить ответную часть по Y142784"
+    },
+    {
+      "connector": "2.4",
+      "pin": 3,
+      "std": null,
+      "plus": null,
+      "prem": "AUXIO 6",
+      "locator": "premiumConnectors",
+      "hold": "Не установлено у K110602 по сноске 2"
+    },
+    {
+      "connector": "2.4",
+      "pin": 4,
+      "std": null,
+      "plus": null,
+      "prem": "Возврат AUXIO 6",
+      "locator": "premiumConnectors",
+      "hold": "Не установлено у K110602 по сноске 2"
+    },
+    {
+      "connector": "2.4",
+      "pin": 5,
+      "std": null,
+      "plus": null,
+      "prem": "SENS_IN2",
+      "locator": "premiumConnectors",
+      "hold": "Номер относится к 6-контактному разъёму модуля; маркировка 4-контактной ответной части отличается"
+    },
+    {
+      "connector": "2.4",
+      "pin": 6,
+      "std": null,
+      "plus": null,
+      "prem": "Не подключён в таблице",
+      "locator": "premiumConnectors",
+      "hold": "Номер относится к 6-контактному разъёму модуля; маркировка 4-контактной ответной части отличается"
+    }
+  ],
+  "display": [
+    {
+      "code": "00ED00",
+      "channel": "P1",
+      "hardwareContext": "11/12",
+      "namespace": "ECUTALK_DISPLAY",
+      "bulletinStatus": "listed_without_channel",
+      "channelStatus": "archive_td2077_only_not_vin_confirmed",
+      "verifiedForVehicle": false,
+      "autoLink": false
+    },
+    {
+      "code": "00F300",
+      "channel": "P21",
+      "hardwareContext": "21",
+      "namespace": "ECUTALK_DISPLAY",
+      "bulletinStatus": "listed_without_channel",
+      "channelStatus": "archive_td2077_only_not_vin_confirmed",
+      "verifiedForVehicle": false,
+      "autoLink": false
+    },
+    {
+      "code": "00F500",
+      "channel": "P22",
+      "hardwareContext": "22",
+      "namespace": "ECUTALK_DISPLAY",
+      "bulletinStatus": "listed_without_channel",
+      "channelStatus": "archive_td2077_only_not_vin_confirmed",
+      "verifiedForVehicle": false,
+      "autoLink": false
+    }
+  ],
+  "held": [
+    "Нельзя определять Standard или Standard Plus по одному ES2090.",
+    "P1 в строке диагностики не означает отдельный физический порт с цифрой 1.",
+    "Нельзя назначать 21/22 стороне автомобиля по одной фотографии или номеру порта: нужны схема и ориентация конкретной установки.",
+    "POWER 7, IN-OUT 7 и 2.3:5 — разные ключи. Общий 5 В J1939 не делает TI CAN и Brake CAN взаимозаменяемыми.",
+    "P29 не переносить из общего рисунка в комплектацию без шильдика.",
+    "Версия 730.58 из бюллетеня не равна суффиксу V## на этикетке и не устанавливает диагноз."
+  ],
+  "publication": {
+    "vehicleApplicability": null,
+    "connectorOrientation": null,
+    "wireColors": null,
+    "pressureAndOhmValues": null,
+    "permissionsReviewed": false,
+    "deploy": false
+  }
+}
