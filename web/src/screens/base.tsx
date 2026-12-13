@@ -1398,6 +1398,8 @@ function BookFormPanel({ id }: { id: string }) {
   const from = query().get('from');
   const caseOrderId=query().get('case');
   const recommendationId=query().get('recommendation');
+  const linkedOrderId=caseOrderId||from;
+  const changedVehicle=useRef(false);
   const source=useBaseLoad(()=>(caseOrderId||from) ? get('/api/orders/'+(caseOrderId||from)) : Promise.resolve(null),[caseOrderId,from]);
   const { busy, run } = useAction();
   const submitting = useRef(false);
@@ -1408,20 +1410,25 @@ function BookFormPanel({ id }: { id: string }) {
   const [need, setNeed] = useState(query().get('need') ?? '');
   const [day, setDay] = useState(mskDay());
   const [time, setTime] = useState('');
+  const changedArrival=useRef(false);
   const [arrival, setArrival] = useState<'self' | 'tow'>('self');
   const [comment, setComment] = useState('');
   useEffect(() => { if (cars.data?.length && !vehicleId && !caseOrderId) setVehicle(cars.data[0].id); }, [cars.data,caseOrderId]);
   useEffect(()=>{if(source.data){
-    setVehicle(source.data.vehicleId??'');
-    setTrailerId(source.data.garageTrailerId??'');
-    if(source.data.service==='tow')setArrival('tow');
+    if(caseOrderId||!changedVehicle.current){
+      setVehicle(source.data.vehicleId??'');
+      setTrailerId(source.data.garageTrailerId??'');
+    }
+    if(source.data.service==='tow'&&!changedArrival.current)setArrival('tow');
   }},[source.data]); // eslint-disable-line
   if (!c.data) return <main><Back to={`services/${id}`} label="Сервис" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const d = c.data;
   const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || d.staff?.[k]==='own' || d.staff?.[k]==='invite');
   const validNeed=needs.some(([k])=>k===need);
+  const closedSelectedDay=Boolean(d.closedToday&&day===mskDay());
+  const canSend=validNeed&&!!day&&!closedSelectedDay&&!cars.error&&trailerValid&&(!linkedOrderId||!!source.data);
   async function send() {
-    if (submitting.current||!validNeed||!trailerValid||((caseOrderId||from)&&!source.data)) return;
+    if (submitting.current||!canSend) return;
     submitting.current = true;
     try {
       const result = await run(() => post(`/api/services/${id}/book`, {
@@ -1448,7 +1455,7 @@ function BookFormPanel({ id }: { id: string }) {
             : cars.data.length ? (
             <div className="stack" style={{ gap: 6 }}>
               {cars.data.map((v: any) => (
-                <button key={v.id} type="button" className="opt" aria-pressed={vehicleId === v.id} onClick={() => {setVehicle(v.id);if(!caseOrderId&&!from)setTrailerId('');}}>
+                <button key={v.id} type="button" className="opt" aria-pressed={vehicleId === v.id} onClick={() => {changedVehicle.current=true;setVehicle(v.id);if(!linkedOrderId)setTrailerId('');}}>
                   <b>{vehicleId === v.id ? '✓ ' : ''}{carName(v)}</b><small>{v.plate ?? 'без номера'}{v.trailer_plate ? ` · прицеп ${v.trailer_plate}` : ''}</small>
                 </button>
               ))}
@@ -1472,26 +1479,28 @@ function BookFormPanel({ id }: { id: string }) {
           <div className="row">
             <button type="button" className="chip" aria-pressed={day === mskDay()} disabled={d.closedToday} onClick={() => setDay(mskDay())}>Сегодня{d.closedToday ? ' · закрыто' : ''}</button>
             <button type="button" className="chip" aria-pressed={day === mskDay(1)} onClick={() => setDay(mskDay(1))}>Завтра</button>
-            <input className="field" type="date" min={mskDay()} value={day} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 170 }} />
+            <input className="field" type="date" min={mskDay(d.closedToday?1:0)} aria-invalid={closedSelectedDay||undefined} aria-describedby={closedSelectedDay?"sto-book-closed-day":undefined} value={day} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 170 }} />
           </div>
+          {closedSelectedDay&&<span className="note" role="status" id="sto-book-closed-day">Сегодня СТО закрыта. Выберите другой день.</span>}
         </Field>
         <Field label="Примерное время"><input className="field" placeholder="Примерно к … (например, 14:00)" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
         <div className="grid2">
-          <button type="button" className="seg" aria-pressed={arrival === 'self'} onClick={() => setArrival('self')}>Своим ходом</button>
-          <button type="button" className="seg" aria-pressed={arrival === 'tow'} onClick={() => setArrival('tow')}>На эвакуаторе</button>
+          <button type="button" className="seg" aria-pressed={arrival === 'self'} onClick={() => {changedArrival.current=true;setArrival('self');}}>Своим ходом</button>
+          <button type="button" className="seg" aria-pressed={arrival === 'tow'} onClick={() => {changedArrival.current=true;setArrival('tow');}}>На эвакуаторе</button>
         </div>
         <Field label="Комментарий · по желанию"><textarea className="field" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Что беспокоит" /></Field>
       </div>
-      {from && <span className="note">По совету мастера — скидка применится в счёте сама.</span>}
+      {from && source.data && <span className="note">Запись по совету мастера. Если для этой записи предусмотрена скидка, она отразится в счёте.</span>}
+      {linkedOrderId && source.loading && <span className="note" role="status">Проверяем исходную заявку…</span>}
       {caseOrderId && <span className="note">Продолжение обращения №{source.data?.number??'…'}. СТО подтвердит запись и согласует отдельную смету; рекомендация не является оплатой. Если грузовик на эвакуаторе, запись предварительная и не означает доставку.</span>}
-      {caseOrderId && source.error && <div className="card stack" role="alert">
+      {linkedOrderId && source.error && <div className="card stack" role="alert">
         <b>Не удалось подтвердить исходную заявку</b>
         <span className="note">{source.error}</span>
         <button type="button" className="btn ghost small" onClick={source.reload}>
           Повторить загрузку заявки
         </button>
       </div>}
-      <button className="btn" disabled={busy || !validNeed || !day || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
+      <button className="btn" disabled={busy || !canSend} onClick={send}>Отправить запрос</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>
   );

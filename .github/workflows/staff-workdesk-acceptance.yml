@@ -8,6 +8,8 @@ on:
       - 'e2e/sto-catalog-booking-profile-20261208.mjs'
       - 'e2e/sto-reconnect-helper-20261211.mjs'
       - 'e2e/sto-exact-selection-20261212.mjs'
+      - 'e2e/sto-booking-source-and-date-20261213.mjs'
+      - 'web/src/screens/base.tsx'
       - 'e2e/sto-reply-http-20261212.mjs'
       - 'e2e/sto-reply-validation-20261212.mjs'
       - 'e2e/performer-assigned-read-20261211.mjs'
@@ -113,6 +115,7 @@ jobs:
           node --import tsx e2e/sto-catalog-booking-profile-20261208.mjs
           node --import tsx e2e/sto-reconnect-helper-20261211.mjs
           node --import tsx e2e/sto-exact-selection-20261212.mjs
+          node e2e/sto-booking-source-and-date-20261213.mjs
           node --import tsx e2e/owner-garage-mini-edo-20261211.mjs
           node --import tsx e2e/air-send-readback-20261213.mjs
           node --import tsx e2e/fleet-history-performers-retry-20261211.mjs
