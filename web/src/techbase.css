@@ -54,3 +54,8 @@
 .app .desktop-content main.techbase-page .techbase-codes-entry .techbase-filter form button.btn.techbase-search-submit[type="submit"]:is(:disabled,[aria-disabled=true]) {
   background:#304d60!important;color:#f2f8ff!important;border-color:#527185!important;opacity:1;box-shadow:none;
 }
+
+.techbase-code-pagination{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.techbase-code-pagination .btn{min-height:44px;max-width:100%;white-space:normal}
+.techbase-code-pagination .btn[aria-disabled=true]{cursor:wait;border-style:dashed}
+.techbase-code-pagination [role=status]{flex-basis:100%;margin:0}
