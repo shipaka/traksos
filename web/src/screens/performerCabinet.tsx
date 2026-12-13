@@ -303,11 +303,28 @@ function ScheduleSectionForUser() {
   const [hoursExpanded, setHoursExpanded] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900);
   const { reload } = useMe();
   const [s, setS] = useState(() => p.schedule ? {...p.schedule,phoneTo:p.schedule.phoneTo??p.schedule.to} : { on: false, days: { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }, from: '09:00', to: '18:00', phoneTo: '20:00' });
-  const [adjustment,setAdjustment]=useState('');
+  type AdjustedTimes=Partial<Pick<typeof s,'to'|'phoneTo'>>;
+  const [adjusted,setAdjusted]=useState<AdjustedTimes>({});
+  // Each hint records the value the form actually chose for that field.
+  // Manual edits clear only that field; a new automatic change replaces it.
+  const noteAdjustment=(next:{to:string;phoneTo:string},manual?:keyof AdjustedTimes)=>{
+    setAdjusted(previous=>{
+      const values={...previous};
+      for(const field of ['to','phoneTo'] as const){
+        if(field===manual)delete values[field];
+        else if(next[field]!==s[field])values[field]=next[field];
+      }
+      return values;
+    });
+  };
   const emptyDays=s.on&&!hasWorkingDay(s.days);
   const scheduleKey=(value:typeof s)=>JSON.stringify([value.on,value.from,value.to,value.phoneTo,...WEEK.map(([day])=>!!value.days?.[day])]);
   const [savedKey,setSavedKey]=useState(()=>scheduleKey(s));
   const dirty=scheduleKey(s)!==savedKey;
+  const adjustment=dirty?[
+    adjusted.to===s.to?'Конец выездов: '+s.to:'',
+    adjusted.phoneTo===s.phoneTo?'Телефон до: '+s.phoneTo:'',
+  ].filter(Boolean).join(' · '):'';
   useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   const sel = (v: string, on: (x: string) => void, min?: string, strictlyLater = false, stopBeforeLast = false) => (
     <select className="field" disabled={busy} value={v} onChange={(e) => on(e.target.value)}>
@@ -318,8 +335,7 @@ function ScheduleSectionForUser() {
   // Keep all three times valid after changing the beginning of the day.
   const changeStart = (from: string) => {
     const next=adjustScheduleStart(s,from);
-    const changes=[next.to!==s.to?'Конец выездов: '+next.to:'',next.phoneTo!==s.phoneTo?'Телефон до: '+next.phoneTo:''].filter(Boolean).join(' · ');
-    if(changes)setAdjustment(changes);
+    noteAdjustment(next);
     setS({...s,...next});
   };
   return (
@@ -352,11 +368,11 @@ function ScheduleSectionForUser() {
             <div className="performer-schedule-panel">
               <div className="grid2">
                 <label>Начало выездов{sel(s.from, changeStart, undefined, false, true)}</label>
-                <label>Конец выездов{sel(s.to, v => {const next=adjustScheduleEnd(s,v);if(next.phoneTo!==s.phoneTo)setAdjustment('Телефон до: '+next.phoneTo);setS({...s,...next});}, s.from, true)}</label>
+                <label>Конец выездов{sel(s.to, v => {const next=adjustScheduleEnd(s,v);noteAdjustment(next,'to');setS({...s,...next});}, s.from, true)}</label>
               </div>
               <span className="note">В эти часы приходят все заявки. Интервал заканчивается в те же сутки МСК; ночная смена через полночь пока не поддерживается. Для работы вне графика используйте ручной выход на линию.</span>
-              {adjustment&&<p role="status" className="note">Последняя автоматическая подстройка: {adjustment}. Проверьте текущие значения.</p>}
-              <label>На телефоне до{sel(s.phoneTo, v => setS({ ...s, phoneTo: v }), s.to)}</label>
+              {adjustment&&<p role="status" className="note">Автоматическая подстройка: {adjustment}. Проверьте текущие значения.</p>}
+              <label>На телефоне до{sel(s.phoneTo, v => {const next={...s,phoneTo:v};noteAdjustment(next,'phoneTo');setS(next);}, s.to)}</label>
               <span className="note">После выездов — только консультации по телефону. Не нужно — установите время окончания выездов.</span>
             </div>
           </details>
@@ -367,7 +383,7 @@ function ScheduleSectionForUser() {
       )}
       {dirty&&<span className="note">График изменён, но ещё не сохранён. Изменение графика завершит действующее временное исключение для ручного выхода на линию.</span>}
       {s.on&&adjustment&&dirty&&<p className="note">Проверьте перед сохранением: выезды {s.from}–{s.to}, телефон до {s.phoneTo} (МСК).</p>}
-      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);setAdjustment('');await reload();} }}>Сохранить</button>
+      <button className="btn" disabled={busy||!dirty||emptyDays} onClick={async () => { if(emptyDays)return;const submitted=scheduleKey(s);if (await run(() => put('/api/performer/schedule', s), 'Распорядок сохранён')) {setSavedKey(submitted);setAdjusted({});await reload();} }}>Сохранить</button>
     </main>
   );
 }

@@ -359,3 +359,6 @@ try{
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
   console.log('PASS: insurer finance/queues/chat isolation and actual inspector checklist');
 }finally{await browser.close();}
+
+// Real hash routing is necessary for queue → detail → queue identity and focus.
+await import('./partner-queue-exact-return-20261213.mjs');
