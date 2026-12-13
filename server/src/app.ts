@@ -1976,7 +1976,8 @@ export function createApp(d: Deps) {
   r.post('/api/admin/users/:id/roles', ['admin'], (c: AuthedCtx) =>
     admin.setRoles(c.user, c.params.id, parse(z.object({ roles: z.array(z.enum(ROLES as [string, ...string[]])).min(1) }), c.body).roles));
   r.get('/api/admin/users/:id', ['admin'], (c: AuthedCtx) => admin.userCard(c.params.id));
-  r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? ''));
+  r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? '',
+    parse(z.coerce.number().int().min(0).max(1000000),c.query.get('offset')??0)));
   // Case centre: always admin-only. Order IDs from linked stages resolve to one root.
   r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) => {
     const q=c.query.get('q')??'', scope=c.query.get('scope')??'all';
