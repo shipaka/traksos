@@ -1,4 +1,5 @@
 // Модератор: очередь споров, обжалований и отзывов, решения, журнал. Пользователь: оспорить нарушение, отзывы обо мне.
+import './moderationOwnAppeal20261213.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, rub, fmtTime, getSessionEpoch, getToken, ApiError } from '../api.ts';
 import { SERVICES } from '../dict.ts';
@@ -15,6 +16,10 @@ function useWriteFence(){
   return {lock,current:()=>alive.current&&epoch.current===getSessionEpoch()&&token.current===getToken()};
 }
 function uncertainWrite(error:unknown){return !(error instanceof ApiError)||error.status===0||error.status>=500||error.status===429||error.status===409;}
+function rejectedContentWrite(error:unknown):error is ApiError{
+  return error instanceof ApiError&&[400,403,404,422].includes(error.status);
+}
+
 
 const KINDS: [string, string][] = [['dispute', 'Споры'], ['appeal', 'Обжалования'], ['review', 'Отзывы и отметки']];
 const PRI: Record<number, [string, string]> = { 1: ['Срочно', 'bad'], 2: ['Обычно', 'warn'], 3: ['Не горит', ''] };
@@ -325,6 +330,15 @@ function AppealSession(){
   const [text,setText]=useState(''),[why,setWhy]=useState('');
   const [sending,setSending]=useState(false),[pending,setPending]=useState<AppealAttempt|null>(null),[message,setMessage]=useState('');
   const busy=sending||!!pending||mine.loading||!!mine.error;
+  const full=(why?why+'. '+text:text).trim();
+  const limitError=full.length>2000?'Уменьшите текст: с причиной можно отправить не больше 2000 символов.':
+    text.trim().length<10?'Добавьте не менее 10 символов описания.':'';
+  useEffect(()=>{
+    if(!text.trim()||pending||sending)return;
+    const beforeUnload=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('beforeunload',beforeUnload);
+    return ()=>window.removeEventListener('beforeunload',beforeUnload);
+  },[text,pending,sending]);
   useEffect(()=>{
     if(!pending||sending||mine.loading||!mine.data)return;
     if(appealEvidence(pending,mine.data)){
@@ -337,24 +351,32 @@ function AppealSession(){
     const exact=freezeAppeal(why?why+'. '+text:text,mine.data);
     if(exact.text.length>2000)return;
     fence.lock.current=true;setSending(true);setPending(exact);setMessage('');
+    let reread=true;
     try{
       const response=await post('/api/appeals',{text:exact.text});
       if(fence.current()&&response?.kind==='appeal'&&typeof response.id==='string'&&typeof response.text==='string'&&(response.text===exact.text||response.text.endsWith('\n— '+exact.text))){
         setPending(null);setText('');setWhy('');setMessage('Обращение сохранено.');
       }
-    }catch{if(fence.current())setMessage('Ответ не получен или не подтверждён. Проверяем список без повторной отправки.');}
-    finally{if(fence.current()){await mine.reload();if(fence.current())setSending(false);}fence.lock.current=false;}
+    }catch(error){
+      if(fence.current()){
+        if(rejectedContentWrite(error)){reread=false;setPending(null);setMessage(error.message||'Обращение отклонено. Уточните описание.');}
+        else setMessage('Ответ не получен или не подтверждён. Проверяем список без повторной отправки.');
+      }
+    }finally{if(fence.current()){if(reread)await mine.reload();if(fence.current())setSending(false);}fence.lock.current=false;}
   }
   const REASONS = ['ДТП', 'Сломалась машина', 'Здоровье', 'Задержали на прошлом заказе', 'Клиент не на месте', 'Не согласен с отзывом', 'Другое'];
   return (
     <main>
       <Back to="profile" label="Назад" />
       <div><h1>Оспорить нарушение</h1><div className="sub">Не согласны с нарушением, ограничением или решением — опишите, что произошло. Модератор разберётся и ответит.</div></div>
-      <div className="card">
+      <div className="card" onFocus={e=>keepQueueControlVisible(e.target)}>
         <span className="label">Что произошло</span>
         <div className="row" style={{ gap: 6 }}>{REASONS.map((r) => <button key={r} type="button" className="chip" aria-pressed={why === r} disabled={busy} onClick={() => setWhy(why === r ? '' : r)}>{r}</button>)}</div>
-        <textarea className="field" value={text} disabled={busy} maxLength={2000} onChange={(e)=>setText(e.target.value)} placeholder="Коротко, как было: где, когда, номер заявки, почему не смогли предупредить"/>
-        <button className="btn" disabled={busy||!mine.data||text.trim().length<10||(why?why+'. '+text:text).trim().length>2000} onClick={()=>void send()}>Отправить модератору</button>
+        <label className="stack"><span className="label">Описание обращения</span>
+          <textarea className="field" value={text} disabled={busy} maxLength={2000} aria-describedby="appeal-text-limit" onChange={e=>{setText(e.target.value);setMessage('');}} placeholder="Коротко, как было: где, когда, номер заявки, почему не смогли предупредить"/>
+        </label>
+        <p id="appeal-text-limit" className="note">{full.length} / 2000 (включая выбранную причину){limitError?' · '+limitError:''}</p>
+        <button className="btn moderation-own-submit" disabled={busy||!mine.data||!!limitError} onClick={()=>void send()}>Отправить модератору</button>
         {message&&<p role="status">{message}</p>}
         {pending&&!sending&&<button type="button" className="btn ghost small" disabled={mine.loading} onClick={()=>void mine.reload()}>Проверить обращение без повтора</button>}
         <span className="note">Считаются только нарушения, подтверждённые модератором. Неподтверждённые споры никому не идут в минус.</span>
@@ -369,6 +391,10 @@ function AppealSession(){
             <div key={c.id} className="card">
               <div className="between"><b>{c.kindName} №{c.number}</b><span className={`pill ${c.status === 'open' ? 'warn' : 'good'}`}>{c.status === 'open' ? 'на рассмотрении' : 'решено'}</span></div>
               <span className="note">{c.title} · {fmtTime(c.createdAt)}</span>
+              {typeof c.text==='string'&&c.text.trim()&&<details>
+                <summary>Текст обращения №{c.number}</summary>
+                <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{c.text}</p>
+              </details>}
               {c.decisionName && <span>{c.decisionName}{c.decisionNote ? ` — ${c.decisionNote}` : ''}</span>}
             </div>
           ))}
@@ -387,45 +413,87 @@ function MyReviewsSession(){
   const fence=useWriteFence();
   const [open,setOpen]=useState<string|null>(null),[text,setText]=useState('');
   const [pending,setPending]=useState<{id:string;text:string}|null>(null),[sending,setSending]=useState(false),[message,setMessage]=useState('');
+  const [rejection,setRejection]=useState<{id:string;message:string}|null>(null);
+  const reviewButtons=useRef(new Map<string,HTMLButtonElement>()),editorRef=useRef<HTMLTextAreaElement>(null);
+  const reviewCheckRef=useRef<HTMLButtonElement>(null),reviewStatusRef=useRef<HTMLParagraphElement>(null);
+  const focusIntent=useRef<{goal:'editor'|'entry'|'check'|'status';id:string;from:HTMLElement}|null>(null);
+  const markFocus=(goal:'editor'|'entry'|'check'|'status',id:string,from:HTMLElement)=>{
+    if(document.activeElement===from)focusIntent.current={goal,id,from};
+  };
+  useEffect(()=>{
+    const respect=(e:FocusEvent)=>{
+      if(focusIntent.current&&e.target!==focusIntent.current.from&&e.target!==document.body)focusIntent.current=null;
+    };
+    document.addEventListener('focusin',respect);
+    return ()=>document.removeEventListener('focusin',respect);
+  },[]);
+  useLayoutEffect(()=>{
+    const focus=focusIntent.current;
+    if(!focus||sending||l.loading)return;
+    const target=focus.goal==='editor'?editorRef.current:focus.goal==='entry'?reviewButtons.current.get(focus.id):
+      focus.goal==='check'?reviewCheckRef.current:reviewStatusRef.current;
+    if(!target||document.activeElement!==focus.from&&document.activeElement!==document.body)return;
+    focusIntent.current=null;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'instant'});keepQueueControlVisible(target);
+  },[open,rejection,sending,message,l.loading]);
   const busy=sending||!!pending||l.loading||!!l.error;
   useEffect(()=>{
     if(!pending||sending||l.loading||!l.data)return;
     if(reviewEvidence(pending.id,l.data)){
+      if(focusIntent.current?.id===pending.id)focusIntent.current.goal='status';
       setMessage('У отзыва подтверждён статус «оспорен». Текст исходной отправки отдельно не подтверждён.');
       setPending(null);setOpen(null);setText('');
-    }else setMessage('Оспаривание не подтверждено текущим списком. Не повторяйте автоматически; проверьте мои обращения.');
+    }else{
+      if(focusIntent.current?.id===pending.id)focusIntent.current.goal='check';
+      setMessage('Оспаривание не подтверждено текущим списком. Не повторяйте автоматически; проверьте мои обращения.');
+    }
   },[pending,sending,l.loading,l.data]);
-  async function contest(id:string){
+  async function contest(id:string,origin:HTMLElement){
     if(fence.lock.current||!fence.current()||busy||navigator.onLine===false||open!==id||!l.data?.some(r=>r.id===id&&!r.disputed)||text.trim().length<5)return;
     const exact={id,text:text.trim()};
-    fence.lock.current=true;setSending(true);setPending(exact);setMessage('');
+    fence.lock.current=true;markFocus('status',id,origin);
+    setSending(true);setPending(exact);setMessage('');setRejection(null);
+    let reread=true;
     try{
       await post('/api/reviews/'+encodeURIComponent(id)+'/contest',{text:exact.text});
       if(fence.current())setMessage('Ответ получен. Проверяем статус исходного отзыва.');
-    }catch{if(fence.current())setMessage('Результат неизвестен. Проверяем отзыв без повторной отправки.');}
-    finally{if(fence.current()){await l.reload();if(fence.current())setSending(false);}fence.lock.current=false;}
+    }catch(error){
+      if(fence.current()){
+        if(rejectedContentWrite(error)){
+          reread=false;setPending(null);setRejection({id,message:error.message||'Оспаривание отклонено. Уточните текст.'});
+          if(focusIntent.current?.id===id)focusIntent.current.goal='editor';
+        }else setMessage('Результат неизвестен. Проверяем отзыв без повторной отправки.');
+      }
+    }finally{if(fence.current()){if(reread)await l.reload();if(fence.current()){
+      if(reread&&!l.data&&focusIntent.current?.id===id)focusIntent.current.goal='check';
+      setSending(false);
+    }}fence.lock.current=false;}
   }
   return (
     <main>
       <Back to="profile" label="Назад" />
       <div><h1>Отзывы обо мне</h1><div className="sub">Вес отзыва зависит от рейтинга автора. Оспоренный отзыв не идёт в рейтинг, пока модератор не решит.</div></div>
-      {message&&<p role="status">{message}</p>}
-      {pending&&!sending&&<div className="stack"><button type="button" className="btn ghost small" disabled={l.loading} onClick={()=>void l.reload()}>Проверить отзыв без повтора</button><a className="note" href="#/appeal">Мои обращения</a></div>}
+      {message&&<p ref={reviewStatusRef} tabIndex={-1} role="status">{message}</p>}
+      {pending&&!sending&&<div className="stack"><button ref={reviewCheckRef} type="button" className="btn ghost small" aria-disabled={l.loading} onClick={e=>{if(!l.loading){markFocus('status',pending.id,e.currentTarget);void l.reload();}}}>Проверить отзыв без повтора</button><a className="note" href="#/appeal">Мои обращения</a></div>}
       {!l.data ? <div className="stack"><Loading error={l.error}/>{l.error&&<button type="button" className="btn ghost small" onClick={()=>void l.reload()}>Повторить загрузку отзывов</button>}</div> : !l.data.length ? <div className="empty">Отзывов пока нет</div> : l.data.map((r: any) => (
-        <div key={r.id} className="card">
+        <div key={r.id} className="card" onFocus={e=>keepQueueControlVisible(e.target)}>
           <div className="between"><b>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</b><span className="note">{fmtTime(r.created_at)}</span></div>
           {r.text && <span>«{r.text}»</span>}
           {r.tags?.length > 0 && <span className="note">{r.tags.join(', ')}</span>}
           <span className="note">{r.author_name ?? 'Автор'}{r.disputed ? ' · оспорен, ждёт модератора' : ''}</span>
           {!r.disputed && (open === r.id ? (
             <div className="stack">
-              <textarea className="field" value={text} disabled={busy} maxLength={1000} onChange={(e)=>setText(e.target.value)} placeholder="Почему отзыв несправедлив"/>
+              <label className="stack"><span className="label">Причина оспаривания отзыва</span>
+                <textarea ref={editorRef} className="field" value={text} disabled={busy} maxLength={1000}
+                  aria-describedby={rejection?.id===r.id?'review-contest-error':undefined} onChange={e=>{setText(e.target.value);setRejection(null);}} placeholder="Почему отзыв несправедлив"/>
+              </label>
+              {rejection?.id===r.id&&<p id="review-contest-error" role="alert">{rejection.message}</p>}
               <div className="grid2">
-                <button className="btn small" disabled={busy||text.trim().length<5} onClick={()=>void contest(r.id)}>Оспорить</button>
-                <button className="btn ghost small" disabled={busy} onClick={()=>{setOpen(null);setText('');}}>Отмена</button>
+                <button className="btn small moderation-own-submit" disabled={busy||text.trim().length<5} onClick={e=>void contest(r.id,e.currentTarget)}>Оспорить</button>
+                <button className="btn ghost small" disabled={busy} onClick={e=>{markFocus('entry',r.id,e.currentTarget);setOpen(null);setText('');setRejection(null);}}>Отмена</button>
               </div>
             </div>
-          ) : <button className="btn ghost small" disabled={busy} onClick={()=>{setText('');setOpen(r.id);}}>Оспорить отзыв</button>)}
+          ) : <button ref={node=>{if(node)reviewButtons.current.set(r.id,node);else reviewButtons.current.delete(r.id);}}
+            className="btn ghost small" disabled={busy} onClick={e=>{markFocus('editor',r.id,e.currentTarget);setText('');setRejection(null);setOpen(r.id);}}>Оспорить отзыв</button>)}
         </div>
       ))}
     </main>

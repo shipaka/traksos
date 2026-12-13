@@ -1,0 +1,8 @@
+.app:not(.guest-app) .btn.moderation-own-submit:not(:disabled) {
+  color: #17212c; background: #fa8b39; border-color: #ffaf73;
+}
+@media(min-width:900px) {
+  .app[class*="role-"] .desktop-content .btn.moderation-own-submit:not(.ghost):not(.bad):not(.good):not([disabled]) {
+    color: #17212c!important;
+  }
+}
