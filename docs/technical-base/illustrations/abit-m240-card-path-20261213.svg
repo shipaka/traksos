@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="290" height="360" viewBox="0 0 290 360" role="img" aria-labelledby="title detail">
+<title id="title">Три разных записи о давлении топлива</title>
+<desc id="detail">SPN 94 FMI 1 описывает низкое давление в контуре подачи; SPN 94 FMI 4 — низкий сигнал его датчика; ламповый 133 относится к датчику давления в рампе. Карта чтения, не схема подключения.</desc>
+<rect width="290" height="360" rx="18" fill="#102238"/>
+<g font-family="system-ui,sans-serif">
+<text x="16" y="27" fill="#fff" font-size="17" font-weight="700">АБИТ M240 · топливо</text>
+<text x="16" y="49" fill="#bbd4e4" font-size="14">Что в действительности записано?</text>
+<rect x="14" y="64" width="262" height="80" rx="11" fill="#21446a"/>
+<text x="27" y="87" fill="#fff" font-size="16" font-weight="700">SPN 94 / FMI 1</text>
+<text x="27" y="109" fill="#e1eff8" font-size="14">Контур подачи топлива</text>
+<text x="27" y="130" fill="#e1eff8" font-size="14">Низкое давление</text>
+<rect x="14" y="151" width="262" height="80" rx="11" fill="#21446a"/>
+<text x="27" y="174" fill="#fff" font-size="16" font-weight="700">SPN 94 / FMI 4</text>
+<text x="27" y="196" fill="#e1eff8" font-size="14">Датчик давления подачи</text>
+<text x="27" y="217" fill="#e1eff8" font-size="14">Низкий сигнал, не давление</text>
+<rect x="14" y="238" width="262" height="80" rx="11" fill="#4a340e"/>
+<text x="27" y="261" fill="#ffead0" font-size="16" font-weight="700">Ламповый код 133</text>
+<text x="27" y="283" fill="#ffead0" font-size="14">Датчик давления рампы</text>
+<text x="27" y="304" fill="#ffead0" font-size="14">Другая система кодов</text>
+<text x="16" y="344" fill="#bbd4e4" font-size="14">Карта чтения, не распиновка</text>
+</g></svg>
