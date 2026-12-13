@@ -1,0 +1,26 @@
+id	group	variant	page	location	editorial_label
+prep-bbmo	configuration	BBMO-PK	18	смотри заказ	подготовка кузовщика; B2FF1X; опция
+engine-xc202	pass-through	VNL	19	сторона водителя, моторный отсек	XC202, группа проходных разъёмов
+engine-xc203	pass-through	VNL	19	сторона водителя, моторный отсек	XC203, группа проходных разъёмов
+engine-xc201	pass-through	VNL	19	сторона водителя, моторный отсек	XC201, группа проходных разъёмов
+engine-xc211	pass-through	VNL	19	сторона водителя, моторный отсек	XC211, группа проходных разъёмов
+engine-xc204	pass-through	VNL	19	сторона водителя, моторный отсек	XC204, группа проходных разъёмов
+bodylink-29	configuration	BBCHAS4	21	под задней частью кабины	29 контактов; проход в кабину
+aux-3	configuration	BBCHAS7	21	под задней частью кабины	3 контакта; вариант питания TBIOM, не BodyLink 29
+bodylink-03	light	BBCHAS4	22	BodyLink IV	контакт 3: стоп-сигнал
+bodylink-04	light	BBCHAS4	22	BodyLink IV	контакт 4: задние габариты и маркерные огни
+bodylink-05	light	BBCHAS4	22	BodyLink IV	контакт 5: сигнал заднего хода
+bodylink-06	light	BBCHAS4	22	BodyLink IV	контакт 6: левый поворот
+bodylink-07	light	BBCHAS4	22	BodyLink IV	контакт 7: правый поворот
+bodylink-17	light	BBCHAS4	22	BodyLink IV	контакт 17: индикация освещения кузова
+bodylink-27	light	BBCHAS4	22	BodyLink IV	контакт 27: левый поворот/стоп
+bodylink-29-pin	light	BBCHAS4	22	BodyLink IV	контакт 29: правый поворот/стоп
+bodylink-21	hold	BBCHAS4	22	BodyLink IV	контакт 21: в таблице прочерк, назначения нет
+bodylink-22	hold	BBCHAS4	22	BodyLink IV	контакт 22: в таблице прочерк, назначения нет
+bodylink-28	hold	BBCHAS4	22	BodyLink IV	контакт 28: в таблице прочерк, назначения нет
+aux-none	configuration	UAUXSW	24	смотри заказ	EAXZ1X; без проводки дополнительных выключателей
+aux-switch-2	configuration	AUXSW-2	24	приборная панель	EAXB1X; проводка на два выключателя
+aux-switch-4	configuration	AUXSW-4	24	приборная панель	EAXC3X; проводка на четыре выключателя
+rp1226-dash	locator	RP1226	27	за панелью	разъём оборудования автопарка
+rp1226-overhead	locator	RP1226	27	верхняя панель кабины	второй разъём оборудования автопарка
+bbm-dash	locator	BBM	62	правая часть панели	модуль кузовщика; позиция по рисунку, не распиновка

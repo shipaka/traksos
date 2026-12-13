@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 454" role="img" aria-labelledby="t d">
+<title id="t">Hyva: клапаны, баки и фильтры</title><desc id="d">Карта поиска по артикулу; отдельные ветки для клапана, бака и обратного фильтра. Связи по точным номерам, не схема трубопроводов.</desc>
+<rect width="360" height="454" rx="18" fill="#0c1a28"/>
+<g font-family="system-ui,sans-serif" fill="#eff8ff">
+<text x="20" y="34" font-size="20" font-weight="700">HYVA · клапаны и баки</text>
+<text x="20" y="56" font-size="14" fill="#a9c8dd">Сверить полный артикул</text>
+<path d="M37 113v204m0-156h14m-14 76h14m-14 76h14" fill="none" stroke="#52c0dd" stroke-width="2"/>
+<rect x="20" y="77" width="320" height="39" rx="10" fill="#13465d"/>
+<text x="32" y="102" font-size="16" font-weight="700">Номер изделия → своя ветка</text>
+<rect x="51" y="130" width="289" height="64" rx="10" fill="#182e42"/>
+<text x="64" y="155" font-size="16" font-weight="700">Клапан · HT 1150 / 1220</text>
+<text x="64" y="178" font-size="14" fill="#afd2e7">HT 2220 — уточнить исполнение</text>
+<rect x="51" y="206" width="289" height="64" rx="10" fill="#182e42"/>
+<text x="64" y="231" font-size="16" font-weight="700">Бак · SM / CM / RM</text>
+<text x="64" y="254" font-size="14" fill="#afd2e7">Отдельно — номер комплекта</text>
+<rect x="51" y="282" width="289" height="64" rx="10" fill="#182e42"/>
+<text x="64" y="307" font-size="16" font-weight="700">Обратный фильтр</text>
+<text x="64" y="330" font-size="14" fill="#afd2e7">Корпус, плита, сменный элемент</text>
+<rect x="20" y="368" width="320" height="67" rx="10" fill="#403523"/>
+<text x="32" y="394" font-size="15" font-weight="700" fill="#ffdb9c">Равная длина ≠ один фильтр</text>
+<text x="32" y="418" font-size="14" fill="#ffedcd">Это карта поиска, не схема портов.</text>
+</g></svg>
