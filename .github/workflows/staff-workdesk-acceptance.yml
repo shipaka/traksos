@@ -24,6 +24,7 @@ on:
       - 'e2e/ops-queue-focus-20261211.mjs'
       - 'e2e/dispatcher-container-20261212.mjs'
       - 'e2e/dispatcher-window-20261213.mjs'
+      - 'e2e/dispatcher-stage-start-20261213.mjs'
       - 'web/src/screens/DispatcherDesk.tsx'
       - 'web/src/screens/dispatcherDesk.css'
       - 'e2e/techbase-retry-focus-20261211.mjs'
@@ -143,3 +144,4 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           bash scripts/ci-wait-health.sh "$pid" /tmp/dispatcher-acceptance.log 120 38126
           node --import tsx e2e/dispatcher-window-20261213.mjs
+          node --import tsx e2e/dispatcher-stage-start-20261213.mjs
