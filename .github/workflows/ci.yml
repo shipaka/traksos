@@ -177,6 +177,7 @@ jobs:
           node e2e/support-diagnostic-thread-20261130.mjs
           node e2e/support-diagnostic-origin-20261130.mjs
           node e2e/notification-history-pagination.mjs
+          node e2e/calendar-read-recovery-20261213.mjs
           node e2e/public-service-routing.mjs
           node e2e/public-map-directory-20261211.mjs
           node e2e/legacy-guest-deeplinks.mjs
@@ -218,6 +219,7 @@ jobs:
           node e2e/sos-regional-pricing.mjs e2e/shots
           node e2e/sos-planned-entry.mjs
           node e2e/archived-order-chat.mjs e2e/shots
+          node e2e/client-archive-keyboard-return-20261213.mjs
           node e2e/client-order-sections.mjs e2e/shots
           # Verified production private-read hook, real customer account-switch UI and order chat.
           node e2e/client-private-read-20261124.mjs

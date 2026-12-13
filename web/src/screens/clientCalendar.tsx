@@ -1,4 +1,4 @@
-import { useEffect,useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import { get } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { go, Loading } from '../ui.tsx';
@@ -26,10 +26,24 @@ function today(){
   const part=(name:string)=>parts.find(p=>p.type===name)?.value??'';
   return part('year')+'-'+part('month')+'-'+part('day');
 }
-function validDay(day:string){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<'1900-01-01'||day>'9999-12-24')return false;
+function validDay(day:string,max='9999-12-24'){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<'1900-01-01'||day>max)return false;
   const t=Date.parse(day+'T00:00:00Z');
   return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===day;
+}
+function readCalendarResponse(value:unknown,from:string,to:string):CalendarResponse{
+  const c=value as CalendarResponse|null;
+  const inRange=(day:unknown)=>typeof day==='string'&&validDay(day,'9999-12-30')&&day>=from&&day<=to;
+  const isText=(v:unknown)=>typeof v==='string'&&v.length>0;
+  if(!c||c.timezone!==TZ||c.from!==from||c.to!==to||typeof c.truncated!=='boolean'||!Array.isArray(c.items)
+    ||c.items.some(item=>!item||!isText(item.id)||!inRange(item.day)
+      ||(item.kind!=='service'&&(item.kind!=='roadside'||!isText(item.order_id))))
+    ||(c.maintenanceDates!==undefined&&(!c.maintenanceDates||typeof c.maintenanceDates.truncated!=='boolean'
+      ||!Array.isArray(c.maintenanceDates.items)||c.maintenanceDates.items.some(item=>!item||!isText(item.id)
+        ||!isText(item.vehicle_id)||!inRange(item.day)||(item.kind!=='maintenance'&&item.kind!=='inspection'))))){
+    throw new Error('Получен неполный ответ календаря');
+  }
+  return c;
 }
 function shift(day:string,amount:number){return new Date(Date.parse(day+'T00:00:00Z')+amount*DAY).toISOString().slice(0,10);}
 function dateLabel(day:string){return dayFormatter.format(new Date(day+'T00:00:00Z'));}
@@ -75,10 +89,25 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
   useEffect(()=>{
     if(date!==from)window.location.replace('#/'+route+'/'+from+(single?'/day':''));
   },[date,from,route,single]);
+  const scope='calendar:'+as+':'+userId+':'+from+':'+to;
   const calendar=usePrivateRead<CalendarResponse>(
-    ()=>get('/api/'+as+'/calendar?from='+from+'&to='+to),
-    'calendar:'+as+':'+userId+':'+from+':'+to,
-    e=>['order','booking','fleet','reservation'].includes(e.type));
+    async()=>readCalendarResponse(await get('/api/'+as+'/calendar?from='+from+'&to='+to),from,to),
+    scope,e=>['order','booking','fleet','reservation'].includes(e.type)
+      ||(e.type==='connection_restored'&&e.reconnected===true));
+  const pendingRef=useRef<{scope:string;retry:boolean}|null>(null);
+  const [manual,setManual]=useState<typeof pendingRef.current>(null);
+  const busy=calendar.loading||manual?.scope===scope;
+  const retry=Boolean(calendar.error||(manual?.scope===scope&&manual.retry));
+  const readCalendar=()=>{
+    if(calendar.loading||pendingRef.current?.scope===scope)return;
+    const run={scope,retry:Boolean(calendar.error)};
+    pendingRef.current=run;
+    setManual(run);
+    void calendar.reload().finally(()=>{
+      if(pendingRef.current===run)pendingRef.current=null;
+      setManual(active=>active===run?null:active);
+    });
+  };
   const select=(day:string)=>{if(validDay(day))go(pathFor(day));};
   const items=calendar.data?.items??[];
   const maintenance=performer?[]:(calendar.data?.maintenanceDates?.items??[]);
@@ -114,10 +143,11 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
         <button className="btn ghost small" type="button" disabled={!validDay(shift(from,days))} onClick={()=>select(shift(from,days))}>{single?'День →':'7 дней →'}</button>
       </div>
       <p className="note">{dateLabel(from)}{!single?' — '+dateLabel(to):''}</p>
-      <button className="btn ghost small" type="button" onClick={()=>{void calendar.reload();}}>Обновить календарь</button>
-      {calendar.error?<div role="alert" className="stack"><b>Не удалось загрузить календарь</b>
-        <button className="btn ghost small" type="button" onClick={()=>{void calendar.reload();}}>Повторить загрузку календаря</button></div>
-      :calendar.loading?<Loading/>
+      {calendar.error&&<p role="alert"><b>Не удалось загрузить календарь</b></p>}
+      <button className="btn ghost small" type="button" aria-disabled={busy} onClick={readCalendar}>
+        {retry?'Повторить загрузку календаря':'Обновить календарь'}
+      </button>
+      {calendar.loading?<Loading/>
       :calendar.data&&<>
         {calendar.data.truncated&&<p role="status" className="note">Показаны первые 500 записей. {single?'Часть записей не вошла в список; проверьте конкретную заявку в истории.':'Выберите режим «День», чтобы сузить период.'}</p>}
         {!performer&&calendar.data.maintenanceDates?.truncated&&<p role="status" className="note">Показаны первые 500 сроков обслуживания. Сузьте период или откройте гараж.</p>}
@@ -125,7 +155,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
           <h3>{dateLabel(day)}</h3>
           <div className="rows">{items.filter(item=>item.day===day).map(item=><a key={item.kind+':'+item.id}
             href={item.kind==='service'?'#/booking/'+item.id:'#/order/'+item.order_id}
-            className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap'}}>
+            className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap',scrollMarginBlock:'80px'}}>
             <div className="stack" style={{gap:4,minWidth:0,overflowWrap:'anywhere'}}>
               <b>№{item.number} · {item.kind==='service'?'СТО: '+(NEEDS[item.service]??'Ремонт'):(SERVICES[item.service]?.name??'Выезд')}</b>
               <span className="note">{[item.brand,item.model].filter(Boolean).join(' ')||'Автомобиль не указан'}</span>
@@ -134,7 +164,7 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
             </div>
             <span className={'pill '+(item.confirmation==='confirmed'?'good':'')}>{stateNames[item.confirmation]??'Статус уточняется'}</span>
           </a>)}{maintenance.filter(item=>item.day===day).map(item=><a key={'due:'+item.id}
-            href={'#/garage/'+item.vehicle_id} className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap'}}>
+            href={'#/garage/'+item.vehicle_id} className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap',scrollMarginBlock:'80px'}}>
             <div className="stack" style={{gap:4,minWidth:0,overflowWrap:'anywhere'}}>
               <b>{item.kind==='maintenance'?'Срок ТО':'Срок техосмотра'}</b>
               <span className="note">{[item.brand,item.model].filter(Boolean).join(' ')||'Автомобиль'}</span>
