@@ -1,0 +1,24 @@
+name: Warranty claim browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'web/src/screens/warrantyClaims.tsx'
+      - 'e2e/warranty-rejection-timeline-20261213.mjs'
+      - '.github/workflows/warranty-browser-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  warranty-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - run: node e2e/warranty-rejection-timeline-20261213.mjs
