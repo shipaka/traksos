@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="514" viewBox="0 0 320 514" role="img" aria-labelledby="t d">
+<title id="t">Редакторский указатель ABS WABCO D для Iveco LA</title>
+<desc id="d">Группы 95 карточек с указателями в таблице ET-TN-440-24v32. Не схема подключения.</desc>
+<rect width="320" height="514" rx="14" fill="#121c28"/>
+<g font-family="system-ui, sans-serif">
+<rect x="14" y="15" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="37" fill="#ffd198" font-size="16" font-weight="650">Iveco LA · ABS WABCO D</text>
+<text x="25" y="55" fill="#d2dfec" font-size="13" font-weight="410">ET-TN-440-24v32 · страницы 1–2</text>
+<rect x="14" y="91" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="113" fill="#d3efff" font-size="16" font-weight="650">Датчики колёс · 48 карточек</text>
+<text x="25" y="131" fill="#d2dfec" font-size="13" font-weight="410">OEM HEX 40B01–40B04</text>
+<rect x="14" y="167" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="189" fill="#d3efff" font-size="16" font-weight="650">Модуляторы · 12 карточек</text>
+<text x="25" y="207" fill="#d2dfec" font-size="13" font-weight="410">OEM HEX 40B07–40B0A</text>
+<rect x="14" y="243" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="265" fill="#d3efff" font-size="16" font-weight="650">Ретардер и сеть · 11 карточек</text>
+<text x="25" y="283" fill="#d2dfec" font-size="13" font-weight="410">OEM HEX 40B0D, 40BE7</text>
+<rect x="14" y="319" width="292" height="61" rx="9" fill="#1e2d3e"/>
+<text x="25" y="341" fill="#d3efff" font-size="16" font-weight="650">Другие строки ABS · 24 карточки</text>
+<text x="25" y="359" fill="#d2dfec" font-size="13" font-weight="410">Точный номер строки есть в указателе</text>
+<rect x="14" y="395" width="292" height="68" rx="9" fill="#1e2d3e"/>
+<text x="25" y="417" fill="#ffd198" font-size="16" font-weight="650">Два редакционных исключения</text>
+<text x="25" y="435" fill="#d2dfec" font-size="13" font-weight="410">40BE7 / FMI 09 — две строки</text>
+<text x="25" y="453" fill="#d2dfec" font-size="13" font-weight="410">40B16 / FMI 08 — не добавлен</text>
+<text x="25" y="489" fill="#b9cede" font-size="13">Указатель, не схема подключения</text>
+</g></svg>
