@@ -1,0 +1,365 @@
+{
+  "schema": 1,
+  "kind": "editorial_primary_archive_locator_review",
+  "publish": false,
+  "vehicleApplicability": "not_validated",
+  "sourceArtworkReuse": "not_cleared",
+  "sources": {
+    "MC-10201880-0001": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "designation": "SD-13-47672A, 08/2021 · MC Gen 2",
+      "pdfSha256": "9c685e5977abeca4414bad14a7175acdadecde7e1f78cded1704e40e0a16ca40",
+      "pages": 60,
+      "contentReuse": "not_cleared",
+      "editorialCaution": "cover_supported_by_manufacturer_index_footer_conflicts",
+      "coverPage": 1,
+      "conflictingFooterPage": 60
+    },
+    "SB-10056376-6665": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf",
+      "designation": "CB14-L-001 / V1403, 08/2014",
+      "pdfSha256": "9c5e9b3837ecdde531b23191d30705a56daecaf555b261e17d8e5117a5cd03cd",
+      "pages": 6,
+      "contentReuse": "not_cleared"
+    },
+    "MC-11001117-0001": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11001117-0001.pdf",
+      "designation": "SB18-L-002C, 05/2024",
+      "pdfSha256": "5188140b608c81dedfef8d31de02b4c81e02b42316860d6b7f264ecb291b092c",
+      "pages": 2,
+      "contentReuse": "not_cleared"
+    },
+    "MC-10162991-9999": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10162991-9999.pdf",
+      "designation": "SB18-N-001A, 05/2019",
+      "pdfSha256": "add22f197a9f482f6af6c53a0c9a39041e38b4ba3f424cf8acdb9e36565f58cb",
+      "pages": 12,
+      "contentReuse": "not_cleared"
+    },
+    "MC-10183884-9999": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10183884-9999.pdf",
+      "designation": "CB16-J-001 / V1602, 02/2016",
+      "pdfSha256": "d76a19d80673482b6502a628d4a1348acbc40ec9cac171545fdf749e5926d15f",
+      "pages": 4,
+      "contentReuse": "not_cleared"
+    }
+  },
+  "separateScopeNotes": {
+    "bendix2021Catalog": "https://www.bendixvrc.com/itemDisplay.asp?documentID=7635#page=5",
+    "bendix2026ComparisonOnly": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11037413-0001.pdf",
+    "bendix2026Scope": "separate_revision_mc_and_lite_do_not_inherit_2021_rows",
+    "bendixAliases": "same_blink_or_j1587_can_point_to_multiple_internal_hex_rows_do_not_auto_resolve",
+    "isuzuV1403": "conditional_secondary_mention_does_not_make_an_independent_campaign_entry"
+  },
+  "summary": {
+    "files": 2,
+    "sourceDocuments": 5,
+    "verifiedLocators": 18,
+    "bendixTableLocators": 9,
+    "isuzuContextLocators": 8,
+    "isuzuConditionalMentions": 1,
+    "published": 0
+  },
+  "rows": [
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 0,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 18,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 1,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 18,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 2,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 18,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 3,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 18,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 9,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 21,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 10,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 21,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 11,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 22,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 12,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 22,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "rowIndex": 13,
+      "sourceBlob": "d9edf27479b18c2d2f23068d2c389fce77c987c4",
+      "document": "MC-10201880-0001",
+      "page": 22,
+      "scope": [
+        "bendix-tabs6-advanced-mc.json",
+        "BENDIX",
+        "OEM",
+        "TRAILER ABS",
+        "TABS-6 ADVANCED MC (SD-13-47672A)"
+      ],
+      "evidence": "exact_archive_table_row"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 24,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "MC-10183884-9999",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "ECM REFERENCE",
+        "N-SERIES NA 2016 MY 4HK1 / V1602"
+      ],
+      "evidence": "document_context_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 25,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "MC-10162991-9999",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "ECM REFERENCE",
+        "N-SERIES NA 2011-2018 MY 4HK1 / SB18-N-001A"
+      ],
+      "evidence": "document_context_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 26,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "SB-10056376-6665",
+      "page": 2,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "ECM REFERENCE",
+        "N-SERIES NA 2011 MY 4HK1 SCR / V1403"
+      ],
+      "evidence": "conditional_cross_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 27,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "MC-11001117-0001",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "DCU REFERENCE",
+        "N-SERIES NA 2016-2019 MY 4HK1 / SB18-L-002C"
+      ],
+      "evidence": "document_context_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 28,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "SB-10056376-6665",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "DCU REFERENCE",
+        "N-SERIES NA 2011 MY 4HK1 SCR / V1403"
+      ],
+      "evidence": "document_context_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 29,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "SB-10056376-6665",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "DCU REFERENCE",
+        "N-SERIES NA 2011 MY 4HK1 SCR / V1403"
+      ],
+      "evidence": "document_context_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 30,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "SB-10056376-6665",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "DCU REFERENCE",
+        "N-SERIES NA 2011 MY 4HK1 SCR / V1403"
+      ],
+      "evidence": "document_context_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 31,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "SB-10056376-6665",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "DCU REFERENCE",
+        "N-SERIES NA 2011 MY 4HK1 SCR / V1403"
+      ],
+      "evidence": "document_context_mention"
+    },
+    {
+      "file": "isuzu-4hk1-cards.json",
+      "rowIndex": 32,
+      "sourceBlob": "8fe6c17e7e7c6f5a1c638d6b15f58d7fe97f8de3",
+      "document": "SB-10056376-6665",
+      "page": 1,
+      "scope": [
+        "isuzu-n-series-4hk1-na.json",
+        "ISUZU",
+        "OEM",
+        "DCU REFERENCE",
+        "N-SERIES NA 2011 MY 4HK1 SCR / V1403"
+      ],
+      "evidence": "document_context_mention"
+    }
+  ],
+  "ambiguityGroups": [
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "format": "blink_and_j1587",
+      "rowIndices": [
+        2,
+        3
+      ],
+      "resolution": "show_separate_existing_hex_rows"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "format": "j1587",
+      "rowIndices": [
+        9,
+        10
+      ],
+      "resolution": "show_separate_existing_hex_rows"
+    },
+    {
+      "file": "bendix-tabs6-advanced-mc-cards.json",
+      "format": "j1587",
+      "rowIndices": [
+        11,
+        12,
+        13
+      ],
+      "resolution": "show_separate_existing_hex_rows"
+    }
+  ]
+}

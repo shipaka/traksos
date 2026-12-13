@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="490" viewBox="0 0 360 490" role="img" aria-labelledby="title description">
+<title id="title">N-Series · источник кода</title><desc id="description">Isuzu · редакторская карта. Навигация к источникам без данных установки.</desc>
+<rect width="360" height="490" rx="18" fill="#081827"/>
+<text x="20" y="29" fill="#a5c8e4" font-family="DejaVu Sans,sans-serif" font-size="12" font-weight="700">TRAKSOS · ТЕХБАЗА / MINI</text>
+<text x="20" y="57" fill="#f3f8fc" font-family="DejaVu Sans,sans-serif" font-size="19" font-weight="700">N-Series · источник кода</text>
+<text x="20" y="78" fill="#b9cddd" font-family="DejaVu Sans,sans-serif" font-size="12">Isuzu · редакторская карта</text>
+<rect x="17" y="96" width="326" height="76" rx="10" fill="#102b41" stroke="#416789"/>
+<circle cx="37" cy="118" r="11" fill="#ff994e"/><text x="37" y="122" text-anchor="middle" fill="#0b1c2a" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="11">1</text>
+<text x="55" y="122" fill="#f0f7ff" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700">2011 · 4HK1 с SCR</text>
+<text x="55" y="139" fill="#d1e4f6" font-family="DejaVu Sans,sans-serif" font-size="12" font-weight="400">V1403 / CB14-L-001</text>
+<text x="55" y="156" fill="#b7cfdf" font-family="DejaVu Sans,sans-serif" font-size="11" font-weight="400">Основные и связанные упоминания</text>
+<path d="M37 171 v13 m-4 -5 4 5 4 -5" fill="none" stroke="#ff994e" stroke-width="1.8"/>
+<rect x="17" y="187" width="326" height="76" rx="10" fill="#102b41" stroke="#416789"/>
+<circle cx="37" cy="209" r="11" fill="#ff994e"/><text x="37" y="213" text-anchor="middle" fill="#0b1c2a" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="11">2</text>
+<text x="55" y="213" fill="#f0f7ff" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700">2016 · отдельная кампания</text>
+<text x="55" y="230" fill="#d1e4f6" font-family="DejaVu Sans,sans-serif" font-size="12" font-weight="400">V1602 / CB16-J-001</text>
+<text x="55" y="247" fill="#b7cfdf" font-family="DejaVu Sans,sans-serif" font-size="11" font-weight="400">Год выпуска не подтверждает участие</text>
+<path d="M37 262 v13 m-4 -5 4 5 4 -5" fill="none" stroke="#ff994e" stroke-width="1.8"/>
+<rect x="17" y="278" width="326" height="76" rx="10" fill="#102b41" stroke="#416789"/>
+<circle cx="37" cy="300" r="11" fill="#ff994e"/><text x="37" y="304" text-anchor="middle" fill="#0b1c2a" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="11">3</text>
+<text x="55" y="304" fill="#f0f7ff" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700">Два сервисных бюллетеня</text>
+<text x="55" y="321" fill="#d1e4f6" font-family="DejaVu Sans,sans-serif" font-size="12" font-weight="400">SB18-N-001A · 2011–2018</text>
+<text x="55" y="338" fill="#b7cfdf" font-family="DejaVu Sans,sans-serif" font-size="11" font-weight="400">SB18-L-002C · 2016–2019</text>
+<path d="M37 353 v13 m-4 -5 4 5 4 -5" fill="none" stroke="#ff994e" stroke-width="1.8"/>
+<rect x="17" y="369" width="326" height="76" rx="10" fill="#102b41" stroke="#416789"/>
+<circle cx="37" cy="391" r="11" fill="#ff994e"/><text x="37" y="395" text-anchor="middle" fill="#0b1c2a" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="11">4</text>
+<text x="55" y="395" fill="#f0f7ff" font-family="DejaVu Sans,sans-serif" font-size="14" font-weight="700">Только навигация</text>
+<text x="55" y="412" fill="#d1e4f6" font-family="DejaVu Sans,sans-serif" font-size="12" font-weight="400">Не схема и не инструкция</text>
+<text x="55" y="429" fill="#b7cfdf" font-family="DejaVu Sans,sans-serif" font-size="11" font-weight="400">Права и применимость на сверке</text>
+<text x="20" y="473" fill="#a5c8e4" font-family="DejaVu Sans,sans-serif" font-size="11">Редакторский экземпляр · не для публикации</text></svg>
