@@ -21,3 +21,23 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
  if(!filter&&!code.trim())return 'Введите точный код ошибки.';
  return '';
 }
+
+export function materialSearchMatches(query:string,material:{
+ title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
+}):boolean{
+ const normalize=(text:string)=>text.trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ');
+ return normalize([material.title,material.system,material.source,...material.models,material.vehicleMake,material.componentMake].filter(Boolean).join(' ')).includes(normalize(query));
+}
+
+// A model match alone is not a match for the selected system. Keep every
+// published association, but never turn an absent group/system into a match.
+export function dtcAssociationPrefix(vehicleFiltered:boolean,vehicleMatches:boolean,associationSystem:string,
+ groupSelected:boolean,selectedSystem:string|null|undefined):string{
+ if(vehicleFiltered&&!vehicleMatches)return 'Другая применимость: ';
+ if(!groupSelected)return vehicleFiltered?'Совпадает с условиями: ':'';
+ const model=vehicleFiltered?'Совпадает с моделью; ':'';
+ if(selectedSystem===undefined)return model+'выбранная группа недоступна: ';
+ if(!associationSystem.trim()||selectedSystem===null)return model+'система не подтверждена: ';
+ if(associationSystem.trim()!==selectedSystem.trim())return model+'другая система: ';
+ return vehicleFiltered?'Совпадает с моделью и выбранной системой: ':'Выбранная система: ';
+}
