@@ -194,3 +194,5 @@ if(failed.length)console.error(JSON.stringify(failed,null,2));
 assert.deepEqual(failed,[],'Exact partner queue regressions failed');
 console.log('PASS partner archive: '+results.length+' browser groups; scoped return, out-of-range messages, retry, missing row and late focus');
 
+
+await import('./partner-workdesk-explicit-retry-20261213.mjs');

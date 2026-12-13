@@ -1,4 +1,5 @@
 import {normalizeHandoffCode} from './warrantyCourierQa20261210.ts';
+import {useExplicitQueueRetry} from './explicitQueueRetry20261213.ts';
 import {useDetailRetryFocus} from './detailRetryFocus20261212.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {keepPartnerSearchVisible} from './partnerQueueSearchFocus20261211.ts';
@@ -107,7 +108,8 @@ function CourierJobLink({job,focus=false,onOpen}:{job:CourierJob;focus?:boolean;
     </div>
     <div className="courier-trip-address"><b>⌖</b><span>{job.deliveryAddress||'Адрес в заявке ещё не указан'}</span></div>
     <CourierProgress status={job.status}/>
-    <a className="courier-primary" href={url} onClick={onOpen}>Открыть доставку <span aria-hidden="true">›</span></a>
+    <a className="courier-primary" href={url} onClick={onOpen} data-courier-home-result={focus||undefined}
+      onFocus={e=>{if(focus)keepQueueControlVisible(e.currentTarget);}}>Открыть доставку <span aria-hidden="true">›</span></a>
   </article>;
 }
 type QueueView=CourierQueueView;
@@ -202,20 +204,31 @@ export function CourierDesk({section='home'}:{section?:'home'|'jobs'|'chat'}={})
 function CourierDeskHome({section}:{section:'home'|'chat'}){
 
   const tasks=useCourierQueueRead<CourierJob>('active',1,'');
+  const results=useRef<HTMLElement>(null);
+  const statusHeading=useRef<HTMLHeadingElement>(null);
+  const manual=useExplicitQueueRetry(section,tasks.loading,!!tasks.data,tasks.error,tasks.reload,
+    ()=>results.current?.querySelector<HTMLElement>('[data-courier-home-result]')??statusHeading.current);
+  const unresolved=tasks.error||manual.retrying&&!tasks.data;
+  const retryMessage=unresolved?<section className="courier-trip" role={manual.retrying?'status':'alert'}>
+    {manual.retrying?'Повторно загружаем доставки…':'Не удалось загрузить доставки'}
+    <button className="courier-primary" type="button" aria-disabled={manual.retrying||undefined} onClick={manual.retry}
+      onFocus={e=>keepQueueControlVisible(e.currentTarget)}>Повторить</button>
+  </section>:null;
   // A failed refresh must not present previous delivery addresses as current.
   const list=tasks.error?[]:tasks.data?.items??[];
   const active=list.filter(j=>CURRENT.has(j.status));
   const current=active[0];
   const packages=tasks.data?.totalUnits??null;
   const activeCount=tasks.data?.total??null;
-  return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
+  return <main ref={results} className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b><span className="courier-role-parcel" aria-hidden="true"><CourierParcelGlyph/></span> Курьер TrakSOS</b><CourierStatusSwitch/></div>
-    <h1>{section==='chat'?'Связь по доставкам':'Рабочий стол'}</h1>
+    <h1 ref={statusHeading} tabIndex={-1}>{section==='chat'?'Связь по доставкам':'Рабочий стол'}</h1>
     {section==='chat'?<>
       <p className="courier-muted">Сообщения с получателем пока не подключены. Вопросы по доставке решает поддержка TrakSOS — без раскрытия личных телефонов.</p>
       <a href="#/support" className="courier-primary">Открыть обращения в поддержку</a>
-      {tasks.error?<section className="courier-trip" role="alert">Не удалось загрузить доставки <button type="button" className="courier-primary" onClick={tasks.reload}>Повторить</button></section>:!tasks.data?<p role="status">Загружаем доставки…</p>:active.length===0?<p>Назначенных доставок нет.</p>:null}
-      {active.map(j=><a className="courier-list-row" href={'#/courier/jobs/'+encodeURIComponent(j.id)} key={j.id}>
+      {retryMessage??(!tasks.data?<p role="status">Загружаем доставки…</p>:active.length===0?<p>Назначенных доставок нет.</p>:null)}
+      {active.map(j=><a className="courier-list-row" href={'#/courier/jobs/'+encodeURIComponent(j.id)} key={j.id}
+        data-courier-home-result onFocus={e=>keepQueueControlVisible(e.currentTarget)}>
         Доставка №{j.orderNumber} · {STATUS[j.status]} <span aria-hidden="true">›</span></a>)}
       {!tasks.error&&tasks.data&&(activeCount??0)>active.length&&<a href="#/courier/jobs" className="courier-list-row">Все активные доставки · {activeCount}</a>}
     </>:<>
@@ -224,16 +237,13 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
         <a href="#/courier/jobs"><small>Посылки</small><strong>{packages??'—'}</strong></a>
         <a href="#/courier/jobs"><small>Остановки</small><strong>{activeCount??'—'}</strong></a>
       </div>}
-      {(!tasks.data||tasks.error)?<section className="courier-trip" role={tasks.error?'alert':undefined}>
-        <b>{tasks.error?'Не удалось загрузить доставки':'Загружаем текущие доставки…'}</b>
-        {tasks.error&&<button className="courier-primary" type="button" onClick={tasks.reload}>Повторить</button>}
-      </section>:
+      {retryMessage??(!tasks.data?<section className="courier-trip" role="status"><b>Загружаем текущие доставки…</b></section>:
         current
           ? <><CourierJobLink job={current} focus/>
              {(activeCount??0)>1&&<a className="courier-list-row" href="#/courier/jobs">
                Ещё остановки · {(activeCount??0)-1} <span aria-hidden="true">›</span></a>}</>
           : <section className="courier-trip"><b>Назначенных доставок нет</b>
-              <p>Новые доставки появятся здесь после назначения диспетчером. Нет выдуманных маршрутов без назначенной доставки.</p></section>}
+              <p>Новые доставки появятся здесь после назначения диспетчером. Нет выдуманных маршрутов без назначенной доставки.</p></section>)}
       {current&&section==='home'&&directions(current.deliveryAddress)&&
         <div className="courier-main-actions">
           <AddressNavigation address={current.deliveryAddress} className="courier-navigation"/>
