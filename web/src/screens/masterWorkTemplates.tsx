@@ -83,6 +83,13 @@ function ForSession({token}:{token:string}){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const focusRead=useRef<string|null>(null);
+  useEffect(()=>{
+    if(busy||pending||!focusRead.current)return;
+    const id=focusRead.current;
+    focusRead.current=null;
+    document.getElementById(id)?.focus();
+  });
   const active=useRef(true),running=useRef(false);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
   const valid=()=>active.current&&getToken()===token;
@@ -98,14 +105,14 @@ function ForSession({token}:{token:string}){
   async function loadRows(){const data=list(await get<unknown>(path));if(valid())setRows(data);}
   async function load(){
     if(pending||running.current||!canDiscard()||!begin())return;
-    try{await loadRows();if(valid()){setRefreshNeeded(false);reset();setHistory(null);setHistoryRetry(null);}}
-    catch{if(valid()){setRows(null);setArchivePage(null);setHistory(null);reset();setError('Не удалось загрузить шаблоны. Повторите запрос.');}}
+    try{await loadRows();if(valid()){focusRead.current="work-templates-active-title";setRefreshNeeded(false);reset();setHistory(null);setHistoryRetry(null);}}
+    catch{if(valid()){focusRead.current='work-templates-load';setRows(null);setArchivePage(null);setHistory(null);reset();setError('Не удалось загрузить шаблоны. Повторите запрос.');}}
     finally{end();}
   }
   async function refreshListOnly(){
     if(pending||running.current||!valid())return;
     running.current=true;setBusy(true);setError('');
-    try{await loadRows();if(valid())setRefreshNeeded(false);}
+    try{await loadRows();if(valid()){focusRead.current=dirty()?"work-templates-editor-title":"work-templates-active-title";setRefreshNeeded(false);}}
     catch(e){if(valid()){
       if(e instanceof ApiError&&[401,403].includes(e.status)){setRows(null);setArchivePage(null);setHistory(null);setHistoryRetry(null);setArchiveRetry(null);reset();setRefreshNeeded(false);}
       else{setRefreshNeeded(true);setError('Список не обновился. Повторите только чтение.');}
@@ -123,11 +130,11 @@ function ForSession({token}:{token:string}){
       if(items.some((r,i)=>!r.archived||(i>0&&r.templateId.toLowerCase()<=items[i-1].templateId.toLowerCase())||
         (after!==undefined&&r.templateId.toLowerCase()<=after.toLowerCase()))||
         (x.nextAfter!==null&&(!items.length||x.nextAfter!==items[items.length-1].templateId)))throw Error('invalid response');
-      if(valid()){setArchivePage({items,next:x.nextAfter as string|null});setArchiveCursors(cursors);setArchiveRetry(null);setHistory(old=>old?.source==='archive'?null:old);setHistoryRetry(old=>old?.source==='archive'?null:old);}
+      if(valid()){focusRead.current="work-templates-archive-title";setArchivePage({items,next:x.nextAfter as string|null});setArchiveCursors(cursors);setArchiveRetry(null);setHistory(old=>old?.source==='archive'?null:old);setHistoryRetry(old=>old?.source==='archive'?null:old);}
     }catch(e){if(valid()){
       if(e instanceof ApiError&&[401,403].includes(e.status)){setArchivePage(null);setHistory(null);setRows(null);setArchiveRetry(null);setHistoryRetry(null);reset();}
-      else if(e instanceof ApiError&&(e.status===0||e.status>=500)){setArchiveRetry({after,cursors});}
-      else {setArchivePage(null);setHistory(old=>old?.source==='archive'?null:old);setArchiveRetry(null);}
+      else if(e instanceof ApiError&&(e.status===0||e.status>=500)){focusRead.current='work-templates-retry-archive';setArchiveRetry({after,cursors});}
+      else {focusRead.current='work-templates-load-archive';setArchivePage(null);setHistory(old=>old?.source==='archive'?null:old);setArchiveRetry(null);}
       setError('Не удалось загрузить страницу архива. '+(e instanceof ApiError&&(e.status===0||e.status>=500)?'Предыдущая страница не обновлена.':'Повторите запрос.'));
     }}finally{end();}
   }
@@ -141,11 +148,12 @@ function ForSession({token}:{token:string}){
       const items=x.items.map(row);
       if(items.some((r,i)=>r.templateId!==id||(i>0&&r.revision>=items[i-1].revision)||(next!==undefined&&r.revision>=next))||
         (x.nextBefore!==null&&(!items.length||x.nextBefore!==items[items.length-1].revision)))throw Error('invalid response');
-      if(valid()){setHistory(old=>({id,title,source,items:next!==undefined&&old?.id===id?[...old.items,...items]:items,next:x.nextBefore as number|null}));setHistoryRetry(null);}
-    }catch(e){if(valid()){if(e instanceof ApiError&&[401,403].includes(e.status)){setHistory(null);setHistoryRetry(null);setArchiveRetry(null);setRows(null);setArchivePage(null);reset();}else if(e instanceof ApiError&&(e.status===0||e.status>=500)){setHistoryRetry({id,title,source,next});}else{setHistory(null);setHistoryRetry(null);}setError('Не удалось загрузить историю.');}}finally{end();}
+      if(valid()){focusRead.current="work-templates-history-title";setHistory(old=>({id,title,source,items:next!==undefined&&old?.id===id?[...old.items,...items]:items,next:x.nextBefore as number|null}));setHistoryRetry(null);}
+    }catch(e){if(valid()){if(e instanceof ApiError&&[401,403].includes(e.status)){setHistory(null);setHistoryRetry(null);setArchiveRetry(null);if(!keepEditor)setRows(null);else setRows(current=>current?.filter(r=>r.templateId!==m.id)??null);setArchivePage(null);reset();}else if(e instanceof ApiError&&(e.status===0||e.status>=500)){focusRead.current="work-templates-retry-history";setHistoryRetry({id,title,source,next});}else{setHistory(null);setHistoryRetry(null);}setError('Не удалось загрузить историю.');}}finally{end();}
   }
   async function send(m:Mutation){
     if(!begin())return;
+    const keepEditor=m.kind==='archive'&&(edit?edit.templateId!==m.id:dirty());
     setPending(m);
     try{
       const result=m.kind==='create'?await post<unknown>(path,{templateId:m.id,draft:m.draft}):
@@ -157,10 +165,18 @@ function ForSession({token}:{token:string}){
       if(typeof x.replayed!=='boolean'||saved.templateId!==m.id||saved.revision!==(m.kind==='create'?1:m.expectedRevision+1)||saved.archived!==(m.kind==='archive'))throw Error('invalid response');
       if(m.kind!=='archive'&&(saved.title!==m.draft.title||saved.unit!==m.draft.unit||saved.quantityMilli!==m.draft.quantityMilli||saved.referenceUnitPriceKopecks!==m.draft.referenceUnitPriceKopecks))throw Error('invalid response');
       if(!valid())return;
-      setPending(null);reset();setHistory(null);setHistoryRetry(null);setArchiveRetry(null);setRows(null);setArchivePage(null);
+      setPending(null);
+      if(keepEditor){setConfirm(null);focusRead.current='work-templates-editor-title';}
+      else reset();
+      setHistory(old=>keepEditor&&old?.source==='active'&&old.id!==m.id?old:null);
+      setHistoryRetry(old=>keepEditor&&old?.source==='active'&&old.id!==m.id?old:null);
+      setArchiveRetry(null);setRows(null);setArchivePage(null);
       setNotice(m.kind==='archive'?'Шаблон в архиве.':'Шаблон сохранён.');
       try{await loadRows();if(valid())setRefreshNeeded(false);}catch(e){if(valid()){
-        setRefreshNeeded(!(e instanceof ApiError&&[401,403].includes(e.status)));
+        const accessLost=e instanceof ApiError&&[401,403].includes(e.status);
+        if(accessLost){setRows(null);reset();setHistory(null);setHistoryRetry(null);focusRead.current='work-templates-load';}
+        else focusRead.current='work-templates-refresh';
+        setRefreshNeeded(!accessLost);
         setError('Изменение подтверждено, но список не обновился. Повторите только чтение.');
       }}
     }catch(e){
@@ -176,35 +192,38 @@ function ForSession({token}:{token:string}){
           else{setRefreshNeeded(true);setError('Не удалось получить актуальную версию. Черновик сохранён на экране; повторите чтение.');}
         }}
       }else if(e instanceof ApiError&&[400,403,404,409].includes(e.status)&&e.code!=='session_changed'){
-        setPending(null);setRows(null);setArchivePage(null);setHistory(null);setArchiveRetry(null);setHistoryRetry(null);reset();
+        setPending(null);
+        if(keepEditor&&e.status!==403){
+          setRows(null);setConfirm(null);setRefreshNeeded(true);focusRead.current='work-templates-refresh';
+        }else{setRows(null);setArchivePage(null);setHistory(null);setArchiveRetry(null);setHistoryRetry(null);reset();}
         setError('Изменение отклонено. Обновите список перед новой попыткой.');
       }else setError('Ответ не подтверждён. Повторите именно этот запрос, не создавая новый шаблон.');
     }finally{end();}
   }
   const disabled=busy||!!pending;
   function save(){
-    if(revisionConflict||nameConflict)return;
+    if(revisionConflict||nameConflict||refreshNeeded)return;
     if(!edit&&(rows===null||rows.length>=100))return;
     if(!templateQuantityValid(form.quantity)){setQuantityError(true);quantityInput.current?.focus();return;}
     try{const d=draft(form);if(edit&&sameTemplateDraft(edit,d)){setNotice('Изменений нет. Новая версия не создана.');return;}void send(edit?{kind:'edit',id:edit.templateId,expectedRevision:edit.revision,draft:d}:{kind:'create',id:newId(),draft:d});}
     catch{setError('Проверьте название, единицу, количество (до 1000) и справочную цену (до 1 000 000 ₽).');}
   }
-  return <section className="stack" aria-label="Личные шаблоны работ">
+  return <section className="stack masterWorkTemplates" aria-label="Личные шаблоны работ">
     <div className="card">
       <b>Личные шаблоны работ</b>
       <p className="note">Черновики описаний работ. Справочная цена не меняет тариф, расчёт заявки или фактическую оплату.</p>
       {rows===null&&<p className="note">Сначала загрузите активные шаблоны. После этого откроется форма создания.</p>}
-      <button type="button" className="btn" disabled={disabled} onClick={()=>void load()}>Загрузить шаблоны</button>
-      <button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive()}>Загрузить архив</button>
+      <button type="button" id="work-templates-load" className="btn" disabled={disabled} onClick={()=>void load()}>Загрузить шаблоны</button>
+      <button type="button" id="work-templates-load-archive" className="btn" disabled={disabled} onClick={()=>void loadArchive()}>Загрузить архив</button>
       {busy&&<span role="status">Обработка…</span>}
       {error&&<span role="alert">{error}</span>}
       {notice&&<span role="status">{notice}</span>}
-      {refreshNeeded&&<button type="button" className="btn ghost" disabled={disabled} onClick={()=>void refreshListOnly()}>Повторить загрузку списка</button>}
+      {refreshNeeded&&<button type="button" id="work-templates-refresh" className="btn ghost" disabled={disabled} onClick={()=>void refreshListOnly()}>Повторить загрузку списка</button>}
       {pending&&<button type="button" className="btn" disabled={busy} onClick={()=>void send(pending)}>Повторить тот же запрос</button>}
     </div>
-    {(rows!==null||revisionConflict!==null)&&<>
+    {(rows!==null||revisionConflict!==null||(refreshNeeded&&(edit!==null||dirty())))&&<>
       {rows?.length===0&&<div className="card note">Активных шаблонов нет.</div>}
-      {rows&&<span className="note">Активных шаблонов: {rows.length} из 100. {rows.length>=100?'Для создания нового архивируйте ненужный шаблон. Редактирование доступно.':''}</span>}
+      {rows&&<span id="work-templates-active-title" tabIndex={-1} className="note">Активных шаблонов: {rows.length} из 100. {rows.length>=100?'Для создания нового архивируйте ненужный шаблон. Редактирование доступно.':''}</span>}
       <label>Поиск по названию или единице<input className="field" value={query} onChange={e=>setQuery(e.target.value)}/></label>
       {rows&&rows.length>0&&!rows.some(r=>templateMatches(r,query))&&<p className="note">Совпадений нет.</p>}
       {(rows??[]).filter(r=>templateMatches(r,query)).map(r=><div className="card" key={r.templateId}>
@@ -217,7 +236,7 @@ function ForSession({token}:{token:string}){
         <button type="button" className="btn" disabled={disabled} onClick={()=>void send({kind:'archive',id:confirm.templateId,expectedRevision:confirm.revision})}>Подтвердить архивирование</button>
         <button type="button" className="btn" disabled={disabled} onClick={()=>{setConfirm(null);restore(archiveOrigin.current);}}>Отмена</button></div>}
       <form className="card stack" onSubmit={e=>{e.preventDefault();if(!disabled)save();}}>
-        <b ref={formHeading} tabIndex={-1}>{edit?'Редактирование: '+edit.title:'Новый шаблон'}</b>
+        <b id="work-templates-editor-title" ref={formHeading} tabIndex={-1}>{edit?'Редактирование: '+edit.title:'Новый шаблон'}</b>
         {revisionConflict&&<div className="card stack" role="status">
           <b>Конфликт версий · черновик не отправлен повторно</b>
           <span>Ваш черновик: версия {edit?.revision}, поля ниже.</span>
@@ -232,12 +251,12 @@ function ForSession({token}:{token:string}){
         <label>Единица измерения<input value={form.unit} maxLength={24} disabled={disabled} onChange={e=>setForm({...form,unit:e.target.value})}/></label>
         <label>Количество<input ref={quantityInput} aria-invalid={quantityError} aria-describedby="template-quantity-hint" inputMode="decimal" value={form.quantity} maxLength={18} disabled={disabled} onChange={e=>{setQuantityError(false);setForm({...form,quantity:e.target.value});}}/></label><span id="template-quantity-hint" className={quantityError?'err':'note'}>Количество: от 0,001 до 1000, не более трёх знаков после запятой.</span>
         <label>Справочная цена за единицу, ₽ (необязательно)<input inputMode="decimal" value={form.price} maxLength={18} disabled={disabled} onChange={e=>setForm({...form,price:e.target.value})}/></label>
-        <button type="submit" className="btn" disabled={disabled||!!revisionConflict||nameConflict||(!edit&&(rows===null||rows.length>=100))}>Сохранить шаблон</button>
+        <button type="submit" className="btn masterWorkTemplateSave" disabled={disabled||refreshNeeded||!!revisionConflict||nameConflict||(!edit&&(rows===null||rows.length>=100))}>Сохранить шаблон</button>
         {edit&&<button type="button" className="btn" disabled={disabled} onClick={cancelEdit}>Отменить редактирование</button>}
       </form>
     </>}
     {archivePage&&<section className="card stack" aria-label="Архив шаблонов">
-      <b>Архив шаблонов · страница {archiveCursors.length}</b><p className="note">Архивные работы доступны только для просмотра. Чтобы увидеть недавно архивированные шаблоны, загрузите архив снова.</p>
+      <b id="work-templates-archive-title" tabIndex={-1}>Архив шаблонов · страница {archiveCursors.length}</b><p className="note">Архивные работы доступны только для просмотра. Чтобы увидеть недавно архивированные шаблоны, загрузите архив снова.</p>
       {archivePage.items.length===0&&<span className="note">Архивных шаблонов на этой странице нет.</span>}
       {archivePage.items.map(r=><div className="stack" key={r.templateId}>
         <b>{r.title}</b><span className="note">{caption(r)} · архивная версия {r.revision}</span>
@@ -245,11 +264,11 @@ function ForSession({token}:{token:string}){
       </div>)}
       {archivePage.next!==null&&<button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive(archivePage.next!,[...archiveCursors,archivePage.next!])}>Следующая страница архива</button>}
       {archiveCursors.length>1&&<><button type="button" className="btn" disabled={disabled} onClick={()=>{const cursors=archiveCursors.slice(0,-1);void loadArchive(cursors[cursors.length-1],cursors);}}>Предыдущая страница архива</button><button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive()}>К первой странице</button></>}
-      <button type="button" className="btn" disabled={disabled} onClick={()=>{setArchivePage(null);setArchiveRetry(null);setHistory(old=>old?.source==='archive'?null:old);setHistoryRetry(old=>old?.source==='archive'?null:old);}}>Закрыть архив</button>
+      <button type="button" className="btn" disabled={disabled} onClick={()=>{restore('work-templates-load-archive');setArchivePage(null);setArchiveRetry(null);setHistory(old=>old?.source==='archive'?null:old);setHistoryRetry(old=>old?.source==='archive'?null:old);}}>Закрыть архив</button>
     </section>}
-    {archiveRetry&&<div className="card note" role="status">Страница архива не загружена.<button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive(archiveRetry.after,archiveRetry.cursors)}>Повторить чтение страницы архива</button></div>}
-    {historyRetry&&<div className="card note" role="status">История не обновлена.<button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(historyRetry.id,historyRetry.title,historyRetry.source,historyRetry.next)}>Повторить чтение истории</button></div>}
-    {history&&<div className="card stack"><b ref={historyHeading} tabIndex={-1}>История версий: {history.title}</b><span className="note">Загружено {history.items.length} версий{history.next===null?' · все доступные версии':''}</span>
+    {archiveRetry&&<div className="card note" role="status">Страница архива не загружена.<button type="button" id="work-templates-retry-archive" className="btn" disabled={disabled} onClick={()=>void loadArchive(archiveRetry.after,archiveRetry.cursors)}>Повторить чтение страницы архива</button></div>}
+    {historyRetry&&<div className="card note" role="status">История не обновлена.<button type="button" id="work-templates-retry-history" className="btn" disabled={disabled} onClick={()=>void readHistory(historyRetry.id,historyRetry.title,historyRetry.source,historyRetry.next)}>Повторить чтение истории</button></div>}
+    {history&&<div className="card stack"><b id="work-templates-history-title" ref={historyHeading} tabIndex={-1}>История версий: {history.title}</b><span className="note">Загружено {history.items.length} версий{history.next===null?' · все доступные версии':''}</span>
       {history.items.map(r=><div key={r.revision}><b>Версия {r.revision}{r.archived?' · архив':''}</b><div>{r.title}</div><span className="note">{caption(r)} · {templateTime(r.createdAt)}</span></div>)}
       {history.next!==null&&<button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(history.id,history.title,history.source,history.next!)}>Ещё версии</button>}
       <button type="button" className="btn" disabled={disabled} onClick={()=>{restore('template-history-'+history.source+'-'+history.id);setHistory(null);setHistoryRetry(null);}}>Закрыть историю</button>
