@@ -405,10 +405,21 @@ try{
              !visual.some(x=>x.active && approvedOrange(x.border)))
             throw Error('Moderator old purple nonvector icons/active border at '+width+': '+
               JSON.stringify(visual));
-          await controls.nth(1).click();
-          if(await controls.nth(1).getAttribute('aria-pressed')!=='true')
-            throw Error('Moderator queue cards do not select a real section');
-          await controls.first().click();
+          const selectQueue=async(index,label)=>{
+            const control=controls.nth(index);
+            await control.click();
+            // The product reveals the chosen panel in the next animation frame.
+            // Wait for that real focus handoff before resetting the scroll for proof.
+            await page.waitForFunction(({index,label})=>{
+              const card=document.querySelectorAll('main.moderator-workspace .moderator-action')[index];
+              const panel=document.querySelector('#moderator-desk-panel');
+              return card?.getAttribute('aria-pressed')==='true'&&
+                panel?.getAttribute('aria-label')==='Рабочий раздел · '+label&&
+                document.activeElement===panel;
+            },{index,label},{timeout:5000});
+          };
+          await selectQueue(1,'Обращения');
+          await selectQueue(0,'Споры и жалобы');
         }
         // Every working role must be reachable directly from the real
         // admin dashboard, not only from a hidden test-center URL.
@@ -442,7 +453,7 @@ try{
         // Reset before full-page proof so sticky header is not rendered
         // halfway down the PNG and misrepresented as the live UI layout.
         await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
-        await page.waitForFunction(()=>window.scrollY===0,{timeout:5000});
+        await page.waitForFunction(()=>window.scrollY===0,null,{timeout:5000});
         await page.screenshot({path:out+'/'+role+'-'+width+'.png',fullPage:true});
         // The approved dashboard is not the finish line. Probe real
         // secondary destinations while authenticated to catch old forms,
