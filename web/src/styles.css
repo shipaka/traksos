@@ -1818,3 +1818,17 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
 .app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:focus-visible {
   outline:2px solid #ffe4c5!important;outline-offset:3px;
 }
+
+/* Keep the approved amber action while making moderator confirmation legible. */
+.app .btn.moderator-case-confirm:not(:disabled) {
+  color: #141221 !important;
+  background: linear-gradient(115deg, #ed6724, #fb8835) !important;
+}
+.app .btn.moderator-case-confirm:not(:disabled):hover {
+  background: linear-gradient(115deg, #f67837, #ffa14a) !important;
+}
+@media(min-width:900px){
+  .app[class*="role-"] .desktop-content .btn.moderator-case-confirm:not(.ghost):not(.bad):not(.good):not([disabled]) {
+    color: #141221 !important;
+  }
+}

@@ -76,9 +76,26 @@ export function ModCase({ id }: { id: string }) {
   const {mode,me}=useMe();
   return <ModCaseForSession key={sessionKey(me?.id,mode)+':'+id} id={id} mode={mode}/>;
 }
+function decodeModerationCase(raw:unknown,id:string){
+  const record=(v:unknown):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  if(!record(raw)||raw.id!==id||(raw.status!=='open'&&raw.status!=='resolved')
+    ||typeof raw.kindName!=='string'||typeof raw.title!=='string'
+    ||!record(raw.decisions)||!Object.values(raw.decisions).every(v=>typeof v==='string')
+    ||!Array.isArray(raw.log)||!raw.log.every(record)
+    ||(raw.order!=null&&(!Array.isArray(raw.chat)||!raw.chat.every(record)))
+    ||(raw.booking?.works!=null&&(!Array.isArray(raw.booking.works)||!raw.booking.works.every((v:unknown)=>typeof v==='string')))
+    ||(raw.review!=null&&(!Number.isInteger(raw.review.stars)||raw.review.stars<0||raw.review.stars>5
+      ||(raw.review.tags!=null&&!Array.isArray(raw.review.tags))))
+    ||(raw.target?.rating!=null&&typeof raw.target.rating!=='number')){
+    throw new Error('Получены неполные данные дела. Повторите загрузку.');
+  }
+  return raw;
+}
 function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const backTo = mode === 'moderator' ? 'moderation/cases' : 'admin';
-  const c=usePrivateRead<any>(()=>get('/api/mod/cases/'+encodeURIComponent(id)),id,refreshEvent);
+  const c=usePrivateRead(
+    async()=>decodeModerationCase(await get('/api/mod/cases/'+encodeURIComponent(id)),id),
+    id,e=>e.type==='mod_case'?e.caseId===id:e.type==='connection_restored'&&e.reconnected===true,true);
   const {busy:chatBusy,run}=useAction();
   const fence=useWriteFence();
   const [note,setNote]=useState(''),[selected,setSelected]=useState<string|null>(null);
@@ -87,6 +104,12 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   const [decisionError,setDecisionError]=useState('');
   const [reopenConfirm,setReopenConfirm]=useState(false);
   const noteField=useRef<HTMLTextAreaElement>(null),returnToNote=useRef(false);
+  const previewTitle=useRef<HTMLElement>(null);
+  const previewFocus=useRef<{target:'preview'|'note';origin:HTMLElement}|null>(null);
+  const movePreview=(value:string|null,origin:HTMLElement)=>{
+    if(document.activeElement===origin)previewFocus.current={target:value===null?'note':'preview',origin};
+    setSelected(value);
+  };
   const noteValid=note.length<=1000;
   // Drafts stay in this case/session. The hash router listens in the bubble
   // phase; cancel a rejected route change before it can replace the screen.
@@ -116,7 +139,23 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
   },[note,selected]);
   const retryFocus=useRef(false),retryButton=useRef<HTMLButtonElement>(null),caseTitle=useRef<HTMLHeadingElement>(null);
   const d=c.data?.id===id?c.data:null;
-  const busy=sending||chatBusy||!!pending||c.loading;
+  const writeBusy=sending||chatBusy||!!pending;
+  const busy=writeBusy||c.loading;
+  useLayoutEffect(()=>{
+    const move=previewFocus.current;
+    if(!move)return;
+    previewFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==move.origin)return;
+    const target=move.target==='preview'?previewTitle.current:noteField.current;
+    target?.focus();
+    if(target&&window.CSS?.supports?.('selector(:focus-visible)'))keepQueueControlVisible(target);
+  },[selected]);
+  useEffect(()=>{
+    if(!c.loading&&d?.status==='open'&&selected!==null
+      &&!Object.prototype.hasOwnProperty.call(d.decisions,selected)){
+      setSelected(null);setMessage('Список решений изменился. Выберите действие заново; ничего не отправлено.');
+    }
+  },[c.loading,d,selected]);
   useLayoutEffect(()=>{
     if(returnToNote.current&&!busy&&d?.status==='open'){
       returnToNote.current=false;noteField.current?.focus();
@@ -175,6 +214,7 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
     <main>
       <Back to={backTo} label="Очередь" />
       {recovery}
+      {c.loading&&<p role="status" className="note">Сверяем дело. {d.status==='open'&&!writeBusy&&selected===null?'Можно продолжить пояснение; действия пока недоступны.':'Действия пока недоступны.'}</p>}
       <div>
         <h1 ref={caseTitle} tabIndex={-1}>{d.kindName} №{d.number}</h1>
         <div className="sub">{d.title} · {fmtTime(d.createdAt)}</div>
@@ -235,17 +275,19 @@ function ModCaseForSession({id,mode}:{id:string;mode:string}){
       {d.status === 'open' ? (
         <div className="card hi">
           <b>Решение</b>
-          <textarea ref={noteField} className="field" placeholder="Коротко — стороны увидят" maxLength={1000} value={note}
-            aria-invalid={!noteValid||!!decisionError} aria-describedby="mod-note-limit"
-            disabled={busy||selected!==null} onChange={e=>{setNote(e.target.value);setDecisionError('');}}/>
+          <label htmlFor="mod-case-note" className="label">Пояснение к решению</label>
+          <p id="mod-note-visibility" className="note">Стороны увидят это пояснение после сохранения решения.</p>
+          <textarea ref={noteField} id="mod-case-note" className="field" placeholder="Коротко — стороны увидят" maxLength={1000} value={note}
+            aria-invalid={!noteValid||!!decisionError} aria-describedby="mod-note-visibility mod-note-limit"
+            disabled={writeBusy||selected!==null} onChange={e=>{setNote(e.target.value);setDecisionError('');}}/>
           <p id="mod-note-limit" className="note">{note.length}/1000 символов</p>
           {(!noteValid||decisionError)&&<p role="alert" className="note">{decisionError||'Пояснение не должно превышать 1000 символов.'}</p>}
           <div className="stack">
             {Object.entries(d.decisions as Record<string, string>).map(([k, n]) => (
-              <button key={k} className="opt" disabled={busy||selected!==null||!noteValid} onClick={()=>setSelected(k)}><b>{n}</b></button>
+              <button key={k} className="opt" disabled={busy||selected!==null||!noteValid} onClick={e=>movePreview(k,e.currentTarget)}><b>{n}</b></button>
             ))}
           </div>
-          {selected!==null&&Object.prototype.hasOwnProperty.call(d.decisions,selected)&&<div className="card stack"><b>Проверьте решение: {d.decisions[selected]}</b><span style={{whiteSpace:'pre-wrap'}}>{note.trim()||'Без пояснения'}</span><button type="button" className="btn" disabled={busy||!noteValid} onClick={()=>void mutate({kind:'decide',decision:selected,note:note.trim()})}>Подтвердить и сохранить решение</button><button type="button" className="btn ghost small" disabled={busy} onClick={()=>setSelected(null)}>Вернуться к редактированию</button></div>}
+          {selected!==null&&Object.prototype.hasOwnProperty.call(d.decisions,selected)&&<div className="card stack"><h2 ref={previewTitle} tabIndex={-1} aria-describedby="mod-note-visibility">Проверьте решение: {d.decisions[selected]}</h2><span style={{whiteSpace:'pre-wrap'}}>{note.trim()||'Без пояснения'}</span><button type="button" className="btn moderator-case-confirm" disabled={busy||!noteValid} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={()=>void mutate({kind:'decide',decision:selected,note:note.trim()})}>Подтвердить и сохранить решение</button><button type="button" className="btn ghost small" disabled={busy} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>movePreview(null,e.currentTarget)}>Вернуться к редактированию</button></div>}
           {d.kind === 'dispute' && <span className="note">Деньги по решению — возврат или доплата — делаются в карточке оплаты заявки.</span>}
         </div>
       ) : (
