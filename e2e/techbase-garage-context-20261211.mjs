@@ -72,10 +72,18 @@ try{
     await p.screenshot({path:process.env.QA_TECH_SHOTS+'/unverified-'+w+'.jpg',type:'jpeg',quality:24});
    }
    mode='found';await retry.press('Enter');await scope.waitFor({state:'hidden'});
-   await screen.getByText(/Выбрано из гаража: Scania R450 2021/).waitFor();
+   const confirmed=/Выбрано из гаража: Scania R450 2021/;
+   const materialSection=screen.getByRole('region',{name:'Поиск технических материалов'});
+   const materialContext=materialSection.getByText(confirmed);
+   await materialContext.waitFor();assert.equal(await materialContext.count(),1);
+   assert.equal(await materialSection.getByText(/Выбрано из гаража: DAF/).count(),0);
    assert.equal(await select.inputValue(),id);assert.ok(await focus(select));
    await screen.getByRole('button',{name:'Коды для выбранной техники'}).press('Enter');
    const codeSection=screen.getByRole('region',{name:'Коды неисправностей'});
+   const codeContext=codeSection.getByText(confirmed);
+   await codeContext.waitFor();assert.equal(await codeContext.count(),1);
+   assert.equal(await codeSection.getByText(/Выбрано из гаража: DAF/).count(),0);
+   assert.equal(await materialContext.isVisible(),false,'the inactive materials panel cannot duplicate the visible message');
    await codeSection.getByRole('button',{name:'Показать коды модели'}).press('Enter');
    await codeSection.getByText(/Опубликованных расшифровок|Нет точной/i).first().waitFor();
    assert.deepEqual(codes,[['Scania','R450','2021']]);

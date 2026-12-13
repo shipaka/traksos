@@ -302,7 +302,10 @@ try{
    await p.getByRole('button',{name:'Проверить характеристики без повтора',exact:true}).press('Enter');
    await p.getByText('Сервер подтвердил характеристики: двигатель: Учебный новый двигатель',{exact:true}).waitFor();
    assert.equal(writes,1);
-   await toggle.click();assert.equal(await engine.inputValue(),'Учебный новый двигатель');
+   // Readback confirms the saved value in the editor without closing it.
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   assert.equal(await engine.inputValue(),'Учебный новый двигатель');
+   assert.equal(await save.isEnabled(),true);
    await engine.fill('Неподтверждённый черновик');await save.press('Enter');
    await p.getByText('На сервере: двигатель: Учебный новый двигатель. Черновик сохранён. Проверьте его перед новой отправкой.',{exact:true}).waitFor();
    assert.equal(await engine.inputValue(),'Неподтверждённый черновик');assert.equal(await save.isEnabled(),true);
@@ -388,6 +391,8 @@ try{
    let committed;
    let phase='lost-committed';
    const posts=[],receiptReads=[];
+   let acknowledgeRealCommit;
+   const realCommit=new Promise(resolve=>{acknowledgeRealCommit=resolve;});
    await page.route(url=>url.origin===base&&url.pathname.startsWith('/api/vehicles/create-receipts/'),route=>{
      assert.equal(route.request().method(),'GET');
      receiptReads.push(new URL(route.request().url()).pathname.split('/').at(-1));
@@ -397,13 +402,20 @@ try{
      if(route.request().method()!=='POST')return route.continue();
      posts.push(route.request().postDataJSON());
      if(phase==='lost-before-server')return route.abort('connectionreset');
+     // Snapshot the intercepted phase before awaiting network I/O.
+     const drop=phase==='lost-committed';
      const response=await route.fetch();
-     assert.equal(response.status(),200);
-     // Drop the acknowledgement only after the backend completed its POST.
-     // Read the committed ID separately below; Playwright may dispose this
-     // intercepted body while the mobile context processes a reload.
-     if(phase==='lost-committed')return route.abort('connectionreset');
-     return route.fulfill({response});
+     assert.equal(response.status(),200,'real create POST failed at '+width);
+     if(!drop)return route.fulfill({response});
+     // Read the real ack while the response still belongs to the intercepted
+     // request. Prove persistence independently before simulating loss.
+     const ack=await response.json();
+     assert.equal(ack.plate,plate,'browser submitted a different plate at '+width);
+     assert.ok(ack.id,'backend acknowledged a vehicle id');
+     const rows=(await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}))).filter(x=>x.plate===plate);
+     assert.deepEqual(rows.map(x=>x.id),[ack.id],'not exactly one acknowledged row before dropping the network response');
+     acknowledgeRealCommit(ack.id);
+     return route.abort('connectionreset');
    });
    await page.goto(base+'/#/garage');
    const form=page.locator('#garage-add-form');
@@ -414,9 +426,15 @@ try{
    const fill=async mark=>{await brand.selectOption('Volvo');await plateField.fill(mark);};
    const savedVehicles=async mark=>(await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}))).filter(x=>x.plate===mark);
    await fill(plate);await save.click();await check.waitFor();
+   // If the browser reached uncertainty before the route establishes the
+   // intended scenario, fail explicitly instead of reading an unrelated row.
+   assert.equal(posts.length,1,'one intercepted POST is required before reading the UI uncertainty');
+   assert.equal(posts[0].plate,plate);
+   let expiry;
+   try{committed=await Promise.race([realCommit,new Promise((_,reject)=>{expiry=setTimeout(()=>reject(new Error('Real commit was not observed on '+width)),5000);})]);}
+   finally{clearTimeout(expiry);}
    const committedRows=await savedVehicles(plate);
-   assert.equal(committedRows.length,1,'a lost response must still have written exactly one vehicle');
-   committed=committedRows[0].id;
+   assert.deepEqual(committedRows.map(x=>x.id),[committed],'a lost response must still have exactly one acknowledged vehicle');
    assert.ok(committed);assert.equal(posts.length,1,'a lost response must not resubmit on its own');
    assert.equal(await retry.isDisabled(),true,'no retry before reading a receipt');
    assert.match(posts[0].requestId,/^[a-f0-9-]{36}$/);
