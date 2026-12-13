@@ -1,6 +1,7 @@
 /* Only the next action after closing a support conversation. */
-.app:not(.guest-app) .support-thread .btn.support-thread-new-action {
+.app:not(.guest-app) main.support-thread button.btn.support-thread-new-action {
   justify-self: start;
+  align-self: flex-start;
   min-height: 44px;
   max-width: 100%;
   color: #14202c;
@@ -11,17 +12,17 @@
      an inherited theme cannot surface a low-contrast interpolated frame. */
   transition: none !important;
 }
-.app:not(.guest-app) .support-thread .btn.support-thread-new-action:hover {
+.app:not(.guest-app) main.support-thread button.btn.support-thread-new-action:hover {
   color: #14202c;
   background: #ffa155;
   border-color: #ffa155;
 }
-.app:not(.guest-app) .support-thread .btn.support-thread-new-action:active {
+.app:not(.guest-app) main.support-thread button.btn.support-thread-new-action:active {
   color: #14202c;
   background: #f27b2f;
   border-color: #f27b2f;
 }
-.app:not(.guest-app) .support-thread .btn.support-thread-new-action:focus-visible,
+.app:not(.guest-app) main.support-thread button.btn.support-thread-new-action:focus-visible,
 .support-thread .support-thread-close-feedback:focus-visible {
   outline: 2px solid #ffe4c5;
   outline-offset: 3px;
@@ -30,7 +31,8 @@
   border-radius: 4px;
 }
 @media (max-width: 899px) {
-  .app:not(.guest-app) .support-thread .btn.support-thread-new-action {
+  .app:not(.guest-app) main.support-thread button.btn.support-thread-new-action {
     justify-self: stretch;
+    align-self: stretch;
   }
 }

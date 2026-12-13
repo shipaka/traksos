@@ -166,6 +166,7 @@ async function run([width,height],role){
   assert.ok(await page.getByText('Закрыто',{exact:true}).isVisible());
   const normal=await measure(next);
   assert.equal(normal.background,'none');assert.ok(normal.ratio>=4.5&&normal.height>=44);
+  assert.equal(normal.fg,'rgb(20, 32, 44)');assert.equal(normal.bg,'rgb(250, 139, 57)');
   await page.keyboard.press('Tab');await focused(next);
   const keyed=await measure(next);assert.ok(keyed.ratio>=4.5&&keyed.outline!=='none');
   if(width>=900){
