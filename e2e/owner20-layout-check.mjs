@@ -84,7 +84,7 @@ try {
        logo:logo?.querySelector('img')?.getAttribute('src')||'',sprite,approvedHero,approvedLogo,
        head:rect('.owner20-top'),hero:rect('.owner20-hero'),
        quick:rect('.owner20-quick'),features:rect('.owner20-features'),
-       bottom:rect('.owner20-bottom'),coverage:rect('.owner20-map'),
+       bottom:rect('.owner20-bottom'),bottomFirst:rect('.owner20-bottom-air'),appBanner:rect('.owner20-bottom-app'),coverage:rect('.owner20-map'),
      };
    });
    const expectedHero=width>=1281?'owner20-photo-background-approved-retouched.webp':'owner20-artwork-sprite-retouched.webp';
@@ -186,7 +186,7 @@ try {
    });
    if(phoneBot.missing||phoneBot.phoneCount!==1||!phoneBot.assetLoaded||!phoneBot.branded||
       !phoneBot.rustore||!phoneBot.pseudoHidden||!phoneBot.inside||phoneBot.overlaps||phoneBot.textCollision||
-      !phoneBot.portrait||!phoneBot.screenFits||!phoneBot.noTinyCaption||(width===1920&&phoneBot.phone[3]<140)||
+      !phoneBot.portrait||!phoneBot.screenFits||!phoneBot.noTinyCaption||phoneBot.phone[2]<106||phoneBot.phone[3]<175||
       (width>=1200&&(phoneBot.headingLines>2||phoneBot.copyStoreCollision)))
      throw Error(width+': app-card copy clipped, broken or overlapping branded phone/RuStore/TrakBot: '+JSON.stringify(phoneBot));
    if(width===1536){
@@ -196,7 +196,9 @@ try {
         !near(art.hero.y,66)||!near(art.hero.h,324)||
         !near(art.quick.y,391)||!near(art.quick.h,85)||
         !near(art.features.y,493)||!near(art.features.h,144)||
-        !near(art.bottom.y,654)||!near(art.bottom.h,177)||
+        !near(art.bottom.y,654)||!art.bottomFirst||!art.appBanner||!near(art.bottomFirst.h,177)||
+        art.appBanner.y<art.bottomFirst.y+art.bottomFirst.h+10||
+        Math.abs(art.appBanner.w-art.bottom.w)>2||art.appBanner.h<204||
         !near(art.coverage.x,986)||!near(art.coverage.y,96))
        throw Error('1536x864 approved 617.png geometry regressed: '+JSON.stringify(art));
    }
@@ -295,7 +297,7 @@ try {
        response.url().includes('/api/public/partner-map')&&response.status()===503);
      await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
      await firstError;
-     const retryButton=network.getByRole('button',{name:'Повторить загрузку'});
+     const retryButton=network.getByRole('button',{name:'Повторить загрузку',exact:true});
      await retryButton.waitFor({state:'visible'});
      const recovery=page.waitForResponse(response=>
        response.url().includes('/api/public/partner-map')&&response.status()===200);
