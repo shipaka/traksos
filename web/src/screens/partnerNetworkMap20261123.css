@@ -88,7 +88,7 @@
   color:#fff;background:#092637f5;box-shadow:0 10px 35px #031522cc;
   line-height:1.38;max-height:calc(100% - 30px);overflow-y:auto;overscroll-behavior:contain;
 }
-.tr-network-partner b{font-size:17px;padding-right:18px;overflow-wrap:anywhere}
+.tr-network-partner b{font-size:17px;padding-right:42px;overflow-wrap:anywhere}
 .tr-network-partner span{font-size:12px;color:#ffd68a}
 .tr-network-partner small{font-size:12px;color:#bfd2de}
 .tr-network-partner a{font-weight:800;color:#ffe0b0;text-decoration:underline}
@@ -200,3 +200,8 @@
 .tr-network-feed-partial button:focus-visible{outline:2px solid #ffbd6e;outline-offset:2px}
 .tr-network-feed-partial button{pointer-events:auto}
 @media(max-height:420px) and (min-width:440px){.tr-network-feed-partial{padding-left:68px}}
+.tr-network-basemap-retry button[aria-disabled="true"]{opacity:.68;cursor:progress}
+@media(max-height:420px) and (min-width:440px){
+  .tr-network-basemap-retry button{order:-1}
+  .tr-network-viewport[data-basemap-warning="true"] .tr-network-partner{max-height:calc(100% - 108px)}
+}
