@@ -182,7 +182,7 @@ try {
         if(await disclosure.getAttribute('open')===null || !await settings.evaluate(el=>el===document.activeElement))
           throw Error('Dispatcher settings did not open and receive keyboard focus');
         // Isolated fixture: no settings writes reach even the local backend.
-        const configPath='**/api/admin/settings',writePath='**/api/admin/settings/dispatch',livePath='**/api/admin/live';
+        const configPath='**/api/admin/settings/dispatch/compare',writePath='**/api/admin/settings/dispatch',livePath='**/api/admin/live';
         let mode='malformed',writes=0,priorityFirst=false;
         const config=()=>({dispatch:{priorityFirst,ringSeconds:30,auctionMinutes:5,sosAuctionSeconds:60,offerFloor:.8,offerCeil:1.2}});
         await page.route(configPath,route=>mode==='malformed'?route.fulfill({status:200,json:[]}):
