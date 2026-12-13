@@ -52,8 +52,13 @@ async function run(width,height,role){
  await change.press('Enter');await input.waitFor();assert.ok(await hasFocus(input));await shot('edit');
  await input.fill('2097-03-16');await cancel.press('Enter');await change.waitFor();assert.ok(await hasFocus(change));
  await change.press('Enter');await input.fill('2097-03-16');await input.focus();
- const ws0=ws.length,rs0=reads;ws.at(-1).close({code:1012,reason:'fixture reconnect'});
+ const ws0=ws.length,rs0=reads;
+ // Socket attachment precedes the app's queued refresh. Await the actual readback
+ // (and then keep the exact-count assertion) instead of sampling an idle frame.
+ const afterReconnect=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/vehicles/truck-synthetic/service-history'&&r.request().method()==='GET'&&r.ok());
+ ws.at(-1).close({code:1012,reason:'fixture reconnect'});
  for(let i=0;i<110&&ws.length<=ws0;i++)await p.waitForTimeout(50);
+ await afterReconnect;
  await p.waitForFunction(()=>![...document.querySelectorAll('p')].some(e=>e.textContent.includes('Сверяем актуаль')));
  assert.equal(ws.length,ws0+1);assert.equal(reads,rs0+1);
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
