@@ -1,0 +1,190 @@
+{
+  "type": "editorial_only",
+  "cards": [
+    {
+      "file": "hino-a09c-abs-at.svg",
+      "source": "server/data/dtc-editorial/illustrations/hino-a09c-abs-at.svg",
+      "sourceBlob": "0464858a02cbb7574b73438aa7f863a9e626f957",
+      "scope": "HINO · A09C / ABS / TCM",
+      "title": "Разные блоки",
+      "editorialGroups": [
+        "A09C · двигатель DN02",
+        "A09C · шасси DN01",
+        "ABS · гидравлический 155",
+        "АКПП · AISIN 450-43LE"
+      ],
+      "publish": false
+    },
+    {
+      "file": "hino-j05d-j08e.svg",
+      "source": "server/data/dtc-editorial/illustrations/hino-j05d-j08e.svg",
+      "sourceBlob": "bd554bc393ab8150e3d25c545f5bfb4a5306333a",
+      "scope": "HINO · DENSO 00400041EB",
+      "title": "Редакции J05D/J08E",
+      "editorialGroups": [
+        "J05D / J08E · 2004–2007 NA",
+        "J08E · 2010 NA"
+      ],
+      "publish": false
+    },
+    {
+      "file": "hino-modern-dcu-vcs.svg",
+      "source": "server/data/dtc-editorial/illustrations/hino-modern-dcu-vcs.svg",
+      "sourceBlob": "0ca4ae2e7e924ca7c5c0a6674061e5b703fc11ab",
+      "scope": "HINO · DCU / ECU / VCS",
+      "title": "Системы не смешивать",
+      "editorialGroups": [
+        "DCU · DEF / SCR",
+        "ECU двигателя · J08E",
+        "Блок VCS",
+        "Инвертор гибрида"
+      ],
+      "publish": false
+    },
+    {
+      "file": "hino-n04c-0709.svg",
+      "source": "server/data/dtc-editorial/illustrations/hino-n04c-0709.svg",
+      "sourceBlob": "da3263d6c95cd71f1737d89e664638720d102e1c",
+      "scope": "HINO · DENSO 00400058EB",
+      "title": "Группы кодов N04C",
+      "editorialGroups": [
+        "Воздух · VNT · EGR",
+        "Топливо · рампа · EDU",
+        "Температура · DPF",
+        "Скорость и сигналы ЭБУ",
+        "Педаль и управление",
+        "ЭБУ и обмен по CAN"
+      ],
+      "publish": false
+    },
+    {
+      "file": "hino-n04c-e13c.svg",
+      "source": "server/data/dtc-editorial/illustrations/hino-n04c-e13c.svg",
+      "sourceBlob": "6ec1da1b23959f74d0f4551c8b62c9e3190ab983",
+      "scope": "HINO · DENSO",
+      "title": "N04C-TF или E13C?",
+      "editorialGroups": [
+        "N04C-TF · 00400058E",
+        "E13C · 00400061E"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-legacy-eecu.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-legacy-eecu.svg",
+      "sourceBlob": "504b2c5c68cb4d46a5a12c2cf8c3235b0a47aa59",
+      "scope": "VOLVO · MID 128",
+      "title": "Группы EECU",
+      "editorialGroups": [
+        "Топливо и форсунки",
+        "Смазка и охлаждение",
+        "Воздух и вентилятор",
+        "Синхронизация и тормоз",
+        "Питание и предпуск",
+        "Сеть и другие входы"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-dcu15.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-dcu15.svg",
+      "sourceBlob": "ff424f4794965143c664db26ba0a4c4dac5532a5",
+      "scope": "IVECO · DCU15 / SCR",
+      "title": "Разделы DCU15",
+      "editorialGroups": [
+        "Питание",
+        "Датчики и измерения",
+        "Насос и клапаны",
+        "Подогрев",
+        "Давление и утечки",
+        "Обмен по шине",
+        "Память и предупреждения"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-edc7uc31.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-edc7uc31.svg",
+      "sourceBlob": "0e19827e4ce28b0511c3a74e14a3bba27fb23cb3",
+      "scope": "IVECO · EDC7UC31",
+      "title": "Группы кодов HEX",
+      "editorialGroups": [
+        "Управление и питание",
+        "Датчики и синхронизация",
+        "Впрыск",
+        "Воздух и турбина",
+        "SCR · NOx · DCU",
+        "CAN и сообщения",
+        "ЭБУ и защита"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-stralis-ms62.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-stralis-ms62.svg",
+      "sourceBlob": "f369ffbdffeedf46b08cfaccaa9078df8cc6a524",
+      "scope": "IVECO STRALIS · EDC MS6.2",
+      "title": "Группы SI 14",
+      "editorialGroups": [
+        "Органы управления",
+        "Датчики",
+        "Моторный тормоз и питание",
+        "Турбина и пневмоуправление",
+        "Форсунки и синхр.",
+        "Обмен по сети",
+        "ЭБУ и питание"
+      ],
+      "publish": false
+    },
+    {
+      "file": "iveco-wabco-d.svg",
+      "source": "server/data/dtc-editorial/illustrations/iveco-wabco-d.svg",
+      "sourceBlob": "753be8d45bd2eaaa191902f92b4d03496d7d9225",
+      "scope": "IVECO · ABS WABCO D",
+      "title": "Группы ABS WABCO D",
+      "editorialGroups": [
+        "Датчики колёс",
+        "Колёсные модуляторы",
+        "Ретардер и клапаны",
+        "Питание и индикация",
+        "Обмен по сети",
+        "Конфигурация и ЭБУ"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-pld-skn-1996.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-pld-skn-1996.svg",
+      "sourceBlob": "d016af50738ebac2a7dcd3c970377af8a0b3f5e7",
+      "scope": "MERCEDES · PLD/SKN 1996",
+      "title": "Группы кодов PLD/SKN",
+      "editorialGroups": [
+        "Датчики",
+        "Насосные секции",
+        "Синхронизация",
+        "Связь с FMR",
+        "Клапаны и стартер",
+        "ЭБУ и питание",
+        "Авторизация"
+      ],
+      "publish": false
+    },
+    {
+      "file": "mercedes-psm-wave30.svg",
+      "source": "server/data/dtc-editorial/illustrations/mercedes-psm-wave30.svg",
+      "sourceBlob": "bcfd738dc33596618d40745a53fbe7108626b7db",
+      "scope": "MERCEDES · PSM",
+      "title": "Функции надстройки",
+      "editorialGroups": [
+        "Питание",
+        "КОМ и разрешения",
+        "Входы и выходы",
+        "Запуск и сцепление",
+        "Состояние тормозов",
+        "Связь с надстройкой",
+        "ЭБУ и внутренние ошибки"
+      ],
+      "publish": false
+    }
+  ]
+}
