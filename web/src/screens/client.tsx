@@ -1,4 +1,5 @@
 import {MyWarrantyClaims} from './warrantyClaims.tsx';
+import {clearGaragePending,garageIntentHash,keepGaragePending,readGaragePending,type GarageCreatePayload} from './garageCreatePending20261213.ts';
 import './knownPerformerInvite20261212.css';
 import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type OrderGps} from './orderLocationInput.ts';
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
@@ -1624,8 +1625,10 @@ function GarageForAccount({focusVehicleId,userId}:{
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
   const addLock=useRef(false);
-  const addAttempt=useRef<{requestId:string;payload:{brand:string;model?:string;year?:number;plate?:string;trailerPlate?:string}}|null>(null);
+  const addAttempt=useRef<{requestId:string;payload:GarageCreatePayload}|null>(null);
+  const [storedAdd,setStoredAdd]=useState(()=>readGaragePending(userId));
   const [adding,setAdding]=useState(false),[addPending,setAddPending]=useState(false),[addNotice,setAddNotice]=useState('');
+  const [receiptMissing,setReceiptMissing]=useState(false);
 
   const [driverFor, setDriverFor] = useState<string | null>(null);
   const [driverPhone, setDriverPhone] = useState('+7 ');
@@ -1712,31 +1715,75 @@ function GarageForAccount({focusVehicleId,userId}:{
     return () => { document.removeEventListener('visibilitychange', refresh); window.removeEventListener('online', refresh); };
   }, []);
 
-  async function add() {
-    if(!validPlates||busy||addLock.current||!form.brand)return;
+  function finishAdd(id:string,notice:string,resetForm:boolean){
+    clearGaragePending(userId,id);addAttempt.current=null;setStoredAdd(null);
+    setAddPending(false);setReceiptMissing(false);setAddNotice(notice);
+    if(resetForm)setForm({brand:'',model:'',year:'',plate:'',trailerPlate:''});
+    void list.reload();
+  }
+  async function checkAddReceipt(){
+    const id=storedAdd?.requestId??addAttempt.current?.requestId;
+    if(!id||busy||addLock.current)return;
     const token=getToken(),epoch=getSessionEpoch();
     const current=()=>getToken()===token&&getSessionEpoch()===epoch;
-    if(!addAttempt.current){
-      const bytes=crypto.getRandomValues(new Uint8Array(16));
-      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
-      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-      const requestId=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
-      addAttempt.current={requestId,payload:{brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined}};
-    }
-    const attempt=addAttempt.current;
-    addLock.current=true;setAdding(true);setAddPending(true);setAddNotice('Сохраняем машину…');
+    addLock.current=true;setAdding(true);setReceiptMissing(false);setAddNotice('Проверяем квитанцию…');
     try{
+      const data=await get<{state:string;vehicleId?:string}>('/api/vehicles/create-receipts/'+encodeURIComponent(id));
+      if(!current())return;
+      if(data?.state==='saved'&&typeof data.vehicleId==='string'&&data.vehicleId){
+        finishAdd(id,'Сохранение подтверждено. Машина в гараже.',true);
+      }else if(data?.state==='removed'){
+        finishAdd(id,'Машина этой попытки удалена. Она не будет добавлена повторно.',true);
+      }else if(data?.state==='missing'){
+        setReceiptMissing(true);setAddNotice('Квитанции пока нет. Для повтора введите прежние данные машины полностью.');
+      }else throw new Error('Не удалось проверить результат');
+    }catch{if(current())setAddNotice('Не удалось проверить квитанцию. Попробуйте проверить ещё раз.');}
+    finally{addLock.current=false;if(current())setAdding(false);}
+  }
+  async function add() {
+    if(!validPlates||busy||addLock.current||!form.brand||storedAdd&&!receiptMissing)return;
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>getToken()===token&&getSessionEpoch()===epoch;
+    const payload={brand:form.brand,model:form.model||undefined,year:form.year?Number(form.year):undefined,plate:form.plate||undefined,trailerPlate:form.trailerPlate||undefined};
+    addLock.current=true;setAdding(true);
+    let id=storedAdd?.requestId??addAttempt.current?.requestId;
+    let pending=storedAdd;
+    try{
+      if(!id){
+        const bytes=crypto.getRandomValues(new Uint8Array(16));
+        bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+        const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+        id=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+      }
+      if(storedAdd){
+        if(await garageIntentHash(id,payload)!==storedAdd.fingerprint){
+          if(current())setAddNotice('Для повтора укажите прежние данные машины. Изменённые данные не отправлены.');
+          return;
+        }
+      }else if(!addAttempt.current){
+        // Never put VIN, registration marks or vehicle details in browser storage.
+        // Old WebViews without secure storage keep the prior mounted-page retry.
+        try{
+          const next={requestId:id,fingerprint:await garageIntentHash(id,payload)};
+          if(!current())return;
+          keepGaragePending(userId,next);pending=next;setStoredAdd(next);
+        }catch{/* no durable recovery; the existing in-page key still applies */}
+      }
+      if(!current())return;
+      const attempt=addAttempt.current??{requestId:id,payload};
+      addAttempt.current=attempt;setAddPending(true);setReceiptMissing(false);setAddNotice('Сохраняем машину…');
       const result=await post('/api/vehicles',{...attempt.payload,requestId:attempt.requestId});
       if(!current())return;
       if(!result||typeof result.id!=='string')throw new Error('Invalid vehicle receipt');
-      addAttempt.current=null;setAddPending(false);setAddNotice('Машина добавлена.');setForm({brand:'',model:'',year:'',plate:'',trailerPlate:''});void list.reload();
+      finishAdd(attempt.requestId,'Машина добавлена.',true);
     }catch(error){
       if(!current())return;
-      if(error instanceof ApiError&&error.status===400){
-        addAttempt.current=null;setAddPending(false);setAddNotice(error.message);
-      }else if(error instanceof ApiError&&['vehicle_request_removed','vehicle_request_changed'].includes(error.code)){
-        addAttempt.current=null;setAddPending(false);setAddNotice(error.code==='vehicle_request_removed'?'Машина этой попытки больше недоступна. Проверьте гараж перед новой отправкой.':'Данные попытки не совпали. Проверьте гараж перед новой отправкой.');void list.reload();
-      }else setAddNotice('Результат не подтверждён. Повтор той же попытки проверит её на сервере и не создаст вторую машину.');
+      if(id&&error instanceof ApiError&&error.status===400&&!storedAdd){
+        finishAdd(id,error.message,false);
+      }else if(id&&error instanceof ApiError&&['vehicle_request_removed','vehicle_request_changed'].includes(error.code)){
+        finishAdd(id,error.code==='vehicle_request_removed'?'Машина этой попытки больше недоступна.':'Данные попытки не совпали. Проверьте гараж перед новой отправкой.',true);
+      }else if(pending)setAddNotice('Результат не подтверждён. Сначала проверьте квитанцию, не добавляйте машину заново.');
+      else setAddNotice('Результат не подтверждён. Повтор той же попытки не создаст вторую машину. Не закрывайте и не обновляйте страницу до проверки.');
     }finally{addLock.current=false;if(current())setAdding(false);}
   }
 
@@ -1856,7 +1903,7 @@ function GarageForAccount({focusVehicleId,userId}:{
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <b>Добавить машину</b>
-          <fieldset disabled={adding||addPending} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
+          <fieldset disabled={adding||(storedAdd?!receiptMissing:addPending)} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
           <VehicleFields value={{ brand: form.brand, model: form.model, year: form.year }} onChange={(v) => setForm({ ...form, ...v })} />
           <div className="grid2">
             <input className="field" placeholder="Госномер тягача" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
@@ -1865,8 +1912,9 @@ function GarageForAccount({focusVehicleId,userId}:{
           </fieldset>
           <span className="note">Год влияет на подбор мастера: у разных поколений своя электрика.</span>
           {!validPlates&&<span role="alert" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>}
-          {addNotice&&<p role="status">{addNotice}</p>}
-          <button className="btn" disabled={busy||adding||!form.brand||!validPlates}>{adding?'Сохранение…':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
+          {(addNotice||storedAdd)&&<p role="status">{addNotice||'Есть незавершённая попытка. Проверьте квитанцию перед новой отправкой.'}</p>}
+          {storedAdd&&<button type="button" className="btn ghost" disabled={busy||adding} onClick={()=>void checkAddReceipt()}>Проверить квитанцию добавления</button>}
+          <button className="btn" disabled={busy||adding||!form.brand||!validPlates||!!storedAdd&&!receiptMissing}>{adding?'Подождите…':storedAdd?'Повторить ту же попытку':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
         </form>
       )}
     </main>

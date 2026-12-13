@@ -830,6 +830,8 @@ export function createApp(d: Deps) {
     plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional(), requestId: z.string().uuid().optional() });
   registerFleetMaintenanceRoutes(r,d.db);
   r.get('/api/vehicles', true, (c: AuthedCtx) => profiles.vehicles(c.user));
+  r.get('/api/vehicles/create-receipts/:requestId', true, (c: AuthedCtx) =>
+    profiles.vehicleCreateReceipt(c.user,parse(z.string().uuid(),c.params.requestId)));
   r.post('/api/vehicles', true, (c: AuthedCtx) => profiles.addVehicle(c.user, parse(vehicleSchema, c.body)));
   // These fields already exist in migration 032; never require them for SOS
   // or mutate a customer's registered vehicle as a driver.

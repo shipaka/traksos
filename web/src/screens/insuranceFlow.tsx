@@ -1,3 +1,4 @@
+import {clearInsurancePending,insuranceMessageHash,keepInsurancePending,readInsurancePending,type InsurancePending} from './insuranceMessagePending20261213.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ApiError,authedImage,fmtTime,get,getSessionEpoch,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,useToast,Loading} from '../ui.tsx';
@@ -330,7 +331,10 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
   const canWrite=()=>epoch===getSessionEpoch()&&caseScopeRef.current===caseScope&&readStateRef.current.scope===caseScope&&readStateRef.current.status==='ready';
   const offerLock=useRef(false);
   const [message,setMessage]=useState('');
-  const [pendingMessage,setPendingMessage]=useState<{key:string;text:string}|null>(null);
+  const [pendingMessage,setPendingMessage]=useState<{scope:string;key:string;text:string}|null>(null);
+  const [savedPending,setSavedPending]=useState<{scope:string;value:InsurancePending|null}>(()=>({scope:caseScope,value:readInsurancePending(caseScope)}));
+  const memoryPending=pendingMessage?.scope===caseScope?pendingMessage:null;
+  const recovery=savedPending.scope===caseScope?savedPending.value:null;
   const [messageNotice,setMessageNotice]=useState('');
   const messageLock=useRef(false);
   const messageMounted=useRef(true);
@@ -352,17 +356,20 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
   // Router may reuse this component for another case: never carry private
   // message, offer selection or PDF from the previous request.
   useEffect(()=>{
-    setMessage('');setPendingMessage(null);setMessageNotice('');setChatExpanded(false);
+    setMessage('');setPendingMessage(null);setSavedPending({scope:caseScope,value:readInsurancePending(caseScope)});setMessageNotice('');setChatExpanded(false);
     setDrafts([{company:'',product:'',price:'',description:'',coverage:''}]);
     setChoice('');setExpiresOn('');setPdf(null);setActionError(null);setAcceptFocus(null);
     if(policyFileRef.current)policyFileRef.current.value='';
   },[caseScope]);
   const d=source.data?.scope===caseScope&&readState.status!=='denied'?source.data.data:null,r=d?.request;
   useEffect(()=>{
-    if(readReady&&pendingMessage&&d?.messages.some(m=>m.sender==='you'&&m.request_key===pendingMessage.key&&m.body===pendingMessage.text)){
-      setMessage('');setPendingMessage(null);setMessageNotice('Отправка подтверждена в переписке.');
+    const key=memoryPending?.key??recovery?.key;
+    if(readReady&&key&&d?.messages.some(m=>m.sender==='you'&&m.request_key===key&&(!memoryPending||m.body===memoryPending.text))){
+      clearInsurancePending(caseScope,key);
+      setMessage('');setPendingMessage(null);setSavedPending({scope:caseScope,value:null});
+      setMessageNotice('Отправка подтверждена в переписке.');
     }
-  },[d,pendingMessage,readReady]);
+  },[caseScope,d,memoryPending,recovery,readReady]);
   const stage=r?.insurance_stage||'';
   useEffect(()=>{
     if(acceptFocus?.scope!==caseScope||acceptFocus.stage!==stage)return;
@@ -391,30 +398,49 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
   const notify=()=>source.reload();
   const send=async()=>{
     const m=message.trim();if(!m||!canSendMessage||!canWrite()||busy||messageLock.current)return;
-    const epoch=getSessionEpoch(),current=()=>messageMounted.current&&epoch===getSessionEpoch();
-    let exact=pendingMessage;
-    if(!exact){
-      const bytes=crypto.getRandomValues(new Uint8Array(16));
-      bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
-      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-      exact={key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-'),text:m};
-    }
-    const attempt=exact;
-    messageLock.current=true;setPendingMessage(attempt);setMessageNotice('Проверяем отправку сообщения.');
+    const epoch=getSessionEpoch(),current=()=>messageMounted.current&&epoch===getSessionEpoch()&&caseScopeRef.current===caseScope;
+    let exact=memoryPending;
+    let hasPersistent=!!recovery;
     let definitive=false;
+    messageLock.current=true;
     try{
+      if(!exact&&recovery){
+        const hash=await insuranceMessageHash(recovery.key,m);
+        if(!current())return;
+        if(hash!==recovery.hash){
+          setMessageNotice('Для повтора укажите исходный текст. Изменённое сообщение не отправлено.');return;
+        }
+        exact={scope:caseScope,key:recovery.key,text:m};
+      }else if(!exact){
+        const bytes=crypto.getRandomValues(new Uint8Array(16));
+        bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+        const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+        const key=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+        exact={scope:caseScope,key,text:m};
+        try{
+          const next={key,hash:await insuranceMessageHash(key,m)};
+          if(!current())return;
+          keepInsurancePending(caseScope,next);hasPersistent=true;setSavedPending({scope:caseScope,value:next});
+        }catch{/* old webviews keep their existing in-page retry */}
+      }
+      const attempt=exact;
+      if(!current()||!canWrite())return;
+      messageLock.current=true;setPendingMessage(attempt);setMessageNotice('Проверяем отправку сообщения.');
       const result=await run(async()=>{
         try{return await post('/api/insurance/requests/'+requestId+'/messages',{message:attempt.text,requestKey:attempt.key});}
         catch(e){definitive=e instanceof ApiError&&e.status===400;throw e;}
       },null);
       if(!current())return;
       if(definitive){
-        setPendingMessage(null);setMessageNotice('Сообщение отклонено. Исправьте текст или проверьте состояние заявки.');
+        clearInsurancePending(caseScope,attempt.key);
+        setPendingMessage(null);setSavedPending({scope:caseScope,value:null});setMessageNotice('Сообщение отклонено. Исправьте текст или проверьте состояние заявки.');
       }else if(result?.request_key===attempt.key&&result.body===attempt.text){
         setMessageNotice('Сервер сохранил сообщение. Сверяем переписку.');
-      }else setMessageNotice('Ответ не подтверждён. Сверяем переписку; повтор использует тот же ключ.');
+      }else setMessageNotice(hasPersistent?'Ответ не подтверждён. Сверяем переписку; повтор использует тот же ключ.':
+        'Ответ не подтверждён. Сверьте переписку; не обновляйте страницу до проверки.');
       await notify();
-    }finally{messageLock.current=false;}
+    }catch{if(current())setMessageNotice('Не удалось проверить исходную попытку. Сверьте переписку без отправки.');}
+    finally{messageLock.current=false;}
   };
   const publish=async()=>{
     if(!canWrite()||offerLock.current)return;
@@ -582,13 +608,13 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
           </section>
           {canSendMessage?<div className="insurance-chat-editor">
             <label>Сообщение агенту / клиенту
-              <textarea className="field" maxLength={2000} rows={3} value={message} disabled={busy||!readReady||!!pendingMessage}
+              <textarea className="field" maxLength={2000} rows={3} value={message} disabled={busy||!readReady||!!memoryPending}
                 onChange={e=>setMessage(e.target.value)}
                 placeholder="Уточнить сведения, запросить документы или ответить…" /></label>
             <button type="button" className="btn small" disabled={busy||!readReady||!message.trim()}
-              onClick={send}>{pendingMessage?'Повторить ту же отправку':'Отправить сообщение'}</button>
-            {messageNotice&&<p role="status">{messageNotice}</p>}
-            {pendingMessage&&!busy&&<button type="button" className="btn ghost small" onClick={()=>void source.reload()}>Сверить переписку без отправки</button>}
+              onClick={send}>{memoryPending||recovery?'Повторить ту же отправку':'Отправить сообщение'}</button>
+            {(messageNotice||recovery)&&<p role="status">{messageNotice||'Есть неподтверждённая отправка. Сначала сверьте переписку; повтор возможен только с исходным текстом.'}</p>}
+            {(memoryPending||recovery)&&!busy&&<button type="button" className="btn ghost small" onClick={()=>void source.reload()}>Сверить переписку без отправки</button>}
           </div>:<div className="note" role="status">
             {isStaffViewer?'Только просмотр: отправлять сообщения могут заявитель и назначенный страховой агент.'
               :'Заявка закрыта. История переписки доступна только для чтения.'}
