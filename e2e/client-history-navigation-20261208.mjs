@@ -21,7 +21,7 @@ async function api(method,path,token,body){
 const health=await api('GET','/api/health');
 assert.equal(health.sandbox,true);
 assert.equal(health.db,true);
-const browser=await chromium.launch();
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const routes=[
   ['#/orders/history',/^История$/],
   ['#/orders',/^Сейчас(?: · \d+)?$/],
@@ -67,7 +67,13 @@ try{
           await page.goto(base+'/#/',{waitUntil:'domcontentloaded'});
         }
         await summary.click();
-        await page.locator('.account-menu nav a[href="#/orders/history"]').click();
+        const historyNav=page.getByRole('navigation',{name:'Все разделы кабинета'});
+        const historyGroup=historyNav.locator('details[data-group="history"]');
+        const historyLink=historyGroup.getByRole('link',{name:'История заявок',exact:true});
+        await historyGroup.locator(':scope > summary').click();
+        await historyLink.waitFor({state:'visible'});
+        assert.equal(await historyLink.getAttribute('href'),'#/orders/history');
+        await historyLink.click();
         await active(routes[0]);
         for(const item of routes){
           await page.getByRole('tab',{name:item[1]}).click();
