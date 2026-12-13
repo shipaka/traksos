@@ -36,7 +36,7 @@ async function run([width,height,mobile],kind){
  p.on('pageerror',e=>errors.push(String(e)));
  let phase=kind==='pages'?'page31':'fail',hold=null, socket=null;
  let allowTicket;
- const lateFirstSocket=kind==='insurer'&&width===390;
+ const lateFirstSocket=(kind==='insurer'&&width===390)||(kind==='courier'&&width===568);
  const openingTicket=new Promise(resolve=>{allowTicket=resolve;});
  try{
   await c.addInitScript(role=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode',role==='courier'?'courier':'client');localStorage.setItem('traksos.token','fixture-qa');},f.role);

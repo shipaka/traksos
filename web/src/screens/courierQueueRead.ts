@@ -21,7 +21,7 @@ export function useCourierQueueRead<T>(view:CourierQueueView,page:number,number:
     }).catch(()=>{if(live)setResult({key,scope,data:null,error:true});});
     return ()=>{live=false;};
   },[key]);
-  useEffect(()=>onEvent(e=>{if(e.type==='shop'||e.type==='connection_restored')setRevision(r=>r+1);}),[]);
+  useEffect(()=>onEvent(e=>{if(e.type==='shop'||(e.type==='connection_restored'&&e.reconnected!==false))setRevision(r=>r+1);}),[]);
   const current=result?.key===key?result:null;
   return {data:current?.data??null,pendingData:pendingQueueSnapshot(result,scope,key),error:current?.error??false,loading:current===null,reload:()=>setRevision(r=>r+1)};
 }
