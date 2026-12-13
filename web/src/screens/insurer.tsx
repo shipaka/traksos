@@ -124,12 +124,12 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
     return onEvent(e=>{
       // The active queue already makes its initial GET. A delayed first socket
       // open must not take away the retry control; an actual reconnect still refreshes.
-      if(e.type==='connection_restored'&&e.reconnected===false&&path.startsWith('/api/insurer/requests/page?'))return;
+      if(e.type==='connection_restored'&&e.reconnected===false&&queuePath)return;
       if(e.type==='connection_restored'||(e.type==='vehicle_service'&&
         (!inspectionId||e.requestId==null||String(e.requestId)===inspectionId)))
         setVersion(v=>({n:v.n+1,background:true}));
     });
-  },[live,enabled,scope,path,retainRetry]);
+  },[live,enabled,scope,path,queuePath,retainRetry]);
   const current=state.scope===scope?state:null;
   return {data:enabled?current?.data??null:null,error:enabled?current?.error??'':'',
     loading:enabled?current?.loading??true:false,reload};

@@ -200,6 +200,7 @@ jobs:
           node e2e/station-payout-reconcile-20261124.mjs
           # Real React+Chromium; synthetic error responses, never private production media.
           node e2e/order-photo-error-ui.mjs
+          node e2e/garage-list-read-and-shortcuts-20261213.mjs
           node e2e/verification-photo-retry.mjs
           node e2e/order-cancellation-reopen.mjs
           node e2e/search-offer-revalidation.mjs
@@ -239,9 +240,11 @@ jobs:
           SHOTS_DIR=e2e/shots/roles node e2e/role-matrix.mjs
           SHOTS_DIR=e2e/shots/insurance node e2e/insurance-flow.mjs
           node e2e/insurer-inspection-reliability-20261124.mjs
+          node e2e/inspection-queue-first-socket-20261213.mjs
           node e2e/admin-partner-finance-20261124.mjs
           node e2e/admin-account-settings-20261124.mjs
           node e2e/insurance-locked-ui.mjs
+          node e2e/garage-insurance-summary-recovery-20261213.mjs
           # Mixed-role admin must not be covered by an inactive client offer.
           node e2e/offer-gate-role-ui.mjs
           # No consent while legal text is pending, failed or mismatched.
