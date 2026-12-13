@@ -23,8 +23,10 @@ function fakeSettlement(freeUntil: string | null = null) {
     clientFeePct: 5,
   };
   const settings = {
-    get: async (key: string) => key === 'fees' ? fees :
-      {days: 180, performerJobs: 10, clientSharePct: 10},
+    all: async (read: Queryable) => {
+      assert.equal(read,q,'Read fees and referral parameters via the settlement connection');
+      return {fees,referral:{days:180,performerJobs:10,clientSharePct:10}};
+    },
   } as unknown as SettingsService;
   const service = new ReferralService({} as Db, settings, {} as Notifier);
   const spendBases: number[] = [];

@@ -53,6 +53,16 @@ test('economy explainer shows only the own side and all actual bonus settings',(
 });
 
 
+test('settlement status guidance is role-scoped and never alters the contractual annex',()=>{
+  const customer=financeGuide(defaultSettings,'owner').settlementStatusNote;
+  const worker=financeGuide(defaultSettings,'master').settlementStatusNote;
+  assert.match(customer??'',/не подтверждает оплату/);
+  assert.match(worker??'',/сохранённую ставку заявки/);
+  assert.equal(financeGuide(defaultSettings,'insurer').settlementStatusNote,undefined);
+  assert.ok(customer && !contractEconomyAnnex(defaultSettings,'client').includes(customer));
+  assert.ok(worker && !contractEconomyAnnex(defaultSettings,'performer').includes(worker));
+});
+
 test('bonus and referral arithmetic is explained using the same settings as real commissions',()=>{
   const normalized=(role:'owner'|'driver'|'master'|'tow'|'service')=>
     financeGuide(defaultSettings,role).paragraphs.map(p=>p.title+' '+p.text)

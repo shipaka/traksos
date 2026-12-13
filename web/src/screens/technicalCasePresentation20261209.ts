@@ -16,3 +16,8 @@ export function caseReviewReceipt(value:unknown,id:string,approve:boolean):boole
   const r=value as Record<string,unknown>;
   return r.id===id&&r.review_state===(approve?'approved':'rejected');
 }
+
+export function caseMoscowTime(value:string):string|null{
+  const time=typeof value==='string'&&/(Z|[+-]\d{2}:\d{2})$/i.test(value)?Date.parse(value):NaN;
+  return Number.isFinite(time)?new Date(time).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':null;
+}

@@ -171,7 +171,7 @@ export class ReferralService {
 
   /** К клиентскому заказу: ограничение не выше 10% стоимости заказа и не выше самого сбора. */
   async clientAvailable(userId: string, orderAmount: number, clientFee: number, q: Queryable = this.db) {
-    const r = await this.settings.get('referral');
+    const r = await this.settings.get('referral',q===this.db?undefined:q);
     const { balance } = await this.balance(userId, q);
     const cap = Math.max(0, Math.min(clientFee, pct(orderAmount, r.clientSpendCapPct)));
     return { balance, cap, max: Math.min(balance, cap) };
@@ -197,8 +197,7 @@ export class ReferralService {
 
   /** После расчётов по заявке: исполнитель гасит баллами комиссию, пригласившим — их доля */
   async afterOrder(q: Queryable, order: any, amount: number) {
-    const r = await this.settings.get('referral');
-    const fees = await this.settings.get('fees');
+    const {referral:r,fees}=await this.settings.all(q);
     const perf = order.performer_id ? await q.one<{ is_priority: boolean }>('select is_priority from performer_profiles where user_id=$1', [order.performer_id]) : null;
     // A campaign's rate is frozen in the order at creation. Settlement must
     // never spend worker points against the ordinary 5% fee when this

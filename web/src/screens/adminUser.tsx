@@ -1,6 +1,6 @@
 // Карточка пользователя для администратора: всё о человеке и все действия над ним — по разделам.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { MiniSubscriptionAdmin } from './miniCabinet.tsx';
 import { post, rub, fmtPhone, fmtTime } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
@@ -58,7 +58,7 @@ export function AdminUser({ id }: { id: string }) {
       </div>
       <div className="scroll-x">{tabs.map(([k, n]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
       {tab==='profile'&&<><ProfileTab key={scope+':profile'} c={c} reload={card.reload}/><MiniSubscriptionAdmin key={scope+':mini'} id={id}/></>}
-      {tab === 'orders' && <OrdersTab c={c} />}
+      {tab === 'orders' && <OrdersTab key={scope+':orders'} c={c} />}
       {tab === 'cars' && <CarsTab c={c} />}
       {tab==='performer'&&c.performer&&<PerformerTab key={scope+':performer'} c={c} reload={card.reload}/>}
       {tab==='reviews'&&<ReviewsTab key={scope+':reviews'} c={c} reload={card.reload}/>}
@@ -193,14 +193,63 @@ function OrderList({ list, empty }: { list: any[]; empty: string }) {
   );
 }
 
+type UserOrderPage={items:any[];total:number;offset:number;pageSize:number;nextOffset:number|null};
+
+function UserOrderPages({id,role}:{id:string;role:'client'|'performer'}){
+  const {me}=useMe();
+  const [offset,setOffset]=useState(0);
+  const scope=(me?.id??'signed-out')+':user-orders:'+id+':'+role;
+  const page=useAdminScopedResource<UserOrderPage>(
+    `/api/admin/users/${encodeURIComponent(id)}/orders?role=${role}&offset=${offset}`,scope,!!me?.roles.includes('admin'));
+  const d=page.data;
+  const valid=d&&Array.isArray(d.items)&&Number.isSafeInteger(d.total)&&d.total>=0&&d.offset===offset&&
+    Number.isSafeInteger(d.pageSize)&&d.pageSize>0&&d.items.length<=d.pageSize&&
+    (d.nextOffset===null||d.nextOffset===offset+d.items.length&&d.nextOffset>offset);
+  const summary=useRef<HTMLParagraphElement>(null),retry=useRef<HTMLButtonElement>(null);
+  const pendingFocus=useRef<HTMLElement|null>(null);
+  const headingId='admin-user-orders-'+role;
+  const title=role==='client'?'Как клиент':'Как исполнитель';
+  useLayoutEffect(()=>{
+    if(page.loading||!pendingFocus.current)return;
+    const origin=pendingFocus.current;pendingFocus.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==origin)return;
+    (valid?summary.current:retry.current)?.focus();
+  },[page.loading,d,valid]);
+  function navigate(event:MouseEvent<HTMLButtonElement>,next:number){
+    if(document.activeElement===event.currentTarget)pendingFocus.current=event.currentTarget;
+    setOffset(next);
+  }
+  return <section className="card stack" aria-labelledby={headingId} aria-busy={page.loading}>
+    <h3 id={headingId}>{title}</h3>
+    {page.loading?<p role="status">Загружаем заявки…</p>:
+      !valid?<div role="alert" className="banner warn">{page.error||'Не удалось проверить эту страницу заявок.'}
+        <button ref={retry} className="btn ghost small" type="button" onClick={event=>{
+          if(document.activeElement===event.currentTarget)pendingFocus.current=event.currentTarget;
+          page.reload();
+        }}>Повторить загрузку заявок</button>
+      </div>:<>
+        <p ref={summary} tabIndex={-1} role="status" className="note">
+          {d.items.length?`Показано ${offset+1}–${offset+d.items.length} из ${d.total}.`:
+            d.total>0?'Эта страница больше не содержит заявок.':role==='client'?'Заявок нет.':'Выездов нет.'}
+          {d.items.length>0?' Сначала активные, затем завершённые и отменённые.':''}
+        </p>
+        {(offset>0||d.nextOffset!==null)&&
+          <div className="row" role="group" aria-label={'Страницы заявок · '+title}>
+            <button type="button" className="btn ghost small" disabled={offset===0}
+              onClick={event=>navigate(event,Math.max(0,offset-d.pageSize))}>Предыдущая страница</button>
+            <button type="button" className="btn ghost small" disabled={d.nextOffset===null}
+              onClick={event=>{if(d.nextOffset!==null)navigate(event,d.nextOffset);}}>Следующая страница</button>
+          </div>}
+        {d.items.length>0&&<OrderList list={d.items} empty="На странице заявок нет"/>}
+      </>}
+  </section>;
+}
+
 function OrdersTab({ c }: { c: any }) {
-  return (
-    <div className="stack">
-      <span className="label">Как клиент · {c.asClient.length}</span>
-      <OrderList list={c.asClient} empty="Заявок нет" />
-      {c.performer && <><span className="label">Как исполнитель · {c.asPerformer.length}</span><OrderList list={c.asPerformer} empty="Выездов нет" /></>}
-    </div>
-  );
+  return <div className="stack">
+    <UserOrderPages id={c.user.id} role="client" />
+    {c.performer&&<UserOrderPages id={c.user.id} role="performer" />}
+  </div>;
 }
 
 function CarsTab({ c }: { c: any }) {
