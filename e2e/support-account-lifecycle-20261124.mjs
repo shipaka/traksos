@@ -516,3 +516,5 @@ try{
   assert(errors.length===0,'React runtime errors: '+errors.join('; '));
   console.log('PASS: support thread, drafts, status filter, notifications and double POST scoped to account');
 } finally {await browser.close();}
+
+await import('./support-return-and-close-20261213.mjs');
