@@ -12,6 +12,8 @@ import { AdminDiagnostics } from './adminDiagnostics.tsx';
 import { AdminTechnicalOverview } from './adminTechnicalOverview.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
+import { AdminGlobalSearch } from './adminGlobalSearch20261213.tsx';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
 import { AdminLedgerReconciliation } from './adminLedgerReconciliation.tsx';
 import { useState, useEffect, useRef } from 'react';
@@ -262,7 +264,7 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
             {tab === 'demand' && <OpsDashboard />}
             {tab === 'announcements' && <WorkerCommunications />}
             {tab === 'registry' && <AdminRegistry />}
-            {tab === 'search' && <Search />}
+            {tab === 'search' && <AdminGlobalSearch />}
             {tab === 'support' && <SupportQueue />}
             {tab === 'verify' && <Verify />}
             {tab === 'bases' && <AdminServices />}
@@ -656,7 +658,7 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
   const review = (status: 'approved' | 'rejected') =>
     run(() => post(`/api/admin/documents/${d.id}`, status === 'rejected' ? { status, note:note.trim() } : { status }), status === 'approved' ? 'Принято' : 'Попросили переснять').then((r) => r && onDone());
   return (
-    <div className="stack" style={{ gap: 6, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
+    <div className="stack" onFocusCapture={e=>keepQueueControlVisible(e.target as HTMLElement)} style={{ gap: 6, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
       <div className="between">
         <b style={{ fontSize: 14 }}>{d.name}</b>
         <span className={`pill ${d.status === 'approved' ? 'good' : d.status === 'rejected' ? 'bad' : ''}`}>
@@ -678,41 +680,6 @@ function DocReview({ d, onDone }: { d: any; onDone: () => void }) {
           <button className="btn small" disabled={busy||!photoReady||photoError} onClick={() => review('approved')}>Принять</button>
         </div>
       ))}
-    </div>
-  );
-}
-
-// Поиск по всему -------------------------------------------------------------
-
-function Search() {
-  const [q, setQ] = useState('');
-  const [res, setRes] = useState<any>(null);
-  const { busy, run } = useAction();
-  const find = async () => { const r = await run(() => get(`/api/admin/search?q=${encodeURIComponent(q)}`), null); if (r) setRes(r); };
-  return (
-    <div className="stack">
-      <form className="compose" onSubmit={(e) => { e.preventDefault(); find(); }}>
-        <input className="field" autoFocus placeholder="Телефон, имя, компания, № заявки, госномер" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn small" disabled={busy || q.trim().length < 2}>Найти</button>
-      </form>
-      {res && !res.users.length && !res.orders.length && <div className="empty">Ничего не нашлось</div>}
-      {res?.orders.map((o: any) => (
-        <a key={o.id} href={`#/order/${o.id}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <b>Заявка №{o.number} · {SERVICES[o.service]?.name}</b><span className="note">{STATUS[o.status]?.name} · {fmtTime(o.created_at)}</span>
-        </a>
-      ))}
-      {res?.users.length > 0 && (
-        <div className="rows">{res.users.map((u: any) => (
-          <a key={u.id} href={`#/admin/user/${u.id}`} className="list-item">
-            <div className="stack" style={{ gap: 2 }}>
-              <b>{u.name ?? 'Без имени'}{u.company_name ? ` · ${u.company_name}` : ''}</b>
-              <span className="note">{fmtPhone(u.phone)} · {u.roles.join(', ')}{u.kind ? ` · проверка: ${u.verification}` : ''}</span>
-            </div>
-            {u.status === 'blocked' ? <span className="pill bad">Заблокирован</span> : <span className="note">→</span>}
-          </a>
-        ))}</div>
-      )}
-      {!res && <span className="note">Карточка человека: профиль и персональная цена, заявки, машины, баланс исполнителя, отзывы, платежи и возвраты, журнал.</span>}
     </div>
   );
 }
