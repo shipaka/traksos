@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="615" viewBox="0 0 320 615" role="img" aria-labelledby="title desc">
+<title id="title">Allison: где не хватает карточек</title>
+<desc id="desc">Число указателей без карточки и общий объём по каждому из десяти узлов. Семьдесят шесть исследовательских строк не присоединены.</desc>
+<rect width="320" height="615" fill="#09172b"/>
+<g font-family="system-ui,sans-serif">
+<text x="16" y="33" fill="#5be0cb" font-size="12" font-weight="700" letter-spacing="2">ТЕХБАЗА / MINI · РЕДАКЦИЯ</text>
+<text x="16" y="70" fill="#fff" font-size="23" font-weight="700">Где не хватает карточек</text>
+<text x="16" y="95" fill="#c6d6e5" font-size="14">Allison 3000/4000 · 88 из 157</text>
+<text x="16" y="120" fill="#c6d6e5" font-size="12">Без карточки / всего в разделе</text>
+<text x="16" y="147" fill="#f3f8ff" font-size="12">Клапаны и давление</text><text x="302" y="147" text-anchor="end" fill="#c6d6e5" font-size="12">39 / 48</text><rect x="16" y="155" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="155" width="156.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="190" fill="#f3f8ff" font-size="12">Обмен между блоками</text><text x="302" y="190" text-anchor="end" fill="#c6d6e5" font-size="12">15 / 16</text><rect x="16" y="198" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="198" width="60.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="233" fill="#f3f8ff" font-size="12">Питание и TCM</text><text x="302" y="233" text-anchor="end" fill="#c6d6e5" font-size="12">6 / 25</text><rect x="16" y="241" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="241" width="24.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="276" fill="#f3f8ff" font-size="12">Селектор и входы</text><text x="302" y="276" text-anchor="end" fill="#c6d6e5" font-size="12">6 / 15</text><rect x="16" y="284" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="284" width="24.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="319" fill="#f3f8ff" font-size="12">Ретардер</text><text x="302" y="319" text-anchor="end" fill="#c6d6e5" font-size="12">5 / 7</text><rect x="16" y="327" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="327" width="20.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="362" fill="#f3f8ff" font-size="12">Температура и жидкость</text><text x="302" y="362" text-anchor="end" fill="#c6d6e5" font-size="12">5 / 14</text><rect x="16" y="370" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="370" width="20.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="405" fill="#f3f8ff" font-size="12">Гидротрансформатор</text><text x="302" y="405" text-anchor="end" fill="#c6d6e5" font-size="12">4 / 5</text><rect x="16" y="413" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="413" width="16.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="448" fill="#f3f8ff" font-size="12">Передаточное отношение</text><text x="302" y="448" text-anchor="end" fill="#c6d6e5" font-size="12">3 / 12</text><rect x="16" y="456" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="456" width="12.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="491" fill="#f3f8ff" font-size="12">Start-Stop и насос</text><text x="302" y="491" text-anchor="end" fill="#c6d6e5" font-size="12">3 / 3</text><rect x="16" y="499" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="499" width="12.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="534" fill="#f3f8ff" font-size="12">Обороты валов</text><text x="302" y="534" text-anchor="end" fill="#c6d6e5" font-size="12">2 / 12</text><rect x="16" y="542" width="156" height="5" rx="2.5" fill="#304663"/><rect x="16" y="542" width="8.00" height="5" rx="2.5" fill="#5be0cb"/>
+<text x="16" y="566" fill="#c6d6e5" font-size="12">Длина полосы показывает число пробелов.</text>
+<text x="16" y="589" fill="#c6d6e5" font-size="12">Редакционный указатель, не схема ремонта.</text>
+</g></svg>
