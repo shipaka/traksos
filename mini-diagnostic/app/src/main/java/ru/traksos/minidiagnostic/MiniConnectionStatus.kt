@@ -200,3 +200,13 @@ internal fun MiniConnectionDialogTitle(title:String){
         Text(title,style=MaterialTheme.typography.titleLarge)
     }
 }
+
+// On non-diagnostic tabs show a calm summary; full connection evidence remains available.
+@Composable
+internal fun MiniQuietConnectionStatus(ui:MiniConnectionUi,onDetails:()->Unit){
+    TextButton(onClick=onDetails,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),
+        contentPadding=PaddingValues(horizontal=16.dp,vertical=4.dp)){
+        Text("Bluetooth: "+ui.compactLabels().adapter+" · ЭБУ: "+ui.compactLabels().ecu,
+            style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

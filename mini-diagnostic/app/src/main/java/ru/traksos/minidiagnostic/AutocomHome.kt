@@ -990,7 +990,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     } else {
     val keyboardVisible=WindowInsets.ime.getBottom(LocalDensity.current)>0
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-      MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)
+      if(tab==MiniMobileTab.HISTORY || tab==MiniMobileTab.HOME) MiniQuietConnectionStatus(connectionUi.clientView()){connectionDetails=true}
+      else MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)
       key(tab,step) {
       Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1081,8 +1082,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }else if(bluetoothHealth==MiniBluetoothHealth.OFF || devices.isEmpty()){
                             Button(onClick={runCatching{settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}.onFailure{status="Не удалось открыть настройки Bluetooth"}},modifier=Modifier.fillMaxWidth()){Text("Настроить Bluetooth")}
                         }
-                        if(!sppOpened)Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                            OutlinedButton(onClick={manualSelection=false;savedAddress=null;refresh()},enabled=!journalExporting&&!sppOpened,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Найти Bluetooth-адаптер")}
+                        if(!sppOpened&&allowed())Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                            OutlinedButton(onClick={if(allowed()){manualSelection=false;savedAddress=null;refresh()}},enabled=!journalExporting&&!sppOpened,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Найти Bluetooth-адаптер")}
                             OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=allowed()&&devices.isNotEmpty()&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Выбрать вручную")}
                         }
                     }

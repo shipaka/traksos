@@ -58,7 +58,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                     else "Журнал почти заполнен. Сохраните архив перед очисткой.",
                     color=MaterialTheme.colorScheme.error)
                 HorizontalDivider()
-                val metrics=listOf("Попытки" to s.attempts.size,"Открыт SPP" to s.connected,"Не удалось" to s.failed)
+                val metrics=listOf("Попытки" to s.attempts.size,"Открыт канал Bluetooth" to s.connected,"Не удалось" to s.failed)
                 val columns=if(miniAdaptiveColumns()==1)1 else 3
                 metrics.chunked(columns).forEach{row->
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
@@ -66,7 +66,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                             Column(Modifier.weight(1f)){
                                 Text(value.toString(),style=MaterialTheme.typography.headlineSmall,
                                     color=when(label){
-                                        "Открыт SPP"->MaterialTheme.colorScheme.primary
+                                        "Открыт канал Bluetooth"->MaterialTheme.colorScheme.primary
                                         "Не удалось"->MaterialTheme.colorScheme.error
                                         else->MaterialTheme.colorScheme.onSurface
                                     })
