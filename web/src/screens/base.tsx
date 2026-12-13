@@ -1145,20 +1145,44 @@ function ServicesListPanel() {
   const [pickPlace, setPickPlace] = useState(false);
   const {pos:gps,failed:gpsFailed} = useGps(s.place === 'gps');
   const cars = useBaseLoad(() => get('/api/vehicles'), []);
-  const source = useBaseLoad(() => caseOrderId ? get('/api/orders/'+caseOrderId) : Promise.resolve(null),[caseOrderId]);
+  const source=useBaseLoad(async()=>{
+    if(!caseOrderId||s.place!=='incident')return null;
+    try{
+      const data=await get('/api/orders/'+caseOrderId);
+      if(!data||typeof data!=='object'||!['string','number'].includes(typeof data.number)
+          ||!String(data.number).trim())throw new Error('Место заявки не подтверждено');
+      return {order:data as {number:string|number;lat?:number|null;lng?:number|null;brand?:string;address?:string;vehicle?:{brand?:string}}};
+    }catch(error){
+      if(error instanceof ApiError&&[401,403,404].includes(error.status))return {order:null};
+      throw error;
+    }
+  },[caseOrderId,s.place==='incident']);
+  const incident=source.data?.order;
+  const placeReadback=useRef<HTMLSpanElement>(null), placeRetry=useRef<HTMLButtonElement>(null);
+  const retryFocusRequested=useRef(false);
+  useLayoutEffect(()=>{
+    if(!retryFocusRequested.current||source.loading)return;
+    retryFocusRequested.current=false;
+    const active=document.activeElement;
+    if(s.place==='incident'&&!source.error&&(active===document.body||active===placeRetry.current))
+      placeReadback.current?.focus({preventScroll:true});
+  },[source.loading,source.error,s.place]);
   // In a linked case the truck's position, not the fleet owner's phone GPS,
   // determines distances. Never geocode an address by guesswork.
-  const brand = caseOrderId ? (source.data?.brand ?? source.data?.vehicle?.brand ?? '')
+  const brand = caseOrderId ? (incident?.brand ?? incident?.vehicle?.brand ?? '')
     : (cars.data?.[0]?.brand ?? '');
   const preset = PLACES.find((p) => p.id === s.place);
-  const incidentPoint=source.data && Number.isFinite(source.data.lat) && Number.isFinite(source.data.lng)
-    ? {lat:source.data.lat,lng:source.data.lng} : null;
+  const incidentPoint=incident&&typeof incident.lat==='number'&&Number.isFinite(incident.lat)&&Math.abs(incident.lat)<=90
+      &&typeof incident.lng==='number'&&Number.isFinite(incident.lng)&&Math.abs(incident.lng)<=180
+    ? {lat:incident.lat,lng:incident.lng} : null;
   const point = s.place === 'incident' ? incidentPoint :
     s.place === 'gps' ? gps : preset ?? null;
   const list = useBaseLoad(() => get(`/api/services?${new URLSearchParams({ ...(point ? { lat: String(point.lat), lng: String(point.lng) } : {}), ...(s.need ? { need: s.need } : {}), ...(brand ? { brand } : {}) })}`), [point?.lat, point?.lng, s.need, brand]);
   const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (s.myBrand ? 1 : 0);
   const all: any[] = list.data ?? [];
   const knownDistance = (c:any) => typeof c.distanceKm==='number' && Number.isFinite(c.distanceKm);
+  const distanceRank=(c:any)=>knownDistance(c)?c.distanceKm:Number.MAX_SAFE_INTEGER;
+  const compareDistance=(a:any,b:any)=>distanceRank(a)-distanceRank(b);
   const inRadius = (c:any) => !s.radius || !point || !knownDistance(c) || c.distanceKm <= s.radius;
   const matching = all
     .filter(c=>!s.need || c.staff?.[s.need]==='own' || c.staff?.[s.need]==='invite')
@@ -1166,9 +1190,9 @@ function ServicesListPanel() {
     .filter((c) => s.cond.every((k) => (c.conditions ?? []).includes(k)))
     .filter((c) => s.accepts.every((k) => (c.accepts ?? []).includes(k)))
     .filter((c) => !s.myBrand || c.knowsBrand)
-    .sort((a, b) => s.sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0)
-      : s.sort === 'free' ? (a.load ?? 0) - (b.load ?? 0) || (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9)
-      : (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
+    .sort((a, b) => s.sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0) || compareDistance(a,b)
+      : s.sort === 'free' ? (a.load ?? Number.MAX_SAFE_INTEGER) - (b.load ?? Number.MAX_SAFE_INTEGER) || compareDistance(a,b)
+      : compareDistance(a,b));
   const shown=matching.filter(inRadius);
   const outside=matching.filter(c=>!inRadius(c)).length;
   const known=shown.filter(knownDistance);
@@ -1180,7 +1204,7 @@ function ServicesListPanel() {
       <Back to="" label="Главная" />
       <div>
         <h1>Найти рембазу</h1>
-        <div className="sub">Каталог грузовых СТО. Проверка и партнёрство отмечаются отдельно; сведения о сторонних сервисах могут требовать уточнения.</div>
+        <div className="sub">Каталог грузовых СТО. Отметка подтверждает проверку СТО, а не партнёрство.</div>
       </div>
       {from && <div className="banner col"><b>По совету мастера — скидка в сервисе</b><span className="note">Запишитесь отсюда — скидка применится в счёте сама.</span></div>}
 
@@ -1189,16 +1213,27 @@ function ServicesListPanel() {
         <span className="label">Где машина</span>
         <div className="between">
           <b>{s.place==='incident'
-   ? (source.data ? 'Место обращения №'+source.data.number : 'Проверяем место обращения…')
+   ? (incident ? 'Место обращения №'+incident.number : source.loading ? 'Проверяем место обращения…' : 'Место обращения не подтверждено')
    : s.place==='gps' ? (gps ? 'Рядом со мной' : gpsFailed ? 'Местоположение недоступно' : 'Определяю место…')
    : (preset?.name ?? 'Выберите место')}</b>
           <button type="button" className="btn ghost small" onClick={() => setPickPlace(!pickPlace)}>{pickPlace ? 'Готово' : gpsFailed&&s.place==='gps' ? 'Выбрать район' : 'Изменить'}</button>
         </div>
         {s.place === 'gps' && gpsFailed && !pickPlace && <span className="note" role="status">Не удалось определить место. Выберите район вручную — повторного запроса GPS не будет.</span>}
-        {s.place==='incident' && source.data && <span className="note">
-          Адрес грузовика: {source.data.address || 'не указан'}.
-          {!incidentPoint && ' Точных координат нет, расстояния не рассчитаны; при необходимости выберите район.'}
-        </span>}
+        {s.place==='incident'&&<div className="stack">
+          <span ref={placeReadback} tabIndex={-1} role="status" className="note">
+            {incident ? <>Адрес грузовика: {incident.address||'не указан'}.
+              {!incidentPoint&&' Точных координат нет, расстояния не рассчитаны; при необходимости выберите район.'}</>
+              : source.loading ? 'Читаем место из той же заявки. Пока расстояния не рассчитаны.'
+              : source.error ? 'Не удалось прочитать место из заявки. Повторите проверку или выберите район вручную.'
+              : 'Заявка недоступна. Выберите район вручную; точка и адрес из заявки не показаны.'}
+          </span>
+          {(source.error||(source.loading&&retryFocusRequested.current))&&
+            <button type="button" ref={placeRetry} className="btn ghost small" aria-disabled={source.loading||undefined}
+              onClick={()=>{
+                if(source.loading||retryFocusRequested.current)return;
+                retryFocusRequested.current=true;void source.reload();
+              }}>{source.loading?'Проверяем место…':'Повторить проверку места'}</button>}
+        </div>}
         {pickPlace && <div className="row" style={{ gap: 6 }}>
           {caseOrderId && <button type="button" className="chip" aria-pressed={s.place==='incident'}
             onClick={() => {setS({place:'incident'});setPickPlace(false);}}>У машины из заявки</button>}
@@ -1255,7 +1290,7 @@ function ServicesListPanel() {
           </div>
         ) : (
           <div className="stack">
-            {[...known,...unknown].map((c: any) => (
+            {shown.map((c: any) => (
               <a key={c.id} href={`#/services/${c.id}${[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).length?'?'+[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).join('&'):''}`} className="card" style={{ textDecoration: 'none', color: 'inherit', gap: 6 }}>
                 <div className="between" style={{ alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
