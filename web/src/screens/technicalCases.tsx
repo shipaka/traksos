@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ApiError, get, post } from '../api.ts';
-import {caseSearchTerm,caseIdentityLabel,caseFormErrors,caseSubmissionReceipt,caseReviewReceipt} from './technicalCasePresentation20261209.ts';
+import {caseSearchTerm,caseMoscowTime,caseIdentityLabel,caseFormErrors,caseSubmissionReceipt,caseReviewReceipt} from './technicalCasePresentation20261209.ts';
 import { Back, useMe } from '../ui.tsx';
 
 interface RepairCase {
@@ -12,11 +12,32 @@ const empty = {
   make: '', model: '', productionYear: '', ecu: '', code: '',
   symptoms: '', checksPerformed: '', verifiedFix: '', provenanceNote: '',
 };
+// A transient read removes its retry button. Restore focus to the result
+// before the next action, unless the user has already moved elsewhere.
+function useCaseRetryFocus(loading:boolean,error:string){
+  const button=useRef<HTMLButtonElement>(null), target=useRef<HTMLElement>(null);
+  const pending=useRef<HTMLButtonElement|null>(null);
+  useLayoutEffect(()=>{
+    if(loading||!pending.current)return;
+    const origin=pending.current;pending.current=null;
+    const active=document.activeElement;
+    if(active!==document.body&&active!==origin)return;
+    (error?button.current:target.current)?.focus();
+  },[loading,error]);
+  return {button,target:(node:HTMLElement|null)=>{target.current=node;},begin:()=>{if(document.activeElement===button.current)pending.current=button.current;},
+    reset:()=>{pending.current=null;}};
+}
+
+function CaseTime({label,value}:{label:string;value:string}){
+  const formatted=caseMoscowTime(value);
+  return formatted?<>{label} <time dateTime={value}>{formatted}</time></>:<>{label} время не подтверждено</>;
+}
 export function RepairCases() {
   const { me } = useMe();
   const [term, setTerm] = useState('');
   const [appliedTerm,setAppliedTerm]=useState('');
   const [items, setItems] = useState<RepairCase[]>([]);
+  const [hasMore,setHasMore]=useState<boolean|null>(null);
   const [value, setValue] = useState(empty);
   const [editor, setEditor] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -36,6 +57,7 @@ export function RepairCases() {
   useEffect(()=>{if(editorFocus.current){editorFocus.current=false;if(editor)editorHeading.current?.focus();else editorTrigger.current?.focus();}},[editor]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const retryFocus=useCaseRetryFocus(loading,error);
   const permitted = !!me?.roles.some((r)=>['admin','moderator'].includes(r)) ||
     (!!me?.roles.some((r)=>['master','service'].includes(r)) && me?.performer?.verification === 'approved');
   const identity=(me?.id??'')+':'+String(permitted);
@@ -53,20 +75,21 @@ export function RepairCases() {
     const requestId=++requestSerial.current;
     const requestedBy=identity;
     const query=caseSearchTerm(searchTerm);
-    if(successfulQuery.current?.identity!==requestedBy||successfulQuery.current?.term!==query){successfulQuery.current=null;setItems([]);}
+    if(successfulQuery.current?.identity!==requestedBy||successfulQuery.current?.term!==query){successfulQuery.current=null;setItems([]);setHasMore(null);}
     setLoading(true);setError('');
     try {
-      const result=await get<{items:RepairCase[];requestIdentity?:boolean}>('/api/tech/repair-cases?q='+encodeURIComponent(query));
+      const result=await get<{items:RepairCase[];requestIdentity?:boolean;hasMore?:boolean}>('/api/tech/repair-cases?q='+encodeURIComponent(query));
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(result?.items))throw new Error('Некорректный ответ каталога ремонтов');
       supportsRetry.current=result.requestIdentity===true;
       successfulQuery.current={identity:requestedBy,term:query};
       setItems(result.items);
+      setHasMore(typeof result.hasMore==='boolean'?result.hasMore:null);
     } catch(e:any) {
       if(requestId!==requestSerial.current||identityRef.current!==requestedBy)return;
       const previous=successfulQuery.current;
       const transient=e instanceof ApiError&&e.status>=500&&e.status<600;
-      if(!transient||previous?.identity!==requestedBy||previous?.term!==query){successfulQuery.current=null;setItems([]);}
+      if(!transient||previous?.identity!==requestedBy||previous?.term!==query){successfulQuery.current=null;setItems([]);setHasMore(null);}
       setError(e?.message||'Не удалось загрузить кейсы');
     } finally {
       if(requestId===requestSerial.current&&identityRef.current===requestedBy)setLoading(false);
@@ -75,10 +98,11 @@ export function RepairCases() {
   useEffect(()=>{
     // Invalidate a previous user's in-flight GET and any private editor data.
     requestSerial.current++;
+    retryFocus.reset();
     successfulQuery.current=null;
     requestId.current=null;supportsRetry.current=false;
     setVisibleIdentity(identity);
-    setItems([]);setTerm('');setAppliedTerm('');setValue(empty);setEditor(false);
+    setItems([]);setHasMore(null);setTerm('');setAppliedTerm('');setValue(empty);setEditor(false);
     setError('');setNotice('');setSubmitting(false);setSubmitError('');setUncertainSubmit(false);submitLock.current=false;setValidation(false);
     if(permitted)void load('');
     else setLoading(false);
@@ -90,23 +114,24 @@ export function RepairCases() {
     <h1>Реальная практика ремонтов</h1>
     <p className="sub">Проверенные кейсы специалистов TrakSOS. Это опыт ремонта конкретной машины, а не заводская инструкция для всех модификаций.</p>
     <form className="compose" onSubmit={(e)=>{e.preventDefault();const next=caseSearchTerm(term);setAppliedTerm(next);void load(next);}}>
-      <input className="field" aria-label="Поиск кейса" placeholder="Марка, блок или код" value={term} onChange={(e)=>setTerm(e.target.value)}/>
+      <input className="field" aria-label="Поиск кейса" placeholder="Марка, модель, блок или код" value={term} onChange={(e)=>setTerm(e.target.value)}/>
       <button className="btn small" disabled={loading||submitting}>{loading?'Загрузка…':'Поиск'}</button>
     </form>
     {caseSearchTerm(term)!==appliedTerm&&<p className="note">Нажмите «Поиск», чтобы применить новый запрос.</p>}
-    <p className="note" role="status">{loading?'Загружаем случаи ремонта…':error?'Поиск не завершён.':`Найдено в текущей выборке: ${currentItems.length}.`} Запрос: {appliedTerm||'все случаи'}.</p>
-    {!loading&&!error&&<p className="note">Показано не более 30 первых результатов. {currentItems.length>=30?'Уточните запрос: другие случаи могут не отображаться.':''}</p>}
+    <p className="note" role="status" tabIndex={-1} ref={retryFocus.target}>{loading?'Загружаем случаи ремонта…':error?'Поиск не завершён.':`Найдено в текущей выборке: ${currentItems.length}.`} Запрос: {appliedTerm||'все случаи'}.</p>
+    {!loading&&!error&&hasMore===true&&<p className="note">Показаны первые 30. Есть ещё случаи: уточните запрос.</p>}
+    {!loading&&!error&&hasMore===null&&currentItems.length>=30&&<p className="note">Показано не более 30 первых результатов. Уточните запрос: другие случаи могут не отображаться.</p>}
     {error && <div className="banner warn" role="alert">{error}
-      <button type="button" className="btn ghost small" onClick={()=>void load(appliedTerm)} disabled={loading}>
+      <button type="button" className="btn ghost small" ref={retryFocus.button} onClick={()=>{retryFocus.begin();void load(appliedTerm);}} disabled={loading}>
         Повторить загрузку кейсов
       </button>
     </div>}
     {error&&currentItems.length>0&&<p className="note" role="status">Последняя подтверждённая выборка по этому запросу. Не удалось обновить.</p>}
     {notice && <p className="note" role="status">{notice}</p>}
     {currentItems.map((item)=><details key={item.id} className="card">
-      <summary><b>{item.make} {item.model}</b> · {caseIdentityLabel(item)}</summary>
-      <div className="stack">
-        {item.reviewed_at&&<span className="note">Проверено: {new Date(item.reviewed_at).toLocaleString('ru-RU')}</span>}
+      <summary style={{overflowWrap:'anywhere'}}><b>{item.make} {item.model}</b> · {caseIdentityLabel(item)}</summary>
+      <div className="stack" style={{overflowWrap:'anywhere',minWidth:0}}>
+        {item.reviewed_at&&<span className="note"><CaseTime label="Проверено:" value={item.reviewed_at}/></span>}
         <span className="label">Симптомы</span><p style={{whiteSpace:'pre-wrap'}}>{item.symptoms}</p>
         <span className="label">Что проверили</span><p style={{whiteSpace:'pre-wrap'}}>{item.checks_performed}</p>
         <span className="label">Что помогло в том случае</span><p style={{whiteSpace:'pre-wrap'}}>{item.verified_fix}</p>
@@ -186,6 +211,7 @@ export function TechnicalCasesReview() {
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
   const [loading,setLoading]=useState(false);
+  const retryFocus=useCaseRetryFocus(loading,error);
   const [reviewingId,setReviewingId]=useState<string|null>(null);
   const [uncertainId,setUncertainId]=useState<string|null>(null);
   const reviewLock=useRef(false);
@@ -214,6 +240,7 @@ export function TechnicalCasesReview() {
     // Pending moderation includes unreviewed, private specialist details.
     // Invalidate old requests immediately when the signed-in user changes.
     requestSerial.current++;
+    retryFocus.reset();
     setVisibleIdentity(identity);setItems([]);setNotes({});
     setError('');setNotice('');setReviewingId(null);setUncertainId(null);reviewLock.current=false;
     if(admin)void load();
@@ -257,16 +284,16 @@ export function TechnicalCasesReview() {
     <h1>Модерация технических кейсов</h1>
     <p className="sub">Проверяй фактическую применяемость и происхождение информации. Отклоняй неподтверждённые решения, чужие документы и персональные данные.</p>
     {error&&<div className="banner warn" role="alert">{error}
-      <button type="button" className="btn ghost small" disabled={loading||!!reviewingId}
-        onClick={()=>void load()}>Повторить загрузку очереди</button>
+      <button type="button" className="btn ghost small" ref={retryFocus.button} disabled={loading||!!reviewingId}
+        onClick={()=>{retryFocus.begin();void load();}}>Повторить загрузку очереди</button>
     </div>}
     {notice&&<p role="status" className="note">{notice}</p>}
     {uncertainId&&<button className="btn ghost small" disabled={loading||!!reviewingId} onClick={async()=>{const id=uncertainId;const requestedBy=identity;const fresh=await load();if(identityRef.current!==requestedBy)return;if(fresh?.some(x=>x.id===id)){setUncertainId(null);setNotice('Кейс №'+id+' ещё ожидает проверки.');}else setNotice('Исход решения по кейсу №'+id+' не подтверждён. Проверьте через администратора.');}}>Сверить очередь повторно</button>}
     {loading&&<div className="empty" role="status">Обновляем очередь технических кейсов…</div>}
-    {!currentItems.length&&!loading&&!error&&<div className="empty">Кейсов на проверке нет</div>}
-    {currentItems.map((item)=><section key={item.id} className="card stack">
-      <h3>{item.make} {item.model} · {caseIdentityLabel(item)}</h3>
-      <span className="note">Кейс №{item.id}{item.created_at?' · поступил '+new Date(item.created_at).toLocaleString('ru-RU'):''}</span>
+    {!currentItems.length&&!loading&&!error&&<div className="empty" tabIndex={-1} ref={retryFocus.target}>Кейсов на проверке нет</div>}
+    {currentItems.map((item,index)=><section key={item.id} className="card stack" style={{overflowWrap:'anywhere',minWidth:0}}>
+      <h3 ref={index===0?retryFocus.target:undefined} tabIndex={index===0?-1:undefined}>{item.make} {item.model} · {caseIdentityLabel(item)}</h3>
+      <span className="note">Кейс №{item.id}{item.created_at&&<> · <CaseTime label="поступил" value={item.created_at}/></>}</span>
       {item.author_id===me?.id&&<p className="note">Ваш кейс. Нужен другой администратор.</p>}
       <span className="label">Симптомы</span><p style={{whiteSpace:'pre-wrap'}}>{item.symptoms}</p>
       <span className="label">Проверки</span><p style={{whiteSpace:'pre-wrap'}}>{item.checks_performed}</p>
