@@ -9,14 +9,35 @@ type CouplingHistory={items:Coupling[];loading:boolean;loaded:boolean;stale:bool
 const emptyHistory:CouplingHistory={items:[],loading:false,loaded:false,stale:false,error:'',next:null,retryAfter:null,retrying:false};
 const blank={brand:'',model:'',year:'',plate:''};
 function keepTrailerControlVisible(target:HTMLElement){
- requestAnimationFrame(()=>{
-  if(!target.isConnected||document.activeElement!==target)return;
+ let frame=0,timer=0,stopped=false,observer:ResizeObserver|null=null;
+ const manual=['wheel','touchstart','pointerdown'] as const;
+ const stop=()=>{
+  if(stopped)return;
+  stopped=true;cancelAnimationFrame(frame);clearTimeout(timer);observer?.disconnect();
+  target.removeEventListener('blur',stop);
+  for(const name of manual)window.removeEventListener(name,stop,true);
+ };
+ const check=()=>{
+  if(stopped)return;
+  frame=0;
+  if(!target.isConnected||document.activeElement!==target||target.getAttribute('aria-disabled')!=='true'){stop();return;}
   const r=target.getBoundingClientRect();
   if(!target.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))){
    target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
    keepQueueControlVisible(target);
   }
- });
+ };
+ const schedule=()=>{if(!stopped&&!frame)frame=requestAnimationFrame(check);};
+ target.addEventListener('blur',stop,{once:true});
+ for(const name of manual)window.addEventListener(name,stop,{capture:true,passive:true});
+ // Late assets in the rest of the garage can move this lower card after
+ // the first frame; observe that short reflow without locking user scroll.
+ if(typeof ResizeObserver!=='undefined'){
+  observer=new ResizeObserver(schedule);
+  const surface=target.closest('main');if(surface)observer.observe(surface);
+  for(const chrome of document.querySelectorAll('header.top, nav.tabbar'))observer.observe(chrome);
+ }
+ schedule();timer=window.setTimeout(()=>{if(!stopped)check();stop();},1200);
 }
 
 export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks?:Truck[],readOnly?:boolean,focusTrailerId?:string}){
