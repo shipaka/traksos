@@ -1,0 +1,226 @@
+{
+  "type": "editorial_only",
+  "cards": [
+    {
+      "file": "man-edc7-ffr.svg",
+      "source": "server/data/dtc-editorial/illustrations/man-edc7-ffr.svg",
+      "sourceBlob": "3cf954b1990eddc8992e2e9703aa6aad144b1153",
+      "scope": "MAN · EDC7 / FFR",
+      "title": "EDC7 и FFR отдельно",
+      "editorialGroups": [
+        "EDC7 · форсунки, ряд 1",
+        "EDC7 · форсунки, ряд 2",
+        "FFR · сцепление и КПП",
+        "FFR · сеть, скорость и EBS",
+        "FFR · вспомогательные узлы",
+        "Список SPN без FMI"
+      ],
+      "publish": false
+    },
+    {
+      "file": "man-stoneridge.svg",
+      "source": "server/data/dtc-editorial/illustrations/man-stoneridge.svg",
+      "sourceBlob": "0ffd1f09088985eafcf873ce08cd1272c35b6273",
+      "scope": "MAN · STONERIDGE",
+      "title": "Группы кодов панели",
+      "editorialGroups": [
+        "Питание",
+        "CAN и BUSOFF",
+        "Тахограф TCO",
+        "Сообщения блоков",
+        "Комбинация приборов",
+        "Руль и MFL LIN"
+      ],
+      "publish": false
+    },
+    {
+      "file": "man-zbr.svg",
+      "source": "server/data/dtc-editorial/illustrations/man-zbr.svg",
+      "sourceBlob": "76dd3ae10304d5a8674f9c2295e25715602aafc6",
+      "scope": "MAN · ZBR",
+      "title": "Группы ZBR",
+      "editorialGroups": [
+        "Смазка",
+        "Рулевое управление",
+        "Замок, сигналы и кабина",
+        "Сетевые сообщения",
+        "EBS, ECAS и ESP",
+        "TYPE · тип источника"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-archive-gaps.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-archive-gaps.svg",
+      "sourceBlob": "28979f911c9affe1ef0f894b8bedca3a6ffe0346",
+      "scope": "VOLVO · АРХИВ I-SHIFT",
+      "title": "Ветки I-Shift и статей",
+      "editorialGroups": [
+        "I-Shift 2009 · MID 130",
+        "Селектор 2009 · MID 223",
+        "I-Shift C/D · 431-001",
+        "EGR, DEF, EGT, EPRV",
+        "SCR · RD18-037"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-d6b-d16.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-d6b-d16.svg",
+      "sourceBlob": "015728e11bb1377dc599c12202ababa48b6bd573",
+      "scope": "VOLVO · D6B / D16A",
+      "title": "Разные семейства",
+      "editorialGroups": [
+        "D6B · FST 23-104",
+        "D6B · связь насоса",
+        "D6B/D7C/D10B/D12C",
+        "D16A EDC · конфигурация",
+        "D16A EDC · скорость",
+        "FH16 2010 · записи OPUS"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-fuel-ems.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-fuel-ems.svg",
+      "sourceBlob": "c25d8789eec7570ed6068cddf51d1727cf861b46",
+      "scope": "VOLVO · EMS / ECM / ACM",
+      "title": "Индекс блоков",
+      "editorialGroups": [
+        "Common Rail · K40914241",
+        "Топливный фильтр",
+        "ECM · FSB 284-064",
+        "ACM · FSB 284-064",
+        "EMS · форсунки",
+        "EMS · датчики и механизмы"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-ishift-service.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-ishift-service.svg",
+      "sourceBlob": "4d8771929c367e256c707366d7731422f0b91e76",
+      "scope": "VOLVO · I-SHIFT",
+      "title": "Отдельные ветки КПП",
+      "editorialGroups": [
+        "AMT-F и AMT-D/F",
+        "Жгут TECU · справочный",
+        "Узлы CCA / CVU",
+        "Защита сцепления",
+        "IMPACT · позиция и износ",
+        "IMPACT · включение передач"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid146-hvac.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid146-hvac.svg",
+      "sourceBlob": "59364fda7887e3ff5a4fe944765e8c3aa152cecd",
+      "scope": "VOLVO · HVAC MID 146",
+      "title": "Климат и отопление",
+      "editorialGroups": [
+        "Температура",
+        "Заслонки",
+        "Кондиционер",
+        "Охлаждающая жидкость",
+        "Датчик воздуха салона",
+        "Питание и связь J1708"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid163-immo.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid163-immo.svg",
+      "sourceBlob": "52be96b4039759f703d93c9d4666ea5a2457c0b5",
+      "scope": "VOLVO · IMMO MID 163",
+      "title": "Разделы IMMO",
+      "editorialGroups": [
+        "Согласование",
+        "Ключ и антенна",
+        "Связь",
+        "Память"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid185-apm.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid185-apm.svg",
+      "sourceBlob": "d2fe38e92c05fb9b8a946cc135c30d183fca4360",
+      "scope": "VOLVO · APM MID 185",
+      "title": "Индекс пневмоблока",
+      "editorialGroups": [
+        "Стояночный контур",
+        "Рабочие контуры",
+        "Клапаны",
+        "Связь",
+        "Питание и температура",
+        "ПО и память"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid220-tacho.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid220-tacho.svg",
+      "sourceBlob": "70d23bcbce58cdd0719023609e890f22cb100259",
+      "scope": "VOLVO · TACHO MID 220",
+      "title": "Разделы тахографа",
+      "editorialGroups": [
+        "Сеть и питание",
+        "Память и калибровка",
+        "Сигнал скорости",
+        "Органы управления",
+        "Карты",
+        "События"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-mid249-bbm.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-mid249-bbm.svg",
+      "sourceBlob": "afafc48c17d5b8dafbfd692130c2469257e8797d",
+      "scope": "VOLVO · BBM MID 249",
+      "title": "Индекс надстройки",
+      "editorialGroups": [
+        "Педаль",
+        "Сеть",
+        "Память",
+        "Реле и выходы",
+        "Отбор мощности",
+        "Вход PWM"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-recu-mid222.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-recu-mid222.svg",
+      "sourceBlob": "5645f5236c5ba974f3938d2a84fca79e4dccc1dd",
+      "scope": "VOLVO · RECU MID 222",
+      "title": "Индекс RECU",
+      "editorialGroups": [
+        "Температура",
+        "Давление",
+        "Питание",
+        "Клапаны",
+        "Обмен",
+        "ПО и DIEE"
+      ],
+      "publish": false
+    },
+    {
+      "file": "volvo-vectro-edc.svg",
+      "source": "server/data/dtc-editorial/illustrations/volvo-vectro-edc.svg",
+      "sourceBlob": "6796ecf0d0fa1dfbd8a4f0dd524f087ef3765563",
+      "scope": "VOLVO · VECTRO II / EDC",
+      "title": "Разные форматы кодов",
+      "editorialGroups": [
+        "J1587 · VECTRO II Common",
+        "J1587 · D7C и D12B/C",
+        "J1587 · отдельный D7C",
+        "Blink · D12A",
+        "Blink · TD EDC / TD122FS",
+        "SID 21 · разные контексты"
+      ],
+      "publish": false
+    }
+  ]
+}
