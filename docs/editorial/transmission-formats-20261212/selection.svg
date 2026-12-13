@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="620" viewBox="0 0 360 620" role="img" aria-labelledby="title description">
+ <title id="title">Выбор карточки трансмиссии</title>
+ <desc id="description">Выберите систему и формат кода. Документы и поколения не взаимозаменяемы.</desc>
+ <rect width="360" height="620" rx="18" fill="#071729"/>
+ <rect x="14" y="12" width="332" height="102" rx="12" fill="#132c43"/>
+ <g font-family="system-ui,sans-serif" fill="#edf6ff">
+  <text x="28" y="43" font-size="21" font-weight="700">Система → формат → код</text>
+  <text x="28" y="69" font-size="14">Марка сама не подтверждает блок.</text>
+  <text x="28" y="94" font-size="14" fill="#fcb874">Редакторский маршрут · не схема</text>
+  <g fill="#10253b" stroke="#507087">
+   <rect x="14" y="132" width="332" height="74" rx="10"/><rect x="14" y="216" width="332" height="74" rx="10"/>
+   <rect x="14" y="300" width="332" height="74" rx="10"/><rect x="14" y="384" width="332" height="122" rx="10"/>
+  </g>
+  <g font-size="16" font-weight="700">
+   <text x="28" y="159">Scania · Opticruise</text><text x="28" y="243">DAF/ZF · AS Tronic</text>
+   <text x="28" y="327">DAF/ZF · Intarder EST42</text><text x="28" y="411">Eaton · UltraShift PLUS</text>
+  </g>
+  <g font-size="14" fill="#c6def0">
+   <text x="28" y="185">E003 · не удалять E и нули</text><text x="28" y="269">190 · код коробки, DAVIE XD</text>
+   <text x="28" y="353">71-13 · пара, не склеивать</text><text x="28" y="437">J1587 · MID 130 → PID или SID</text>
+   <text x="28" y="460">→ номер → FMI → Gen1/Gen2</text><text x="28" y="484">SPN и номер FC не заменяют SID.</text>
+  </g>
+  <rect x="14" y="522" width="332" height="83" rx="10" fill="#342b29" stroke="#a67755"/>
+  <text x="28" y="548" font-size="16" font-weight="700" fill="#ffd7a5">Не совпало? Не подставлять.</text>
+  <text x="28" y="570" font-size="14">Уточнить блок, формат и документ.</text>
+  <text x="28" y="591" font-size="14">Поколение машины пока не указано.</text>
+ </g>
+</svg>
