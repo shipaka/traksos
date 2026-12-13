@@ -1854,3 +1854,27 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
   outline-offset: 3px;
   scroll-margin-block: 6rem;
 }
+
+
+/* Browser account drawer: retain the existing links and ordinary disclosure
+   keyboard behaviour; native WebView keeps its approved separate layout. */
+.account-menu .web-cabinet-menu{gap:5px}
+.web-cabinet-menu-group{min-width:0;flex-shrink:0;border:1px solid #315164;border-radius:9px;background:#102b3c;color:#eaf7ff}
+.web-cabinet-menu-group>summary{
+  display:grid;grid-template-columns:24px minmax(0,1fr) 15px;align-items:center;gap:8px;
+  min-height:44px;padding:5px 8px;list-style:none;border-radius:8px;cursor:pointer;
+  font-size:13px;font-weight:720;overflow-wrap:anywhere;
+}
+.web-cabinet-menu-group>summary::-webkit-details-marker{display:none}
+.web-cabinet-menu-group>summary:hover{background:#1b3c50}
+.web-cabinet-menu-group[open]>summary{background:#1b3c50;color:#ffe1c1}
+.web-cabinet-menu-group>summary:focus-visible{outline:2px solid #ffbc79;outline-offset:-2px}
+.web-cabinet-menu-icon{display:grid;place-items:center;color:#ffbe83}
+.web-cabinet-menu-arrow{font-size:17px;text-align:center;transition:transform .16s ease}
+.web-cabinet-menu-group[open] .web-cabinet-menu-arrow{transform:rotate(180deg)}
+.web-cabinet-menu-links{padding:3px 4px 4px}
+.account-menu nav.web-cabinet-menu .web-cabinet-menu-links a{
+  min-height:44px;padding:7px 9px;color:#e6f4fd;font-size:13px;overflow-wrap:anywhere;
+}
+.account-menu nav.web-cabinet-menu .web-cabinet-menu-links a[aria-current="page"]{background:#20495c;color:#fff}
+@media(prefers-reduced-motion:reduce){.web-cabinet-menu-arrow{transition:none}}

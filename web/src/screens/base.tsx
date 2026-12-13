@@ -1143,6 +1143,17 @@ function ServicesListPanel() {
     return current;
   });
   const [pickPlace, setPickPlace] = useState(false);
+  const placeToggle=useRef<HTMLButtonElement>(null);
+  const restorePlaceFocus=useRef(false);
+  const closePlace=()=>{
+    restorePlaceFocus.current=true;
+    setPickPlace(false);
+  };
+  useLayoutEffect(()=>{
+    if(pickPlace||!restorePlaceFocus.current)return;
+    restorePlaceFocus.current=false;
+    placeToggle.current?.focus({preventScroll:true});
+  },[pickPlace]);
   const {pos:gps,failed:gpsFailed} = useGps(s.place === 'gps');
   const cars = useBaseLoad(() => get('/api/vehicles'), []);
   const source = useBaseLoad(() => caseOrderId ? get('/api/orders/'+caseOrderId) : Promise.resolve(null),[caseOrderId]);
@@ -1185,26 +1196,28 @@ function ServicesListPanel() {
       {from && <div className="banner col"><b>По совету мастера — скидка в сервисе</b><span className="note">Запишитесь отсюда — скидка применится в счёте сама.</span></div>}
 
       {/* 1. Откуда искать */}
-      <div className="card" style={{ gap: 8 }}>
+      <div className="card" style={{ gap: 8 }} onKeyDown={event=>{
+        if(pickPlace&&event.key==='Escape'){event.preventDefault();event.stopPropagation();closePlace();}
+      }}>
         <span className="label">Где машина</span>
         <div className="between">
-          <b>{s.place==='incident'
+          <b id="sto-search-selected-place">{s.place==='incident'
    ? (source.data ? 'Место обращения №'+source.data.number : 'Проверяем место обращения…')
    : s.place==='gps' ? (gps ? 'Рядом со мной' : gpsFailed ? 'Местоположение недоступно' : 'Определяю место…')
    : (preset?.name ?? 'Выберите место')}</b>
-          <button type="button" className="btn ghost small" onClick={() => setPickPlace(!pickPlace)}>{pickPlace ? 'Готово' : gpsFailed&&s.place==='gps' ? 'Выбрать район' : 'Изменить'}</button>
+          <button type="button" className="btn ghost small" ref={placeToggle} aria-expanded={pickPlace} aria-controls="sto-search-place-options" aria-describedby="sto-search-selected-place" onClick={()=>pickPlace?closePlace():setPickPlace(true)}>{pickPlace ? 'Готово' : gpsFailed&&s.place==='gps' ? 'Выбрать район' : 'Изменить'}</button>
         </div>
         {s.place === 'gps' && gpsFailed && !pickPlace && <span className="note" role="status">Не удалось определить место. Выберите район вручную — повторного запроса GPS не будет.</span>}
         {s.place==='incident' && source.data && <span className="note">
           Адрес грузовика: {source.data.address || 'не указан'}.
           {!incidentPoint && ' Точных координат нет, расстояния не рассчитаны; при необходимости выберите район.'}
         </span>}
-        {pickPlace && <div className="row" style={{ gap: 6 }}>
+        <div id="sto-search-place-options" role="group" aria-label="Откуда искать СТО" className="row" hidden={!pickPlace} style={{ gap: 6, display:pickPlace?undefined:'none' }}>
           {caseOrderId && <button type="button" className="chip" aria-pressed={s.place==='incident'}
-            onClick={() => {setS({place:'incident'});setPickPlace(false);}}>У машины из заявки</button>}
-          <button type="button" className="chip" aria-pressed={s.place === 'gps'} onClick={() => { setS({ place: 'gps' }); setPickPlace(false); }}>По GPS</button>
-          {PLACES.map((p) => <button key={p.id} type="button" className="chip" aria-pressed={s.place === p.id} onClick={() => { setS({ place: p.id }); setPickPlace(false); }}>{p.name}</button>)}
-        </div>}
+            onClick={() => {setS({place:'incident'});closePlace();}}>У машины из заявки</button>}
+          <button type="button" className="chip" aria-pressed={s.place === 'gps'} onClick={() => { setS({ place: 'gps' }); closePlace(); }}>По GPS</button>
+          {PLACES.map((p) => <button key={p.id} type="button" className="chip" aria-pressed={s.place === p.id} onClick={() => { setS({ place: p.id }); closePlace(); }}>{p.name}</button>)}
+        </div>
       </div>
 
       {/* 2. Что нужно */}
