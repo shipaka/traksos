@@ -250,3 +250,5 @@ try{
 
 // Also enter the actual built case and ECU screens with a held acknowledgement.
 await import('./notification-destination-in-app-20261212.mjs');
+
+await import('./notification-target-return-20261213.mjs');

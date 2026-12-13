@@ -12,6 +12,7 @@ import {PartnerQueueNavigation,useQueuePageFocus,useReturnedQueueFocus,type Queu
 import {inspectionReturn,inspectionStageLabels,inspectionNoteValid,type InspectionListRoute} from '../inspectionListReturn.ts';
 import {insuranceReturnScope,rememberInsuranceReturn,takeInsuranceReturn,type InsuranceListRoute} from '../insuranceListReturn.ts';
 
+import {useExplicitQueueRetry} from './explicitQueueRetry20261213.ts';
 import {useDetailRetryFocus} from './detailRetryFocus20261212.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 
@@ -121,6 +122,9 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
     // its form because another case was assigned to the same partner.
     const inspectionId=retainRetry?decodeURIComponent(path.split('/').at(-1)??''):null;
     return onEvent(e=>{
+      // The active queue already makes its initial GET. A delayed first socket
+      // open must not take away the retry control; an actual reconnect still refreshes.
+      if(e.type==='connection_restored'&&e.reconnected===false&&path.startsWith('/api/insurer/requests/page?'))return;
       if(e.type==='connection_restored'||(e.type==='vehicle_service'&&
         (!inspectionId||e.requestId==null||String(e.requestId)===inspectionId)))
         setVersion(v=>({n:v.n+1,background:true}));
@@ -400,6 +404,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const rows=queue?.items;
   const total=queue?(filter==='all'?queue.active+queue.history:filter==='closed'?queue.history:filter==='action'?queue.action:queue.working):0;
   const pages=queue?pageCount(total,queue.pageSize):1;
+  const manualRequests=useExplicitQueueRetry(accessScope+':'+queueUrl,requests.loading,!!queue,!!requests.error,requests.reload,()=>insuranceListRef.current);
+  const insurancePageFocus=useQueuePageFocus(accessScope+':'+filter+':'+search,page,!!queue&&!requests.loading);
+  const insuranceOutOfRange=!!queue&&page>pages;
   const inspectionQueue=readQueueForPath<any>(inspections.data,inspectionUrl);
   const inspectionRows=inspectionQueue?.items??null;
   const inspectionPageFocus=useQueuePageFocus(accessScope+':'+inspectionView+':'+inspectionSearch,inspectionPage,!!inspectionQueue&&!inspections.loading);
@@ -635,12 +642,16 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         {currentDraft&&<ServiceQueueSearch key={accessScope+':insurance-search:'+searchReset} label="Найти автомобиль" placeholder="Марка, модель или госномер"
           value={search} onSearch={value=>{setSearch(value);setPage(1);}}/>}
       </div>}
-      {!rows ? <div className="empty" role={requests.error?'alert':'status'}>{requests.error
-        ? <>Не удалось загрузить страховые дела: {requests.error}
-          <button type="button" className="btn ghost small" onClick={requests.reload}>
-            Повторить загрузку заявок
-          </button></>
-        : 'Загружаем заявки…'}</div>
+      <PartnerQueueNavigation label="Страницы страховых заявок" page={page} pages={queue?pages:null}
+        total={queue?total:null} status={insurancePageFocus.status}
+        move={(next,origin)=>{insurancePageFocus.remember(next,origin);setPage(next);}}/>
+      {!rows ? <div className="empty" role={requests.error&&!manualRequests.retrying?'alert':'status'}>
+        {manualRequests.retrying?'Повторно загружаем заявки…':requests.error?'Не удалось загрузить страховые дела: '+requests.error:'Загружаем заявки…'}
+        {(requests.error||manualRequests.retrying)&&<button type="button" className="btn ghost small" onClick={manualRequests.retry}
+          aria-disabled={manualRequests.retrying||undefined} onFocus={e=>keepQueueControlVisible(e.currentTarget)}>
+          Повторить загрузку заявок
+        </button>}
+      </div>
         : <div className="stack">
           {requests.loading&&<p className="note" role="status">Обновляем очередь…</p>}
           {search.trim()&&<p className="note">Показатели по текущему поиску, не по всем назначенным делам.</p>}
@@ -652,17 +663,11 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           </div>
 
           {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-          <span className="label">Показано заявок: {visible.length} из {total}{search.trim()?' по поиску':''}</span>
-           <div className="row" aria-label="Страницы страховых заявок">
-             <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
-             <span>Страница {page} из {pages}</span>
-             <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>Далее</button>
-             {page>pages&&<button type="button" className="btn ghost small" onClick={()=>setPage(pages)}>К последней странице</button>}
-           </div>
-          {queue!.active+queue!.history===0&&!search.trim()&&<InsurerEmptyState onRefresh={requests.reload}/>}
-           {!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{search.trim()?<>По запросу в выбранной очереди ничего не найдено. <button type="button" className="btn ghost small" onClick={clearInsuranceSearch}>Очистить запрос</button></>:filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
+          {!insuranceOutOfRange&&<span className="label">Показано заявок: {visible.length} из {total}{search.trim()?' по поиску':''}</span>}
+          {!insuranceOutOfRange&&queue!.active+queue!.history===0&&!search.trim()&&<InsurerEmptyState onRefresh={requests.reload}/>}
+           {!insuranceOutOfRange&&!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{search.trim()?<>По запросу в выбранной очереди ничего не найдено. <button type="button" className="btn ghost small" onClick={clearInsuranceSearch}>Очистить запрос</button></>:filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
           <div className="web-insurance-grid">
-          {visible.map((r) => {
+          {!insuranceOutOfRange&&visible.map((r) => {
             const state=insurancePresentation(r.insurance_stage,r.status,'partner');
             return <details key={r.id} data-partner-refresh-row onFocusCapture={onPartnerRowFocus} className={'card insurer-case-card tone-'+state.tone}>
               <summary className="insurer-case-summary">

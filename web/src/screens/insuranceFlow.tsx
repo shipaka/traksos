@@ -2,6 +2,7 @@ import {clearInsurancePending,insuranceMessageHash,keepInsurancePending,readInsu
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ApiError,authedImage,fmtTime,get,getSessionEpoch,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,useToast,Loading} from '../ui.tsx';
+import {cameFromNotice,noticeReturnScope} from './notificationHistoryReturn20261213.ts';
 import {insuranceReturnScope,insuranceReturnRoute} from '../insuranceListReturn.ts';
 import {insuranceFieldLimits,insuranceVehicleError,findInsuranceReadback,availableInsuranceChoice,type InsuranceSubmitted} from './insuranceApplicationQa20261210.ts';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
@@ -392,6 +393,7 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
   const partnerReturn=insuranceReturnRoute(insuranceReturnScope(me?.id,mode),requestId);
   const backHref=isStaffViewer?(me?.roles.includes('admin')?'#/admin/section/vehicleServices':'#/moderation')
     :isAgent?partnerReturn:'#/garage';
+  const fromNotice=cameFromNotice(noticeReturnScope(me?.id??'guest',getSessionEpoch()));
   const backLabel=isStaffViewer?'К страховым обращениям':isAgent?(partnerReturn==='#/insurance/chats'?'К списку чатов':'К списку страховых заявок'):'Мой гараж';
   const status=insurancePresentation(stage,r?.status,isAgent?'partner':'client');
   const activeIndex=insuranceStepIndex(stage);
@@ -519,7 +521,10 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
   };
   const updateDraft=(i:number,key:string,value:string)=>setDrafts(prev=>prev.map((q,n)=>n===i?{...q,[key]:value}:q));
   return <main ref={threadRef} className="insurance-workflow stack">
-    <a className="insurance-back" href={backHref}>← {backLabel}</a>
+    <a className="insurance-back" href={fromNotice?'#/notifications':backHref} onClick={e=>{
+      if(!fromNotice||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();history.back();
+    }}>← {fromNotice?'К уведомлениям':backLabel}</a>
     {!readReady&&<section className="card stack" role="status">
       <b>{readLoading?'Сверяем состояние заявки…':'Не удалось подтвердить актуальное состояние заявки'}</b>
       {!readLoading&&<><p className="note">{d?'Показан последний полученный снимок. Этап и количество сообщений могут измениться.':'Данные заявки пока недоступны.'} Действия недоступны до успешной сверки.</p>
