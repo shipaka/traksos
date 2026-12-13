@@ -1599,6 +1599,10 @@ export function createApp(d: Deps) {
   });
   r.get('/api/admin/summary', ['admin'], () => stats.summary());
   r.get('/api/admin/live', ['admin'], () => stats.liveOrders());
+  r.get('/api/admin/live/search', ['admin'], (c: AuthedCtx) => stats.liveOrders(parse(z.object({
+    view:z.enum(['all','alerts','sos','searching','owner']),
+    q:z.string().trim().max(160),
+  }), {view:c.query.get('view')??'all',q:c.query.get('q')??''})));
   r.post('/api/admin/services/:id/verify', staff, (c: AuthedCtx) => centers.verify(c.user, c.params.id, parse(z.object({ decision: z.enum(['approved', 'rejected']) }), c.body).decision));
   // Explicit moderator attestation with a distinct documentary / visit record.
   // The routine business "verify" button must NEVER publish self-reported GPS.

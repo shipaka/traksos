@@ -209,7 +209,9 @@ export class StatsService {
   }
 
   /** Живые заявки с последними событиями */
-  async liveOrders() {
+  async liveOrders(filter?:{view:'all'|'alerts'|'sos'|'searching'|'owner';q:string}) {
+    const view=filter?.view??'all';
+    const qNorm=(filter?.q??'').toLocaleLowerCase('ru-RU').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     return this.db.tx(async q => {
       await q.query('set transaction isolation level repeatable read read only');
     const rows = await q.query(
@@ -226,8 +228,7 @@ export class StatsService {
                   max(created_at) filter(where type='arrive') as arrived_event_at
              from order_events where order_id=o.id
          ) e on true
-        where o.status in ('awaiting_owner','searching','accepted','en_route','arrived','working','awaiting_confirmation')
-        order by o.is_sos desc, coalesce(case o.status
+        cross join lateral (select coalesce(case o.status
           when 'searching' then coalesce(o.dispatch_started_at,e.search_event_at) <= now()-case when o.is_sos then interval '3 minutes' else interval '10 minutes' end
           when 'awaiting_owner' then e.owner_approval_at <= now()-interval '10 minutes'
           when 'accepted' then coalesce(o.accepted_at,e.accepted_event_at) <= now()-interval '10 minutes'
@@ -235,8 +236,17 @@ export class StatsService {
           when 'arrived' then coalesce(o.arrived_at,e.arrived_event_at) <= now()-interval '30 minutes'
           when 'working' then e.last_event_at <= now()-interval '90 minutes'
           when 'awaiting_confirmation' then e.last_event_at <= now()-interval '25 minutes'
-          else false end,false) desc,
-          o.created_at desc, o.id limit 100`);
+          else false end,false) as needs_attention) p
+        where o.status in ('awaiting_owner','searching','accepted','en_route','arrived','working','awaiting_confirmation')
+          and ($1='all' or ($1='alerts' and p.needs_attention) or ($1='sos' and o.is_sos)
+            or ($1='searching' and o.status='searching') or ($1='owner' and o.status='awaiting_owner'))
+          and ($2='' or exists (
+            select 1 from unnest(array[o.number::text,cl.name,pf.name,o.address,o.estimate->>'zoneName',o.service]) f(value)
+            where strpos(trim(regexp_replace(
+             lower(translate(coalesce(f.value,''),'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ','абвгдеёжзийклмнопрстуфхцчшщъыьэюя') collate "C"),
+             '[[:space:][:punct:]«»—–‑…№„“”‘’]+',' ','g')),$2)>0
+          ))
+        order by o.is_sos desc, p.needs_attention desc, o.created_at desc, o.id limit 100`,[view,qNorm]);
     const ids = rows.map((r: any) => r.id);
     const ev = ids.length ? await q.query<{ order_id: string; type: string; created_at: Date }>(
       `select order_id, type, created_at from (select e.*, row_number() over (partition by order_id order by created_at desc) rn from order_events e where order_id = any($1::uuid[])) x where rn <= 5 order by created_at desc`, [ids]) : [];
