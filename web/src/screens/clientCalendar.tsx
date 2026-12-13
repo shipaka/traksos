@@ -6,6 +6,7 @@ import { NEEDS } from './base.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import {PlannedVisitIntentPanel} from './plannedVisitIntentPanel.tsx';
 import {PlannedNegotiationPanel} from './plannedVisitNegotiationPanel.tsx';
+import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 
 type CalendarItem={
   id:string; number:number; kind:'service'|'roadside'; service:string;
@@ -55,6 +56,20 @@ function intervalLabel(instant:string|null){
 const stateNames:Record<CalendarItem['confirmation'],string>={
   pending:'Ожидает подтверждения',confirmed:'Подтверждено',in_progress:'Машина в СТО',ready:'Работы завершены',invoiced:'Счёт выставлен',disputed:'Спор по счёту',cancelled:'Отменено',declined:'Отклонено',completed:'Завершено',
 };
+const calendarKinds={
+  all:'Все типы',service:'Записи в СТО',roadside:'Выезды',maintenance:'Сроки ТО',inspection:'Сроки техосмотра',
+} as const;
+type CalendarFilters={query:string;kind:keyof typeof calendarKinds;status:'all'|'planned'|CalendarItem['confirmation']};
+const noCalendarFilters:CalendarFilters={query:'',kind:'all',status:'all'};
+const searchKey=(s:string)=>s.normalize('NFKC').toLocaleLowerCase('ru-RU').replace(/ё/g,'е');
+function matchesCalendarText(item:CalendarItem|MaintenanceDate,query:string){
+  const needle=searchKey(query.trim());
+  if(!needle)return true;
+  const number=needle.match(/^(?:№\s*|no\s*)?(\d+)$/);
+  if(number)return 'number' in item&&String(item.number)===number[1].replace(/^0+(?=\d)/,'');
+  const vehicle=[item.brand,item.model].filter(v=>typeof v==='string').join(' ');
+  return needle.split(/\s+/).every(word=>searchKey(vehicle).includes(word));
+}
 function cancellationLabel(item:CalendarItem){
   if(item.kind!=='service'||item.confirmation!=='cancelled')return '';
   const time=intervalLabel(item.cancelled_at??null);
@@ -78,6 +93,11 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
   const performer=as==='performer';
   const [calendarTabStop,setCalendarTabStop]=useState<'list'|'calendar'>('calendar');
   const [negotiationRevision,setNegotiationRevision]=useState(0);
+  const filterQuery=useRef<HTMLInputElement>(null);
+  const scopeKey=as+':'+userId;
+  const [filterState,setFilterState]=useState<{scopeKey:string;value:CalendarFilters}>(()=>({scopeKey,value:noCalendarFilters}));
+  const filters=filterState.scopeKey===scopeKey?filterState.value:noCalendarFilters;
+  const setFilter=(patch:Partial<CalendarFilters>)=>setFilterState(prev=>({scopeKey,value:{...(prev.scopeKey===scopeKey?prev.value:noCalendarFilters),...patch}}));
   const root=performer?'work/jobs':'orders';
   const route=root+'/calendar';
   const from=validDay(date)?date:today();
@@ -110,8 +130,18 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
     });
   };
   const select=(day:string)=>{if(validDay(day))go(pathFor(day));};
-  const items=calendar.data?.items??[];
-  const maintenance=performer?[]:(calendar.data?.maintenanceDates?.items??[]);
+  const allItems=calendar.data?.items??[];
+  const allMaintenance=performer?[]:(calendar.data?.maintenanceDates?.items??[]);
+  const isFiltering=!performer&&(Boolean(filters.query.trim())||filters.kind!=='all'||filters.status!=='all');
+  const matches=(item:CalendarItem|MaintenanceDate)=>(
+    (filters.kind==='all'||item.kind===filters.kind)
+    &&(filters.status==='all'||('confirmation' in item?item.confirmation: 'planned')===filters.status)
+    &&matchesCalendarText(item,filters.query)
+  );
+  const items=isFiltering?allItems.filter(matches):allItems;
+  const maintenance=isFiltering?allMaintenance.filter(matches):allMaintenance;
+  const incomplete=Boolean(calendar.data?.truncated||calendar.data?.maintenanceDates?.truncated);
+  const count=items.length+maintenance.length;
   const groups=Array.from(new Set([...items.map(item=>item.day),...maintenance.map(item=>item.day)])).sort();
   return <main className={(performer?'performer-orders-page':'client-orders-page')+' stack'}>
     <h1>Заявки</h1>
@@ -147,6 +177,35 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
         <button className="btn ghost small" type="button" onClick={()=>select(today())}>Сегодня</button>
         <button className="btn ghost small" type="button" disabled={!validDay(shift(from,days))} onClick={()=>select(shift(from,days))}>{single?'День →':'7 дней →'}</button>
       </div>
+      {!performer&&<details className="card flat">
+        <summary>Фильтры календаря{isFiltering?' · применены':''}</summary>
+        <div className="stack" style={{marginTop:10}}>
+          <label className="stack" style={{gap:4}}>
+            <span className="label">Номер или автомобиль</span>
+            <input ref={filterQuery} className="field" type="search" maxLength={100} value={filters.query} placeholder="№ заявки, марка или модель"
+              onFocus={e=>keepQueueControlVisible(e.currentTarget)} onChange={e=>setFilter({query:e.target.value})} />
+          </label>
+          <div className="row" style={{flexWrap:'wrap',gap:8}}>
+            <label className="stack" style={{gap:4,flex:'1 1 11rem',minWidth:0}}>
+              <span className="label" id="calendar-filter-kind">Тип записи</span>
+              <select id="calendar-filter-kind-control" aria-labelledby="calendar-filter-kind" className="field" value={filters.kind} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onChange={e=>setFilter({kind:e.target.value as CalendarFilters['kind']})}>
+                {Object.entries(calendarKinds).map(([v,label])=><option key={v} value={v}>{label}</option>)}
+              </select>
+            </label>
+            <label className="stack" style={{gap:4,flex:'1 1 11rem',minWidth:0}}>
+              <span className="label" id="calendar-filter-status">Состояние записи</span>
+              <select id="calendar-filter-status-control" aria-labelledby="calendar-filter-status" className="field" value={filters.status} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onChange={e=>setFilter({status:e.target.value as CalendarFilters['status']})}>
+                <option value="all">Все состояния</option><option value="planned">Плановый срок</option>
+                {Object.entries(stateNames).map(([v,label])=><option key={v} value={v}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="row" style={{flexWrap:'wrap',gap:8}}>
+            <p className="note">Фильтры работают по загруженным записям выбранного периода.</p>
+            {isFiltering&&<button className="btn ghost small" type="button" onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={()=>{setFilter(noCalendarFilters);filterQuery.current?.focus();}}>Сбросить фильтры</button>}
+          </div>
+        </div>
+      </details>}
       <p className="note">{dateLabel(from)}{!single?' — '+dateLabel(to):''}</p>
       {calendar.error&&<p role="alert"><b>Не удалось загрузить календарь</b></p>}
       <button className="btn ghost small" type="button" aria-disabled={busy} onClick={readCalendar}>
@@ -156,7 +215,10 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
       :calendar.data&&<>
         {calendar.data.truncated&&<p role="status" className="note">Показаны первые 500 записей. {single?'Часть записей не вошла в список; проверьте конкретную заявку в истории.':'Выберите режим «День», чтобы сузить период.'}</p>}
         {!performer&&calendar.data.maintenanceDates?.truncated&&<p role="status" className="note">Показаны первые 500 сроков обслуживания. Сузьте период или откройте гараж.</p>}
-        {!groups.length?<div className="empty">На этот период записей нет</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
+        {isFiltering&&<p role="status" className="note">Найдено в загруженных записях: {count} из {allItems.length+allMaintenance.length}.</p>}
+        {!groups.length?<div className="empty">{isFiltering
+          ?incomplete?'В загруженной части совпадений нет. Сузьте период, чтобы проверить остальные записи.':'В выбранном периоде совпадений нет. Измените фильтры или период.'
+          :'На этот период записей нет'}</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
           <h3>{dateLabel(day)}</h3>
           <div className="rows">{items.filter(item=>item.day===day).map(item=><a key={item.kind+':'+item.id}
             href={item.kind==='service'?'#/booking/'+item.id:'#/order/'+item.order_id}
