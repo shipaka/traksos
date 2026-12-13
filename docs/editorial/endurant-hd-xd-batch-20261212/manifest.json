@@ -1,0 +1,445 @@
+{
+  "sources": [
+    {
+      "pr": 1249,
+      "head": "3134f1be4446033f376b4bc1e5ea4f7a6e2012ca",
+      "scope": "Endurant HD · TRTS0950"
+    },
+    {
+      "pr": 1234,
+      "head": "09b16aa4891a2114340a5999c32cf5cacc4daf99",
+      "scope": "Endurant HD · TRTS0950"
+    },
+    {
+      "pr": 1230,
+      "head": "fb5e42e34b36b7c7ad226d5fd273e3cb6b7aabb5",
+      "scope": "Endurant HD · TRTS0950"
+    },
+    {
+      "pr": 1225,
+      "head": "79b61f4b44320bbe803dd2268620c3ac3e268874",
+      "scope": "Endurant HD · TRTS0950"
+    },
+    {
+      "pr": 1222,
+      "head": "7dc577e72230af81e031d7359f485e84914c20a8",
+      "scope": "Endurant HD · TRTS0950"
+    },
+    {
+      "pr": 1219,
+      "head": "feeb589c103a26e518fecb60b5d289b6fb9730ea",
+      "scope": "Endurant HD · TRTS0950"
+    },
+    {
+      "pr": 1215,
+      "head": "c5097bf174e71674c37c02e6f67eecb501ecc3ea",
+      "scope": "Endurant HD · TRTS0950"
+    },
+    {
+      "pr": 1309,
+      "head": "87c43bd3fb379caf8f798a8226790b3cee443d99",
+      "scope": "comparison-only"
+    },
+    {
+      "pr": 1306,
+      "head": "a1d60fe02ec3292bfd334747e2278486e3af961c",
+      "scope": "Endurant XD · TRTS0960"
+    },
+    {
+      "pr": 1303,
+      "head": "8352e26cbf7d841a1b725146ad89b6c4807b9939",
+      "scope": "Endurant XD · TRTS0960"
+    },
+    {
+      "pr": 1300,
+      "head": "4532b8bf68b7d174173b61d7fcecaa217f20fb7d",
+      "scope": "Endurant XD · TRTS0960"
+    },
+    {
+      "pr": 1297,
+      "head": "2bcfd62bd9efe508e1a906ff8d7b64e2e1210663",
+      "scope": "Endurant XD · TRTS0960"
+    },
+    {
+      "pr": 1294,
+      "head": "865383c90081d8ed3b403eca34e3ed5fbca84994",
+      "scope": "Endurant XD · TRTS0960"
+    },
+    {
+      "pr": 1291,
+      "head": "6ff04164f98ddd8b4ab8c0ade06a841c897b00a0",
+      "scope": "Endurant XD · TRTS0960"
+    }
+  ],
+  "files": [
+    [
+      "docs/editorial/endurant-hd-routing-20261212/README.md",
+      "f7fd8c6640699f72feddc1ce16d496223513507b",
+      1249
+    ],
+    [
+      "docs/editorial/endurant-hd-routing-20261212/lookup-map.svg",
+      "0b7a9a22151895b659ba2ba69a90c35d24528017",
+      1249
+    ],
+    [
+      "docs/editorial/endurant-hd-routing-20261212/lookup.mjs",
+      "15500cf17c4407af35c00232189f6b94a0c718bd",
+      1249
+    ],
+    [
+      "docs/editorial/endurant-hd-routing-20261212/matrix.json",
+      "dfc24752d6bb929fa895e33f65f58c5671d91ad7",
+      1249
+    ],
+    [
+      "docs/editorial/endurant-hd-routing-20261212/verify.mjs",
+      "92f8d35afc8912e9c807bc6bffa532dc627350e4",
+      1249
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part4b/README.md",
+      "d0d6c1d7feec733bc0b17109e6b6eacf1e771a63",
+      1234
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part4b/coverage.tsv",
+      "cb8b5969774a912bdb31bc4607ffafb136ffd9ff",
+      1234
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part4b/index.tsv",
+      "0981bcb7a070a5be40146925d10e98bafe018764",
+      1234
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part4b/lookup.svg",
+      "8c6c622c416597d7454199fdca7be9d71550f061",
+      1234
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part4b/verify.mjs",
+      "271850c622550f7987dbb07609950a8e65b78239",
+      1234
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3c-4a/README.md",
+      "5e4c4da8e0cb10c7656d25e2f9f8f4c20d773258",
+      1230
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3c-4a/archive-proof.tsv",
+      "3a8de83a26d5f33ff31f9be1318870bfa969861d",
+      1230
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3c-4a/index.tsv",
+      "372560c0ac268a8417f0d323a1e1f268b8222b3f",
+      1230
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3c-4a/lookup.svg",
+      "f18b9ae82bc79e48a2e27bc01bb231dadb55095d",
+      1230
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3c-4a/verify.mjs",
+      "a49b0e40e58704dffe16a474912c0d5e5ef08385",
+      1230
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3b/README.md",
+      "8c802530e2f5067779bdce0ba5def3405d631269",
+      1225
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3b/archive-proof.tsv",
+      "dfa1d4de8a224498c22add6c551a53cbdee952e9",
+      1225
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3b/index.tsv",
+      "0ea84d01129793b735972c5bcdf105d88a9c074f",
+      1225
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3b/lookup.svg",
+      "fb9fe74734ca316742a5b19d4452c6717db37810",
+      1225
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3b/verify.mjs",
+      "9434c71d7fe6ce1355d5df650d0b6ae64efbd5e1",
+      1225
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3a/README.md",
+      "16b7ca3190d8823739404e74f7a9a050a968bb2c",
+      1222
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3a/archive-proof.tsv",
+      "245683feca9ef67fb649004088a14f6248acfcd9",
+      1222
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3a/index.tsv",
+      "470c239f410d7812a12273a972a004e72c22f06b",
+      1222
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3a/lookup.svg",
+      "33478c016eb32e60601b15cb48ffab24d0387255",
+      1222
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3a/verify.mjs",
+      "b97255bdb52c07cdd7da7bc9e85676af9b4eb28b",
+      1222
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part2/README.md",
+      "2b5c095edd718101a33f835148b03a9db0660c98",
+      1219
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part2/index.tsv",
+      "7d16102a3e1a9003a46643318db7770a197f8049",
+      1219
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part2/lookup.svg",
+      "813fe3a35c3559a3d7adc6f9d64cd9eefd44a825",
+      1219
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part2/verify.py",
+      "b4b12f09d6264eea7ee2d8257ea66385ec4d03a4",
+      1219
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part1/README.md",
+      "01190a181ae95b3ef0b40ff806a000be0da892d6",
+      1215
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part1/index.tsv",
+      "29e5a194e80e10eb7a6afcc9d36067971d4b5759",
+      1215
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part1/lookup.svg",
+      "55f7812ec4ce9384aa89f886592513df1e047e35",
+      1215
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part1/verify.py",
+      "fdb15b0a34865e9e19a0bb31b5bf29f8a00c8927",
+      1215
+    ],
+    [
+      "docs/editorial/endurant-xd-hd-acceptance-20261212/README.md",
+      "8576d164abe78bde364d2a6895291bce3855b092",
+      1309
+    ],
+    [
+      "docs/editorial/endurant-xd-hd-acceptance-20261212/acceptance.tsv",
+      "e66701b31d6e5b36eb268005da07778461ca8089",
+      1309
+    ],
+    [
+      "docs/editorial/endurant-xd-hd-acceptance-20261212/edition-differences.tsv",
+      "c3367f195ca043d7a895fa78e80ae8e5164927e1",
+      1309
+    ],
+    [
+      "docs/editorial/endurant-xd-hd-acceptance-20261212/routing.svg",
+      "ac69362fda05a78ecf02b87f28786af8483e77c4",
+      1309
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/PTO-AND-NEUTRAL.md",
+      "f6a6c9e87652254c1381b724e5f73a0ed321d66a",
+      1306
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-900-991.mjs",
+      "d7a1e9b0d07eebc6ef019c6055f2c1f3a868ca2c",
+      1306
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-900-991.json",
+      "6bc0d721b7a80494616dbe7c7a77f864ec5e261e",
+      1306
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/pto-neutral-route.svg",
+      "879f0d4685519e4dc440e81d429e71f4f1ea5e99",
+      1306
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/SHIFT-AND-RAILS.md",
+      "68b44d2a9bd96fdfa724d226edfba8700b66e942",
+      1303
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-636-815.mjs",
+      "0bec86032567226180959d2d281382053ec40ff8",
+      1303
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-636-815.json",
+      "1e493a8aae6e75b55940890f34a60803a3f910d5",
+      1303
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/shift-and-rail-route.svg",
+      "ec0a00806520b69147f773e84cc77ae234aaf4d1",
+      1303
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/SOLENOID-INDEX.md",
+      "c255d310efdcadb1aa418f61c68a985b6e50a23a",
+      1300
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-511-617.mjs",
+      "b62e5225cc98793cb3d59bb6a095f2cf0089ee76",
+      1300
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-511-617.json",
+      "edcf5f25f0cd1d529e41aa89bad2879d71adcf67",
+      1300
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/solenoid-route.svg",
+      "51871d1d92ad05e02df8991736eba02cb67ad1eb",
+      1300
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/POSITION-AND-SPEED.md",
+      "838ba17480221650d0a5c553e3a1ed9c7d236a89",
+      1297
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-255-385.mjs",
+      "0bbfea17caf54ef8594f00b6ee3c080a34278228",
+      1297
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-255-385.json",
+      "edead445e9f736a08515475f5a966e6a53d7305b",
+      1297
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/position-speed-route.svg",
+      "8be95252ca10d060053e05891b4c62e37e62ddb5",
+      1297
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/SIGNALS-AND-TCM.md",
+      "97b47f8a5420a004b4fcf8ba67c0027e1038e6b7",
+      1294
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-162-250.mjs",
+      "4b9df9de627d9a8e3d6df0b51e5060d23ea8fc69",
+      1294
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-162-250.json",
+      "c5a28942b774e75cb215c265c7b93b17fd71d279",
+      1294
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/signals-route.svg",
+      "5f5d0aaf630a7e33be8e2ea9767311b6a8677418",
+      1294
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/README.md",
+      "2495184c5bf0444b83c5cb5742f34e4c80b35428",
+      1291
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check.mjs",
+      "d7f148be18ba859f617eed7c6884d7c6307a5366",
+      1291
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-100-161.json",
+      "cd3c32c8650b14d56e6a4d5699fbcd3bf17b498f",
+      1291
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/route.svg",
+      "0927a751d809c000ebdd838868ed00c7e01cc883",
+      1291
+    ]
+  ],
+  "runs": [
+    [
+      "docs/editorial/endurant-hd-routing-20261212/verify.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part4b/verify.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3c-4a/verify.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3b/verify.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part3a/verify.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part2/verify.py",
+      [
+        "docs/editorial/eaton-endurant-hd-trts0950-part1/index.tsv"
+      ]
+    ],
+    [
+      "docs/editorial/eaton-endurant-hd-trts0950-part1/verify.py",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-900-991.mjs",
+      [
+        "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-100-161.json",
+        "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-162-250.json",
+        "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-255-385.json",
+        "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-511-617.json",
+        "docs/editorial/eaton-endurant-xd-trts0960-20261212/index-636-815.json"
+      ]
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-636-815.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-511-617.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-255-385.mjs",
+      []
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check-162-250.mjs",
+      [
+        "--combined"
+      ]
+    ],
+    [
+      "docs/editorial/eaton-endurant-xd-trts0960-20261212/check.mjs",
+      []
+    ]
+  ]
+}

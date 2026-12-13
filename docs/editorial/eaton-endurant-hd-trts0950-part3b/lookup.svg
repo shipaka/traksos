@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 328" aria-labelledby="title desc" role="img">
+<title id="title">Endurant HD — поиск по группам IIIb</title>
+<desc id="desc">Пять подписанных групп с диапазонами кодов и печатными страницами. Карта не показывает подключение элементов.</desc>
+<rect width="288" height="328" rx="18" fill="#0e1929"/>
+<text x="16" y="29" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="700">Endurant HD · лист IIIb</text>
+<text x="16" y="48" fill="#b5c8dc" font-family="sans-serif" font-size="12">Точная пара → группа → страница</text>
+<g data-group="grade-input" transform="translate(14 63)"><rect width="260" height="40" rx="7" fill="#20374c"/><rect x="0" y="8" width="3" height="24" rx="1.5" fill="#70c8fd"/><text x="12" y="16" fill="#f2f8fb" font-family="sans-serif" font-size="12.5">Наклон</text><text x="12" y="32" fill="#b5d1e5" font-family="sans-serif" font-size="11">FC 385 · стр. 371</text></g>
+<g data-group="clutch-solenoid" transform="translate(14 108)"><rect width="260" height="40" rx="7" fill="#20374c"/><rect x="0" y="8" width="3" height="24" rx="1.5" fill="#70c8fd"/><text x="12" y="16" fill="#f2f8fb" font-family="sans-serif" font-size="12.5">Клапаны сцепления</text><text x="12" y="32" fill="#b5d1e5" font-family="sans-serif" font-size="11">FC 511–514 · стр. 373–398</text></g>
+<g data-group="inertia-brake" transform="translate(14 153)"><rect width="260" height="40" rx="7" fill="#20374c"/><rect x="0" y="8" width="3" height="24" rx="1.5" fill="#70c8fd"/><text x="12" y="16" fill="#f2f8fb" font-family="sans-serif" font-size="12.5">Тормоз вала коробки</text><text x="12" y="32" fill="#b5d1e5" font-family="sans-serif" font-size="11">FC 570 · стр. 407</text></g>
+<g data-group="rail-b-solenoid" transform="translate(14 198)"><rect width="260" height="40" rx="7" fill="#253b47"/><rect x="0" y="8" width="3" height="24" rx="1.5" fill="#4de2b5"/><text x="12" y="16" fill="#f2f8fb" font-family="sans-serif" font-size="12.5">Шток B · два клапана</text><text x="12" y="32" fill="#b5d1e5" font-family="sans-serif" font-size="11">FC 596/597 · стр. 417/427</text></g>
+<g data-group="rail-c-solenoid" transform="translate(14 243)"><rect width="260" height="40" rx="7" fill="#253b47"/><rect x="0" y="8" width="3" height="24" rx="1.5" fill="#4de2b5"/><text x="12" y="16" fill="#f2f8fb" font-family="sans-serif" font-size="12.5">Шток C · два клапана</text><text x="12" y="32" fill="#b5d1e5" font-family="sans-serif" font-size="11">FC 616/617 · стр. 437/447</text></g>
+<text x="16" y="311" fill="#b5c8dc" font-family="sans-serif" font-size="11">Навигация, не схема подключения</text>
+</svg>
