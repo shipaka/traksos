@@ -30,10 +30,14 @@ async function verifyPage(page, label) {
 
 async function verifyMobileBrowserHome(page,suffix,width,mobile){
   await page.getByRole('heading', { name: /TrakSOS.*помощь.*в пути/i }).waitFor();
-  check(await page.locator('.public-actions').getByRole('button', { name: 'Зарегистрироваться', exact: true }).isVisible(), 'Hero registration is not visible');
-  check(await page.locator('.public-actions a.public-button-outline[href="#/login"]')
-    .getByText('Войти в TrakSOS',{exact:true}).isVisible(),
-    'Hero must open sign-in, not obsolete guide');
+  const mobileActions=page.locator('.public-actions');
+  const services=mobileActions.getByRole('button', { name:'Посмотреть услуги', exact:true });
+  check(await services.isVisible(),'First slide does not lead to the services');
+  check(await mobileActions.locator('a[href="#/login"],a[href="#/register"]').count()===0&&
+    await mobileActions.getByRole('button',{name:'Зарегистрироваться',exact:true}).count()===0,
+    'Browser hero repeats guest registration or sign-in');
+  check(await page.locator('.guest-header-actions a[href="#/login"]').isVisible()&&
+    await page.locator('.guest-header-actions a[href="#/register"]').isVisible(),'Mobile header must retain sign-in and registration');
   const image = await page.locator('.public-hero-visual').evaluate(async el => {
     const bg = [getComputedStyle(el).backgroundImage, getComputedStyle(el,'::after').backgroundImage].join(' | ');
     const match = bg.match(/url\(["']?([^"')]+)["']?\)/);
@@ -460,3 +464,6 @@ try {
 }
 console.log(JSON.stringify({ pagesChecked: results.length, failures, results }, null, 2));
 if (failures.length) process.exitCode = 1;
+
+// Independent exact-revision guest navigation and mobile control regression.
+await import('./public-guest-entry-20261213.mjs');
