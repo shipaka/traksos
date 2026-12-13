@@ -13,6 +13,7 @@ import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
+import {readClientBooking,clientBookingReceipt,type BookingAction,type BookingIntent} from './bookingClientReceipt20261213.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState,stoDeliveryRows,type StoDeliveryState} from '../stoDeliveryStatus.ts';
 // The station workplace always calls the real API. Authorized sandbox accounts
@@ -88,6 +89,7 @@ function useBaseLoad<T = any>(
       if (nextRequest.current === request && activeKey.current === requestKey) {
         readyRef.current=true;
         setState({ key: requestKey, data, error: null, loading: false, checkedAt:new Date().toISOString() });
+        return data;
       }
     } catch (reason) {
       if (nextRequest.current === request && activeKey.current === requestKey) {
@@ -1485,28 +1487,103 @@ function BookFormPanel({ id }: { id: string }) {
 /** Запись глазами клиента: статус ремонта, вопрос сервиса, заметки, счёт и сверка работ */
 export function BookingPage({ id }: { id: string }) {
   const { me } = useMe();
-  return <BookingPagePanel key={(me?.id ?? 'guest')+':'+id} id={id} />;
+  return <BookingPagePanel key={JSON.stringify([me?.id??'guest',getSessionEpoch(),id])} id={id}/>;
 }
 function BookingPagePanel({ id }: { id: string }) {
-  const b = useBaseLoad(() => baseGet(`/api/bookings/${id}`), [id], isBookingEvent);
-  const { busy, run } = useAction();
-  const [answer, setAnswer] = useState('');
+  const acting=useRef(false),alive=useRef(true);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+  const path=`/api/bookings/${id}`;
+  const b=useBaseLoad(async()=>readClientBooking(await baseGet<unknown>(path),id),[id,getSessionEpoch()],
+    e=>!acting.current&&(e.type==='connection_restored'&&e.reconnected===true||isBookingEvent(e)&&String(e.bookingId??e.id??'')===id),true);
+  const [answer,setAnswer]=useState('');
   const [cancelOpen,setCancelOpen]=useState(false);
-  const [mode, setMode] = useState<'' | 'agree' | 'dispute'>('');
-  const [stars, setStars] = useState(0);
-  const [text, setText] = useState('');
-  const acting = useRef(false);
-  const d = b.data;
-  if (!d) return <main><Back to="orders" label="Заявки" /><StationLoading error={b.error} reload={b.reload} /></main>;
-  if (d.mine) { go(`base/car/${id}`); return null; }
-  const act = async (path: string, body: any, okText: string) => {
-    if (acting.current) return undefined;
-    acting.current = true;
-    try {
-      const result = await run(() => post(`/api/bookings/${id}/${path}`, body), okText);
-      if (result) b.setData(result);
-      return result;
-    } finally { acting.current = false; }
+  const [mode,setMode]=useState<''|'agree'|'dispute'>('');
+  const [stars,setStars]=useState(0);
+  const [text,setText]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [intent,setIntent]=useState<BookingIntent|null>(null);
+  const [notice,setNotice]=useState('');
+  const [actionFocus,setActionFocus]=useState(0);
+  const focusRequest=useRef<{anchor:Element|null;target:'agree'|'dispute'|'choices'|'cancel'|'cancelTrigger'|'receipt'|'retry'|'status'}|null>(null);
+  const focusRefs={
+    agree:useRef<HTMLElement>(null),dispute:useRef<HTMLTextAreaElement>(null),choices:useRef<HTMLButtonElement>(null),
+    cancel:useRef<HTMLElement>(null),cancelTrigger:useRef<HTMLButtonElement>(null),receipt:useRef<HTMLDivElement>(null),
+    retry:useRef<HTMLButtonElement>(null),status:useRef<HTMLElement>(null)
+  };
+  const focusAfter=(target:NonNullable<typeof focusRequest.current>['target'],anchor=document.activeElement)=>{
+    focusRequest.current={target,anchor};setActionFocus(n=>n+1);
+  };
+  useLayoutEffect(()=>{
+    const request=focusRequest.current;
+    if(!request||busy||b.loading)return;
+    focusRequest.current=null;
+    if(document.activeElement!==document.body&&document.activeElement!==request.anchor)return;
+    const target=focusRefs[request.target].current??focusRefs.status.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+    if(target)keepQueueControlVisible(target);
+  },[actionFocus,busy,b.loading]);
+  const d=b.data;
+  useEffect(()=>{
+    // A later validated WebSocket refresh may settle an earlier lost answer.
+    if(!d||!intent||busy||b.error||b.loading||clientBookingReceipt(d,intent)==='pending')return;
+    if(document.activeElement===focusRefs.retry.current)
+      focusAfter(intent.path==='confirm'?'receipt':'status');
+    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');
+    setNotice('Показан подтверждённый статус записи.');
+  },[d,intent,busy,b.error,b.loading]);
+  if(!d)return <main><Back to="orders" label="Заявки"/><StationLoading error={b.error} reload={b.reload}/></main>;
+  if(d.mine){go(`base/car/${id}`);return null;}
+  const editable=!(busy||intent||b.error||b.loading);
+  const showMode=(next:typeof mode,focusTarget:NonNullable<typeof focusRequest.current>['target'])=>{
+    setMode(next);focusAfter(focusTarget);
+  };
+  const confirmed=(receipt:NonNullable<typeof d>,pending:BookingIntent,anchor:Element|null)=>{
+    const state=clientBookingReceipt(receipt,pending);
+    if(state==='pending')return false;
+    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');
+    setNotice(state==='confirmed'&&pending.path==='answer'?pending.okText:
+      state==='changed'?'Запись обновилась. Показан подтверждённый статус.':'');
+    focusAfter(state==='confirmed'&&pending.path==='confirm'?'receipt':'status',anchor);
+    return true;
+  };
+  const reconcile=async(pending:BookingIntent,anchor:Element|null,active:()=>boolean,definite=false)=>{
+    const latest=await b.reload();
+    if(!active())return;
+    if(latest&&confirmed(latest,pending,anchor))return;
+    if(latest&&definite){
+      setIntent(null);setNotice('Сервис не принял изменение. Проверьте поля и отправьте заново, если нужно.');
+      focusAfter('status',anchor);return;
+    }
+    setIntent(pending);
+    setNotice('Результат действия пока не подтверждён. Проверьте статус этой записи; повторной отправки не будет.');
+    focusAfter('retry',anchor);
+  };
+  const act=async(action:BookingAction,body:Record<string,unknown>,okText:string)=>{
+    if(acting.current||!editable||!b.canUseQueue())return;
+    const anchor=document.activeElement,token=getToken(),epoch=getSessionEpoch();
+    const active=()=>alive.current&&getToken()===token&&getSessionEpoch()===epoch;
+    const pending:BookingIntent={path:action,before:d.status,expected:action==='cancel'?'cancelled':action==='answer'?'new':body.agree?'closed':'disputed',
+      ...(action==='answer'?{answer:String(body.text).trim()}:{}),okText};
+    acting.current=true;setBusy(true);setNotice('Отправляем и сверяем результат…');
+    try{
+      const latest=readClientBooking(await basePost<unknown>(`${path}/${action}`,body),id);
+      if(!active())return;
+      if(clientBookingReceipt(latest,pending)!=='pending'){b.setData(latest);confirmed(latest,pending,anchor);return;}
+      await reconcile(pending,anchor,active);
+    }catch(error){
+      if(active())await reconcile(pending,anchor,active,error instanceof ApiError&&[400,422].includes(error.status));
+    }finally{acting.current=false;if(active())setBusy(false);}
+  };
+  const retry=async()=>{
+    if(acting.current)return;
+    const anchor=document.activeElement,epoch=getSessionEpoch(),token=getToken();
+    const active=()=>alive.current&&epoch===getSessionEpoch()&&token===getToken();
+    acting.current=true;setBusy(true);
+    try{
+      if(intent){setNotice('Сверяем статус записи…');await reconcile(intent,anchor,active);}
+      else{const current=await b.reload();if(active())focusAfter(current?'status':'retry',anchor);}
+    }finally{acting.current=false;if(active())setBusy(false);}
   };
   const steps = ['new', 'expected', 'arrived', 'in_work', 'ready', 'closed'];
   const at = d.status === 'clarify' ? 0 : ['diagnostics', 'waiting_part', 'agreeing'].includes(d.status) ? 3 : d.status === 'invoiced' || d.status === 'disputed' ? 4 : steps.indexOf(d.status);
@@ -1518,7 +1595,7 @@ function BookingPagePanel({ id }: { id: string }) {
         <div className="sub">«{d.center.name}» · {d.center.address}</div>
       </div>
       <div className="card hi">
-        <div className="between"><b>№{d.number} · {d.needName}</b><span className={`pill ${TONE[d.status]}`}>{d.statusName}</span></div>
+        <div className="between"><b tabIndex={-1} ref={focusRefs.status}>№{d.number} · {d.needName}</b><span className={`pill ${TONE[d.status]}`}>{d.statusName}</span></div>
         {d.trailer&&<p className="note">Прицеп: {carName(d.trailer)} · {d.trailer.plate||'без номера'}</p>}
         <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{stoReplyClock(d,d.status==='expected')} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
         {at >= 0 && !['declined', 'cancelled'].includes(d.status) && (
@@ -1530,11 +1607,18 @@ function BookingPagePanel({ id }: { id: string }) {
         )}
         {d.status === 'declined' && <span className="note">Сервис не может: {d.declineReason}. <a href="#/services">Другие сервисы рядом →</a></span>}
       </div>
+      {(notice||b.error||b.loading)&&<div className="card stack">
+        {notice&&<p role="status">{notice}</p>}
+        {b.error&&<p role="alert">Не удалось сверить запись. Ниже последние подтверждённые данные, действия недоступны.</p>}
+        {b.loading&&!notice&&<p role="status">Сверяем текущую запись СТО…</p>}
+        {(intent||b.error)&&<button type="button" className="btn ghost small" ref={focusRefs.retry} disabled={busy||b.loading}
+          onClick={()=>void retry()}>Проверить запись без повтора</button>}
+      </div>}
       {d.status === 'clarify' && (
         <div className="card">
           <b>Сервис уточняет: «{d.clarifyQ}»</b>
-          <textarea className="field" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Ответ сервису" />
-          <button className="btn" disabled={busy || answer.trim().length < 2} onClick={async () => { if (await act('answer', { text: answer }, 'Ответ отправлен')) setAnswer(''); }}>Ответить</button>
+          <textarea className="field" value={answer} disabled={!editable} onChange={(e) => setAnswer(e.target.value)} placeholder="Ответ сервису" />
+          <button className="btn" disabled={!editable || answer.trim().length < 2} onClick={()=>void act('answer',{text:answer},'Ответ отправлен')}>Ответить</button>
         </div>
       )}
       {d.status==='new'&&d.clarifyQ&&d.clientAnswer&&<section className="card stack" aria-label="Уточнение записи">
@@ -1571,42 +1655,43 @@ function BookingPagePanel({ id }: { id: string }) {
           {d.paymentStatus === 'awaiting_payment' && <span className="note">Оплата ещё не подтверждена. Подтверждение выполненных работ не является подтверждением оплаты. Не переводите деньги на непроверенные реквизиты.</span>}
           {mode === '' && (
             <div className="grid2">
-              <button className="btn" onClick={() => setMode('agree')}>Всё верно</button>
-              <button className="btn ghost" onClick={() => setMode('dispute')}>Не согласен</button>
+              <button className="btn" ref={focusRefs.choices} disabled={!editable} onClick={()=>showMode('agree','agree')}>Всё верно</button>
+              <button className="btn ghost" disabled={!editable} onClick={()=>showMode('dispute','dispute')}>Не согласен</button>
             </div>
           )}
           {mode === 'agree' && (
             <div className="stack">
-              <span className="label">Оцените сервис · необязательно</span>
-              <div className="stars">{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} onClick={() => setStars(n)}>★</button>)}</div>
-              <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Что понравилось или нет — по желанию" />
-              <button className="btn" disabled={busy} onClick={() => act('confirm', { agree: true, stars:stars||undefined, text: stars?text||undefined:undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
-              <button type="button" className="btn ghost" disabled={busy} onClick={()=>setMode('')}>Назад к сверке</button>
-              <button type="button" className="btn ghost" disabled={busy} onClick={()=>{setText('');setMode('dispute');}}>Не согласен</button>
+              <b className="label" ref={focusRefs.agree} tabIndex={-1}>Оцените сервис · необязательно</b>
+              <div className="stars">{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} disabled={busy||!!intent} onClick={() => setStars(n)}>★</button>)}</div>
+              <textarea className="field" value={text} disabled={busy||!!intent} onChange={(e) => setText(e.target.value)} placeholder="Что понравилось или нет — по желанию" />
+              <button className="btn" disabled={!editable} onClick={() => act('confirm', { agree: true, stars:stars||undefined, text: stars?text||undefined:undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
+              <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('','choices')}>Назад к сверке</button>
+              <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>{setText('');showMode('dispute','dispute');}}>Не согласен</button>
             </div>
           )}
           {mode === 'dispute' && (
             <div className="stack">
-              <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Что не так: каких работ не было, что сделали без согласования" />
-              <button className="btn bad" disabled={busy || text.trim().length < 5} onClick={() => act('confirm', { agree: false, why: text }, 'Спор открыт, модератор свяжется с обеими сторонами')}>Открыть спор</button>
-              <button className="btn ghost" onClick={() => setMode('')}>Назад</button>
+              <textarea className="field" value={text} ref={focusRefs.dispute} aria-label="Причина возражения по счёту" disabled={busy||!!intent} onChange={(e) => setText(e.target.value)} placeholder="Что не так: каких работ не было, что сделали без согласования" />
+              <button className="btn bad" disabled={!editable || text.trim().length < 5} onClick={() => act('confirm', { agree: false, why: text }, 'Спор открыт, модератор свяжется с обеими сторонами')}>Открыть спор</button>
+              <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('','choices')}>Назад</button>
             </div>
           )}
         </div>
       )}
-      {d.status === 'closed' && <div className="banner col"><b>Работы подтверждены</b>
+      {d.status === 'closed' && <div className="banner col" ref={focusRefs.receipt} tabIndex={-1}><b>Работы подтверждены</b>
         <span className="note">{d.works.join(', ')} · итого {rub(d.toPay)}{d.clientFee > 0 ? ` (в том числе сервисный сбор ${rub(d.clientFee)})` : ''}{d.reviewStars ? ` · ваша оценка ${'★'.repeat(d.reviewStars)}` : ''}. Ремонт записан в историю машины.</span>
         {d.paymentStatus === 'awaiting_payment' && <span className="note">Платёж ожидает подтверждения в TrakSOS. Принятие работ не подтверждает получение денежных средств.</span>}
         {d.paymentStatus === 'received' && <span className="note">Поступление оплаты зафиксировано в учёте.</span>}
+        {d.paymentStatus === 'partial' && <span className="note">Часть оплаты получена. Подтверждение выполненных работ не означает полного расчёта.</span>}
       </div>}
-      {d.status === 'disputed' && <div className="banner warn col"><b>Спор по работам</b><span className="note">Модератор свяжется с вами и с сервисом. Ответ придёт в «Поддержку».</span></div>}
+      {d.status === 'disputed' && <div className="banner warn col" ref={focusRefs.receipt} tabIndex={-1}><b>Спор по работам</b><span className="note">Модератор свяжется с вами и с сервисом. Ответ придёт в «Поддержку».</span></div>}
       {['new', 'clarify', 'expected'].includes(d.status) && (
         cancelOpen ? <section className="card stack" role="group" aria-label="Подтверждение отмены записи">
-          <b>Отменить запись в «{d.center.name}»?</b>
+          <b ref={focusRefs.cancel} tabIndex={-1}>Отменить запись в «{d.center.name}»?</b>
           <p>{fmtDay(d.whenDay)}{stoReplyClock(d,true)}</p>
-          <button type="button" className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(false)}>Оставить запись</button>
-          <button type="button" className="btn bad" disabled={busy} onClick={async()=>{if(await act('cancel',{},'Запись отменена'))setCancelOpen(false);}}>Да, отменить</button>
-        </section> : <button className="btn ghost" disabled={busy} onClick={()=>setCancelOpen(true)}>Отменить запись</button>
+          <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>{setCancelOpen(false);focusAfter('cancelTrigger');}}>Оставить запись</button>
+          <button type="button" className="btn bad" disabled={!editable} onClick={()=>void act('cancel',{},'Запись отменена')}>Да, отменить</button>
+        </section> : <button className="btn ghost" ref={focusRefs.cancelTrigger} disabled={!editable} onClick={()=>{setCancelOpen(true);focusAfter('cancel');}}>Отменить запись</button>
       )}
     </main>
   );
