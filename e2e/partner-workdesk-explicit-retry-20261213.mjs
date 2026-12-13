@@ -6,7 +6,13 @@ import {tmpdir} from 'node:os';
 import {build} from 'esbuild';
 const base='http://workdesk-recovery-qa.invalid',rev='e'.repeat(40);
 const root=await fs.mkdtemp(resolve(tmpdir(),'traksos-workdesk-retry-'));
-await build({entryPoints:['web/src/main.tsx'],bundle:true,format:'esm',target:['es2018','chrome69'],jsx:'automatic',
+await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
+ import './web/src/main.tsx';
+ import {onEvent} from './web/src/api.ts';
+ onEvent(e=>{
+  if(e.type==='connection_restored')document.documentElement.dataset.qaSocketOpened=e.reconnected===false?'first':'again';
+ });
+ `},bundle:true,format:'esm',target:['es2018','chrome69'],jsx:'automatic',
  outfile:resolve(root,'app.js'),logLevel:'error',define:{'process.env.NODE_ENV':'"production"','__API_URL__':'""','__TRAKSOS_BUILD_REV__':JSON.stringify(rev)},
  external:['/*.webp','/*.png','/*.jpg','/*.svg','/vehicles/*','/role-art/*','/feature-art/*'],loader:{'.css':'css','.svg':'dataurl'}});
 const html=await fs.readFile('web/index.html','utf8');
@@ -29,13 +35,19 @@ async function run([width,height,mobile],kind){
  const p=await c.newPage();p.setDefaultTimeout(7500);const errors=[],requests=[],writes=[];
  p.on('pageerror',e=>errors.push(String(e)));
  let phase=kind==='pages'?'page31':'fail',hold=null, socket=null;
+ let allowTicket;
+ const lateFirstSocket=kind==='insurer'&&width===390;
+ const openingTicket=new Promise(resolve=>{allowTicket=resolve;});
  try{
   await c.addInitScript(role=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode',role==='courier'?'courier':'client');localStorage.setItem('traksos.token','fixture-qa');},f.role);
   await c.routeWebSocket('**/ws?*',s=>{socket=s});
   await c.route('**/*',async r=>{
    const req=r.request(),u=new URL(req.url()),path=u.pathname;
    if(u.origin!==base)return r.abort();
-   if(req.method()==='POST'&&path==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+   if(req.method()==='POST'&&path==='/api/auth/realtime-ticket'){
+    if(lateFirstSocket)await openingTicket;
+    return r.fulfill({json:{ticket:'fixture-only'}});
+   }
    if(req.method()!=='GET'){writes.push(path);return r.abort();}
    if(path==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
    if(path==='/api/me')return r.fulfill({json:{id:'qa-'+f.role,name:'Учебный участник',roles:[f.role]}});
@@ -93,6 +105,16 @@ async function run([width,height,mobile],kind){
    return;
   }
   await retry.waitFor();
+  if(lateFirstSocket){
+   await retry.focus();
+   const before=requests.length;
+   allowTicket();
+   await p.waitForFunction(()=>document.documentElement.dataset.qaSocketOpened==='first');
+   // The real WS listener's first-open event must not start another queue read.
+   await p.waitForTimeout(125);
+   assert.equal(requests.length,before,'First socket open interrupted explicit recovery');
+   assert.equal((await focus()).text,f.retry);
+  }
   const desktopCourier=kind==='courier'&&width>=900;
   const shotDir=process.env.QA_RETRY_CAPTURE;
   if(shotDir){await fs.mkdir(shotDir,{recursive:true});await retry.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await p.screenshot({path:resolve(shotDir,id+'-error.png')});}
@@ -127,6 +149,15 @@ async function run([width,height,mobile],kind){
   if(shotDir)await p.screenshot({path:resolve(shotDir,id+'-ready.png')});
   const overflow=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   assert.equal(overflow,0);
+  if(lateFirstSocket){
+   const closedSocket=socket;
+   assert.ok(closedSocket);
+   const getAfterReconnect=p.waitForResponse(x=>new URL(x.url()).pathname===f.path);
+   await closedSocket.close({code:1012,reason:'Учебный обрыв соединения'});
+   assert.equal((await getAfterReconnect).status(),200);
+   assert.notEqual(socket,closedSocket,'The actual reconnect must refresh the queue');
+   await dest.waitFor();
+  }
   const rq2=p.waitForRequest(x=>new URL(x.url()).pathname===f.path);
   phase='fail';
   for(let i=0;i<60&&!socket;i++)await p.waitForTimeout(30);

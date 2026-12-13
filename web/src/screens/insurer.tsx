@@ -122,6 +122,9 @@ function usePartnerResource<T>(path:string,scope:string,enabled=true,live=false,
     // its form because another case was assigned to the same partner.
     const inspectionId=retainRetry?decodeURIComponent(path.split('/').at(-1)??''):null;
     return onEvent(e=>{
+      // The active queue already makes its initial GET. A delayed first socket
+      // open must not take away the retry control; an actual reconnect still refreshes.
+      if(e.type==='connection_restored'&&e.reconnected===false&&path.startsWith('/api/insurer/requests/page?'))return;
       if(e.type==='connection_restored'||(e.type==='vehicle_service'&&
         (!inspectionId||e.requestId==null||String(e.requestId)===inspectionId)))
         setVersion(v=>({n:v.n+1,background:true}));
