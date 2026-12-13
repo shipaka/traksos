@@ -30,16 +30,24 @@ async function run([width,height],role){
  const writes=[],errors=[],queries=[],checks=[];
  const id=width+'x'+height+'-'+role;
  page.on('pageerror',e=>errors.push(String(e)));
- let closePhase='lost-before-server', actual='open', fail=false,shrink=false,closeReads=0;
+ let closePhase='lost-before-server', actual='open', fail=false,shrink=false,closeReads=0,holdClose=null,holdVerify=null;
+ const block=key=>{
+  let done;const promise=new Promise(resolve=>{done=resolve;});
+  if(key==='post')holdClose=promise; else holdVerify=promise;
+  return ()=>{if(key==='post')holdClose=null;else holdVerify=null;done();};
+ };
  try{
   await ctx.addInitScript(role=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode',role);localStorage.setItem('traksos.token','qa-token');},role);
   await ctx.routeWebSocket('**/ws?*',()=>{});
   await ctx.route('**/*',async r=>{
    const req=r.request(),u=new URL(req.url()),p=u.pathname;
    if(u.origin!==base)return r.abort();
-   if(req.method()==='POST'&&p==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+   // Realtime recovery is covered separately. Keep manual close/read counts deterministic here.
+   if(req.method()==='POST'&&p==='/api/auth/realtime-ticket')
+     return r.fulfill({status:503,json:{error:'fixture-realtime-offline'}});
    if(req.method()==='POST'&&p==='/api/support/'+open+'/close'){
      writes.push(p);
+     if(holdClose)await holdClose;
      if(closePhase==='lost-after-commit')actual='closed';
      return r.fulfill({status:503,json:{error:'fixture-lost-response',message:'Учебный сбой'}});
    }
@@ -56,13 +64,20 @@ async function run([width,height],role){
    if(p==='/api/support/'+last)return r.fulfill({json:detail(last,'closed')});
    if(p==='/api/support/'+open){
      closeReads++;
+     if(holdVerify)await holdVerify;
      if(fail)return r.fulfill({status:503,json:{error:'fixture-verify'}});
      return r.fulfill({json:detail(open,actual)});
    }
    if(p.startsWith('/api/'))return r.fulfill({json:[]});
    const file=resolve(root,p==='/'?'index.html':'.'+p);
    if(!file.startsWith(root+'/'))return r.abort();
-   try{await fs.access(file);return r.fulfill({path:file,contentType:mime[extname(file)]});}catch{return r.fulfill({status:404,body:''});}
+   try{await fs.access(file);return r.fulfill({path:file,contentType:mime[extname(file)]});}
+   catch{
+    const staticPath=resolve('web/dist','.'+p);
+    if(!staticPath.startsWith(resolve('web/dist')+'/'))return r.abort();
+    try{await fs.access(staticPath);return r.fulfill({path:staticPath,contentType:mime[extname(staticPath)]});}
+    catch{return r.fulfill({status:404,body:''});}
+   }
   });
   const button=n=>page.getByRole('button',{name:n,exact:true});
   const search=page.getByRole('searchbox',{name:'Номер обращения, заявки или доставки'});
@@ -91,22 +106,97 @@ async function run([width,height],role){
   assert.equal(await button('К первой доступной странице').isVisible(),true);
   checks.push('both Back routes restore closed filter, page and exact focus; missing row not substituted');
 
+  const focused=async target=>{
+   await target.waitFor();
+   const el=await target.elementHandle();
+   try{await page.waitForFunction(e=>{
+    const r=e.getBoundingClientRect();
+    return document.activeElement===e&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   },el,{timeout:3500});}finally{await el.dispose();}
+  };
+  const measure=target=>target.evaluate(e=>{
+   const style=getComputedStyle(e);
+   // CSS transitions can report color(srgb ...) rather than integer rgb().
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+   const pixels=canvas.getContext('2d',{willReadFrequently:true});
+   const get=value=>{
+    pixels.clearRect(0,0,1,1);pixels.fillStyle=value;pixels.fillRect(0,0,1,1);
+    const [r,g,b,a]=pixels.getImageData(0,0,1,1).data;
+    if(a!==255)throw new Error('Expected an opaque CTA color: '+value);
+    return [r,g,b];
+   };
+   const luminance=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+    .reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+   const fg=luminance(get(style.color)),bg=luminance(get(style.backgroundColor)),r=e.getBoundingClientRect();
+   return {ratio:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),height:r.height,outline:style.outlineStyle,background:style.backgroundImage};
+  });
   await page.goto(base+'/#/support/'+open);
   const close=button(role==='client'?'Вопрос решён — закрыть':'Закрыть обращение');
   const verify=button('Проверить состояние обращения'),send=button('Отправить сообщение');
-  await close.waitFor();const before=closeReads;await close.press('Enter');await verify.waitFor();
+  await close.waitFor();const before=closeReads;
+  const finishClose=block('post');
+  await close.press('Enter');
+  const posting=button('Закрываем…');
+  await focused(posting);assert.equal(await posting.getAttribute('aria-disabled'),'true');
+  await page.keyboard.press('Enter');
+  finishClose();await focused(verify);
   assert.equal(writes.length,1);assert.equal(closeReads,before);
   assert.ok(await page.getByText('Статус уточняется',{exact:true}).isVisible());
   assert.ok(await close.isDisabled()&&await send.isDisabled());
-  fail=true;await verify.press('Enter');await page.getByText(/Не удалось проверить состояние обращения/).waitFor();
+  fail=true;
+  const finishVerify=block('verify');
+  await verify.press('Enter');
+  await page.getByText('Проверяем состояние обращения…',{exact:true}).waitFor();
+  await focused(verify);assert.equal(await verify.getAttribute('aria-disabled'),'true');
+  await page.keyboard.press('Enter');
+  finishVerify();await page.getByText(/Не удалось проверить состояние обращения/).waitFor();
+  await focused(verify);
+  assert.equal(closeReads,before+1);
   assert.ok(await close.isDisabled());assert.equal(writes.length,1);
-  fail=false;await verify.press('Enter');await page.getByText(/Теперь можно закрыть его вручную/).waitFor();
+  fail=false;
+  const beforeConfirmOpen=closeReads;
+  const appliedOpen=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/support/'+open&&closeReads>=beforeConfirmOpen+2);
+  await verify.press('Enter');await page.getByText(/Теперь можно закрыть его вручную/).waitFor();
+  await appliedOpen;await focused(close);
   assert.equal(writes.length,1);assert.ok(await close.isEnabled());
-  closePhase='lost-after-commit';await close.press('Enter');await verify.waitFor();
-  await verify.press('Enter');await button('Новое обращение').waitFor();
+  closePhase='lost-after-commit';await close.press('Enter');await focused(verify);
+  await verify.press('Enter');const next=button('Новое обращение');await next.waitFor();
   assert.equal(writes.length,2);assert.equal(await close.count(),0);assert.equal(await send.count(),0);
-  await page.getByText('Состояние подтверждено: обращение закрыто.',{exact:true}).waitFor();
+  await focused(page.getByText('Состояние подтверждено: обращение закрыто.',{exact:true}));
   assert.ok(await page.getByText('Закрыто',{exact:true}).isVisible());
+  const normal=await measure(next);
+  assert.equal(normal.background,'none');assert.ok(normal.ratio>=4.5&&normal.height>=44);
+  await page.keyboard.press('Tab');await focused(next);
+  const keyed=await measure(next);assert.ok(keyed.ratio>=4.5&&keyed.outline!=='none');
+  if(width>=900){
+   await next.hover();const hover=await measure(next);assert.ok(hover.ratio>=4.5);
+   await page.mouse.down();assert.ok((await measure(next)).ratio>=4.5);
+   await page.mouse.move(1,1);await page.mouse.up();
+  }
+  if(shots)await page.screenshot({path:resolve(shots,'support-'+id+'-closed-accessible.png')});
+  checks.push('keyboard focus persists through pending and failed verification; closed and open states have visible focus, CTA contrast AA');
+  
+  // Deliberately leaving the pending button, or starting with a pointer, must not hijack focus.
+  actual='open';closePhase='lost-before-server';await page.reload();await close.waitFor();
+  await close.click();await verify.waitFor();
+  assert.notEqual(await verify.evaluate(e=>document.activeElement===e),true,'Pointer closure stole focus');
+  const late=block('verify');
+  await verify.press('Enter');
+  await page.getByText('Проверяем состояние обращения…',{exact:true}).waitFor();
+  const back=page.getByRole('link',{name:/Назад/}).first();
+  await back.focus();late();
+  await page.getByText(/Теперь можно закрыть его вручную/).waitFor();
+  assert.equal(await back.evaluate(e=>document.activeElement===e),true);
+  assert.equal(writes.length,3);
+  checks.push('pointer and deliberately moved focus are left alone');
+
+  actual='open';closePhase='lost-before-server';await page.reload();await close.waitFor();
+  await close.press('Enter');await focused(verify);
+  actual='closed';
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await focused(page.getByText('Состояние подтверждено: обращение закрыто.',{exact:true}));
+  assert.equal(writes.length,4,'Reconnection verification must not POST another close');
+  checks.push('reconnection confirms closure without losing keyboard focus');
   checks.push('closed only after manual read, uncertain state blocks writes, no automatic retry');
   assert.deepEqual(errors,[]);
   if(shots)await page.screenshot({path:resolve(shots,'support-'+id+'.png')});

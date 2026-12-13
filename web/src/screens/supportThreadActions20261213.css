@@ -1,0 +1,33 @@
+/* Only the next action after closing a support conversation. */
+.app:not(.guest-app) .support-thread .btn.support-thread-new-action {
+  justify-self: start;
+  min-height: 44px;
+  max-width: 100%;
+  color: #14202c;
+  background: #fa8b39;
+  border-color: #fa8b39;
+  box-shadow: none;
+}
+.app:not(.guest-app) .support-thread .btn.support-thread-new-action:hover {
+  color: #14202c;
+  background: #ffa155;
+  border-color: #ffa155;
+}
+.app:not(.guest-app) .support-thread .btn.support-thread-new-action:active {
+  color: #14202c;
+  background: #f27b2f;
+  border-color: #f27b2f;
+}
+.app:not(.guest-app) .support-thread .btn.support-thread-new-action:focus-visible,
+.support-thread .support-thread-close-feedback:focus-visible {
+  outline: 2px solid #ffe4c5;
+  outline-offset: 3px;
+}
+.support-thread .support-thread-close-feedback:focus-visible {
+  border-radius: 4px;
+}
+@media (max-width: 899px) {
+  .app:not(.guest-app) .support-thread .btn.support-thread-new-action {
+    justify-self: stretch;
+  }
+}
