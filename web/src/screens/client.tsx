@@ -1734,6 +1734,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   },[]);
 
   const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
+  const detailsExitGuard=useRef<(() => boolean)|null>(null);
   const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId?null:focusVehicleId ?? null);
   const focusedTruck=useRef<string|null>(null);
   const pendingGarageFocus=useRef<string|null>(null);
@@ -1974,7 +1975,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
           {list.loading&&expanded&&<p className="note" role="status">Сверяем актуальный список машин…</p>}
           {collapsible && <button type="button" className="linkrow" aria-expanded={expanded}
-            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
+            onClick={()=>{if(detailsExitGuard.current?.()===false)return;setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
             <span>{expanded?'Свернуть':'Открыть'}</span>
           </button>}
@@ -1988,7 +1989,7 @@ function GarageForAccount({focusVehicleId,userId}:{
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
           {!isDriver&&detailsReceipt?.id===v.id&&<p role="status">{detailsReceipt.text}</p>}
-          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={receipt=>{setDetailsReceipt(receipt?{id:v.id,text:receipt}:null);void list.reload();}} />
+          <VehicleExtendedDetails vehicle={v} isDriver={isDriver} exitGuard={collapsible?detailsExitGuard:undefined} initialOpen={focusVehicleId===v.id&&new URLSearchParams(location.hash.split('?')[1]??'').get('section')==='details'} onSaved={receipt=>{setDetailsReceipt(receipt?{id:v.id,text:receipt}:null);void list.reload();}} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} garageChecking={list.loading} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
@@ -2024,12 +2025,24 @@ function GarageForAccount({focusVehicleId,userId}:{
           <fieldset disabled={adding||(storedAdd?!receiptMissing:addPending)} style={{border:0,padding:0,margin:0,minWidth:0}} className="stack">
           <VehicleFields value={{ brand: form.brand, model: form.model, year: form.year }} onChange={(v) => setForm({ ...form, ...v })} />
           <div className="grid2">
-            <input className="field" placeholder="Госномер тягача" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
-            <input className="field" placeholder="Прицеп" value={form.trailerPlate} onChange={(e) => setForm({ ...form, trailerPlate: e.target.value })} />
+            <label className="stack">
+              <span id="garage-registration-truck-label" className="label">Госномер тягача</span>
+              <input className="field" placeholder="Госномер тягача" value={form.plate}
+                aria-labelledby="garage-registration-truck-label" aria-invalid={form.plate.length>15} aria-describedby={form.plate.length>15?'garage-registration-limit garage-registration-truck-error':'garage-registration-limit'}
+                onChange={(e) => setForm({ ...form, plate: e.target.value })} />
+              {form.plate.length>15&&<span id="garage-registration-truck-error" role="alert" className="err">В госномере тягача больше 15 символов.</span>}
+            </label>
+            <label className="stack">
+              <span id="garage-registration-trailer-label" className="label">Госномер прицепа</span>
+              <input className="field" placeholder="Прицеп" value={form.trailerPlate}
+                aria-labelledby="garage-registration-trailer-label" aria-invalid={form.trailerPlate.length>15} aria-describedby={form.trailerPlate.length>15?'garage-registration-limit garage-registration-trailer-error':'garage-registration-limit'}
+                onChange={(e) => setForm({ ...form, trailerPlate: e.target.value })} />
+              {form.trailerPlate.length>15&&<span id="garage-registration-trailer-error" role="alert" className="err">В госномере прицепа больше 15 символов.</span>}
+            </label>
           </div>
+          <span id="garage-registration-limit" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>
           </fieldset>
           <span className="note">Год влияет на подбор мастера: у разных поколений своя электрика.</span>
-          {!validPlates&&<span role="alert" className="note">Госномер тягача и прицепа — не более 15 символов каждый.</span>}
           {(addNotice||storedAdd)&&<p role="status">{addNotice||'Есть незавершённая попытка. Проверьте квитанцию перед новой отправкой.'}</p>}
           {storedAdd&&<button type="button" className="btn ghost" disabled={busy||adding} onClick={()=>void checkAddReceipt()}>Проверить квитанцию добавления</button>}
           <button className="btn" disabled={busy||adding||!form.brand||!validPlates||!!storedAdd&&!receiptMissing}>{adding?'Подождите…':storedAdd?'Повторить ту же попытку':addPending?'Проверить и повторить ту же попытку':'Сохранить'}</button>
@@ -2040,8 +2053,8 @@ function GarageForAccount({focusVehicleId,userId}:{
 }
 
 /** More accurate spare-parts matching without making SOS registration onerous. */
-function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
-  vehicle:any;isDriver:boolean;onSaved:(receipt?:string)=>void;initialOpen?:boolean
+function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false,exitGuard}:{
+  vehicle:any;isDriver:boolean;onSaved:(receipt?:string)=>void;initialOpen?:boolean;exitGuard?:{current:(()=>boolean)|null}
 }) {
   const [open,setOpen]=useState(initialOpen);
   useEffect(()=>{if(initialOpen)setOpen(true);},[initialOpen,v.id]);
@@ -2057,6 +2070,16 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
   const mounted=useRef(true);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const pending=useRef<ReturnType<typeof vehicleDelta>|null>(null);
+  const dirty=!isDriver&&(vin!==detailsBaseline.vin||engine!==detailsBaseline.engine||notes!==detailsBaseline.configurationNotes);
+  function allowClose(){
+    if(lock.current||pending.current)return false;
+    return !dirty||window.confirm('Сбросить несохранённые характеристики этой машины?');
+  }
+  useLayoutEffect(()=>{
+    if(!exitGuard)return;
+    exitGuard.current=allowClose;
+    return ()=>{if(exitGuard.current===allowClose)exitGuard.current=null;};
+  });
   const labels={vin:'VIN',engine:'двигатель',configurationNotes:'комплектация'};
   type DetailKey=keyof typeof labels;
   const keys=(delta:ReturnType<typeof vehicleDelta>)=>Object.keys(delta) as DetailKey[];
@@ -2123,10 +2146,19 @@ function VehicleExtendedDetails({vehicle:v,isDriver,onSaved,initialOpen=false}:{
     }catch{if(current())setDetailsConflict('Не удалось перечитать карточку. Черновик сохранён.');}
     finally{lock.current=false;if(current())setBusy(false);}
   }
+  function toggleDetails(){
+    if(open&&!allowClose())return;
+    if(!isDriver){
+      const base=vehicleDraft(v);
+      setDetailsBaseline(base);setVin(base.vin);setEngine(base.engine);setNotes(base.configurationNotes);
+      setDetailsConflict('');setNotice('');
+    }
+    setOpen(x=>!x);
+  }
   const fields=[v.vin,v.engine,v.configuration_notes].filter((x:any)=>!!String(x??'').trim()).length;
   const validVin=!vin.trim()||/^[A-HJ-NPR-Z0-9]{17}$/.test(vin.trim().toUpperCase());
   return <div className="stack" style={{gap:7}}>
-    <button type="button" className="linkrow" disabled={busy||uncertain} onClick={()=>{if(!open){const base=vehicleDraft(v);setDetailsBaseline(base);setVin(base.vin);setEngine(base.engine);setNotes(base.configurationNotes);setDetailsConflict('');setNotice('');}setOpen(x=>!x);}}
+    <button type="button" className="linkrow" disabled={busy||uncertain} onClick={toggleDetails}
       aria-expanded={open} aria-label="Дополнительные данные машины">
       <span><b>Характеристики для точного подбора запчастей</b>
         <small>{fields===3?'Заполнены VIN, двигатель и особенности комплектации'

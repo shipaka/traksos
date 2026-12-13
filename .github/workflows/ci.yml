@@ -272,6 +272,7 @@ jobs:
           node e2e/fleet-task-receipt-recovery-20261204.mjs
           node e2e/garage-trailer-operation-guard.mjs
           node e2e/vehicle-history-response-isolation-20261213.mjs
+          node e2e/garage-details-edit-guard-20261213.mjs
           node e2e/vehicle-policy-renewal-recovery-20261213.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/technical-case-moderation-isolation-20261213.mjs
