@@ -3,6 +3,7 @@ import {clearGaragePending,garageIntentHash,keepGaragePending,readGaragePending,
 import './knownPerformerInvite20261212.css';
 import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm,type OrderGps} from './orderLocationInput.ts';
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
+import {useGarageDriverAssignment} from './garageDriverAssignment20261213.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -1708,9 +1709,9 @@ function GarageForAccount({focusVehicleId,userId}:{
   const [adding,setAdding]=useState(false),[addPending,setAddPending]=useState(false),[addNotice,setAddNotice]=useState('');
   const [receiptMissing,setReceiptMissing]=useState(false);
 
-  const [driverFor, setDriverFor] = useState<string | null>(null);
-  const [driverPhone, setDriverPhone] = useState('+7 ');
+  const driverAssignment=useGarageDriverAssignment(list.reload);
   const isDriver = !!me?.owner_id;
+  const canAssignGarageDriver=!!me&&!isDriver&&me.roles.includes('client')&&!me.roles.includes('driver');
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
   const [detailsReceipt,setDetailsReceipt]=useState<{id:string;text:string}|null>(null);
   const [vehicleQuery, setVehicleQuery] = useState('');
@@ -1958,6 +1959,14 @@ function GarageForAccount({focusVehicleId,userId}:{
         </div>
         {!isDriver && <button type="button" className="tr-approved-garage-compact-link" onClick={e=>scrollToSection('garage-add-form',e.detail===0,'center')}>Добавить машину <span aria-hidden="true">↗</span></button>}
       </section>}
+      {canAssignGarageDriver&&driverAssignment.receipt&&<p ref={driverAssignment.receiptRef} tabIndex={-1} role="status">{driverAssignment.receipt}</p>}
+      {canAssignGarageDriver&&driverAssignment.locked&&driverAssignment.draft&&list.data&&(
+        !trucks.some(v=>v.id===driverAssignment.draft?.id)
+          ? driverAssignment.editor(driverAssignment.draft.id,'Машина отсутствует в текущем списке')
+          : (trucks.length>1&&expandedVehicleId!==driverAssignment.draft.id)||!visibleTrucks.some(v=>v.id===driverAssignment.draft?.id)
+            ? <button type="button" className="btn ghost small" onClick={()=>{setVehicleQuery('');setExpandedVehicleId(driverAssignment.draft?.id??null);}}>Вернуться к текущему назначению водителя</button>
+            : null)}
+
       {!list.data ? <div className="stack">
         {list.error?<p className="note" role="alert">Не удалось загрузить список машин.</p>:<Loading/>}
         {(list.error||garageRetrying)&&<button type="button" className="btn ghost small"
@@ -1973,7 +1982,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         const expanded=!collapsible||expandedVehicleId===v.id;
         return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
           {collapsible && <button type="button" className="linkrow" aria-expanded={expanded}
-            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
+            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);driverAssignment.collapseEditor();}}>
             <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
             <span>{expanded?'Свернуть':'Открыть'}</span>
           </button>}
@@ -1993,24 +2002,13 @@ function GarageForAccount({focusVehicleId,userId}:{
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
           <a className="btn ghost small" href={'#/mini-diagnostic/'+encodeURIComponent(v.id)}>Мои диагностики этой машины</a>
 
-          {!isDriver && (driverFor === v.id ? (
-            <div className="stack">
-              <input className="field" type="tel" value={driverPhone} onChange={(e) => setDriverPhone(e.target.value)} />
-              <div className="grid2">
-                <button className="btn small" disabled={busy} onClick={async () => {
-                  if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: driverPhone }), 'Водитель закреплён. Он входит по своему номеру.')) { setDriverFor(null); list.reload(); }
-                }}>Закрепить</button>
-                <button className="btn ghost small" onClick={() => setDriverFor(null)}>Отмена</button>
-              </div>
-              <span className="note">Водитель видит только эту машину и свои заявки. SOS ему доступен всегда.</span>
-            </div>
-          ) : (
-            <div className="row">
-              <button className="btn ghost small" onClick={() => setDriverFor(v.id)}>{v.driver_id ? 'Сменить водителя' : 'Назначить водителя'}</button>
-              {v.driver_id && <button className="btn ghost small" onClick={async () => { if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: null }), 'Доступ водителя закрыт')) list.reload(); }}>Убрать водителя</button>}
-              <button className="btn bad small" onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
-            </div>
-          ))}
+          {canAssignGarageDriver && (driverAssignment.draft?.id===v.id
+            ? driverAssignment.editor(v.id,[v.brand,v.model,v.plate].filter(Boolean).join(' · '))
+            : <div className="row">
+              {driverAssignment.entry(v.id,!!v.driver_id,busy||list.loading)}
+              {v.driver_id && <button className="btn ghost small" disabled={busy||driverAssignment.locked||list.loading} onClick={async () => { if (await run(() => post(`/api/vehicles/${v.id}/driver`, { phone: null }), 'Доступ водителя закрыт')) list.reload(); }}>Убрать водителя</button>}
+              <button className="btn bad small" disabled={driverAssignment.locked||list.loading} onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
+            </div>)}
           </>}
         </div>;
       })}
