@@ -64,6 +64,7 @@ import './ownerVisualFixes20261122.css';
 import './trakServicePremium20261123.css';
 // Authorised mobile cookie consent must sit above the fixed role navigation.
 import './mobileCookieSafeArea20261123.css';
+import './screens/supportThreadActions20261213.css';
 import { createRoot } from 'react-dom/client';
 import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, getToken, getSessionEpoch, connectWs, API_URL, onEvent, ApiError } from './api.ts';
