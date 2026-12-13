@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="594" viewBox="0 0 320 594" role="img" aria-labelledby="title detail">
+<title id="title">КамАЗ-740: путь к редакции P702V141</title><desc id="detail">Поиск по SPN и FMI с отдельной проверкой строки источника. Не схема подключения.</desc>
+<rect width="320" height="594" rx="18" fill="#122039"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="35" fill="#fff" font-size="21" font-weight="700">КамАЗ-740 V8 CR</text>
+<text x="20" y="59" fill="#c7def2" font-size="13">ЭБУ → редакция → формат → источник</text>
+<rect x="14" y="82" width="292" height="90" rx="14" fill="#17344e" stroke="#64829d"/>
+<text x="27" y="112" fill="#fff" font-size="18" font-weight="700">Bosch EDC7UC31</text>
+<text x="27" y="137" fill="#ffb57d" font-size="15" font-weight="600">P702V141: отдельный профиль</text>
+<text x="27" y="157" fill="#d9e8f4" font-size="13">Не брать коды соседних редакций.</text>
+<path d="M160 177v20m-5-7 5 7 5-7" fill="none" stroke="#f8a052" stroke-width="2.5"/>
+<rect x="14" y="204" width="292" height="130" rx="14" fill="#17344e" stroke="#64829d"/>
+<text x="27" y="232" fill="#fff" font-size="18" font-weight="700">Два поля, не один код</text>
+<text x="27" y="257" fill="#ebf6ff" font-size="15">SPN 132</text><text x="166" y="257" fill="#ebf6ff" font-size="15">FMI 3</text>
+<text x="27" y="286" fill="#d9e8f4" font-size="14">Строки 4 и 6: не выбирать одну.</text>
+<text x="27" y="311" fill="#d9e8f4" font-size="13">Лампа или P-код — отдельный поиск.</text>
+<path d="M160 341v20m-5-7 5 7 5-7" fill="none" stroke="#f8a052" stroke-width="2.5"/>
+<rect x="14" y="368" width="292" height="150" rx="14" fill="#17344e" stroke="#64829d"/>
+<text x="27" y="395" fill="#fff" font-size="17" font-weight="700">Редакторская проверка</text>
+<text x="27" y="422" fill="#c9f3cb" font-size="14">64: все позиции на одной строке.</text>
+<text x="27" y="451" fill="#ffb57d" font-size="14">171: проверить колонки источника.</text>
+<text x="27" y="479" fill="#d9e8f4" font-size="13">Не подставлять соседнее значение.</text>
+<text x="27" y="500" fill="#d9e8f4" font-size="13">Применимость по VIN не установлена.</text>
+<text x="27" y="554" fill="#d9e8f4" font-size="13">Навигатор, не схема подключения.</text>
+</g></svg>
