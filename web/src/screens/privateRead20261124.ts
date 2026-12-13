@@ -2,9 +2,9 @@
 // useLoad, a failed request cannot keep showing previously fetched private
 // data, and a late response cannot cross user, order or filter boundaries.
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {onEvent} from '../api.ts';
+import {ApiError,onEvent} from '../api.ts';
 
-type ReadState<T>={key:string;data:T|null;error:string|null;loading:boolean};
+type ReadState<T>={key:string;data:T|null;error:string|null;loading:boolean;retryableError?:boolean};
 export function usePrivateRead<T>(
   fetchCurrent:()=>Promise<T>,key:string,refreshOn?:(event:any)=>boolean,
   retainWhileChecking=false
@@ -29,7 +29,8 @@ export function usePrivateRead<T>(
         setSnapshot({key,data,error:null,loading:false});
     }catch(error){
       if(serial===requestRef.current)
-        setSnapshot({key,data:null,error:error instanceof Error?error.message:'Ошибка загрузки',loading:false});
+        setSnapshot({key,data:null,error:error instanceof Error?error.message:'Ошибка загрузки',loading:false,
+          retryableError:error instanceof ApiError&&(error.status===0||error.status===408||error.status===429||error.status>=500)});
     }
   },[key,retainWhileChecking]);
 
@@ -47,5 +48,5 @@ export function usePrivateRead<T>(
   // A changed key hides a previous account's response even before the effects
   // run, so no one-frame leak occurs during a React route/session switch.
   const view=snapshot.key===key?snapshot:null;
-  return {data:view?.data??null,error:view?.error??null,loading:view?.loading??true,reload};
+  return {data:view?.data??null,error:view?.error??null,loading:view?.loading??true,retryableError:view?.retryableError===true,reload};
 }
