@@ -1912,8 +1912,11 @@ export function createApp(d: Deps) {
       phone: z.string().max(40).optional(), userId: z.string().uuid().optional(),
       category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),
     }).strict(), c.body)));
-  r.get('/api/admin/developer-reports', ['admin'], async () =>
-    (await adminAccess.listReports()).map(report => ({ ...report, delivery_configured: developerReportDelivery.enabled })));
+  r.get('/api/admin/developer-reports', ['admin'], async (c: AuthedCtx) => {
+    const raw=c.query.get('id');
+    const id=raw===null?null:parse(z.string().uuid(),raw);
+    return (await adminAccess.listReports(id)).map(report=>({...report,delivery_configured:developerReportDelivery.enabled}));
+  });
   r.post('/api/admin/developer-reports/:id/resolve', ['admin'], (c: AuthedCtx) =>
     adminAccess.resolveReport(c.user, c.params.id));
   // Admin-only CRM. All operational facts are read from source-of-truth tables.

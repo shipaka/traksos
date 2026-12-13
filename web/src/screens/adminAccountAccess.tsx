@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { post, fmtPhone } from '../api.ts';
 import { useAction, useMe, useToast } from '../ui.tsx';
 import {useDeveloperReportRead} from './useDeveloperReportRead20261209.ts';
-import {reportMatches,reportStatus,reportDeliveryHint,reportMsk} from './adminReportPresentation20261209.ts';
+import {exactReportNumber,reportMatches,reportStatus,reportDeliveryHint,reportMsk} from './adminReportPresentation20261209.ts';
 import { InsuranceAccessAdmin } from './insuranceAccessAdmin.tsx';
 
 // Only non-staff accounts are manually provisioned here. Staff privileges
@@ -40,8 +40,9 @@ export function AdminAccountAccess() {
   scopeRef.current=scope;
   const {busy,run}=useAction();
   const toast=useToast();
-  const reports=useDeveloperReportRead<DevReport>(scope,admin);
   const [reportQuery,setReportQuery]=useState('');
+  const [requestedReport,setRequestedReport]=useState<string|null>(null);
+  const exact=exactReportNumber(reportQuery);
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [roles, setRoles] = useState<string[]>(['client']);
@@ -55,9 +56,16 @@ export function AdminAccountAccess() {
   const [draftScope,setDraftScope]=useState('');
   const [error,setError]=useState('');
   const currentDraft=draftScope===scope;
+  const exactLookup=currentDraft&&exact===requestedReport?requestedReport:null;
+  const reports=useDeveloperReportRead<DevReport>(scope,admin&&currentDraft,exactLookup);
+  const visibleReports=reports.data?.filter(report=>!!exactLookup||reportMatches(report.id,reportQuery))??[];
+  function findReport(id:string|null){
+    if(!id)return;
+    if(id===exactLookup)reports.reload();else setRequestedReport(id);
+  }
   useEffect(()=>{
     setPhone('');setName('');setRoles(['client']);setReason('');setCreated(null);setInsurerInvite(null);
-    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setReportQuery('');
+    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setReportQuery('');setRequestedReport(null);
     setError('');setDraftScope(scope);
   },[scope]);
 
@@ -196,7 +204,7 @@ export function AdminAccountAccess() {
       <button className="btn" type="button" disabled={busy||!currentDraft||details.trim().length<10} onClick={fileReport}>
         Создать обращение разработчику
       </button>
-      {lastReport&&currentDraft&&<div className="stack"><span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span><button type="button" className="btn ghost small" onClick={()=>setReportQuery(lastReport)}>Найти отправленное обращение</button></div>}
+      {lastReport&&currentDraft&&<div className="stack"><span className="note" role="status">Внутреннее обращение № {lastReport} сохранено в очереди.</span><button type="button" className="btn ghost small" onClick={()=>{setReportQuery(lastReport);findReport(exactReportNumber(lastReport));}}>Найти отправленное обращение</button></div>}
       <span className="note">Обращения надёжно сохраняются в админке. При наличии настроенного закрытого HTTPS-канала сервер сам передаёт разработчику только номер обращения и категорию — без телефона, паролей и описания проблемы. Без подключения канала пользуйтесь копированием в закрытый чат.</span>
     </div>
 
@@ -205,15 +213,25 @@ export function AdminAccountAccess() {
       {reports.readAt!==null&&<p className="note">Последнее успешное чтение: {reportMsk(new Date(reports.readAt).toISOString())}{reports.error?' · не удалось обновить, показан предыдущий снимок.':''}</p>}
       {reports.loading&&<p role="status" className="note">Проверяем очередь…</p>}
       {reports.error&&reports.data&&<p role="alert" className="note">Обновление не удалось. Повторите чтение; действия по старому снимку недоступны.</p>}
-      <button type="button" className="btn ghost small" disabled={reports.loading} onClick={reports.reload}>Обновить очередь</button>
-      {reports.data&&<><label className="stack">Номер обращения<input className="field" value={reportQuery} onChange={e=>setReportQuery(e.target.value)} placeholder="Номер из квитанции"/></label><p className="note" role="status">Найдено: {reports.data.filter(r=>reportMatches(r.id,reportQuery)).length}. Поиск только среди {reports.data.length} загруженных записей (до 100 последних).</p></>}
+      <button type="button" className="btn ghost small" disabled={reports.loading} onClick={reports.reload}>{exactLookup?'Перепроверить точный номер':'Обновить очередь'}</button>
+      <form className="stack" onSubmit={e=>{e.preventDefault();findReport(exact);}}>
+        <label className="stack">Номер обращения<input className="field" value={reportQuery} maxLength={70} onChange={e=>{setReportQuery(e.target.value);setRequestedReport(null);}} placeholder="Номер из квитанции"/></label>
+        <div className="row">
+          <button type="submit" className="btn ghost small" disabled={!exact||reportQuery.length===0||reports.loading&&exact===exactLookup}>Найти по полному номеру</button>
+          {(reportQuery||exactLookup)&&<button type="button" className="btn ghost small" onClick={()=>{setReportQuery('');setRequestedReport(null);}}>Вернуться к очереди</button>}
+        </div>
+        <span className="note">Часть номера ищет среди 100 последних. Полный номер проверяется во всей очереди.</span>
+      </form>
+      {reports.data&&!reports.loading&&!reports.error&&<p className="note" role="status">{exactLookup?
+        (visibleReports.length?'Обращение найдено по точному номеру.':'Обращение с таким номером не найдено.'):
+        'Найдено: '+visibleReports.length+' из '+reports.data.length+' загруженных записей.'}</p>}
       {!Array.isArray(reports.data)?<div className="card stack" role={reports.error?'alert':'status'}>
         <span>{reports.error?'Не удалось загрузить обращения: '+reports.error:
-          reports.data?'Сервер вернул некорректный список обращений.':'Загрузка обращений…'}</span>
+          reports.data?'Сервер вернул некорректный список обращений.':(exactLookup?'Проверяем точный номер…':'Загрузка обращений…')}</span>
         <button type="button" className="btn ghost small" onClick={reports.reload}>Повторить загрузку обращений</button>
       </div>
-      :reports.data.length===0?<span className="note">Очередь пуста</span>
-      :reports.data.filter(report=>reportMatches(report.id,reportQuery)).map(report=><div key={report.id} className="card stack">
+      :!exactLookup&&reports.data.length===0?<span className="note">Очередь пуста</span>
+      :visibleReports.map(report=><div key={report.id} className="card stack">
         <div className="between">
           <b>{REPORT_TOPICS.find(x => x.value === report.category)?.label ?? report.category}</b>
           <span className={'pill ' + (report.status === 'resolved' ? 'good' : '')}>{reportStatus(report.status)}</span>
