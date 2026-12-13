@@ -1,3 +1,4 @@
+import { revealHeaderAccountLink } from './role-menu-interaction-20261207.mjs';
 // Full non-destructive navigation audit for every staff, customer and performer cabinet.
 // Runs after role-matrix.mjs and admin-master-switch.mjs on synthetic local accounts.
 import { chromium } from 'playwright';
@@ -123,13 +124,15 @@ try {
       if(await page.getByRole('textbox',{name:'Описание проблемы'}).inputValue()!=='')
         throw Error(kind+': quick report unexpectedly populated private text');
     };
-    await page.locator('.account-menu nav').getByRole('link',{name:'Сообщить о проблеме',exact:true}).click();
+    const mobileHeaderReport=page.locator('.account-menu nav').getByRole('link',{name:'Сообщить о проблеме',exact:true,includeHidden:true});
+    await revealHeaderAccountLink(mobileHeaderReport);await mobileHeaderReport.click();
     await reportForm();
     await page.goto(BASE+'/'+initial,{waitUntil:'domcontentloaded'});
     await page.locator('.account-menu > summary').waitFor();
     await page.setViewportSize({width:1440,height:900});
     await page.locator('.account-menu > summary').click();
-    const desktopReport=page.locator('.account-menu nav').getByRole('link',{name:'Сообщить о проблеме',exact:true});
+    const desktopReport=page.locator('.account-menu nav').getByRole('link',{name:'Сообщить о проблеме',exact:true,includeHidden:true});
+    await revealHeaderAccountLink(desktopReport);
     if(await desktopReport.getAttribute('href')!==expectedReport)throw Error(kind+': desktop quick report origin mismatch');
     await desktopReport.click();
     await reportForm();
@@ -181,7 +184,8 @@ try {
     if(inviteLinks.length!==1)throw Error(kind+': expected exactly one invitation menu link');
     {
       await page.locator('.account-menu > summary').click();
-      await page.locator('.account-menu nav a[href="#/invite"]').click();
+      const invite=page.locator('.account-menu nav a[href="#/invite"]');
+      await revealHeaderAccountLink(invite);await invite.click();
       await page.waitForURL('**/#/invite');
       // The approved 617 hero renders before the referral API response.
       // Wait for the REAL points and share-link form, not the static hero title.

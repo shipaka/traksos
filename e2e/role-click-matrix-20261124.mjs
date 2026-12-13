@@ -6,6 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {expectedTabs,assertRoleTabs,assertActiveTab,assertRoleMenu,desktopActions,assertDesktopActions} from './role-click-contract.mjs';
 import {watchPageErrors} from './visual-page-errors.mjs';
 import {clickWorkingAction} from './desktop-working-action.mjs';
+import {revealHeaderAccountLink} from './role-menu-interaction-20261207.mjs';
 
 const BASE=process.env.BASE_URL||'http://127.0.0.1:8080';
 if(!['127.0.0.1','localhost'].includes(new URL(BASE).hostname))throw Error('Local visual CI only');
@@ -110,7 +111,7 @@ async function clickRoute(page,locator,href,assertClean){
 }
 async function openHeaderMenu(page){
   const menu=page.locator('.account-menu');
-  if(!(await menu.evaluate(el=>el.open)))await menu.locator('summary').click();
+  if(!(await menu.evaluate(el=>el.open)))await menu.locator(':scope > summary').click();
   await menu.locator('nav').waitFor({state:'visible'});
   return menu;
 }
@@ -122,7 +123,7 @@ async function openMobileMenu(page,assertClean){
   const sections=menu.locator('details');
   for(let i=0;i<await sections.count();i++){
     const details=sections.nth(i);
-    if(!(await details.evaluate(el=>el.open)))await details.locator('summary').click();
+    if(!(await details.evaluate(el=>el.open)))await details.locator(':scope > summary').click();
   }
   return menu;
 }
@@ -289,12 +290,14 @@ try{
       let menu=await openHeaderMenu(page);
       assertRoleMenu(mode,await linksOf(menu.locator('nav a[href^="#/"]')));
       for(const href of ['#/profile','#/support','#/help']){
-        await clickRoute(page,menu.locator('nav a[href="'+href+'"]').first(),href,assertClean);
+        const link=menu.locator('nav a[href="'+href+'"]');
+        await revealHeaderAccountLink(link);
+        await clickRoute(page,link,href,assertClean);
         if(await page.locator('.account-menu').evaluate(el=>el.open))throw Error('Header menu stayed open');
         result.clicked.push(href);
         menu=await openHeaderMenu(page);
       }
-      await menu.locator('summary').press('Escape');
+      await menu.locator(':scope > summary').press('Escape');
       if(await menu.evaluate(el=>el.open))throw Error('Escape did not close desktop menu');
     }
     if(!['client','performer','service'].includes(mode)){

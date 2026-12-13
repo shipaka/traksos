@@ -168,6 +168,8 @@ jobs:
           QA_SHOTS=e2e/shots/public-tiles-banner node e2e/public-service-tiles-and-app-banner-20261213.mjs
           # Actual authenticated PC-workspace React actions with local test data.
           node e2e/approved-pc-active-work.mjs
+          mkdir -p e2e/shots/owner-workdesk-and-sto-location
+          QA_SHOTS=e2e/shots/owner-workdesk-and-sto-location node e2e/owner-workdesk-and-sto-location-20261213.mjs
           # Approved Android 618.png uses real role components, synthetic safe fixtures.
           node e2e/android-apk-design-review.mjs
           node e2e/ui-smoke.mjs
@@ -181,6 +183,7 @@ jobs:
           node e2e/notification-history-pagination.mjs
           node e2e/calendar-read-recovery-20261213.mjs
           node e2e/client-calendar-filters-20261213.mjs
+          node e2e/planned-visit-recovery-20261213.mjs
           node e2e/performer-calendar-history-return-20261213.mjs
           node e2e/public-service-routing.mjs
           node e2e/public-map-directory-20261211.mjs
@@ -283,6 +286,7 @@ jobs:
           node e2e/garage-details-edit-guard-20261213.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/techbase-audience-context-20261213.mjs
+          node e2e/mini-garage-filter-20261213.mjs
           node e2e/technical-case-moderation-isolation-20261213.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
@@ -304,6 +308,8 @@ jobs:
           node e2e/staff-security.mjs
           node e2e/cabinet-navigation-audit.mjs
           node e2e/account-menu-pointer-20261125.mjs
+          mkdir -p e2e/shots/grouped-header-menu
+          QA_SHOTS=e2e/shots/grouped-header-menu node e2e/web-header-account-menu-groups-20261213.mjs
           node e2e/cabinet-menu-groups-current.mjs
           node e2e/admin-technical-overview-20261129.mjs
           node e2e/admin-diagnostics-time-and-retry-20261211.mjs
