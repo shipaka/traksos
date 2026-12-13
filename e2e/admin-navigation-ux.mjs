@@ -386,6 +386,55 @@ try {
     await page.locator('.admin-orders-zero a[href="#/admin/section/cases"]').waitFor();
     await page.screenshot({path:'e2e/shots/admin-ux/orders-empty-'+width+'.png',fullPage:true});
     await checkLayout('deep link');
+    // QA24H-04-18/19: intercepted fee mutations, never real pricing changes.
+    const feeMe=await fetch(BASE+'/api/me',{headers:{authorization:'Bearer '+token}}).then(r=>r.json());
+    const feePath='/api/admin/users/'+feeMe.id;
+    const fixture=await fetch(BASE+feePath,{headers:{authorization:'Bearer '+token}}).then(r=>r.json());
+    if(fixture.user?.id!==feeMe.id||!fixture.pricing||!Array.isArray(fixture.audit))throw Error('Missing local user fee fixture');
+    let pct=5,readFails=false,loseAck=true;
+    const posted=[];
+    await page.route('**'+feePath,route=>readFails?
+      route.fulfill({status:503,json:{error:'Учебный отказ чтения сбора'}}):
+      route.fulfill({status:200,json:{...fixture,pricing:{...fixture.pricing,feePctOverride:pct}}}));
+    await page.route('**'+feePath+'/fee',route=>{
+      if(route.request().method()!=='POST')throw Error('Unexpected fee mutation method');
+      const body=route.request().postDataJSON();posted.push(body);pct=body.pct;
+      if(loseAck){readFails=true;return route.fulfill({status:503,json:{error:'Учебная потеря ответа'}});}
+      return route.fulfill({status:200,json:{ok:true,feePct:pct}});
+    });
+    await page.goto(BASE+'/#/admin/user/'+feeMe.id);
+    const input=page.getByRole('textbox',{name:'Персональный сбор, %'});
+    const reason=page.getByPlaceholder('Причина: свой клиент, компания с парком…');
+    const saveFee=page.getByRole('button',{name:'Сохранить сбор',exact:true});
+    await input.waitFor();await reason.fill('Учебная проверка');
+    for(const invalid of ['-5','abc5','5abc','','3.255','31']){
+      await input.fill(invalid);
+      if(await input.inputValue()!==invalid||!await saveFee.isDisabled())throw Error('Invalid fee transformed or accepted: '+invalid);
+    }
+    await input.fill('3,25');
+    if(!await saveFee.isEnabled())throw Error('Valid comma decimal was rejected');
+    page.once('dialog',d=>d.accept());await saveFee.click();
+    await page.getByRole('button',{name:'Перечитать текущий сбор'}).waitFor();
+    if(posted.length!==1||posted[0].pct!==3.25||!await saveFee.isDisabled())throw Error('Lost fee ACK did not block repeat');
+    await page.getByRole('button',{name:'Журнал',exact:true}).click();
+    await page.getByRole('button',{name:'Профиль и цена',exact:true}).click();
+    if(!await saveFee.isDisabled())throw Error('Tab change released uncertain fee guard');
+    readFails=false;
+    await page.getByRole('button',{name:'Перечитать текущий сбор'}).click();
+    const release=page.getByRole('button',{name:'Разрешить новое изменение сбора'});
+    await release.waitFor();
+    await page.getByText('Текущий сбор: 3.25%',{exact:true}).waitFor();
+    if(posted.length!==1||!await saveFee.isDisabled())throw Error('Readback reissued mutation or released guard');
+    page.once('dialog',d=>d.accept());await release.click();
+    await input.fill('');await reason.fill('Учебный возврат общего сбора');
+    if(!await saveFee.isDisabled())throw Error('Blank field silently resets fee');
+    await page.getByRole('checkbox',{name:/Вернуть общий сбор/}).check();
+    loseAck=false;
+    page.once('dialog',d=>d.accept());await saveFee.click();
+    await release.waitFor();
+    await page.getByText('Текущий сбор: Общий сбор площадки',{exact:true}).waitFor();
+    if(posted.length!==2||posted[1].pct!==null)throw Error('Explicit reset did not send null exactly once');
+    await page.unroute('**'+feePath);await page.unroute('**'+feePath+'/fee');
     await context.close();
   }
   // Direct support deep links must expose the real queue without a preliminary
