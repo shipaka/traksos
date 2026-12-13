@@ -1832,3 +1832,13 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
     color: #141221 !important;
   }
 }
+
+/* Only the user's appeal/review composer, not the moderator decision form. */
+.app:not(.guest-app)[class*="role-"] main .card:not(.empty) button.btn.moderation-own-submit:not(:disabled),
+.app:not(.guest-app)[class*="role-"] main .card:not(.empty) button.btn.moderation-own-submit:not(:disabled):hover,
+.app:not(.guest-app)[class*="role-"] main .card:not(.empty) button.btn.moderation-own-submit:not(:disabled):active {
+  color: #17212c !important; background: #fa8b39 !important; border-color: #ffaf73;
+}
+.app:not(.guest-app) .btn.moderation-own-submit:focus-visible {
+  outline: 2px solid #ffd198; outline-offset: 3px;
+}
