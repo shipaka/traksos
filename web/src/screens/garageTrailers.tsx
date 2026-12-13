@@ -108,10 +108,15 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  const missingLinkedTrailer=!!focusTrailerId&&loaded&&fresh&&!linkedTrailer;
  const missingLinkStatus=useRef<HTMLElement|null>(null);
  const focusedTrailer=useRef<string|null>(null);
+ const editorNavigation=useRef(0);
  useEffect(()=>{focusedTrailer.current=null;setQuery('');},[focusTrailerId]);
  useEffect(()=>{
   if(!focusTrailerId||!fresh||focusedTrailer.current===focusTrailerId)return;
+  const navigation=editorNavigation.current;
   const frame=requestAnimationFrame(()=>{
+   // An editor activated after this frame was queued has priority over the
+   // old deep-link scroll, which can otherwise leave its focused heading offscreen.
+   if(navigation!==editorNavigation.current){focusedTrailer.current=focusTrailerId;return;}
    if(missingLinkedTrailer&&document.activeElement===document.body){
     const status=missingLinkStatus.current;
     if(status){focusedTrailer.current=focusTrailerId;status.focus({preventScroll:true});status.scrollIntoView({block:'center',behavior:'instant'});}
@@ -212,10 +217,10 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  const trailerDraft=(t:Trailer)=>({brand:t.brand,model:t.model,year:t.year?.toString()??'',plate:t.plate});
  const edited=!!editing&&(Object.keys(form) as Array<keyof typeof form>).some(key=>form[key]!==trailerDraft(editing)[key]);
  function edit(t:Trailer,origin:HTMLButtonElement){
-   if(editing?.id===t.id&&!editConflict){focusVisible(editor.current);return;}
+   if(editing?.id===t.id&&!editConflict){editorNavigation.current++;focusVisible(editor.current);return;}
    const addingDraft=!editing&&Object.values(form).some(v=>v.trim());
    if((edited||addingDraft)&&!window.confirm('Отбросить несохранённые изменения прицепа?'))return;
-   editOrigin.current=origin;editFocus.current='editor';setEditing(t);setForm(trailerDraft(t));
+   editorNavigation.current++;editOrigin.current=origin;editFocus.current='editor';setEditing(t);setForm(trailerDraft(t));
  }
  function cancelEdit(){
    if(edited&&!window.confirm('Отбросить несохранённые изменения прицепа?'))return;
@@ -224,9 +229,9 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
  const occupiedBy=(id:string)=>rows.find(t=>!t.archived_at&&t.id!==coupling?.id&&t.truck_id===id);
  const couplingChanged=!!coupling&&truckId!==(coupling.truck_id??'');
  function editCoupling(t:Trailer,origin:HTMLButtonElement){
-   if(coupling?.id===t.id&&!couplingConflict){focusVisible(couplingSelect.current);return;}
+   if(coupling?.id===t.id&&!couplingConflict){editorNavigation.current++;focusVisible(couplingSelect.current);return;}
    if(couplingChanged&&!window.confirm('Отбросить несохранённый выбор тягача?'))return;
-   couplingOrigin.current=origin;focusCoupling.current='editor';setCoupling(t);setTruckId(t.truck_id??'');
+   editorNavigation.current++;couplingOrigin.current=origin;focusCoupling.current='editor';setCoupling(t);setTruckId(t.truck_id??'');
  }
  function cancelCoupling(){
    if(couplingChanged&&!window.confirm('Отбросить несохранённый выбор тягача?'))return;
