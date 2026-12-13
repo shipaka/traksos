@@ -19,7 +19,7 @@ import { SupportQueue } from './support.tsx';
 import { Stats } from './stats.tsx';
 import { OpsDashboard, WorkerCommunications } from './ops.tsx';
 import { VehicleServicesQueue } from './vehicleServicesAdmin.tsx';
-import { get, post, put, rub, fmtPhone, fmtTime, authedImage } from '../api.ts';
+import { get, post, put, rub, fmtPhone, fmtTime, authedImage, ApiError } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading, useMe } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
@@ -457,7 +457,7 @@ export function Flagged() {
 
 type DispatchSnapshot={priorityFirst:boolean;ringSeconds:number;auctionMinutes:number;sosAuctionSeconds:number;offerFloor:number;offerCeil:number};
 async function readDispatchSnapshot():Promise<DispatchSnapshot>{
-  const response=await get('/api/admin/settings');
+  const response=await get('/api/admin/settings/dispatch/compare');
   const d=response?.dispatch;
   if(!d||Array.isArray(d)||typeof d.priorityFirst!=='boolean'||
     ![d.ringSeconds,d.auctionMinutes,d.sosAuctionSeconds,d.offerFloor,d.offerCeil].every(Number.isFinite))
@@ -466,23 +466,34 @@ async function readDispatchSnapshot():Promise<DispatchSnapshot>{
 }
 function Dispatch() {
   const {me}=useMe();
-  const settings = useLoad(readDispatchSnapshot,[me?.id]);
+  return <DispatchForAdmin key={me?.id??'signed-out'}/>;
+}
+function DispatchForAdmin(){
+  const settings = useLoad(readDispatchSnapshot,[]);
   const { busy, run } = useAction();
-  const [form, setForm] = useState<{auctionMinutes:string;sosAuctionSeconds:string;floor:string;ceil:string}|null>(null);
+  const labels={auctionMinutes:'Обычная заявка, мин',sosAuctionSeconds:'SOS, секунд',offerFloor:'Пол цены, % обычной',offerCeil:'Потолок, %'} as const;
+  type Field=keyof typeof labels;
+  const [draft,setDraft]=useState<Partial<Record<Field,{text:string;expected:number}>>>({});
+  const [issue,setIssue]=useState('');
+  const [checked,setChecked]=useState(false);
   const [rechecking,setRechecking]=useState(false);
-  const [uncertain,setUncertain]=useState(false);
+  const [uncertain,setUncertain]=useState<'priority'|'compare'|null>(null);
   const operationLock=useRef(false);
   const generation=useRef(0);
   useEffect(()=>{
     generation.current++;operationLock.current=false;
-    setForm(null);setRechecking(false);setUncertain(false);
+    setDraft({});setRechecking(false);setUncertain(null);
     return ()=>{generation.current++;};
-  },[me?.id]);
+  },[]);
   const readSettings=async()=>{
     if(operationLock.current)return;
     const owner=generation.current;
     operationLock.current=true;setRechecking(true);
-    try{await settings.reload();}
+    try{
+      if(!settings.data||settings.error){await settings.reload();return;}
+      const latest=await readDispatchSnapshot();
+      if(generation.current===owner){settings.setData(latest);setChecked(true);}
+    }catch{if(generation.current===owner){setChecked(false);setIssue('Не удалось перечитать настройки. Черновик сохранён.');}}
     finally{if(generation.current===owner){operationLock.current=false;setRechecking(false);}}
   };
   if (!settings.data||settings.error) return <div className="stack">
@@ -491,38 +502,67 @@ function Dispatch() {
     {settings.error&&<button type="button" className="btn ghost" disabled={rechecking||busy} onClick={()=>void readSettings()}>Повторить загрузку настроек</button>}
   </div>;
   const d = settings.data;
-  const f = form ?? { auctionMinutes: String(d.auctionMinutes), sosAuctionSeconds: String(d.sosAuctionSeconds), floor: String(Math.round(d.offerFloor * 100)), ceil: String(Math.round(d.offerCeil * 100)) };
-  const blocked=busy||rechecking||uncertain;
-  const save = async(patch: unknown, text = 'Сохранено', clearDraft = true)=>{
+  const keys=Object.keys(labels) as Field[];
+  const factor=(k:Field)=>k==='offerFloor'||k==='offerCeil'?100:1;
+  const display=(k:Field,value:number)=>String(Math.round(value*factor(k)));
+  const input=(k:Field)=>draft[k]?.text??display(k,d[k]);
+  const edited=keys.filter(k=>draft[k]&&input(k)!==display(k,draft[k]!.expected));
+  const blocked=busy||rechecking||!!uncertain;
+  const save = async (target:string,patch:unknown,text:string,clearDraft:boolean)=>{
     if(operationLock.current||blocked)return;
     const owner=generation.current;
-    operationLock.current=true;setRechecking(true);
+    operationLock.current=true;setRechecking(true);setChecked(false);
     try{
-      const result=await run(async()=>{await put('/api/admin/settings/dispatch',patch);return true;},text);
+      const result=await run(async()=>{
+        try{await put(target,patch);return true;}
+        catch(e){
+          if(generation.current===owner)setIssue(e instanceof ApiError&&e.code==='settings_changed'
+            ?'Другой администратор изменил одно из полей. Ваши значения не сохранены.'
+            :'Результат сохранения не подтверждён. Не отправляйте ту же правку вслепую.');
+          throw e;
+        }
+      },text);
       if(generation.current!==owner)return;
-      if(result===true){if(clearDraft)setForm(null);}
-      else setUncertain(true);
-      // A fulfilled write and a lost response both require a fresh authorized read.
-      await settings.reload();
+      if(result===true){if(clearDraft)setDraft({});await settings.reload();}
+      else {
+        setUncertain(clearDraft?'compare':'priority');
+        if(!clearDraft)await settings.reload();
+      }
     }finally{if(generation.current===owner){operationLock.current=false;setRechecking(false);}}
   };
-  const num = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({...f,[k]:e.currentTarget.value});
-  const ranges={auctionMinutes:[1,Number.MAX_SAFE_INTEGER],sosAuctionSeconds:[30,Number.MAX_SAFE_INTEGER],floor:[50,100],ceil:[100,200]} as const;
-  const parsed=(k:keyof typeof f)=>rawWholeNumber(f[k],ranges[k][0],ranges[k][1]);
-  const valid=Object.keys(f).every(k=>parsed(k as keyof typeof f)!==null);
-  const fieldError=(k:keyof typeof f)=>parsed(k)===null;
-  const help=(k:keyof typeof f)=>fieldError(k)?<span className="note">Введите целое число {k==='floor'?'50–100':k==='ceil'?'100–200':'не меньше '+ranges[k][0]}.</span>:null;
+  const ranges={auctionMinutes:[1,Number.MAX_SAFE_INTEGER],sosAuctionSeconds:[30,Number.MAX_SAFE_INTEGER],offerFloor:[50,100],offerCeil:[100,200]} as const;
+  const parsed=(k:Field)=>rawWholeNumber(input(k),ranges[k][0],ranges[k][1]);
+  const valid=edited.every(k=>parsed(k)!==null);
+  const saveDraft=()=>{
+    if(!valid||!edited.length)return;
+    const patch=Object.fromEntries(edited.map(k=>[k,parsed(k)!/factor(k)]));
+    const expected=Object.fromEntries(edited.map(k=>[k,draft[k]!.expected]));
+    void save('/api/admin/settings/dispatch/compare',{patch,expected},'Сохранено',true);
+  };
 
   return (
     <div className="stack">
       {uncertain&&<div className="banner warn stack" role="alert">
-        <span>Результат записи неизвестен. Проверьте перечитанное состояние перед новым изменением; повтор автоматически не отправляется.</span>
+        <span>{issue} Сначала перечитайте настройки; повтор автоматически не отправляется.</span>
+        {checked&&edited.length>0&&<div>{edited.map(k=><div key={k}>{labels[k]}: сейчас <b>{display(k,d[k])}</b> · в черновике {input(k)}</div>)}</div>}
         <button type="button" className="btn ghost small" disabled={rechecking||busy} onClick={()=>void readSettings()}>Перечитать настройки</button>
-        <button type="button" className="btn ghost small" disabled={rechecking||busy} onClick={()=>{if(!operationLock.current&&window.confirm('Проверили текущее состояние? Разрешить новое изменение?'))setUncertain(false);}}>Разрешить новое изменение</button>
+        {(checked||uncertain==='priority')&&<button type="button" className="btn ghost small" disabled={rechecking||busy}
+          onClick={()=>{
+            if(operationLock.current)return;
+            if(uncertain==='priority'){
+              if(!window.confirm('Проверили текущее состояние? Разрешить новое изменение?'))return;
+            }else{
+              if(edited.length&&!window.confirm('Сбросить черновик и открыть актуальные настройки?'))return;
+              setDraft({});
+            }
+            setUncertain(null);setIssue('');setChecked(false);
+          }}>
+          {uncertain==='priority'?'Разрешить новое изменение':edited.length?'Сбросить черновик и продолжить':'Продолжить с актуальными настройками'}
+        </button>}
       </div>}
       {rechecking&&<p role="status" className="note">Сверяем настройки распределения…</p>}
       <button className="opt" aria-pressed={d.priorityFirst} disabled={blocked}
-        onClick={() => save({ priorityFirst: !d.priorityFirst }, d.priorityFirst ? 'Заявки сразу идут на общие торги' : 'Заявки сначала звонят вам', false)}>
+        onClick={() => save('/api/admin/settings/dispatch',{ priorityFirst: !d.priorityFirst }, d.priorityFirst ? 'Заявки сразу идут на общие торги' : 'Заявки сначала звонят вам', false)}>
         <div className="between"><b>Сначала заявки нам</b><span className={`pill ${d.priorityFirst ? 'good' : ''}`}>{d.priorityFirst ? 'Включено' : 'Выключено'}</span></div>
         <small>{d.priorityFirst
           ? `Каждая заявка сначала ${d.ringSeconds} секунд звонит исполнителям с пометкой «Первый в очереди» (вкладка «Люди»), потом уходит на торги.`
@@ -531,22 +571,18 @@ function Dispatch() {
 
       <div className="card">
         <b>Торги</b>
-        <div className="grid2">
-          <label className="stack" style={{ gap: 6 }}><span className="label">Обычная заявка, мин</span>
-            <input className="field" inputMode="numeric" value={f.auctionMinutes} disabled={blocked} aria-invalid={fieldError('auctionMinutes')} onChange={num('auctionMinutes')} />{help('auctionMinutes')}</label>
-          <label className="stack" style={{ gap: 6 }}><span className="label">SOS, секунд</span>
-            <input className="field" inputMode="numeric" value={f.sosAuctionSeconds} disabled={blocked} aria-invalid={fieldError('sosAuctionSeconds')} onChange={num('sosAuctionSeconds')} />{help('sosAuctionSeconds')}</label>
-        </div>
-        <div className="grid2">
-          <label className="stack" style={{ gap: 6 }}><span className="label">Пол цены, % обычной</span>
-            <input className="field" inputMode="numeric" value={f.floor} disabled={blocked} aria-invalid={fieldError('floor')} onChange={num('floor')} />{help('floor')}</label>
-          <label className="stack" style={{ gap: 6 }}><span className="label">Потолок, %</span>
-            <input className="field" inputMode="numeric" value={f.ceil} disabled={blocked} aria-invalid={fieldError('ceil')} onChange={num('ceil')} />{help('ceil')}</label>
-        </div>
-        {form&&!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
+        <div className="grid2">{keys.map(k=><label key={k} className="stack" style={{gap:6}}>
+          <span className="label">{labels[k]}</span>
+          <input className="field" inputMode="numeric" value={input(k)} disabled={blocked}
+            aria-invalid={parsed(k)===null} onChange={event=>{
+              const text=event.currentTarget.value;
+              setDraft(old=>({...old,[k]:{text,expected:old[k]?.expected??d[k]}}));
+            }}/>
+          {parsed(k)===null&&<span className="note">Введите целое число {k==='offerFloor'?'50–100':k==='offerCeil'?'100–200':'не меньше '+ranges[k][0]}.</span>}
+        </label>)}</div>
+        {!valid&&<span role="status" className="note">Исправьте выделенные поля, чтобы сохранить настройки.</span>}
         <span className="note">SOS: исполнитель выбирается клиентом. Окончание времени сбора предложений не означает автоназначение. Пол не даёт цене упасть до дна.</span>
-        <button className="btn" disabled={blocked || !form || !valid}
-          onClick={() => {if(valid)void save({ auctionMinutes: parsed('auctionMinutes'), sosAuctionSeconds: parsed('sosAuctionSeconds'), offerFloor: parsed('floor')!/100, offerCeil: parsed('ceil')!/100 });}}>Сохранить</button>
+        <button className="btn" disabled={blocked||!edited.length||!valid} onClick={saveDraft}>Сохранить</button>
       </div>
     </div>
   );
