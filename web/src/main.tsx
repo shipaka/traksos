@@ -34,6 +34,7 @@ import './approvedBottomNavigation20261120.css';
 import './approvedAndroidRoles20261120.css';
 // Final approved 20 Nov desktop cabinet language; Android remains separately approved.
 import './desktopCabinetsOwner20261120.css';
+import './screens/technicalCases.css';
 import './screens/inspectionQueueOpen20261212.css';
 // Shared approved logo, cinematic empty illustrations and service art for PC, browser and APK WebView.
 import './approvedCrossPlatformVisuals.css';

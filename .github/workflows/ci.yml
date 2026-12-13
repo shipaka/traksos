@@ -263,6 +263,7 @@ jobs:
           node e2e/garage-trailer-operation-guard.mjs
           node e2e/vehicle-history-response-isolation-20261213.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
+          node e2e/technical-case-moderation-isolation-20261213.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
           # Pure read-only courier/inspection training model and every role transition.
