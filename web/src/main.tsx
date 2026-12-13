@@ -86,7 +86,7 @@ import { MobileRoleMenu } from './mobileRoleMenu.tsx';
 import { CABINET_LANDINGS, canOpenCabinetMode, fallbackCabinetMode, hybridCabinetChoices, type CabinetMode } from './cabinetMode.ts';
 import { HybridCabinetSwitch } from './hybridCabinetSwitch.tsx';
 import {AccountMenuDetails} from './accountMenuDetails.tsx';
-import {groupCabinetMenu} from './cabinetMenuGroups.ts';
+import {groupCabinetMenu, webCabinetMenuGroups} from './cabinetMenuGroups.ts';
 import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
@@ -968,15 +968,32 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {me && <Bell />}
           {me && <AccountMenuDetails key={here}>
             <summary aria-label="Открыть меню кабинета"><span className="account-menu-desktop-glyph" aria-hidden="true">☰</span><span className="account-menu-desktop-label">Меню</span><span className="account-menu-mobile-glyph" aria-hidden="true"><NavGlyph glyph="◉" /></span></summary>
-            <nav aria-label="Все разделы кабинета">
-              {([
+            <nav aria-label="Все разделы кабинета" className={native.isApp?undefined:"web-cabinet-menu"}>
+              {native.isApp?([
                 ['Мой кабинет',menuGroups.work],['Финансы',menuGroups.finance],['Аккаунт и настройки',menuGroups.settings],
                 ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
               ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
                 <span className="account-menu-heading">{label}</span>
                 {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
                 {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
-              </Fragment>)}
+              </Fragment>):webCabinetMenuGroups(menuGroups,mode==='admin').map(group=><details key={group.key}
+                name="traksos-web-cabinet-menu" className="web-cabinet-menu-group" data-group={group.key}
+                onToggle={event=>{
+                  // Keep only one group open, including browsers without the details name grouping.
+                  const current=event.currentTarget;
+                  if(!current.open)return;
+                  current.parentElement?.querySelectorAll<HTMLDetailsElement>(':scope > details[open]').forEach(other=>{
+                    if(other!==current)other.open=false;
+                  });
+                }}>
+                <summary><span className="web-cabinet-menu-icon"><NavGlyph glyph={group.glyph}/></span>
+                  <span>{group.label}</span><span className="web-cabinet-menu-arrow" aria-hidden="true">⌄</span>
+                </summary>
+                <div className="web-cabinet-menu-links">
+                  {group.key==='guidance'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                  {group.links.map(([href,text])=><a key={href} href={shellHref(href)} aria-current={here===href?'page':undefined}>{text}</a>)}
+                </div>
+              </details>)}
               {<button type="button" className="account-menu-logout" onClick={safeLogout}>Выйти из аккаунта</button>}
             </nav>
           </AccountMenuDetails>}

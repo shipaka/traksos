@@ -159,8 +159,6 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
       <button type="button" className="chip" role="tab" aria-selected={true} aria-pressed={true}
         tabIndex={calendarTabStop==='calendar'?0:-1} onFocus={()=>setCalendarTabStop('calendar')}>Календарь</button>
     </div>
-    {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner} onNegotiated={plannedVisitNegotiationEnabled&&plannedVisitOwner?()=>setNegotiationRevision(x=>x+1):undefined}/>}
-    {plannedVisitNegotiationEnabled&&(performer||plannedVisitOwner)&&<PlannedNegotiationPanel key={userId+':'+as} userId={userId} side={performer?'performer':'owner'} revision={negotiationRevision}/>}
     <section className="card stack" aria-label="Календарь заявок">
       <h2>Календарь</h2>
       <span className="note">{performer?'Ваши связанные с заявками интервалы выездов.':'Записи на СТО, согласуемые выезды и подтверждённые владельцем сроки ТО и техосмотра.'} Все даты и время — московские. Отсутствие записей не означает доступность мастера.</span>
@@ -242,6 +240,8 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
         </section>)}
       </>}
     </section>
+    {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner} onNegotiated={plannedVisitNegotiationEnabled&&plannedVisitOwner?()=>setNegotiationRevision(x=>x+1):undefined}/>}
+    {plannedVisitNegotiationEnabled&&(performer||plannedVisitOwner)&&<PlannedNegotiationPanel key={userId+':'+as} userId={userId} side={performer?'performer':'owner'} revision={negotiationRevision}/>}
     <a className="btn ghost" href={'#/'+root}>К списку заявок и истории</a>
   </main>;
 }

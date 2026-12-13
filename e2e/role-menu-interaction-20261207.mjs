@@ -60,16 +60,34 @@ export async function verifyRoleMenuGeometry(page,role){
   await page.setViewportSize({width:390,height:900});
 }
 
+// The responsive browser header now has a second disclosure layer. This
+// opens the actual UI control; it never sets the open attribute or bypasses it.
+export async function revealHeaderAccountLink(link){
+  if(await link.count()!==1)throw Error('Missing or duplicate header destination');
+  const group=link.locator("xpath=ancestor::details[contains(concat(' ',normalize-space(@class),' '),' web-cabinet-menu-group ')]");
+  if(await group.count() && !await group.evaluate(e=>e.open))await group.locator(':scope > summary').click();
+  await link.waitFor({state:'visible'});
+}
+
 export async function verifyKeyboardAccountMenu(page,role){
   const menu=page.locator('.account-menu');
-  const summary=menu.locator('summary');
+  const summary=menu.locator(':scope > summary');
   await summary.focus();
   await page.keyboard.press('Enter');
-  await menu.locator('nav a').first().waitFor({state:'visible'});
+  await menu.locator('nav').waitFor({state:'visible'});
   // Put the pointer inside the trigger before keyboard navigation, then move
   // outside. A keyboard user must not lose the menu to the hover timeout.
   await summary.hover();
   await page.keyboard.press('Tab');
+  const group=menu.locator('nav.web-cabinet-menu > details').first();
+  if(await group.count()){
+    const disclosure=group.locator(':scope > summary');
+    if(!await disclosure.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')))
+      throw Error(role+': keyboard cannot reach first account group');
+    if(!await group.evaluate(el=>el.open))await page.keyboard.press('Enter');
+    await group.locator('a').first().waitFor({state:'visible'});
+    await page.keyboard.press('Tab');
+  }
   const first=menu.locator('nav a').first();
   if(!await first.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')))
     throw Error(role+': keyboard cannot reach first account action');
