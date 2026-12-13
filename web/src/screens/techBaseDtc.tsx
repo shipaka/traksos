@@ -173,7 +173,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function selectGroup(group:string){prepare('group');setSearch(old=>old?{...old,group,page:1}:null);}
   function retry(){prepare('result');setSearch(old=>old?{...old,attempt:old.attempt+1}:null);}
   const selectedSystem=search?.group?data?.groups.find(g=>g.id===search.group)?.system:undefined;
-  const pageOutOfRange=!!data&&data.page>1&&!data.records.length;
+  const pageOutOfRange=!!data&&data.page>1&&data.total>0&&!data.records.length;
   const pagination=!dirty?(data??pageCarry):null;
 
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
@@ -215,7 +215,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         onClick={e=>{submitByPointer.current=e.detail>0;}}>{submitLabel}</button>
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. {valid?'Нажмите «'+submitLabel+'», чтобы обновить результаты.':'Исправьте ввод, чтобы обновить результаты.'}</p>}
-    <p className={loading&&!dirty&&!pageCarry?undefined:'techbase-code-announcement'} role="status" aria-atomic="true">{!dirty&&!pageCarry&&(loading?'Ищем в ТехБазе…':data?data.page>1&&!data.records.length?'Результаты изменились, откройте первую страницу.':'Поиск завершён, результатов: '+data.total+'.':'')}</p>
+    <p className={loading&&!dirty&&!pageCarry?undefined:'techbase-code-announcement'} role="status" aria-atomic="true">{!dirty&&!pageCarry&&(loading?'Ищем в ТехБазе…':data?pageOutOfRange?'Результаты изменились, откройте первую страницу.':'Поиск завершён, результатов: '+data.total+'.':'')}</p>
     {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" ref={retryFocus} className="btn ghost small" onClick={retry}>Повторить поиск</button></div>}
       {groupData&&(groupData.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
         <select ref={groupFocus} aria-busy={loading} className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>

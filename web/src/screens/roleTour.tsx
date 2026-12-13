@@ -42,6 +42,10 @@ function rectOf(selector: string) {
   if(right<=x||bottom<=y)return null;
   return {x,y,width:right-x,height:bottom-y};
 }
+export function requestRoleTour(trigger:HTMLElement) {
+  const menuToggle=trigger.closest('details.account-menu')?.querySelector<HTMLElement>(':scope > summary');
+  window.dispatchEvent(new CustomEvent('traksos-tour-start',{detail:{origin:menuToggle??trigger}}));
+}
 export function RoleTour({ page }: { page:string }) {
   const { me, mode } = useMe();
   const role = trainingRole(mode,me?.roles ?? [],me?.owner_id);
@@ -52,9 +56,28 @@ export function RoleTour({ page }: { page:string }) {
   const bubbleRef=useRef<HTMLElement>(null);
   const origin=useRef<HTMLElement|null>(null);
   const [viewport,setViewport]=useState(()=>({width:window.innerWidth,height:window.innerHeight}));
-  const restoreFocus=()=>requestAnimationFrame(()=>{const target=origin.current;if(target?.isConnected&&target!==document.body&&target.getClientRects().length)target.focus();else{const fallback=document.querySelector<HTMLElement>('main h1, header.top a, header.top button');if(fallback){if(!fallback.matches('a,button,input,[tabindex]'))fallback.tabIndex=-1;fallback.focus();}}});
-  const close=()=>{setOpen(false);restoreFocus();};
   const identity=(me?.id??'guest')+':'+mode+':'+role;
+  const activeScope=useRef({identity,page});
+  activeScope.current={identity,page};
+  const close=()=>{
+    setOpen(false);
+    const scope=activeScope.current,target=origin.current;
+    requestAnimationFrame(()=>{
+      if(activeScope.current.identity!==scope.identity||activeScope.current.page!==scope.page)return;
+      const visible=(el:HTMLElement|null):el is HTMLElement=>!!el?.isConnected&&el!==document.body&&
+        !!el.getClientRects().length&&getComputedStyle(el).visibility==='visible'&&!el.closest('[inert]');
+      const focus=(el:HTMLElement|null)=>{
+        if(!visible(el))return false;
+        if(!el.matches('a,button,input,summary,[tabindex]'))el.tabIndex=-1;
+        el.focus();
+        return document.activeElement===el;
+      };
+      if(focus(target))return;
+      const fallback=[...document.querySelectorAll<HTMLElement>('main h1'),
+        ...document.querySelectorAll<HTMLElement>('header.top .account-menu > summary, header.top a, header.top button')];
+      fallback.some(focus);
+    });
+  };
   const previousIdentity=useRef(identity);
   const steps = useMemo(()=>tourSteps(mode,role),[mode,role]);
   const safeIndex=Math.max(0,Math.min(i,steps.length-1));
@@ -67,7 +90,12 @@ export function RoleTour({ page }: { page:string }) {
     }
   },[identity]);
   useEffect(()=>{
-    const start=()=>{if(me){origin.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setI(0);setRect(null);setOpen(true);}};
+    const start=(event:Event)=>{
+      if(!me)return;
+      const candidate=event instanceof CustomEvent?event.detail?.origin:document.activeElement;
+      origin.current=candidate instanceof HTMLElement?candidate:null;
+      setI(0);setRect(null);setOpen(true);
+    };
     window.addEventListener('traksos-tour-start',start);
     return()=>window.removeEventListener('traksos-tour-start',start);
   },[me?.id]);

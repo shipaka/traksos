@@ -39,7 +39,7 @@ async function run([width,height],audience){
       requested.push([code,pageNum,group]);
       if(release)await release.promise;
       if(outcome==='offline')return r.fulfill({status:503,json:{error:'Учебный сбой'}});
-      const total=outcome==='shrunk'?50:54;
+      const total=outcome==='zero-late'&&pageNum===2?0:outcome==='shrunk'?50:54;
       const n=Math.max(0,Math.min(50,total-(pageNum-1)*50));
       const records=Array.from({length:n},(_,i)=>({id:pageNum+'-'+i,revision:'QA',code,title_ru:'Учебная ошибка после проверки — '+(pageNum*100+i),make:'Scania',ecu:'EMS',protocol:'OEM',source_url:'https://example.invalid/manual',applicability:[]}));
       return ok({records,groups:[{id:'one',system:'Топливная аппаратура, подача и нормы контроля',make:'Scania',ecu:'EMS',protocol:'OEM',variant:null,count:total}],page:pageNum,total,unfilteredTotal:total,hasMore:pageNum*50<total});
@@ -128,6 +128,16 @@ async function run([width,height],audience){
   await button('Вернуться на первую страницу').press('Enter');
   await region.getByText('Страница 1',{exact:true}).waitFor();
   assert.deepEqual(requested.slice(-2),[['P0087',2,''],['P0087',1,'']]);
+  mode='hit';
+  await search.press('Enter');await checkVisibleFocus(heading(54));
+  mode='zero-late';
+  await next.press('Enter');await checkVisibleFocus(heading(0));
+   await region.getByText(/Опубликованных расшифровок для этого запроса пока нет/).waitFor();
+   assert.equal(await button('Вернуться на первую страницу').count(),0);
+   assert.match(await status.textContent(),/результатов: 0/);
+  assert.deepEqual(requested.at(-1),['P0087',2,'']);
+  console.log('PASS late zero accurately distinguished',audience,width,height);
+
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log('PASS successful paging and existing unavailable-page recovery',audience,width,height);
 

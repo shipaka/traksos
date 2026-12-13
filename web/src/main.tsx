@@ -127,7 +127,7 @@ import { Training } from './screens/training.tsx';
 import { TrainingPractice } from './screens/roleTrainingPractice.tsx';
 import { ContextHelp } from './screens/contextHelp.tsx';
 import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
-import { RoleTour } from './screens/roleTour.tsx';
+import { RoleTour, requestRoleTour } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
 import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
 import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
@@ -974,7 +974,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                 ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
               ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
                 <span className="account-menu-heading">{label}</span>
-                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                 {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
               </Fragment>):webCabinetMenuGroups(menuGroups,mode==='admin').map(group=><details key={group.key}
                 name="traksos-web-cabinet-menu" className="web-cabinet-menu-group" data-group={group.key}
@@ -990,7 +990,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                   <span>{group.label}</span><span className="web-cabinet-menu-arrow" aria-hidden="true">⌄</span>
                 </summary>
                 <div className="web-cabinet-menu-links">
-                  {group.key==='guidance'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                  {group.key==='guidance'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                   {group.links.map(([href,text])=><a key={href} href={shellHref(href)} aria-current={here===href?'page':undefined}>{text}</a>)}
                 </div>
               </details>)}
