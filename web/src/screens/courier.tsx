@@ -52,8 +52,8 @@ function CourierParcelGlyph(){
   </svg>;
 }
 function CourierProgress({status}:{status:CourierStatus}){
-  if(status==='cancelled')return <ol className="courier-progress" aria-label="Этапы доставки"><li className="current" aria-current="step"><span aria-hidden="true">—</span><small>Отменено</small></li></ol>;
-  const stages:CourierStatus[]=['picked_up','en_route','arrived','code_verified','received'];
+  if(status==='cancelled')return <ol className="courier-progress courier-progress--terminal" aria-label="Этапы доставки"><li className="current" aria-current="step"><span aria-hidden="true">—</span><small>Отменено</small></li></ol>;
+  const stages:CourierStatus[]=['assigned','picked_up','en_route','arrived','code_verified','received'];
   const index=stages.indexOf(status);
   return <ol className="courier-progress" aria-label="Этапы доставки">
     {stages.map((step,i)=><li key={step}
