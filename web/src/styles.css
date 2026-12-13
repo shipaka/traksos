@@ -1842,3 +1842,15 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
 .app:not(.guest-app) .btn.moderation-own-submit:focus-visible {
   outline: 2px solid #ffd198; outline-offset: 3px;
 }
+
+.app:not(.guest-app)[class*="role-"] main .masterWorkTemplates.stack form.card button.btn.masterWorkTemplateSave:not(:disabled),
+.app:not(.guest-app)[class*="role-"] main .masterWorkTemplates.stack form.card button.btn.masterWorkTemplateSave:not(:disabled):hover,
+.app:not(.guest-app)[class*="role-"] main .masterWorkTemplates.stack form.card button.btn.masterWorkTemplateSave:not(:disabled):active {
+  background: #ffba68 !important;
+  color: #242025 !important;
+}
+.masterWorkTemplates :is(button,[tabindex="-1"]):focus-visible {
+  outline: 2px solid #ffba68;
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
