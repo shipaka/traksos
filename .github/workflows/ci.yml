@@ -168,6 +168,7 @@ jobs:
           QA_SHOTS=e2e/shots/public-tiles-banner node e2e/public-service-tiles-and-app-banner-20261213.mjs
           # Actual authenticated PC-workspace React actions with local test data.
           node e2e/approved-pc-active-work.mjs
+          node e2e/customer-desk-freshness-20261214.mjs
           mkdir -p e2e/shots/owner-workdesk-and-sto-location
           QA_SHOTS=e2e/shots/owner-workdesk-and-sto-location node e2e/owner-workdesk-and-sto-location-20261213.mjs
           # Approved Android 618.png uses real role components, synthetic safe fixtures.
