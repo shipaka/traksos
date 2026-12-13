@@ -2057,6 +2057,31 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
   const readScope=JSON.stringify([me?.id??'guest',getSessionEpoch(),id]);
   return <VehicleHistoryForScope key={readScope} id={id} initialOpen={initialOpen} readScope={readScope}/>;
 }
+function decodeVehicleHistory(value:unknown,expectedId:string,expectedPage:number){
+  const read=value as Record<string,any>|null;
+  const text=(v:unknown)=>typeof v==='string';
+  const optionalText=(v:unknown)=>v==null||text(v);
+  const number=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
+  const integer=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v);
+  const validDate=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v));
+  const validRepair=(o:any)=>o&&text(o.id)&&validDate(o.created_at)&&text(o.status)
+    &&optionalText(o.service)&&optionalText(o.performer_name)&&optionalText(o.description)&&optionalText(o.result_note)
+    &&(o.amount==null||number(o.amount))
+    &&(o.consult_hint==null||(Array.isArray(o.consult_hint.hints)&&o.consult_hint.hints.every(text)&&optionalText(o.consult_hint.note)))
+    &&(o.lines==null||(Array.isArray(o.lines)&&o.lines.every((l:any)=>l&&text(l.label)&&number(l.amount))));
+  const validDiagnostic=(item:any)=>item&&text(item.id)&&text(item.kind)&&validDate(item.at)
+    &&text(item.title)&&optionalText(item.subtitle);
+  if(!read||!read.summary||!integer(read.summary.total)||read.summary.total<0
+    ||(read.summary.isPage!=null&&typeof read.summary.isPage!=='boolean')
+    ||(read.summary.spent!=null&&!number(read.summary.spent))
+    ||!Array.isArray(read.items)||!read.items.every(validRepair)
+    ||(read.diagnostics!=null&&(!Array.isArray(read.diagnostics)||!read.diagnostics.every(validDiagnostic)))
+    ||(read.page!=null&&read.page!==expectedPage)
+    ||(read.nextPage!=null&&(!integer(read.nextPage)||read.nextPage!==expectedPage+1||read.nextPage>1000))
+    ||(read.vehicle?.id!=null&&read.vehicle.id!==expectedId))
+    throw new Error('Получен неполный ответ истории машины');
+  return read;
+}
 function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpen:boolean;readScope:string}){
   const [open, setOpen] = useState(initialOpen);
   const [page,setPage]=useState(1);
@@ -2070,8 +2095,8 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
   // Only the current account/vehicle can retain already verified Mini rows.
   // Retain during explicit repair pagination or retry and on transient 5xx;
   // a denial, missing vehicle or changed session must discard the snapshot.
-  const h=usePrivateRead<{kind:'ok';payload:any}|{kind:'temporary'}>(async()=>{
-    try{return {kind:'ok',payload:await get(`/api/vehicles/${id}/history?page=${page}`)};}
+  const h=usePrivateRead<{kind:'ok';payload:ReturnType<typeof decodeVehicleHistory>}|{kind:'temporary'}>(async()=>{
+    try{return {kind:'ok',payload:decodeVehicleHistory(await get(`/api/vehicles/${id}/history?page=${page}`),id,page)};}
     catch(error){
       if(error instanceof ApiError && error.status>=500 && error.status<600)return {kind:'temporary'};
       throw error;
@@ -2083,6 +2108,8 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
   const lastDiagnostics=useRef<DiagnosticTimelineItem[]>([]);
   const intent=useRef<{page:number;anchor:HTMLElement}|null>(null);
   const repairedTitle=useRef<HTMLButtonElement>(null),retryButton=useRef<HTMLButtonElement>(null);
+  const retryPending=useRef(false);
+  const retrying=h.loading&&!!retryButton.current&&intent.current?.anchor===retryButton.current;
   const showPreviousDiagnostics=!d&&!h.error&&(temporary||h.loading&&intent.current?.page===page);
   const diagnosticRows:DiagnosticTimelineItem[]=d?.diagnostics??(showPreviousDiagnostics?lastDiagnostics.current:[]);
   useLayoutEffect(()=>{
@@ -2091,8 +2118,14 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
     const next=intent.current;
     if(h.loading||!next||next.page!==page)return;
     intent.current=null;
-    if(document.activeElement===document.body||document.activeElement===next.anchor)
-      (d?repairedTitle.current:retryButton.current)?.focus();
+    if(document.activeElement===document.body||document.activeElement===next.anchor){
+      const target=d?repairedTitle.current:retryButton.current;
+      target?.focus({preventScroll:true});
+      if(target){
+        target.scrollIntoView({block:'nearest',behavior:'instant'});
+        keepQueueControlVisible(target);
+      }
+    }
   },[d,h.error,h.loading,page,temporary]);
   const paging=<div className="row">
     <button type="button" disabled={page===1} onClick={e=>{intent.current={page:page-1,anchor:e.currentTarget};setPage(page-1);}}>Назад</button>
@@ -2138,13 +2171,15 @@ function VehicleHistoryForScope({id,initialOpen,readScope}:{id:string;initialOpe
         </ol>
       )}
       {open&&(page>1||d.nextPage)&&paging}
-      </div>:failed?<div className="card stack" role="alert">
-        <span>Не удалось загрузить историю машины.</span>
-        <button ref={retryButton} type="button" className="btn ghost small" onClick={e=>{
+      </div>:(failed||retrying)?<div className="card stack">
+        {failed?<span role="alert">Не удалось загрузить историю машины.</span>:<span role="status">Загрузка истории машины…</span>}
+        <button ref={retryButton} type="button" className="btn ghost small" aria-disabled={retrying} onClick={e=>{
+          if(h.loading||retryPending.current)return;
+          retryPending.current=true;
           intent.current={page,anchor:e.currentTarget};
-          void h.reload();
+          void h.reload().finally(()=>{retryPending.current=false;});
         }}>Повторить загрузку истории</button>
-        {paging}
+        {!retrying&&paging}
       </div>:page>1?<div><span role="status">Загрузка истории ремонтов…</span>{paging}</div>:null}
       {diagnosticRows.length>0&&<details className="card" aria-label="Диагностики этой машины" open={diagnosticsOpen}>
         {/* The next repair page can replace this node before the native
