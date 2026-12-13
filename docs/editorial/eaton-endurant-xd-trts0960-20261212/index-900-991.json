@@ -1,0 +1,524 @@
+{
+  "scope": "ecatt-endurant-xd-trts0960-en-us-2026-12-a",
+  "format": "EATON_FC_J1939_SPN_FMI",
+  "publication": "editorial-draft",
+  "source": {
+    "family": "Eaton Cummins Endurant XD",
+    "manual": "TRTS0960",
+    "indexRevision": "December 2026 - A",
+    "sourceAddress": 3,
+    "url": "https://productinfo.serviceranger4.com/books/TRTS0960/lang/en-us/section/TS0960FCIndex",
+    "fcScope": [
+      900,
+      991
+    ]
+  },
+  "chapters": [
+    {
+      "fc": 900,
+      "spn": 3452,
+      "fmi": [
+        4,
+        9,
+        12,
+        13,
+        14,
+        19,
+        20,
+        31
+      ],
+      "group": "pto-request",
+      "title": "Запрос ВОМ 1",
+      "locator": "TS0960FC900",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 902,
+      "spn": 3454,
+      "fmi": [
+        4,
+        9,
+        12,
+        13,
+        14,
+        19,
+        20,
+        31
+      ],
+      "group": "pto-request",
+      "title": "Запрос ВОМ с раздаточным приводом",
+      "locator": "TS0960FC902",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 905,
+      "spn": 3453,
+      "fmi": [
+        4,
+        9,
+        12,
+        13,
+        14,
+        19,
+        20,
+        31
+      ],
+      "group": "pto-request",
+      "title": "Запрос ВОМ 2",
+      "locator": "TS0960FC905",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 910,
+      "spn": 3456,
+      "fmi": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14,
+        31
+      ],
+      "group": "pto-engage",
+      "title": "Включение ВОМ 1",
+      "locator": "TS0960FC910",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 912,
+      "spn": 3458,
+      "fmi": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        12,
+        14,
+        31
+      ],
+      "group": "pto-engage",
+      "title": "Включение ВОМ с раздаточным приводом",
+      "locator": "TS0960FC912",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 915,
+      "spn": 3457,
+      "fmi": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        12,
+        14,
+        31
+      ],
+      "group": "pto-engage",
+      "title": "Включение ВОМ 2",
+      "locator": "TS0960FC915",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 920,
+      "spn": 3460,
+      "fmi": [
+        4,
+        7,
+        9,
+        12,
+        13,
+        14,
+        19,
+        31
+      ],
+      "group": "pto-confirm",
+      "title": "Подтверждение ВОМ 1",
+      "locator": "TS0960FC920",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 922,
+      "spn": 3462,
+      "fmi": [
+        4,
+        7,
+        9,
+        12,
+        13,
+        14,
+        19,
+        20,
+        31
+      ],
+      "group": "pto-confirm",
+      "title": "Подтверждение ВОМ с раздаточным приводом",
+      "locator": "TS0960FC922",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 925,
+      "spn": 3461,
+      "fmi": [
+        4,
+        7,
+        9,
+        12,
+        13,
+        14,
+        19,
+        20,
+        31
+      ],
+      "group": "pto-confirm",
+      "title": "Подтверждение ВОМ 2",
+      "locator": "TS0960FC925",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 949,
+      "spn": 5052,
+      "fmi": [
+        7,
+        14
+      ],
+      "group": "pto-configuration",
+      "title": "ВОМ обнаружен, но не настроен",
+      "locator": "TS0960FC949",
+      "chapterRev": "December 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 950,
+      "spn": 3648,
+      "fmi": [
+        12
+      ],
+      "group": "neutral",
+      "title": "Статус нейтрали 1",
+      "locator": "TS0960FC950",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 960,
+      "spn": 6159,
+      "fmi": [
+        12
+      ],
+      "group": "neutral",
+      "title": "Статус нейтрали 2",
+      "locator": "TS0960FC960",
+      "chapterRev": "July 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 962,
+      "spn": 7694,
+      "fmi": [
+        3,
+        4,
+        5,
+        13,
+        14
+      ],
+      "group": "neutral",
+      "title": "Выход удержания нейтрали",
+      "locator": "TS0960FC962",
+      "chapterRev": "September 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 963,
+      "spn": 7695,
+      "fmi": [
+        5,
+        8,
+        9,
+        12,
+        13,
+        14,
+        19,
+        20
+      ],
+      "group": "neutral",
+      "title": "Вход удержания нейтрали",
+      "locator": "TS0960FC963",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 965,
+      "spn": 7941,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "drive-modes",
+      "title": "Переключатель железнодорожного режима",
+      "locator": "TS0960FC965",
+      "chapterRev": "July 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 970,
+      "spn": 604,
+      "fmi": [
+        3,
+        4,
+        5,
+        6,
+        12,
+        14,
+        31
+      ],
+      "group": "neutral",
+      "title": "Выход нейтрали",
+      "locator": "TS0960FC970",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 975,
+      "spn": 767,
+      "fmi": [
+        3,
+        4,
+        5,
+        6,
+        12,
+        14,
+        31
+      ],
+      "group": "drive-modes",
+      "title": "Выход заднего хода",
+      "locator": "TS0960FC975",
+      "chapterRev": "November 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 977,
+      "spn": 6160,
+      "fmi": [
+        3,
+        4,
+        5,
+        6,
+        11,
+        12,
+        13,
+        14,
+        20,
+        31
+      ],
+      "group": "drive-modes",
+      "title": "Переключатель альтернативного алгоритма смены передач",
+      "locator": "TS0960FC977",
+      "chapterRev": "September 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 980,
+      "spn": 3957,
+      "fmi": [
+        4,
+        12,
+        13,
+        14,
+        20
+      ],
+      "group": "auxiliary-driveline",
+      "title": "Постоянная подача, привод дополнительной коробки",
+      "locator": "TS0960FC980",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 981,
+      "spn": 3958,
+      "fmi": [
+        4,
+        12,
+        13,
+        14,
+        20
+      ],
+      "group": "auxiliary-driveline",
+      "title": "Верхний диапазон, привод дополнительной коробки",
+      "locator": "TS0960FC981",
+      "chapterRev": "September 2026 - C",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 982,
+      "spn": 3959,
+      "fmi": [
+        4,
+        12,
+        13,
+        14,
+        20
+      ],
+      "group": "auxiliary-driveline",
+      "title": "Нейтраль, привод дополнительной коробки",
+      "locator": "TS0960FC982",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 983,
+      "spn": 3960,
+      "fmi": [
+        4,
+        12,
+        13,
+        14,
+        20
+      ],
+      "group": "auxiliary-driveline",
+      "title": "Переключатель диапазона дополнительной коробки",
+      "locator": "TS0960FC983",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 984,
+      "spn": 15202,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "auxiliary-driveline",
+      "title": "Выбранная передача дополнительной коробки",
+      "locator": "TS0960FC984",
+      "chapterRev": "September 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 985,
+      "spn": 69,
+      "fmi": [
+        13,
+        19
+      ],
+      "group": "auxiliary-driveline",
+      "title": "Сообщение двухскоростного моста",
+      "locator": "TS0960FC985",
+      "chapterRev": "September 2026 - B",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 986,
+      "spn": 4056,
+      "fmi": [
+        4,
+        12,
+        13,
+        14,
+        20
+      ],
+      "group": "auxiliary-driveline",
+      "title": "Переключатель двухскоростного моста",
+      "locator": "TS0960FC986",
+      "chapterRev": "July 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 987,
+      "spn": 12939,
+      "fmi": [
+        3,
+        4,
+        5,
+        6,
+        11,
+        12,
+        13,
+        14,
+        20,
+        31
+      ],
+      "group": "drive-modes",
+      "title": "Переключатель режима раскачки",
+      "locator": "TS0960FC987",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 988,
+      "spn": 12949,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "drive-modes",
+      "title": "Сообщение режима раскачки",
+      "locator": "TS0960FC988",
+      "chapterRev": "August 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 990,
+      "spn": 5399,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "temperature-status",
+      "title": "Статус температурного режима DPF",
+      "locator": "TS0960FC990",
+      "chapterRev": "September 2026 - A",
+      "chapterSourceAddress": 3
+    },
+    {
+      "fc": 991,
+      "spn": 5400,
+      "fmi": [
+        9,
+        13,
+        19
+      ],
+      "group": "temperature-status",
+      "title": "Статус температурного режима SCR",
+      "locator": "TS0960FC991",
+      "chapterRev": "September 2026 - A",
+      "chapterSourceAddress": 3
+    }
+  ],
+  "crossIndexCollision": {
+    "spn": 5052,
+    "engine": {
+      "fc": 345,
+      "fmi": [
+        0
+      ],
+      "draft": 1297
+    },
+    "pto": {
+      "fc": 949,
+      "fmi": [
+        7,
+        14
+      ],
+      "status": "in-this-draft"
+    }
+  }
+}

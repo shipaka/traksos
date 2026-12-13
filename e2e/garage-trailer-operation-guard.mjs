@@ -4,7 +4,8 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const endpoint='/api/me/mini-trailers';
 const stubs={
- '../api.ts':`export class ApiError extends Error { constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;} }
+ '../api.ts':`export function onEvent(){return ()=>{};}
+export class ApiError extends Error { constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;} }
 export function api(method,path,body){return new Promise((resolve,reject)=>window.calls.push({method,path,body,resolve,reject}));}`,
  './miniTimeline.tsx':`export function TrailerTimeline(){return null;}`
 };
@@ -65,13 +66,28 @@ try{
  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Сохранить').disabled);
  assert.equal(await page.getByLabel('Марка',{exact:true}).inputValue(),'Kogel');
  // A fresh revision must not silently overwrite changes from another device.
+ // An uncommitted add draft is still present: explicitly approve the switch.
+ await button('Изменить').click({trial:true});
+ page.once('dialog',async dialog=>{
+   assert.match(dialog.message(),/Отбросить несохранённые изменения прицепа/);
+   await dialog.accept();
+ });
  await button('Изменить').click();
  await page.getByLabel('Марка',{exact:true}).fill('Draft edit');
  await refresh.click();await wait(8);
  await settle(7,{items:[archived,{...active,brand:'Server edit',revision:2}]});
- await page.getByText('Карточка изменилась. Откройте редактирование заново.').waitFor();
- assert.equal(await page.getByText('Редактировать прицеп',{exact:true}).count(),0);
- assert.equal(await page.getByLabel('Марка',{exact:true}).inputValue(),'');
+ await page.getByRole('alert').getByText('Карточка изменилась. Черновик сохранён', {exact:false}).waitFor();
+ assert.equal(await page.getByText('Редактировать прицеп',{exact:true}).count(),1);
+ assert.equal(await page.getByLabel('Марка',{exact:true}).inputValue(),'Draft edit');
+ assert.equal(await save.isDisabled(),true);
+ await page.getByLabel('Марка',{exact:true}).press('Enter');
+ assert.equal(await page.evaluate(()=>window.calls.length),8);
+ page.once('dialog',async dialog=>{
+   assert.match(dialog.message(),/Отбросить несохранённые изменения прицепа/);
+   await dialog.accept();
+ });
+ await button('Отмена').click();
+ await page.getByText('Добавить прицеп',{exact:true}).waitFor();
  // Even if transport resolves after sign-out, no private snapshot or
  // follow-up read can escape into the replacement session.
  await page.getByLabel('Марка',{exact:true}).fill('New trailer');
@@ -87,3 +103,11 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS: trailer garage loading, archive filter, single write, refresh failure, revision and session isolation');
 }finally{await browser.close();}
+
+// Confirm the existing vehicle creation receipt through the real Garage page.
+await import('./garage-create-receipt-20261213.mjs');
+
+// Check per-trailer history panes and protection of unsaved drafts.
+await import("./garage-trailer-drafts-history-20261213.mjs");
+
+await import("./garage-trailer-read-recovery-20261213.mjs");

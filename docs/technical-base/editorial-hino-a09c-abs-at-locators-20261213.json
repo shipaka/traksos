@@ -1,0 +1,590 @@
+{
+  "schema": 1,
+  "state": "editorial_only_do_not_import",
+  "inputRef": "6841c61c6ecfdd01c5ecc7288e4f2d85a7942cc3",
+  "input": {
+    "path": "server/data/dtc-editorial/hino-a09c-abs-at-cards.json",
+    "blob": "306e5f9c166611d27629b7bf4243587302f81e7a",
+    "rows": 120
+  },
+  "sources": {
+    "a09c": {
+      "publisher": "Hino",
+      "editionLabel": "A09C, November 2008 edition label as carried in the existing catalog; original pages not independently verified",
+      "url": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
+      "kind": "html_transcription",
+      "publicationCode": "not verified",
+      "htmlSha256": "75db153b529f49fae7a2cfee2be2b7969189572a3c4c59f5b5de290b4e7610e9",
+      "normalizedTextSha256": "0ae893c949f24c517290e8a7f8a20780aa604a47b960b8ad7c1bdc4d5f5ed2ab"
+    },
+    "abs": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "editionLabel": "S7-LXJE05A 5/5, cover/footer identifies November 2013; S7-LXJE06A 5/5 appears on cover as Canada, not independently confirmed",
+      "url": "https://www.scribd.com/document/475745523/S7-LXJE05A-5",
+      "kind": "html_transcription",
+      "publicationCode": "S7-LXJE05A 5/5",
+      "htmlSha256": "84320bf0cfe8426e188b9aac9a19d8953fecfddbaa25fc41b64704e0e1973588",
+      "normalizedTextSha256": "11b870f8ed2527c83f209488c523fa510ddfa15382cbc2cca4e42eef6aff539b"
+    },
+    "at": {
+      "publisher": "Hino Motors Sales U.S.A.",
+      "editionLabel": "2007 chassis compilation label; TR04 footer dated 2006-02-09, exact applicability not computed",
+      "url": "https://www.scribd.com/document/950720925/2007-Chassis-Workshop-Manual",
+      "kind": "html_transcription",
+      "publicationCode": "S1-UNAE03A 1/2 / TR04 for the tested table",
+      "htmlSha256": "2372724b86ba3b540905e8f3f01bd8802489d094ceb4f8f303a2d975e0e4f2aa",
+      "normalizedTextSha256": "c81e7cf75e8e04ab956b318738fae32d66fd88eadc3815db954d4941f08c43a7"
+    }
+  },
+  "tables": {
+    "fuel": "EN1611202F200008",
+    "vehicle": "EN1611201F200009",
+    "abs": "BRAKE / LIST OF ABS DIAGNOSIS CODE",
+    "at": "EN0331504F200001"
+  },
+  "counts": {
+    "fuel": {
+      "cards": 60,
+      "tablePositions": 66,
+      "tableCodesOutsideThisPack": [
+        "P0049",
+        "P0093",
+        "P0102",
+        "P0103",
+        "P0201",
+        "P0202",
+        "P0203",
+        "P0204",
+        "P0205",
+        "P0206",
+        "P0217",
+        "P0234",
+        "P0606",
+        "P0607",
+        "P0628",
+        "P0629",
+        "P1211",
+        "P1212",
+        "P1214",
+        "P1215",
+        "P2120"
+      ],
+      "heldCodes": [
+        "P0335",
+        "P0045",
+        "P0088",
+        "P2121",
+        "P2126"
+      ]
+    },
+    "vehicle": {
+      "cards": 12,
+      "tablePositions": 14,
+      "tableCodesOutsideThisPack": [
+        "P0500",
+        "P0617",
+        "P0704",
+        "P0850",
+        "P1565"
+      ],
+      "heldCodes": [
+        "P0501",
+        "U0101",
+        "U0155",
+        "U0105"
+      ]
+    },
+    "abs": {
+      "cards": 37,
+      "tablePositions": 37,
+      "tableCodesOutsideThisPack": [],
+      "heldCodes": []
+    },
+    "at": {
+      "cards": 11,
+      "tablePositions": 11,
+      "tableCodesOutsideThisPack": [],
+      "heldCodes": []
+    }
+  },
+  "sameDtcDifferentSystems": {
+    "P0500": [
+      "at",
+      "fuel"
+    ],
+    "P0501": [
+      "fuel",
+      "vehicle"
+    ],
+    "U0073": [
+      "abs",
+      "fuel"
+    ],
+    "U0101": [
+      "fuel",
+      "vehicle"
+    ],
+    "U0104": [
+      "fuel",
+      "vehicle"
+    ],
+    "U0121": [
+      "fuel",
+      "vehicle"
+    ],
+    "U0132": [
+      "fuel",
+      "vehicle"
+    ],
+    "U0155": [
+      "fuel",
+      "vehicle"
+    ]
+  },
+  "numericAliasesWithinSource": {
+    "fuel": {
+      "2": [
+        "P1601"
+      ],
+      "3": [
+        "P0606",
+        "P0607"
+      ],
+      "5": [
+        "P0686"
+      ],
+      "6": [
+        "P0217"
+      ],
+      "7": [
+        "P0219"
+      ],
+      "8": [
+        "P0610",
+        "U0073",
+        "U110A",
+        "U1122",
+        "U1123"
+      ],
+      "9": [
+        "U0101",
+        "U0104",
+        "U0121",
+        "U0132",
+        "U0155"
+      ],
+      "11": [
+        "P0117",
+        "P0118"
+      ],
+      "12": [
+        "P0340",
+        "P0341"
+      ],
+      "13": [
+        "P0335",
+        "P0336"
+      ],
+      "14": [
+        "P0187",
+        "P0188"
+      ],
+      "15": [
+        "P2228",
+        "P2229"
+      ],
+      "16": [
+        "P0112",
+        "P0113"
+      ],
+      "17": [
+        "P0102",
+        "P0103"
+      ],
+      "19": [
+        "P1417",
+        "P1418"
+      ],
+      "21": [
+        "P0500",
+        "P0501"
+      ],
+      "22": [
+        "P2120",
+        "P2121",
+        "P2122",
+        "P2123",
+        "P2126",
+        "P2127",
+        "P2128"
+      ],
+      "23": [
+        "P1133"
+      ],
+      "26": [
+        "P1462",
+        "P1463"
+      ],
+      "27": [
+        "P1467",
+        "P1468"
+      ],
+      "35": [
+        "P0045"
+      ],
+      "36": [
+        "P0045"
+      ],
+      "37": [
+        "P0108",
+        "P0237"
+      ],
+      "39": [
+        "P0049",
+        "P0234"
+      ],
+      "42": [
+        "P0510"
+      ],
+      "45": [
+        "P0617"
+      ],
+      "47": [
+        "P0850"
+      ],
+      "51": [
+        "P0201"
+      ],
+      "52": [
+        "P0202"
+      ],
+      "53": [
+        "P0203"
+      ],
+      "54": [
+        "P0204"
+      ],
+      "55": [
+        "P0205"
+      ],
+      "56": [
+        "P0206"
+      ],
+      "57": [
+        "P1211",
+        "P1212"
+      ],
+      "58": [
+        "P1214",
+        "P1215"
+      ],
+      "61": [
+        "P0263"
+      ],
+      "62": [
+        "P0266"
+      ],
+      "63": [
+        "P0269"
+      ],
+      "64": [
+        "P0272"
+      ],
+      "65": [
+        "P0275"
+      ],
+      "66": [
+        "P0278"
+      ],
+      "67": [
+        "P0191",
+        "P0192",
+        "P0193"
+      ],
+      "68": [
+        "P0088"
+      ],
+      "69": [
+        "P0088"
+      ],
+      "74": [
+        "P0629"
+      ],
+      "75": [
+        "P0628"
+      ],
+      "76": [
+        "P0088"
+      ],
+      "77": [
+        "P1266"
+      ],
+      "78": [
+        "P0093"
+      ],
+      "81": [
+        "P1458",
+        "P1459"
+      ],
+      "85": [
+        "P1416"
+      ]
+    },
+    "abs": {
+      "11": [
+        "C146E"
+      ],
+      "12": [
+        "C146F"
+      ],
+      "13": [
+        "C146C"
+      ],
+      "14": [
+        "C146D"
+      ],
+      "21": [
+        "C1468"
+      ],
+      "22": [
+        "C1469"
+      ],
+      "23": [
+        "C146A"
+      ],
+      "24": [
+        "C146B"
+      ],
+      "25": [
+        "C1225"
+      ],
+      "31": [
+        "C1401",
+        "C1405"
+      ],
+      "32": [
+        "C1402",
+        "C1406"
+      ],
+      "33": [
+        "C1403",
+        "C1407"
+      ],
+      "34": [
+        "C1404",
+        "C1408"
+      ],
+      "35": [
+        "C1413"
+      ],
+      "36": [
+        "C1414"
+      ],
+      "37": [
+        "C1337"
+      ],
+      "38": [
+        "C1415"
+      ],
+      "39": [
+        "C1416"
+      ],
+      "41": [
+        "C1241",
+        "C1417"
+      ],
+      "46": [
+        "C1421",
+        "C1422",
+        "C1423",
+        "C1424"
+      ],
+      "49": [
+        "C1249",
+        "C1425"
+      ],
+      "51": [
+        "C1427",
+        "C1428"
+      ],
+      "59": [
+        "C1203"
+      ],
+      "62": [
+        "C1300"
+      ],
+      "65": [
+        "C1265"
+      ],
+      "91": [
+        "C1361"
+      ],
+      "94": [
+        "U0073"
+      ]
+    },
+    "at": {
+      "38": [
+        "P0710"
+      ],
+      "42": [
+        "P0500"
+      ],
+      "61": [
+        "P1700"
+      ],
+      "62": [
+        "P0753"
+      ],
+      "63": [
+        "P0758"
+      ],
+      "64": [
+        "P0773"
+      ],
+      "65": [
+        "P1790"
+      ],
+      "77": [
+        "P1760"
+      ],
+      "86": [
+        "P0725"
+      ],
+      "88": [
+        "P1810"
+      ],
+      "97": [
+        "P1780"
+      ]
+    }
+  },
+  "locatorConvention": "printed = page labels in transcribed manufacturer document, not PDF page index. textLine = 1-based position in normalized HTML text; includes no reproduced procedure content. extra source-only codes are not new cards. vehicle table aliases omitted due interleaved columns.",
+  "restrictions": [
+    "HTML locators only, no verified original PDFs",
+    "DTC and source-local monitor alias are not interchangeable, no SPN/FMI mapping",
+    "No verified compatibility, rights, wiring, pin or measurements."
+  ],
+  "rows": [
+    {"cardIndex":0,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0335","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-19","textLine":17299,"monitor":"13"},{"printed":"DN02-19","textLine":17364,"monitor":"13"}],"hold":["multiple_table_positions"]},
+    {"cardIndex":1,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0336","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-19","textLine":17367,"monitor":"13"}]},
+    {"cardIndex":2,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0045","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-19","textLine":17370,"monitor":"35"},{"printed":"DN02-20","textLine":17385,"monitor":"36"}],"hold":["multiple_table_positions"]},
+    {"cardIndex":3,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1458","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17388,"monitor":"81"}]},
+    {"cardIndex":4,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1459","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17391,"monitor":"81"}]},
+    {"cardIndex":5,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0088","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17394,"monitor":"76"},{"printed":"DN02-20","textLine":17409,"monitor":"68"},{"printed":"DN02-20","textLine":17412,"monitor":"69"}],"hold":["multiple_table_positions"]},
+    {"cardIndex":6,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0192","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17397,"monitor":"67"}]},
+    {"cardIndex":7,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0193","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17400,"monitor":"67"}]},
+    {"cardIndex":8,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0191","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17403,"monitor":"67"}]},
+    {"cardIndex":9,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1266","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17406,"monitor":"77"}]},
+    {"cardIndex":10,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0237","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17415,"monitor":"37"}]},
+    {"cardIndex":11,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0108","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17418,"monitor":"37"}]},
+    {"cardIndex":12,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U1122","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17421,"monitor":"8"}]},
+    {"cardIndex":13,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U1123","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17424,"monitor":"8"}]},
+    {"cardIndex":14,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2122","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17427,"monitor":"22"}]},
+    {"cardIndex":15,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2123","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17430,"monitor":"22"}]},
+    {"cardIndex":16,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2127","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17433,"monitor":"22"}]},
+    {"cardIndex":17,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2128","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17436,"monitor":"22"}]},
+    {"cardIndex":18,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2121","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17439,"monitor":"22"},{"printed":"DN02-20","textLine":17442,"monitor":"22"}],"hold":["multiple_table_positions"]},
+    {"cardIndex":19,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2126","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17445,"monitor":"22"},{"printed":"DN02-20","textLine":17448,"monitor":"22"}],"hold":["multiple_table_positions"]},
+    {"cardIndex":20,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2228","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17451,"monitor":"15"}]},
+    {"cardIndex":21,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P2229","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17454,"monitor":"15"}]},
+    {"cardIndex":22,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0117","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17457,"monitor":"11"}]},
+    {"cardIndex":23,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0118","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17460,"monitor":"11"}]},
+    {"cardIndex":24,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0187","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17463,"monitor":"14"}]},
+    {"cardIndex":25,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0188","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17466,"monitor":"14"}]},
+    {"cardIndex":26,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0610","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17469,"monitor":"8"}]},
+    {"cardIndex":27,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0112","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17472,"monitor":"16"}]},
+    {"cardIndex":28,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0113","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17475,"monitor":"16"}]},
+    {"cardIndex":29,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0340","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17478,"monitor":"12"}]},
+    {"cardIndex":30,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0341","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17481,"monitor":"12"}]},
+    {"cardIndex":31,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0686","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17484,"monitor":"5"}]},
+    {"cardIndex":32,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1601","previousLocator":"DN02-19–20","source":"a09c","table":[{"printed":"DN02-20","textLine":17487,"monitor":"2"}]},
+    {"cardIndex":33,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0501","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17497,"monitor":"21"}]},
+    {"cardIndex":34,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0500","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17500,"monitor":"21"}]},
+    {"cardIndex":35,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0510","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17503,"monitor":"42"}]},
+    {"cardIndex":36,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1133","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17506,"monitor":"23"}]},
+    {"cardIndex":37,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1417","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17509,"monitor":"19"}]},
+    {"cardIndex":38,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1418","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17512,"monitor":"19"}]},
+    {"cardIndex":39,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1462","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17515,"monitor":"26"}]},
+    {"cardIndex":40,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1463","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17518,"monitor":"26"}]},
+    {"cardIndex":41,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1467","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17521,"monitor":"27"}]},
+    {"cardIndex":42,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1468","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17524,"monitor":"27"}]},
+    {"cardIndex":43,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0850","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17527,"monitor":"47"}]},
+    {"cardIndex":44,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0263","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17530,"monitor":"61"}]},
+    {"cardIndex":45,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0266","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17533,"monitor":"62"}]},
+    {"cardIndex":46,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0269","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17536,"monitor":"63"}]},
+    {"cardIndex":47,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0272","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17539,"monitor":"64"}]},
+    {"cardIndex":48,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0275","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17542,"monitor":"65"}]},
+    {"cardIndex":49,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0278","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17545,"monitor":"66"}]},
+    {"cardIndex":50,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0219","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17548,"monitor":"7"}]},
+    {"cardIndex":51,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P1416","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17551,"monitor":"85"}]},
+    {"cardIndex":52,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"P0617","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17554,"monitor":"45"}]},
+    {"cardIndex":53,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U0101","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17557,"monitor":"9"}]},
+    {"cardIndex":54,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U0121","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17560,"monitor":"9"}]},
+    {"cardIndex":55,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U0104","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17563,"monitor":"9"}]},
+    {"cardIndex":56,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U0155","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17566,"monitor":"9"}]},
+    {"cardIndex":57,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U0132","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17569,"monitor":"9"}]},
+    {"cardIndex":58,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U0073","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17573,"monitor":"8"}]},
+    {"cardIndex":59,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"fuel","code":"U110A","previousLocator":"DN02-21","source":"a09c","table":[{"printed":"DN02-21","textLine":17577,"monitor":"8"}]},
+    {"cardIndex":60,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"P0563","previousLocator":"DN01-26–27","source":"a09c","table":[{"printed":"DN01-22","textLine":15786}],"procedureHeaders":[{"printed":"DN01-26","sectionId":"EN1611201F200016","textLine":15968}]},
+    {"cardIndex":61,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"P0562","previousLocator":"DN01-26–27","source":"a09c","table":[{"printed":"DN01-22","textLine":15789}],"procedureHeaders":[{"printed":"DN01-26","sectionId":"EN1611201F200016","textLine":15973}]},
+    {"cardIndex":62,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"P1143","previousLocator":"DN01-26–27","source":"a09c","table":[{"printed":"DN01-22","textLine":15792}],"procedureHeaders":[{"printed":"DN01-27","sectionId":"EN1611201F200017","textLine":15988}]},
+    {"cardIndex":63,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"P1142","previousLocator":"DN01-26–27","source":"a09c","table":[{"printed":"DN01-22","textLine":15795}],"procedureHeaders":[{"printed":"DN01-27","sectionId":"EN1611201F200017","textLine":15993}]},
+    {"cardIndex":64,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"P0605","previousLocator":"DN01-26–27","source":"a09c","table":[{"printed":"DN01-22","textLine":15799}],"procedureHeaders":[{"printed":"DN01-27","sectionId":"EN1611201F200018","textLine":16011}]},
+    {"cardIndex":65,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"P0501","previousLocator":"DN01-26–27","source":"a09c","table":[{"printed":"DN01-22","textLine":15779},{"printed":"DN01-22","textLine":15803}],"procedureHeaders":[{"printed":"DN01-25","sectionId":"EN1611201F200013","textLine":15922},{"printed":"DN01-27","sectionId":"EN1611201F200019","textLine":16024}],"hold":["multiple_table_positions","multiple_procedure_headers"]},
+    {"cardIndex":66,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"U0121","previousLocator":"DN01-28–29","source":"a09c","table":[{"printed":"DN01-22","textLine":15806}],"procedureHeaders":[{"printed":"DN01-28","sectionId":"EN1611201F200020","textLine":16035}]},
+    {"cardIndex":67,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"U0104","previousLocator":"DN01-28–29","source":"a09c","table":[{"printed":"DN01-22","textLine":15809}],"procedureHeaders":[{"printed":"DN01-28","sectionId":"EN1611201F200021","textLine":16044}]},
+    {"cardIndex":68,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"U0132","previousLocator":"DN01-28–29","source":"a09c","table":[{"printed":"DN01-22","textLine":15812}],"procedureHeaders":[{"printed":"DN01-28","sectionId":"EN1611201F200022","textLine":16052}]},
+    {"cardIndex":69,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"U0101","previousLocator":"DN01-28–29","source":"a09c","table":[{"printed":"DN01-22","textLine":15820}],"procedureHeaders":[{"printed":"DN01-28","sectionId":"EN1611201F200023","textLine":16060},{"printed":"DN01-29","sectionId":"EN1611201F200024","textLine":16072}],"hold":["multiple_procedure_headers","table_columns_interleaved_do_not_infer_monitor"]},
+    {"cardIndex":70,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"U0155","previousLocator":"DN01-28–29","source":"a09c","table":[{"printed":"DN01-22","textLine":15821}],"procedureHeaders":[{"printed":"DN01-29","sectionId":"EN1611201F200025","textLine":16080}],"hold":["table_columns_interleaved_do_not_infer_monitor"]},
+    {"cardIndex":71,"protocol":"OEM","variant":"A09C WORKSHOP MANUAL, NOVEMBER 2008 EDITION; EXACT ECU PART NUMBER UNRESOLVED","group":"vehicle","code":"U0105","previousLocator":"DN01-28–29","source":"a09c","table":[{"printed":"DN01-22","textLine":15827},{"printed":"DN01-23","textLine":15833}],"procedureHeaders":[{"printed":"DN01-29","sectionId":"EN1611201F200026","textLine":16088}],"hold":["multiple_table_positions","table_columns_interleaved_do_not_infer_monitor"]},
+    {"cardIndex":72,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1203","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1020,"monitor":"59"}]},
+    {"cardIndex":73,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1225","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1021,"monitor":"25"}]},
+    {"cardIndex":74,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1241","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1022,"monitor":"41"}]},
+    {"cardIndex":75,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1249","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1023,"monitor":"49"}]},
+    {"cardIndex":76,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1265","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1024,"monitor":"65"}]},
+    {"cardIndex":77,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1300","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1025,"monitor":"62"}]},
+    {"cardIndex":78,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1337","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1026,"monitor":"37"}]},
+    {"cardIndex":79,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1361","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1027,"monitor":"91"}]},
+    {"cardIndex":80,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1401","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1028,"monitor":"31"}]},
+    {"cardIndex":81,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1402","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1029,"monitor":"32"}]},
+    {"cardIndex":82,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1403","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1030,"monitor":"33"}]},
+    {"cardIndex":83,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1404","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1031,"monitor":"34"}]},
+    {"cardIndex":84,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1405","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1032,"monitor":"31"}]},
+    {"cardIndex":85,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1406","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1033,"monitor":"32"}]},
+    {"cardIndex":86,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1407","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1034,"monitor":"33"}]},
+    {"cardIndex":87,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1408","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1035,"monitor":"34"}]},
+    {"cardIndex":88,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1413","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1036,"monitor":"35"}]},
+    {"cardIndex":89,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1414","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1037,"monitor":"36"}]},
+    {"cardIndex":90,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1415","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1038,"monitor":"38"}]},
+    {"cardIndex":91,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1416","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1039,"monitor":"39"}]},
+    {"cardIndex":92,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1417","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1040,"monitor":"41"}]},
+    {"cardIndex":93,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1421","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1041,"monitor":"46"}]},
+    {"cardIndex":94,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1422","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1042,"monitor":"46"}]},
+    {"cardIndex":95,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1423","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1043,"monitor":"46"}]},
+    {"cardIndex":96,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1424","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1044,"monitor":"46"}]},
+    {"cardIndex":97,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1425","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1045,"monitor":"49"}]},
+    {"cardIndex":98,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1427","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1046,"monitor":"51"}]},
+    {"cardIndex":99,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1428","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1047,"monitor":"51"}]},
+    {"cardIndex":100,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1468","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1048,"monitor":"21"}]},
+    {"cardIndex":101,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C1469","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1049,"monitor":"22"}]},
+    {"cardIndex":102,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C146A","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1050,"monitor":"23"}]},
+    {"cardIndex":103,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C146B","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1051,"monitor":"24"}]},
+    {"cardIndex":104,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C146C","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1052,"monitor":"13"}]},
+    {"cardIndex":105,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C146D","previousLocator":"9-23","source":"abs","table":[{"printed":"9-23","textLine":1053,"monitor":"14"}]},
+    {"cardIndex":106,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C146E","previousLocator":"9-23–9-24","source":"abs","table":[{"printed":"9-24","textLine":1058,"monitor":"11"}]},
+    {"cardIndex":107,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"C146F","previousLocator":"9-23–9-24","source":"abs","table":[{"printed":"9-24","textLine":1059,"monitor":"12"}]},
+    {"cardIndex":108,"protocol":"OEM","variant":"HINO 155 SERIES / S7-LXJE05A-5 / HYDRAULIC BRAKE ACTUATOR, EXACT PART NUMBER UNRESOLVED","group":"abs","code":"U0073","previousLocator":"9-23–9-24","source":"abs","table":[{"printed":"9-24","textLine":1060,"monitor":"94"}]},
+    {"cardIndex":109,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P0710","previousLocator":"TR04-21, TR04-25","source":"at","table":[{"printed":"TR04-21","textLine":5751,"monitor":"38","procedurePrinted":"TR04-25"}]},
+    {"cardIndex":110,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P0500","previousLocator":"TR04-21, TR04-27","source":"at","table":[{"printed":"TR04-21","textLine":5752,"monitor":"42","procedurePrinted":"TR04-27"}]},
+    {"cardIndex":111,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P1700","previousLocator":"TR04-21, TR04-30","source":"at","table":[{"printed":"TR04-21","textLine":5753,"monitor":"61","procedurePrinted":"TR04-30"}]},
+    {"cardIndex":112,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P0753","previousLocator":"TR04-21, TR04-32","source":"at","table":[{"printed":"TR04-21","textLine":5754,"monitor":"62","procedurePrinted":"TR04-32"}]},
+    {"cardIndex":113,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P0758","previousLocator":"TR04-21, TR04-33","source":"at","table":[{"printed":"TR04-21","textLine":5755,"monitor":"63","procedurePrinted":"TR04-33"}]},
+    {"cardIndex":114,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P0773","previousLocator":"TR04-21, TR04-34","source":"at","table":[{"printed":"TR04-21","textLine":5756,"monitor":"64","procedurePrinted":"TR04-34"}]},
+    {"cardIndex":115,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P1790","previousLocator":"TR04-21, TR04-35","source":"at","table":[{"printed":"TR04-21","textLine":5757,"monitor":"65","procedurePrinted":"TR04-35"}]},
+    {"cardIndex":116,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P1760","previousLocator":"TR04-21, TR04-36","source":"at","table":[{"printed":"TR04-21","textLine":5758,"monitor":"77","procedurePrinted":"TR04-36"}]},
+    {"cardIndex":117,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P0725","previousLocator":"TR04-21, TR04-38","source":"at","table":[{"printed":"TR04-21","textLine":5759,"monitor":"86","procedurePrinted":"TR04-38"}]},
+    {"cardIndex":118,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P1810","previousLocator":"TR04-21, TR04-39","source":"at","table":[{"printed":"TR04-21","textLine":5760,"monitor":"88","procedurePrinted":"TR04-39"}]},
+    {"cardIndex":119,"protocol":"OEM","variant":"HINO 2007 CHASSIS WORKSHOP MANUAL / AISIN 450-43LE","group":"at","code":"P1780","previousLocator":"TR04-21, TR04-29","source":"at","table":[{"printed":"TR04-21","textLine":5761,"monitor":"97","procedurePrinted":"TR04-29"}]}
+  ]
+}

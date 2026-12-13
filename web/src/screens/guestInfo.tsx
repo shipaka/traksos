@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { api } from '../api.ts';
+import { publicOperatorContacts } from '../publicOperatorContacts.ts';
 
 /** Read-only public pages; legal documents are served from the active server version. */
 export function GuestCompany() {
@@ -111,9 +112,12 @@ export function GuestAuthSupport() {
       }).catch(()=>{if(!controller.signal.aborted)setResult({status:'error'});});
     return ()=>controller.abort();
   },[open,attempt]);
-  const dial=result.phone?.replace(/[\s()-]/g,'');
-  const validPhone=!!dial&&/^\+?[0-9]{5,15}$/.test(dial);
-  const validEmail=!!result.email&&/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(result.email);
+  const {dial,mail,invalid}=publicOperatorContacts(result);
+  const retry=(event:MouseEvent<HTMLButtonElement>)=>{
+    retryFocus.current=document.activeElement===event.currentTarget;
+    setAttempt(n=>n+1);
+  };
+  const retryButton=<button type="button" className="btn ghost" onClick={retry}>Повторить загрузку контактов</button>;
   return <details className="guest-auth-support" open={open}
     onToggle={event=>setOpen(event.currentTarget.open)}>
     <summary className="note">Не удаётся войти?</summary>
@@ -123,11 +127,12 @@ export function GuestAuthSupport() {
       {result.status==='loading'?<span role="status">Загружаем контакты…</span>:
         result.status==='error'?<>
           <span ref={statusRef} tabIndex={-1} role="status">Не удалось загрузить контакты.</span>
-          <button type="button" className="btn ghost" onClick={event=>{retryFocus.current=document.activeElement===event.currentTarget;setAttempt(n=>n+1);}}>Повторить загрузку контактов</button>
+          {retryButton}
         </>:<>
-          <span ref={statusRef} tabIndex={-1} role="status">{result.phone||result.email?'Контакты поддержки загружены.':'Контакты поддержки пока не опубликованы.'}</span>
-          {result.phone&&<span>Телефон: {validPhone?<a href={'tel:'+dial}>{result.phone}</a>:result.phone}</span>}
-          {result.email&&<span>Почта: {validEmail?<a href={'mailto:'+result.email}>{result.email}</a>:result.email}</span>}
+          <span ref={statusRef} tabIndex={-1} role="status">{dial||mail?'Контакты поддержки загружены.':invalid?'Опубликованные контакты поддержки пока недоступны.':'Контакты поддержки пока не опубликованы.'}</span>
+          {dial&&<span>Телефон: <a href={dial.href}>{dial.label}</a></span>}
+          {mail&&<span>Почта: <a href={mail.href}>{mail.label}</a></span>}
+          {invalid&&<>{(dial||mail)&&<span>Один из контактов пока недоступен.</span>}{retryButton}</>}
         </>}
     </div>
   </details>;

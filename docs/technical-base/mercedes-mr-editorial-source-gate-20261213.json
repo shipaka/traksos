@@ -1,0 +1,1383 @@
+{
+  "schema": 1,
+  "kind": "editorial_internal_identity_and_primary_source_gate",
+  "publish": false,
+  "publicationRights": "unconfirmed",
+  "confirmedVehicleApplicability": false,
+  "verifiedTechnicalMeanings": false,
+  "recordStatus": "official_document_and_exact_ecu_missing",
+  "scope": [
+    "mercedes-wave27-legacy.json",
+    "MERCEDES-BENZ",
+    "OEM",
+    "MR",
+    "MB_LEGACY_MR"
+  ],
+  "sourceType": "secondary_archive_plus_internal_reference_not_independent",
+  "archive": "https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/",
+  "manufacturerRmi": "https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-xwis.html",
+  "manufacturerLicensing": "https://service-info-int.mercedes-benz-trucks.com/eu/en/technical-publishing.html",
+  "candidate": {
+    "path": "server/data/dtc-candidates/mercedes-wave27-legacy.json",
+    "blob": "a84939c582f1d945ef4281c539e842d33cd2e17d"
+  },
+  "mini": {
+    "path": "mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MercedesLegacyReference.kt",
+    "blob": "28855b72107675c623ac6071349a3756b6fbd5b7"
+  },
+  "counts": {
+    "rows": 118,
+    "knownOtherBlockKeys": 7,
+    "knownOtherBlockBindings": 7,
+    "internalTextMismatch": 0
+  },
+  "rows": [
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 0,
+      "candidateIndex": 0,
+      "variant": "MB_LEGACY_MR",
+      "code": "0101",
+      "miniLine": 15,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 1,
+      "candidateIndex": 1,
+      "variant": "MB_LEGACY_MR",
+      "code": "0102",
+      "miniLine": 16,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 2,
+      "candidateIndex": 2,
+      "variant": "MB_LEGACY_MR",
+      "code": "0104",
+      "miniLine": 17,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 3,
+      "candidateIndex": 3,
+      "variant": "MB_LEGACY_MR",
+      "code": "0149",
+      "miniLine": 18,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 4,
+      "candidateIndex": 4,
+      "variant": "MB_LEGACY_MR",
+      "code": "0204",
+      "miniLine": 19,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 5,
+      "candidateIndex": 5,
+      "variant": "MB_LEGACY_MR",
+      "code": "0308",
+      "miniLine": 20,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 6,
+      "candidateIndex": 6,
+      "variant": "MB_LEGACY_MR",
+      "code": "0309",
+      "miniLine": 21,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 7,
+      "candidateIndex": 7,
+      "variant": "MB_LEGACY_MR",
+      "code": "0310",
+      "miniLine": 22,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 8,
+      "candidateIndex": 8,
+      "variant": "MB_LEGACY_MR",
+      "code": "0311",
+      "miniLine": 23,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 9,
+      "candidateIndex": 9,
+      "variant": "MB_LEGACY_MR",
+      "code": "0312",
+      "miniLine": 24,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 10,
+      "candidateIndex": 10,
+      "variant": "MB_LEGACY_MR",
+      "code": "0313",
+      "miniLine": 25,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 11,
+      "candidateIndex": 11,
+      "variant": "MB_LEGACY_MR",
+      "code": "0408",
+      "miniLine": 26,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 12,
+      "candidateIndex": 12,
+      "variant": "MB_LEGACY_MR",
+      "code": "0409",
+      "miniLine": 27,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 13,
+      "candidateIndex": 13,
+      "variant": "MB_LEGACY_MR",
+      "code": "0412",
+      "miniLine": 28,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 14,
+      "candidateIndex": 14,
+      "variant": "MB_LEGACY_MR",
+      "code": "0413",
+      "miniLine": 29,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 15,
+      "candidateIndex": 15,
+      "variant": "MB_LEGACY_MR",
+      "code": "0530",
+      "miniLine": 30,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 16,
+      "candidateIndex": 16,
+      "variant": "MB_LEGACY_MR",
+      "code": "0612",
+      "miniLine": 31,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 17,
+      "candidateIndex": 17,
+      "variant": "MB_LEGACY_MR",
+      "code": "0631",
+      "miniLine": 32,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 18,
+      "candidateIndex": 18,
+      "variant": "MB_LEGACY_MR",
+      "code": "0722",
+      "miniLine": 33,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 19,
+      "candidateIndex": 19,
+      "variant": "MB_LEGACY_MR",
+      "code": "0815",
+      "miniLine": 34,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 20,
+      "candidateIndex": 20,
+      "variant": "MB_LEGACY_MR",
+      "code": "0816",
+      "miniLine": 35,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 21,
+      "candidateIndex": 21,
+      "variant": "MB_LEGACY_MR",
+      "code": "0915",
+      "miniLine": 36,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 22,
+      "candidateIndex": 22,
+      "variant": "MB_LEGACY_MR",
+      "code": "0916",
+      "miniLine": 37,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 23,
+      "candidateIndex": 23,
+      "variant": "MB_LEGACY_MR",
+      "code": "1015",
+      "miniLine": 38,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 24,
+      "candidateIndex": 24,
+      "variant": "MB_LEGACY_MR",
+      "code": "1016",
+      "miniLine": 39,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 25,
+      "candidateIndex": 25,
+      "variant": "MB_LEGACY_MR",
+      "code": "1115",
+      "miniLine": 40,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 26,
+      "candidateIndex": 26,
+      "variant": "MB_LEGACY_MR",
+      "code": "1116",
+      "miniLine": 41,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 27,
+      "candidateIndex": 27,
+      "variant": "MB_LEGACY_MR",
+      "code": "1215",
+      "miniLine": 42,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 28,
+      "candidateIndex": 28,
+      "variant": "MB_LEGACY_MR",
+      "code": "1216",
+      "miniLine": 43,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 29,
+      "candidateIndex": 29,
+      "variant": "MB_LEGACY_MR",
+      "code": "1315",
+      "miniLine": 44,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 30,
+      "candidateIndex": 30,
+      "variant": "MB_LEGACY_MR",
+      "code": "1316",
+      "miniLine": 45,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 31,
+      "candidateIndex": 31,
+      "variant": "MB_LEGACY_MR",
+      "code": "1415",
+      "miniLine": 46,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 32,
+      "candidateIndex": 32,
+      "variant": "MB_LEGACY_MR",
+      "code": "1416",
+      "miniLine": 47,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 33,
+      "candidateIndex": 33,
+      "variant": "MB_LEGACY_MR",
+      "code": "1417",
+      "miniLine": 48,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 34,
+      "candidateIndex": 34,
+      "variant": "MB_LEGACY_MR",
+      "code": "1515",
+      "miniLine": 49,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 35,
+      "candidateIndex": 35,
+      "variant": "MB_LEGACY_MR",
+      "code": "1516",
+      "miniLine": 50,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 36,
+      "candidateIndex": 36,
+      "variant": "MB_LEGACY_MR",
+      "code": "1615",
+      "miniLine": 51,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 37,
+      "candidateIndex": 37,
+      "variant": "MB_LEGACY_MR",
+      "code": "1616",
+      "miniLine": 52,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 38,
+      "candidateIndex": 38,
+      "variant": "MB_LEGACY_MR",
+      "code": "1617",
+      "miniLine": 53,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 39,
+      "candidateIndex": 39,
+      "variant": "MB_LEGACY_MR",
+      "code": "1820",
+      "miniLine": 54,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 40,
+      "candidateIndex": 40,
+      "variant": "MB_LEGACY_MR",
+      "code": "1822",
+      "miniLine": 55,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 41,
+      "candidateIndex": 41,
+      "variant": "MB_LEGACY_MR",
+      "code": "1917",
+      "miniLine": 56,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 42,
+      "candidateIndex": 42,
+      "variant": "MB_LEGACY_MR",
+      "code": "2017",
+      "miniLine": 57,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 43,
+      "candidateIndex": 43,
+      "variant": "MB_LEGACY_MR",
+      "code": "2020",
+      "miniLine": 58,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 44,
+      "candidateIndex": 44,
+      "variant": "MB_LEGACY_MR",
+      "code": "2021",
+      "miniLine": 58,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 45,
+      "candidateIndex": 45,
+      "variant": "MB_LEGACY_MR",
+      "code": "2026",
+      "miniLine": 59,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 46,
+      "candidateIndex": 200,
+      "variant": "MB_LEGACY_MR",
+      "code": "5026",
+      "miniLine": 189,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 47,
+      "candidateIndex": 201,
+      "variant": "MB_LEGACY_MR",
+      "code": "5027",
+      "miniLine": 190,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 48,
+      "candidateIndex": 202,
+      "variant": "MB_LEGACY_MR",
+      "code": "5028",
+      "miniLine": 191,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 49,
+      "candidateIndex": 203,
+      "variant": "MB_LEGACY_MR",
+      "code": "9044",
+      "miniLine": 192,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 50,
+      "candidateIndex": 204,
+      "variant": "MB_LEGACY_MR",
+      "code": "9045",
+      "miniLine": 193,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 51,
+      "candidateIndex": 205,
+      "variant": "MB_LEGACY_MR",
+      "code": "5126",
+      "miniLine": 194,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 52,
+      "candidateIndex": 206,
+      "variant": "MB_LEGACY_MR",
+      "code": "5127",
+      "miniLine": 195,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 53,
+      "candidateIndex": 207,
+      "variant": "MB_LEGACY_MR",
+      "code": "5128",
+      "miniLine": 196,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 54,
+      "candidateIndex": 208,
+      "variant": "MB_LEGACY_MR",
+      "code": "9144",
+      "miniLine": 197,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 55,
+      "candidateIndex": 209,
+      "variant": "MB_LEGACY_MR",
+      "code": "9145",
+      "miniLine": 198,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 56,
+      "candidateIndex": 210,
+      "variant": "MB_LEGACY_MR",
+      "code": "5226",
+      "miniLine": 199,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 57,
+      "candidateIndex": 211,
+      "variant": "MB_LEGACY_MR",
+      "code": "5227",
+      "miniLine": 200,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 58,
+      "candidateIndex": 212,
+      "variant": "MB_LEGACY_MR",
+      "code": "5228",
+      "miniLine": 201,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 59,
+      "candidateIndex": 213,
+      "variant": "MB_LEGACY_MR",
+      "code": "9244",
+      "miniLine": 202,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 60,
+      "candidateIndex": 214,
+      "variant": "MB_LEGACY_MR",
+      "code": "9245",
+      "miniLine": 203,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 61,
+      "candidateIndex": 215,
+      "variant": "MB_LEGACY_MR",
+      "code": "5326",
+      "miniLine": 204,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 62,
+      "candidateIndex": 216,
+      "variant": "MB_LEGACY_MR",
+      "code": "5327",
+      "miniLine": 205,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 63,
+      "candidateIndex": 217,
+      "variant": "MB_LEGACY_MR",
+      "code": "5328",
+      "miniLine": 206,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 64,
+      "candidateIndex": 218,
+      "variant": "MB_LEGACY_MR",
+      "code": "9344",
+      "miniLine": 207,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 65,
+      "candidateIndex": 219,
+      "variant": "MB_LEGACY_MR",
+      "code": "9345",
+      "miniLine": 208,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 66,
+      "candidateIndex": 220,
+      "variant": "MB_LEGACY_MR",
+      "code": "5426",
+      "miniLine": 209,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 67,
+      "candidateIndex": 221,
+      "variant": "MB_LEGACY_MR",
+      "code": "5427",
+      "miniLine": 210,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 68,
+      "candidateIndex": 222,
+      "variant": "MB_LEGACY_MR",
+      "code": "5428",
+      "miniLine": 211,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 69,
+      "candidateIndex": 223,
+      "variant": "MB_LEGACY_MR",
+      "code": "9444",
+      "miniLine": 212,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 70,
+      "candidateIndex": 224,
+      "variant": "MB_LEGACY_MR",
+      "code": "9445",
+      "miniLine": 213,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 71,
+      "candidateIndex": 225,
+      "variant": "MB_LEGACY_MR",
+      "code": "5526",
+      "miniLine": 214,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 72,
+      "candidateIndex": 226,
+      "variant": "MB_LEGACY_MR",
+      "code": "5527",
+      "miniLine": 215,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 73,
+      "candidateIndex": 227,
+      "variant": "MB_LEGACY_MR",
+      "code": "5528",
+      "miniLine": 216,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 74,
+      "candidateIndex": 228,
+      "variant": "MB_LEGACY_MR",
+      "code": "9544",
+      "miniLine": 217,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 75,
+      "candidateIndex": 229,
+      "variant": "MB_LEGACY_MR",
+      "code": "9545",
+      "miniLine": 218,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 76,
+      "candidateIndex": 230,
+      "variant": "MB_LEGACY_MR",
+      "code": "5626",
+      "miniLine": 219,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 77,
+      "candidateIndex": 231,
+      "variant": "MB_LEGACY_MR",
+      "code": "5627",
+      "miniLine": 220,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 78,
+      "candidateIndex": 232,
+      "variant": "MB_LEGACY_MR",
+      "code": "5628",
+      "miniLine": 221,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 79,
+      "candidateIndex": 233,
+      "variant": "MB_LEGACY_MR",
+      "code": "9645",
+      "miniLine": 222,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 80,
+      "candidateIndex": 234,
+      "variant": "MB_LEGACY_MR",
+      "code": "5726",
+      "miniLine": 223,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 81,
+      "candidateIndex": 235,
+      "variant": "MB_LEGACY_MR",
+      "code": "5727",
+      "miniLine": 224,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 82,
+      "candidateIndex": 236,
+      "variant": "MB_LEGACY_MR",
+      "code": "5728",
+      "miniLine": 225,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 83,
+      "candidateIndex": 237,
+      "variant": "MB_LEGACY_MR",
+      "code": "9744",
+      "miniLine": 226,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-cards.json",
+      "inputBlob": "7e00766bfbf84dda92ab6116f048e05875228954",
+      "cardIndex": 84,
+      "candidateIndex": 238,
+      "variant": "MB_LEGACY_MR",
+      "code": "9745",
+      "miniLine": 227,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 0,
+      "candidateIndex": 46,
+      "variant": "MB_LEGACY_MR",
+      "code": "2122",
+      "miniLine": 60,
+      "otherBlocks": [
+        {
+          "variant": "MB_LEGACY_FR",
+          "line": 260
+        }
+      ],
+      "flags": [
+        "same_digits_other_block"
+      ]
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 37,
+      "candidateIndex": 83,
+      "variant": "MB_LEGACY_MR",
+      "code": "4024",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 38,
+      "candidateIndex": 84,
+      "variant": "MB_LEGACY_MR",
+      "code": "4034",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 39,
+      "candidateIndex": 85,
+      "variant": "MB_LEGACY_MR",
+      "code": "4035",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 40,
+      "candidateIndex": 86,
+      "variant": "MB_LEGACY_MR",
+      "code": "4036",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 41,
+      "candidateIndex": 87,
+      "variant": "MB_LEGACY_MR",
+      "code": "4037",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 42,
+      "candidateIndex": 88,
+      "variant": "MB_LEGACY_MR",
+      "code": "4038",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 43,
+      "candidateIndex": 89,
+      "variant": "MB_LEGACY_MR",
+      "code": "4040",
+      "miniLine": 97,
+      "otherBlocks": [
+        {
+          "variant": "MB_LEGACY_BS",
+          "line": 413
+        }
+      ],
+      "flags": [
+        "same_digits_other_block"
+      ]
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 44,
+      "candidateIndex": 90,
+      "variant": "MB_LEGACY_MR",
+      "code": "4041",
+      "miniLine": 97,
+      "otherBlocks": [
+        {
+          "variant": "MB_LEGACY_BS",
+          "line": 414
+        }
+      ],
+      "flags": [
+        "same_digits_other_block"
+      ]
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 45,
+      "candidateIndex": 91,
+      "variant": "MB_LEGACY_MR",
+      "code": "4047",
+      "miniLine": 97,
+      "otherBlocks": [
+        {
+          "variant": "MB_LEGACY_BS",
+          "line": 418
+        }
+      ],
+      "flags": [
+        "same_digits_other_block"
+      ]
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 46,
+      "candidateIndex": 92,
+      "variant": "MB_LEGACY_MR",
+      "code": "4048",
+      "miniLine": 97,
+      "otherBlocks": [
+        {
+          "variant": "MB_LEGACY_BS",
+          "line": 419
+        }
+      ],
+      "flags": [
+        "same_digits_other_block"
+      ]
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 47,
+      "candidateIndex": 93,
+      "variant": "MB_LEGACY_MR",
+      "code": "4050",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 48,
+      "candidateIndex": 94,
+      "variant": "MB_LEGACY_MR",
+      "code": "4051",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 49,
+      "candidateIndex": 95,
+      "variant": "MB_LEGACY_MR",
+      "code": "4052",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 50,
+      "candidateIndex": 96,
+      "variant": "MB_LEGACY_MR",
+      "code": "4053",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 51,
+      "candidateIndex": 97,
+      "variant": "MB_LEGACY_MR",
+      "code": "4054",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 52,
+      "candidateIndex": 98,
+      "variant": "MB_LEGACY_MR",
+      "code": "4056",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 53,
+      "candidateIndex": 99,
+      "variant": "MB_LEGACY_MR",
+      "code": "4092",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 54,
+      "candidateIndex": 100,
+      "variant": "MB_LEGACY_MR",
+      "code": "4224",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 55,
+      "candidateIndex": 101,
+      "variant": "MB_LEGACY_MR",
+      "code": "4227",
+      "miniLine": 97,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 58,
+      "candidateIndex": 104,
+      "variant": "MB_LEGACY_MR",
+      "code": "4049",
+      "miniLine": 99,
+      "otherBlocks": [
+        {
+          "variant": "MB_LEGACY_BS",
+          "line": 420
+        }
+      ],
+      "flags": [
+        "same_digits_other_block"
+      ]
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 59,
+      "candidateIndex": 105,
+      "variant": "MB_LEGACY_MR",
+      "code": "4058",
+      "miniLine": 100,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 60,
+      "candidateIndex": 106,
+      "variant": "MB_LEGACY_MR",
+      "code": "4149",
+      "miniLine": 101,
+      "otherBlocks": [
+        {
+          "variant": "MB_LEGACY_BS",
+          "line": 428
+        }
+      ],
+      "flags": [
+        "same_digits_other_block"
+      ]
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 74,
+      "candidateIndex": 120,
+      "variant": "MB_LEGACY_MR",
+      "code": "4218",
+      "miniLine": 113,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 106,
+      "candidateIndex": 152,
+      "variant": "MB_LEGACY_MR",
+      "code": "6293",
+      "miniLine": 144,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 107,
+      "candidateIndex": 153,
+      "variant": "MB_LEGACY_MR",
+      "code": "6327",
+      "miniLine": 145,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 119,
+      "candidateIndex": 165,
+      "variant": "MB_LEGACY_MR",
+      "code": "6949",
+      "miniLine": 157,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 148,
+      "candidateIndex": 194,
+      "variant": "MB_LEGACY_MR",
+      "code": "9960",
+      "miniLine": 183,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 149,
+      "candidateIndex": 195,
+      "variant": "MB_LEGACY_MR",
+      "code": "9961",
+      "miniLine": 184,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 150,
+      "candidateIndex": 196,
+      "variant": "MB_LEGACY_MR",
+      "code": "9962",
+      "miniLine": 185,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 151,
+      "candidateIndex": 197,
+      "variant": "MB_LEGACY_MR",
+      "code": "9963",
+      "miniLine": 186,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 152,
+      "candidateIndex": 198,
+      "variant": "MB_LEGACY_MR",
+      "code": "9964",
+      "miniLine": 187,
+      "otherBlocks": [],
+      "flags": []
+    },
+    {
+      "file": "server/data/dtc-editorial/mercedes-legacy-mr-remainder-cards.json",
+      "inputBlob": "374c1b3adfa2f98190b0a1f668128c5636dd737d",
+      "cardIndex": 153,
+      "candidateIndex": 199,
+      "variant": "MB_LEGACY_MR",
+      "code": "9965",
+      "miniLine": 188,
+      "otherBlocks": [],
+      "flags": []
+    }
+  ]
+}

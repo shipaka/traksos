@@ -1,6 +1,15 @@
 export function reportMsk(value:string):string{const n=Date.parse(value);return Number.isFinite(n)?new Date(n).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':'время не подтверждено';}
 export function reportStatus(status:string):string{return status==='resolved'?'Решено':status==='queued'?'В очереди':status==='open'?'Открыто':'Статус обработки не уточнён';}
-export function reportMatches(id:string,query:string):boolean{return id.toLowerCase().includes(query.trim().replace(/^№\s*/u,'').toLowerCase());}
+const normalizedReportNumber=(query:string):string=>query.trim().replace(/^№\s*/u,'').toLowerCase();
+export function reportMatches(id:string,query:string):boolean{return id.toLowerCase().includes(normalizedReportNumber(query));}
+export function exactReportNumber(query:string):string|null {
+  const id=normalizedReportNumber(query);
+  return /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)?id:null;
+}
+export function validDeveloperReportResults<T extends {id:string}>(data:unknown,id:string|null):data is T[]{
+  return Array.isArray(data)&&data.length<=(id?1:100)&&data.every(row=>
+    !!row&&typeof row==='object'&&typeof row.id==='string'&&(!id||row.id===id));
+}
 export function reportDeliveryHint(r:{delivery_configured:boolean;delivery_sent_at:string|null;status:string;delivery_attempts:number;delivery_next_at:string;delivery_last_error:string|null}):string{
   if(!r.delivery_configured||r.delivery_sent_at||r.status==='resolved'||r.delivery_attempts<=0)return '';
   return (r.delivery_last_error?' · предыдущая доставка не удалась':'')+(Number.isFinite(Date.parse(r.delivery_next_at))?' · следующая попытка: '+reportMsk(r.delivery_next_at):'');

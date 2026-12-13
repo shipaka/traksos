@@ -1,0 +1,308 @@
+{
+  "status": "editorial_draft_only",
+  "sources": {
+    "mercedes_catalogue": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623",
+    "mercedes_service_pti": "https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-pti.html"
+  },
+  "paths": {
+    "vehicle": [
+      "Mercedes-Benz",
+      "Actros",
+      "точный тип / коды комплектации",
+      "Рама",
+      "Соединение с прицепом"
+    ],
+    "branches": [
+      "Освещение и вспомогательные цепи",
+      "Отдельная система ABS/EBS"
+    ]
+  },
+  "connectors": [
+    {
+      "id": "12098:2020",
+      "volts": 24,
+      "poles": 15,
+      "role": "auxiliary_non_braking",
+      "source": "https://www.iso.org/standard/71993.html",
+      "pinout": null
+    },
+    {
+      "id": "1185:2003",
+      "volts": 24,
+      "poles": 7,
+      "role": "24N_normal",
+      "source": "https://www.iso.org/standard/30213.html",
+      "pinout": null
+    },
+    {
+      "id": "3731:2003",
+      "volts": 24,
+      "poles": 7,
+      "role": "24S_supplementary",
+      "source": "https://www.iso.org/standard/30211.html",
+      "pinout": null
+    },
+    {
+      "id": "7638-1:2018",
+      "volts": 24,
+      "poles": null,
+      "role": "brake_running_gear",
+      "source": "https://www.iso.org/standard/70639.html",
+      "pinout": null
+    },
+    {
+      "id": "7638-2:2018",
+      "volts": 12,
+      "poles": null,
+      "role": "brake_running_gear",
+      "source": "https://www.iso.org/standard/70640.html",
+      "pinout": null
+    },
+    {
+      "id": "11446-1:2012",
+      "volts": 12,
+      "poles": 13,
+      "role": "13pole_12v",
+      "source": "https://www.iso.org/standard/51374.html",
+      "pinout": null
+    }
+  ],
+  "range_scopes": [
+    {
+      "key": "Ac1",
+      "type_designation": "950–954",
+      "min_config_codes": null,
+      "catalogue_year_scope": [
+        1996,
+        2002
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "Ac2",
+      "type_designation": "930–934",
+      "min_config_codes": [
+        "XV7"
+      ],
+      "catalogue_year_scope": [
+        2002,
+        2008
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "Ac3",
+      "type_designation": "930–934",
+      "min_config_codes": [
+        "XV6"
+      ],
+      "catalogue_year_scope": [
+        2008,
+        2011
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "Ac4",
+      "type_designation": "963",
+      "min_config_codes": [
+        "V1A",
+        "V2A"
+      ],
+      "catalogue_year_scope": [
+        2011,
+        2019
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "Ac5-L",
+      "type_designation": "963",
+      "min_config_codes": [
+        "V1A",
+        "V2B"
+      ],
+      "catalogue_year_scope": [
+        2019,
+        null
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "Ac5-SM",
+      "type_designation": "963",
+      "min_config_codes": [
+        "V1O",
+        "V2F"
+      ],
+      "catalogue_year_scope": [
+        2019,
+        null
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "AcF-O3E",
+      "type_designation": "963",
+      "min_config_codes": [
+        "O3E"
+      ],
+      "catalogue_year_scope": [
+        2021,
+        null
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "AcF-O3Z",
+      "type_designation": "963",
+      "min_config_codes": [
+        "O3Z"
+      ],
+      "catalogue_year_scope": [
+        2021,
+        null
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    },
+    {
+      "key": "AcL",
+      "type_designation": "963",
+      "min_config_codes": [
+        "O3R"
+      ],
+      "catalogue_year_scope": [
+        2022,
+        null
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=4",
+      "not_vin_coverage": true
+    }
+  ],
+  "lighting_catalogue": [
+    {
+      "id": "socket-24-15",
+      "kind": "catalogue_light_socket",
+      "part_number": null,
+      "input": [],
+      "output": [],
+      "catalogue_connector": {
+        "poles": 15,
+        "volts": 24
+      },
+      "comparative_standard": "12098:2020",
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=106",
+      "source_figure": 1,
+      "scope": "catalogue_range",
+      "note": "ISO label not explicit on catalogue row; not proof of OEM fitment"
+    },
+    {
+      "id": "socket-24-7",
+      "kind": "catalogue_light_socket",
+      "part_number": null,
+      "input": [],
+      "output": [],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=106",
+      "source_figure": 2,
+      "scope": "catalogue_range",
+      "note": "7 poles on this row do not prove type or installed connector"
+    },
+    {
+      "id": "splitter-spiral-e6e",
+      "kind": "lighting_adapter",
+      "part_number": null,
+      "catalogue_option": "E6E",
+      "input": [
+        "12098:2020"
+      ],
+      "output": [
+        "1185:2003",
+        "3731:2003"
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=107",
+      "source_figure": 1,
+      "scope": "catalogue_range"
+    },
+    {
+      "id": "splitter-short",
+      "kind": "lighting_adapter",
+      "part_number": null,
+      "input": [],
+      "output": [],
+      "catalogue_connector": {
+        "input_poles": 15,
+        "output_poles": [
+          7,
+          7
+        ],
+        "volts": 24
+      },
+      "comparative_standards": [
+        "12098:2020",
+        "1185:2003",
+        "3731:2003"
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=107",
+      "source_figure": 2,
+      "scope": "catalogue_range",
+      "note": "same catalogue page; variant without spiral cable; do not infer exact markings from the neighbouring row"
+    },
+    {
+      "id": "reducer-24-12",
+      "kind": "lighting_adapter",
+      "part_number": null,
+      "input": [],
+      "output": [],
+      "catalogue_connector": {
+        "input_poles": 15,
+        "input_volts": 24,
+        "output_poles": 13,
+        "output_volts": 12
+      },
+      "comparative_standards": [
+        "12098:2020",
+        "11446-1:2012"
+      ],
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=112",
+      "source_figure": 2,
+      "scope": "catalogue_range",
+      "note": "catalogue says 15-pole 24 V -> 13-pole 12 V, incandescent bulbs only. ISO11446-1 is comparative classification, not a claimed approval of the product"
+    }
+  ],
+  "accessory_power": [
+    {
+      "part": "B67530126",
+      "role": "socket",
+      "type": "MagCode Power Port Pro",
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=109",
+      "nominal_volts": 24,
+      "card": "auxiliary_accessory_not_trailer_or_chassis_fuse",
+      "scope": "Ac1–Ac5, AcL/AcF and listed Antos/Arocs catalogue ranges"
+    },
+    {
+      "part": "B67530129",
+      "role": "mating_plug",
+      "type": "MagCode Power Clip Pro",
+      "source": "https://asproddb.mercedes-benz-trucks.com/asproddb-static/catalog/catalogs/0000CB0C912.pdf?_noCache=1743832541623#page=109",
+      "nominal_volts": 24,
+      "card": "auxiliary_accessory_not_trailer_or_chassis_fuse",
+      "scope": "Ac1–Ac5, AcL/AcF and listed Antos/Arocs catalogue ranges"
+    }
+  ],
+  "review_gaps": [
+    "2012_no_chassis_or_codes",
+    "F51_A64_7_A64_5_9_fuse_and_pins_need_exact_OEM_wiring",
+    "generic_7pin_not_enough_to_identify",
+    "24to12_product_no_exact_approval_or_part_number_on_page",
+    "retrofit_components_do_not_confirm_factory_fitment",
+    "No_DTC_aliases_for_SPn_FMI_Delphi_Autocom"
+  ]
+}

@@ -207,9 +207,112 @@ try{
   assert.equal(patches,1,'clean check remains read-only');
   if(out)await p.screenshot({path:out+'/edo-clean-'+width+'.png'});
 
+  // QA24H-106-01/02: a delayed reread must not take an unrelated keyboard
+  // target, and the full valid server ID must wrap inside the review card.
+  const realProfile=await ok(await fetch(base+'/api/me',{headers:headers(token)}));
+  const longId='A7'.repeat(50);
+  const pdfCheck=p.getByRole('button',{name:'Проверить настройку PDF',exact:true});
+  let resolveRead=null,holdEdo=false,edoResponse=200;
+  await p.evaluate(()=>{
+   const original=Element.prototype.scrollIntoView;
+   window.__edoForcedScrolls=0;
+   Element.prototype.scrollIntoView=function(...args){
+    if(this.matches('.fleet-edo-review-status'))window.__edoForcedScrolls++;
+    return original.apply(this,args);
+   };
+  });
+  await p.route('**/api/me',async r=>{
+   if(r.request().method()!=='GET'||!holdEdo)return r.continue();
+   holdEdo=false;
+   const statusCode=edoResponse;
+   await new Promise(resolve=>{resolveRead=resolve});
+   return r.fulfill(statusCode===200
+    ?{json:{...realProfile,edo_id:longId}}
+    :{status:503,json:{error:'Учебная ошибка сверки'}});
+  });
+  for(const code of [200,503]){
+   holdEdo=true;edoResponse=code;resolveRead=null;
+   await check.press('Enter');
+   await check.waitFor();
+   for(let i=0;!resolveRead&&i<50;i++)await new Promise(r=>setTimeout(r,25));
+   assert.equal(typeof resolveRead,'function');
+   for(let i=0;i<45&&!await pdfCheck.evaluate(e=>e===document.activeElement);i++)await p.keyboard.press('Tab');
+   assert.equal(await pdfCheck.evaluate(e=>e===document.activeElement),true);
+   resolveRead();
+   const text=code===200?'В форме актуальные реквизиты.':'Не удалось сверить ЭДО.';
+   await p.getByRole('status').filter({hasText:text}).waitFor();
+   await p.waitForFunction(el=>!el.disabled,await check.elementHandle());
+   assert.equal(await pdfCheck.evaluate(e=>e===document.activeElement),true,'Delayed EDI result must not steal PDF focus');
+   assert.equal(await p.evaluate(()=>window.__edoForcedScrolls),0,'Delayed status must not force scrolling');
+  }
+  const values=p.locator('.fleet-edo-server-values');
+  assert.equal(await p.getByPlaceholder('ID участника',{exact:true}).inputValue(),longId);
+  assert.ok((await values.innerText()).includes(longId));
+  const idFits=await values.evaluate(e=>{
+   const bounds=e.getBoundingClientRect(),form=e.closest('form').getBoundingClientRect();
+   const range=document.createRange();range.selectNodeContents(e);
+   return e.scrollWidth<=e.clientWidth+1&&[...range.getClientRects()].every(r=>r.right<=Math.min(bounds.right,form.right)+1)
+     &&document.documentElement.scrollWidth<=innerWidth+1;
+  });
+  assert.equal(idFits,true,'100-character server ID must wrap inside the card');
+  assert.equal(patches,1,'two delayed checks are read-only');
+  if(process.env.QA_EDO_CAPTURE_DIR&&(width===320||width===1440)){
+   await values.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await p.screenshot({path:process.env.QA_EDO_CAPTURE_DIR+'/edo-fixed-'+width+'.jpg',type:'jpeg',quality:24});
+  }
+  console.log('PASS delayed EDI focus and 100-character identifier',width,height);
+
   assert.deepEqual(errors,[]);
   console.log('PASS owner garage + EDI',width,height);
   await p.close();
+ }
+ // QA24H-22-13: use a synthetic garage row and intercept ALL detail writes.
+ // Simulate a committed write with a lost response, then a failed verification read.
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  p.setDefaultTimeout(10000);
+  const faults=[];p.on('pageerror',e=>faults.push(e.message));
+  let row={...car,vin:car.vin??null,configuration_notes:car.configuration_notes??null,engine:'Учебный старый двигатель'};
+  let writes=0,failRead=false;
+  await p.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
+  await p.route('**/api/vehicles',r=>{
+   if(r.request().method()!=='GET')return r.abort();
+   if(failRead){failRead=false;return r.fulfill({status:503,json:{message:'controlled verification failure'}});}
+   return r.fulfill({json:[row]});
+  });
+  await p.route('**/api/vehicles/*/details',async r=>{
+   assert.equal(r.request().method(),'PATCH');writes++;
+   const payload=r.request().postDataJSON();
+   if(writes===1){
+    assert.deepEqual(payload,{engine:'Учебный новый двигатель'});
+    row={...row,engine:payload.engine};failRead=true;
+   }else if(writes===2)assert.deepEqual(payload,{engine:'Неподтверждённый черновик'});
+   else throw Error('Unexpected repeated PATCH');
+   return r.abort('failed');
+  });
+  try{
+   await p.goto(base+'/#/garage/'+car.id);
+   const toggle=p.getByRole('button',{name:'Дополнительные данные машины',exact:true});
+   const engine=p.getByLabel('Фактический двигатель',{exact:true});
+   await toggle.click();await engine.fill('Учебный новый двигатель');
+   const save=p.getByRole('button',{name:'Сохранить характеристики',exact:true});
+   await save.press('Enter');
+   await p.getByText('Не удалось сверить характеристики. Проверьте сервер без повторной записи.',{exact:true}).waitFor();
+   assert.equal(await save.isDisabled(),true);assert.equal(await engine.isDisabled(),true);assert.equal(writes,1);
+   await p.getByRole('button',{name:'Проверить характеристики без повтора',exact:true}).press('Enter');
+   await p.getByText('Сервер подтвердил характеристики: двигатель: Учебный новый двигатель',{exact:true}).waitFor();
+   assert.equal(writes,1);
+   // Readback confirms the saved value in the editor without closing it.
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   assert.equal(await engine.inputValue(),'Учебный новый двигатель');
+   assert.equal(await save.isEnabled(),true);
+   await engine.fill('Неподтверждённый черновик');await save.press('Enter');
+   await p.getByText('На сервере: двигатель: Учебный новый двигатель. Черновик сохранён. Проверьте его перед новой отправкой.',{exact:true}).waitFor();
+   assert.equal(await engine.inputValue(),'Неподтверждённый черновик');assert.equal(await save.isEnabled(),true);
+   assert.equal(writes,2);assert.deepEqual(faults,[]);
+   if(out)await p.screenshot({path:out+'/garage-details-readback-'+width+'.png'});
+   console.log('PASS vehicle details readback without repeated PATCH',width,height);
+  }finally{await p.close();}
  }
  const fleet=await ok(await fetch(base+'/api/fleet',{headers:headers(token)}));
  const approval={id:'a2000000-0000-4000-8000-000000000841',number:841,driver_name:'Учебный водитель',service:'consult',description:'Учебное подтверждение 841',amount:10000};
@@ -277,5 +380,95 @@ try{
    assert.deepEqual(writes,[]);assert.deepEqual(faults,[]);
    console.log('PASS fleet snapshot/retry '+width+'×'+height);
   }finally{await context.close();}
+ }
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block',locale:'ru-RU',
+    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  try{
+   page.setDefaultTimeout(8000);
+   await page.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1')},token);
+   const plate='QA22R'+width,missingPlate='QA22N'+width,changedPlate='QA22T'+width;
+   let committed;
+   let phase='lost-committed';
+   const posts=[],receiptReads=[];
+   let acknowledgeRealCommit;
+   const realCommit=new Promise(resolve=>{acknowledgeRealCommit=resolve;});
+   await page.route(url=>url.origin===base&&url.pathname.startsWith('/api/vehicles/create-receipts/'),route=>{
+     assert.equal(route.request().method(),'GET');
+     receiptReads.push(new URL(route.request().url()).pathname.split('/').at(-1));
+     return route.continue();
+   });
+   await page.route(url=>url.origin===base&&url.pathname==='/api/vehicles',async route=>{
+     if(route.request().method()!=='POST')return route.continue();
+     posts.push(route.request().postDataJSON());
+     if(phase==='lost-before-server')return route.abort('connectionreset');
+     // Snapshot the intercepted phase before awaiting network I/O.
+     const drop=phase==='lost-committed';
+     const response=await route.fetch();
+     assert.equal(response.status(),200,'real create POST failed at '+width);
+     if(!drop)return route.fulfill({response});
+     // Read the real ack while the response still belongs to the intercepted
+     // request. Prove persistence independently before simulating loss.
+     const ack=await response.json();
+     assert.equal(ack.plate,plate,'browser submitted a different plate at '+width);
+     assert.ok(ack.id,'backend acknowledged a vehicle id');
+     const rows=(await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}))).filter(x=>x.plate===plate);
+     assert.deepEqual(rows.map(x=>x.id),[ack.id],'not exactly one acknowledged row before dropping the network response');
+     acknowledgeRealCommit(ack.id);
+     return route.abort('connectionreset');
+   });
+   await page.goto(base+'/#/garage');
+   const form=page.locator('#garage-add-form');
+   const brand=form.getByLabel('Марка',{exact:true}),plateField=form.getByPlaceholder('Госномер тягача');
+   const check=form.getByRole('button',{name:'Проверить квитанцию добавления',exact:true});
+   const retry=form.getByRole('button',{name:'Повторить ту же попытку',exact:true});
+   const save=form.getByRole('button',{name:'Сохранить',exact:true});
+   const fill=async mark=>{await brand.selectOption('Volvo');await plateField.fill(mark);};
+   const savedVehicles=async mark=>(await ok(await fetch(base+'/api/vehicles',{headers:headers(token)}))).filter(x=>x.plate===mark);
+   await fill(plate);await save.click();await check.waitFor();
+   // If the browser reached uncertainty before the route establishes the
+   // intended scenario, fail explicitly instead of reading an unrelated row.
+   assert.equal(posts.length,1,'one intercepted POST is required before reading the UI uncertainty');
+   assert.equal(posts[0].plate,plate);
+   let expiry;
+   try{committed=await Promise.race([realCommit,new Promise((_,reject)=>{expiry=setTimeout(()=>reject(new Error('Real commit was not observed on '+width)),5000);})]);}
+   finally{clearTimeout(expiry);}
+   const committedRows=await savedVehicles(plate);
+   assert.deepEqual(committedRows.map(x=>x.id),[committed],'a lost response must still have exactly one acknowledged vehicle');
+   assert.ok(committed);assert.equal(posts.length,1,'a lost response must not resubmit on its own');
+   assert.equal(await retry.isDisabled(),true,'no retry before reading a receipt');
+   assert.match(posts[0].requestId,/^[a-f0-9-]{36}$/);
+   assert.deepEqual((await savedVehicles(plate)).map(x=>x.id),[committed]);
+   if(out)await page.screenshot({path:out+'/garage-creation-uncertain-'+width+'.jpg',quality:44});
+   await page.reload();await check.waitFor();
+   assert.equal(await plateField.inputValue(),'','raw personal data must not be stored for reload');
+   assert.equal(await retry.isDisabled(),true);assert.equal(posts.length,1);
+   await check.click();
+   await form.getByText('Сохранение подтверждено. Машина в гараже.',{exact:true}).waitFor();
+   assert.deepEqual(receiptReads,[posts[0].requestId]);
+   assert.equal(posts.length,1,'a saved receipt is read, not POSTed again');
+   assert.deepEqual((await savedVehicles(plate)).map(x=>x.id),[committed]);
+
+   phase='lost-before-server';
+   await fill(missingPlate);await save.click();await check.waitFor();
+   assert.equal(posts.length,2);
+   assert.notEqual(posts[1].requestId,posts[0].requestId);
+   assert.deepEqual(await savedVehicles(missingPlate),[]);
+   await page.reload();await check.waitFor();await check.click();
+   await form.getByText(/Квитанции пока нет/).waitFor();
+   assert.deepEqual(receiptReads,[posts[0].requestId,posts[1].requestId]);
+   assert.equal(posts.length,2,'a negative receipt alone must not retry');
+   phase='success';
+   await fill(changedPlate);await retry.click();
+   await form.getByText(/Изменённые данные не отправлены/).waitFor();
+   assert.equal(posts.length,2);assert.deepEqual(await savedVehicles(changedPlate),[]);
+   await fill(missingPlate);await retry.click();
+   await form.getByText('Машина добавлена.',{exact:true}).waitFor();
+   assert.equal(posts.length,3);assert.deepEqual(posts[2],posts[1]);
+   const retried=await savedVehicles(missingPlate);
+   assert.equal(retried.length,1);assert.deepEqual((await savedVehicles(plate)).map(x=>x.id),[committed]);
+   for(const id of [committed,retried[0].id])await ok(await fetch(base+'/api/vehicles/'+id,{method:'DELETE',headers:headers(token)}));
+   console.log('PASS garage create: read-only committed receipt, missing receipt and exact retry',width,height);
+  }finally{await page.context().close();}
  }
 } finally {await browser.close();}

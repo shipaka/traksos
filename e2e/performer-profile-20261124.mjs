@@ -3,7 +3,7 @@ import { build } from 'esbuild';
 import { chromium } from 'playwright';
 // The exact production React screens are bundled, only external IO/notifications
 // are stubbed. No SMS, real payments or privileged production accounts.
-const stubs={"../api.ts":"export function getToken(){return window.__mockMe?.id??null;}\nexport function getSessionEpoch(){return window.__sessionEpoch??0;}\nexport function get(path){\n if(!path.startsWith('/api/performer/ledger/period?')&&!path.startsWith('/api/performer/ledger/period/orders?'))return Promise.resolve({path});\n return new Promise((resolve,reject)=>window.__financeRequests.push({path,actor:getToken(),resolve,reject}));\n}\nexport function put(path,body){window.__saves.push({path,body});return Promise.resolve({ok:true});}\nexport function post(path,body){window.__saves.push({path,body});return Promise.resolve({id:'ticket-1'});}\nexport const rub=v=>String(v??0)+' ₽';\nexport const fmtTime=v=>String(v??'');\nexport const fmtPhone=v=>String(v??'');","../dict.ts":"export const BRANDS=['Scania','MAN','Прочие'];\nexport const BRAND_LEVELS=[{id:'good',name:'Хорошо'}];\nexport const SERVICES={};\nexport const FEE_PURPOSE='Агентский договор';","../ui.tsx":"export function useMe(){return {me:window.__mockMe,reload:async()=>{window.__reloads++;}};}\nexport function useAction(){return {busy:false,run:async(fn)=>fn()};}\nexport function useLoad(){return window.__loadError ? {data:null,error:'Сеть недоступна',reload:async()=>{}} : {data:{tiers:{eco:{callOut:100000,hour:100000}}},error:null,reload:async()=>{}};}\nexport function Field({label,children,hint}){return <label>{label}{children}{hint&&<small>{hint}</small>}</label>;}\nexport function RubInput({value,onChange,placeholder}){return <input type='number' value={value??''} placeholder={placeholder||''} onChange={e=>onChange(e.target.value===''?null:Number(e.target.value))}/>;}\nexport function Back(){return <a href='#/work/me'>Назад</a>;}\nexport function Loading({error}){return <p role='status'>{error||'Загрузка'}</p>;}\nexport function go(path){window.__goto=path;}"};
+const stubs={"../api.ts":"const events=new Set();window.__mockRealtimeListeners=events;export function onEvent(listener){events.add(listener);return ()=>{events.delete(listener);};}\nexport function getToken(){return window.__mockMe?.id??null;}\nexport function getSessionEpoch(){return window.__sessionEpoch??0;}\nexport function get(path){\n if(!path.startsWith('/api/performer/ledger/period?')&&!path.startsWith('/api/performer/ledger/period/orders?'))return Promise.resolve({path});\n return new Promise((resolve,reject)=>window.__financeRequests.push({path,actor:getToken(),resolve,reject}));\n}\nexport function put(path,body){window.__saves.push({path,body});return Promise.resolve({ok:true});}\nexport function post(path,body){window.__saves.push({path,body});return Promise.resolve({id:'ticket-1'});}\nexport const rub=v=>String(v??0)+' ₽';\nexport const fmtTime=v=>String(v??'');\nexport const fmtPhone=v=>String(v??'');","../dict.ts":"export const BRANDS=['Scania','MAN','Прочие'];\nexport const BRAND_LEVELS=[{id:'good',name:'Хорошо'}];\nexport const SERVICES={};\nexport const FEE_PURPOSE='Агентский договор';","../ui.tsx":"export function useMe(){return {me:window.__mockMe,reload:async()=>{window.__reloads++;}};}\nexport function useAction(){return {busy:false,run:async(fn)=>fn()};}\nexport function useLoad(){return window.__loadError ? {data:null,error:'Сеть недоступна',reload:async()=>{}} : {data:{tiers:{eco:{callOut:100000,hour:100000}}},error:null,reload:async()=>{}};}\nexport function Field({label,children,hint}){return <label>{label}{children}{hint&&<small>{hint}</small>}</label>;}\nexport function RubInput({value,onChange,placeholder}){return <input type='number' value={value??''} placeholder={placeholder||''} onChange={e=>onChange(e.target.value===''?null:Number(e.target.value))}/>;}\nexport function Back(){return <a href='#/work/me'>Назад</a>;}\nexport function Loading({error}){return <p role='status'>{error||'Загрузка'}</p>;}\nexport function go(path){window.__goto=path;}"};
 const bundle=await build({
  stdin:{contents:"import React from 'react';\nimport {createRoot} from 'react-dom/client';\nimport {ScheduleSection,PhoneSection,MoneySection,FilterSection,CarsSection} from './web/src/screens/performerCabinet.tsx';\nconst root=createRoot(document.getElementById('root'));\nwindow.__saves=[];window.__reloads=0;window.__financeRequests=[];\nconst schedule=(from,to,phoneTo)=>({on:true,days:{mon:true,tue:true,wed:true,thu:true,fri:true,sat:false,sun:false},from,to,phoneTo});\nwindow.__users={\n first:{id:'master-1',phone:'+79991234567',roles:['master'],name:'Мастер первый',performer:{kind:'master',specialties:['electric'],brands:{Scania:'good'},schedule:schedule('09:00','10:00','11:00'),cars:[{brand:'Scania',plate:'А111АА'}],car:{brand:'Scania',plate:'А111АА'},extras:{weekendPct:20}}},\n second:{id:'master-2',phone:'+79997654321',roles:['master'],name:'Мастер второй',performer:{kind:'master',specialties:['diag'],brands:{MAN:'good'},schedule:schedule('08:00','09:30','10:00'),cars:[{brand:'MAN',plate:'В222ВВ'}],car:{brand:'MAN',plate:'В222ВВ'},extras:{weekendPct:0}}}\n};\nwindow.__renderScreen=(name,user='first')=>{\n if(window.__mockMe?.id!==window.__users[user]?.id)window.__sessionEpoch=(window.__sessionEpoch??0)+1;\n window.__mockMe=window.__users[user];\n const component={ScheduleSection,PhoneSection,MoneySection,FilterSection,CarsSection}[name];\n root.render(React.createElement(component));\n};\nwindow.__renderScreen('ScheduleSection');",resolveDir:process.cwd(),sourcefile:'performer-profile-test-entry.tsx',loader:'tsx'},
  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
@@ -18,7 +18,7 @@ const bundle=await build({
 });
 const source=bundle.outputFiles[0]?.text;
 if(!source)throw Error('Bundled performer screen missing');
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{});
 const check=(value,message)=>{if(!value)throw Error(message)};
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900},locale:'ru-RU'});
@@ -154,6 +154,40 @@ try{
  await settle(9,report('777777','2026-11-03','2026-11-05'));
  await page.getByText(/Ответ не соответствует запрошенному периоду/).waitFor();
  check(await page.getByText('7 777,77 ₽',{exact:true}).count()===0,'Mismatched period rendered as confirmed');
+ // QA24H-128-01: an explicit retry rejoins the same result; tabbing away
+ // while it loads is not permission for the read to steal focus later.
+ const hasFocus=element=>element.evaluate(e=>document.activeElement===e);
+ const failureRetry=page.getByRole('button',{name:'Повторить',exact:true});
+ const picked=page.getByRole('heading',{name:'Выбранный период',exact:true});
+ let readIndex=(await requests()).length;
+ await failureRetry.press('Enter');await waitRequest(readIndex+1);
+ await page.evaluate(i=>window.__financeRequests[i].reject(Error('still offline')),readIndex++);
+ await failureRetry.waitFor();check(await hasFocus(failureRetry),'Second report failure loses retry focus');
+ await failureRetry.press('Enter');await waitRequest(readIndex+1);
+ await settle(readIndex++,report('11100','2026-11-09','2026-11-11'));
+ await picked.waitFor();check(await hasFocus(picked),'Recovered report title did not receive focus');
+ await page.getByRole('button',{name:'Проводки по заявкам — выбранный период',exact:true}).press('Enter');
+ await waitRequest(readIndex+1);
+ await settle(readIndex++,{...scope('2026-11-09','2026-11-11'),totalOrderGroups:'21',unallocated:null,groups:firstGroups,nextAfterOrderId:id1});
+ await page.getByRole('button',{name:'Следующая страница'}).press('Enter');
+ await waitRequest(readIndex+1);
+ await page.evaluate(i=>window.__financeRequests[i].reject(Error('page offline')),readIndex++);
+ await failureRetry.waitFor();check(await hasFocus(failureRetry),'Failed next page does not retain keyboard retry');
+ await failureRetry.press('Enter');await waitRequest(readIndex+1);
+ check((await requests())[readIndex].path.includes('afterOrderId='+id1),'Recovery read lost page cursor');
+ await page.evaluate(i=>window.__financeRequests[i].reject(Error('page still offline')),readIndex++);
+ await failureRetry.waitFor();check(await hasFocus(failureRetry),'Second page failure loses retry focus');
+ await failureRetry.press('Enter');await waitRequest(readIndex+1);
+ await settle(readIndex++,{...scope('2026-11-09','2026-11-11'),totalOrderGroups:'21',unallocated:null,groups:[group(id2,'200')],nextAfterOrderId:null});
+ const pageTwo=page.getByRole('heading',{name:'Страница проводок 2',exact:true});
+ await pageTwo.waitFor();check(await hasFocus(pageTwo),'Recovered detail page did not receive focus');
+ await page.keyboard.press('Tab');
+ check(await hasFocus(page.locator('a[href="#/order/'+id2+'"]')),'Tab does not reach the recovered order');
+ await page.getByRole('button',{name:'Первая страница'}).press('Enter');await waitRequest(readIndex+1);
+ await date('С').focus();
+ await settle(readIndex++,{...scope('2026-11-09','2026-11-11'),totalOrderGroups:'21',unallocated:null,groups:firstGroups,nextAfterOrderId:id1});
+ await page.getByRole('heading',{name:'Страница проводок 1',exact:true}).waitFor();
+ check(await hasFocus(date('С')),'Page recovery stole focus from an independently selected field');
  await page.evaluate(()=>{window.__users.service={...window.__users.first,id:'service-only',roles:['service']};});
  await render('MoneySection','service');
  await page.waitForFunction(()=>!document.body.textContent.includes('Статистика за период')&&!document.body.textContent.includes('Скрыть статистику'));
@@ -214,6 +248,39 @@ try{
  await page.getByText('В222ВВ').waitFor();
  check(await page.getByText('В222ВВ').count()===1,'Second car missing');
  check(await page.getByText('А111АА').count()===0,'Old car shown to new account');
+ check(await page.evaluate(()=>window.__mockRealtimeListeners.size)===0,'Finance realtime listener leaked after leaving the screen');
+ // PERF36-11/14: preserve old minutes and stop announcing an automation
+ // value as current once the performer manually chooses a different one.
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await render('CarsSection','second');
+  await page.evaluate(()=>{
+    window.__users.first.performer.schedule={on:true,days:{mon:true,tue:false,wed:false,thu:false,fri:false,sat:false,sun:false},
+      from:'09:15',to:'10:15',phoneTo:'10:45'};
+  });
+  const savesBefore=await page.evaluate(()=>window.__saves.length);
+  await render('ScheduleSection','first');
+  const hours=page.locator('details').filter({hasText:'Выезды и телефон'});
+  if(await hours.getAttribute('open')===null)await hours.locator('summary').click();
+  check(await start.inputValue()==='09:15'&&await end.inputValue()==='10:15'&&await phone.inputValue()==='10:45',
+    'Stored non-grid minutes were rounded');
+  await start.selectOption('11:00');
+  const note=page.getByRole('status').filter({hasText:/автоматическая подстройка/i});
+  await note.waitFor();
+  check((await note.innerText()).includes('Конец выездов: 11:30')&&(await note.innerText()).includes('Телефон до: 11:30'),
+    'Both adjusted values must be shown');
+  await phone.selectOption('13:30');
+  check((await note.innerText()).includes('Конец выездов: 11:30')&&!(await note.innerText()).includes('Телефон до:'),
+    'Manually overwritten phone time is still described as automatic');
+  await end.selectOption('12:30');
+  check(await note.count()===0,'Notice survives after both automatic values were overwritten');
+  await end.selectOption('14:00');
+  await note.waitFor();
+  check((await note.innerText()).includes('Телефон до: 14:00'),'Automatic follow-up phone time was not explained');
+  await phone.selectOption('15:00');
+  check(await note.count()===0,'Manually selected phone time did not dismiss its notice');
+  check(await page.evaluate(()=>window.__saves.length)===savesBefore,'Changing hours issued an automatic write');
+ }
  check(errors.length===0,'Browser error: '+errors.join('; '));
  console.log('PASS: real performer React schedule, session isolation, money errors, pricing form guards');
 } finally { await browser.close(); }

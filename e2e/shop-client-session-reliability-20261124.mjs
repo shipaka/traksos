@@ -117,6 +117,10 @@ try{
       };
       if(path==='/api/orders')throw Error('Сеть недоступна для списка заявок');
       if(path==='/api/vehicles')return window.__ciVehicles??[];
+      if(path==='/api/me/mini-trailers'){
+        if(window.__ciTrailerUnavailable)throw Error('CI: trailer list temporarily unavailable');
+        return {items:window.__ciTrailers??[]};
+      }
       if(path.startsWith('/api/shop/selection?')){
         window.__ciSelectionRequests.push({
           actor:window.__ciActor,
@@ -219,6 +223,57 @@ try{
   });
   await page.getByText('Техника: Scania R440 2013').waitFor();
   assert.equal(await page.locator('a[href="#/garage/ci-vehicle"]').count(),1);
+  // Re-enter the real Shop on each route, as the named cabinet does.
+  const openShop=async route=>{
+    await page.evaluate(()=>{
+      window.__ciScreen='history';
+      window.dispatchEvent(new Event('ci-screen-change'));
+    });
+    await page.getByRole('heading',{name:'История покупок'}).waitFor();
+    await page.evaluate(route=>{
+      location.hash=route;window.__ciScreen='shop';
+      window.dispatchEvent(new Event('ci-screen-change'));
+    },route);
+    await page.getByRole('heading',{name:'Магазин скоро откроется'}).waitFor();
+  };
+  await page.evaluate(()=>{
+    window.__ciTrailers=[
+      {id:'trailer-ci',brand:'Schmitz',model:'S.CS',year:2021,archived_at:null},
+      {id:'archive-ci',brand:'CI archived',archived_at:'2026-01-01'},
+    ];
+  });
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+    await page.setViewportSize({width,height});
+    await openShop('#/shop?vehicleId=ci-vehicle');
+    await page.getByText('Scania R440 2013',{exact:true}).waitFor();
+    const history=page.getByRole('link',{name:/История покупок/});
+    assert.equal(await history.count(),1,'a single history action for the selected truck');
+    assert.equal(await history.getAttribute('href'),'#/shop/history/ci-vehicle');
+    assert.equal(await page.getByRole('link',{name:'К карточке машины'}).getAttribute('href'),'#/garage/ci-vehicle');
+    await openShop('#/shop?trailerId=trailer-ci');
+    await page.getByText('Schmitz S.CS 2021',{exact:true}).waitFor();
+    assert.equal(await page.getByText('Запчасти для прицепа',{exact:true}).count(),1);
+    assert.equal(await history.count(),1,'a single history action for the selected trailer');
+    assert.equal(await history.getAttribute('href'),'#/shop/history/trailer-trailer-ci');
+    const back=page.getByRole('link',{name:'К карточке прицепа'});
+    assert.equal(await back.getAttribute('href'),'#/garage/trailer-trailer-ci');
+    await back.focus();await back.press('Enter');
+    await page.waitForFunction(()=>location.hash==='#/garage/trailer-trailer-ci');
+    await openShop('#/shop?trailerId=archive-ci');
+    await page.getByText('Прицеп недоступен. Выберите другой прицеп в гараже.',{exact:true}).waitFor();
+    assert.equal(await history.getAttribute('href'),'#/shop/history');
+    assert.equal(await page.getByRole('link',{name:'Выбрать прицеп в гараже'}).getAttribute('href'),'#/garage');
+    console.log('PASS closed shop: truck, trailer, archive and keyboard return',width,height);
+  }
+  await page.evaluate(()=>{window.__ciTrailerUnavailable=true});
+  await openShop('#/shop?trailerId=trailer-ci');
+  await page.getByText('Не удалось проверить данные прицепа.',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('link',{name:/История покупок/}).getAttribute('href'),'#/shop/history');
+  await page.evaluate(()=>{window.__ciTrailerUnavailable=false});
+  await page.getByRole('button',{name:'Повторить проверку прицепа'}).click();
+  await page.getByText('Schmitz S.CS 2021',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('link',{name:/История покупок/}).getAttribute('href'),'#/shop/history/trailer-trailer-ci');
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),2,'no new order on a closed shop route');
   assert.deepEqual(pageErrors,[],'Unhandled React errors in cart/history');
   console.log('PASS: real ShopCart/ShopHistory React, account A→B, stale selection, failed POST no auto-repeat');
 }catch(error){

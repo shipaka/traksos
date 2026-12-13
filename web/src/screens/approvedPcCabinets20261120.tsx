@@ -4,12 +4,14 @@
  * opens an existing authorized server-backed workflow.
  * Desktop only; Android/mobile continues to use the already-approved routes.
  */
-import {useEffect, useState, type ReactNode} from 'react';
-import {get, onEvent, post} from '../api.ts';
+import {useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref} from 'react';
+import {partnerPcSelected,partnerPcPolicyExpiry} from './partnerPcQueuePresentation20261211.ts';
+import {ApiError, get, getSessionEpoch, onEvent, post} from '../api.ts';
+import {usePrivateRead} from './privateRead20261124.ts';
 import {insurancePresentation, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
 import {RoadsideMap} from './roadsideMap.tsx';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
-import {useAction, useLoad, useMe} from '../ui.tsx';
+import {useLoad, useMe, useToast} from '../ui.tsx';
 import {STATUS, SERVICES} from '../dict.ts';
 import {APPROVED_VISUALS} from '../approvedVisuals.ts';
 import {FeatureArtwork, type FeatureArtworkKey} from '../featureArtwork20261122.tsx';
@@ -18,15 +20,18 @@ import {TrakBotMascot} from '../trakbotMascot.tsx';
 import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
+import {isSubmittedPerformerReview,performerReviewLabel,performerOfferPlace} from './performerReviewSearch20261211.ts';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
+import {stoSelectedRow,stoMovedSelection,stoDeskDeliveryRows,type StoDeskDeliveryFilter,type StoDeskMode} from './stoDeskSelection20261211.ts';
 import {native} from '../native.ts';
 import {OwnerPendingOrders} from './androidWorkspaces.tsx';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
 import {ApprovedPcCourier} from './approvedPcCourier20261120.tsx';
-import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryRows,stoDeliveryState,type StoDeliveryState} from '../stoDeliveryStatus.ts';
+import {pendingQueueSnapshot} from './partnerQueueRefresh20261211.ts';
+import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState} from '../stoDeliveryStatus.ts';
 
 export type ApprovedPCRole = 'driver'|'owner'|'master'|'tow'|'service'|'insurer'|'inspection'|'courier'|'moderator'|'admin';
 const activeStates = new Set(['searching','accepted','en_route','arrived','working','awaiting_confirmation','pending_client','disputed']);
@@ -91,10 +96,20 @@ function Empty({children}:{children:ReactNode}){return <p className="approved-pc
 function LoadingBlock({error,retry}:{error?:any;retry?:()=>void}){
   return <Empty>{error?'Ошибка загрузки данных: '+String(error?.message||error):'Загружаем актуальные данные…'} {retry&&<button className="approved-pc-retry" onClick={retry}>Обновить</button>}</Empty>;
 }
-function Tabs({items,active,onChange}:{items:[string,string,number|string|null][];active:string;onChange:(id:string)=>void}){
-  return <div className="approved-pc-tabs" role="tablist">
-    {items.map(([id,label,count])=><button type="button" key={id} role="tab" aria-selected={id===active}
-      className={id===active?'selected':''} onClick={()=>onChange(id)}>{label}{count!=null&&<strong>{count}</strong>}</button>)}
+function Tabs({items,active,onChange,label}:{items:[string,string,number|string|null][];active:string;onChange:(id:string)=>void;label?:string}){
+  return <div className="approved-pc-tabs" role="tablist" aria-label={label}>
+    {items.map(([id,name,count],index)=><button type="button" key={id} role="tab" aria-selected={id===active}
+      tabIndex={label?(id===active?0:-1):undefined} className={id===active?'selected':''} onClick={()=>onChange(id)}
+      onKeyDown={!label?undefined:event=>{
+        const length=items.length;
+        const next=event.key==='ArrowRight'?(index+1)%length:event.key==='ArrowLeft'?(index+length-1)%length:
+          event.key==='Home'?0:event.key==='End'?length-1:null;
+        if(next===null)return;
+        event.preventDefault();
+        if(next===index)return;
+        onChange(items[next][0]);
+        event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button[role="tab"]')[next]?.focus();
+      }}>{name}{count!=null&&<strong>{count}</strong>}</button>)}
   </div>;
 }
 function Bot({message='Помогу разобраться с заявкой и документами.'}:{message?:string}){
@@ -103,15 +118,16 @@ function Bot({message='Помогу разобраться с заявкой и 
     <TrakBotMascot reaction="hello" size="large" ambient />
   </a>;
 }
-function Photo({v,href}:{v:any;href?:string}){
-  const image=<VehicleModelPhoto brand={v?.brand} model={v?.model} year={v?.year}/>;
+function Photo({v,href,compactFallback=false}:{v:any;href?:string;compactFallback?:boolean}){
+  const image=<VehicleModelPhoto brand={v?.brand} model={v?.model} year={v?.year} compactFallback={compactFallback}/>;
   return href?<a href={href} className="approved-pc-photo" aria-label={'Открыть карточку '+vehicleLabel(v)}>{image}</a>
     :<div className="approved-pc-photo">{image}</div>;
 }
-function RowItem({label,info,active,href,onClick,badge,v}:{label:string;info?:string;active?:boolean;href?:string;onClick?:()=>void;badge?:string;v?:any}) {
-  const body=<>{v&&<Photo v={v}/>}<span className="approved-pc-row-copy"><strong>{label}</strong><small>{info||'Открыть подробности'}</small></span>{badge&&<em>{badge}</em>}</>;
-  return href?<a className={'approved-pc-row'+(active?' current':'')} href={href}>{body}</a>
-    :<button type="button" className={'approved-pc-row'+(active?' current':'')} onClick={onClick}>{body}</button>;
+function RowItem({label,info,active,href,onClick,badge,v,controls,stationQueue=false}:{label:string;info?:string;active?:boolean;href?:string;onClick?:()=>void;badge?:string;v?:any;controls?:string;stationQueue?:boolean}) {
+  const rowClass='approved-pc-row'+(stationQueue?' approved-pc-sto-queue-row':'')+(active?' current':'');
+  const body=<>{v&&<Photo v={v} compactFallback/>}<span className="approved-pc-row-copy"><strong>{label}</strong><small>{info||'Открыть подробности'}</small></span>{badge&&<em>{badge}</em>}</>;
+  return href?<a className={rowClass} href={href}>{body}</a>
+    :<button type="button" className={rowClass} aria-pressed={controls?!!active:undefined} aria-controls={controls} onClick={onClick}>{body}</button>;
 }
 function Calendar({items=[],kind='orders'}:{
   items?:any[];kind?:'orders'|'service'|'insurance'|'inspection'
@@ -152,7 +168,7 @@ function Calendar({items=[],kind='orders'}:{
 function WorkLayout({left,center,right}:{left:ReactNode;center:ReactNode;right?:ReactNode}){
   return <div className="approved-pc-three"><aside className="approved-pc-left">{left}</aside><div className="approved-pc-center">{center}</div><aside className="approved-pc-right">{right}</aside></div>;
 }
-function RealCase({o,owner=false}:{o:any;owner?:boolean}){
+function RealCase({o,owner=false,headingRef}:{o:any;owner?:boolean;headingRef?:Ref<HTMLHeadingElement>}){
   const detail=useLoad(()=>get<any>('/api/orders/'+o.id),[o.id],e=>e.orderId===o.id&&e.type==='order');
   const [gps,setGps]=useState<{lat:number;lng:number;at:number}|null>(null);
   useEffect(()=>{
@@ -173,8 +189,8 @@ function RealCase({o,owner=false}:{o:any;owner?:boolean}){
   const point=gps||prev;
   const milestones=[['searching','Поиск'],['accepted','Назначен'],['en_route','Выехал'],['arrived','На месте'],['working','Работа'],['completed','Завершено']];
   const current=milestones.findIndex(([id])=>id===d.status);
-  return <section className="approved-pc-case">
-    <header><div><small>ВЫБРАННАЯ ЗАЯВКА</small><h2>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service,'Помощь на дороге')}</h2></div><span className="approved-pc-stage">{statusName(d)}</span></header>
+  return <section className="approved-pc-case" id={owner?"owner-desk-selected-order-panel":undefined} aria-labelledby={owner?"owner-desk-selected-order":undefined}>
+    <header><div><small>ВЫБРАННАЯ ЗАЯВКА</small><h2 ref={headingRef} id={owner?"owner-desk-selected-order":undefined} tabIndex={owner?-1:undefined}>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service,'Помощь на дороге')}</h2></div><span className="approved-pc-stage">{statusName(d)}</span></header>
     <div className="approved-pc-case-main">
       <Photo v={v} href={d.vehicleId?'#/garage/'+d.vehicleId:undefined}/>
       <div className="approved-pc-facts">
@@ -214,6 +230,20 @@ function CustomerDesk({owner}:{owner:boolean}){
   const pendingOwner=(orders.data||[]).filter((o:any)=>o.status==='awaiting_owner');
   const [chosen,setChosen]=useState<string>('');
   const selected=active.find((o:any)=>String(o.id)===chosen)||active.find((o:any)=>o.status!=='searching')||active[0];
+  const selectedId=String(selected?.id||'');
+  const selectedHeading=useRef<HTMLHeadingElement>(null);
+  const [detailJump,setDetailJump]=useState<{id:string}|null>(null);
+  useLayoutEffect(()=>{
+    // Only the explicit table action moves focus, never a background update.
+    if(!detailJump)return;
+    const target=selectedHeading.current;
+    if(target&&detailJump.id===selectedId){
+      target.focus({preventScroll:true});
+      const rect=target.getBoundingClientRect();
+      if(rect.top<82||rect.bottom>window.innerHeight)target.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    setDetailJump(null);
+  },[detailJump,selectedId]);
   const cars=owner?(fleet.data?.cars||[]):[];
   return <main className="approved-pc approved-pc-client">
     <Heading title={owner?'Владелец автопарка':'Водитель'} roleArt={owner?'owner':'driver'} description={owner?'Заявки, ремонт и состояние техники вашего автопарка':'Вся информация о помощи по выбранной заявке, без лишних сервисов'}/>
@@ -233,22 +263,14 @@ function CustomerDesk({owner}:{owner:boolean}){
             active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={statusName(o)} v={transport(o)}/>)
           :pendingOwner.length ? null : <Empty>Нет активных заявок. Создать новую можно через меню.</Empty>}
       </Pane>
-      {owner&&<Pane title="Техника автопарка">
-        {!fleet.data&&<LoadingBlock error={fleet.error} retry={fleet.reload}/>}
-        {cars.slice(0,5).map((c:any)=><RowItem key={c.id} href={'#/garage/'+c.id} label={vehicleLabel(c)}
-          info={c.driver?.name?'Водитель: '+c.driver.name:'Водитель не закреплён'} v={c}/>)}
-        {fleet.data&&!cars.length&&<Empty>Информация о технике появится после добавления в автопарк.</Empty>}
-        <a className="approved-pc-small-link" href="#/fleet">Весь автопарк →</a>
-      </Pane>}
-    </>} center={selected?<RealCase o={selected} owner={owner}/>:<Pane title="Рабочий стол">
+    </>} center={selected?<RealCase key={selectedId} o={selected} owner={owner} headingRef={owner?selectedHeading:undefined}/>:<Pane title="Рабочий стол">
         {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:<><h3>Помощь грузовому транспорту</h3><p>{pendingOwner.length ? 'Ожидающие подтверждения заявки показаны отдельно.' : 'Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.'}</p>
         <div className="approved-pc-case-actions"><a className="approved-pc-primary" href="#/sos">Вызвать специалиста</a>
           <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders/history">История заявок</a></div></>}
       </Pane>}
       right={<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
         {owner?<><p>Машин в автопарке: <strong>{fleet.data?cars.length:'—'}</strong></p>
-          <p>Ждут решения владельца: <strong>{fleet.data?fleet.data.pending?.length||0:'—'}</strong></p>
-          <a className="approved-pc-small-link" href="#/fleet">Открыть контроль доступа →</a></>
+          <p>Ждут решения владельца: <strong>{fleet.data?fleet.data.pending?.length||0:'—'}</strong></p></>
           :<><a className="approved-pc-small-link" href="#/orders">Заявки и история →</a><a className="approved-pc-small-link" href="#/garage">Моя техника →</a></>}
       </Pane><Bot message={owner?'Помогу с историей техники и заявками.':'Помогу с неисправностью или заявкой.'}/></>}/>
     {owner&&<div className="approved-pc-fleet-footer">
@@ -259,22 +281,23 @@ function CustomerDesk({owner}:{owner:boolean}){
             <td>№{text(o.number||o.id)}</td><td>{vehicleLabel(transport(o))}</td>
             <td>{text(o.driver_name||o.driver?.name||o.client?.name,'—')}</td>
             <td>{text(o.description||o.problem,'В заявке')}</td><td>{statusName(o)}</td>
-            <td><button type="button" onClick={()=>setChosen(String(o.id))}>Открыть ›</button></td>
+            <td><button type="button" aria-label={'Открыть заявку №'+text(o.number||o.id)} aria-controls="owner-desk-selected-order-panel"
+              onClick={()=>{const id=String(o.id);setChosen(id);setDetailJump({id});}}>Открыть ›</button></td>
           </tr>)}</tbody>
         </table></div>:<Empty>Активных ремонтов сейчас нет. Здесь появятся заявки по автопарку после их создания.</Empty>}
       </Pane>
-      <div className="approved-pc-fleet-footer-grid">
-        <Pane title={'Мои машины · '+(fleet.data?cars.length:'—')}>
-          <div className="approved-pc-fleet-vehicle-row">{cars.slice(0,4).map((c:any)=>
+      <Pane title="Техника автопарка" className="approved-pc-fleet-list">
+        {!fleet.data?<LoadingBlock error={fleet.error} retry={fleet.reload}/>:cars.length?
+          <div className="approved-pc-fleet-vehicle-row">{cars.slice(0,5).map((c:any)=>
             <a key={c.id} href={'#/garage/'+c.id} className="approved-pc-fleet-vehicle">
               <Photo v={c}/><strong>{vehicleLabel(c)}</strong>
               <small>{c.driver?.name?'Водитель: '+c.driver.name:'Водитель не назначен'}</small>
               <span>История и документы ›</span>
             </a>)}
-            {fleet.data&&!cars.length&&<Empty>Машины ещё не добавлены в автопарк.</Empty>}
-          </div>
-          <a className="approved-pc-small-link" href="#/fleet">Управлять автопарком →</a>
-        </Pane>
+          </div>:<Empty>Машины ещё не добавлены в автопарк.</Empty>}
+        <a className="approved-pc-small-link" href="#/fleet">Весь автопарк и доступ водителей →</a>
+      </Pane>
+      <div className="approved-pc-fleet-footer-grid">
         <Pane title="Плановое ТО и документы">
           <p>История обслуживания и документы хранятся в карточке соответствующего транспортного средства.</p>
           <a className="approved-pc-small-link" href="#/garage">Открыть технику и документы →</a>
@@ -292,8 +315,26 @@ function CustomerDesk({owner}:{owner:boolean}){
 
 /** One selected real order; status buttons never get ahead of the server state. */
 function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
-  const detail=useLoad(()=>get<any>('/api/orders/'+order.id),[order.id],e=>e.type==='order'&&String(e.orderId)===String(order.id));
-  const {busy,run}=useAction();
+  const id=String(order.id), epoch=getSessionEpoch();
+  const {me}=useMe();
+  const readKey=JSON.stringify([me?.id,epoch,id]);
+  const detail=usePrivateRead(async()=>{
+    const row=await get<any>('/api/orders/'+encodeURIComponent(id));
+    if(String(row?.id)!==id||typeof row.status!=='string')throw Error('Ответ не относится к выбранной заявке');
+    return row;
+  },readKey,e=>e.type==='connection_restored'||e.type==='order'&&String(e.orderId)===id);
+  const toast=useToast();
+  const [busy,setBusy]=useState(false);
+  const [previousStep,setPreviousStep]=useState<string|null>(null);
+  const [notice,setNotice]=useState('');
+  const alive=useRef(false),inFlight=useRef(false);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[readKey]);
+  useLayoutEffect(()=>{
+    if(!previousStep||!detail.data||detail.loading||detail.error)return;
+    if(detail.data.status===previousStep&&detail.data.you==='performer')return;
+    setPreviousStep(null);
+    setNotice(detail.data.you==='performer'?'Этап подтверждён сервером.':'Заявка больше не назначена вам.');
+  },[detail.data,detail.loading,detail.error,previousStep]);
   const [view,setView]=useState<'work'|'vehicle'|'bill'|'chat'|'history'>('work');
   const d=detail.data||order;
   const v=transport(d);
@@ -304,20 +345,44 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
   const steps:[string,string][]=[['accepted','Принято'],['en_route','Выехал'],['arrived','На месте'],['working','Работа'],['completed','Завершено']];
   const index=steps.findIndex(([id])=>id===d.status);
   const takeStep=async()=>{
-    if(!step || busy)return;
-    // "At location" is a manual declaration, not proof of GPS coordinates.
+    if(!step||inFlight.current||previousStep||detail.loading||detail.error||!detail.data||getSessionEpoch()!==epoch)return;
+    // Arrival remains an explicit manual declaration, not GPS evidence.
     if(step.action==='arrive'&&!window.confirm('Подтвердить фактическое прибытие к клиенту? После отметки может начаться расчёт времени.'))return;
-    const ok=await run(()=>post('/api/orders/'+encodeURIComponent(String(order.id))+'/step',{action:step.action}),
-      step.action==='depart'?'Клиент увидит, что вы выехали':step.action==='arrive'?'Клиент получил отметку о прибытии':'Начало работы зафиксировано');
-    if(ok)detail.reload();
+    inFlight.current=true;
+    setBusy(true);setNotice('');
+    const stillCurrent=()=>alive.current&&getSessionEpoch()===epoch;
+    try{
+      await post('/api/orders/'+encodeURIComponent(id)+'/step',{action:step.action});
+      if(!stillCurrent())return;
+      setPreviousStep(detail.data.status);
+      await detail.reload();
+    }catch(error){
+      if(!stillCurrent())return;
+      const uncertain=!(error instanceof ApiError)||error.status===0||error.status===408||error.status===429||error.status===409||error.status>=500;
+      if(!uncertain){toast(error.message);return;}
+      setPreviousStep(detail.data.status);
+      await detail.reload();
+    }finally{
+      inFlight.current=false;
+      if(stillCurrent())setBusy(false);
+    }
   };
   return <section className="approved-pc-case approved-pc-performer-case">
     <header><div><small>{tow?'ЭВАКУАЦИЯ':'ВЫЕЗДНОЙ РЕМОНТ'} · ВЫБРАННАЯ ЗАЯВКА</small>
       <h2>№{text(d.number||d.id)} · {SERVICES[d.service]?.name||text(d.service)}</h2></div>
       <span className="approved-pc-stage">{statusName(d)}</span></header>
-    <Tabs active={view} onChange={id=>setView(id as typeof view)} items={[
+    <Tabs label="Разделы выбранной заявки" active={view} onChange={id=>setView(id as typeof view)} items={[
       ['work','Работа',null],['vehicle','Клиент и ТС',null],['bill','Расчёт',null],
       ['chat','Чат',null],['history','История',null]]}/>
+    {detail.error&&<div role="status" className="approved-pc-caveat">
+      Показан краткий снимок заявки; подробности не подтверждены.
+      <button type="button" className="approved-pc-retry" disabled={busy||detail.loading} onClick={()=>void detail.reload()}>Повторить чтение</button>
+    </div>}
+    {previousStep?<div role="status" className="approved-pc-caveat">
+      {detail.loading?'Сверяем этап заявки…':'Изменение этапа пока не подтверждено. Повторная отправка недоступна.'}
+      {!detail.error&&!detail.loading&&<button type="button" className="approved-pc-retry" disabled={busy} onClick={()=>void detail.reload()}>Сверить этап</button>}
+    </div>:notice&&<p role="status">{notice}</p>}
+
     {view==='work'&&<div className="approved-pc-performer-content">
       <div>
         <div className="approved-pc-photo-with-tech">
@@ -333,7 +398,6 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
         <p><b>Клиент:</b> {text(d.client?.company_name||d.client?.name||d.client_name,'Уточняется')}</p>
         {d.comment&&<p><b>Комментарий клиента:</b> {d.comment}</p>}
         {d.lat!=null&&d.lng!=null&&<RoadsideMap point={{lat:d.lat,lng:d.lng}} kind="request" />}
-        {detail.error&&<p className="approved-pc-caveat">Не удалось загрузить дополнительные сведения: {String(detail.error?.message||detail.error)}</p>}
       </div>
       <div className="approved-pc-performer-next">
         <Pane title="Ход выполнения">
@@ -341,7 +405,7 @@ function SelectedPerformerCase({order,tow}:{order:any;tow:boolean}){
             {steps.map(([id,label],i)=><span key={id} className={d.status===id?'current':index>i?'done':''}>{label}</span>)}
           </div>
           {step&&<button className="approved-pc-primary approved-pc-next-step" type="button"
-            disabled={busy||!detail.data} onClick={takeStep}>{busy?'Отправляем…':step.label}</button>}
+            disabled={busy||!!previousStep||detail.loading||!!detail.error||!detail.data} onClick={takeStep}>{busy?'Отправляем…':step.label}</button>}
           {!detail.data&&!detail.error&&<p className="approved-pc-caveat">Проверяем возможность следующего действия…</p>}
           {d.status==='en_route'&&<p className="approved-pc-caveat">Отметку «На месте» ставьте только после фактического прибытия; это не GPS-подтверждение.</p>}
           {d.status==='working'&&<a className="approved-pc-primary approved-pc-next-step"
@@ -397,13 +461,15 @@ function PerformDesk({tow}:{tow:boolean}){
   const [chosen,setChosen]=useState('');
   const verifiedJobs=!jobs.error&&jobs.data;
   const all=verifiedJobs||[];
-  const current=all.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
-  const planned=all.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
+  const review=all.filter(isSubmittedPerformerReview);
+  const dispatch=all.filter(o=>!isSubmittedPerformerReview(o));
+  const current=dispatch.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
+  const planned=dispatch.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
   const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||current[0]||planned[0];
   const offers=auctions.error?[]:auctions.data||[];
   return <main className="approved-pc approved-pc-performer">
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
-    <Tabs items={[[ 'work','Текущая работа · '+(verifiedJobs?current.length:'—')+'  |  Запланировано · '+(verifiedJobs?planned.length:'—'),null ],
+    <Tabs label="Очереди исполнителя" items={[[ 'work','Текущая работа · '+(verifiedJobs?current.length:'—')+'  |  Запланировано · '+(verifiedJobs?planned.length:'—'),null ],
       ['offers','Новые предложения',auctions.data&&!auctions.error?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
     {jobs.error&&<section className="banner warn col" aria-label="Состояние моих заявок">
       <p role="status">Не удалось подтвердить список моих заявок. Следующие действия скрыты до успешной проверки.</p>
@@ -420,16 +486,16 @@ function PerformDesk({tow}:{tow:boolean}){
           offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
             <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
-              <p>{text(a.address||a.estimate?.zoneName,'Место указано в заявке')}</p>
+              <p>{performerOfferPlace(a)}</p>
               {a.my_price!=null&&<b>Отклик отправлен. Ожидаем выбора клиента.</b>}
               {a.limits?<OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} compact onDone={auctions.reload}/>
                 :<a className="approved-pc-small-link" href={'#/order/'+a.order_id}>Подробнее →</a>}
             </div>
           </article>):<Empty>Новых подходящих предложений пока нет.</Empty>}
       </Pane>}
-      right={<><Calendar items={planned}/><Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
+      right={<>{!jobs.error&&<Calendar items={planned}/>}<Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
       :<WorkLayout left={<><Pane title={'В работе сегодня · '+(verifiedJobs?current.length:'—')}>
-        {jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:current.length?current.map((o:any)=>
+        {jobs.error?null:!jobs.data?<LoadingBlock/>:current.length?current.map((o:any)=>
         <RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description,statusName(o))} v={transport(o)}
           badge={statusName(o)} active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))}/>)
         :<Empty>На сегодня принятых работ нет.</Empty>}
@@ -437,9 +503,12 @@ function PerformDesk({tow}:{tow:boolean}){
         {planned.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={orderDate(o)} v={transport(o)}
           onClick={()=>setChosen(String(o.id))} badge={statusName(o)}/>)}
         {verifiedJobs&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
-      </Pane></>}
+      </Pane>{review.length>0&&<Pane title={'Сданные работы на проверке · '+review.length}>
+        {review.map((o:any)=><RowItem key={o.id} label={'Заявка №'+text(o.number||o.id)}
+          info={performerReviewLabel(o)} href={'#/order/'+o.id}/>)}
+      </Pane>}</>}
       center={selected?<SelectedPerformerCase key={selected.id} order={selected} tow={tow}/>:<Pane title={tow?'Рабочая эвакуация':'Рабочая смена'} className="approved-pc-shift-empty">
-        {jobs.error?<Empty>Список работ не подтверждён.</Empty>:!jobs.data?<LoadingBlock/>:
+        {jobs.error?null:!jobs.data?<LoadingBlock/>:
           <div className="approved-pc-shift-empty-body" data-orders="0">
             <div className="approved-pc-shift-empty-copy">
               <strong>{tow?'Готовы к следующей эвакуации':'Готовы к следующему выезду'}</strong>
@@ -451,13 +520,18 @@ function PerformDesk({tow}:{tow:boolean}){
             <ApprovedEmptyScene kind="shift"/>
           </div>}
       </Pane>}
-      right={<><Calendar items={all}/><Pane title="Моя смена"><PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/></Pane>
+      right={<>{!jobs.error&&<Calendar items={dispatch}/>}<Pane title="Моя смена"><PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/></Pane>
         <Bot message={tow?'Помогу с погрузкой и документами.':'Подскажу по диагностике и заявке.'}/></>}/>}
   </main>;
 }
 
-function SelectedServiceCase({booking}:{booking:any}){
-  const details=useLoad(()=>get<any>('/api/bookings/'+booking.id),[booking.id],e=>e.type==='booking');
+function SelectedServiceCase({booking,headingRef}:{booking:any;headingRef:Ref<HTMLHeadingElement>}){
+  const {me}=useMe(), id=String(booking.id);
+  const details=usePrivateRead(async()=>{
+    const row=await get<any>('/api/bookings/'+encodeURIComponent(id));
+    if(String(row?.id)!==id)throw Error('Ответ не относится к выбранному ремонту');
+    return row;
+  },JSON.stringify([me?.id,getSessionEpoch(),id]),e=>e.type==='connection_restored'||e.type==='booking'&&(!e.bookingId||String(e.bookingId)===id));
   const [tab,setTab]=useState<'work'|'client'|'bill'|'chat'|'history'>('work');
   const d=details.data||booking;
   const v=d.vehicle||booking.vehicle;
@@ -465,14 +539,15 @@ function SelectedServiceCase({booking}:{booking:any}){
     ['expected','Ожидаем'],['arrived','Принято'],['diagnostics','Диагностика'],
     ['agreeing','Согласование'],['in_work','В работе'],['ready','К выдаче']
   ];
-  const position=statuses.findIndex(([id])=>id===d.status);
+  const stage=d.status==='waiting_part'?'in_work':d.status;
+  const position=statuses.findIndex(([id])=>id===stage);
   const deliveryState=stoDeliveryState(d.status);
   return <section className="approved-pc-case approved-pc-service-case">
     <header>
-      <div><small>КАРТОЧКА РЕМОНТА · СТО</small><h2>Ремонт №{text(d.number||d.id)} · {text(d.statusName,'Текущий этап')}</h2></div>
+      <div><small>КАРТОЧКА РЕМОНТА · СТО</small><h2 ref={headingRef} className="approved-pc-sto-focus-target" tabIndex={-1}>Ремонт №{text(d.number||d.id)} · {text(d.statusName,'Текущий этап')}</h2></div>
       <span className="approved-pc-stage">{text(d.statusName,'В сервисе')}</span>
     </header>
-    <Tabs active={tab} onChange={id=>setTab(id as typeof tab)} items={[
+    <Tabs label="Разделы выбранного ремонта" active={tab} onChange={id=>setTab(id as typeof tab)} items={[
       ['work','Работа',null],['client','Клиент и ТС',null],['bill','Смета',null],
       ['chat','Чат',null],['history','История',null]
     ]}/>
@@ -492,16 +567,14 @@ function SelectedServiceCase({booking}:{booking:any}){
       <Pane title="Ход ремонта">
         <div className="approved-pc-stage-steps">
           {statuses.map(([id,label],i)=><span key={id}
-            className={d.status===id?'current':position>=0&&position>i?'done':''}>{label}</span>)}
+            aria-current={id===stage?'step':undefined}
+            className={stage===id?'current':position>=0&&position>i?'done':''}>{d.status==='waiting_part'&&id===stage?'Ждём запчасть':label}</span>)}
         </div>
         <p className="approved-pc-caveat">Следующий этап подтверждается в серверной карточке, после проверки прав и состояния ремонта.</p>
       </Pane>
       {deliveryState&&<Pane title={STO_DELIVERY_LABELS[deliveryState]}><p>{STO_DELIVERY_NEXT[deliveryState]}</p>
         {deliveryState==='disputed'&&<a className="approved-pc-small-link" href="#/support">Открыть поддержку →</a>}</Pane>}
-      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>{deliveryState?'Открыть карточку ремонта':'Продолжить ремонт'}</a>
-        <a href={'#/base/car/'+d.id}>Документы и фото</a>
-        {!deliveryState&&<a href={'#/base/car/'+d.id}>Согласовать работы</a>}
-      </div>
+      <div className="approved-pc-case-actions"><a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть карточку ремонта</a></div>
     </>}
     {tab==='client'&&<div className="approved-pc-case-main approved-pc-sto-main">
       <Photo v={v} href={'#/base/car/'+d.id}/><div className="approved-pc-facts">
@@ -523,8 +596,21 @@ function SelectedServiceCase({booking}:{booking:any}){
       <a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть общение по ремонту</a></Pane>}
     {tab==='history'&&<Pane title="История обслуживания"><p>История, фото и изменения этапов доступны в карточке.</p>
       <a className="approved-pc-primary" href={'#/base/car/'+d.id}>Открыть журнал ремонта</a></Pane>}
-    {details.error&&<p className="approved-pc-caveat">Подробности пока не загрузились: {String(details.error?.message||details.error)}</p>}
+    {details.error&&<div role="status" className="approved-pc-caveat">
+      Показан краткий снимок ремонта; подробности не подтверждены.
+      <button type="button" className="approved-pc-retry" disabled={details.loading} onClick={()=>void details.reload()}>Повторить чтение</button>
+    </div>}
   </section>;
+}
+
+function stationArrivalLabel(day:unknown,acceptedClock:unknown){
+  const iso=typeof day==='string'?day.slice(0,10):'';
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(iso)?new Date(iso+'T00:00:00Z'):null;
+  const label=date&&!Number.isNaN(date.valueOf())&&date.toISOString().slice(0,10)===iso
+    ?date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'}):'Дата уточняется';
+  const clock=typeof acceptedClock==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(acceptedClock)
+    ?acceptedClock:'Время уточняется';
+  return label+' · '+clock;
 }
 
 function ServiceDesk(){
@@ -534,46 +620,74 @@ function ServiceDesk(){
 function ServiceDeskAccount(){
   const data=useStationQueue();
   const queueBlocked=data.loading||!!data.error;
-  const [mode,setMode]=useState<'req'|'repair'|'ready'|'done'>('repair');
+  const [mode,setMode]=useState<StoDeskMode>('repair');
   const [chosen,setChosen]=useState('');
-  const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
+  const [delivery,setDelivery]=useState<StoDeskDeliveryFilter>('all');
+  const caseHeading=useRef<HTMLHeadingElement>(null);
+  const focusMove=useRef<{id:string;mode:StoDeskMode;trigger:HTMLButtonElement}|null>(null);
   const g=data.data?.groups;
-  const buckets={req:g?.requests||[],repair:g?.repair||[],ready:g?.ready||[],done:g?.done||[]};
-  const history=useStoRecentHistory<any>(buckets.done,()=>setChosen(''));
-  const list=mode==='ready'?stoDeliveryRows<any>(buckets.ready,delivery):mode==='done'?history.rows:buckets[mode];
-  const selected=list.find((v:any)=>String(v.id)===chosen)||list[0];
   const expected=g?.expected||[];
+  const buckets={req:g?.requests||[],repair:g?.repair||[],ready:g?.ready||[],done:g?.done||[],expected};
+  const history=useStoRecentHistory<any>(buckets.done,()=>setChosen(''));
+  const list=mode==='ready'?stoDeskDeliveryRows<any>(buckets.ready,delivery):mode==='done'?history.rows:buckets[mode];
+  const selected=stoSelectedRow<any>(list,chosen);
+  const moved=chosen&&!selected&&!queueBlocked?stoMovedSelection<any>(buckets,chosen):null;
+  const modeLabels={req:'Входящие',repair:'В ремонте',ready:'Выдача и расчёт',done:'История',expected:'Ожидаем приезд'};
+  useLayoutEffect(()=>{
+    const pending=focusMove.current;
+    if(!pending)return;
+    focusMove.current=null;
+    if(queueBlocked||pending.mode!==mode||String(selected?.id)!==pending.id)return;
+    // An explicit jump removes its own button. A background read never moves focus.
+    if(document.activeElement!==document.body&&document.activeElement!==pending.trigger)return;
+    caseHeading.current?.focus();
+  },[mode,queueBlocked,selected?.id]);
+  const openMovedSection=(next:StoDeskMode,trigger:HTMLButtonElement)=>{
+    focusMove.current={id:chosen,mode:next,trigger};
+    setMode(next);
+    if(next==='ready')setDelivery('all');
+  };
   // A brand-new repair station must complete the real onboarding before its workdesk appears.
   if(data.data && !data.data.center) return <BaseHome />;
-  const card=(b:any)=><RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName,b.statusName)}
+  const card=(b:any)=><RowItem stationQueue key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName,b.statusName)}
       badge={b.statusName} active={selected?.id===b.id} onClick={()=>setChosen(String(b.id))} v={b.vehicle}/>;
   return <main className="approved-pc approved-pc-service">
     <Heading title="СТО / рембаза" roleArt="service" roleIcon="service" description={data.data?.center?.name||'Входящие обращения, ремонт, ожидание и выдача транспорта'}/>
     {g&&<StationQueueFreshness loading={data.loading} error={data.error} checkedAt={data.checkedAt} reload={data.reload}/>}
     {g&&buckets.req.length>0&&mode!=='req'&&<button type="button" className="approved-pc-primary desk-priority-action"
       onClick={()=>{setMode('req');setChosen('')}}>Требуют ответа · {buckets.req.length} →</button>}
-    <Tabs active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
+    <Tabs label="Очереди СТО" active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
       ['req','Входящие',g?buckets.req.length:null],['repair','В ремонте',g?buckets.repair.length:null],
       ['ready','Выдача и расчёт',g?buckets.ready.length:null],['done','История',g?buckets.done.length:null]]}/>
     {!g?<LoadingBlock error={data.error} retry={data.reload}/>:<WorkLayout
       left={<><Pane title={mode==='repair'?'В ремонте':mode==='req'?'Новые обращения':mode==='ready'?'Выдача и расчёт':'История'}>
         {mode==='ready'&&<div className="row" role="group" aria-label="Состояние выдачи и расчёта">
-          {STO_DELIVERY_STATES.map(state=><button key={state} type="button" className="chip" aria-pressed={delivery===state}
-            onClick={()=>{setDelivery(state);setChosen('')}}>{STO_DELIVERY_LABELS[state]} · {stoDeliveryRows<any>(buckets.ready,state).length}</button>)}
+          {(['all',...STO_DELIVERY_STATES] as const).map(state=><button key={state} type="button" className="chip" aria-pressed={delivery===state}
+            onClick={()=>{setDelivery(state);setChosen('')}}>{state==='all'?'Все':STO_DELIVERY_LABELS[state]} · {stoDeskDeliveryRows<any>(buckets.ready,state).length}</button>)}
         </div>}
         {mode==='done'&&history.controls}
-        {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':'Заявок в этом разделе нет.'}</Empty>}</Pane>
+        {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':mode==='ready'&&delivery!=='all'?'В выбранном состоянии выдачи заявок нет.':'Заявок в этом разделе нет.'}</Empty>}
+        {mode==='ready'&&delivery!=='all'&&!list.length&&buckets.ready.length>0&&<button className="btn ghost small" type="button" onClick={()=>{setDelivery('all');setChosen('')}}>Показать все заявки выдачи и расчёта</button>}</Pane>
         <Pane title={'Ожидаем приезд · '+expected.length}>{expected.map((b:any)=>
-          <RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName)} v={b.vehicle}
+          <RowItem stationQueue key={b.id} label={vehicleLabel(b.vehicle)}
+            info={[b.needName,stationArrivalLabel(b.whenDay,b.acceptTime)].filter(Boolean).join(' · ')} v={b.vehicle}
             href={'#/base/car/'+b.id} badge={text(b.statusName,'Ожидаем')}/>)}
           {!expected.length&&<Empty>Подтверждённых приездов сейчас нет.</Empty>}
         </Pane></>}
-      center={selected?(mode==='req'
-       ?<section className="approved-pc-case approved-pc-service-case"><header><div><small>ВХОДЯЩЕЕ ОБРАЩЕНИЕ</small><h2>Новая заявка · {vehicleLabel(selected.vehicle)}</h2></div>
+      center={chosen&&!selected?<Pane title="Выбранная запись">
+        {queueBlocked?<p role="status">Проверяем актуальное состояние выбранной записи.</p>:moved?<><p role="status">Выбранная запись{moved.row.number!=null?' №'+moved.row.number:''} теперь в разделе «{modeLabels[moved.mode]}».</p>
+          {moved.mode==='expected'&&<p>{stationArrivalLabel(moved.row.whenDay,moved.row.acceptTime)}</p>}
+          {moved.mode!=='req'&&<a className="approved-pc-primary approved-pc-sto-moved-link" href={'#/base/car/'+moved.row.id}>Открыть выбранную запись →</a>}
+          {moved.mode!=='done'&&moved.mode!=='expected'&&<button type="button" className="btn ghost small" onClick={e=>{
+            if(moved.mode!=='done'&&moved.mode!=='expected')openMovedSection(moved.mode,e.currentTarget);
+          }}>Перейти в раздел «{modeLabels[moved.mode]}»</button>}</>:<p role="status">Выбранная запись больше не доступна в этой выдаче. Выберите другую явно.</p>}
+        <button type="button" className="btn ghost small" onClick={()=>setChosen('')}>Снять выбор</button>
+      </Pane>:selected?(mode==='req'
+       ?<section className="approved-pc-case approved-pc-service-case"><header><div><small>ВХОДЯЩЕЕ ОБРАЩЕНИЕ</small><h2 ref={caseHeading} className="approved-pc-sto-focus-target" tabIndex={-1}>Новая заявка · {vehicleLabel(selected.vehicle)}</h2></div>
           <span className="approved-pc-stage">{text(selected.statusName,'Ожидает ответа')}</span></header>
           <RequestCard key={selected.id} b={selected} onDone={data.reload} blocked={queueBlocked} canRespond={data.canUseQueue}/></section>
-       :<SelectedServiceCase key={selected.id} booking={selected}/>):<Pane title="Рабочий стол рембазы"><Empty>Выберите машину слева или откройте новые обращения.</Empty>
-        <a href="#/base/inbox" className="approved-pc-primary">Входящие заявки</a></Pane>}
+       :<SelectedServiceCase key={selected.id} booking={selected} headingRef={caseHeading}/>):<Pane title="Рабочий стол рембазы"><Empty>Выберите машину слева или откройте новые обращения.</Empty>
+        {mode==='ready'&&buckets.ready.length>0?<button type="button" className="btn ghost small" onClick={()=>{setDelivery('all');setChosen('')}}>Показать все заявки выдачи и расчёта</button>:<a href="#/base/inbox" className="approved-pc-primary">Входящие заявки</a>}</Pane>}
       right={<><Calendar kind="service" items={[...expected,...buckets.repair]}/><Pane title="Управление"><StationAvailability/>
         <a className="approved-pc-small-link" href="#/base/money">Финансы СТО →</a></Pane><Bot message="Помогу с ремонтом, запчастями и заявками."/></>}/>}
   </main>;
@@ -604,16 +718,17 @@ function InsuranceProposals({requestId}:{requestId:string}){
 /** Only a response for the current authorized partner queue page may be rendered. */
 function usePcPartnerPage(path:string,scope:string,enabled:boolean){
   const [revision,setRevision]=useState(0);
-  const key=scope+':'+path+':'+revision;
-  const [result,setResult]=useState<{key:string;data:ServiceQueuePage<any>|null;error:string}>({key:'',data:null,error:''});
+  const readScope=JSON.stringify([scope,path]);
+  const key=JSON.stringify([readScope,revision]);
+  const [result,setResult]=useState<{key:string;scope:string;data:ServiceQueuePage<any>|null;error:string}>({key:'',scope:'',data:null,error:''});
   const reload=()=>setRevision(n=>n+1);
   useEffect(()=>{
     let live=true;
     if(enabled)void get<unknown>(path).then(value=>{
       const data=readQueueForPath<any>(value,path);
       if(!data)throw Error('Некорректный ответ от сервера');
-      if(live)setResult({key,data,error:''});
-    }).catch(e=>{if(live)setResult({key,data:null,error:e instanceof Error?e.message:'Не удалось получить сведения'});});
+      if(live)setResult({key,scope:readScope,data,error:''});
+    }).catch(e=>{if(live)setResult({key,scope:readScope,data:null,error:e instanceof Error?e.message:'Не удалось получить сведения'});});
     return ()=>{live=false;};
   },[key,enabled]);
   useEffect(()=>{
@@ -621,6 +736,7 @@ function usePcPartnerPage(path:string,scope:string,enabled:boolean){
     return onEvent(e=>{if(e.type==='vehicle_service'||e.type==='connection_restored')reload();});
   },[enabled,scope]);
   return {data:enabled&&result.key===key?result.data:null,
+    pendingData:enabled?pendingQueueSnapshot(result,readScope,key):null,
     error:enabled&&result.key===key?result.error:'',reload};
 }
 
@@ -633,25 +749,58 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
   const [mode,setMode]=useState<InsuranceQueueGroup | 'all'>(inspection ? 'active' : 'action');
   const [chosen,setChosen]=useState('');
   const [page,setPage]=useState(1);
+  const resultsHeading=useRef<HTMLHeadingElement>(null);
+  const selectedHeading=useRef<HTMLHeadingElement>(null);
+  const pendingRetryFocus=useRef(false);
+  const pendingCaseFocus=useRef<{mode:'active'|'all';id:string;trigger:HTMLButtonElement}|null>(null);
   const allowed=!!me?.roles.some(role=>role==='insurer'||(inspection&&role==='inspection_operator'));
   const path=queuePath(inspection?'/api/insurer/inspections':'/api/insurer/requests',
     mode==='all'?'all':mode==='closed'?'history':'active',page,'',
     inspection?{}:mode==='action'?{group:'action'}:mode==='active'?{group:'working'}:{});
   const queue=usePcPartnerPage(path,(me?.id??'signed-out')+':'+accountMode,allowed);
-  const source={data:queue.data?.items??null,error:queue.error,reload:queue.reload};
+  const checking=queue.pendingData!==null;
+  const totals=queue.data??queue.pendingData;
+  const source={data:totals?.items??null,error:queue.error,reload:queue.reload};
   const items=source.data??[];
-  const totals=queue.data;
   const totalFor=(id:InsuranceQueueGroup|'all')=>!totals?null:
     id==='closed'?totals.history:id==='all'?totals.active+totals.history:
     id==='action'?totals.action:inspection?totals.active:totals.working;
   const count=totalFor(mode)??0;
   const pages=totals?pageCount(count,totals.pageSize):1;
-  const changePage=(next:number)=>{setPage(next);setChosen('');};
+  const changePage=(next:number)=>{
+    pendingRetryFocus.current=false;pendingCaseFocus.current=null;setPage(next);setChosen('');
+  };
+  const findSelected=(next:'active'|'all',trigger:HTMLButtonElement)=>{
+    pendingRetryFocus.current=false;
+    pendingCaseFocus.current={mode:next,id:chosen,trigger};
+    setMode(next);setPage(1);
+  };
+  const retry=()=>{pendingRetryFocus.current=true;queue.reload();};
+  useEffect(()=>{
+    if(!queue.data||!pendingRetryFocus.current)return;
+    pendingRetryFocus.current=false;
+    const active=document.activeElement;
+    if(active===document.body||active===null||active===resultsHeading.current)resultsHeading.current?.focus();
+  },[queue.data]);
   const stageLabel = (o:any) => insurancePresentation(o.insurance_stage,o.status,'partner').label;
   const filters:[InsuranceQueueGroup | 'all',string][] = inspection
     ? [['active','Осмотры в работе'],['closed','История']]
     : [['action','Требуют действий'],['active','В работе'],['all','Все'],['closed','История']];
-  const selected=items.find(o=>String(o.id)===chosen)||items[0];
+  const selected=partnerPcSelected(items,chosen);
+  const selectedId=selected?String(selected.id):'';
+  useLayoutEffect(()=>{
+    const pending=pendingCaseFocus.current;
+    if(!pending)return;
+    if(!allowed||pending.id!==chosen||pending.mode!==mode){pendingCaseFocus.current=null;return;}
+    if(!queue.data&&!queue.error)return;
+    pendingCaseFocus.current=null;
+    const active=document.activeElement;
+    if(active!==document.body&&active!==pending.trigger)return;
+    const target=queue.data&&selectedId===pending.id?selectedHeading.current:resultsHeading.current;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center',behavior:'instant'});
+  },[allowed,chosen,mode,queue.data,queue.error,selectedId]);
+  const missingSelection=!!source.data&&!!chosen&&!selected;
   const both=me?.roles.includes('insurer')&&me?.roles.includes('inspection_operator');
   return <main className="approved-pc approved-pc-insurance">
     <Heading title={inspection?'Оператор техосмотра':'Страховой партнёр'}
@@ -663,35 +812,48 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
       <a className={inspection?'selected':''} href="#/as/inspection">Техосмотр</a></div>}
     <Tabs items={filters.map(([id,label])=>[id,label,totalFor(id)])} active={mode} onChange={id=>{setMode(id as typeof mode);changePage(1)}}/>
     <WorkLayout left={<Pane title={inspection?'Назначенные осмотры':'Страховые заявки'}>
-      {totals&&<div className="row" role="group" aria-label={inspection?"Страницы техосмотров":"Страницы страховых заявок"}>
+      <h3 ref={resultsHeading} className="approved-pc-partner-focus-target" tabIndex={-1}>Результаты · страница {page}</h3>
+      {checking&&<p role="status">Проверяем назначения. Действия по делу доступны после подтверждения.</p>}
+      {(totals||page>1)&&<div className="row" role="group" aria-label={inspection?"Страницы техосмотров":"Страницы страховых заявок"}>
         <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>changePage(page-1)}>Назад</button>
-        <span>Страница {page} из {pages} · Всего: {count}</span>
-        <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>changePage(page+1)}>Далее</button>
-        {page>pages&&<button type="button" className="btn ghost small" onClick={()=>changePage(pages)}>К последней странице</button>}
+        <span>{totals?'Страница '+page+' из '+pages+' · Всего: '+count:'Страница '+page+' · число страниц уточняется'}</span>
+        <button type="button" className="btn ghost small" disabled={!totals||page>=pages} onClick={()=>changePage(page+1)}>Далее</button>
+        {!totals&&page>2&&<button type="button" className="btn ghost small" onClick={()=>changePage(1)}>К первой странице</button>}
+        {totals&&page>pages&&<button type="button" className="btn ghost small" onClick={()=>changePage(pages)}>К последней странице</button>}
       </div>}
-      {!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:items.length?items.map((o:any)=>
+      {!source.data?<LoadingBlock error={source.error} retry={retry}/>:items.length?items.map((o:any)=>
         <RowItem key={o.id} label={(inspection?'ТО ':'Полис ')+vehicleLabel(o)} info={text(o.comment)}
-          active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={inspection ? inspectionStatusLabel(o.status) : stageLabel(o)} v={o}/>)
+          active={selected?.id===o.id} controls="partner-pc-selected-case" onClick={()=>{pendingCaseFocus.current=null;setChosen(String(o.id));}} badge={inspection ? inspectionStatusLabel(o.status) : stageLabel(o)} v={o}/>)
         :<Empty>{!inspection && mode==='active' ? 'Нет заявок в работе.' : 'Назначенных заявок в выбранном разделе нет.'}</Empty>}
     </Pane>}
-    center={selected?<section className="approved-pc-case">
-      <header><div><small>{inspection?'ДЕЛО ТЕХОСМОТРА':'СТРАХОВОЕ ДЕЛО'}</small><h2 title={String(selected.id)}>№{partnerCaseDisplayNumber(selected)}</h2></div>
+    center={<div id="partner-pc-selected-case">{selected?<section className="approved-pc-case">
+      <header><div><small>{inspection?'ДЕЛО ТЕХОСМОТРА':'СТРАХОВОЕ ДЕЛО'}</small><h2 ref={selectedHeading} className="approved-pc-partner-focus-target" tabIndex={-1} title={String(selected.id)}>№{partnerCaseDisplayNumber(selected)}</h2></div>
         <span className="approved-pc-stage">{inspection ? inspectionStatusLabel(selected.status) : stageLabel(selected)}</span></header>
       <div className="approved-pc-case-main"><Photo v={selected}/><div className="approved-pc-facts">
-        <h3>{vehicleLabel(selected)}</h3><p><b>Клиент:</b> {text(selected.client_name||selected.client?.name)}</p>
-        <p><b>VIN:</b> {text(selected.vin)}</p><p><b>Заявка:</b> {text(selected.comment,'Детали внутри дела')}</p>
+        <h3>{vehicleLabel(selected)}</h3>
+        {inspection?<><p><b>Клиент:</b> {text(selected.client_name||selected.client?.name)}</p><p><b>VIN:</b> {text(selected.vin)}</p></>:<>
+          <p><b>Госномер:</b> {text(selected.plate,'Не указан')}</p>
+          <p><b>Срок полиса:</b> {partnerPcPolicyExpiry(selected.policy_expires_on)??'Не указан'}</p>
+          <p className="approved-pc-caveat">Данные клиента и VIN проверяются в доступной карточке дела.</p>
+        </>}
+        <p><b>Заявка:</b> {text(selected.comment,'Детали внутри дела')}</p>
       </div></div>
-      {inspection?<><Pane title="Этапы осмотра"><p>Заявка → Назначение → Проверка → Фиксация результата</p>
+      {checking?<p>Проверяем актуальность выбранного дела…</p>:inspection?<><Pane title="Этапы осмотра"><p>Заявка → Назначение → Проверка → Фиксация результата</p>
         <p>Отметка о выполнении не является выдачей диагностической карты и не направляет её в ЕАИСТО.</p></Pane>
-        <a className="approved-pc-primary" href={"#/inspections/"+encodeURIComponent(String(selected.id))}>Открыть рабочую обработку осмотра</a></>
+        <a className="approved-pc-primary approved-pc-inspection-open" href={"#/inspections/"+encodeURIComponent(String(selected.id))}>Открыть рабочую обработку осмотра</a></>
       :<><InsuranceProposals requestId={String(selected.id)}/>
-        <a className="approved-pc-primary" href={'#/insurance/request/'+selected.id}>Открыть дело, варианты и переписку</a></>}
+        <a className="approved-pc-primary approved-pc-insurance-open" href={'#/insurance/request/'+selected.id}>Открыть дело, варианты и переписку</a></>}
     </section>:<Pane title={inspection?'Техосмотры':'Страхование'}
       className={source.data ? 'approved-pc-insurance-empty-visual' : ''}>
-      {!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:<Empty>Пока нет открытого дела. Новые назначенные заявки появятся здесь.</Empty>}
-    </Pane>}
-    right={<>{inspection?<Pane title="Календарь"><p className="approved-pc-caveat">Расписание визитов пока не подключено. Назначение осмотра оператору не означает запись на определённую дату.</p></Pane>:<><Calendar kind="insurance" items={items}/><p className="approved-pc-caveat">Календарь показывает только дела текущей страницы, а не все назначенные заявки.</p></>}<Pane title="Документы и следующее действие"><p>Проверяйте полноту документов в карточке выбранного дела.</p>
-      {selected&&!inspection&&<a className="approved-pc-small-link" href={'#/insurance/request/'+selected.id}>Документы и предложения →</a>}
+      {!source.data?<LoadingBlock error={source.error} retry={retry}/>:missingSelection?<div className="stack" role="status">
+        <p>Выбранное дело больше не находится на этой странице. Оно могло перейти в другой раздел или стать недоступным. Другое дело не выбрано автоматически.</p>
+        {!inspection&&mode!=='active'&&<button type="button" className="btn ghost small" onClick={event=>findSelected('active',event.currentTarget)}>Найти выбранное дело в работе</button>}
+        {!inspection&&mode!=='all'&&<button type="button" className="btn ghost small" onClick={event=>findSelected('all',event.currentTarget)}>Проверить все назначенные дела</button>}
+        <p>Можно явно выбрать другую строку списка.</p>
+      </div>:<Empty>Пока нет открытого дела. Новые назначенные заявки появятся здесь.</Empty>}
+    </Pane>}</div>}
+    right={<>{inspection?<Pane title="Календарь"><p className="approved-pc-caveat">Расписание визитов пока не подключено. Назначение осмотра оператору не означает запись на определённую дату.</p></Pane>:<Pane title="Календарь"><p className="approved-pc-caveat">Расписание страховых дел пока не подключено. Дата подачи заявки и срок полиса не являются датой визита.</p></Pane>}<Pane title="Документы и следующее действие"><p>Проверяйте полноту документов в карточке выбранного дела.</p>
+      {selected&&!inspection&&!checking&&<a className="approved-pc-small-link" href={'#/insurance/request/'+selected.id}>Документы и предложения →</a>}
       {inspection&&<p className="approved-pc-caveat">Официальные карты/ЕАИСТО пока не подключены.</p>}
       </Pane><Bot message={inspection?'Помогу с порядком осмотра и документами.':'Помогу со страховым делом и документами.'}/></>}/>
   </main>;

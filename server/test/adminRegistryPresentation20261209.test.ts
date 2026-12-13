@@ -7,8 +7,9 @@ test('normalized filter identity ignores trim and order but not substantive chan
   assert.ok(registryDateError('2026-12-10','2026-12-09'));
   assert.equal(registryDateError('2026-12-09','2026-12-09'),'');
 });
-test('tag limit applies after exact deduplication',()=>{
+test('tag limit applies after case-insensitive deduplication',()=>{
   assert.deepEqual(registryTags(Array(13).fill('VIP').join(', ')),{tags:['VIP'],error:''});
+  assert.deepEqual(registryTags('Срочно, срочно, СРОЧНО, VIP, vip'),{tags:['Срочно','VIP'],error:''});
   assert.ok(registryTags(Array.from({length:13},(_,i)=>'tag'+i).join(',')).error);
 });
 test('registry page must echo requested page and size',()=>{

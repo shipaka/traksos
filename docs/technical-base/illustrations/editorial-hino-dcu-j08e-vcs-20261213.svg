@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 450" role="img" aria-labelledby="title detail">
+<title id="title">Hino: где искать код конкретного блока</title><desc id="detail">DCU по томам заводского руководства или отдельным бюллетеням. J08E, VCS и гибрид не объединяются.</desc>
+<rect width="320" height="450" rx="18" fill="#121d2c"/>
+<g font-family="system-ui,sans-serif">
+<text x="16" y="33" fill="#fff" font-size="21" font-weight="750">Hino · найдите раздел</text>
+<text x="16" y="56" fill="#c6d6e5" font-size="13">Блок → издание → точный код</text>
+<rect x="14" y="73" width="292" height="68" rx="11" fill="#23374d"/><rect x="21" y="85" width="4" height="43" rx="2" fill="#ffb67b"/>
+<text x="34" y="97" fill="#ffb67b" font-size="15" font-weight="710">1. DCU · руководство</text><text x="34" y="120" fill="#f3f6fa" font-size="13">Тома 2/4 и 3/4 · 31 карточка</text>
+<rect x="14" y="151" width="292" height="68" rx="11" fill="#23374d"/><rect x="21" y="163" width="4" height="43" rx="2" fill="#a5d9ff"/>
+<text x="34" y="175" fill="#a5d9ff" font-size="15" font-weight="710">2. DCU · бюллетени Hino</text><text x="34" y="198" fill="#f3f6fa" font-size="13">8 карточек · отдельно от главы 5</text>
+<rect x="14" y="229" width="292" height="68" rx="11" fill="#23374d"/><rect x="21" y="241" width="4" height="43" rx="2" fill="#a6e4cc"/>
+<text x="34" y="253" fill="#a6e4cc" font-size="15" font-weight="710">3. Двигатель J08E</text><text x="34" y="276" fill="#f3f6fa" font-size="13">7 карточек · не переносить в J05E</text>
+<rect x="14" y="307" width="292" height="68" rx="11" fill="#23374d"/><rect x="21" y="319" width="4" height="43" rx="2" fill="#e1c0ff"/>
+<text x="34" y="331" fill="#e1c0ff" font-size="15" font-weight="710">4. VCS и гибрид раздельно</text><text x="34" y="354" fill="#f3f6fa" font-size="13">P161F · P0A78 (монитор TC15)</text>
+<text x="17" y="406" fill="#ffcc7c" font-size="13">48 карточек с указателями.</text>
+<text x="17" y="429" fill="#aebed0" font-size="12">Навигация, не схема подключения.</text>
+</g></svg>

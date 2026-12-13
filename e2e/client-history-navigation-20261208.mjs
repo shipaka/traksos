@@ -83,11 +83,185 @@ try{
         await active(routes[0]);
         await page.goForward();
         await active(routes[1]);
+        // CAL-01: read-only long history; back and reload restore a link-relative position.
+        const scrollRows=Array.from({length:28},(_,i)=>({
+          id:'79010000-0000-4000-8000-'+String(i+1).padStart(12,'0'),
+          number:9500+i,service:'electric',description:'Учебный архив '+i,
+          created_at:new Date(Date.UTC(2026,11,1,i)).toISOString(),status:'completed',payment_method:'cash'
+        }));
+        const scrollOrders='**/api/orders?as=client',scrollBookings='**/api/bookings',scrollClaims='**/api/warranty-claims';
+        const mockOrders=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({json:scrollRows});};
+        const mockBookings=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({json:[]});};
+        let claimsUnavailable=false;
+        let requestRetry,finishRetry;
+        const retryRequested=new Promise(resolve=>{requestRetry=resolve;});
+        const retryPending=new Promise(resolve=>{finishRetry=resolve;});
+        let holdNextClaimsRead=false;
+        const mockClaims=async r=>{
+          assert.equal(r.request().method(),'GET');
+          if(holdNextClaimsRead){
+            holdNextClaimsRead=false;requestRetry();
+            await retryPending;
+            // The earlier page is gone by the time the retry is released.
+            await r.fulfill({status:503,json:{error:'Учебная временная ошибка'}}).catch(error=>{
+              if(!/Target.*closed|Invalid InterceptionId/i.test(String(error)))throw error;
+            });
+            return;
+          }
+          if(claimsUnavailable)return r.fulfill({status:503,json:{error:'Учебная временная ошибка'}});
+          await new Promise(resolve=>setTimeout(resolve,200));
+          return r.fulfill({json:[{id:'fixture-claim',number:1,orderNumber:9500,status:'reviewing'}]});
+        };
+        const targetId=scrollRows[13].id;
+        const detailPattern='**/api/orders/'+targetId;
+        const mockDetail=r=>{assert.equal(r.request().method(),'GET');return r.fulfill({status:404,json:{error:'Учебная карточка'}});};
+        await context.route(scrollOrders,mockOrders);
+        await context.route(scrollBookings,mockBookings);
+        await context.route(scrollClaims,mockClaims);
+        await context.route(detailPattern,mockDetail);
+        await page.goto(base+'/#/orders/history');
+        await active(routes[0]);
+        const target=page.locator('a[href="#/order/'+targetId+'"]');
+        await target.waitFor();
+        await page.getByText('Претензия №1 · заявка №9500',{exact:true}).waitFor();
+        await target.evaluate(a=>window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-190,behavior:'instant'}));
+        const top=await target.evaluate(a=>a.getBoundingClientRect().top);
+        assert.ok(await page.evaluate(()=>window.scrollY)>100,'fixture must scroll');
+        // A direct reload with no previously opened detail must work too.
+        await page.reload({waitUntil:'domcontentloaded'});
+        await active(routes[0]);
+        await page.waitForFunction(({id,top})=>{
+          const a=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top});
+        // Hit-test the point that is on screen now. A locator click can
+        // auto-scroll before input on an otherwise visible archive card.
+        const hit=await target.evaluate(a=>{
+          const rect=a.getBoundingClientRect(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+          return {x,y,inside:a.contains(document.elementFromPoint(x,y))};
+        });
+        assert.ok(hit.inside,'archive card must be the visible interaction target');
+        await page.mouse.click(hit.x,hit.y);
+        await page.waitForURL(url=>url.hash==='#/order/'+targetId);
+        await page.goBack();
+        await active(routes[0]);
+        await target.waitFor();
+        await page.waitForFunction(({id,top})=>{
+          const a=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top});
+        // Move before reloading to prove F5 stores the current position, not the old click.
+        await target.evaluate(a=>window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-260,behavior:'instant'}));
+        const reloadTop=await target.evaluate(a=>a.getBoundingClientRect().top);
+        await page.reload({waitUntil:'domcontentloaded'});
+        await active(routes[0]);
+        await page.waitForFunction(({id,top})=>{
+          const a=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        // Force a real DOM reflow after F5, not another scroll. Suppress
+        // native CSS scroll anchoring so the app's own hold is exercised.
+        await target.evaluate(a=>{
+          document.documentElement.style.overflowAnchor='none';
+          const panel=a.closest('main').querySelector('[aria-label="Мои претензии"]');
+          panel.style.paddingBottom='144px';
+        });
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        // Move deliberately, then reflow again. The hold must not fight it.
+        await page.mouse.move(Math.floor(width*0.65),400);
+        await page.mouse.wheel(0,150);
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)>60;
+        },{id:targetId,top:reloadTop});
+        await target.evaluate(a=>a.closest('main').querySelector('[aria-label="Мои претензии"]').style.paddingBottom='196px');
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        assert.ok(Math.abs(await target.evaluate(a=>a.getBoundingClientRect().top)-reloadTop)>30,'Late layout stole manual scroll');
+        console.log('PASS CAL-01 late layout and deliberate scroll',role,width);
+        // End the synthetic layout/scroll experiment before starting the independent
+        // claims fixture. Its actual reload while the retry is pending remains immediate.
+        await target.evaluate(a=>{
+          a.closest('main').querySelector('[aria-label="Мои претензии"]').style.removeProperty('padding-bottom');
+          document.documentElement.style.removeProperty('overflow-anchor');
+        });
+        await target.evaluate(async(a,top)=>{
+          // Cancel any remaining wheel motion, then wait for a real scroll delivery
+          // and confirm the unchanged anchor for consecutive animation frames.
+          const y=window.scrollY+a.getBoundingClientRect().top-top;
+          window.scrollTo({top:y,behavior:'instant'});
+          for(let i=0;i<3;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
+        },reloadTop);
+        const preparedTop=await target.evaluate(a=>a.getBoundingClientRect().top);
+        assert.ok(Math.abs(preparedTop-reloadTop)<6,
+          'claims fixture must start at the settled archive anchor: '+JSON.stringify({role,width,preparedTop,reloadTop}));
+        // When only the independent claims panel is retrying, the existing
+        // orders are still readable and an immediate reload must save their anchor.
+        claimsUnavailable=true;
+        await page.reload({waitUntil:'domcontentloaded'});
+        await active(routes[0]);
+        const retryClaims=page.getByRole('button',{name:'Повторить загрузку претензий'});
+        await retryClaims.waitFor();
+        // The error button can appear one frame before the existing archive
+        // anchor has replayed. Start the new retry from a restored archive.
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        holdNextClaimsRead=true;
+        try{
+          await retryClaims.click();
+          await retryClaims.waitFor({state:'hidden',timeout:5000});
+          await retryRequested;
+          const beforeF5=await target.evaluate(a=>{
+            window.scrollTo({top:window.scrollY+a.getBoundingClientRect().top-320,behavior:'instant'});
+            const token=history.state?.traksosArchiveEntry20261211;
+            let cached;
+            try{cached=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+            return {top:a.getBoundingClientRect().top,y:window.scrollY,
+              viewport:innerHeight,viewportOffset:visualViewport?.offsetTop,
+              saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href===a.getAttribute('href')}:null};
+          });
+          const whileRetryTop=beforeF5.top;
+          assert.ok(Math.abs(whileRetryTop-320)<6,'fixture must move before F5');
+          const archiveGeometry=()=>page.evaluate(id=>{
+            const row=document.querySelector('a[href="#/order/'+id+'"]');
+            const token=history.state?.traksosArchiveEntry20261211;
+            let cached;
+            try{cached=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+            return {y:window.scrollY,top:row?.getBoundingClientRect().top,
+              viewport:innerHeight,viewportOffset:visualViewport?.offsetTop,
+              scrollHeight:document.documentElement.scrollHeight,
+              saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href==='#/order/'+id}:null};
+          },targetId);
+          await page.reload({waitUntil:'domcontentloaded'});
+          await active(routes[0]);
+          await retryClaims.waitFor();
+          try{
+            await page.waitForFunction(({id,top})=>{
+              const a=document.querySelector('a[href="#/order/'+id+'"]');
+              return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
+            },{id:targetId,top:whileRetryTop});
+          }catch(error){
+            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,afterF5:await archiveGeometry()}));
+            throw error;
+          }
+          console.log('PASS CAL-01 reload during claims retry',role,width);
+        }finally{finishRetry();}
+        await context.unroute(scrollOrders,mockOrders);
+        await context.unroute(scrollBookings,mockBookings);
+        await context.unroute(scrollClaims,mockClaims);
+        await context.unroute(detailPattern,mockDetail);
+        await page.getByRole('tab',{name:routes[1][1]}).click();
+        await active(routes[1]);
+        console.log('PASS client history back and reload position',role,width);
         // The API contract is also exercised through actual cancellation in server tests.
         // Here fixed rows isolate presentation: a cancelled appointment is never active.
         const day='2026-12-15', calendarHash='#/orders/calendar/'+day+'/day';
         const cards=[
-          {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd401',number:8401,requested_time:'11:00',confirmed_time:'12:00'},
+          {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd401',number:8401,requested_time:'11:00',confirmed_time:'12:00',cancelled_at:'2026-12-14T21:15:00Z'},
           {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd402',number:8402,requested_time:'11:30',confirmed_time:null},
           {id:'a6fe6fbc-9ae3-42b0-92a5-827899acd403',number:8403,requested_time:null,confirmed_time:null},
         ].map(x=>({...x,kind:'service',service:'electric',brand:'DAF',model:'XF',day,confirmation:'cancelled'}));
@@ -106,6 +280,8 @@ try{
           const row=page.locator(`a[href="#/booking/${card.id}"]`);
           await row.getByText(label,{exact:true}).waitFor();
           await row.getByText('Отменено',{exact:true}).waitFor();
+          if(card.cancelled_at)await row.getByText(/^Отмена: 15 дек[., ]+00:15 \(МСК\)$/).waitFor();
+          else await row.getByText('Время отмены не зафиксировано',{exact:true}).waitFor();
           assert.equal(await row.locator('.pill.good').count(),0);
           if(card.confirmed_time)assert.doesNotMatch(await row.innerText(),/11:00|Желаемое время/);
         }

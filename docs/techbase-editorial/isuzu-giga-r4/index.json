@@ -1,0 +1,552 @@
+{
+  "publication": "blocked",
+  "scope": "editorial archive lookup only; no model years or ECU aliases inferred",
+  "archive": "mini-diagnostic/docs/research-data/isuzu-giga-6wg1-6uz1-r4-20261207.json",
+  "counts": {
+    "6uz1-coverage": 17,
+    "6wg1-coverage": 17,
+    "6wg1-manual": 88,
+    "euro6-coverage": 16
+  },
+  "groups": [
+    {
+      "branch": "6uz1-coverage",
+      "node": "aftertreatment",
+      "archiveIds": [
+        "giga6uz:SCR"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "body",
+      "archiveIds": [
+        "giga6uz:BCM"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "brakes",
+      "archiveIds": [
+        "giga6uz:ABS 6",
+        "giga6uz:EBS",
+        "giga6uz:EBS 5",
+        "giga6uz:EBS 5.X",
+        "giga6uz:EBS 5X GEN"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "engine",
+      "archiveIds": [
+        "giga6uz:6UZ1 K-Line",
+        "giga6uz:6UZ1-TC CAN"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "gearbox",
+      "archiveIds": [
+        "giga6uz:AMT Smoother G CAN",
+        "giga6uz:AMT Smoother G K-Line"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "instrument",
+      "archiveIds": [
+        "giga6uz:Meter"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "safety",
+      "archiveIds": [
+        "giga6uz:Camera VAT",
+        "giga6uz:LDWS/VAT",
+        "giga6uz:SRS CAN"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "speed",
+      "archiveIds": [
+        "giga6uz:Speed control"
+      ]
+    },
+    {
+      "branch": "6uz1-coverage",
+      "node": "start-stop",
+      "archiveIds": [
+        "giga6uz:ISS"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "aftertreatment",
+      "archiveIds": [
+        "giga6wg:SCR"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "body",
+      "archiveIds": [
+        "giga6wg:BCM"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "brakes",
+      "archiveIds": [
+        "giga6wg:ABS 6",
+        "giga6wg:EBS"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "climate",
+      "archiveIds": [
+        "giga6wg:HVAC"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "engine",
+      "archiveIds": [
+        "giga6wg:6WG1 RS232",
+        "giga6wg:6WG1-TC CAN",
+        "giga6wg:6WG1-TC K-Line"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "gearbox",
+      "archiveIds": [
+        "giga6wg:AMT Smoother G CAN",
+        "giga6wg:AMT Smoother G K-Line"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "network",
+      "archiveIds": [
+        "giga6wg:FMS CAN Converter"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "safety",
+      "archiveIds": [
+        "giga6wg:SRS CAN"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "speed",
+      "archiveIds": [
+        "giga6wg:Speed control"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "start-stop",
+      "archiveIds": [
+        "giga6wg:ISS"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "suspension",
+      "archiveIds": [
+        "giga6wg:Cabin suspension",
+        "giga6wg:ECS"
+      ]
+    },
+    {
+      "branch": "6wg1-coverage",
+      "node": "telematics",
+      "archiveIds": [
+        "giga6wg:Mimamori"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "airflow",
+      "archiveIds": [
+        "6wg1-manual:P0101",
+        "6wg1-manual:P0102",
+        "6wg1-manual:P0103"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "boost",
+      "archiveIds": [
+        "6wg1-manual:P0045",
+        "6wg1-manual:P0234",
+        "6wg1-manual:P0237",
+        "6wg1-manual:P0238",
+        "6wg1-manual:P0299"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "brake",
+      "archiveIds": [
+        "6wg1-manual:P0571",
+        "6wg1-manual:U0121"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "cooling",
+      "archiveIds": [
+        "6wg1-manual:P0217"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "ecu",
+      "archiveIds": [
+        "6wg1-manual:P0601",
+        "6wg1-manual:P0602",
+        "6wg1-manual:P0604",
+        "6wg1-manual:P0606",
+        "6wg1-manual:P060B",
+        "6wg1-manual:P1621"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "egr",
+      "archiveIds": [
+        "6wg1-manual:P0401",
+        "6wg1-manual:P0404",
+        "6wg1-manual:P0409",
+        "6wg1-manual:P1404",
+        "6wg1-manual:P140A",
+        "6wg1-manual:P140B",
+        "6wg1-manual:P140C"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "exhaust",
+      "archiveIds": [
+        "6wg1-manual:P0477",
+        "6wg1-manual:P0478",
+        "6wg1-manual:P244A",
+        "6wg1-manual:P244B",
+        "6wg1-manual:P2454",
+        "6wg1-manual:P2455"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "idle",
+      "archiveIds": [
+        "6wg1-manual:P256A"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "injector",
+      "archiveIds": [
+        "6wg1-manual:P0201",
+        "6wg1-manual:P0202",
+        "6wg1-manual:P0203",
+        "6wg1-manual:P0204",
+        "6wg1-manual:P0205",
+        "6wg1-manual:P0206",
+        "6wg1-manual:P1261",
+        "6wg1-manual:P1262",
+        "6wg1-manual:P2146",
+        "6wg1-manual:P2149"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "lamp",
+      "archiveIds": [
+        "6wg1-manual:P0650",
+        "6wg1-manual:P1664"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "network",
+      "archiveIds": [
+        "6wg1-manual:U0073",
+        "6wg1-manual:U0110"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "overspeed",
+      "archiveIds": [
+        "6wg1-manual:P0219"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "pedal",
+      "archiveIds": [
+        "6wg1-manual:P2122",
+        "6wg1-manual:P2123",
+        "6wg1-manual:P2127",
+        "6wg1-manual:P2128",
+        "6wg1-manual:P2138"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "power",
+      "archiveIds": [
+        "6wg1-manual:P0560",
+        "6wg1-manual:P0563",
+        "6wg1-manual:P0685",
+        "6wg1-manual:P0687"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "pressure",
+      "archiveIds": [
+        "6wg1-manual:P2227",
+        "6wg1-manual:P2228",
+        "6wg1-manual:P2229"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "rail",
+      "archiveIds": [
+        "6wg1-manual:P0087",
+        "6wg1-manual:P0088",
+        "6wg1-manual:P1093"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "rail_sensor",
+      "archiveIds": [
+        "6wg1-manual:P0192",
+        "6wg1-manual:P0193"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "reference",
+      "archiveIds": [
+        "6wg1-manual:P0641",
+        "6wg1-manual:P0651",
+        "6wg1-manual:P0697"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "regulator",
+      "archiveIds": [
+        "6wg1-manual:P0089",
+        "6wg1-manual:P0091",
+        "6wg1-manual:P0092",
+        "6wg1-manual:P1062",
+        "6wg1-manual:P1063",
+        "6wg1-manual:P2295",
+        "6wg1-manual:P2296"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "speed",
+      "archiveIds": [
+        "6wg1-manual:P0500",
+        "6wg1-manual:P0502",
+        "6wg1-manual:P0503"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "sync",
+      "archiveIds": [
+        "6wg1-manual:P0016",
+        "6wg1-manual:P0335",
+        "6wg1-manual:P0336",
+        "6wg1-manual:P0340",
+        "6wg1-manual:P0341"
+      ]
+    },
+    {
+      "branch": "6wg1-manual",
+      "node": "temperature",
+      "archiveIds": [
+        "6wg1-manual:P0112",
+        "6wg1-manual:P0113",
+        "6wg1-manual:P0116",
+        "6wg1-manual:P0117",
+        "6wg1-manual:P0118",
+        "6wg1-manual:P0182",
+        "6wg1-manual:P0183"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "aftertreatment",
+      "archiveIds": [
+        "gigae6:SCR 1",
+        "gigae6:SCR 2"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "antitheft",
+      "archiveIds": [
+        "gigae6:Immobiliser"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "body",
+      "archiveIds": [
+        "gigae6:BCM 17"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "brakes",
+      "archiveIds": [
+        "gigae6:EBS",
+        "gigae6:EBS 5.X KWP",
+        "gigae6:EBS 5.X UDS",
+        "gigae6:EBS 5X GEN"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "engine",
+      "archiveIds": [
+        "gigae6:6WG1"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "gateway",
+      "archiveIds": [
+        "gigae6:CGW"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "gearbox",
+      "archiveIds": [
+        "gigae6:AMT Smoother G CAN"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "hill-start",
+      "archiveIds": [
+        "gigae6:ISS/HSA"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "network",
+      "archiveIds": [
+        "gigae6:FMS CAN Converter"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "speed",
+      "archiveIds": [
+        "gigae6:Speed control"
+      ]
+    },
+    {
+      "branch": "euro6-coverage",
+      "node": "telematics",
+      "archiveIds": [
+        "gigae6:Mimamori",
+        "gigae6:Mimamori 17"
+      ]
+    }
+  ],
+  "ambiguousManualFlash": {
+    "121": [
+      "6wg1-manual:P2122",
+      "6wg1-manual:P2123"
+    ],
+    "122": [
+      "6wg1-manual:P2127",
+      "6wg1-manual:P2128"
+    ],
+    "14": [
+      "6wg1-manual:P0340",
+      "6wg1-manual:P0341"
+    ],
+    "15": [
+      "6wg1-manual:P0335",
+      "6wg1-manual:P0336"
+    ],
+    "211": [
+      "6wg1-manual:P0182",
+      "6wg1-manual:P0183"
+    ],
+    "22": [
+      "6wg1-manual:P0112",
+      "6wg1-manual:P0113"
+    ],
+    "23": [
+      "6wg1-manual:P0116",
+      "6wg1-manual:P0117",
+      "6wg1-manual:P0118"
+    ],
+    "245": [
+      "6wg1-manual:P0192",
+      "6wg1-manual:P0193"
+    ],
+    "25": [
+      "6wg1-manual:P0500",
+      "6wg1-manual:P0502",
+      "6wg1-manual:P0503"
+    ],
+    "32": [
+      "6wg1-manual:P0237",
+      "6wg1-manual:P0238"
+    ],
+    "34": [
+      "6wg1-manual:P1261",
+      "6wg1-manual:P1262"
+    ],
+    "345": [
+      "6wg1-manual:P140A",
+      "6wg1-manual:P140C"
+    ],
+    "416": [
+      "6wg1-manual:P0685",
+      "6wg1-manual:P0687"
+    ],
+    "45": [
+      "6wg1-manual:P0404",
+      "6wg1-manual:P1404"
+    ],
+    "46": [
+      "6wg1-manual:P0477",
+      "6wg1-manual:P0478"
+    ],
+    "47": [
+      "6wg1-manual:P2454",
+      "6wg1-manual:P2455"
+    ],
+    "71": [
+      "6wg1-manual:P2227",
+      "6wg1-manual:P2228",
+      "6wg1-manual:P2229"
+    ],
+    "91": [
+      "6wg1-manual:P0102",
+      "6wg1-manual:P0103"
+    ]
+  }
+}

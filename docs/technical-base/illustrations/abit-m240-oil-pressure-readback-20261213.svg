@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="465" viewBox="0 0 360 465" role="img" aria-labelledby="title desc">
+<title id="title">Давление масла: три разных записи АБИТ M240</title>
+<desc id="desc">100:0 — давление выше порога, 100:1 — ниже порога, 100:19 — значение по CAN не получено. Это карта чтения отчёта, а не схема подключения.</desc>
+<rect width="360" height="465" rx="22" fill="#101d2e"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="33" fill="#83d2ff" font-size="16" font-weight="700">АБИТ M240 · СМАЗКА</text>
+<text x="20" y="66" fill="#fff" font-size="23" font-weight="700">Давление масла</text>
+<text x="20" y="92" fill="#d2dfec" font-size="16">Сначала прочитайте полный код</text>
+<rect x="20" y="113" width="320" height="80" rx="13" fill="#1e334b"/>
+<text x="34" y="140" fill="#ffd798" font-size="18" font-weight="700">100:0 · ВЫШЕ ПОРОГА</text>
+<text x="34" y="166" fill="#f3f6fb" font-size="16">Значение отмечено как высокое.</text>
+<rect x="20" y="202" width="320" height="80" rx="13" fill="#1e334b"/>
+<text x="34" y="229" fill="#ffd798" font-size="18" font-weight="700">100:1 · НИЖЕ ПОРОГА</text>
+<text x="34" y="255" fill="#f3f6fb" font-size="16">Значение отмечено как низкое.</text>
+<rect x="20" y="291" width="320" height="93" rx="13" fill="#1e334b"/>
+<text x="34" y="318" fill="#83d2ff" font-size="18" font-weight="700">100:19 · НЕТ ДАННЫХ CAN</text>
+<text x="34" y="344" fill="#f3f6fb" font-size="16">Сообщение не получено.</text>
+<text x="34" y="367" fill="#f3f6fb" font-size="16">Это не нулевое давление.</text>
+<text x="20" y="417" fill="#d2dfec" font-size="16">Карта чтения, не схема проводки.</text>
+<text x="20" y="440" fill="#d2dfec" font-size="16">AEC 07.05.119 · стр. 6, 10, 11</text>
+</g></svg>

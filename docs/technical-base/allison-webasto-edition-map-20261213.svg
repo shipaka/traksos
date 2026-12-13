@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="414" viewBox="0 0 360 414" role="img" aria-labelledby="title description">
+<title id="title">ТехБаза и Mini: проверка издания</title>
+<desc id="description">Allison: выбрать 3000 или 4000, TCM поколения 5 или 6, OM8491EN 2023. Webasto: выбрать STC D, формат FXX и руководство мастерской 9032573A. Ни один путь не подтверждает применимость к машине.</desc>
+<rect width="360" height="414" rx="22" fill="#121d31"/>
+<path d="M22 17h38" stroke="#7ee0c3" stroke-width="4" stroke-linecap="round"/>
+<g font-family="system-ui, sans-serif">
+<text x="22" y="52" fill="#f3f8fd" font-size="21" font-weight="700">Сначала формат, потом код</text>
+<text x="22" y="74" fill="#a6bad0" font-size="13">Редакторская карта · не схема подключения</text>
+<rect x="18" y="97" width="324" height="113" rx="13" fill="#243751"/>
+<text x="33" y="124" fill="#9ff2d7" font-size="16" font-weight="700">Allison 3000 / 4000</text>
+<text x="33" y="148" fill="#f3f8fd" font-size="14">TCM Gen 5 / 6 → OEM</text>
+<text x="33" y="171" fill="#f3f8fd" font-size="14">OM8491EN · 06/2023 · таблица 6–2</text>
+<text x="33" y="192" fill="#a6bad0" font-size="13">Издание 2021 проверяется отдельно</text>
+<rect x="18" y="223" width="324" height="113" rx="13" fill="#243751"/>
+<text x="33" y="250" fill="#9ff2d7" font-size="16" font-weight="700">Webasto Air Top 2000 STC D</text>
+<text x="33" y="274" fill="#f3f8fd" font-size="14">Дизель → FXX / мигание</text>
+<text x="33" y="297" fill="#f3f8fd" font-size="14">9032573A · 12/2015 · раздел 5.5</text>
+<text x="33" y="318" fill="#a6bad0" font-size="13">Не WTT / HEX и не Mercedes ZHE</text>
+<rect x="18" y="349" width="324" height="48" rx="11" fill="#1a2941" stroke="#586b82"/>
+<text x="29" y="370" fill="#f7db9a" font-size="13" font-weight="700">Совпадение кода не доказывает</text>
+<text x="29" y="387" fill="#f3f8fd" font-size="13">применимость к конкретной машине.</text>
+</g></svg>

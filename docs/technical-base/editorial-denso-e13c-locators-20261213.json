@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "state": "editorial_only_do_not_import",
+  "inputRef": "1b735c70e1c95f17686ebd4641fb450dff1668be",
+  "input": {
+    "path": "server/data/dtc-editorial/hino-n04c-e13c-cards.json",
+    "sha": "801808ad74217010ae86bfe58a2034c146c77dd8"
+  },
+  "source": {
+    "publisher": "DENSO Corporation",
+    "document": "00400061E",
+    "date": "2004-02",
+    "branch": "Hino E13C / General countries",
+    "referenceEcu": {
+      "denso": "102758-3001",
+      "hino": "89560-6530A"
+    },
+    "tablePrinted": [
+      13,
+      21
+    ],
+    "tablePhysical": [
+      15,
+      23
+    ],
+    "copies": {
+      "main": {
+        "url": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+        "sha256": "a196a0fbef9fbe38baed038783c25aacb4a3f68ec70bd1a4fc7b90da73e3edcb",
+        "pages": 23
+      },
+      "cross_check": {
+        "url": "https://www.kozmaksan.net/BuilderTechnicalDataSheet/SERVICE%20MANUAL-%20HINO%20E13C%20Type%20Engine%20%281%29.pdf",
+        "sha256": "a6ab484b9b254390c639ec2a1e3aab9786a8ed16cdabe868d5be9521b173b55b",
+        "pages": 23
+      }
+    },
+    "locatorFormat": [
+      "physical PDF page (1-based)",
+      "printed page",
+      "pdftotext -layout line (1-based, counts blank lines)"
+    ]
+  },
+  "counts": {
+    "existingCards": 116,
+    "sourceRows": 118,
+    "distinctFirstColumnStrings": 68,
+    "firstColumnStringsWithMultipleCodes": 36,
+    "sharedCodeStringsN04C": 36
+  },
+  "reviewOnlySourceRows": [
+    {
+      "code": "P0907",
+      "mainLocator": {
+        "prefixColumn": "3",
+        "pdfPage": 18,
+        "printedPage": 16,
+        "layoutLine": 36
+      },
+      "otherCopyLocator": {
+        "prefixColumn": "3",
+        "pdfPage": 18,
+        "printedPage": 16,
+        "layoutLine": 36
+      },
+      "reason": "candidate_source_row_without_matching_input_card; no new entry or applicability assertion"
+    },
+    {
+      "code": "P1266",
+      "mainLocator": {
+        "prefixColumn": "77",
+        "pdfPage": 20,
+        "printedPage": 18,
+        "layoutLine": 11
+      },
+      "otherCopyLocator": {
+        "prefixColumn": "77",
+        "pdfPage": 20,
+        "printedPage": 18,
+        "layoutLine": 11
+      },
+      "reason": "candidate_source_row_without_matching_input_card; no new entry or applicability assertion"
+    }
+  ],
+  "limitations": [
+    "Scope of reference publication, not confirmed vehicle VIN, year, configuration or installed ECU",
+    "First DTC column is not an alias proving equivalence, a BLINK procedure or SPN/FMI",
+    "N04C TF and E13C keys remain independent",
+    "No OCR substitute from similar systems, no wiring, procedure or manufacturer artwork imported"
+  ],
+  "rows": [
+    {"inputIndex":77,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0047","monitorColumn":"31","recordLocator":[15,13,8],"secondCopyLayoutLine":8,"alsoPresentAsN04CKey":false},
+    {"inputIndex":78,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0048","monitorColumn":"31","recordLocator":[15,13,11],"secondCopyLayoutLine":11,"alsoPresentAsN04CKey":false},
+    {"inputIndex":79,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0049","monitorColumn":"39","recordLocator":[15,13,13],"secondCopyLayoutLine":13,"alsoPresentAsN04CKey":false},
+    {"inputIndex":80,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0088","monitorColumn":"76","recordLocator":[15,13,15],"secondCopyLayoutLine":15,"alsoPresentAsN04CKey":true},
+    {"inputIndex":81,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0093","monitorColumn":"78","recordLocator":[15,13,16],"secondCopyLayoutLine":16,"alsoPresentAsN04CKey":true},
+    {"inputIndex":82,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0096","monitorColumn":"88","recordLocator":[15,13,19],"secondCopyLayoutLine":19,"alsoPresentAsN04CKey":false},
+    {"inputIndex":83,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0097","monitorColumn":"18","recordLocator":[15,13,24],"secondCopyLayoutLine":24,"alsoPresentAsN04CKey":true},
+    {"inputIndex":84,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0098","monitorColumn":"18","recordLocator":[15,13,27],"secondCopyLayoutLine":27,"alsoPresentAsN04CKey":true},
+    {"inputIndex":85,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0102","monitorColumn":"17","recordLocator":[15,13,30],"secondCopyLayoutLine":30,"alsoPresentAsN04CKey":true},
+    {"inputIndex":86,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0103","monitorColumn":"17","recordLocator":[15,13,33],"secondCopyLayoutLine":33,"alsoPresentAsN04CKey":true},
+    {"inputIndex":87,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0108","monitorColumn":"37","recordLocator":[15,13,35],"secondCopyLayoutLine":35,"alsoPresentAsN04CKey":true},
+    {"inputIndex":88,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0112","monitorColumn":"16","recordLocator":[15,13,38],"secondCopyLayoutLine":38,"alsoPresentAsN04CKey":true},
+    {"inputIndex":89,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0113","monitorColumn":"16","recordLocator":[15,13,41],"secondCopyLayoutLine":41,"alsoPresentAsN04CKey":true},
+    {"inputIndex":90,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0117","monitorColumn":"11","recordLocator":[15,13,44],"secondCopyLayoutLine":44,"alsoPresentAsN04CKey":true},
+    {"inputIndex":91,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0118","monitorColumn":"11","recordLocator":[16,14,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":true},
+    {"inputIndex":92,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0187","monitorColumn":"14","recordLocator":[16,14,6],"secondCopyLayoutLine":6,"alsoPresentAsN04CKey":false},
+    {"inputIndex":93,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0188","monitorColumn":"14","recordLocator":[16,14,9],"secondCopyLayoutLine":9,"alsoPresentAsN04CKey":false},
+    {"inputIndex":94,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0191","monitorColumn":"67","recordLocator":[16,14,12],"secondCopyLayoutLine":12,"alsoPresentAsN04CKey":true},
+    {"inputIndex":95,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0192","monitorColumn":"67","recordLocator":[16,14,14],"secondCopyLayoutLine":14,"alsoPresentAsN04CKey":true},
+    {"inputIndex":96,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0193","monitorColumn":"67","recordLocator":[16,14,17],"secondCopyLayoutLine":17,"alsoPresentAsN04CKey":true},
+    {"inputIndex":97,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0200","monitorColumn":"59","recordLocator":[16,14,20],"secondCopyLayoutLine":20,"alsoPresentAsN04CKey":true},
+    {"inputIndex":98,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0201","monitorColumn":"51","recordLocator":[16,14,22],"secondCopyLayoutLine":22,"alsoPresentAsN04CKey":false},
+    {"inputIndex":99,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0202","monitorColumn":"52","recordLocator":[16,14,24],"secondCopyLayoutLine":24,"alsoPresentAsN04CKey":false},
+    {"inputIndex":100,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0203","monitorColumn":"53","recordLocator":[16,14,26],"secondCopyLayoutLine":26,"alsoPresentAsN04CKey":false},
+    {"inputIndex":101,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0204","monitorColumn":"54","recordLocator":[16,14,28],"secondCopyLayoutLine":28,"alsoPresentAsN04CKey":false},
+    {"inputIndex":102,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0205","monitorColumn":"55","recordLocator":[16,14,30],"secondCopyLayoutLine":30,"alsoPresentAsN04CKey":false},
+    {"inputIndex":103,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0206","monitorColumn":"56","recordLocator":[16,14,32],"secondCopyLayoutLine":32,"alsoPresentAsN04CKey":false},
+    {"inputIndex":104,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0217","monitorColumn":"6","recordLocator":[16,14,34],"secondCopyLayoutLine":34,"alsoPresentAsN04CKey":false},
+    {"inputIndex":105,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0219","monitorColumn":"7","recordLocator":[16,14,36],"secondCopyLayoutLine":36,"alsoPresentAsN04CKey":false},
+    {"inputIndex":106,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0234","monitorColumn":"34","recordLocator":[16,14,37],"secondCopyLayoutLine":37,"alsoPresentAsN04CKey":true},
+    {"inputIndex":107,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0237","monitorColumn":"37","recordLocator":[16,14,39],"secondCopyLayoutLine":39,"alsoPresentAsN04CKey":false},
+    {"inputIndex":108,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0263","monitorColumn":"61","recordLocator":[17,15,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":true},
+    {"inputIndex":109,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0266","monitorColumn":"62","recordLocator":[17,15,8],"secondCopyLayoutLine":8,"alsoPresentAsN04CKey":true},
+    {"inputIndex":110,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0269","monitorColumn":"63","recordLocator":[17,15,13],"secondCopyLayoutLine":13,"alsoPresentAsN04CKey":true},
+    {"inputIndex":111,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0272","monitorColumn":"64","recordLocator":[17,15,18],"secondCopyLayoutLine":18,"alsoPresentAsN04CKey":true},
+    {"inputIndex":112,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0275","monitorColumn":"65","recordLocator":[17,15,23],"secondCopyLayoutLine":23,"alsoPresentAsN04CKey":false},
+    {"inputIndex":113,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0278","monitorColumn":"66","recordLocator":[17,15,28],"secondCopyLayoutLine":28,"alsoPresentAsN04CKey":false},
+    {"inputIndex":114,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0335","monitorColumn":"13","recordLocator":[17,15,33],"secondCopyLayoutLine":33,"alsoPresentAsN04CKey":true},
+    {"inputIndex":115,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0340","monitorColumn":"12","recordLocator":[17,15,37],"secondCopyLayoutLine":37,"alsoPresentAsN04CKey":true},
+    {"inputIndex":116,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0401","monitorColumn":"88","recordLocator":[17,15,40],"secondCopyLayoutLine":40,"alsoPresentAsN04CKey":false},
+    {"inputIndex":117,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0402","monitorColumn":"88","recordLocator":[18,16,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":false},
+    {"inputIndex":118,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0489","monitorColumn":"81","recordLocator":[18,16,8],"secondCopyLayoutLine":8,"alsoPresentAsN04CKey":false},
+    {"inputIndex":119,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0490","monitorColumn":"81","recordLocator":[18,16,11],"secondCopyLayoutLine":11,"alsoPresentAsN04CKey":false},
+    {"inputIndex":120,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0500","monitorColumn":"21","recordLocator":[18,16,14],"secondCopyLayoutLine":14,"alsoPresentAsN04CKey":true},
+    {"inputIndex":121,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0501","monitorColumn":"21","recordLocator":[18,16,17],"secondCopyLayoutLine":17,"alsoPresentAsN04CKey":false},
+    {"inputIndex":122,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0510","monitorColumn":"42","recordLocator":[18,16,20],"secondCopyLayoutLine":20,"alsoPresentAsN04CKey":false},
+    {"inputIndex":123,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0540","monitorColumn":"25","recordLocator":[18,16,23],"secondCopyLayoutLine":23,"alsoPresentAsN04CKey":false},
+    {"inputIndex":124,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0545","monitorColumn":"97","recordLocator":[18,16,26],"secondCopyLayoutLine":26,"alsoPresentAsN04CKey":false},
+    {"inputIndex":125,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0546","monitorColumn":"97","recordLocator":[18,16,29],"secondCopyLayoutLine":29,"alsoPresentAsN04CKey":false},
+    {"inputIndex":126,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0605","monitorColumn":"3","recordLocator":[18,16,32],"secondCopyLayoutLine":32,"alsoPresentAsN04CKey":false},
+    {"inputIndex":127,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0606","monitorColumn":"3","recordLocator":[18,16,34],"secondCopyLayoutLine":34,"alsoPresentAsN04CKey":false},
+    {"inputIndex":128,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0611","monitorColumn":"59","recordLocator":[18,16,38],"secondCopyLayoutLine":38,"alsoPresentAsN04CKey":false},
+    {"inputIndex":129,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0617","monitorColumn":"45","recordLocator":[18,16,40],"secondCopyLayoutLine":40,"alsoPresentAsN04CKey":false},
+    {"inputIndex":130,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0628","monitorColumn":"73","recordLocator":[18,16,43],"secondCopyLayoutLine":43,"alsoPresentAsN04CKey":false},
+    {"inputIndex":131,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0629","monitorColumn":"73","recordLocator":[19,17,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":false},
+    {"inputIndex":132,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0686","monitorColumn":"5","recordLocator":[19,17,5],"secondCopyLayoutLine":5,"alsoPresentAsN04CKey":false},
+    {"inputIndex":133,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0704","monitorColumn":"41","recordLocator":[19,17,7],"secondCopyLayoutLine":7,"alsoPresentAsN04CKey":false},
+    {"inputIndex":134,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P0850","monitorColumn":"47","recordLocator":[19,17,10],"secondCopyLayoutLine":10,"alsoPresentAsN04CKey":false},
+    {"inputIndex":135,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1062","monitorColumn":"32","recordLocator":[19,17,13],"secondCopyLayoutLine":13,"alsoPresentAsN04CKey":false},
+    {"inputIndex":136,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1063","monitorColumn":"32","recordLocator":[19,17,16],"secondCopyLayoutLine":16,"alsoPresentAsN04CKey":false},
+    {"inputIndex":137,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1067","monitorColumn":"33","recordLocator":[19,17,19],"secondCopyLayoutLine":19,"alsoPresentAsN04CKey":false},
+    {"inputIndex":138,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1068","monitorColumn":"33","recordLocator":[19,17,22],"secondCopyLayoutLine":22,"alsoPresentAsN04CKey":false},
+    {"inputIndex":139,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1071","monitorColumn":"38","recordLocator":[19,17,25],"secondCopyLayoutLine":25,"alsoPresentAsN04CKey":false},
+    {"inputIndex":140,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1072","monitorColumn":"38","recordLocator":[19,17,28],"secondCopyLayoutLine":28,"alsoPresentAsN04CKey":false},
+    {"inputIndex":141,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1132","monitorColumn":"23","recordLocator":[19,17,31],"secondCopyLayoutLine":31,"alsoPresentAsN04CKey":false},
+    {"inputIndex":142,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1133","monitorColumn":"23","recordLocator":[19,17,34],"secondCopyLayoutLine":34,"alsoPresentAsN04CKey":true},
+    {"inputIndex":143,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1142","monitorColumn":"44","recordLocator":[19,17,37],"secondCopyLayoutLine":37,"alsoPresentAsN04CKey":false},
+    {"inputIndex":144,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1143","monitorColumn":"44","recordLocator":[19,17,40],"secondCopyLayoutLine":40,"alsoPresentAsN04CKey":true},
+    {"inputIndex":145,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1211","monitorColumn":"57","recordLocator":[19,17,43],"secondCopyLayoutLine":43,"alsoPresentAsN04CKey":false},
+    {"inputIndex":146,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1212","monitorColumn":"57","recordLocator":[20,18,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":false},
+    {"inputIndex":147,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1214","monitorColumn":"58","recordLocator":[20,18,5],"secondCopyLayoutLine":5,"alsoPresentAsN04CKey":false},
+    {"inputIndex":148,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1215","monitorColumn":"58","recordLocator":[20,18,7],"secondCopyLayoutLine":7,"alsoPresentAsN04CKey":false},
+    {"inputIndex":149,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1229","monitorColumn":"76","recordLocator":[20,18,9],"secondCopyLayoutLine":9,"alsoPresentAsN04CKey":true},
+    {"inputIndex":150,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1402","monitorColumn":"82","recordLocator":[20,18,15],"secondCopyLayoutLine":15,"alsoPresentAsN04CKey":false},
+    {"inputIndex":151,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1403","monitorColumn":"82","recordLocator":[20,18,18],"secondCopyLayoutLine":18,"alsoPresentAsN04CKey":false},
+    {"inputIndex":152,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1407","monitorColumn":"83","recordLocator":[20,18,21],"secondCopyLayoutLine":21,"alsoPresentAsN04CKey":false},
+    {"inputIndex":153,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1408","monitorColumn":"83","recordLocator":[20,18,24],"secondCopyLayoutLine":24,"alsoPresentAsN04CKey":false},
+    {"inputIndex":154,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1412","monitorColumn":"84","recordLocator":[20,18,27],"secondCopyLayoutLine":27,"alsoPresentAsN04CKey":false},
+    {"inputIndex":155,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1413","monitorColumn":"84","recordLocator":[20,18,30],"secondCopyLayoutLine":30,"alsoPresentAsN04CKey":false},
+    {"inputIndex":156,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1416","monitorColumn":"85","recordLocator":[20,18,33],"secondCopyLayoutLine":33,"alsoPresentAsN04CKey":false},
+    {"inputIndex":157,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1417","monitorColumn":"19","recordLocator":[20,18,35],"secondCopyLayoutLine":35,"alsoPresentAsN04CKey":false},
+    {"inputIndex":158,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1418","monitorColumn":"19","recordLocator":[20,18,38],"secondCopyLayoutLine":38,"alsoPresentAsN04CKey":false},
+    {"inputIndex":159,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1427","monitorColumn":"96","recordLocator":[20,18,41],"secondCopyLayoutLine":41,"alsoPresentAsN04CKey":false},
+    {"inputIndex":160,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1428","monitorColumn":"96","recordLocator":[21,19,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":false},
+    {"inputIndex":161,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1462","monitorColumn":"26","recordLocator":[21,19,6],"secondCopyLayoutLine":6,"alsoPresentAsN04CKey":false},
+    {"inputIndex":162,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1463","monitorColumn":"26","recordLocator":[21,19,9],"secondCopyLayoutLine":9,"alsoPresentAsN04CKey":false},
+    {"inputIndex":163,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1467","monitorColumn":"27","recordLocator":[21,19,12],"secondCopyLayoutLine":12,"alsoPresentAsN04CKey":false},
+    {"inputIndex":164,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1468","monitorColumn":"27","recordLocator":[21,19,15],"secondCopyLayoutLine":15,"alsoPresentAsN04CKey":false},
+    {"inputIndex":165,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1472","monitorColumn":"27","recordLocator":[21,19,18],"secondCopyLayoutLine":18,"alsoPresentAsN04CKey":false},
+    {"inputIndex":166,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1473","monitorColumn":"29","recordLocator":[21,19,23],"secondCopyLayoutLine":23,"alsoPresentAsN04CKey":false},
+    {"inputIndex":167,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1530","monitorColumn":"46","recordLocator":[21,19,28],"secondCopyLayoutLine":28,"alsoPresentAsN04CKey":true},
+    {"inputIndex":168,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1565","monitorColumn":"43","recordLocator":[21,19,32],"secondCopyLayoutLine":32,"alsoPresentAsN04CKey":false},
+    {"inputIndex":169,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1601","monitorColumn":"2","recordLocator":[21,19,35],"secondCopyLayoutLine":35,"alsoPresentAsN04CKey":true},
+    {"inputIndex":170,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1676","monitorColumn":"48","recordLocator":[21,19,37],"secondCopyLayoutLine":37,"alsoPresentAsN04CKey":false},
+    {"inputIndex":171,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1681","monitorColumn":"28","recordLocator":[21,19,40],"secondCopyLayoutLine":40,"alsoPresentAsN04CKey":false},
+    {"inputIndex":172,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P1682","monitorColumn":"28","recordLocator":[21,19,43],"secondCopyLayoutLine":43,"alsoPresentAsN04CKey":false},
+    {"inputIndex":173,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2002","monitorColumn":"91","recordLocator":[22,20,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":false},
+    {"inputIndex":174,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2032","monitorColumn":"98","recordLocator":[22,20,6],"secondCopyLayoutLine":6,"alsoPresentAsN04CKey":false},
+    {"inputIndex":175,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2033","monitorColumn":"98","recordLocator":[22,20,9],"secondCopyLayoutLine":9,"alsoPresentAsN04CKey":false},
+    {"inputIndex":176,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2120","monitorColumn":"22","recordLocator":[22,20,12],"secondCopyLayoutLine":12,"alsoPresentAsN04CKey":true},
+    {"inputIndex":177,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2121","monitorColumn":"22","recordLocator":[22,20,15],"secondCopyLayoutLine":15,"alsoPresentAsN04CKey":true},
+    {"inputIndex":178,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2122","monitorColumn":"22","recordLocator":[22,20,17],"secondCopyLayoutLine":17,"alsoPresentAsN04CKey":true},
+    {"inputIndex":179,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2123","monitorColumn":"22","recordLocator":[22,20,20],"secondCopyLayoutLine":20,"alsoPresentAsN04CKey":true},
+    {"inputIndex":180,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2126","monitorColumn":"22","recordLocator":[22,20,23],"secondCopyLayoutLine":23,"alsoPresentAsN04CKey":false},
+    {"inputIndex":181,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2127","monitorColumn":"22","recordLocator":[22,20,25],"secondCopyLayoutLine":25,"alsoPresentAsN04CKey":true},
+    {"inputIndex":182,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2128","monitorColumn":"22","recordLocator":[22,20,28],"secondCopyLayoutLine":28,"alsoPresentAsN04CKey":true},
+    {"inputIndex":183,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2228","monitorColumn":"15","recordLocator":[22,20,31],"secondCopyLayoutLine":31,"alsoPresentAsN04CKey":true},
+    {"inputIndex":184,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2229","monitorColumn":"15","recordLocator":[22,20,34],"secondCopyLayoutLine":34,"alsoPresentAsN04CKey":true},
+    {"inputIndex":185,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2633","monitorColumn":"72","recordLocator":[22,20,37],"secondCopyLayoutLine":37,"alsoPresentAsN04CKey":false},
+    {"inputIndex":186,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"P2634","monitorColumn":"72","recordLocator":[22,20,40],"secondCopyLayoutLine":40,"alsoPresentAsN04CKey":false},
+    {"inputIndex":187,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"U0101","monitorColumn":"9","recordLocator":[22,20,42],"secondCopyLayoutLine":42,"alsoPresentAsN04CKey":false},
+    {"inputIndex":188,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"U0104","monitorColumn":"9","recordLocator":[23,21,3],"secondCopyLayoutLine":3,"alsoPresentAsN04CKey":false},
+    {"inputIndex":189,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"U0121","monitorColumn":"9","recordLocator":[23,21,5],"secondCopyLayoutLine":5,"alsoPresentAsN04CKey":false},
+    {"inputIndex":190,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"U0132","monitorColumn":"9","recordLocator":[23,21,7],"secondCopyLayoutLine":7,"alsoPresentAsN04CKey":false},
+    {"inputIndex":191,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"U0155","monitorColumn":"9","recordLocator":[23,21,9],"secondCopyLayoutLine":9,"alsoPresentAsN04CKey":false},
+    {"inputIndex":192,"variant":"E13C GENERAL COUNTRIES / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02","code":"U1001","monitorColumn":"9","recordLocator":[23,21,11],"secondCopyLayoutLine":11,"alsoPresentAsN04CKey":false}
+  ]
+}

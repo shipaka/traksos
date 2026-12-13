@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="542" viewBox="0 0 460 542" role="img" aria-labelledby="title description">
+ <title id="title">Указатель OEM-кодов WABCO RSSplus и TailGUARD</title>
+ <desc id="description">Навигация по пяти разделам руководства MM0888, не электрическая схема.</desc>
+ <rect width="460" height="542" rx="22" fill="#152839"/>
+ <g font-family="DejaVu Sans, sans-serif">
+  <text x="23" y="35" fill="#61d6d2" font-size="13" font-weight="bold">ТЕХБАЗА / РЕДАКЦИОННЫЙ УКАЗАТЕЛЬ</text>
+  <text x="23" y="68" fill="#f3f8fb" font-size="25" font-weight="bold">RSSplus · TailGUARD</text>
+  <text x="23" y="92" fill="#c6d9e3" font-size="15">Модуль расширения · MM0888</text>
+  <rect x="22" y="112" width="416" height="56" rx="12" fill="#214457" stroke="#61d6d2"/>
+  <text x="37" y="136" fill="#f3f8fb" font-size="17" font-weight="bold">OEM-код вводится целиком</text>
+  <text x="37" y="155" fill="#c6d9e3" font-size="13">Включая точку и нули · не SID/FMI и не SPN/FMI</text>
+  <path d="M37 180v269" stroke="#61d6d2" stroke-width="2"/>
+  <g fill="#234053" stroke="#3a6176">
+   <rect x="52" y="181" width="386" height="53" rx="11"/><rect x="52" y="242" width="386" height="53" rx="11"/>
+   <rect x="52" y="303" width="386" height="53" rx="11"/><rect x="52" y="364" width="386" height="53" rx="11"/>
+   <rect x="52" y="425" width="386" height="53" rx="11"/>
+  </g>
+  <path d="M37 207h15m-15 61h15m-15 61h15m-15 61h15m-15 61h15" stroke="#61d6d2" stroke-width="2"/>
+  <g fill="#f3f8fb" font-size="15" font-weight="bold">
+   <text x="65" y="202">Связь, настройка, модуль</text><text x="65" y="263">Код относится к GIO</text>
+   <text x="65" y="324">Питание, параметры, свет</text><text x="65" y="385">TailGUARD и позиции датчиков</text>
+   <text x="65" y="446">Датчики LIN, основной уровень</text>
+  </g>
+  <g fill="#d0e1e9" font-size="13">
+   <text x="65" y="221">PDF 102</text><text x="65" y="282">GIO14 → 103–105 · GIO17/18 → 106–109</text>
+   <text x="65" y="343">PDF 109–112</text><text x="65" y="404">PDF 112–115</text>
+   <text x="65" y="465">LIN 1 → 116–122 · 2 → 123–129 · 3 → 130–136</text>
+  </g>
+  <text x="23" y="509" fill="#ffc48e" font-size="14">Локаторы руководства, не схема подключения</text>
+  <text x="23" y="528" fill="#c6d9e3" font-size="12">Применимость по автомобилю не подтверждена</text>
+ </g>
+</svg>

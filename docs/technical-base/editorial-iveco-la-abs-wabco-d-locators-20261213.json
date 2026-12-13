@@ -1,0 +1,1634 @@
+{
+  "schema": 1,
+  "kind": "editorial_document_locator_index",
+  "publish": false,
+  "publicationRights": "not_cleared",
+  "vehicleApplicability": "not_validated",
+  "manufacturerDocument": {
+    "name": "Iveco Electronics ET-TN-440-24v32",
+    "downloadedMirror": "https://sd652bdd95dd972a2.jimcontent.com/download/version/1646643427/module/11656177572/name/IVECO%20LA%20Vehicles%20Fault%20Codes%20DTC.pdf",
+    "originalCardMirror": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf",
+    "archiveSha256": "5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e",
+    "pdfPages": 16,
+    "relevantPages": [
+      1,
+      2
+    ]
+  },
+  "input": {
+    "path": "server/data/dtc-editorial/iveco-wabco-d-cards.json",
+    "gitBlob": "f788268a9886bfd7f35ed162ca8d0632b5da9161"
+  },
+  "keyPolicy": "Manufacturer table labels SPN [Hex] and FMI [DEC]; do not treat as standard SAE SPN/FMI. Keep ECU and edition exact.",
+  "rowPolicy": "1-based ABS Wabco D table entry number within each printed page, excluding headings and continuations. Existing rowIndex is zero-based.",
+  "counts": {
+    "existingCards": 95,
+    "singleLocatorCards": 94,
+    "ambiguousCards": 1,
+    "associatedPrintedRows": 96,
+    "tableRowsInScope": 97,
+    "unmatchedSourceRowsOnHold": 1
+  },
+  "groups": {
+    "wheel_sensors": {
+      "existingCards": 48,
+      "oemHex": [
+        "40B01",
+        "40B02",
+        "40B03",
+        "40B04"
+      ]
+    },
+    "modulators": {
+      "existingCards": 12,
+      "oemHex": [
+        "40B07",
+        "40B08",
+        "40B09",
+        "40B0A"
+      ]
+    },
+    "retarder_and_j1939": {
+      "existingCards": 11,
+      "oemHex": [
+        "40B0D",
+        "40BE7"
+      ]
+    },
+    "other_abs": {
+      "existingCards": 24,
+      "oemHex": [
+        "40B0E",
+        "40B0F",
+        "40B10",
+        "40B12",
+        "40B13",
+        "40B16",
+        "40B17",
+        "40BFB",
+        "40BFD",
+        "40BFE"
+      ]
+    }
+  },
+  "cards": [
+    {
+      "rowIndex": 0,
+      "existingCode": "HEX 40B01 FMI 01",
+      "oemHex": "40B01",
+      "fmiDec": 1,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 1,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "01"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 1,
+      "existingCode": "HEX 40B01 FMI 02",
+      "oemHex": "40B01",
+      "fmiDec": 2,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 2,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "02"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 2,
+      "existingCode": "HEX 40B01 FMI 03",
+      "oemHex": "40B01",
+      "fmiDec": 3,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 3,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 3,
+      "existingCode": "HEX 40B01 FMI 04",
+      "oemHex": "40B01",
+      "fmiDec": 4,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 4,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "04"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 4,
+      "existingCode": "HEX 40B01 FMI 05",
+      "oemHex": "40B01",
+      "fmiDec": 5,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 5,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 5,
+      "existingCode": "HEX 40B01 FMI 06",
+      "oemHex": "40B01",
+      "fmiDec": 6,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 6,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 6,
+      "existingCode": "HEX 40B01 FMI 07",
+      "oemHex": "40B01",
+      "fmiDec": 7,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 7,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "07"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 7,
+      "existingCode": "HEX 40B01 FMI 08",
+      "oemHex": "40B01",
+      "fmiDec": 8,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 8,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "08"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 8,
+      "existingCode": "HEX 40B01 FMI 09",
+      "oemHex": "40B01",
+      "fmiDec": 9,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 9,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "09"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 9,
+      "existingCode": "HEX 40B01 FMI 10",
+      "oemHex": "40B01",
+      "fmiDec": 10,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 10,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0A"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 10,
+      "existingCode": "HEX 40B01 FMI 11",
+      "oemHex": "40B01",
+      "fmiDec": 11,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 11,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0B"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 11,
+      "existingCode": "HEX 40B01 FMI 12",
+      "oemHex": "40B01",
+      "fmiDec": 12,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 12,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0C"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 12,
+      "existingCode": "HEX 40B02 FMI 01",
+      "oemHex": "40B02",
+      "fmiDec": 1,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 13,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "01"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 13,
+      "existingCode": "HEX 40B02 FMI 02",
+      "oemHex": "40B02",
+      "fmiDec": 2,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 14,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "02"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 14,
+      "existingCode": "HEX 40B02 FMI 03",
+      "oemHex": "40B02",
+      "fmiDec": 3,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 15,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 15,
+      "existingCode": "HEX 40B02 FMI 04",
+      "oemHex": "40B02",
+      "fmiDec": 4,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 16,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "04"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 16,
+      "existingCode": "HEX 40B02 FMI 05",
+      "oemHex": "40B02",
+      "fmiDec": 5,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 17,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 17,
+      "existingCode": "HEX 40B02 FMI 06",
+      "oemHex": "40B02",
+      "fmiDec": 6,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 18,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 18,
+      "existingCode": "HEX 40B02 FMI 07",
+      "oemHex": "40B02",
+      "fmiDec": 7,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 19,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "07"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 19,
+      "existingCode": "HEX 40B02 FMI 08",
+      "oemHex": "40B02",
+      "fmiDec": 8,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 20,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "08"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 20,
+      "existingCode": "HEX 40B02 FMI 09",
+      "oemHex": "40B02",
+      "fmiDec": 9,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 21,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "09"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 21,
+      "existingCode": "HEX 40B02 FMI 10",
+      "oemHex": "40B02",
+      "fmiDec": 10,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 22,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0A"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 22,
+      "existingCode": "HEX 40B02 FMI 11",
+      "oemHex": "40B02",
+      "fmiDec": 11,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 23,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0B"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 23,
+      "existingCode": "HEX 40B02 FMI 12",
+      "oemHex": "40B02",
+      "fmiDec": 12,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 24,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0C"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 24,
+      "existingCode": "HEX 40B03 FMI 01",
+      "oemHex": "40B03",
+      "fmiDec": 1,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 25,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "01"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 25,
+      "existingCode": "HEX 40B03 FMI 02",
+      "oemHex": "40B03",
+      "fmiDec": 2,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 26,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "02"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 26,
+      "existingCode": "HEX 40B03 FMI 03",
+      "oemHex": "40B03",
+      "fmiDec": 3,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 27,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 27,
+      "existingCode": "HEX 40B03 FMI 04",
+      "oemHex": "40B03",
+      "fmiDec": 4,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 28,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "04"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 28,
+      "existingCode": "HEX 40B03 FMI 05",
+      "oemHex": "40B03",
+      "fmiDec": 5,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 29,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 29,
+      "existingCode": "HEX 40B03 FMI 06",
+      "oemHex": "40B03",
+      "fmiDec": 6,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 30,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 30,
+      "existingCode": "HEX 40B03 FMI 07",
+      "oemHex": "40B03",
+      "fmiDec": 7,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 31,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "07"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 31,
+      "existingCode": "HEX 40B03 FMI 08",
+      "oemHex": "40B03",
+      "fmiDec": 8,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 32,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "08"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 32,
+      "existingCode": "HEX 40B03 FMI 09",
+      "oemHex": "40B03",
+      "fmiDec": 9,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 33,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "09"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 33,
+      "existingCode": "HEX 40B03 FMI 10",
+      "oemHex": "40B03",
+      "fmiDec": 10,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 34,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0A"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 34,
+      "existingCode": "HEX 40B03 FMI 11",
+      "oemHex": "40B03",
+      "fmiDec": 11,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 35,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0B"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 35,
+      "existingCode": "HEX 40B03 FMI 12",
+      "oemHex": "40B03",
+      "fmiDec": 12,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 36,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0C"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 36,
+      "existingCode": "HEX 40B04 FMI 01",
+      "oemHex": "40B04",
+      "fmiDec": 1,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 37,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "01"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 37,
+      "existingCode": "HEX 40B04 FMI 02",
+      "oemHex": "40B04",
+      "fmiDec": 2,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 38,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "02"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 38,
+      "existingCode": "HEX 40B04 FMI 03",
+      "oemHex": "40B04",
+      "fmiDec": 3,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 39,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 39,
+      "existingCode": "HEX 40B04 FMI 04",
+      "oemHex": "40B04",
+      "fmiDec": 4,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 40,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "04"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 40,
+      "existingCode": "HEX 40B04 FMI 05",
+      "oemHex": "40B04",
+      "fmiDec": 5,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 41,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 41,
+      "existingCode": "HEX 40B04 FMI 06",
+      "oemHex": "40B04",
+      "fmiDec": 6,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 42,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 42,
+      "existingCode": "HEX 40B04 FMI 07",
+      "oemHex": "40B04",
+      "fmiDec": 7,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 43,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "07"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 43,
+      "existingCode": "HEX 40B04 FMI 08",
+      "oemHex": "40B04",
+      "fmiDec": 8,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 44,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "08"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 44,
+      "existingCode": "HEX 40B04 FMI 09",
+      "oemHex": "40B04",
+      "fmiDec": 9,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 45,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "09"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 45,
+      "existingCode": "HEX 40B04 FMI 10",
+      "oemHex": "40B04",
+      "fmiDec": 10,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 46,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0A"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 46,
+      "existingCode": "HEX 40B04 FMI 11",
+      "oemHex": "40B04",
+      "fmiDec": 11,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 47,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0B"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 47,
+      "existingCode": "HEX 40B04 FMI 12",
+      "oemHex": "40B04",
+      "fmiDec": 12,
+      "group": "wheel_sensors",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 48,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "0C"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 48,
+      "existingCode": "HEX 40B07 FMI 03",
+      "oemHex": "40B07",
+      "fmiDec": 3,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 49,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 49,
+      "existingCode": "HEX 40B07 FMI 05",
+      "oemHex": "40B07",
+      "fmiDec": 5,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 50,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 50,
+      "existingCode": "HEX 40B07 FMI 06",
+      "oemHex": "40B07",
+      "fmiDec": 6,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 51,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 51,
+      "existingCode": "HEX 40B08 FMI 03",
+      "oemHex": "40B08",
+      "fmiDec": 3,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 52,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 52,
+      "existingCode": "HEX 40B08 FMI 05",
+      "oemHex": "40B08",
+      "fmiDec": 5,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 53,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 53,
+      "existingCode": "HEX 40B08 FMI 06",
+      "oemHex": "40B08",
+      "fmiDec": 6,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 54,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 54,
+      "existingCode": "HEX 40B09 FMI 03",
+      "oemHex": "40B09",
+      "fmiDec": 3,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 55,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 55,
+      "existingCode": "HEX 40B09 FMI 05",
+      "oemHex": "40B09",
+      "fmiDec": 5,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 56,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 56,
+      "existingCode": "HEX 40B09 FMI 06",
+      "oemHex": "40B09",
+      "fmiDec": 6,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 57,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 57,
+      "existingCode": "HEX 40B0A FMI 03",
+      "oemHex": "40B0A",
+      "fmiDec": 3,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 58,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 58,
+      "existingCode": "HEX 40B0A FMI 05",
+      "oemHex": "40B0A",
+      "fmiDec": 5,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 59,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 59,
+      "existingCode": "HEX 40B0A FMI 06",
+      "oemHex": "40B0A",
+      "fmiDec": 6,
+      "group": "modulators",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 60,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 60,
+      "existingCode": "HEX 40B0D FMI 03",
+      "oemHex": "40B0D",
+      "fmiDec": 3,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 61,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 61,
+      "existingCode": "HEX 40B0D FMI 05",
+      "oemHex": "40B0D",
+      "fmiDec": 5,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 62,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 62,
+      "existingCode": "HEX 40B0D FMI 06",
+      "oemHex": "40B0D",
+      "fmiDec": 6,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 63,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 63,
+      "existingCode": "HEX 40B0E FMI 04",
+      "oemHex": "40B0E",
+      "fmiDec": 4,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 64,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "04"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 64,
+      "existingCode": "HEX 40B0E FMI 05",
+      "oemHex": "40B0E",
+      "fmiDec": 5,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 65,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 65,
+      "existingCode": "HEX 40B0E FMI 07",
+      "oemHex": "40B0E",
+      "fmiDec": 7,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 66,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "07"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 66,
+      "existingCode": "HEX 40B0F FMI 03",
+      "oemHex": "40B0F",
+      "fmiDec": 3,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 1,
+          "sectionRowOnPage": 67,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=1",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 67,
+      "existingCode": "HEX 40B0F FMI 04",
+      "oemHex": "40B0F",
+      "fmiDec": 4,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 1,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "04"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 68,
+      "existingCode": "HEX 40B0F FMI 05",
+      "oemHex": "40B0F",
+      "fmiDec": 5,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 2,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 69,
+      "existingCode": "HEX 40B0F FMI 06",
+      "oemHex": "40B0F",
+      "fmiDec": 6,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 3,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 70,
+      "existingCode": "HEX 40B0F FMI 07",
+      "oemHex": "40B0F",
+      "fmiDec": 7,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 4,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "07"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 71,
+      "existingCode": "HEX 40B10 FMI 03",
+      "oemHex": "40B10",
+      "fmiDec": 3,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 5,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 72,
+      "existingCode": "HEX 40B10 FMI 05",
+      "oemHex": "40B10",
+      "fmiDec": 5,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 6,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 73,
+      "existingCode": "HEX 40B17 FMI 05",
+      "oemHex": "40B17",
+      "fmiDec": 5,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 14,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 74,
+      "existingCode": "HEX 40B12 FMI 03",
+      "oemHex": "40B12",
+      "fmiDec": 3,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 7,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 75,
+      "existingCode": "HEX 40B12 FMI 05",
+      "oemHex": "40B12",
+      "fmiDec": 5,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 8,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 76,
+      "existingCode": "HEX 40B12 FMI 06",
+      "oemHex": "40B12",
+      "fmiDec": 6,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 9,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 77,
+      "existingCode": "HEX 40B13 FMI 03",
+      "oemHex": "40B13",
+      "fmiDec": 3,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 10,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 78,
+      "existingCode": "HEX 40B13 FMI 05",
+      "oemHex": "40B13",
+      "fmiDec": 5,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 11,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 79,
+      "existingCode": "HEX 40B13 FMI 06",
+      "oemHex": "40B13",
+      "fmiDec": 6,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 12,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 80,
+      "existingCode": "HEX 40BE7 FMI 02",
+      "oemHex": "40BE7",
+      "fmiDec": 2,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 15,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "02"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 81,
+      "existingCode": "HEX 40BE7 FMI 05",
+      "oemHex": "40BE7",
+      "fmiDec": 5,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 16,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 82,
+      "existingCode": "HEX 40BE7 FMI 06",
+      "oemHex": "40BE7",
+      "fmiDec": 6,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 17,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "06"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 83,
+      "existingCode": "HEX 40BE7 FMI 07",
+      "oemHex": "40BE7",
+      "fmiDec": 7,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 18,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "07"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 84,
+      "existingCode": "HEX 40BE7 FMI 08",
+      "oemHex": "40BE7",
+      "fmiDec": 8,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 19,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "08"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 85,
+      "existingCode": "HEX 40BE7 FMI 09",
+      "oemHex": "40BE7",
+      "fmiDec": 9,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 20,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "09"
+        },
+        {
+          "page": 2,
+          "sectionRowOnPage": 21,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "09"
+        }
+      ],
+      "editorialState": "two_source_rows_do_not_pick"
+    },
+    {
+      "rowIndex": 86,
+      "existingCode": "HEX 40BE7 FMI 10",
+      "oemHex": "40BE7",
+      "fmiDec": 10,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 22,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "0A"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 87,
+      "existingCode": "HEX 40BE7 FMI 12",
+      "oemHex": "40BE7",
+      "fmiDec": 12,
+      "group": "retarder_and_j1939",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 23,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "0C"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 88,
+      "existingCode": "HEX 40BFB FMI 03",
+      "oemHex": "40BFB",
+      "fmiDec": 3,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 24,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "03"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 89,
+      "existingCode": "HEX 40BFD FMI 02",
+      "oemHex": "40BFD",
+      "fmiDec": 2,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 25,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "02"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 90,
+      "existingCode": "HEX 40BFD FMI 12",
+      "oemHex": "40BFD",
+      "fmiDec": 12,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 26,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "0C"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 91,
+      "existingCode": "HEX 40BFE FMI 05",
+      "oemHex": "40BFE",
+      "fmiDec": 5,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 27,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "05"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 92,
+      "existingCode": "HEX 40BFE FMI 08",
+      "oemHex": "40BFE",
+      "fmiDec": 8,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 28,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "08"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 93,
+      "existingCode": "HEX 40BFE FMI 09",
+      "oemHex": "40BFE",
+      "fmiDec": 9,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 29,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "09"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    },
+    {
+      "rowIndex": 94,
+      "existingCode": "HEX 40BFE FMI 12",
+      "oemHex": "40BFE",
+      "fmiDec": 12,
+      "group": "other_abs",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 30,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "0C"
+        }
+      ],
+      "editorialState": "single_source_locator_only"
+    }
+  ],
+  "holds": [
+    {
+      "code": "HEX 40BE7 FMI 09",
+      "reason": "Two printed rows: gearbox ETC and engine EEC1. Do not select either by code alone.",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 20,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "09"
+        },
+        {
+          "page": 2,
+          "sectionRowOnPage": 21,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "09"
+        }
+      ]
+    },
+    {
+      "code": "HEX 40B16 FMI 08",
+      "reason": "Source-only row with empty fault-detail fields; not an existing candidate and not added.",
+      "locators": [
+        {
+          "page": 2,
+          "sectionRowOnPage": 13,
+          "sourceUrl": "https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf#page=2",
+          "printedFmiHex": "08"
+        }
+      ]
+    }
+  ]
+}

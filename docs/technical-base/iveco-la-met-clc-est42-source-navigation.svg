@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="510" viewBox="0 0 320 510" role="img" aria-labelledby="title description">
+<title id="title">Карта источника Iveco LA для BC MET, CLC и ZF EST42</title>
+<desc id="description">Сначала подтвердить нужный блок. По таблице ET-TN-440-24 найти код HEX и отдельное десятичное FMI. BC MET на странице 7, CLC на страницах 7–9, ZF EST42 на странице 9 португальской копии. Не схема подключения.</desc>
+<rect width="320" height="510" rx="20" fill="#0b1c29"/>
+<g font-family="system-ui,Arial,sans-serif">
+ <text x="20" y="33" fill="#ffb57d" font-size="17" font-weight="750">IVECO LA · карта источника</text>
+ <text x="20" y="57" fill="#c6dceb" font-size="14">ET-TN-440-24v32 · архив, PT</text>
+ <rect x="20" y="73" width="280" height="60" rx="10" fill="#18374a" stroke="#6b9db6"/>
+ <text x="32" y="98" fill="#fff" font-size="15" font-weight="700">Сначала сверить блок</text>
+ <text x="32" y="119" fill="#d2e8f4" font-size="14">Код HEX + отдельное FMI DEC</text>
+ <path d="M25 133v242m0-197h13m-13 84h13m-13 84h13" fill="none" stroke="#66c5cb" stroke-width="2"/>
+ <g fill="#132f40" stroke="#588197">
+  <rect x="38" y="150" width="262" height="73" rx="10"/>
+  <rect x="38" y="234" width="262" height="73" rx="10"/>
+  <rect x="38" y="318" width="262" height="73" rx="10"/>
+ </g>
+ <g fill="#ffcc9e" font-size="17" font-weight="750">
+  <text x="50" y="177">BC MET</text>
+  <text x="50" y="261">CLC</text>
+  <text x="50" y="345">DR ZF EST42</text>
+ </g>
+ <g fill="#f3f9ff" font-size="14">
+  <text x="50" y="199">Кузовная электроника · стр. 7</text>
+  <text x="50" y="283">Климат · стр. 7–9</text>
+  <text x="50" y="367">Блок трансмиссии · стр. 9</text>
+ </g>
+ <path d="M20 411h280" stroke="#588197"/>
+ <text x="20" y="436" fill="#d2e8f4" font-size="14">IBC2 и IBC3 — другие разделы.</text>
+ <text x="20" y="458" fill="#d2e8f4" font-size="14">Применимость по VIN не проверена.</text>
+ <text x="20" y="480" fill="#ffcc9e" font-size="14">Не схема подключения.</text>
+</g>
+</svg>

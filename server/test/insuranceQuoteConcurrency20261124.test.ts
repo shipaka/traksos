@@ -199,3 +199,26 @@ test('insurance service rejects captured actor permissions after role or fleet r
     assert.equal((await svc.choose(capturedOwner,id,available[0].id)).stage,'selected');
   }finally{await t.close();}
 });
+
+test('insurance message retries preserve identity and client author side', {timeout:120000},async()=>{
+  const t=await setup();
+  try{
+    const {client,agent,outsider,request}=await fixture(t,'772');
+    const url='/api/insurance/requests/'+request.id;
+    const requestKey='c8eebc23-9a7e-41f0-8d17-accde71f00a1';
+    const body={message:'Один и тот же вопрос',requestKey};
+    const copies=await race(4,()=>t.api('POST',url+'/messages',body,client.token));
+    assert.ok(copies.every(r=>r.status===200));
+    assert.equal(new Set(copies.map(r=>r.body.id)).size,1);
+    assert.equal((await statuses(t,request.id)).filter(m=>m.kind==='message'&&m.body===body.message).length,1);
+    const agentRead=ok(await t.api('GET',url,undefined,agent.token));
+    const received=agentRead.messages.find((m:any)=>m.kind==='message'&&m.body===body.message);
+    assert.equal(received.sender,'client');assert.equal(received.request_key,null);
+    const own=ok(await t.api('GET',url,undefined,client.token));
+    assert.equal(own.messages.find((m:any)=>m.body===body.message).request_key,requestKey);
+    assert.equal((await t.api('POST',url+'/messages',{...body,message:'Другой текст'},client.token)).status,400);
+    assert.equal((await t.api('POST',url+'/messages',body,outsider.token)).status,403);
+    ok(await t.api('POST',url+'/messages',{...body,requestKey:'c8eebc23-9a7e-41f0-8d17-accde71f00a2'},client.token));
+    assert.equal((await statuses(t,request.id)).filter(m=>m.kind==='message'&&m.body===body.message).length,2);
+  }finally{await t.close();}
+});

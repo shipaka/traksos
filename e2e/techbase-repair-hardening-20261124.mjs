@@ -7,10 +7,11 @@ import {readFile} from 'node:fs/promises';
 const stubs={
   '../api.ts':`
     export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
+    export function getSessionEpoch(){return 0;}
     export function get(path){
       const m=window.__techMock;
       m.calls.push({method:'GET',path});
-      return new Promise((resolve,reject)=>m.pending.push({method:'GET',path,resolve,reject}));
+      return new Promise((resolve,reject)=>m.pending.push({method:'GET',path,resolve,reject,rejectApi:(status,code,message)=>reject(new ApiError(status,code,message))}));
     }
     export function post(path,body){
       const m=window.__techMock;
@@ -272,10 +273,38 @@ try{
   ensure(await page.getByText('OldMake R450',{exact:false}).count()===0,
     'Late, stale repair search replaced the latest result');
 
+  // Same-query 503 preserves only the verified prior selection, not another query.
+  const search=page.getByRole('textbox',{name:'Поиск кейса'});
+  const searchButton=page.getByRole('button',{name:'Поиск',exact:true});
+  const scaniaPath='/api/tech/repair-cases?q=Scania',dafPath='/api/tech/repair-cases?q=DAF';
+  await searchButton.click();await pending('GET',scaniaPath,2);
+  await settle('GET',scaniaPath,1,'rejectApi',{status:503,code:'unavailable',message:'Временная ошибка'});
+  await page.getByText('Последняя подтверждённая выборка по этому запросу. Не удалось обновить.',{exact:true}).waitFor();
+  ensure(await page.getByText('Scania R450',{exact:false}).count()===1,'same-query 503 erased verified case');
+  await search.fill('DAF');await searchButton.click();await pending('GET',dafPath,1);
+  ensure(await page.getByText('Scania R450',{exact:false}).count()===0,'new query shows stale cases');
+  await settle('GET',dafPath,0,'rejectApi',{status:503,code:'unavailable',message:'Временная ошибка'});
+  await page.getByRole('button',{name:'Повторить загрузку кейсов'}).click();await pending('GET',dafPath,2);
+  await settle('GET',dafPath,1,'resolve',{items:[caseFile('case-daf','DAF')]});
+  await page.getByText('DAF R450',{exact:false}).waitFor();
+  await searchButton.click();await pending('GET',dafPath,3);
+  await settle('GET',dafPath,2,'rejectApi',{status:403,code:'forbidden',message:'Доступ отозван'});
+  const revoked=page.getByRole('alert').filter({hasText:'Доступ отозван'});
+  await revoked.waitFor({state:'visible'});
+  await revoked.getByRole('button',{name:'Повторить загрузку кейсов',exact:true}).waitFor({state:'visible'});
+  ensure(await page.getByText('DAF R450',{exact:false}).count()===0,'403 must not display cached cases');
+  await page.getByRole('button',{name:'Повторить загрузку кейсов'}).click();await pending('GET',dafPath,4);
+  await settle('GET',dafPath,3,'resolve',{items:[caseFile('case-daf','DAF')]});
+  await page.getByText('DAF R450',{exact:false}).waitFor();
+  await searchButton.click();await pending('GET',dafPath,5);
+  await settle('GET',dafPath,4,'rejectApi',{status:503,code:'unavailable',message:'Временная ошибка'});
+  await page.getByText('Последняя подтверждённая выборка по этому запросу. Не удалось обновить.',{exact:true}).waitFor();
+  console.log('PASS QA24H-12-28 retained same-query cases only on 5xx');
+
   await page.evaluate(()=>window.__setTechMe({id:'master-B',roles:['master'],
     performer:{verification:'approved'}}));
   await pending('GET','/api/tech/repair-cases?q=',2);
-  ensure(await page.getByText('Scania R450',{exact:false}).count()===0,
+  ensure(await page.getByText('Scania R450',{exact:false}).count()===0&&await page.getByText('DAF R450',{exact:false}).count()===0,
     'Private repair result leaked into another master account');
   await settle('GET','/api/tech/repair-cases?q=',1,'reject','offline');
   await page.getByRole('button',{name:'Повторить загрузку кейсов'}).click();
@@ -350,3 +379,9 @@ try{
   ensure(errors.length===0,'React/browser errors: '+errors.join('; '));
   console.log('PASS: TechBase recovery, garage isolation, repair search races, draft retry and admin review ACL');
 }finally{await browser.close();}
+
+// Material filter acceptance runs on route-fulfilled data and the built app.
+await import('./techbase-material-empty-recovery-20261211.mjs');
+
+// Verify the case screens in the real built web app at phone and PC widths.
+await import('./technical-case-recovery-20261213.mjs');

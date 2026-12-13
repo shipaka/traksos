@@ -1,0 +1,1781 @@
+{
+  "schema": 1,
+  "newCodes": 0,
+  "rewrittenExistingCards": 81,
+  "loadIntoCatalog": false,
+  "publicationRights": "not_cleared",
+  "automaticVinBinding": false,
+  "automaticFormatAliases": false,
+  "manuals": [
+    {
+      "id": "TWDE0926",
+      "edition": "2009-11",
+      "scope": "4M50T7/T8 • FE/FG • EPA04 • AU/NZ",
+      "format": "tester_p_code_with_separate_optional_warning_lamp_display",
+      "source": {
+        "url": "https://www.scribd.com/document/932564459/FUSO-4M50",
+        "type": "public_html_transcription_of_oem_manual_not_original_pdf",
+        "htmlSha256": "17d186fe1e1d3d5d86536a4689715ae2f013b027e691699415c21e6f5527aaac",
+        "normalizedExtractSha256": "69b969b1c0f482a8aa8bf4d1d5e25e155c724848f2f80ef463d46b2cd59969aa",
+        "transcriptRows": "1-based in locally normalized extract starting at dedicated table header; use printedPage to find the original independently"
+      },
+      "input": {
+        "path": "server/data/dtc-editorial/fuso-4m50-twde0926-cards.json",
+        "blob": "41386a836146562bfc65b4b8eaf8dc0e18cf5574"
+      },
+      "sectionCounts": {
+        "Наддув и впуск": 6,
+        "Охлаждение и масло": 2,
+        "Топливная система": 2,
+        "Питание и пуск": 4
+      },
+      "cards": [
+        {
+          "code": "P0107",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик атмосферного давления",
+          "meaningRu": "Зафиксирован низкий уровень напряжения на входе датчика атмосферного давления. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Таблица указывает датчик внутри ЭБУ этой редакции. Не искать внешний датчик по одному P-коду; лампа 19 не различает пару.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-27"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0107"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "19"
+        },
+        {
+          "code": "P0108",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик атмосферного давления",
+          "meaningRu": "Зафиксирован высокий уровень напряжения на входе датчика атмосферного давления. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Таблица указывает датчик внутри ЭБУ этой редакции. Не искать внешний датчик по одному P-коду; лампа 19 не различает пару.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-27"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0108"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "19"
+        },
+        {
+          "code": "P0112",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Температура воздуха на впуске",
+          "meaningRu": "Зафиксирован низкий уровень напряжения на входе датчика температуры воздуха на впуске. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Есть также заголовок в Gr17. Сохраните систему и P-код; ламповое 44 и повтор заголовка не являются отдельной неисправностью.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-28",
+            "17-9"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0112"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "44"
+        },
+        {
+          "code": "P0113",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Температура воздуха на впуске",
+          "meaningRu": "Зафиксирован высокий уровень напряжения на входе датчика температуры воздуха на впуске. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Есть также заголовок в Gr17. Сохраните систему и P-код; ламповое 44 и повтор заголовка не являются отдельной неисправностью.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-28",
+            "17-9"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0113"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "44"
+        },
+        {
+          "code": "P0117",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Температура охлаждающей жидкости",
+          "meaningRu": "Зафиксирован низкий уровень напряжения на входе датчика температуры ОЖ. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Различайте зарегистрированное напряжение и температуру в отчёте. Лампа 21 не указывает, в какую сторону отклонён сигнал.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-28"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0117"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "21"
+        },
+        {
+          "code": "P0118",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Температура охлаждающей жидкости",
+          "meaningRu": "Зафиксирован высокий уровень напряжения на входе датчика температуры ОЖ. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Различайте зарегистрированное напряжение и температуру в отчёте. Лампа 21 не указывает, в какую сторону отклонён сигнал.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-28"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0118"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "21"
+        },
+        {
+          "code": "P0192",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Датчик давления рампы",
+          "meaningRu": "Зафиксирован низкий уровень напряжения на входе датчика давления в рампе. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Сохраните P-код, показание давления и режим. Одна ламповая группа 11 не различает эти электрические направления.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-30"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0192"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "11"
+        },
+        {
+          "code": "P0193",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Датчик давления рампы",
+          "meaningRu": "Зафиксирован высокий уровень напряжения на входе датчика давления в рампе. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Сохраните P-код, показание давления и режим. Одна ламповая группа 11 не различает эти электрические направления.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-30"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0193"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "11"
+        },
+        {
+          "code": "P0237",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик давления наддува",
+          "meaningRu": "Зафиксирован низкий уровень напряжения на входе датчика давления наддува. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Ламповое 32 не отличает низкий вход от высокого. Записанное давление не заменяет точный P-код.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-33"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0237"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "32"
+        },
+        {
+          "code": "P0238",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик давления наддува",
+          "meaningRu": "Зафиксирован высокий уровень напряжения на входе датчика давления наддува. Из этого не следует, что физическое показание аналогично низкое или высокое.",
+          "reviewSavedDataRu": "Ламповое 32 не отличает низкий вход от высокого. Записанное давление не заменяет точный P-код.",
+          "tablePrintedPage": "13-26",
+          "readingPrintedPages": [
+            "13-33"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P0238"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "32"
+        },
+        {
+          "code": "P1562",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Питание датчиков · группа 1",
+          "meaningRu": "Для группы питания датчиков 1 зарегистрировано пониженное напряжение. Это относится к питанию группы, а не к уровню сигнала одного датчика.",
+          "reviewSavedDataRu": "Ламповое 81 встречается у нескольких групп. Запишите полный код тестера и соседние сбои питания, не назначая контакт.",
+          "tablePrintedPage": "13-27",
+          "readingPrintedPages": [
+            "13-40"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P1562"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "81"
+        },
+        {
+          "code": "P1563",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Питание датчиков · группа 1",
+          "meaningRu": "Для группы питания датчиков 1 зарегистрировано повышенное напряжение. Это относится к питанию группы, а не к уровню сигнала одного датчика.",
+          "reviewSavedDataRu": "Ламповое 81 встречается у нескольких групп. Запишите полный код тестера и соседние сбои питания, не назначая контакт.",
+          "tablePrintedPage": "13-27",
+          "readingPrintedPages": [
+            "13-40"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P1563"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "81"
+        },
+        {
+          "code": "P1572",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Питание датчиков · группа 3",
+          "meaningRu": "Для группы питания датчиков 3 зарегистрировано пониженное напряжение. Это относится к питанию группы, а не к уровню сигнала одного датчика.",
+          "reviewSavedDataRu": "Ламповое 81 встречается у нескольких групп. Запишите полный код тестера и соседние сбои питания, не назначая контакт.",
+          "tablePrintedPage": "13-27",
+          "readingPrintedPages": [
+            "13-41"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P1572"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "81"
+        },
+        {
+          "code": "P1573",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Питание датчиков · группа 3",
+          "meaningRu": "Для группы питания датчиков 3 зарегистрировано повышенное напряжение. Это относится к питанию группы, а не к уровню сигнала одного датчика.",
+          "reviewSavedDataRu": "Ламповое 81 встречается у нескольких групп. Запишите полный код тестера и соседние сбои питания, не назначая контакт.",
+          "tablePrintedPage": "13-27",
+          "readingPrintedPages": [
+            "13-41"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4M50T7/T8 EPA04 AU/NZ / TWDE0926 2009",
+            "code": "P1573"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review",
+          "optionalLampFlashes": "81"
+        }
+      ]
+    },
+    {
+      "id": "00ELT0002",
+      "edition": "2011-07",
+      "scope": "4P10T2/T4/T6 • EURO 5/V • рынок конкретной машины не установлен",
+      "format": "fuso_oem_hyphenated_literal",
+      "source": {
+        "url": "https://www.scribd.com/document/932565911/FUSO-4P10",
+        "type": "public_html_transcription_of_oem_manual_not_original_pdf",
+        "htmlSha256": "0fd2573a09bb1c51c31e025a7832dda00400849324604f1e41faaa7de7709502",
+        "normalizedExtractSha256": "137f800aebb5f92f607780ffd3859a11e4ff2051ae1782917d7b4f967d671d11",
+        "transcriptRows": "1-based in locally normalized extract starting at dedicated table header; use printedPage to find the original independently"
+      },
+      "input": {
+        "path": "server/data/dtc-editorial/fuso-4p10-2011-cards.json",
+        "blob": "edb4195ef5244b1dbb16b703917cab4915f33c50"
+      },
+      "sectionCounts": {
+        "Выпуск и EGR": 8,
+        "Синхронизация и управление": 8,
+        "Охлаждение и масло": 8,
+        "Наддув и впуск": 4,
+        "Топливная система": 28,
+        "Питание и пуск": 9,
+        "Связь с трансмиссией": 2
+      },
+      "cards": [
+        {
+          "code": "27-15",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Положение клапана EGR",
+          "meaningRu": "По критерию заводской редакции отклонение положения клапана положительное; блок связывает его с потоком EGR выше запрошенного. В заголовке этого различия нет.",
+          "reviewSavedDataRu": "Сохраните полный код с дефисом и имеющиеся фактическое/требуемое положение. Не подменяйте одной строкой два направления.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-36"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "27-15"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "27-17",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Положение клапана EGR",
+          "meaningRu": "По критерию заводской редакции отклонение положения клапана отрицательное; блок связывает его с потоком EGR ниже запрошенного. Это не электрический обрыв.",
+          "reviewSavedDataRu": "Сохраните полный код с дефисом и имеющиеся фактическое/требуемое положение. Не подменяйте одной строкой два направления.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-36"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "27-17"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "91-2",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Сигнал педали",
+          "meaningRu": "Сигнал положения педали оценён как недостоверный. Код не утверждает, что напряжение одной определённой цепи слишком высокое или низкое.",
+          "reviewSavedDataRu": "Отдельно проверьте наличие 91-3 или 91-4 в том же отчёте; короткий код 91 не определяет причину.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-39"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "91-2"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "91-3",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Напряжение сигнала педали",
+          "meaningRu": "Контроль входа зарегистрировал слишком высокое напряжение сигнала. Это не доказательство, что измеряемая величина физически выше нормы.",
+          "reviewSavedDataRu": "Не подменяйте электрический уровень сохранённым процентом педали; держите 91-2 отдельно.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-39"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "91-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "91-4",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Напряжение сигнала педали",
+          "meaningRu": "Контроль входа зарегистрировал слишком низкое напряжение сигнала. Это не означает, что измеряемая величина физически занижена.",
+          "reviewSavedDataRu": "Не подменяйте электрический уровень сохранённым процентом педали; держите 91-2 отдельно.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-40"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "91-4"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "100-2",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Выключатель давления масла",
+          "meaningRu": "Эта запись относится к механической неисправности выключателя давления масла; она не равнозначна сообщению о падении давления.",
+          "reviewSavedDataRu": "Ищите отдельную запись 100-31 и сохраните предупреждение приборной панели. Активное предупреждение требует действовать по руководству машины.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-41"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "100-2"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "100-31",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Низкое давление масла",
+          "meaningRu": "Блок зарегистрировал недостаточное давление масла, а не только неисправность выключателя. По строке нельзя установить причину.",
+          "reviewSavedDataRu": "Сохраните режим, индикацию и фактически записанное давление. При активном предупреждении следуйте руководству автомобиля.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-41"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "100-31"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "102-0",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик давления наддува",
+          "meaningRu": "Встроенная проверка диапазона зарегистрировала слишком высокое значение датчика наддува; это не подтверждает превышение фактического давления.",
+          "reviewSavedDataRu": "Раздельно сохраните два показания давления и состояние двигателя из отчёта. Не переносите пороги между редакциями.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-42"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "102-0"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "102-1",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик давления наддува",
+          "meaningRu": "Встроенная проверка диапазона зарегистрировала слишком низкое значение датчика наддува; это не доказательство недостатка наддува.",
+          "reviewSavedDataRu": "Раздельно сохраните два показания давления и состояние двигателя из отчёта. Не переносите пороги между редакциями.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-43"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "102-1"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "102-15",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик давления наддува",
+          "meaningRu": "В проверке правдоподобия разница наддува и атмосферного давления смещена в положительную сторону. Это не тот же контроль, что 102-0.",
+          "reviewSavedDataRu": "Раздельно сохраните два показания давления и состояние двигателя из отчёта. Не переносите пороги между редакциями.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-44"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "102-15"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "102-17",
+          "sectionRu": "Наддув и впуск",
+          "nodeRu": "Датчик давления наддува",
+          "meaningRu": "В проверке правдоподобия разница наддува и атмосферного давления смещена в отрицательную сторону. Это не тот же контроль, что 102-1.",
+          "reviewSavedDataRu": "Раздельно сохраните два показания давления и состояние двигателя из отчёта. Не переносите пороги между редакциями.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-45"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "102-17"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "110-0",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Датчик температуры ОЖ",
+          "meaningRu": "Контроль входа зарегистрировал слишком высокое напряжение сигнала. Это не доказательство, что измеряемая величина физически выше нормы.",
+          "reviewSavedDataRu": "Отделяйте напряжение сигнала от температуры в градусах и от кодов 110-12/31, оценивающих прогрев.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-49"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "110-0"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "110-1",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Датчик температуры ОЖ",
+          "meaningRu": "Контроль входа зарегистрировал слишком низкое напряжение сигнала. Это не означает, что измеряемая величина физически занижена.",
+          "reviewSavedDataRu": "Отделяйте напряжение сигнала от температуры в градусах и от кодов 110-12/31, оценивающих прогрев.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-50"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "110-1"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "110-12",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Контроль прогрева охлаждающей жидкости",
+          "meaningRu": "При предусмотренном режиме проверки температура не достигла ожидаемого нижнего уровня. Это контроль хода прогрева, не сообщение о перегреве.",
+          "reviewSavedDataRu": "Сопоставьте стартовую температуру и последующее изменение только по сохранённой записи того же цикла.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-51"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "110-12"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "110-31",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Контроль прогрева охлаждающей жидкости",
+          "meaningRu": "В предусмотренном режиме проверки не накопился ожидаемый прирост температуры. Здесь проверяют изменение значения, а не достижение абсолютного минимума.",
+          "reviewSavedDataRu": "Сопоставьте стартовую температуру и последующее изменение только по сохранённой записи того же цикла.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-52"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "110-31"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "111-1",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Уровень охлаждающей жидкости",
+          "meaningRu": "Система зарегистрировала признак низкого уровня охлаждающей жидкости. Он не обозначает температуру ОЖ.",
+          "reviewSavedDataRu": "Отдельно сохраните индикацию уровня и температуру, если она доступна; действуйте при предупреждении по руководству автомобиля.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-52"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "111-1"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "129-16",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Давление в рампе",
+          "meaningRu": "В этой редакции контроль давления рампы фиксирует превышение верхней границы, не высокий электрический уровень датчика.",
+          "reviewSavedDataRu": "Сопоставьте записанные давление, обороты и отдельные коды 156-0/1. Порог для конкретного применения не приводится.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-53"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "129-16"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "129-18",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Давление в рампе",
+          "meaningRu": "В этой редакции контроль давления рампы фиксирует недостаток относительно требования режима двигателя, не низкий электрический уровень датчика.",
+          "reviewSavedDataRu": "Сопоставьте записанные давление, обороты и отдельные коды 156-0/1. Порог для конкретного применения не приводится.",
+          "tablePrintedPage": "13E-22",
+          "readingPrintedPages": [
+            "13E-54"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "129-18"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "156-0",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Вход датчика давления рампы",
+          "meaningRu": "Контроль входа зарегистрировал слишком высокое напряжение сигнала. Это не доказательство, что измеряемая величина физически выше нормы.",
+          "reviewSavedDataRu": "Отличите напряжение входа от фактического давления или сверки сигнала после остановки двигателя.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-62"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "156-0"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "156-1",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Вход датчика давления рампы",
+          "meaningRu": "Контроль входа зарегистрировал слишком низкое напряжение сигнала. Это не означает, что измеряемая величина физически занижена.",
+          "reviewSavedDataRu": "Отличите напряжение входа от фактического давления или сверки сигнала после остановки двигателя.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-63"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "156-1"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "156-16",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Контроль датчика давления рампы после остановки",
+          "meaningRu": "При послерабочем контроле после выключения двигателя блок обнаружил сигнал выше ожидаемого. Эту проверку не смешивают с кодом 156-0.",
+          "reviewSavedDataRu": "Сохраните момент появления и режим из отчёта. Код не является командой выполнять проверку на работающей топливной системе.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-64"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "156-16"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "156-18",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Контроль датчика давления рампы после остановки",
+          "meaningRu": "При послерабочем контроле после выключения двигателя блок обнаружил сигнал ниже ожидаемого. Эту проверку не смешивают с кодом 156-1.",
+          "reviewSavedDataRu": "Сохраните момент появления и режим из отчёта. Код не является командой выполнять проверку на работающей топливной системе.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-65"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "156-18"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "158-0",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Напряжение бортсети",
+          "meaningRu": "Контроль зафиксировал повышенное напряжение аккумуляторной сети. Сам код не устанавливает неисправность генератора.",
+          "reviewSavedDataRu": "Сравните уже сохранённое напряжение и совпавшие по времени коды питания или связи. Не назначайте норматив без комплектации.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-66"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "158-0"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "158-1",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Напряжение бортсети",
+          "meaningRu": "Контроль зафиксировал пониженное напряжение аккумуляторной сети. Сам код не показывает место потери питания.",
+          "reviewSavedDataRu": "Сравните уже сохранённое напряжение и совпавшие по времени коды питания или связи. Не назначайте норматив без комплектации.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-66"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "158-1"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "174-0",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Температура топлива",
+          "meaningRu": "Контроль входа зарегистрировал слишком высокое напряжение сигнала. Это не доказательство, что измеряемая величина физически выше нормы.",
+          "reviewSavedDataRu": "Сохраняйте измеренную температуру отдельно от электрического уровня датчика. Это разные поля отчёта.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-72"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "174-0"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "174-1",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Температура топлива",
+          "meaningRu": "Контроль входа зарегистрировал слишком низкое напряжение сигнала. Это не означает, что измеряемая величина физически занижена.",
+          "reviewSavedDataRu": "Сохраняйте измеренную температуру отдельно от электрического уровня датчика. Это разные поля отчёта.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-72"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "174-1"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "190-3",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Датчик оборотов двигателя",
+          "meaningRu": "Блок зарегистрировал признак замыкания на плюс в цепи указанного узла. Код не локализует место повреждения.",
+          "reviewSavedDataRu": "Сравните с сохранённой потерей сигнала 636-9, если она была. Не переносите распиновку датчика от другой редакции.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-73"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "190-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "190-4",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Датчик оборотов двигателя",
+          "meaningRu": "Блок зарегистрировал признак замыкания на массу в этой цепи. Это не обрыв и не замыкание на плюс.",
+          "reviewSavedDataRu": "Сравните с сохранённой потерей сигнала 636-9, если она была. Не переносите распиновку датчика от другой редакции.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-73"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "190-4"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "190-5",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Датчик оборотов двигателя",
+          "meaningRu": "Блок обнаружил разомкнутую цепь данного узла. Причина и сторона разрыва по одному коду неизвестны.",
+          "reviewSavedDataRu": "Сравните с сохранённой потерей сигнала 636-9, если она была. Не переносите распиновку датчика от другой редакции.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-73"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "190-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "190-12",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Датчик оборотов двигателя",
+          "meaningRu": "Диагностика узла зарегистрировала перегрев. Это отдельное событие, не код обрыва, короткого замыкания или температуры двигателя.",
+          "reviewSavedDataRu": "Сравните с сохранённой потерей сигнала 636-9, если она была. Не переносите распиновку датчика от другой редакции.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-74"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "190-12"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "355-31",
+          "sectionRu": "Охлаждение и масло",
+          "nodeRu": "Обслуживание масла",
+          "meaningRu": "Редакция указывает необходимость замены моторного масла. Это сервисная запись, а не сигнал недостаточного давления масла.",
+          "reviewSavedDataRu": "Сверьте историю обслуживания и конкретный регламент машины; ничего не сбрасывайте только по номеру.",
+          "tablePrintedPage": "13E-23",
+          "readingPrintedPages": [
+            "13E-77"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "355-31"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "636-9",
+          "sectionRu": "Синхронизация и управление",
+          "nodeRu": "Пропадание сигнала коленвала",
+          "meaningRu": "Блок распознал потерю сигнала коленвала или нарушение его обновления. Код не определяет тип повреждения цепи.",
+          "reviewSavedDataRu": "Сопоставьте момент потери и соседние записи 190-3/4/5 из той же сессии, если они есть.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-82"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "636-9"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "651-3",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 1",
+          "meaningRu": "Для цилиндра 1 зарегистрировано короткое замыкание. В этой строке заводской редакции направление замыкания не названо.",
+          "reviewSavedDataRu": "Укажите цилиндр 1 и сохраните полный код 651-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-83"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "651-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "651-5",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 1",
+          "meaningRu": "Для цилиндра 1 отмечен электрический сбой или обрыв. Одна строка не различает повреждение цепи и неисправность компонента.",
+          "reviewSavedDataRu": "Укажите цилиндр 1 и сохраните полный код 651-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-84"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "651-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "651-6",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 1",
+          "meaningRu": "Для цилиндра 1 указано короткое замыкание между положительной цепью и массой. Это точнее, чем общее сообщение под суффиксом -3.",
+          "reviewSavedDataRu": "Укажите цилиндр 1 и сохраните полный код 651-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-85"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "651-6"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "652-3",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 3",
+          "meaningRu": "Для цилиндра 3 зарегистрировано короткое замыкание. В этой строке заводской редакции направление замыкания не названо.",
+          "reviewSavedDataRu": "Укажите цилиндр 3 и сохраните полный код 652-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-86"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "652-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "652-5",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 3",
+          "meaningRu": "Для цилиндра 3 отмечен электрический сбой или обрыв. Одна строка не различает повреждение цепи и неисправность компонента.",
+          "reviewSavedDataRu": "Укажите цилиндр 3 и сохраните полный код 652-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-87"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "652-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "652-6",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 3",
+          "meaningRu": "Для цилиндра 3 указано короткое замыкание между положительной цепью и массой. Это точнее, чем общее сообщение под суффиксом -3.",
+          "reviewSavedDataRu": "Укажите цилиндр 3 и сохраните полный код 652-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-88"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "652-6"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "653-3",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 4",
+          "meaningRu": "Для цилиндра 4 зарегистрировано короткое замыкание. В этой строке заводской редакции направление замыкания не названо.",
+          "reviewSavedDataRu": "Укажите цилиндр 4 и сохраните полный код 653-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-89"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "653-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "653-5",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 4",
+          "meaningRu": "Для цилиндра 4 отмечен электрический сбой или обрыв. Одна строка не различает повреждение цепи и неисправность компонента.",
+          "reviewSavedDataRu": "Укажите цилиндр 4 и сохраните полный код 653-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-90"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "653-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "653-6",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 4",
+          "meaningRu": "Для цилиндра 4 указано короткое замыкание между положительной цепью и массой. Это точнее, чем общее сообщение под суффиксом -3.",
+          "reviewSavedDataRu": "Укажите цилиндр 4 и сохраните полный код 653-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-91"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "653-6"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "654-3",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 2",
+          "meaningRu": "Для цилиндра 2 зарегистрировано короткое замыкание. В этой строке заводской редакции направление замыкания не названо.",
+          "reviewSavedDataRu": "Укажите цилиндр 2 и сохраните полный код 654-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-92"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "654-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "654-5",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 2",
+          "meaningRu": "Для цилиндра 2 отмечен электрический сбой или обрыв. Одна строка не различает повреждение цепи и неисправность компонента.",
+          "reviewSavedDataRu": "Укажите цилиндр 2 и сохраните полный код 654-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-93"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "654-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "654-6",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрическая цепь форсунки цилиндра 2",
+          "meaningRu": "Для цилиндра 2 указано короткое замыкание между положительной цепью и массой. Это точнее, чем общее сообщение под суффиксом -3.",
+          "reviewSavedDataRu": "Укажите цилиндр 2 и сохраните полный код 654-… . Не выводите цилиндр из последних цифр и не переносите назначение из другой редакции.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-94"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "654-6"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "676-3",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Управление накаливанием",
+          "meaningRu": "Блок зарегистрировал признак замыкания на плюс в цепи указанного узла. Код не локализует место повреждения.",
+          "reviewSavedDataRu": "Сохраните режим пуска и сопутствующие коды питания или накаливания. Тип свечи эта карточка не задаёт.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-94"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "676-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "676-4",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Управление накаливанием",
+          "meaningRu": "Блок зарегистрировал признак замыкания на массу в этой цепи. Это не обрыв и не замыкание на плюс.",
+          "reviewSavedDataRu": "Сохраните режим пуска и сопутствующие коды питания или накаливания. Тип свечи эта карточка не задаёт.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-95"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "676-4"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "676-5",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Управление накаливанием",
+          "meaningRu": "Блок обнаружил разомкнутую цепь данного узла. Причина и сторона разрыва по одному коду неизвестны.",
+          "reviewSavedDataRu": "Сохраните режим пуска и сопутствующие коды питания или накаливания. Тип свечи эта карточка не задаёт.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-96"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "676-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "676-12",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Управление накаливанием",
+          "meaningRu": "Диагностика узла зарегистрировала перегрев. Это отдельное событие, не код обрыва, короткого замыкания или температуры двигателя.",
+          "reviewSavedDataRu": "Сохраните режим пуска и сопутствующие коды питания или накаливания. Тип свечи эта карточка не задаёт.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-98"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "676-12"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "677-3",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Реле стартера",
+          "meaningRu": "Блок зарегистрировал признак замыкания на плюс в цепи указанного узла. Код не локализует место повреждения.",
+          "reviewSavedDataRu": "Сохраните момент сбоя запуска и напряжение в доступном отчёте. Физическую позицию реле не угадывайте.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-99"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "677-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "677-4",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Реле стартера",
+          "meaningRu": "Блок зарегистрировал признак замыкания на массу в этой цепи. Это не обрыв и не замыкание на плюс.",
+          "reviewSavedDataRu": "Сохраните момент сбоя запуска и напряжение в доступном отчёте. Физическую позицию реле не угадывайте.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-99"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "677-4"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "677-5",
+          "sectionRu": "Питание и пуск",
+          "nodeRu": "Реле стартера",
+          "meaningRu": "Блок обнаружил разомкнутую цепь данного узла. Причина и сторона разрыва по одному коду неизвестны.",
+          "reviewSavedDataRu": "Сохраните момент сбоя запуска и напряжение в доступном отчёте. Физическую позицию реле не угадывайте.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-100"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "677-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "931-3",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрический насос подачи топлива",
+          "meaningRu": "Блок зарегистрировал признак замыкания на плюс в цепи указанного узла. Код не локализует место повреждения.",
+          "reviewSavedDataRu": "Сопоставьте режим насоса и сохранённые коды рампы. Насос подачи не равнозначен регулятору или насосу высокого давления.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-103"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "931-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "931-4",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрический насос подачи топлива",
+          "meaningRu": "Блок зарегистрировал признак замыкания на массу в этой цепи. Это не обрыв и не замыкание на плюс.",
+          "reviewSavedDataRu": "Сопоставьте режим насоса и сохранённые коды рампы. Насос подачи не равнозначен регулятору или насосу высокого давления.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-103"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "931-4"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "931-5",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрический насос подачи топлива",
+          "meaningRu": "Блок обнаружил разомкнутую цепь данного узла. Причина и сторона разрыва по одному коду неизвестны.",
+          "reviewSavedDataRu": "Сопоставьте режим насоса и сохранённые коды рампы. Насос подачи не равнозначен регулятору или насосу высокого давления.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-104"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "931-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "931-12",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Электрический насос подачи топлива",
+          "meaningRu": "Диагностика узла зарегистрировала перегрев. Это отдельное событие, не код обрыва, короткого замыкания или температуры двигателя.",
+          "reviewSavedDataRu": "Сопоставьте режим насоса и сохранённые коды рампы. Насос подачи не равнозначен регулятору или насосу высокого давления.",
+          "tablePrintedPage": "13E-24",
+          "readingPrintedPages": [
+            "13E-104"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "931-12"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "1442-3",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Клапан регулирования давления рампы",
+          "meaningRu": "Блок зарегистрировал признак замыкания на плюс в цепи указанного узла. Код не локализует место повреждения.",
+          "reviewSavedDataRu": "Сохраните электрическую запись отдельно от 129-16/18 контроля давления. Не подавайте внешнее питание и не открывайте контур по одному номеру.",
+          "tablePrintedPage": "13E-25",
+          "readingPrintedPages": [
+            "13E-121"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "1442-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "1442-4",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Клапан регулирования давления рампы",
+          "meaningRu": "Блок зарегистрировал признак замыкания на массу в этой цепи. Это не обрыв и не замыкание на плюс.",
+          "reviewSavedDataRu": "Сохраните электрическую запись отдельно от 129-16/18 контроля давления. Не подавайте внешнее питание и не открывайте контур по одному номеру.",
+          "tablePrintedPage": "13E-25",
+          "readingPrintedPages": [
+            "13E-122"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "1442-4"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "1442-5",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Клапан регулирования давления рампы",
+          "meaningRu": "Блок обнаружил разомкнутую цепь данного узла. Причина и сторона разрыва по одному коду неизвестны.",
+          "reviewSavedDataRu": "Сохраните электрическую запись отдельно от 129-16/18 контроля давления. Не подавайте внешнее питание и не открывайте контур по одному номеру.",
+          "tablePrintedPage": "13E-25",
+          "readingPrintedPages": [
+            "13E-123"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "1442-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "1442-12",
+          "sectionRu": "Топливная система",
+          "nodeRu": "Клапан регулирования давления рампы",
+          "meaningRu": "Диагностика узла зарегистрировала перегрев. Это отдельное событие, не код обрыва, короткого замыкания или температуры двигателя.",
+          "reviewSavedDataRu": "Сохраните электрическую запись отдельно от 129-16/18 контроля давления. Не подавайте внешнее питание и не открывайте контур по одному номеру.",
+          "tablePrintedPage": "13E-25",
+          "readingPrintedPages": [
+            "13E-124"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "1442-12"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2791-3",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Электрическая цепь клапана EGR",
+          "meaningRu": "Блок зарегистрировал признак замыкания на плюс в цепи указанного узла. Код не локализует место повреждения.",
+          "reviewSavedDataRu": "Отличите цепь клапана от механической ошибки 2791-7 и расхождения положения 27-15/17.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-136"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2791-3"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2791-4",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Электрическая цепь клапана EGR",
+          "meaningRu": "Блок зарегистрировал признак замыкания на массу в этой цепи. Это не обрыв и не замыкание на плюс.",
+          "reviewSavedDataRu": "Отличите цепь клапана от механической ошибки 2791-7 и расхождения положения 27-15/17.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-137"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2791-4"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2791-5",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Электрическая цепь клапана EGR",
+          "meaningRu": "Блок обнаружил разомкнутую цепь данного узла. Причина и сторона разрыва по одному коду неизвестны.",
+          "reviewSavedDataRu": "Отличите цепь клапана от механической ошибки 2791-7 и расхождения положения 27-15/17.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-138"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2791-5"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2791-7",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Работа клапана EGR",
+          "meaningRu": "В этой строке указано механическое нарушение работы клапана, а не электрический обрыв.",
+          "reviewSavedDataRu": "Сохраните соседние коды цепи, положения и режим. Не смешивайте эти признаки с одинаковой заменой узла.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-139"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2791-7"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2791-12",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Работа клапана EGR",
+          "meaningRu": "Зарегистрирован перегрев клапана; это отдельный результат от перегрева двигателя или механического заедания.",
+          "reviewSavedDataRu": "Сохраните соседние коды цепи, положения и режим. Не смешивайте эти признаки с одинаковой заменой узла.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-140"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2791-12"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2791-31",
+          "sectionRu": "Выпуск и EGR",
+          "nodeRu": "Работа клапана EGR",
+          "meaningRu": "Зарегистрировано избыточное потребление мощности клапаном. Это отдельный код, по нему не выбирают полярность возможного замыкания.",
+          "reviewSavedDataRu": "Сохраните соседние коды цепи, положения и режим. Не смешивайте эти признаки с одинаковой заменой узла.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-143"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2791-31"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2900-2",
+          "sectionRu": "Связь с трансмиссией",
+          "nodeRu": "Сообщение ETC7 от управления трансмиссией",
+          "meaningRu": "В указанной редакции сообщение получено, но длина данных ETC7 не соответствует ожидаемой. Это не отсутствие сообщения.",
+          "reviewSavedDataRu": "Сохраните точный код и соседние сетевые сообщения. Номер сам по себе не доказывает неисправность блока коробки.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-153"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2900-2"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        },
+        {
+          "code": "2900-9",
+          "sectionRu": "Связь с трансмиссией",
+          "nodeRu": "Сообщение ETC7 от управления трансмиссией",
+          "meaningRu": "Контроль не получил сообщение ETC7 вовремя. Код описывает тайм-аут, а не неверную длину принятого сообщения.",
+          "reviewSavedDataRu": "Сохраните точный код и соседние сетевые сообщения. Номер сам по себе не доказывает неисправность блока коробки.",
+          "tablePrintedPage": "13E-26",
+          "readingPrintedPages": [
+            "13E-153"
+          ],
+          "existingKey": {
+            "protocol": "OEM",
+            "ecu": "ENGINE REFERENCE",
+            "variant": "4P10T2/T4/T6 / SHOP MANUAL JUL 2011",
+            "code": "2900-9"
+          },
+          "vehicleVariants": [],
+          "measurements": null,
+          "pinout": null,
+          "status": "editorial_review"
+        }
+      ]
+    }
+  ]
+}

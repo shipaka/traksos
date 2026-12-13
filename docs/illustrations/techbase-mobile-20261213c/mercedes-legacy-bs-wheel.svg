@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="384" viewBox="0 0 320 384" role="img" aria-labelledby="t d">
+<title id="t">BS: колёсные каналы · Mercedes · архив BS</title>
+<desc id="d">Архивная карта разделов для редактора. Не распиновка, не схема и не проверка применимости.</desc>
+<rect width="320" height="384" rx="18" fill="#121e2c"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#f3f6fc">
+<text x="18" y="27" font-size="15" font-weight="bold" fill="#ffc185">TRAKSOS · ТЕХБАЗА / MINI</text>
+<text x="18" y="55" font-size="19" font-weight="bold">BS: колёсные каналы</text>
+<text x="18" y="80" font-size="15" fill="#d9e8f4">Mercedes · архив BS</text>
+<rect x="14" y="98" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="120" font-size="15" font-weight="bold" fill="#ffc185">01</text>
+<text x="56" y="120" font-size="15">Передний левый</text>
+<rect x="14" y="138" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="160" font-size="15" font-weight="bold" fill="#ffc185">02</text>
+<text x="56" y="160" font-size="15">Передний правый</text>
+<rect x="14" y="178" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="200" font-size="15" font-weight="bold" fill="#ffc185">03</text>
+<text x="56" y="200" font-size="15">Задний левый</text>
+<rect x="14" y="218" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="240" font-size="15" font-weight="bold" fill="#ffc185">04</text>
+<text x="56" y="240" font-size="15">Задний правый</text>
+<rect x="14" y="258" width="292" height="33" rx="8" fill="#203849"/>
+<text x="25" y="280" font-size="15" font-weight="bold" fill="#ffc185">05</text>
+<text x="56" y="280" font-size="15">Питание датчиков износа</text>
+<rect x="14" y="308" width="292" height="58" rx="9" fill="#273c49" stroke="#ffc185"/>
+<text x="25" y="331" font-size="15">Условные позиции</text>
+<text x="25" y="351" font-size="15">Не схема автомобиля</text>
+</g>
+</svg>

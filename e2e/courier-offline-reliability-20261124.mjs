@@ -5,6 +5,7 @@ import {chromium} from 'playwright';
 
 const apiStub=`
   export class ApiError extends Error {}
+  export function getSessionEpoch(){return 0;}
   export function onEvent() { return () => {}; }
   export function get(path){
     const mock=window.__courierMock;
@@ -245,3 +246,6 @@ try{
     throw Error('Read-only test unexpectedly wrote delivery status or code');
   console.log('PASS courier offline recovery, stale GET isolation, input reset and privacy');
 }finally{await browser.close();}
+
+// Full responsive cards use the built web bundle and an isolated read-only fixture.
+await import('./partner-detail-retry-20261212.mjs');

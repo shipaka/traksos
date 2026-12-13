@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import {chromium,devices} from 'playwright';
+const base='http://sto-admission.invalid', rev=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'unknown',root=resolve(process.env.QA_WEB_DIST??'web/dist');
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
+const path='/api/base/availability', stock={center:{id:'qa-only',name:'Учебный ремонт',address:'Учебный адрес',hours:'08:00–20:00',verification:'approved',rating:null,accepts:[],reviews:0},groups:{requests:[],repair:[],ready:[],done:[],expected:[]}};
+const hold=()=>{let go;return {p:new Promise(r=>go=r),go:()=>go()}};
+const done=[],shots=process.env.QA_SHOTS;if(shots)await fs.mkdir(shots,{recursive:true});
+for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+ const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ const p=await c.newPage();p.setDefaultTimeout(7500);const sockets=[],reads=[],simulated=[],unexpected=[],errors=[];
+ const metrics={width,height,reads,simulated,unexpected,errors};let mode='failure',ticket=hold(),held=null,entered=null,status=false,putMode='success';
+ p.on('pageerror',e=>errors.push(String(e)));
+ try{
+  await c.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.token','fixture-sto');});
+  await c.routeWebSocket('**/ws?*',s=>sockets.push(s));
+  await c.route('**/*',async r=>{
+   const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort(); const ok=json=>r.fulfill({json});
+   const fail=()=>r.fulfill({status:503,json:{error:'Временная учебная ошибка'}});
+   if(q.method()==='POST'&&a==='/api/auth/realtime-ticket'){if(ticket)await ticket.p;return ok({ticket:'fixture-only'});}
+   if(q.method()==='PUT'&&a===path){status=q.postDataJSON().paused;simulated.push({status,putMode});return putMode==='lost'?fail():ok({paused:status});}
+   if(q.method()!=='GET'){unexpected.push(a);return r.abort();}
+   if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
+   if(a==='/api/me')return ok({id:'qa-sto',name:'Учебный участник',roles:['service'],performer:{id:'qa-sto',active:true,kind:'service',verification:'approved'}});
+   if(a==='/api/base')return ok(stock);
+   if(a===path){
+    const current=mode;reads.push(current);
+    if(current==='hold'){const gate=held;entered.go();await gate.p;}
+    if(current==='failure'||current==='socket-failure')return fail();
+    if(current==='badflag')return ok({paused:'false',verification:'approved',hours:'08:00–20:00'});
+    if(current==='missingfields')return ok({paused:false,verification:'approved'});
+    return ok({paused:status,verification:current==='pending'?'pending':'approved',hours:'08:00–20:00'});
+   }
+   if(a.startsWith('/api/'))return ok([]);
+   const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
+   try{return await r.fulfill({path:f,contentType:mime[extname(f)]});}catch{return r.fulfill({status:404});}
+  });
+  const control=p.locator('[aria-label="Доступность СТО для новых записей"]');
+  const retry=control.getByRole('button',{name:'Повторить',exact:true});
+  const btn=n=>control.getByRole('button',{name:new RegExp('Статус · '+n)});
+  const shot=async label=>{if(shots&&[320,568,1440].includes(width)){await control.scrollIntoViewIfNeeded();await p.screenshot({path:shots+'/'+width+'-'+label+'.png'});}};
+  const focus=()=>p.evaluate(()=>{const e=document.activeElement;return {tag:e?.tagName,text:e===document.body?'BODY':e?.textContent?.trim().slice(0,120),href:e?.getAttribute('href')};});
+  const tick=async fn=>{for(let i=0;i<100&&!fn();i++)await p.waitForTimeout(20);};
+  async function reloadWith(m){
+   mode=m;const r=p.waitForResponse(resp=>new URL(resp.url()).pathname===path);
+   await p.reload();await r;await control.waitFor();
+  }
+  await p.goto(base+'/#/base');await retry.waitFor();metrics.startFocus=await focus();
+  mode='hold';held=hold();entered=hold();
+  await retry.press('Enter');await Promise.race([entered.p,p.waitForTimeout(5000).then(()=>{throw Error('manual read did not enter');})]);mode='socket-failure';ticket.go();ticket=null;
+  await tick(()=>sockets.length>0);await p.waitForTimeout(160);
+  assert.equal(sockets.length,1);assert.deepEqual(reads,['failure','hold']);
+  held.go();held=null;await btn('Приём разрешён').waitFor();
+  assert.equal(await btn('Приём разрешён').evaluate(e=>e===document.activeElement),true);
+  assert.equal(await control.getByRole('alert').count(),0);
+  await shot('recovered');
+  // A true disconnect still refreshes; a failed refresh can be retried by keyboard.
+  mode='failure';await sockets.at(-1).close({code:1012,reason:'Синтетическое переподключение'});await retry.waitFor();
+  assert.equal(sockets.length,2);
+  assert.equal(await retry.evaluate(e=>e.getBoundingClientRect().height>=44),true);
+  await retry.press('Enter');await retry.waitFor();
+  assert.equal(await retry.evaluate(e=>e===document.activeElement),true);
+  const settings=control.getByRole('link',{name:/Настройки графика/});
+  mode='hold';held=hold();entered=hold();await retry.press('Enter');await entered.p;
+  await settings.focus();held.go();held=null;await btn('Приём разрешён').waitFor();
+  assert.equal(await settings.evaluate(e=>e===document.activeElement),true);
+
+  await reloadWith('badflag');await retry.waitFor();
+  assert.equal(await btn('Уточняется').isDisabled(),true);
+  assert.equal(await control.getByRole('alert').count(),1);
+  await shot('incomplete');
+  mode='missingfields';await retry.press('Enter');await control.getByText(/^Часы работы: не указаны/).waitFor();
+  assert.equal(await btn('Приём разрешён').evaluate(e=>e===document.activeElement),true);
+  await reloadWith('pending');await btn('Недоступен до проверки').waitFor();
+  assert.equal(await btn('Приём разрешён').count(),0);
+
+  mode='good';await reloadWith('good');await btn('Приём разрешён').press('Enter');
+  putMode='lost';const pause=control.getByRole('button',{name:'Приостановить приём',exact:true});await pause.press('Enter');
+  await control.getByText('Приём приостановлен. Статус подтверждён сервером.',{exact:true}).waitFor();
+  assert.equal(await control.getByRole('alert').count(),0);
+  assert.equal(await btn('Приём приостановлен').evaluate(e=>e===document.activeElement),true);
+  assert.equal(await pause.count(),0);assert.equal(simulated.length,1);
+  await shot('lost-but-read-confirmed');
+
+  // Receipt and readback fail; only a retry GET is offered, without duplicate PUT.
+  await btn('Приём приостановлен').press('Enter');mode='failure';
+  await control.getByRole('button',{name:'Разрешить новые записи',exact:true}).press('Enter');
+  const unknown=control.getByText('Изменение не подтверждено: не удалось проверить статус.',{exact:true});
+  await unknown.waitFor();assert.equal(simulated.length,2);
+  assert.equal(await retry.evaluate(e=>e===document.activeElement),true);
+  assert.equal(await control.getByRole('alert').count(),1);
+  mode='good';await retry.press('Enter');
+  await control.getByText('Приём разрешён. Статус подтверждён сервером.',{exact:true}).waitFor();
+  assert.equal(await control.getByRole('alert').count(),0);
+  assert.equal(simulated.length,2);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+  assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[]);
+  console.log('PASS station admission recovery reconciliation accessibility',width,height);
+  metrics.finished=true;
+ }catch(e){metrics.error=String(e);metrics.body=(await p.locator('body').innerText()).slice(0,1900);}
+ finally{ticket?.go();held?.go();await c.close();}
+ if(metrics.error)console.error(JSON.stringify(metrics));done.push(metrics);
+}
+await browser.close();
+assert.equal(done.filter(x=>x.finished).length,4);
+

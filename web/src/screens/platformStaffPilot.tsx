@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
-import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
-import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting} from './staffRecovery20261209.ts';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
+import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -21,6 +21,8 @@ function checkedReport(value:unknown,role:Role):Report{
   if(keys.some(k=>!Object.hasOwn(r.data!,k)))throw Error('Сервер вернул неполный отчёт. Повторите загрузку.');
   const counts=role==='accountant'?['entries','platformEntries','clientPaymentEntries','clientRefundEntries']:keys;
   if(counts.some(k=>r.data![k]!=null&&!staffCount(r.data![k])))throw Error('Сервер вернул некорректное количество. Повторите загрузку.');
+  if(role==='analyst'&&!staffAnalystBreakdownConsistent(r.data!))
+    throw Error('Показатели отчёта не согласованы: разбивка не совпадает с общим числом заявок. Повторите загрузку.');
   return r as Report;
 }
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
@@ -69,7 +71,8 @@ function Session({token}:{token:string}){
   return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
-  const access=useStaffRead(()=>get<Discovery>(root),'platform-staff',true);
+  const draftScope=useRef<HTMLDivElement>(null);
+  const access=useStaffRead(()=>get<Discovery>(root),'platform-staff',true,draftScope);
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -80,7 +83,7 @@ function Desk({token}:{token:string}){
     catch(e){if(alive.current&&getToken()===token){if(path==='/invite'&&e instanceof ApiError&&e.status===400){setError(e.message);return 'invalid' as const;}setError(uncertainStaffWrite);await refresh();}return false;}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <div className="tr-staff-workspace stack">
+  return <div ref={draftScope} className="tr-staff-workspace stack">
     <StaffWorkspaceHeader title="Рабочее пространство TrakSOS" reload={access.reload} checking={access.loading}/>
     {access.loading&&<p role="status">Проверяем доступ…</p>}
     {access.error?<StaffReadError error={access.error} reload={access.reload}/>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
@@ -123,7 +126,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
   },[data.data]);
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <form className="stack" onSubmit={e=>{e.preventDefault();void invite();}}>
-      <label>Телефон существующего аккаунта<input type="tel" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
+      <label>Телефон существующего аккаунта<input type="tel" data-staff-draft-focus="" className="field" disabled={busy||inviteUncertain} value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
       <label>Должность<select className="field" disabled={busy||inviteUncertain} value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||inviteUncertain||data.loading||!!data.error||!data.data||!phone.trim()}>Пригласить сотрудника</button>
@@ -154,11 +157,12 @@ function rub(v:string|null|undefined){
 }
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
   const report=useStaffRead(async()=>checkedReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role),a.id+':'+a.role);
-  return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
-    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
+  const focus=useStaffReadFocus(report,a.id+':'+a.role);
+  return <section className="card stack"><h2 tabIndex={-1} ref={focus.heading}>{names[a.role]} TrakSOS</h2>
+    {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={focus.reload} retryRef={focus.retry}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
       {a.role==='accountant'?<><h3>Сводка существующих проводок</h3>
-        {partialStaffAccounting(report.data.data)&&<div role="status" className="banner warn stack">Часть показателей отсутствует. Это неполный отчёт.<button className="btn ghost" onClick={()=>void report.reload()}>Повторить загрузку отчёта</button></div>}
+        {partialStaffAccounting(report.data.data)&&<div role="status" className="banner warn stack">Часть показателей отсутствует. Это неполный отчёт.<button className="btn ghost" onClick={focus.reload}>Повторить загрузку отчёта</button></div>}
         {report.data.data.entries==='0'?<p className="empty">За указанный месяц в реестре нет проводок.</p>:<>
         <div className="card"><small>Проводки</small><h2>{report.data.data.entries??'Недоступно'}</h2></div>
         <div className="card"><small>Сальдо проводок по счёту платформы</small><h2>{rub(report.data.data.platformNet)}</h2></div>
@@ -192,7 +196,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
       </>}
     </>}
     {report.data&&<p className="note" role="status">{report.data.calculatedAt&&Number.isFinite(Date.parse(report.data.calculatedAt))?'Отчёт сформирован: '+new Date(report.data.calculatedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК':'Время формирования отчёта не передано сервером.'}</p>}
-    <button type="button" className="btn ghost" disabled={report.loading} onClick={()=>void report.reload()}>Обновить отчёт</button>
+    <button type="button" className="btn ghost" aria-disabled={report.loading} onClick={focus.reload}>Обновить отчёт</button>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение? Для возвращения потребуется новое приглашение. Обычный выход в меню сохраняет назначение.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }

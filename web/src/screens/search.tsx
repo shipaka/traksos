@@ -1,8 +1,9 @@
 // Живой поиск исполнителя: радар, счётчики, отклики появляются по одному.
 // Один список — разные сортировки: «Рекомендуем / Дешевле / Быстрее / Ближе».
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, rub, onEvent, getToken } from '../api.ts';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { get, post, rub, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
+import { offerCardActions, offerConflictRequiresReadback, offerReadbackMatches } from './offerFormPolicy20261211.ts';
 import { useAction, useToast } from '../ui.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 
@@ -33,12 +34,14 @@ function reviewOf(offer:any):OfferReview|null {
 const sameTerms=(a:OfferReview,b:OfferReview)=>
   a.id===b.id&&a.price===b.price&&a.hourPrice===b.hourPrice&&a.etaMinutes===b.etaMinutes;
 
-type SearchProps = { d: any; onChosen: () => void };
+type SearchProps = { d: any; onChosen: () => void; collapsed?: boolean; onCollapsedChange?: (value:boolean)=>void };
 export function Search(props: SearchProps) {
   const token = getToken();
   return <SearchForSession key={JSON.stringify([props.d.id, token])} {...props} sessionToken={token} />;
 }
-function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { sessionToken: string | null }) {
+function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, sessionToken }: SearchProps & { sessionToken: string | null }) {
+  const desktopClient=d.you==='client'&&!!onCollapsedChange;
+  const detailId=useId();
   const toast = useToast();
   const { busy, run } = useAction();
   // Приоритет из формы вызова: «Ближе / Дешевле / Быстрее» — сразу сортирует отклики
@@ -182,10 +185,25 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
   }
 
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <div className={'stack'+(desktopClient?' pc-client-search':'')} style={{ gap: 14 }}>
       {d.service !== 'consult' && <RoadsideMap
         point={Number.isFinite(d.lat)&&Number.isFinite(d.lng)?{lat:d.lat,lng:d.lng}:null}
         address={d.address} synthetic={String(d.id).startsWith('demo-')} />}
+      {desktopClient&&<div className="pc-client-search-head">
+        <div>
+          <b>Поиск исполнителя</b>
+          {collapsed&&<span role="status">{loadError?'Не удалось обновить отклики'
+            : verifying?'Проверяем актуальность откликов…'
+            : offers.length?`${offers.length} ${plural(offers.length,'отклик','отклика','откликов')}`:'Пока без откликов'}
+            {!loadError&&left===0?' · Ждём подтверждения сервера':''}</span>}
+        </div>
+        <button type="button" className="pc-client-search-toggle" aria-expanded={!collapsed}
+          aria-controls={detailId} onClick={()=>onCollapsedChange?.(!collapsed)}>
+          {collapsed?'Раскрыть поиск':'Свернуть поиск'}
+        </button>
+      </div>}
+      <div id={detailId} className="pc-client-search-frame" data-collapsed={desktopClient&&collapsed?'yes':undefined}>
+       <div className="pc-client-search-content">
       <div className="card search-card">
         <Radar dots={Math.min(d.search?.candidates ?? 0, 8)} hits={offers.length} />
         {loadError && <div className="and19-search-error" role="alert">Не удалось получить свежие отклики. <button type="button" onClick={() => refreshRef.current()}>Повторить</button><small>{loadError}</small></div>}
@@ -260,6 +278,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
           </div>
         </>
       )}
+      </div></div>
       {review && <dialog ref={dialog} className="card" aria-labelledby="review-offer-title"
         style={{width:440,maxWidth:'calc(100% - 24px)',maxHeight:'calc(100% - 24px)',overflowY:'auto',color:'var(--fg)'}}
         onCancel={event=>{event.preventDefault();if(!choosingRef.current)setReview(null);}}>
@@ -289,6 +308,7 @@ function SearchForSession({ d, onChosen, sessionToken }: SearchProps & { session
 
 /** Радар: расходящиеся круги, точки — исполнители, которые видят заявку; загораются, когда откликнулись */
 function Radar({ dots, hits }: { dots: number; hits: number }) {
+  const [phase]=useState(()=>Date.now()%8000);
   const pts = Array.from({ length: Math.max(dots, hits) }, (_, i) => {
     const a = (i * 137.5 * Math.PI) / 180;
     const r = 28 + ((i * 23) % 44);
@@ -297,7 +317,7 @@ function Radar({ dots, hits }: { dots: number; hits: number }) {
   return (
     <div className="radar" aria-hidden="true">
       <span className="wave" /><span className="wave w2" /><span className="wave w3" />
-      <span className="sweep" />
+      <span className="sweep" style={{'--pc-search-sweep-delay': `-${phase}ms`} as CSSProperties} />
       {pts.map((p, i) => <span key={i} className={`blip ${p.on ? 'on' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${p.delay}s` }} />)}
       <span className="core">🚛</span>
     </div>
@@ -350,54 +370,110 @@ export function plural(n: number, one: string, few: string, many: string) {
 // Отклик исполнителя ----------------------------------------------------------
 
 /** «Беру за обычную цену» или своя цена в коридоре — шаг 50 ₽ */
-export function OfferForm({ orderId, limits, myPrice, onDone, compact }: { orderId: string; limits: { usual: number; floor: number; ceil: number }; myPrice?: number | null; onDone?: () => void; compact?: boolean }) {
+type OfferFormProps = { orderId: string; limits: { usual: number; floor: number; ceil: number }; myPrice?: number | null; onDone?: () => void; onConflict?: () => void; compact?: boolean };
+export function OfferForm(props: OfferFormProps) {
+  return <OfferFormForOrder key={JSON.stringify([props.orderId,getSessionEpoch()])} {...props}/>;
+}
+function OfferFormForOrder({ orderId, limits, myPrice, onDone, onConflict, compact }: OfferFormProps) {
   const { busy, run } = useAction();
   const [own, setOwn] = useState(false);
   const [price, setPrice] = useState<number>(myPrice ?? limits.usual);
   const step = 5_000;
   const diff = limits.usual > 0 ? Math.round((price / limits.usual - 1) * 100) : 0;
   const submittingRef = useRef(false);
+  const [conflict, setConflict] = useState(false);
+  const actions = offerCardActions(myPrice, !!compact, limits.floor, limits.ceil);
+  const [readBusy,setReadBusy] = useState(false);
+  const [readNote,setReadNote] = useState('');
+  const readLock = useRef(false);
+  const session = getSessionEpoch();
+  const live = useRef(true);
+  const alive = () => live.current && getSessionEpoch() === session;
+  const retryButton=useRef<HTMLButtonElement>(null);
+  const terms = JSON.stringify([myPrice ?? null,limits.usual,limits.floor,limits.ceil]);
+  const currentTerms = useRef(terms);
+  currentTerms.current = terms;
+  useEffect(() => { live.current=true; return () => { live.current=false; }; }, []);
+  useLayoutEffect(()=>{
+    if(conflict&&!busy&&document.activeElement===document.body)retryButton.current?.focus();
+  },[conflict,busy]);
+  const reconcile = async () => {
+    if (readLock.current || !alive()) return;
+    readLock.current=true; setReadBusy(true); setReadNote('');
+    try {
+      const rows = await get('/api/performer/auctions');
+      if (!alive() || currentTerms.current !== terms) return;
+      if (offerReadbackMatches(rows,orderId,myPrice,limits)) {
+        setConflict(false); setOwn(false); setPrice(myPrice ?? limits.usual);
+      } else {
+        setReadNote('Карточка изменилась или недоступна. Откройте актуальный список предложений.');
+        if (!onConflict) onDone?.();
+      }
+    } catch {
+      if (alive() && currentTerms.current === terms)
+        setReadNote('Не удалось сверить предложение. Повторите только проверку.');
+    } finally {
+      readLock.current=false;
+      if (alive()) setReadBusy(false);
+    }
+  };
   useEffect(() => {
-    submittingRef.current = false;
+    // A changed authoritative card may reset the editor; never release an in-flight write lock here.
+    setReadNote('');
     setOwn(false);
     setPrice(myPrice ?? limits.usual);
-  }, [orderId, myPrice, limits.usual]);
+  }, [orderId, myPrice, limits.usual, limits.floor, limits.ceil]);
   const submit = async (task: () => Promise<unknown>, message?: string) => {
-    if (submittingRef.current || busy) return;
+    if (submittingRef.current || busy || conflict || readLock.current || !alive()) return;
     submittingRef.current = true;
     try {
-      const r = await run(task, message ?? null);
-      if (r) onDone?.();
+      const r = await run(async () => {
+        try { return await task(); }
+        catch (e) {
+          if (e instanceof ApiError && offerConflictRequiresReadback(e.status, e.code)) {
+            if (alive()) { setConflict(true); onConflict?.(); }
+          }
+          throw e;
+        }
+      }, message ?? null);
+      if (r !== undefined && alive()) onDone?.();
     } finally { submittingRef.current = false; }
   };
   const send = (p?: number) => submit(
     () => post(`/api/orders/${orderId}/offers`, p !== undefined ? {price:p} : {}),
     'Отклик отправлен — ждём выбора клиента');
-  const skip = () => submit(() => api_delete(`/api/orders/${orderId}/offers`));
+  const skip = () => submit(() => api_delete(`/api/orders/${orderId}/offers`),
+    actions.withdraw ? 'Отклик отозван' : undefined);
 
+  if (conflict) return <div className="stack">
+    <span className="note" role="status">Предложение изменилось или больше недоступно. Повторный отклик заблокирован до обновления карточки.</span>
+    {readNote && <span role="alert" className="note">{readNote}</span>}
+    <button ref={retryButton} type="button" className="btn ghost" disabled={busy || readBusy} onClick={()=>void reconcile()}>{readBusy?'Проверяем предложение…':'Сверить список предложений'}</button>
+  </div>;
   return (
     <div className="stack">
       {myPrice != null && <span className="pill good" style={{ alignSelf: 'flex-start' }}>Ваш отклик: {rub(myPrice)}</span>}
       {!own ? (
         <>
-          <button className="btn good" disabled={busy} onClick={() => send()}>Беру за {rub(limits.usual)}</button>
+          {actions.accept && <button className="btn good" disabled={busy} onClick={() => send()}>Беру за {rub(limits.usual)}</button>}
           <div className="grid2">
-            {limits.floor !== limits.ceil && <button className="btn ghost" onClick={() => setOwn(true)}>Своя цена</button>}
-            {!compact && <button className="btn ghost" disabled={busy} onClick={skip}>Пропустить</button>}
+            {actions.edit && <button className="btn ghost" disabled={busy} onClick={() => setOwn(true)}>{actions.withdraw ? 'Изменить цену' : 'Своя цена'}</button>}
+            {(actions.withdraw || actions.skip) && <button className="btn ghost" disabled={busy} onClick={skip}>{actions.withdraw ? 'Отозвать отклик' : 'Пропустить'}</button>}
           </div>
         </>
       ) : (
         <div className="card">
           <div className="between">
-            <button className="btn ghost small" style={{ width: 52 }} disabled={price - step < limits.floor} onClick={() => setPrice(price - step)}>−</button>
+            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Уменьшить цену на ${rub(step)}`} disabled={busy || price - step < limits.floor} onClick={() => setPrice(p => p - step >= limits.floor ? p - step : p)}>−</button>
             <div className="stack" style={{ alignItems: 'center', gap: 2 }}>
-              <b className="offer-price">{rub(price)}</b>
+              <b className="offer-price" aria-live="polite" aria-atomic="true">{rub(price)}</b>
               <span className="note">{diff === 0 ? 'обычная цена' : `${diff > 0 ? '+' : ''}${diff}% к обычной`}</span>
             </div>
-            <button className="btn ghost small" style={{ width: 52 }} disabled={price + step > limits.ceil} onClick={() => setPrice(price + step)}>+</button>
+            <button className="btn ghost small" style={{ width: 52 }} aria-label={`Увеличить цену на ${rub(step)}`} disabled={busy || price + step > limits.ceil} onClick={() => setPrice(p => p + step <= limits.ceil ? p + step : p)}>+</button>
           </div>
           <span className="note">От {rub(limits.floor)} до {rub(limits.ceil)}. Скидка не поднимает в «Рекомендуем» — там важнее рейтинг и подача.</span>
           <button className="btn" disabled={busy} onClick={() => send(price)}>Предложить {rub(price)}</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => setOwn(false)}>Назад к отклику</button>
         </div>
       )}
     </div>

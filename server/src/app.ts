@@ -49,7 +49,7 @@ import { AuctionService } from './services/auction.ts';
 import { DocumentsService } from './services/documents.ts';
 import { AdminService } from './services/admin.ts';
 import { AdminCaseCenter } from './services/adminCaseCenter.ts';
-import { AdminRegistry } from './services/adminRegistry.ts';
+import { AdminRegistry, normalizeRegistryTags } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
 import { DeveloperReportDelivery } from './services/developerReportDelivery.ts';
 import { SupportService, TOPICS } from './services/support.ts';
@@ -614,8 +614,12 @@ export function createApp(d: Deps) {
   // Driver air has isolated storage; private TrakBot and order chats remain separate.
   r.get('/api/air/messages', true, (c: AuthedCtx) =>
     driverAir.list(c.user, Number(c.query.get('after') ?? 0)));
-  r.post('/api/air/messages', true, (c: AuthedCtx) =>
-    driverAir.post(c.user, parse(z.object({body:z.string().min(1).max(400)}),c.body).body));
+  r.get('/api/air/send-receipts/:requestId', true, (c: AuthedCtx) =>
+    driverAir.sendReceipt(c.user,parse(z.string().uuid(),c.params.requestId)));
+  r.post('/api/air/messages', true, (c: AuthedCtx) => {
+    const data=parse(z.object({body:z.string().min(1).max(400),requestId:z.string().uuid().optional()}),c.body);
+    return driverAir.post(c.user,data.body,data.requestId);
+  });
   r.post('/api/admin/air/bot', ['admin'], (c: AuthedCtx) =>
     driverAir.setBot(c.user, parse(z.object({enabled:z.boolean()}),c.body).enabled));
   r.post('/api/admin/air/messages/:id/hide', staff, (c: AuthedCtx) =>
@@ -827,9 +831,11 @@ export function createApp(d: Deps) {
 
   // Гараж --------------------------------------------------------------------
   const vehicleSchema = z.object({ brand: z.string().min(1).max(50), model: z.string().max(50).optional(), year: z.number().int().min(1960).max(2100).optional(),
-    plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional() });
+    plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional(), requestId: z.string().uuid().optional() });
   registerFleetMaintenanceRoutes(r,d.db);
   r.get('/api/vehicles', true, (c: AuthedCtx) => profiles.vehicles(c.user));
+  r.get('/api/vehicles/create-receipts/:requestId', true, (c: AuthedCtx) =>
+    profiles.vehicleCreateReceipt(c.user,parse(z.string().uuid(),c.params.requestId)));
   r.post('/api/vehicles', true, (c: AuthedCtx) => profiles.addVehicle(c.user, parse(vehicleSchema, c.body)));
   // These fields already exist in migration 032; never require them for SOS
   // or mutate a customer's registered vehicle as a driver.
@@ -857,11 +863,11 @@ export function createApp(d: Deps) {
   });
   const performerExtrasSchema = z.object({
     weekendPct: z.number().int().min(0).max(100).optional(), nightPct: z.number().int().min(0).max(100).optional(),
-    holidayPct: z.number().int().min(0).max(100).optional(), waitRate: z.number().int().min(0).max(1_000_000).optional(),
+    holidayPct: z.number().int().min(0).max(100).optional(), waitRate: z.number().int().min(0).max(1_000_000).nullable().optional(),
     prepay: z.enum(['never', 'low', 'always']).optional(), vacation: z.boolean().optional(),
     stock: z.array(z.string().max(40)).max(20).optional(),
     takes: z.array(z.enum(['tractor', 'semitrailer', 'coupling', 'truck12', 'bus', 'special'])).max(6).optional(),
-    towType: z.enum(['partial', 'break', 'crane']).optional(), maxMass: z.number().min(1).max(100).optional(), prepAck: z.boolean().optional(),
+    towType: z.enum(['partial', 'break', 'crane']).optional(), maxMass: z.number().min(1).max(100).nullable().optional(), prepAck: z.boolean().optional(),
     ring: z.boolean().optional(),
     // Баллы: гасить ли ими комиссию и сколько максимум с одной заявки (копейки, null — сколько можно)
     pointsAuto: z.boolean().optional(), pointsMax: money.nullable().optional(),
@@ -1344,8 +1350,8 @@ export function createApp(d: Deps) {
     return out;
   });
   r.post('/api/insurance/requests/:id/messages',true,async(c:AuthedCtx)=>{
-    const b=parse(z.object({message:z.string().trim().min(1).max(2000)}),c.body);
-    const out=await insuranceFlow.message(c.user,c.params.id,b.message);
+    const b=parse(z.object({message:z.string().trim().min(1).max(2000),requestKey:z.string().uuid().optional()}),c.body);
+    const out=await insuranceFlow.message(c.user,c.params.id,b.message,b.requestKey);
     const item=await insuranceFlow.detail(c.user,c.params.id);
     notifier.live([item.request.owner_id,item.request.assigned_to].filter(Boolean),
       {type:'vehicle_service',requestId:c.params.id});
@@ -1597,6 +1603,10 @@ export function createApp(d: Deps) {
   });
   r.get('/api/admin/summary', ['admin'], () => stats.summary());
   r.get('/api/admin/live', ['admin'], () => stats.liveOrders());
+  r.get('/api/admin/live/search', ['admin'], (c: AuthedCtx) => stats.liveOrders(parse(z.object({
+    view:z.enum(['all','alerts','sos','searching','owner']),
+    q:z.string().trim().max(160),
+  }), {view:c.query.get('view')??'all',q:c.query.get('q')??''})));
   r.post('/api/admin/services/:id/verify', staff, (c: AuthedCtx) => centers.verify(c.user, c.params.id, parse(z.object({ decision: z.enum(['approved', 'rejected']) }), c.body).decision));
   // Explicit moderator attestation with a distinct documentary / visit record.
   // The routine business "verify" button must NEVER publish self-reported GPS.
@@ -1864,6 +1874,20 @@ export function createApp(d: Deps) {
       registrationOpen: policy.registrationOpen, registeredCount: Number(counts?.count ?? 0) };
   });
   r.get('/api/admin/settings', ['admin'], () => settings.all());
+  const dispatchCompareFields=z.object({
+    auctionMinutes:z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    sosAuctionSeconds:z.number().int().min(30).max(Number.MAX_SAFE_INTEGER),
+    offerFloor:z.number().min(.5).max(1),
+    offerCeil:z.number().min(1).max(2),
+  }).partial().strict();
+  r.get('/api/admin/settings/dispatch/compare',['admin'],async()=>({dispatch:await settings.dispatchForEdit()}));
+  r.put('/api/admin/settings/dispatch/compare',['admin'],(c:AuthedCtx)=>{
+    const {patch,expected}=parse(z.object({patch:dispatchCompareFields,expected:dispatchCompareFields}).strict(),c.body);
+    const keys=Object.keys(patch).sort();
+    if(!keys.length || keys.join(',')!==Object.keys(expected).sort().join(','))
+      throw bad('dispatch_compare_fields','Набор изменённых и сверяемых полей должен совпадать');
+    return settings.set('dispatch',patch,c.user.id,expected);
+  });
   r.put('/api/admin/settings/:key', ['admin'], (c: AuthedCtx) => {
     if (!(c.params.key in defaultSettings)) throw notFound('Нет такой настройки');
     if(c.params.key==='dispatch'&&c.body?.ringSeconds!==undefined&&(!Number.isSafeInteger(c.body.ringSeconds)||c.body.ringSeconds<1))
@@ -1907,15 +1931,18 @@ export function createApp(d: Deps) {
       reason: z.string().trim().min(10).max(500),
     }).strict(), c.body)));
   // Внутренняя очередь: не отправлять персональные данные в публичный GitHub.
+  r.get('/api/admin/developer-reports/receipts/:requestId',['admin'],(c:AuthedCtx)=>
+    adminAccess.reportReceipt(c.user,parse(z.string().uuid(),c.params.requestId)));
   r.post('/api/admin/developer-reports', ['admin'], (c: AuthedCtx) =>
     adminAccess.fileReport(c.user, parse(z.object({
       phone: z.string().max(40).optional(), userId: z.string().uuid().optional(),
-      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000),
+      category: z.enum(REPORT_CATEGORIES), details: z.string().trim().min(10).max(3000), requestId:z.string().uuid().optional(),
     }).strict(), c.body)));
   r.get('/api/admin/developer-reports', ['admin'], async (c: AuthedCtx) => {
+    const raw=c.query.get('id');
+    const id=raw===null?null:parse(z.string().uuid(),raw);
     const offset=parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0);
-    const id=c.query.has('id')?parse(z.string().uuid(),c.query.get('id')):null;
-    return (await adminAccess.listReports(id?0:offset,id)).map(report=>({...report,delivery_configured:developerReportDelivery.enabled}));
+    return (await adminAccess.listReports(id,id?0:offset)).map(report=>({...report,delivery_configured:developerReportDelivery.enabled}));
   });
   r.post('/api/admin/developer-reports/:id/resolve', ['admin'], (c: AuthedCtx) =>
     adminAccess.resolveReport(c.user, c.params.id));
@@ -1943,7 +1970,7 @@ export function createApp(d: Deps) {
   r.post('/api/admin/registry/:id/metadata', ['admin'], (c: AuthedCtx) =>
     adminRegistry.saveMetadata(c.user,c.params.id,parse(z.object({
       region:z.string().max(80).nullable().optional(),city:z.string().max(120).nullable().optional(),
-      tags:z.array(z.string().max(40)).max(12).optional(),
+      tags:z.array(z.string().max(40)).max(120).transform(normalizeRegistryTags).refine(tags=>tags.length<=12,'Не более 12 уникальных тегов').optional(),
       note:z.string().max(2000).optional(),
     }).strict(),c.body)));
 
@@ -1958,8 +1985,12 @@ export function createApp(d: Deps) {
   r.post('/api/admin/users/:id/roles', ['admin'], (c: AuthedCtx) =>
     admin.setRoles(c.user, c.params.id, parse(z.object({ roles: z.array(z.enum(ROLES as [string, ...string[]])).min(1) }), c.body).roles));
   r.get('/api/admin/users/:id', ['admin'], (c: AuthedCtx) => admin.userCard(c.params.id));
-  r.get('/api/admin/users/:id/orders', ['admin'], (c: AuthedCtx) => admin.userOrders(c.params.id,parse(z.enum(['client','performer']),c.query.get('role')),parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0)));
-  r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? ''));
+  r.get('/api/admin/users/:id/orders', ['admin'], (c: AuthedCtx) =>
+    admin.userOrders(parse(z.string().uuid(),c.params.id),
+      parse(z.enum(['client','performer']),c.query.get('role')),
+      parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0)));
+  r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? '',
+    parse(z.coerce.number().int().min(0).max(1000000),c.query.get('offset')??0)));
   // Case centre: always admin-only. Order IDs from linked stages resolve to one root.
   r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) => {
     const q=c.query.get('q')??'', scope=c.query.get('scope')??'all';
@@ -1985,8 +2016,8 @@ export function createApp(d: Deps) {
   r.get('/api/admin/cases/:id', ['admin'], (c: AuthedCtx) =>
     adminCases.detail(c.user, c.params.id));
   r.post('/api/admin/cases/:id/notes', ['admin'], (c: AuthedCtx) => {
-    const input = parse(z.object({ comment: z.string().trim().min(5).max(1500) }), c.body);
-    return adminCases.note(c.user,c.params.id,input.comment);
+    const input = parse(z.object({ comment: z.string().trim().min(5).max(1500), operationId: z.string().uuid().optional() }), c.body);
+    return adminCases.note(c.user,c.params.id,input.comment,input.operationId);
   });
   r.post('/api/admin/payments/:id/refund', ['admin'], (c: AuthedCtx) => admin.refund(c.user, c.params.id, parse(z.object({
     amount: money.positive(), from: z.enum(['platform', 'performer']), reason: z.string().min(3).max(300),
@@ -2063,7 +2094,7 @@ export function createApp(d: Deps) {
     stage: z.enum(['searching', 'accepted', 'en_route_first_half', 'en_route_second_half', 'arrived', 'performer_fault']).optional(),
   }), c.body)));
   r.post('/api/admin/users/:id/block', staff, async (c: AuthedCtx) => {
-    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().trim().max(300).optional() }).refine(b => !b.blocked || (b.reason?.length ?? 0) >= 3, {path:['reason'],message:'Укажите причину блокировки'}), c.body);
+    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().trim().max(300).optional() }).refine(b=>!b.blocked||(b.reason?.length??0)>=3,{path:['reason'],message:'Укажите причину блокировки'}), c.body);
     // A moderator may help with abuse cases, but cannot disable a privileged account.
     if (!c.user.roles.includes('admin')) {
       const target = await d.db.one<{ roles: string[] }>('select roles from users where id=$1', [c.params.id]);

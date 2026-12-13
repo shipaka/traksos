@@ -30,10 +30,14 @@ async function verifyPage(page, label) {
 
 async function verifyMobileBrowserHome(page,suffix,width,mobile){
   await page.getByRole('heading', { name: /TrakSOS.*помощь.*в пути/i }).waitFor();
-  check(await page.locator('.public-actions').getByRole('button', { name: 'Зарегистрироваться', exact: true }).isVisible(), 'Hero registration is not visible');
-  check(await page.locator('.public-actions a.public-button-outline[href="#/login"]')
-    .getByText('Войти в TrakSOS',{exact:true}).isVisible(),
-    'Hero must open sign-in, not obsolete guide');
+  const mobileActions=page.locator('.public-actions');
+  const heroServices=mobileActions.getByRole('button', { name:'Посмотреть услуги', exact:true });
+  check(await heroServices.isVisible(),'First slide does not lead to the services');
+  check(await mobileActions.locator('a[href="#/login"],a[href="#/register"]').count()===0&&
+    await mobileActions.getByRole('button',{name:'Зарегистрироваться',exact:true}).count()===0,
+    'Browser hero repeats guest registration or sign-in');
+  check(await page.locator('.guest-header-actions a[href="#/login"]').isVisible()&&
+    await page.locator('.guest-header-actions a[href="#/register"]').isVisible(),'Mobile header must retain sign-in and registration');
   const image = await page.locator('.public-hero-visual').evaluate(async el => {
     const bg = [getComputedStyle(el).backgroundImage, getComputedStyle(el,'::after').backgroundImage].join(' | ');
     const match = bg.match(/url\(["']?([^"')]+)["']?\)/);
@@ -83,6 +87,61 @@ async function verifyMobileBrowserHome(page,suffix,width,mobile){
       suffix + ': carousel controls overlap text and actions: ' + JSON.stringify(heroGeometry));
     check(heroGeometry.carouselHeight>=44,
       suffix + ': hero carousel too small for touch: '+JSON.stringify(heroGeometry));
+  }
+  // Keep the approved cover, then show the matching atlas panel for each
+  // topic without changing CTA placement or decreasing its tap affordance.
+  if (width < 900) {
+    const hero=page.locator('.public-brand-hero');
+    const dots=hero.getByRole('button',{name:/Показать фото/});
+    const next=hero.getByRole('button',{name:'Следующее фото',exact:true});
+    const prev=hero.getByRole('button',{name:'Предыдущее фото',exact:true});
+    const frame=hero.locator('.public-hero-visual');
+    await next.scrollIntoViewIfNeeded();
+    const waitForPhoto=fragment=>page.waitForFunction(name=>{
+      const el=document.querySelector('.public-brand-hero .public-hero-visual');
+      return el&&getComputedStyle(el).backgroundImage.includes(name);
+    },fragment);
+    const readFrame=async()=>frame.evaluate(async e=>{
+      const im=e.querySelector('img'), style=getComputedStyle(e);
+      const atlas=new Image();
+      atlas.src=style.backgroundImage.match(/url\(["']?([^"')]+)/)?.[1]??'';
+      await atlas.decode();
+      return {bg:atlas.src,width:atlas.naturalWidth,position:style.backgroundPositionX,
+        size:style.backgroundSize,shown:getComputedStyle(im).visibility,
+        geometry:[e.offsetWidth,e.offsetHeight],
+        cta:[...e.parentElement.querySelector('.public-actions').children].map(a=>[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight])};
+    });
+    await page.evaluate(()=>document.fonts.ready);
+    const original=await readFrame();
+    check(original.bg.endsWith('/tracksos-approved-hero-owner-20261119-retouched.webp')&&original.shown==='visible',
+      suffix+': cover must keep the original approved truck image');
+    for(const dot of await dots.all()){
+      const target=await dot.boundingBox();
+      check(target&&target.width>=24&&target.height>=24,suffix+': tiny photo selector');
+    }
+    for(const control of [prev,next]){
+      const box=await control.boundingBox();
+      check(box&&box.width>=44&&box.height>=44,suffix+': arrow tap target below 44px');
+    }
+    await next.click();
+    await hero.getByRole('heading',{name:/Эвакуация грузовиков/i}).waitFor();
+    await waitForPhoto('traksos-service-scenes-desktop-hq.webp');
+    const tow=await readFrame();
+    await dots.nth(2).focus();await page.keyboard.press('Enter');
+    await hero.getByRole('heading',{name:/Ремонт и запись в СТО/i}).waitFor();
+    const sto=await readFrame();
+    for(const [data,wantedPosition] of [[tow,100/3],[sto,200/3]]){
+      check(data.bg.endsWith('/traksos-service-scenes-desktop-hq.webp')&&data.width===2816&&data.shown==='hidden'&&
+        /^400%(?:\s+auto)?$/.test(data.size)&&Math.abs(parseFloat(data.position)-wantedPosition)<.02,
+        suffix+': wrong panel or an overlaid cover '+JSON.stringify(data));
+      check(JSON.stringify(data.geometry)===JSON.stringify(original.geometry)&&JSON.stringify(data.cta)===JSON.stringify(original.cta),
+        suffix+': a new photo moved the hero buttons '+JSON.stringify({original:original.cta,switched:data.cta}));
+    }
+    check(await dots.nth(2).getAttribute('aria-pressed')==='true',suffix+': selected photo state not exposed');
+    await next.click();
+    await hero.getByRole('heading',{name:/TrakSOS.*помощь.*в пути/i}).waitFor();
+    await waitForPhoto('tracksos-approved-hero-owner-20261119-retouched.webp');
+    check((await readFrame()).bg===original.bg,suffix+': next did not wrap to the approved cover');
   }
   await verifyPage(page, suffix + ':home');
   // Preserve the post-close layout regression from the superseded map PR #781.
@@ -405,3 +464,6 @@ try {
 }
 console.log(JSON.stringify({ pagesChecked: results.length, failures, results }, null, 2));
 if (failures.length) process.exitCode = 1;
+
+// Independent exact-revision guest navigation and mobile control regression.
+await import('./public-guest-entry-20261213.mjs');

@@ -20,10 +20,13 @@ test('admin user order history prioritizes active work and exposes archive pages
       from orders cross join generate_series(1,201) where id=$1`,[root.id]);
   const card='/api/admin/users/'+client.id;
   const first=ok(await t.api('GET',card+'/orders?role=client&offset=0',undefined,admin.token));
-  assert.equal(first.total,202);assert.equal(first.items.length,200);assert.equal(first.items[0].id,root.id);assert.equal(first.nextOffset,200);
-  const second=ok(await t.api('GET',card+'/orders?role=client&offset=200',undefined,admin.token));
-  assert.equal(second.items.length,2);assert.equal(second.nextOffset,null);
-  assert.equal(new Set([...first.items,...second.items].map(x=>x.id)).size,202);
+  assert.equal(first.total,202);assert.equal(first.items.length,50);assert.equal(first.items[0].id,root.id);assert.equal(first.nextOffset,50);
+  const all=[...first.items];
+  for(let offset=50;offset<=200;offset+=50){
+    const page=ok(await t.api('GET',card+'/orders?role=client&offset='+offset,undefined,admin.token));
+    assert.equal(page.items.length,offset===200?2:50);assert.equal(page.nextOffset,offset===200?null:offset+50);all.push(...page.items);
+  }
+  assert.equal(new Set(all.map(x=>x.id)).size,202);
   assert.equal(ok(await t.api('GET',card,undefined,admin.token)).asClient[0].id,root.id);
   assert.equal((await t.api('GET',card+'/orders?role=client',undefined,client.token)).status,403);
   assert.equal((await t.api('GET',card+'/orders?role=invalid',undefined,admin.token)).status,400);

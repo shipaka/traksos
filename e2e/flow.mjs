@@ -4,10 +4,12 @@ const OUT = process.argv[2] ?? 'e2e/shots';
 await (await import('node:fs/promises')).mkdir(OUT, { recursive: true });
 const shot = async (page, name) => page.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
 const errors = [];
+import { revealHeaderAccountLink } from './role-menu-interaction-20261207.mjs';
 // Mobile secondary links belong to the header drawer, not to a hidden desktop sidebar.
 async function clickCabinetLink(page, name) {
   await page.locator('.account-menu > summary').click();
-  await page.locator('.account-menu nav').getByRole('link', { name, exact: true }).click();
+  const link=page.locator('.account-menu nav').getByRole('link', { name, exact: true, includeHidden: true });
+  await revealHeaderAccountLink(link);await link.click();
 }
 async function checkCabinetMenu(page, expectedLinks, { shopTab = true } = {}) {
   const summary = page.locator('.account-menu > summary');
@@ -15,7 +17,8 @@ async function checkCabinetMenu(page, expectedLinks, { shopTab = true } = {}) {
   if (!(await summary.isVisible())) throw new Error('Cabinet menu is not visible');
   await summary.click();
   for (const label of expectedLinks) {
-    const link = page.locator('.account-menu nav').getByRole('link', { name: label, exact: true });
+    const link = page.locator('.account-menu nav').getByRole('link', { name: label, exact: true, includeHidden: true });
+    await revealHeaderAccountLink(link);
     if (!(await link.isVisible())) throw new Error('Missing accessible cabinet section: ' + label);
     const href = await link.getAttribute('href');
     if (!href || !href.startsWith('#/')) throw new Error('Invalid cabinet route for ' + label);

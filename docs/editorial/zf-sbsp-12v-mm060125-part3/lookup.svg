@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 414" role="img" aria-labelledby="t"><title id="t">Навигация по кодам ZF sBSP 12 В, часть III</title><rect width="320" height="414" rx="20" fill="#0c2233"/>
+<text x="18" y="30" font-family="DejaVu Sans,sans-serif" font-size="19" fill="#8de1ff">ZF sBSP · 12 В · ABS/ESC</text>
+<text x="18" y="53" font-family="DejaVu Sans,sans-serif" font-size="13" fill="#e6f2fb">Узел → OEM или точный SPN/FMI</text>
+<rect x="16" y="69" width="288" height="35" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="26" y="92" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Давление и модуляторы</text>
+<text x="270" y="92" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">22</text>
+<rect x="16" y="111" width="288" height="35" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="26" y="134" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Питание и напряжение</text>
+<text x="270" y="134" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">12</text>
+<rect x="16" y="153" width="288" height="35" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="26" y="176" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Сигналы ESC</text>
+<text x="270" y="176" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">3</text>
+<rect x="16" y="195" width="288" height="35" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="26" y="218" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Входы торможения и скорости</text>
+<text x="270" y="218" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">17</text>
+<rect x="16" y="237" width="288" height="35" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="26" y="260" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Сообщения систем</text>
+<text x="270" y="260" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">16</text>
+<rect x="16" y="279" width="288" height="35" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="26" y="302" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Износ накладок</text>
+<text x="270" y="302" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">9</text>
+<rect x="16" y="321" width="288" height="35" rx="9" fill="#17384d" stroke="#3c6a86"/>
+<text x="26" y="344" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#e8f7ff">Колёса и компенсация шин</text>
+<text x="270" y="344" font-family="DejaVu Sans,sans-serif" font-size="14" fill="#ffa66b">62</text>
+<text x="18" y="386" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#8de1ff">141 связь · страницы 70–99</text>
+<text x="18" y="403" font-family="DejaVu Sans,sans-serif" font-size="11" fill="#e6f2fb">Только это семейство и напряжение</text>
+</svg>

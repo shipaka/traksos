@@ -1,0 +1,61 @@
+{
+  "status": "review-only",
+  "publishable": false,
+  "vehicleFitment": "unknown; identify exact component label, part number and voltage first",
+  "cards": [
+    {
+      "family": "AD-IS",
+      "variantsInSource": ["AD-IS", "AD-IS PuraGuard"],
+      "sources": {
+        "document": "SD-08-2418 Rev. 007 04/18",
+        "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10138370-9999.pdf",
+        "sha256": "65544093cfeaac8e767ef79b087c1b61de0076a6f9ede01f4d67fb2993f86466",
+        "identificationPage": 1, "portsPage": 3, "chargePage": 4, "purgePage": 5, "heaterPage": 8
+      },
+      "ports": {
+        "1 IN": "вход от компрессора",
+        "21 PRI": "подача в первичный ресивер",
+        "22 SEC": "подача во вторичный ресивер",
+        "24 AUX 1": "подача на вспомогательные контуры (четыре порта)",
+        "23 AUX 2": "подача на вспомогательный контур (один порт)",
+        "UNL": "управление разгрузкой компрессора, регулятор D-2A",
+        "RES": "давление общего ресивера, регулятор D-2A",
+        "EXH": "выпуск регулятора, не выпуск продувочного клапана"
+      },
+      "heater": {
+        "coldBelowF": 40,
+        "warmF": 90, "warmRelation": "approximately", "warmGreaterThanOhm": 1000,
+        "contactScope": "между контактами половины разъёма самого узла, без питания; не жгут автомобиля",
+        "coldOhm": {"standard-12V": [1.5, 3.0], "standard-24V": [6.0, 9.0]},
+        "unitConnectorLocation": "в нижнем основании осушителя, рис. 4",
+        "pinNumbers": null, "wireColours": null, "vehicleFuse": null
+      },
+      "illustration": "ad-is.svg"
+    },
+    {
+      "family": "AD-9",
+      "variantsInSource": ["AD-9", "AD-9 PG"],
+      "sources": {
+        "document": "SD-08-2412 Rev. 008 06/18",
+        "url": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10141424-9999.pdf",
+        "sha256": "3ed4661650711e02ef30fcb2d84f71def19866b0f0a755144016a906fb3dbf22",
+        "identificationPage": 1, "portsPage": 2, "chargePage": 2, "purgePage": 3, "heaterConnectorPage": 5, "heaterPage": 7
+      },
+      "ports": {
+        "SUP 11": "вход от компрессора",
+        "DEL 2": "выход осушенного воздуха",
+        "CON 4": "управление продувкой и отсечкой наддува"
+      },
+      "heater": {
+        "coldBelowF": 40,
+        "warmF": 90, "warmRelation": "greater-than", "warmGreaterThanOhm": 1000,
+        "contactScope": "между контактами гнездовой половины разъёма проверяемого узла по рис. 6, без питания",
+        "coldOhm": {"standard-12V": [1.5, 3.0], "standard-24V": [6.8, 9.0], "early-AD-9-12V": [1.0, 2.5], "early-AD-9-24V": [4.8, 7.2]},
+        "unitConnectorLocation": "гнездовой разъём в нижней крышке осушителя, рис. 6",
+        "illustratedAccessoryHarnessFuseAmps": {"12V": 10, "24V": 5},
+        "pinNumbers": null, "wireColours": null, "vehicleFuse": null
+      },
+      "illustration": "ad-9.svg"
+    }
+  ]
+}

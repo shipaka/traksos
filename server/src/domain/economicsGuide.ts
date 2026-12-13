@@ -20,6 +20,8 @@ export interface FinanceGuide {
   plannedVisitNote?:string;
   /** Informational payment visibility only, outside contractual annex. */
   paymentReviewNote?:string;
+  /** Status guidance outside the contractual annex; never another role's financial data. */
+  settlementStatusNote?:string;
   rules:{clientSharePct:number;referralDays:number;welcome:number;clientSpendCapPct:number;spendCapPct:number;performerReward:number;performerJobs:number;serviceReward:number;ttlDays:number};
 }
 const show=(k:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(k/100);
@@ -30,6 +32,8 @@ export function financeGuide(s:Settings,role:FinanceRole):FinanceGuide {
   const base={role,title:'Как считаются деньги',cap:PER_SIDE_FEE_CAP,
     referralHistoryNote:'В личном разделе приглашений счётчик отражает общее количество; до 100 записей на странице. Новые регистрации могут сдвигать страницы. История баллов показывает последние 50 операций. Количество и роли приглашённых не гарантируют начисление.',
     ...(['owner','driver'].includes(role)?{paymentReviewNote:'В карточке заявки «Запрос на возврат проверяется» означает незавершённую операцию, а не подтверждённое поступление денег. Претензия к качеству не создаёт платный выезд и не запускает возврат автоматически.'}:{}),
+    ...(['owner','driver'].includes(role)?{settlementStatusNote:'Предварительный расчёт не подтверждает оплату или реферальное начисление. Для конкретной заявки сверяйте её операции и свою историю баллов.'}
+      :(['master','tow'].includes(role)?{settlementStatusNote:'Пример комиссии не подтверждает списание баллов. Сверяйте сохранённую ставку заявки и запись в своей истории баллов, а не процент из текущего примера.'}:{})),
     ...(['owner','driver','master','tow'].includes(role)?{plannedVisitNote:'В закрытом пилоте плановых выездов ознакомление с ценой и интервалом не является финансовым согласием, заказом или бронью. Цена выезда не включает фактическую работу и запчасти. Реальное оформление и оплата пока недоступны.'}:{}),
     rules:{clientSharePct:r.clientSharePct,referralDays:r.days,welcome:r.welcome,
       clientSpendCapPct:r.clientSpendCapPct,spendCapPct:r.spendCapPct,
@@ -108,7 +112,7 @@ export function financeGuide(s:Settings,role:FinanceRole):FinanceGuide {
       {title:'Полномочия сотрудника',text:'Само участие в модерации или администрировании не образует комиссионных начислений как у мастера или клиента. Финансовые права сотрудников определяются отдельно.'},
       {title:'Проверка суммы',text:'Проверяйте цену, сервисный сбор, вознаграждение исполнителя, баллы, возвраты и историю фактических операций без предположений. Сотрудник не меняет платёжные документы простым учебным действием.'},
       {title:'Изменение условий',text:'Любая смена действующих тарифов, бонусов и реферальных правил требует синхронного обновления справки, учебных сценариев и НОВОЙ версии применимой оферты. Уже принятые редакции не редактируются задним числом.'},
-      ...(role==='admin'?[{title:'Сохранение параметра',text:'Сверяйте название, прежнее и новое значение перед сохранением. Для консультации и шкалы отмены передаётся только изменённое поле; при одновременной записи одного поля действует последнее сохранение. Сохранение настройки не публикует оферту и не получает согласия пользователя.'}]:[]),
+      ...(role==='admin'?[{title:'Сохранение параметра',text:'Сверяйте название, прежнее и новое значение перед сохранением. Для консультации и шкалы отмены передаётся только изменённое поле; при одновременной записи одного из этих полей действует последнее сохранение. В настройках торгов конфликт с прежним значением отклоняется; после сбоя или конфликта сначала перечитайте параметры, автоматического повтора нет. Сохранение настройки не публикует оферту и не получает согласия пользователя.'}]:[]),
     ]};
 }
 export function contractEconomyAnnex(s:Settings,audience:'client'|'performer'|'insurer'|'inspection'):string {

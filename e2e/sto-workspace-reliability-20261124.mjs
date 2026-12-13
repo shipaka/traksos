@@ -19,7 +19,7 @@ export const getSessionEpoch=()=>0;
 export function get(path) {
   // Availability is a separate read; keep it independent of the queued
   // station snapshot responses exercised below.
-  if(path==='/api/base/availability')return Promise.resolve({paused:false,verification:'approved',hours:'08:00–20:00'});
+  if(path==='/api/base/availability')return Promise.resolve({paused:!!window.__sto.paused,verification:'approved',hours:'08:00–20:00'});
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});
   });
@@ -29,7 +29,7 @@ export function post(path,body) {
     window.__sto.pending.push({method:'POST',path,body,resolve,reject});
   });
 }
-export const put=post;
+export const put=(path,body)=>{if(path==='/api/base/availability'){window.__sto.availabilityWrites=(window.__sto.availabilityWrites??0)+1;window.__sto.paused=body.paused;return Promise.resolve({paused:body.paused});}return post(path,body);};
 export const rub=n=>((n??0)/100).toLocaleString('ru-RU')+' ₽';
 export const fmtTime=s=>String(s);
 export function onEvent(callback){
@@ -39,6 +39,7 @@ export function onEvent(callback){
 `;
 const uiStub=`
 import React from 'react';
+export const useToast=()=>()=>{};
 export const useMe=()=>({me:window.__sto.me,reload:async()=>{},mode:'service'});
 export const go=path=>{window.__sto.go.push(path)};
 export const useAction=()=>{
@@ -90,7 +91,7 @@ const bundled=await build({
         if(view==='search')return React.createElement(ServicesList);
         if(view==='booking')return React.createElement(BookingPage,{id:bookingId});
         if(view==='request')return React.createElement(RequestCard,{
-          b:{id:'request-1',createdAt:'2026-11-24T00:00:00Z',
+          b:{id:'request-1',number:6005,createdAt:'2026-11-24T00:00:00Z',
             whenDay:'2026-12-10',whenTime:'11:00',status:'new',statusName:'Новый запрос',
             needName:'Электрика',arrival:'self',client:{name:'Тестовый клиент'},
             vehicle:{brand:'Scania',model:'R440'}},
@@ -133,7 +134,8 @@ const money=(amount)=>({
   summary:{toPay:amount,awaiting:0,unpaid:0,disputed:0,paid:0,points:0},
   months:[],items:[],rule:{pct:5,max:500000,referralPct:0}
 });
-const booking=(name)=>({
+const booking=(name,id)=>({
+  id,
   number:5101,needName:'Электрика',status:'clarify',statusName:'Уточнение',
   whenDay:'2026-12-10',arrival:'self',client:{name:'Клиент'},vehicle:{brand:'Scania'},
   center:{name,address:'Синтетический адрес'},
@@ -177,7 +179,11 @@ try{
     if(view)window.__sto.changeView(view);
   },{view,user});
   await waitGet('/api/base');
-  await answer(await baseIndex(1),center('СТО A'));
+  const originalA=center('СТО A');
+  originalA.groups.requests=[{id:'initial-draft',number:5050,status:'new',statusName:'Новый запрос',
+    whenDay:'2026-11-24',whenTime:'11:00',needName:'Электрика',createdAt:'2026-11-24T12:00:00Z',
+    vehicle:{brand:'DAF',model:'XF105',year:2015},client:{name:'Учебный клиент'}}];
+  await answer(await baseIndex(1),originalA);
   await page.getByRole('heading',{name:'Рембаза «СТО A»'}).waitFor();
   const queuePrecedesOnboarding=await page.getByRole('group',{name:'Разделы заявок рембазы'}).evaluate(el=>{
     const activation=el.closest('main')?.querySelector('a[href="#/work/profile"]');
@@ -186,20 +192,40 @@ try{
   assert(queuePrecedesOnboarding,'СТО должна показывать рабочие очереди раньше подключения другого кабинета');
 
   await page.getByRole('button',{name:/Статус · Приём разрешён/}).waitFor();
-  // A WebSocket refresh invalidates the old private snapshot immediately.
-  await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));
+  await page.getByRole('button',{name:/Статус · Приём разрешён/}).click();
+  await page.getByRole('button',{name:'Приостановить приём'}).focus();
+  await page.keyboard.press('Enter');
+  await page.getByText('Приём приостановлен. Статус подтверждён сервером.',{exact:true}).waitFor();
+  assert(await page.getByRole('button',{name:/Статус · Приём приостановлен/}).evaluate(el=>el===document.activeElement),'confirmed availability must return keyboard focus');
+  assert(await page.evaluate(()=>window.__sto.availabilityWrites)===1,'only one availability write');
+  await page.getByRole('button',{name:/Статус · Приём приостановлен/}).click();
+  await page.getByRole('button',{name:'Разрешить новые записи'}).click();
+  await page.getByText('Приём разрешён. Статус подтверждён сервером.',{exact:true}).waitFor();
+  // Same-account booking events keep the last confirmed row and draft visible,
+  // but replies are unavailable until a successful read. Account changes
+  // must still remove the private snapshot completely (checked below).
+  await page.getByRole('button',{name:'Уточнить',exact:true}).click();
+  const draft=page.getByPlaceholder('Свой вопрос');
+  const ask=page.getByRole('button',{name:'Спросить',exact:true});
+  await draft.fill('Черновик во время сверки');
+  await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking',bookingId:'other-row'})));
   await waitGet('/api/base',2);
-  await page.getByRole('status').filter({hasText:'Загрузка…'}).waitFor({timeout:2000});
-  assert(await page.getByText('Рембаза «СТО A»').count()===0,
-    'Old station still visible while refreshed data is unverified');
+  await page.getByRole('status').filter({hasText:'Проверяем актуальность заявок СТО'}).waitFor();
+  assert(await page.getByRole('heading',{name:'Рембаза «СТО A»'}).count()===1&&
+    (await draft.inputValue())==='Черновик во время сверки'&&await ask.isDisabled(),
+    'Same-account pending read lost the draft or allowed a reply');
   await reject(await baseIndex(2),'Эфирная сеть отключена');
-  await page.getByRole('alert').getByRole('button',{name:'Повторить загрузку'}).waitFor();
-  assert(await page.getByText('Рембаза «СТО A»').count()===0,
-    'Prior station data visible after a failed GET');
-  await page.getByRole('button',{name:'Повторить загрузку'}).click();
+  await page.getByRole('status').filter({hasText:'Очередь СТО не обновилась'}).waitFor();
+  assert(await page.getByText(/Последняя успешная проверка:/).count()===1&&
+    (await draft.inputValue())==='Черновик во время сверки'&&await ask.isDisabled(),
+    'Failed read did not preserve marked history or guard pending replies');
+  assert(await page.evaluate(()=>window.__sto.pending.filter(x=>x.method==='POST').length)===0,
+    'A refresh cannot write a booking');
+  await page.getByRole('button',{name:'Обновить очередь СТО'}).click();
   await waitGet('/api/base',3);
   await answer(await baseIndex(3),center('СТО A актуальная'));
   await page.getByRole('heading',{name:'Рембаза «СТО A актуальная»'}).waitFor();
+  assert(await draft.count()===0,'A fresh response removing the booking must not retain its draft');
 
   // Old A request returns after A->B login; it cannot render an A company,
   // use stale action permission, or corrupt B's values.
@@ -380,7 +406,7 @@ try{
   await page.evaluate(()=>{window.__sto.changeBooking('booking-1');window.__sto.changeView('booking');});
   await waitGet('/api/bookings/booking-1');
   const oldBooking=await page.evaluate(()=>window.__sto.pending.findIndex(x=>x.path==='/api/bookings/booking-1'));
-  await answer(oldBooking,booking('первой записи'));
+  await answer(oldBooking,booking('первой записи','booking-1'));
   await page.getByText('Уточнение для первой записи').waitFor();
   assert(await page.getByText('Ночной приём по согласованию',{exact:true}).count()===0,
     'Night agreement appeared without server capability');
@@ -391,7 +417,7 @@ try{
   assert(await page.getByText('Уточнение для первой записи').count()===0,
     'Old booking shown after route switch');
   const nextBooking=await page.evaluate(()=>window.__sto.pending.findIndex(x=>x.path==='/api/bookings/booking-2'));
-  await answer(nextBooking,booking('второй записи'));
+  await answer(nextBooking,booking('второй записи','booking-2'));
   await page.getByText('Уточнение для второй записи').waitFor();
   assert(await page.getByPlaceholder('Ответ сервису').inputValue()==='',
     'New booking inherited the previous private answer');
@@ -407,15 +433,15 @@ try{
     'Duplicate booking answer POST');
   const indexAnswer=await page.evaluate(()=>window.__sto.pending.findIndex(
     x=>x.path==='/api/bookings/booking-2/answer'));
-  await answer(indexAnswer,{...booking('второй записи'),status:'expected',statusName:'Ожидаем'});
+  await answer(indexAnswer,{...booking('второй записи','booking-2'),status:'expected',statusName:'Ожидаем'});
   await page.getByText(/^Сервис ждёт вас · /).waitFor();
   await page.getByText('Опаздываете или передумали — отмените запись, чтобы место отдали другим.',{exact:true}).waitFor();
   await page.getByText('Точные координаты не указаны. Уточните въезд у СТО.',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Скопировать адрес',exact:true}).waitFor();
 
-  // A separate request card must use the existing booking response API and
-  // keep the form editable after a lost/failed response (never auto-replay).
+  // A lost response must reread this exact station booking and fence any replay.
   await change('request');
+  await page.getByText(/Новый запрос · №6005 · поступил/).waitFor();
   await page.getByRole('button',{name:'Готовы принять'}).click();
   await page.getByRole('button',{name:'Отправить клиенту'}).click();
   await page.waitForFunction(()=>window.__sto.pending.some(x=>x.path==='/api/base/bookings/request-1/respond'));
@@ -427,17 +453,26 @@ try{
   const firstResponse=await page.evaluate(()=>window.__sto.pending.findIndex(
     x=>x.path==='/api/base/bookings/request-1/respond'));
   await reject(firstResponse,'Потеря ответа сервиса');
-  await page.getByRole('button',{name:'Отправить клиенту'}).waitFor();
+  const exactPath='/api/bookings/request-1';
+  const retryAfterRead=page.getByRole('button',{name:'Сверить состояние записи',exact:true});
+  const answerExact=async(value,attempt)=>{
+    await page.waitForFunction(({path,n})=>window.__sto.pending.filter(x=>x.path===path).length===n,{path:exactPath,n:attempt});
+    const ix=await page.evaluate(path=>window.__sto.pending.findLastIndex(x=>x.path===path),exactPath);
+    assert(await page.getByRole('button',{name:'Отправить клиенту'}).isDisabled(),'same write became available before confirm');
+    await answer(ix,value);
+  };
+  await answerExact({id:'another',status:'expected',mine:true},1);
+  await page.getByText('Изменение не подтверждено. Повторная отправка заблокирована; можно перечитать запись.',{exact:true}).waitFor();
+  await retryAfterRead.press('Enter');
+  await answerExact({id:'request-1',status:'new',mine:true},2);
+  await page.getByText('Изменение не подтверждено. Повторная отправка заблокирована; можно перечитать запись.',{exact:true}).waitFor();
+  await retryAfterRead.press('Enter');
+  await answerExact({id:'request-1',status:'expected',mine:true},3);
+  await page.waitForFunction(()=>window.__sto.done===1);
+  await page.getByText('Сервер подтвердил новое состояние записи. Это не подтверждение доставки уведомления.',{exact:true}).waitFor();
   assert(await page.evaluate(()=>window.__sto.pending.filter(
     x=>x.path==='/api/base/bookings/request-1/respond').length)===1,
-    'Failed station response auto-replayed');
-  await page.getByRole('button',{name:'Отправить клиенту'}).click();
-  await page.waitForFunction(()=>window.__sto.pending.filter(
-    x=>x.path==='/api/base/bookings/request-1/respond').length===2);
-  const secondResponse=await page.evaluate(()=>window.__sto.pending.findLastIndex(
-    x=>x.path==='/api/base/bookings/request-1/respond'));
-  await answer(secondResponse,{id:'request-1',status:'expected'});
-  await page.waitForFunction(()=>window.__sto.done===1);
+    'A lost station response must never be auto-replayed');
   assert(jsErrors.length===0,'Browser JavaScript errors: '+jsErrors.join('; '));
   console.log('PASS STO: station + booking + finance + search, session/route isolation, queued responses, retry and no duplicate writes');
 }finally{await browser.close()}

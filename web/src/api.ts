@@ -224,6 +224,7 @@ let retry = 0;
 let closedByUs = false;
 let wsConnectingGeneration: number | null = null;
 let wsGeneration = 0;
+let lastOpenedWsGeneration: number | null = null;
 let wsRetryTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function onEvent(fn: Listener) {
@@ -259,8 +260,12 @@ export function connectWs() {
       }
       retry=0;
       if(wsRetryTimer!==null){clearTimeout(wsRetryTimer);wsRetryTimer=null;}
-      // Do not wait 12 seconds to reconcile an offline Air backlog.
-      listeners.forEach(l=>l({type:'connection_restored'}));
+      // Do not wait 12 seconds to reconcile an offline Air backlog. Older
+      // listeners still get the first connection; views with an initial GET
+      // can opt into a second read only after an established socket reopens.
+      const reconnected=lastOpenedWsGeneration===generation;
+      lastOpenedWsGeneration=generation;
+      listeners.forEach(l=>l({type:'connection_restored',reconnected}));
     };
     socket.onmessage=(m)=>{
       if(generation!==wsGeneration || token!==sessionToken)return;

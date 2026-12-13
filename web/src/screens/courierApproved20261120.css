@@ -39,7 +39,7 @@
 .courier-trip-title strong{font-size:18px;line-height:1.2;color:white}
 .courier-trip-state{display:inline-flex;align-items:center;align-self:flex-start;white-space:normal;
  font-size:11px;font-weight:800;border-radius:25px;padding:5px 10px;
- background:linear-gradient(140deg,#066759,#0a9c7d);color:#fff;border:1px solid #13d2b0}
+ background:linear-gradient(140deg,#066759,#087762);color:#fff;border:1px solid #13d2b0}
 .courier-trip-content{display:grid;grid-template-columns:minmax(80px,33%) minmax(0,1fr);
  gap:10px;align-items:center}
 .courier-trip-content>div{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -99,6 +99,18 @@
  color:#fff;background:#081b29;border:1px solid #7392a4;border-radius:11px;
  font-family:ui-monospace,monospace;font-size:26px;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .courier-code>small{color:#b1cfdd}
+.courier-android .courier-code button.courier-primary{
+ background:linear-gradient(180deg,#a44410,#82350d);
+}
+.courier-android .courier-code button.courier-primary:hover:not(:disabled){
+ background:linear-gradient(180deg,#ad4913,#943b0e);
+}
+.courier-android .courier-code button.courier-primary:disabled{
+ background:#46586b;border-color:#718192;opacity:.55;
+}
+.courier-android .courier-code button.courier-primary:focus-visible{
+ outline:2px solid #8ee8e4;outline-offset:3px;
+}
 .courier-support{font-size:12px;text-align:center;color:#8ee8e4!important;margin:12px 0}
 .courier-customer-proof{border:1px solid #498394;border-radius:12px;padding:12px;
  display:flex;flex-direction:column;gap:10px;background:#112f40}
@@ -113,3 +125,12 @@
  .courier-overview small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.courier-android *{transition:none!important}}
+
+.courier-android a.courier-home-open,
+.courier-android a.courier-home-open:hover,
+.courier-android a.courier-home-open:active {
+  color:#18222c!important;background:linear-gradient(180deg,#ffa129,#f36b0d);
+}
+.courier-android a.courier-home-open:focus-visible {
+  outline:2px solid #fff1db;outline-offset:3px;
+}

@@ -135,8 +135,14 @@ try{
       await p.getByRole('button',{name:/Показать фото 1:/}).click();
       await checkOverflow(p,'mobile guest');
       await p.screenshot({path:'e2e/shots/approved-truck/public-'+width+'.png',fullPage:true});
-      await home.getByRole('button',{name:'Зарегистрироваться'}).click();
+      const header=p.locator('.guest-header-actions');
+      const registration=header.getByRole('link',{name:'Зарегистрироваться',exact:true});
+      await registration.waitFor({state:'visible'});
+      if(await home.locator('.public-actions').getByRole('button',{name:'Зарегистрироваться',exact:true}).count())
+        throw Error('Mobile hero duplicates the registration already visible in the header');
+      await registration.click();
       await p.waitForURL('**/#/register');
+      await p.getByRole('heading',{name:'Регистрация в TrakSOS',exact:true}).waitFor();
     }else{
       const home=p.locator('main.owner20-home');
       await home.waitFor({state:'visible'});

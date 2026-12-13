@@ -1,9 +1,32 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post } from '../api.ts';
+import { ApiError, get, getSessionEpoch, post } from '../api.ts';
 import { Back, useMe } from '../ui.tsx';
 
 type Message = { id:string; author:string; body:string; isBot:boolean; createdAt:string };
 type Air = { messages:Message[]; botEnabled:boolean; canModerate:boolean; canConfigure:boolean; canPost:boolean; publicForDrivers:boolean };
+
+type Attempt={requestId:string;body:string};
+type Receipt={state:'sent';supportSuggested:boolean}|{state:'missing'};
+type Recovery={attempt:Attempt;state:'checking'|'missing'|'uncertain'};
+type ReadingAnchor={id:string;offset:number;scroll:number;nearby:string[]};
+function sendKey(){
+  // getRandomValues is available in older supported browser/WebView builds.
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const x=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20);
+}
+function readingAnchor(log:HTMLDivElement):ReadingAnchor|null{
+  const top=log.getBoundingClientRect().top;
+  const nodes=Array.from(log.querySelectorAll<HTMLElement>('[data-air-id]'));
+  const position=nodes.findIndex(e=>e.getBoundingClientRect().bottom>=top+1);
+  if(position<0)return null;
+  const row=nodes[position];
+  // Prefer the next surviving row at the same reading position, then a
+  // preceding row if moderation/removal trimmed the end of the snapshot.
+  const nearby=[...nodes.slice(position+1),...nodes.slice(0,position).reverse()].map(e=>e.dataset.airId!);
+  return {id:row.dataset.airId!,offset:row.getBoundingClientRect().top-top,scroll:log.scrollTop,nearby};
+}
 
 export function DriverAir() {
   const { me } = useMe();
@@ -31,6 +54,24 @@ function AirRoom() {
   const logRef = useRef<HTMLDivElement>(null);
   const keepAtBottom = useRef(true);
   const lastTailId = useRef<string|null>(null);
+  const anchor = useRef<ReadingAnchor|null>(null);
+  const [readingHint,setReadingHint]=useState(false);
+  const [recovery,setRecovery]=useState<Recovery|null>(null);
+  const [sendNotice,setSendNotice]=useState('');
+  const composer=useRef<HTMLTextAreaElement>(null);
+  const sendState=useRef<HTMLDivElement>(null);
+  const focusComposer=useRef(false);
+  const alive=useRef(true);
+  useEffect(()=>{
+    alive.current=true;
+    return ()=>{alive.current=false;};
+  },[]);
+  useLayoutEffect(()=>{
+    if(!air?.canPost||posting||recovery||!focusComposer.current)return;
+    focusComposer.current=false;
+    const a=document.activeElement;
+    if(a===document.body||composer.current?.form?.contains(a)||sendState.current?.contains(a))composer.current?.focus({preventScroll:true});
+  },[air,posting,recovery]);
 
   useEffect(()=>{
     let live=true;
@@ -99,17 +140,27 @@ function AirRoom() {
     };
   },[refresh]);
   useLayoutEffect(()=>{
-    // Hidden/offline/uncertain-write states remove the list DOM. Rehydrate
-    // the same tail as a fresh render, even when no message ID changed.
+    // When the list temporarily disappears, the browser clamps scrollTop.
+    // Keep the last real row and its offset instead of treating that as a scroll.
     if(!air){lastTailId.current=null;return;}
+    const log=logRef.current;
+    if(!log)return;
     const tailId=air.messages[air.messages.length-1]?.id??null;
-    if(tailId!==lastTailId.current) {
-      lastTailId.current=tailId;
-      // Follow new messages only if the user is already reading near the end;
-      // scrolling the whole page would interrupt someone reading old messages.
-      if(keepAtBottom.current && logRef.current)
-        logRef.current.scrollTop=logRef.current.scrollHeight;
+    const changedTail=tailId!==lastTailId.current;
+    lastTailId.current=tailId;
+    if(keepAtBottom.current){
+      if(changedTail)log.scrollTop=log.scrollHeight;
+      return;
     }
+    const saved=anchor.current;
+    if(!saved)return;
+    const rows=new Map(Array.from(log.querySelectorAll<HTMLElement>('[data-air-id]')).map(el=>[el.dataset.airId,el]));
+    const exact=rows.get(saved.id);
+    const target=exact||saved.nearby.map(id=>rows.get(id)).find(Boolean);
+    if(target)log.scrollTop+=target.getBoundingClientRect().top-log.getBoundingClientRect().top-saved.offset;
+    else log.scrollTop=saved.scroll;
+    if(!exact)setReadingHint(true);
+    anchor.current=readingAnchor(log)||saved;
   },[air]);
 
   // A lost write response may still mean the server committed the action.
@@ -120,18 +171,58 @@ function AirRoom() {
     setAir(null);setLoading(true);setRefresh(n=>n+1);
     inFlight.current=false;setPosting(false);
   };
-  const send = async()=>{
-    if(!air?.canPost||inFlight.current||!text.trim())return;
-    inFlight.current=true;setPosting(true);setActionError('');setSupportHint(false);
-    try {
-      const answer=await post<{supportSuggested:boolean}>('/api/air/messages',{body:text.trim()});
-      setText('');
-      setSupportHint(!!answer.supportSuggested);
-    } catch(e:any) {
-      setActionError(e?.message||'Не удалось отправить. Проверь соединение.');
-      // A request may be accepted but its response lost; fetch history, never auto-retry.
-      // Keep the typed draft so the user can compare it with actual history.
-    } finally {reconcileAfterWrite();}
+  const runSend=async(attempt:Attempt,method:'submit'|'check')=>{
+    if(inFlight.current||(!air?.canPost&&method==='submit'))return;
+    const epoch=getSessionEpoch();
+    const current=()=>alive.current&&getSessionEpoch()===epoch;
+    const restoreFocus=document.activeElement===document.body||!!composer.current?.form?.contains(document.activeElement)||!!sendState.current?.contains(document.activeElement);
+    const confirm=(supportSuggested:boolean)=>{
+      setText('');setRecovery(null);setActionError('');
+      setSupportHint(supportSuggested);setSendNotice('Отправлено');
+      if(restoreFocus)focusComposer.current=true;
+    };
+    const check=async()=>{
+      setRecovery({attempt,state:'checking'});
+      setSendNotice('Проверяем отправку…');
+      try{
+        const result=await get<Receipt>('/api/air/send-receipts/'+encodeURIComponent(attempt.requestId));
+        if(!current())return;
+        if(result?.state==='sent')confirm(result.supportSuggested===true);
+        else if(result?.state==='missing'){
+          setRecovery({attempt,state:'missing'});
+          setSendNotice('Подтверждения пока нет. Можно проверить ещё раз или повторить ту же попытку.');
+        }else throw new Error('receipt unavailable');
+      }catch{
+        if(current()){
+          setRecovery({attempt,state:'uncertain'});
+          setSendNotice('Не удалось проверить отправку. Текст сохранён, повтор автоматически не выполняется.');
+        }
+      }
+    };
+    inFlight.current=true;setPosting(true);setActionError('');setSupportHint(false);setSendNotice('');
+    try{
+      if(method==='check'){await check();return;}
+      try{
+        const result=await post<{supportSuggested:boolean}>('/api/air/messages',attempt);
+        if(!current())return;
+        if(!result||typeof result.supportSuggested!=='boolean')await check();
+        else confirm(result.supportSuggested);
+      }catch(e:unknown){
+        if(!current())return;
+        if(e instanceof ApiError&&e.status>=400&&e.status<500&&e.status!==408){
+          setRecovery(null);setActionError(e.message);
+        }else await check();
+      }
+    }finally{
+      if(current()){
+        if(method==='check'){inFlight.current=false;setPosting(false);}
+        else reconcileAfterWrite();
+      }
+    }
+  };
+  const submit=()=>{
+    if(!air?.canPost||inFlight.current||recovery||!text.trim())return;
+    void runSend({requestId:sendKey(),body:text.trim()},'submit');
   };
   const switchBot=async()=>{
     if(!air?.canConfigure||inFlight.current)return;
@@ -167,11 +258,12 @@ function AirRoom() {
           if(!air)return; // An empty placeholder is not a user scroll intent.
           const el=event.currentTarget;
           keepAtBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<96;
+          if(!keepAtBottom.current)anchor.current=readingAnchor(el);
         }}
         style={{height:'min(53vh,520px)',minHeight:260,overflowY:'auto'}}>
         {!air && <div className="empty">{loading ? 'Загружаю сообщения…' : 'Сообщения пока недоступны.'}</div>}
         {air && !air.messages.length && <div className="empty">{air.canPost ? 'Эфир открыт. Начни разговор — например, расскажи, как проходит рейс.' : 'Сообщений пока нет.'}</div>}
-        {air?.messages.map(item=><div key={item.id} className="card flat" style={{margin:'8px 0',padding:12}}>
+        {air?.messages.map(item=><div key={item.id} data-air-id={item.id} className="card flat" style={{margin:'8px 0',padding:12}}>
           <div className="between" style={{gap:10}}>
             <b>{item.author}</b>
             <span className="note">{new Date(item.createdAt).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</span>
@@ -184,6 +276,7 @@ function AirRoom() {
         </div>)}
 
       </div>
+      {readingHint&&<p className="note" role="status">Прежняя реплика недоступна. Показываем ближайшее доступное место в ленте.</p>}
       {error && <div className="stack" role="alert">
         <p className="note">{error}</p>
         <button className="btn ghost small" type="button" disabled={loading}
@@ -195,12 +288,25 @@ function AirRoom() {
         <p className="note">Проблема по заявке, поведению участника или работе сервиса? Напиши подробности в личной поддержке. Это не создаст обращение до твоего подтверждения.</p>
         <a className="btn ghost" href="#/support/new">Перейти к обращению</a>
       </div>}
-      {air?.canPost ? <form className="compose" onSubmit={e=>{e.preventDefault();void send();}}>
-        <input className="field" value={text} maxLength={400} disabled={posting}
-          onChange={e=>setText(e.target.value)} aria-label="Сообщение в эфир"
-          placeholder="Напиши водителям… или @TrakBot, расскажи шутку" />
-        <button className="btn" type="submit" disabled={posting||!text.trim()}>Отправить</button>
+      {air?.canPost ? <form className="driver-air-composer" onSubmit={e=>{e.preventDefault();submit();}}>
+        <textarea ref={composer} className="field" rows={2} value={text} maxLength={400} disabled={!air?.canPost||posting}
+          readOnly={!!recovery} onChange={e=>setText(e.target.value)} aria-label="Сообщение в эфир"
+          placeholder="Напиши водителям…" />
+        <button className="btn" type="submit" disabled={!air?.canPost||posting||!!recovery||!text.trim()}>Отправить</button>
       </form> : air ? <p className="note">Режим наблюдения: писать в эфир могут только водители и владельцы автопарков. Модераторы и администраторы могут скрывать нарушения.</p> : null}
+      {(sendNotice||recovery)&&(air?.canPost||!air)&&<div ref={sendState} className="driver-air-send-state">
+          <p role="status" aria-atomic="true" className="note">{sendNotice}</p>
+          {recovery&&recovery.state!=='checking'&&<div className="row">
+            <button type="button" className="btn ghost small" disabled={posting} onClick={()=>void runSend(recovery.attempt,'check')}>Проверить отправку</button>
+            {recovery.state==='missing'&&<>
+              <button type="button" className="btn ghost small" disabled={!air?.canPost||posting} onClick={()=>void runSend(recovery.attempt,'submit')}>Повторить ту же попытку</button>
+              <button type="button" className="btn ghost small" disabled={posting} onClick={()=>{
+                focusComposer.current=true;setRecovery(null);setSendNotice('Текст сохранён. Предыдущая отправка не подтверждена.');
+              }}>Редактировать текст</button>
+            </>}
+          </div>}
+        </div>}
+
       {air?.canPost && <p className="note">Для вызова помощи напиши @модератор или @админ. TrakBot уточнит, как оформить вопрос без раскрытия деталей в публичном чате.</p>}
     </section>
   </main>;

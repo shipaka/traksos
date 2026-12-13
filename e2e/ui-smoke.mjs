@@ -333,14 +333,21 @@ try {
       await page.locator('.public-service-tiles').waitFor();
     }
 
-    // Last approved 19 Nov layout has login in the desktop/mobile header;
-    // the public hero is intentionally registration-first, without a duplicate login.
+    // Browser entry actions stay in the mobile header without duplicate hero controls.
     await page.locator('.guest-header-actions').getByRole('link', { name: 'Войти', exact: true }).click();
     await page.getByRole('heading', { name: 'Вход по номеру телефона' }).waitFor();
     assert(await page.getByText('Помогите — нужна помощь').count() === 0,
       width + 'px: legacy help button is still displayed');
     await page.goto(BASE + '/#/');
-    await page.locator('.public-actions').getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
+    const heroActions=page.locator('.public-actions');
+    const services=heroActions.getByRole('button',{name:'Посмотреть услуги',exact:true});
+    await services.click();
+    assert(new URL(page.url()).hash==='#/' &&
+      await page.locator('#public-services').evaluate(el=>document.activeElement===el),
+      width+'px: public hero must focus services without a fake navigation');
+    assert(await heroActions.getByRole('button',{name:'Зарегистрироваться',exact:true}).count()===0,
+      width+'px: hero duplicates browser registration');
+    await page.locator('.guest-header-actions').getByRole('link',{name:'Зарегистрироваться',exact:true}).click();
     await page.getByRole('heading', { name: 'Регистрация в TrakSOS' }).waitFor();
     for (const name of ['Владелец / автопарк','Водитель автопарка']) {
       assert(await page.getByRole('button', { name }).isVisible(),
