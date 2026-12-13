@@ -32,6 +32,12 @@ const root=createRoot(document.getElementById('root'));
 const row=(id,brand,model,plate,truck_id=null)=>({id,brand,model,plate,truck_id,truck_label:null,year:2020,archived_at:null,revision:1});
 window.F={rows:[row('a','Kögel','Cargo','А123ЕТ'),row('b','Schmitz','SCS','А345ЕТ','t2')],calls:[],conflict:false};
 const trucks=[{id:'t1',brand:'Volvo',model:'FH',plate:'A002'},{id:'t2',brand:'Scania',model:'R',plate:'A003'}];
+const raf=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window);
+const frames=new Map();let frameId=-1;
+window.F.defer=false;window.F.frames=frames;
+window.requestAnimationFrame=f=>{if(!window.F.defer)return raf(f);const id=frameId--;frames.set(id,f);return id;};
+window.cancelAnimationFrame=id=>{if(id<0)frames.delete(id);else cancel(id);};
+window.releaseHeldFrame=()=>{window.F.defer=false;for(const [id,f] of [...frames]){if(frames.delete(id))f(performance.now());}};
 window.mount=(readOnly,focusTrailerId)=>root.render(<GarageTrailers trucks={trucks} readOnly={readOnly} focusTrailerId={focusTrailerId}/>);
 window.mount(false);
 `},bundle:true,format:'iife',jsx:'automatic',write:false,plugins:[{name:'read-only-synthetic-transport',setup(b){
@@ -55,7 +61,12 @@ try{
    await a.waitFor();await b.waitFor();
    await search.fill('  а123ет  ');await b.waitFor({state:'hidden'});assert.equal(await a.count(),1);
    await search.fill('неизвестный');await p.getByRole('status').getByText('Прицепы по этому запросу не найдены.').waitFor();
-   await p.evaluate(()=>window.mount(false,'b'));await b.waitFor();assert.equal(await search.inputValue(),'');
+   // In the landscape variant, finish opening the editor before the
+   // previously scheduled deep-link scroll is allowed to execute.
+   const delayedDeepLink=width===568;
+   await p.evaluate(delay=>{window.F.defer=delay;window.mount(false,'b');},delayedDeepLink);
+   await b.waitFor();assert.equal(await search.inputValue(),'');
+   if(delayedDeepLink)await p.waitForFunction(()=>window.F.frames.size>0);
    assert.equal(await p.getByText('Прицеп по ссылке не найден в доступном списке.').count(),0);
    console.log('PASS trailer filter, empty state and exact deep link',width,height);
    const edit=a.getByRole('button',{name:'Изменить',exact:true});
@@ -67,6 +78,11 @@ try{
      return true;
    }finally{await el.dispose();}};
    await edit.press('Enter');await heading.waitFor();assert.ok(await active(heading));
+   if(delayedDeepLink){
+     await p.evaluate(()=>window.releaseHeldFrame());
+     const box=await heading.evaluate(e=>{const r=e.getBoundingClientRect();return {focused:e===document.activeElement,top:r.top,bottom:r.bottom,viewport:innerHeight};});
+     assert.ok(box.focused&&box.bottom>0&&box.top<box.viewport,JSON.stringify(box));
+   }
    await p.getByRole('textbox',{name:'Марка',exact:true}).fill('Изменённый черновик');
    p.once('dialog',d=>void d.dismiss());await p.getByRole('button',{name:'Отмена',exact:true}).press('Enter');
    assert.equal(await p.getByRole('textbox',{name:'Марка',exact:true}).inputValue(),'Изменённый черновик');

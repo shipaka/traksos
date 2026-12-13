@@ -1801,3 +1801,20 @@ body:has(.app:not(.guest-app)){background:#071526;color:#f2f8ff;}
   outline: 2px solid #ffd29d;
   outline-offset: 3px;
 }
+
+/* Only the authorized message control; send and retry share this element. */
+.app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:not(:disabled) {
+  color:#14202c!important;background:#fa8b39!important;border-color:#fa8b39!important;
+  min-height:44px;white-space:normal;text-align:center;transition:none!important;
+}
+@media (hover:hover) {
+  .app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:not(:disabled):hover {
+    color:#14202c!important;background:#ffa155!important;border-color:#ffa155!important;
+  }
+}
+.app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:not(:disabled):active {
+  color:#14202c!important;background:#f27b2f!important;border-color:#f27b2f!important;
+}
+.app:not(.guest-app) main.insurance-workflow .insurance-conversation-feed .insurance-chat-editor button.btn.insurance-send-message:focus-visible {
+  outline:2px solid #ffe4c5!important;outline-offset:3px;
+}

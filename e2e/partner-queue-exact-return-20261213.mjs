@@ -71,7 +71,7 @@ async function run(kind,width,height,backMode='link',edge='normal'){
    if(p===f.detailStem+'/'+last){
     if(kind==='courier')return r.fulfill({json:job(31,'history')});
     if(kind==='inspection')return r.fulfill({json:service(31,'history',kind)});
-    return r.fulfill({json:{request:service(31,'history',kind),isPartner:true,isClient:false,proposals:[],messages:[],policy:null}});
+    return r.fulfill({json:{request:service(31,'history',kind),isPartner:true,isClient:false,proposals:[],messages:[],hasPolicy:false,policy:null}});
    }
    if(p.startsWith('/api/'))return r.fulfill({json:[]});
    if(content.has(p)){
