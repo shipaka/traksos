@@ -83,3 +83,9 @@
 .app.role-admin .desktop-content .dispatcher-desk .dispatcher-table-wrap .dispatcher-table tbody a.btn[data-refresh-row="dispatch-live"]:focus-visible {
  outline:2px solid #e4f7ff!important;outline-offset:2px;
 }
+
+/* A saved address can contain one long facility label; it must not size the workdesk. */
+.dispatcher-history-row,.dispatcher-history-row>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.dispatcher-full-search{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;min-width:0;flex-wrap:wrap}
+.dispatcher-full-search>.btn{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.dispatcher-offline-action{display:inline-block;padding:8px 0;color:#d9e7f2;font-size:12px}
