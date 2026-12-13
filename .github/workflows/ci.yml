@@ -244,6 +244,7 @@ jobs:
           node e2e/admin-partner-finance-20261124.mjs
           node e2e/admin-account-settings-20261124.mjs
           node e2e/insurance-locked-ui.mjs
+          node e2e/insurance-thread-read-20261213.mjs
           node e2e/garage-insurance-summary-recovery-20261213.mjs
           # Mixed-role admin must not be covered by an inactive client offer.
           node e2e/offer-gate-role-ui.mjs

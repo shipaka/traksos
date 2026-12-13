@@ -26,6 +26,20 @@ type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:stri
   insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
   proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'client'|'system';request_key?:string|null}[];
   hasPolicy:boolean;isClient:boolean;isPartner:boolean};
+const caseRecord=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const safeLabel=(x:unknown)=>x==null||typeof x==='string'||typeof x==='number';
+function decodeCaseRead(value:unknown,requestId:string):CaseData {
+  if(!caseRecord(value)||!caseRecord(value.request)||value.request.id!==requestId||
+    typeof value.request.status!=='string'||
+    !['brand','model','plate','year','agent_name','policy_expires_on','insurance_stage'].every(k=>safeLabel((value.request as Record<string,unknown>)[k]))||
+    !Array.isArray(value.proposals)||!value.proposals.every(o=>caseRecord(o)&&typeof o.id==='string'&&
+      ['company','product','premium_kopecks','coverage','description'].every(k=>safeLabel(o[k])))||
+    !Array.isArray(value.messages)||!value.messages.every(m=>caseRecord(m)&&
+      ['string','number'].includes(typeof m.id)&&typeof m.body==='string'&&typeof m.created_at==='string')||
+    typeof value.isClient!=='boolean'||typeof value.isPartner!=='boolean'||typeof value.hasPolicy!=='boolean')
+    throw new Error('Получены неполные данные страховой заявки.');
+  return value as unknown as CaseData;
+}
 const stepLabels:Record<string,string>={
   received:'Получено',preparing:'Принято в работу · расчёт',
   offers_sent:'Предложения отправлены',selected:'Клиент выбрал предложение',
@@ -309,23 +323,24 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
   const [readState,setReadState]=useState<ReadState>({scope:caseScope,status:'loading'});
   const readStateRef=useRef(readState);
   const readRevision=useRef(0);
-  const source=useLoad(async()=>{
+  const source=useLoad<{scope:string;data:CaseData}>(async()=>{
     const revision=++readRevision.current;
     const mark=(status:ReadState['status'])=>{
-      if(revision!==readRevision.current||caseScopeRef.current!==caseScope||epoch!==getSessionEpoch())return;
+      if(revision!==readRevision.current||caseScopeRef.current!==caseScope||epoch!==getSessionEpoch())return false;
       const next:ReadState={scope:caseScope,status};
-      readStateRef.current=next;setReadState(next);
+      readStateRef.current=next;setReadState(next);return true;
     };
     mark('loading');
     try{
-      const data=await get<CaseData>('/api/insurance/requests/'+requestId);
-      if(data.request?.id!==requestId)throw new Error('Ответ относится к другой заявке');
+      const data=decodeCaseRead(await get<unknown>('/api/insurance/requests/'+requestId),requestId);
       mark('ready');return {scope:caseScope,data};
     }catch(error){
-      mark(error instanceof ApiError&&[401,403,404].includes(error.status)?'denied':'stale');
+      const denied=error instanceof ApiError&&[401,403,404].includes(error.status);
+      // A retry after a confirmed denial must never re-display the old case while loading.
+      if(mark(denied?'denied':'stale')&&denied)source.setData(null);
       throw error;
     }
-  },[caseScope],e=>e.type==='connection_restored'||(e.type==='vehicle_service'&&e.requestId===requestId));
+  },[caseScope],e=>(e.type==='connection_restored'&&e.reconnected!==false)||(e.type==='vehicle_service'&&e.requestId===requestId));
   const readReady=readState.scope===caseScope&&readState.status==='ready'&&!source.error;
   const readLoading=readState.scope!==caseScope||readState.status==='loading';
   const epoch=getSessionEpoch();
@@ -530,7 +545,7 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
       {!readLoading&&<><p className="note">{d?'Показан последний полученный снимок. Этап и количество сообщений могут измениться.':'Данные заявки пока недоступны.'} Действия недоступны до успешной сверки.</p>
         <button type="button" className="btn ghost" disabled={busy} onClick={()=>void source.reload()}>Повторить чтение заявки</button></>}
     </section>}
-    {!d?<Loading error={source.error}/>:
+    {d&&
     <>
       <section className="insurance-workflow-hero">
         <span>TRAKSOS · СТРАХОВАЯ ПЕРЕПИСКА</span>
@@ -613,10 +628,11 @@ function InsuranceThreadForSession({requestId}:{requestId:string}){
           </section>
           {canSendMessage?<div className="insurance-chat-editor">
             <label>Сообщение агенту / клиенту
-              <textarea className="field" maxLength={2000} rows={3} value={message} disabled={busy||!readReady||!!memoryPending}
+              {/* Continue the local draft during a same-case read; sending still requires readReady. */}
+              <textarea className="field" maxLength={2000} rows={3} value={message} disabled={busy||(!readReady&&!readLoading)||!!memoryPending}
                 onChange={e=>setMessage(e.target.value)}
                 placeholder="Уточнить сведения, запросить документы или ответить…" /></label>
-            <button type="button" className="btn small" disabled={busy||!readReady||!message.trim()}
+            <button type="button" className="btn small insurance-send-message" disabled={busy||!readReady||!message.trim()}
               onClick={send}>{memoryPending||recovery?'Повторить ту же отправку':'Отправить сообщение'}</button>
             {(messageNotice||recovery)&&<p role="status">{messageNotice||'Есть неподтверждённая отправка. Сначала сверьте переписку; повтор возможен только с исходным текстом.'}</p>}
             {(memoryPending||recovery)&&!busy&&<button type="button" className="btn ghost small" onClick={()=>void source.reload()}>Сверить переписку без отправки</button>}
