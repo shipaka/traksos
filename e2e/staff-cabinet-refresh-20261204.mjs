@@ -40,6 +40,7 @@ window.__get=path=>{
  else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode==='owner',assignments:window.__mode.startsWith('platform_')?[{id:'assignment',role:window.__mode.slice(9),state:'active',expiresAt:'2026-12-31'}]:[]};
  else if(path.includes('/assignment/report/')){const role=path.split('/').at(-1);value={role,period:role==='advertiser'?null:{from:'2026-11-01',to:'2026-12-01'},data:role==='accountant'?{entries:'1',platformNet:'100',clientPayments:'100',refunds:'0'}:role==='analyst'?{orders:'12',completedOrders:null,unfulfilledOrders:null,otherOrders:null}:{activePromotions:'2',scheduledPromotions:'0',endedPromotions:'0',disabledPromotions:'0'}};}
  else throw Error('unexpected '+path);
+ if(window.__holdPath===path)return new Promise(resolve=>window.__pending.push(()=>resolve(value)));
  if(window.__hold&&(path==='/api/fleet/staff'||path==='/api/platform-staff/cabinet'))return new Promise(resolve=>window.__pending.push(()=>resolve(value)));
  return Promise.resolve(value);
 };
@@ -190,16 +191,60 @@ try{
    await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).waitFor();
    assert(!await page.getByText(label,{exact:true}).count(),mode+': stale protected data survived error');
    const discovery=kind==='fleet'?'/api/fleet/staff':'/api/platform-staff/cabinet';
+   const focusTitles={accountant:'Реестр счетов',mechanic:'Закреплённая техника',
+     platform_accountant:'Бухгалтер TrakSOS',platform_analyst:'Аналитик TrakSOS',platform_advertiser:'Рекламщик TrakSOS'};
+   const heading=focusTitles[mode]?page.getByRole('heading',{name:focusTitles[mode],exact:true}):null;
+   const retry=page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).locator('..').getByRole('button',{name:'Повторить загрузку',exact:true});
+   const isFocused=locator=>locator.evaluate(el=>document.activeElement===el);
+   const awaitFocus=async locator=>{
+     const h=await locator.elementHandle();
+     try{await page.waitForFunction(el=>document.activeElement===el,h,{timeout:3000});}finally{await h?.dispose();}
+   };
+   if(heading){
+     await retry.focus();await retry.press('Enter');
+     await page.waitForFunction(path=>window.__calls.filter(x=>x===path).length>=2,path);
+     await awaitFocus(retry);
+   }
    const before=await page.evaluate(({path,discovery})=>{
      window.__failPath=null;
      return [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length];
    },{path,discovery});
-   await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).locator('..').getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+   if(heading){await retry.focus();await retry.press('Enter');}else await retry.click();
    await page.getByText(label,{exact:true}).waitFor();
    const after=await page.evaluate(({path,discovery})=>
      [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length],{path,discovery});
    assert(after[0]===before[0]+1&&after[1]===before[1],mode+': retry did not target failed read only');
+   if(heading)await awaitFocus(heading);
+   if(mode.startsWith('platform_')){
+     const refresh=page.getByRole('button',{name:'Обновить отчёт',exact:true});
+     await refresh.focus();await refresh.press('Enter');await awaitFocus(heading);
+   }
+   if(mode==='mechanic'){
+     await page.evaluate(({path})=>{window.__failPath=path;window.__event('fleet_staff');},{path});
+     await retry.waitFor();
+     await page.evaluate(path=>{window.__failPath=null;window.__holdPath=path;},path);
+     await retry.focus();await retry.press('Enter');
+     await page.waitForFunction(()=>window.__pending.length>0);
+     const menu=page.getByRole('link',{name:/Личное меню/});
+     await menu.focus();
+     // Even after the user blurs to BODY, an earlier intentional move cancels restore.
+     await menu.evaluate(el=>el.blur());
+     await page.evaluate(()=>{window.__holdPath=null;for(const done of window.__pending.splice(0))done();});
+     await page.getByText(label,{exact:true}).waitFor();
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     assert(!await isFocused(heading),'Retry restored focus after manual navigation');
+     await page.evaluate(({path})=>{window.__failPath=path;window.__event('fleet_staff');},{path});
+     await retry.waitFor();
+     await page.evaluate(path=>{window.__failPath=null;window.__holdPath=path;},path);
+     await retry.focus();await retry.press('Enter');
+     await page.waitForFunction(()=>window.__pending.length>0);
+     await page.evaluate(()=>{window.__mode='revoked';window.__event('fleet_staff');});
+     await page.getByText(/Нет действующих назначений/).waitFor();
+     await page.evaluate(()=>{window.__holdPath=null;for(const done of window.__pending.splice(0))done();});
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     assert(await heading.count()===0&&await page.getByText(label,{exact:true}).count()===0,'Late retry reopened a revoked workspace');
+   }
  }
  assert(errors.length===0,'React errors: '+errors.join('; '));
- console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data, rechecks offline access and retries targeted reads for seven workspaces');
+ console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data, rechecks offline access and retries targeted reads for seven workspaces; explicit focus stays with the result, second error or user choice');
 }finally{await browser.close();}

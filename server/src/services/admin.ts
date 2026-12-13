@@ -30,6 +30,26 @@ export class AdminService {
     return q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)', [actor.id, action, target, data]);
   }
 
+  async userOrders(id:string,role:'client'|'performer',offset:number) {
+    // Both paths retain the CRM card's original user predicate.
+    const relation=role==='client'?'(client_id=$1 or created_by=$1)':'performer_id=$1';
+    const pageSize=50;
+    // Count and page use one read snapshot. The final ID breaks equal-time ties.
+    const r=await this.db.one<{exists:boolean;total:number;items:unknown[]}>(`
+      with page as (
+        select id,number,status,service,is_sos,payment_method,call_out_amount,work_amount,created_at,
+               case when status in ('completed','cancelled') then 1 else 0 end as archive_rank
+          from orders where ${relation} order by archive_rank,created_at desc,id desc limit ${pageSize} offset $2
+      )
+      select exists(select 1 from users where id=$1) as exists,
+             (select count(*)::int from orders where ${relation}) as total,
+             coalesce((select jsonb_agg(to_jsonb(page)-'archive_rank' order by archive_rank,created_at desc,id desc) from page),'[]'::jsonb) as items
+    `,[id,offset]);
+    if(!r?.exists)throw notFound('Пользователь не найден');
+    const end=offset+r.items.length;
+    return {items:r.items,total:r.total,offset,pageSize,nextOffset:r.items.length>0&&end<r.total&&end<=100000?end:null};
+  }
+
   /** Карточка пользователя — всё, что о нём есть, разложено по разделам */
   async userCard(id: string) {
     const u = await this.db.one(
