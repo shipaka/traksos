@@ -5,6 +5,7 @@ import {chromium} from 'playwright';
 
 const apiStub=`
   export class ApiError extends Error {}
+  export function getSessionEpoch(){return 0;}
   export function onEvent() { return () => {}; }
   export function get(path){
     const mock=window.__courierMock;

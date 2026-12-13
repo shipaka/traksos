@@ -174,3 +174,13 @@
 .courier-pc-schematic--empty .courier-pc-route-line>span {
   display:block;font-weight:650;color:#dcebf3;
 }
+
+.courier-pc a.courier-pc-cta,
+.courier-pc a.courier-pc-cta:hover,
+.courier-pc a.courier-pc-cta:active {
+  color:#18222c!important;
+}
+.courier-pc .courier-pc-cta:focus-visible,
+.courier-pc [data-courier-choice]:focus-visible {
+  outline:2px solid #fff1db;outline-offset:3px;
+}

@@ -1,4 +1,5 @@
 import {normalizeHandoffCode} from './warrantyCourierQa20261210.ts';
+import {usePrivateRead} from './privateRead20261124.ts';
 import {useExplicitQueueRetry} from './explicitQueueRetry20261213.ts';
 import {useDetailRetryFocus} from './detailRetryFocus20261212.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
@@ -63,21 +64,27 @@ function CourierProgress({status}:{status:CourierStatus}){
   </ol>;
 }
 function CourierStatusSwitch(){
-  const p=useLoad<{online:boolean}>(()=>get('/api/courier/presence'),[],e=>e.type==='courier_presence_changed'||e.type==='connection_restored');
+  const {me,mode}=useMe();
+  const scope='courier-availability:'+JSON.stringify([me?.id,mode]);
+  const p=usePrivateRead(async()=>{
+    const result=await get<{online:boolean}>('/api/courier/presence');
+    if(typeof result?.online!=='boolean')throw Error('Не удалось проверить статус линии');
+    return result;
+  },scope,e=>e.type==='courier_presence_changed'||e.type==='connection_restored');
+  const toggle=useRef<HTMLButtonElement>(null);
+  const manual=useExplicitQueueRetry(scope,p.loading,!!p.data,!!p.error,p.reload,()=>toggle.current);
   const {busy,run}=useAction();
-  const [retrying,setRetrying]=useState(false);
   const [reconciling,setReconciling]=useState(false);
   const writeLock=useRef(false);
   // A failed presence GET must not impersonate "offline" indefinitely.
   // Let the courier recover without leaving the workspace.
-  if(p.error)return <span className="courier-presence-error" role="alert">
-    Не удалось проверить статус линии
-    <button type="button" className="courier-switch" disabled={retrying}
-      onClick={async()=>{setRetrying(true);try{await p.reload();}finally{setRetrying(false);}}}>
-      {retrying?'Проверяем…':'Повторить'}
-    </button>
-  </span>;
-  return <button type="button" role="switch" className={'courier-switch'+(p.data?.online?' is-on':'')}
+  if(p.error||manual.retrying&&!p.data)return <span className="courier-presence-error" role={manual.retrying?'status':'alert'}>
+      {manual.retrying?'Проверяем статус линии…':'Не удалось проверить статус линии'}
+      <button type="button" className="courier-switch" aria-disabled={manual.retrying||undefined} onClick={manual.retry}>
+        {manual.retrying?'Проверяем…':'Повторить'}
+      </button>
+    </span>;
+  return <button ref={toggle} type="button" role="switch" className={'courier-switch'+(p.data?.online?' is-on':'')}
     aria-label="Доступность курьера для новых доставок"
     aria-checked={!!p.data?.online} disabled={busy||reconciling||!p.data}
     onClick={async()=>{
@@ -108,7 +115,7 @@ function CourierJobLink({job,focus=false,onOpen}:{job:CourierJob;focus?:boolean;
     </div>
     <div className="courier-trip-address"><b>⌖</b><span>{job.deliveryAddress||'Адрес в заявке ещё не указан'}</span></div>
     <CourierProgress status={job.status}/>
-    <a className="courier-primary" href={url} onClick={onOpen} data-courier-home-result={focus||undefined}
+    <a className={"courier-primary"+(focus?" courier-home-open":"")} href={url} onClick={onOpen} data-courier-home-result={focus||undefined}
       onFocus={e=>{if(focus)keepQueueControlVisible(e.currentTarget);}}>Открыть доставку <span aria-hidden="true">›</span></a>
   </article>;
 }

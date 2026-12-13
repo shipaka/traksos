@@ -125,3 +125,12 @@
  .courier-overview small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.courier-android *{transition:none!important}}
+
+.courier-android a.courier-home-open,
+.courier-android a.courier-home-open:hover,
+.courier-android a.courier-home-open:active {
+  color:#18222c!important;background:linear-gradient(180deg,#ffa129,#f36b0d);
+}
+.courier-android a.courier-home-open:focus-visible {
+  outline:2px solid #fff1db;outline-offset:3px;
+}
