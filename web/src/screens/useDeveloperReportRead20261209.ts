@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {ApiError,get,getToken,getSessionEpoch} from '../api.ts';
+import {validDeveloperReportResults} from './adminReportPresentation20261209.ts';
 type State<T>={key:string;data:T[]|null;loading:boolean;error:string;readAt:number|null};
-export function useDeveloperReportRead<T>(scope:string,enabled:boolean){
-  const key=scope+'|'+getSessionEpoch();
+export function useDeveloperReportRead<T extends {id:string}>(scope:string,enabled:boolean,reportId:string|null){
+  const key=JSON.stringify([scope,getSessionEpoch(),reportId]);
   const live=useRef(key);live.current=key;
   const [state,setState]=useState<State<T>>({key:'',data:null,loading:false,error:'',readAt:null});
   const refresh=useRef<()=>void>(()=>{});
@@ -16,13 +17,13 @@ export function useDeveloperReportRead<T>(scope:string,enabled:boolean){
       running=true;const request=++serial;
       setState(old=>old.key===key?{...old,loading:true,error:''}:empty('',true));
       try{
-        const data=await get<T[]>('/api/admin/developer-reports');
-        if(!Array.isArray(data)||data.length>100||data.some(x=>!x||typeof x!=='object'||typeof (x as {id?:unknown}).id!=='string'))throw Error('invalid list');
+        const data=await get<unknown>('/api/admin/developer-reports'+(reportId?'?id='+encodeURIComponent(reportId):''));
+        if(!validDeveloperReportResults<T>(data,reportId))throw Error('invalid report result');
         if(valid()&&request===serial)setState({key,data,loading:false,error:'',readAt:Date.now()});
       }catch(e){
         if(valid()&&request===serial){
-          const transient=e instanceof ApiError&&e.status>=500&&e.status<=599;
-          setState(old=>transient&&old.key===key&&old.data?{...old,loading:false,error:'Временная ошибка чтения'}:empty('Не удалось проверить очередь'));
+          const transient=!reportId&&e instanceof ApiError&&e.status>=500&&e.status<=599;
+          setState(old=>transient&&old.key===key&&old.data?{...old,loading:false,error:'Временная ошибка чтения'}:empty(reportId?'Не удалось проверить точный номер':'Не удалось проверить очередь'));
         }
       }finally{if(request===serial)running=false;}
     };
@@ -36,7 +37,7 @@ export function useDeveloperReportRead<T>(scope:string,enabled:boolean){
     refresh.current=()=>void run();setState(empty('',enabled));if(valid())void run();else setState(empty(enabled?'Нет подтверждённого доступа или связи.':''));
     const timer=window.setInterval(()=>void run(),15000);
     return()=>{alive=false;serial++;window.clearInterval(timer);for(const event of auth)window.removeEventListener(event,invalidate);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('traksos-connection',connection);refresh.current=()=>{};};
-  },[key,enabled]);
+  },[key,enabled,reportId]);
   const current=enabled&&!!getToken()&&navigator.onLine!==false&&state.key===key?state:null;
   return {data:current?.data??null,error:current?.error??'',loading:current?.loading??false,readAt:current?.readAt??null,reload:()=>refresh.current()};
 }

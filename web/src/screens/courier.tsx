@@ -243,7 +243,13 @@ function CourierDeliveryForJob({id}:{id:string}){
     try{do{refreshQueued.current=false;await d.reload();}while(alive.current&&refreshQueued.current);}
     finally{refreshLock.current=false;if(alive.current)setRefreshing(false);}
   };
-  useEffect(()=>onEvent(e=>{if(e.type==='shop'||e.type==='connection_restored')void refresh(true);}),[d.reload]);
+  const shopOrderId=d.data?.shopOrderId;
+  useEffect(()=>onEvent(e=>{
+    // A shop event identifies the order, not the courier delivery. A new
+    // assignment on the same route must not lock this order's handoff form.
+    if(e.type==='connection_restored'||(e.type==='shop'&&
+      (!shopOrderId||e.shopOrderId==null||e.shopOrderId===shopOrderId)))void refresh(true);
+  }),[d.reload,shopOrderId]);
   useEffect(()=>{
     const offline=()=>{staleRef.current=true;setStale(true);};
     const online=()=>{if(staleRef.current)void refresh(true);};
