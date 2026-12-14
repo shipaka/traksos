@@ -21,6 +21,7 @@ try{
  assert.equal(found.length,32);
  for(const c of found){
   assert.equal(c.url,undefined);
+  assert.ok(c.catalogDesignation?.keys?.length>0,'every exact card has a public designation');
   assert.equal(c.source,'Документация производителя');
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
   assert.equal((await t.api('GET',dir+'/materials/'+c.id+'/r2?audience=master',undefined,master.token)).status,404);
@@ -63,6 +64,30 @@ try{
       assert.equal(await p.getByRole('heading',{name:/^F-LINE ·/}).count(),0,'F-LINE cannot appear for F-MAX');
     }
     await form.getByLabel('Модель',{exact:true}).fill('F-LINE');
+    if(c===selected[0]){
+      const query=form.getByLabel('Название, модель или система');
+      for(const terms of ['F19','F 19','f-19']){
+        await query.fill(terms);
+        const result=p.locator('article.techbase-document');
+        await result.last().waitFor();
+        assert.equal(await result.count(),2,'F19 matches exactly two blocks');
+        assert.equal(await result.filter({hasText:'Малый блок · F19 · 20 А'}).getByRole('link').getAttribute('href'),
+          '#/techbase/master/material/ford-fline-electrical-wiper-motor/r1');
+        assert.equal(await result.filter({hasText:'Большой блок · F19 · 5 А'}).getByRole('link').getAttribute('href'),
+          '#/techbase/master/material/ford-fline-electrical-air-conditioner-control/r1');
+      }
+      await query.fill('R22');
+      const relay=p.getByRole('link',{name:/Открыть иллюстрацию: .*Реле тройных габаритных огней/});
+      await relay.waitFor();
+      assert.equal(await p.locator('article.techbase-document').count(),1);
+      for(const terms of ['F2','F199']){
+        await query.fill(terms);
+        await p.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+        assert.equal(await p.locator('article.techbase-document').count(),0,'no prefix or word-substring matching of the designation');
+      }
+      await query.clear();
+      console.log('PASS exact maintenance designations and the two distinct F19 blocks',w,h);
+    }
     const group=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:/^Предохранители кабины и освещения/})});
     await group.waitFor({state:'visible'});
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');

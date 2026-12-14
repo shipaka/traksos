@@ -43,6 +43,8 @@ export const FORD_FLINE_ELECTRICAL: readonly TechDocument[]=circuits.map(c=>{
  return {id:'ford-fline-electrical-'+c.id,title:'F-LINE · '+c.title,audience:'master',kind:'truck',vehicleMake:'Ford Trucks',models:['F-LINE'],componentMake:null,
   system:'Предохранители кабины и освещения',type:'wiring',language:'RU',access:'open',applicability:'model',reviewedOn:'2026-12-14',
   source:'Документация производителя',
+  catalogDesignation:{block:small?'small':'main',label:c.protection,
+   keys:[...new Set(c.protection.match(/\b[FRJ][0-9]{1,3}\b/g)??[])]},
   warning:'Только F-LINE с соответствующим монтажным блоком по этому руководству. Год и комплектация отдельно не подтверждены. Не применять к F-MAX.',
   illustratedMaterial:{status:'approved',version:'r1',path:[box,c.protection,c.load],caption:(c.relay?'Карта назначения реле':'Карта назначения предохранителя')+', не физическая схема проводки. Цвета, точки соединений и распиновку по этой карте не определяют.',
    notes:{purpose:'Карта помогает выбрать защиту нужной функции, а не подтверждает неисправность узла.',placement:box+'; перед проверкой сверьте форму блока и обозначения на крышке.',signal:c.relay?'Значение дано в таблице реле; оно не является номиналом предохранителя или измерением.':'Номинал на карте относится к предохранителю. Это не измеренное напряжение и не допустимый ток отдельного потребителя.',checks:c.check}}};

@@ -24,7 +24,10 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
 
 export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
+ catalogDesignation?:{keys:readonly string[]};
 }):boolean{
+ const exact=/^([FRJ])\s*[-‐‑‒–—−]?\s*([0-9]{1,3})$/i.exec(query.trim());
+ if(exact&&material.catalogDesignation)return material.catalogDesignation.keys.includes(exact[1].toUpperCase()+exact[2]);
  const normalize=(text:string)=>text.trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ');
  return normalize([material.title,material.system,material.source,...material.models,material.vehicleMake,material.componentMake].filter(Boolean).join(' ')).includes(normalize(query));
 }

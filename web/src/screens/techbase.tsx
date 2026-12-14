@@ -13,7 +13,7 @@ type TechDoc = {
   vehicleMake:string|null; models:string[]; modelYearFrom?:number; modelYearTo?:number; componentMake:string|null;
   system:string; type:string; language:string; source:string; url?:string;
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
-  warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
+  warning:string; reviewedOn:string; catalogDesignation?:{block:'small'|'main';label:string;keys:string[]}; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
@@ -148,6 +148,11 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
             !['brand','model','component','vin'].includes(d.applicability) ||
             [d.modelYearFrom,d.modelYearTo].some(v=>v!==undefined&&(!Number.isInteger(v)||v<1900||v>2100)) ||
             (d.modelYearFrom!==undefined&&d.modelYearTo!==undefined&&d.modelYearFrom>d.modelYearTo)) return false;
+          const designation=d.catalogDesignation;
+          if(designation!==undefined&&(!designation||!['small','main'].includes(designation.block)||
+            typeof designation.label!=='string'||!designation.label.trim()||designation.label.length>72||
+            !Array.isArray(designation.keys)||designation.keys.length<1||designation.keys.length>8||
+            designation.keys.some(key=>typeof key!=='string'||!/^([FRJ])[0-9]{1,3}$/.test(key))))return false;
           if(d.url===undefined)return d.illustratedRef?.id===d.id&&!!techMaterialPath(audience,d.id,d.illustratedRef.version);
           if(typeof d.url!=='string')return false;
           try { const url=new URL(d.url); return url.protocol==='https:'||url.protocol==='http:'; }
@@ -393,6 +398,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
         <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.url?(d.language+' · '+(d.access==='portal'?'Портал':'Открытый источник')):d.source}</span></div>
         <h3>{d.title}</h3>
+        {d.catalogDesignation&&<p className="note">{d.catalogDesignation.block==='small'?'Малый блок':'Большой блок'} · {d.catalogDesignation.label}</p>}
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>
