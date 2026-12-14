@@ -167,7 +167,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     requestAnimationFrame(()=>{
       const now=document.activeElement;
       if(!modal.current?.isConnected||now&&now!==document.body&&now!==origin)return;
-      (marker?.isConnected?marker:closeRef.current)?.focus();
+      (marker?.isConnected&&marker.tabIndex>=0&&marker.getClientRects().length?marker:closeRef.current)?.focus({preventScroll:true});
     });
   }
   function dismissPartnerList(){
@@ -214,7 +214,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       if(event.key==='Tab' && modal.current){
         const nodes=[...modal.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]'
-        )].filter(node=>node.getClientRects().length);
+        )].filter(node=>node.tabIndex>=0&&node.getClientRects().length);
         if(!nodes.length)return;
         const first=nodes[0],last=nodes[nodes.length-1];
         if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus();}
@@ -368,6 +368,23 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     });
   }
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
+  // Clustering intentionally keeps a 35px margin for partly visible pins.
+  // A fully clipped button is nevertheless not a keyboard or AT target.
+  useLayoutEffect(()=>{
+    const node=surface.current;
+    if(!node)return;
+    const area=node.getBoundingClientRect();
+    const left=area.left+node.clientLeft,top=area.top+node.clientTop;
+    const right=left+node.clientWidth,bottom=top+node.clientHeight;
+    for(const marker of node.querySelectorAll<HTMLButtonElement>('.tr-network-marker')){
+      const rect=marker.getBoundingClientRect();
+      const visible=rect.width>0&&rect.height>0&&rect.right>left&&rect.left<right&&rect.bottom>top&&rect.top<bottom;
+      if(!visible&&document.activeElement===marker)node.focus({preventScroll:true});
+      marker.tabIndex=visible?0:-1;
+      if(visible)marker.removeAttribute('aria-hidden');
+      else marker.setAttribute('aria-hidden','true');
+    }
+  });
   const clusterZoomFocus=useRef<{trigger:HTMLButtonElement;members:Set<string>;zoom:number}|null>(null);
   useLayoutEffect(()=>{
     const request=clusterZoomFocus.current;
