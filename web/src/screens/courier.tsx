@@ -326,7 +326,8 @@ function CourierDeliveryForJob({id}:{id:string}){
         <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
         <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
           autoComplete="one-time-code" aria-label="Шестизначный код вручения"
-          placeholder="• • • • • •" value={code} onFocus={e=>keepQueueControlVisible(e.currentTarget)}
+          placeholder="• • • • • •" value={code} disabled={busy||stale||refreshing||job.codeAttemptsRemaining===0}
+          aria-describedby={job.codeAttemptsRemaining===0?'courier-code-exhausted':undefined} onFocus={e=>keepQueueControlVisible(e.currentTarget)}
           onChange={e=>setCode(normalizeHandoffCode(e.target.value))}/>
         <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
           onClick={async()=>{
@@ -335,7 +336,9 @@ function CourierDeliveryForJob({id}:{id:string}){
               'Код проверен — ожидаем подтверждение получателя');
             setCode('');staleRef.current=true;setStale(true);await refresh(true);
           }}>Проверить код вручения</button>
-        <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
+        {job.codeAttemptsRemaining===0
+          ? <small id="courier-code-exhausted" role="status">Попытки исчерпаны. Обратитесь в поддержку по этой доставке.</small>
+          : <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>}
       </section>}
       {job.status==='code_verified'&&<section className="courier-trip courier-waiting">
         <strong>Код проверен</strong>

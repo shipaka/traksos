@@ -1,4 +1,4 @@
-// Local read-only history recovery, no live deliveries or status changes.
+// Local history and mocked handoff recovery. No real deliveries or handoff writes.
 import assert from 'node:assert/strict';
 import {chromium,devices} from 'playwright';
 import {mkdir} from 'node:fs/promises';
@@ -40,16 +40,25 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async ([wid
  const c=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  try{
   const reads=[],writes=[],errors=[];
-  let fail=true,shrink=false;
+  let fail=true,shrink=false,attemptUsed=false,readsAfterRejection=0;
+  let releaseRead;
+  const refreshGate=new Promise(resolve=>{releaseRead=resolve;});
   await c.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.cookie','1')},token);
   await c.routeWebSocket('**/ws?*',()=>{});
-  await c.route('**/*',r=>{
+  await c.route('**/*',async r=>{
    const req=r.request(),u=new URL(req.url());
    if(u.origin!==base)return r.abort();
    if(req.method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+   if(req.method()==='POST'&&u.pathname==='/api/courier/jobs/'+id+'/verify'){
+    writes.push({path:u.pathname,body:req.postDataJSON()});attemptUsed=true;
+    return r.fulfill({status:409,json:{error:'fixture_only',message:'Учебный код отклонён'}});
+   }
    if(req.method()!=='GET'){writes.push(req.method()+u.pathname);return r.abort();}
-   if(u.pathname==='/api/courier/jobs/'+id)return r.fulfill({json:{id,shopOrderId:id,orderNumber:8201,status:'arrived',
-     items:[{productId:id,name:'Учебная посылка',qty:1}],deliveryAddress:'Учебная улица, 1',codeAttemptsRemaining:3}});
+   if(u.pathname==='/api/courier/jobs/'+id){
+    if(attemptUsed){readsAfterRejection++;await refreshGate;}
+    return r.fulfill({json:{id,shopOrderId:id,orderNumber:8201,status:'arrived',
+     items:[{productId:id,name:'Учебная посылка',qty:1}],deliveryAddress:'Учебная улица, 1',codeAttemptsRemaining:attemptUsed?0:1}});
+   }
    if(u.pathname!='/api/courier/jobs/page')return r.continue();
    const page=Number(u.searchParams.get('page')),view=u.searchParams.get('view'),q=u.searchParams.get('q');
    reads.push({page,view,q});
@@ -113,7 +122,22 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async ([wid
   await verify.evaluate(e=>e.scrollIntoView({block:'center'}));
   if(out&&(width===390||width===1440))await p.screenshot({path:out+'/'+width+'-verify.jpg',type:'jpeg',quality:70});
   console.log('PASS courier verify contrast, disabled and keyboard focus',width,height);
-  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+  assert.deepEqual(writes,[]);
+  await verify.press('Enter');
+  try{
+   await p.getByText(/актуальность доставки не подтверждена/).waitFor();
+   assert.ok(await code.isDisabled()&&await verify.isDisabled(),'Code controls must stay locked until attempts are refreshed');
+  }finally{releaseRead();}
+  await p.getByText(/Попытки исчерпаны/).waitFor();
+  assert.ok(await code.isDisabled()&&await verify.isDisabled(),'Zero attempts must close both code controls');
+  assert.match(await code.getAttribute('aria-describedby'),/courier-code-exhausted/);
+  const support=p.getByRole('link',{name:'Связаться с поддержкой по доставке'});
+  assert.equal(await support.getAttribute('href'),'#/support/new?delivery='+id);
+  assert.equal(readsAfterRejection,1,'A rejected mock attempt must be followed by one status read');
+  assert.deepEqual(writes,[{path:'/api/courier/jobs/'+id+'/verify',body:{code:'123456'}}]);
+  if(width===390||width===1440)await frame('attempts-exhausted');
+  console.log('PASS courier rejected attempt, one refresh and locked code',width,height);
+  assert.deepEqual(errors,[]);
   console.log('PASS courier history failure/last page',width,height);
  }finally{await c.close();}
 }));}finally{await b.close();}
