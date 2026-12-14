@@ -67,22 +67,43 @@ def point(node):
         return None
     return ((x1+x2)//2, (y1+y2)//2)
 
+def scroll_viewport(root):
+    # Compose exposes the vertical scroll container through accessibility.
+    # Restrict gestures to the app's actual viewport, not fixed chrome.
+    candidates = []
+    for node in root.iter("node"):
+        if node.get("scrollable") != "true":
+            continue
+        if node.get("package", PACKAGE) != PACKAGE:
+            continue
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        if not match:
+            continue
+        x1, y1, x2, y2 = map(int, match.groups())
+        if x2 - x1 >= 24 and y2 - y1 >= 24:
+            candidates.append(((x2-x1)*(y2-y1), (x1,y1,x2,y2)))
+    return max(candidates)[1] if candidates else None
+
 def reveal(label):
-    # Search within the currently visible scroll viewport, not a hidden
-    # semantic node. Keep the bounded test deterministic and emulator-only.
+    # Never swipe based on a missing or stale viewport. hierarchy()
+    # retries transient failures and still fails closed if they persist.
+    last = ""
     for attempt in range(6):
-        # Never swipe based on a missing or stale viewport. hierarchy()
-        # retries transient failures and still fails closed if they persist.
         root, raw = hierarchy()
+        last = labels(root)
         if any(point(n) and (label in n.get("text", "") or label in n.get("content-desc", "")) for n in root.iter("node")):
             return root, raw
         if attempt < 5:
-            size = adb("shell", "wm", "size").decode()
-            pairs = re.findall(r"(\d+)x(\d+)", size)
-            w, h = map(int, pairs[-1])
-            adb("shell", "input", "swipe", str(w//2), str(int(h*.69)), str(w//2), str(int(h*.32)), "400")
+            viewport = scroll_viewport(root)
+            if viewport is None:
+                raise RuntimeError(f"No app scroll viewport for {label!r}; observed {last[:1500]!r}")
+            x1, y1, x2, y2 = viewport
+            x = (x1+x2)//2
+            y_start = y1 + 3*(y2-y1)//4
+            y_end = y1 + (y2-y1)//4
+            adb("shell", "input", "swipe", str(x), str(y_start), str(x), str(y_end), "400")
             time.sleep(.5)
-    raise RuntimeError(f"Unable to reveal scroll target {label!r}")
+    raise RuntimeError(f"Unable to reveal scroll target {label!r}; observed {last[:1500]!r}")
 
 def tap(label):
     root, _ = reveal(label)

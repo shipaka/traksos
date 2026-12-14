@@ -53,5 +53,33 @@ class FreshHierarchyTest(unittest.TestCase):
         self.assertEqual(adb.call_args_list, [RM, DUMP, RM, DUMP, RM, DUMP])
 
 
+    def test_reveal_swipes_inside_current_app_scroll_viewport(self):
+        before = b'<hierarchy><node scrollable="true" package="ru.traksos.minidiagnostic" bounds="[30,400][930,900]"/><node scrollable="true" package="com.android.systemui" bounds="[0,0][960,1920]"/></hierarchy>'
+        after = b'<hierarchy><node text="Fresh" bounds="[60,500][400,560]"/></hierarchy>'
+        with patch.object(ui, "hierarchy", side_effect=[
+            (ET.fromstring(before), before), (ET.fromstring(after), after)
+        ]), patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            self.assertEqual(ui.reveal("Fresh")[1], after)
+        adb.assert_called_once_with("shell", "input", "swipe", "480", "775", "480", "525", "400")
+
+    def test_reveal_does_not_swipe_without_app_scroll_viewport(self):
+        raw = b'<hierarchy><node text="Fixed banner" bounds="[0,0][960,400]"/><node scrollable="true" package="com.android.systemui" bounds="[0,0][960,1920]"/></hierarchy>'
+        with patch.object(ui, "hierarchy", return_value=(ET.fromstring(raw), raw)), patch.object(ui, "adb") as adb:
+            with self.assertRaisesRegex(RuntimeError, "No app scroll viewport"):
+                ui.reveal("Fresh")
+        adb.assert_not_called()
+
+    def test_reveal_uses_fresh_viewport_after_each_swipe(self):
+        first = b'<hierarchy><node scrollable="true" bounds="[0,100][200,500]"/></hierarchy>'
+        second = b'<hierarchy><node scrollable="true" bounds="[0,200][200,400]"/></hierarchy>'
+        third = b'<hierarchy><node text="Fresh" bounds="[20,250][180,300]"/></hierarchy>'
+        with patch.object(ui, "hierarchy", side_effect=[(ET.fromstring(raw), raw) for raw in (first, second, third)]), patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            self.assertEqual(ui.reveal("Fresh")[1], third)
+        self.assertEqual(adb.call_args_list, [
+            call("shell", "input", "swipe", "100", "400", "100", "200", "400"),
+            call("shell", "input", "swipe", "100", "350", "100", "250", "400"),
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()
