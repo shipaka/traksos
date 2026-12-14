@@ -31,7 +31,7 @@ function harness(){
       if(sql.includes('from mini_founder_bindings'))return p[0]===id?{license_id:id,device_fingerprint:fingerprint,revoked_at:revoked?new Date(at):null}:null;
       if(sql.startsWith('select count'))return {count:[...challenges.values()].filter(x=>x.license_id===p[0]).length};
       if(sql.startsWith('select challenge_id')){const v=challenges.get(String(p[1]));return v?.license_id===p[0]?v:null;}
-      if(sql.startsWith('delete')&&sql.includes('returning')){const v=challenges.get(String(p[1]));if(v?.license_id!==p[0])return null;challenges.delete(String(p[1]));return {challenge_id:v.challenge_id};}
+      if(sql.startsWith('delete')&&sql.includes('returning')){const v=challenges.get(String(p[1]));if(!v||v.license_id!==p[0])return null;challenges.delete(String(p[1]));return {challenge_id:v.challenge_id};}
       throw Error('Unexpected query');
     }
   } as unknown as Queryable;
