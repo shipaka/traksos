@@ -36,6 +36,21 @@ test('DTC discussion uses exact published scope, approval, deduplication and an 
   ok(await t.api('POST','/api/admin/performers/'+author.id+'/verify',{decision:'approved'},admin.token));
   const route='/api/techbase/dtc-discussion';
   const post=(part:string,body:unknown,token?:string)=>t.api('POST',route+part,body,token);
+  const search=(s:typeof alpha,token:string,drop?:string)=>{
+    const params=new URLSearchParams({audience:s.audience,code:s.code,kind:s.vehicle.kind,make:s.vehicle.make,
+      model:s.vehicle.model,year:String(s.vehicle.year),generation:s.vehicle.generation,variant:s.vehicle.variant});
+    if(drop)params.delete(drop);
+    return t.api('GET','/api/techbase/dtc?'+params,undefined,token);
+  };
+  const expected={...alpha,vehicle:{...alpha.vehicle,system:'Двигатель'}};
+  assert.deepEqual(ok(await search(alpha,author.token)).records[0]?.discussion,{scope:expected,canSubmit:true});
+  assert.deepEqual(ok(await search(alpha,second.token)).records[0]?.discussion,{scope:expected,canSubmit:false});
+  assert.deepEqual(ok(await search(alpha,reader.token)).records[0]?.discussion,{scope:expected,canSubmit:false});
+  for(const param of ['year','variant']){
+    const results=ok(await search(alpha,author.token,param)).records;
+    assert.ok(results.length>0&&results.every((row:{discussion?:unknown})=>row.discussion===undefined));
+  }
+  assert.equal((await search(beta,reader.token)).status,403);
   const scopeDriver=alpha;
   const body='Сопоставили учебные записи о сбое связи с моментом пропуска кадра.';
   const firstKey=randomUUID(),alias=randomUUID();

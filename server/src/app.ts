@@ -270,7 +270,8 @@ export function createApp(d: Deps) {
       throw forbidden();
     return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined) };
   });
-  registerTechBaseDtcRoutes(r,d.db);
+  const dtcDiscussionFixture=process.env.NODE_ENV==='test'&&process.env.TRAKSOS_DTC_DISCUSSION_FIXTURE==='1'&&d.db.driver==='pg';
+  registerTechBaseDtcRoutes(r,d.db,dtcDiscussionFixture);
   registerMiniRepairReviewRoutes(r);
   registerMiniRepairDownloadRoutes(r,process.env,()=>config.sandboxInstance);
   const staff = ['admin', 'moderator'];
@@ -654,8 +655,7 @@ export function createApp(d: Deps) {
     return trakbot.reply(c.user, body.message, body.vehicle, body.allowAiProcessing);
   });
   // Phase-one routes are only reachable in an explicitly enabled test environment.
-  if(process.env.NODE_ENV==='test'&&process.env.TRAKSOS_DTC_DISCUSSION_FIXTURE==='1'&&d.db.driver==='pg')
-    registerTechBaseDtcDiscussionRoutes(r,d.db);
+  if(dtcDiscussionFixture)registerTechBaseDtcDiscussionRoutes(r,d.db);
   // Repair experience is private to verified specialists until an admin approves it.
   r.get('/api/tech/repair-cases', true, (c: AuthedCtx) =>
     technicalCases.approved(c.user, c.query.get('q') ?? ''));
