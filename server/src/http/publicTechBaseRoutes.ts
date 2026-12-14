@@ -51,15 +51,39 @@ function words(value: string) {
   return value.toLowerCase().replace(/ё/g,'е').match(/[a-zа-я0-9]+/g) ?? [];
 }
 
+// Only a standalone plausible year plus a recognized make/model clue is a
+// vehicle scope. Keep short model identifiers and explicitly named fault
+// codes literal; never turn a DTC or several proposed years into fitment.
+export function parsePublicTechBaseSearch(raw: string, vehicleWords: readonly string[], codes: readonly string[]) {
+  const terms = words(raw);
+  const literal = { terms, year: undefined, ambiguous: false };
+  if (!terms.some(term => /[a-zа-я]/.test(term) && vehicleWords.includes(term))) return literal;
+  if (terms.some(term => /^(?:dtc|spn|fmi|mid|pid|sid|psid|код|коды|codes?|ошибка|ошибки)$/.test(term))) return literal;
+  const knownCodes = new Set(codes.flatMap(words));
+  const standaloneYear = /(^|[\s(])((?:19[89]|20)\d{2})(?=$|[\s),])/g;
+  const years = [...new Set([...raw.matchAll(standaloneYear)]
+    .map(match => match[2]).filter(term => !knownCodes.has(term)))];
+  if (years.length > 1) return { terms, year: undefined, ambiguous: true };
+  if (years.length === 0) return literal;
+  const unscopedText = raw.replace(standaloneYear, (full, prefix, value) => value === years[0] ? prefix : full);
+  return { terms: words(unscopedText), year: Number(years[0]), ambiguous: false };
+}
+
 export function registerPublicTechBaseRoutes(r: Router) {
   r.get('/api/public/techbase', false, (c: Ctx) => {
-    const q = words((c.query.get('q') ?? '').slice(0, 100));
+    const query = (c.query.get('q') ?? '').slice(0, 100);
     const cards = releases.flatMap(release => {
       const card = publicCard(release);
       if (!card) return [];
       const { id, version, title, make, models, yearFrom, yearTo, system, codes } = card;
+      const vehicleWords = words([make, ...models, ...release.searchAs].join(' '));
+      const { terms, year, ambiguous } = parsePublicTechBaseSearch(query, vehicleWords, codes);
+      if (ambiguous || (year !== undefined &&
+           (yearFrom === undefined || year < yearFrom || (yearTo !== undefined && year > yearTo)))) return [];
+      // Missing upper bound leaves a candidate, not proof of vehicle fit.
+      // The exact read retains the editorial warning on every such card.
       const haystack = words([title, make, ...models, yearFrom, yearTo, system, ...codes, ...release.searchAs].join(' '));
-      return q.every(word => haystack.some(term => term.includes(word)))
+      return terms.every(word => haystack.some(term => term.includes(word)))
         ? [{ id, version, title, make, models, yearFrom, yearTo, system, codes }]
         : [];
     });

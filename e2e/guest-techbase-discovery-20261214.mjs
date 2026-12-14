@@ -90,8 +90,16 @@ try{
     await p.screenshot({path:shots+'/'+width+'-menu.png'});
     await entry.click();await entered();
    }
+   await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2010');
+   await p.getByRole('button',{name:'Найти',exact:true}).click();
+   await p.getByText('В открытом разделе пока нет карточек по этому запросу.',{exact:true}).waitFor();
+   await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2013');
+   await p.getByRole('button',{name:'Найти',exact:true}).click();
+   const actrosResults=p.getByRole('button',{name:/Actros MP4/});
+   await actrosResults.first().waitFor();
+   assert.equal(await actrosResults.count(),11);
    for (const [query, match, warning, slug] of [
-      ['Actros 963 PowerShift', /Actros MP4.*A5 TCM/, /31\.05\.2013/, 'powershift-a5-tcm'],
+      ['Actros 963 2013 PowerShift', /Actros MP4.*A5 TCM/, /31\.05\.2013/, 'powershift-a5-tcm'],
       ['актрос 963 ABS/EBS', /Actros MP4.*A20\/A20a/, /Z1H Wabco/, 'ebs-front-axle-modulator'],
       ['Actros 963 CPC', /Actros MP4.*A3 CPC/, /Не переносить на CPC5/, 'powertrain-a3-cpc'],
    ]) {

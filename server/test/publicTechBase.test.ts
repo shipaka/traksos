@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Router, type Ctx } from '../src/http/router.ts';
-import { registerPublicTechBaseRoutes } from '../src/http/publicTechBaseRoutes.ts';
+import { parsePublicTechBaseSearch, registerPublicTechBaseRoutes } from '../src/http/publicTechBaseRoutes.ts';
 import { techBaseIllustratedVersionForRoles } from '../src/domain/techbase.ts';
 
 const router = new Router();
@@ -28,7 +28,7 @@ test('guest search finds the reviewed Isuzu code and does not index master catal
   }
   assert.equal(guestGet<PublicList>(root + '?q=Actros').cards.length, 11);
   assert.equal(guestGet<PublicList>(root).cards.length, 12);
-  for (const [q, count] of [['Actros 963 PowerShift', 3], ['актрос 963 ABS/EBS', 4], ['Actros 963 CPC', 1], ['Actros MP3', 0], ['Actros 963 2020', 0]] as const) {
+  for (const [q, count] of [['Actros 963 PowerShift', 3], ['актрос 963 ABS/EBS', 4], ['Actros 963 CPC', 1], ['Actros MP3', 0], ['Actros 963 2020', 11]] as const) {
     assert.equal(guestGet<PublicList>(root + '?q=' + encodeURIComponent(q)).cards.length, count, q);
   }
   assert.deepEqual(guestGet<PublicList>(root + '?q=%D0%9C%D0%90%D0%97&audience=master').cards, []);
@@ -78,4 +78,33 @@ test('all and only the twelve explicit public releases, protected sources and dr
   for (const id of ['mercedes-actros-mp4-dtc-candidate', 'mercedes-actros-mp3-body-bm', maz]) {
     assert.throws(() => guestGet(path + id + '/r1'), { status: 404 });
   }
+});
+
+test('standalone model/year search scopes known bounds without claiming fit', () => {
+  for (const [query, count] of [
+    ['Actros 2013', 11], ['актрос 963 2013 PowerShift', 3], ['Actros 963 2013 CPC', 1],
+    ['Actros 2010', 0], ['Actros 2013 2014', 0], ['Actros 2013–2014', 0],
+    ['Actros 2013 MP3', 0], ['Isuzu 2011 U029D', 1], ['Isuzu 2012 U029D', 0], ['U029D', 1],
+  ] as const) {
+    assert.equal(guestGet<PublicList>(root + '?q=' + encodeURIComponent(query)).cards.length, count, query);
+  }
+  const a5 = guestGet<PublicCard>(path + 'mercedes-actros-mp4-powershift-a5-tcm/r1');
+  assert.match(a5.applicability, /По одному 2013 году исполнение не выбирать/);
+});
+
+test('year detection preserves fault codes and model numbers as query text', () => {
+  const vehicle = ['actros','963'];
+  for (const [input, codes, terms] of [
+    ['2013', [], ['2013']],
+    ['Actros 963 U029D', [], ['actros','963','u029d']],
+    ['Actros SPN 2013', [], ['actros','spn','2013']],
+    ['Actros 2013', ['2013'], ['actros','2013']],
+    ['Actros U-2013', [], ['actros','u','2013']],
+  ] as const) {
+    assert.deepEqual(parsePublicTechBaseSearch(input, vehicle, codes), { terms, year: undefined, ambiguous: false });
+  }
+  assert.deepEqual(parsePublicTechBaseSearch('Actros 2013 U-2013', vehicle, []),
+    { terms: ['actros','u','2013'], year: 2013, ambiguous: false });
+  assert.deepEqual(parsePublicTechBaseSearch('Actros 963 (2013) CPC', vehicle, []),
+    { terms: ['actros','963','cpc'], year: 2013, ambiguous: false });
 });
