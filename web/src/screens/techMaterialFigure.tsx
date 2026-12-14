@@ -4,6 +4,7 @@ export type IllustratedMaterial={
   notes?:{purpose:string;placement:string;signal:string;checks:string};
   path:[string,string,string];
   part?:{manufacturer:string;article:string;fit:'confirmed'|'unverified'};
+  characteristics?:readonly {id:string;label:string;value:string;unit:string;conditions:string;confirmed:boolean}[];
 };
 export function validIllustratedMaterial(value:unknown):value is IllustratedMaterial{
  if(!value||typeof value!=='object')return false;
@@ -13,11 +14,26 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
   (a.notes===undefined||!!a.notes&&[a.notes.purpose,a.notes.placement,a.notes.signal,a.notes.checks].every(x=>label(x,350)))&&
   (a.part===undefined||!!a.part&&label(a.part.manufacturer,72)&&typeof a.part.article==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(a.part.article)&&['confirmed','unverified'].includes(a.part.fit));
 }
+type VerifiedCharacteristic={id:string;label:string;value:string;unit:string;conditions:string};
+export function displayCharacteristics(material:IllustratedMaterial):VerifiedCharacteristic[]{
+ if(material.status!=='approved'||!Array.isArray(material.characteristics))return [];
+ const label=(v:unknown,limit:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=limit&&!/[\u0000-\u001f\u007f]/.test(v);
+ const seen=new Set<string>(),rows:VerifiedCharacteristic[]=[];
+ for(const raw of material.characteristics.slice(0,12)){
+  if(!raw||typeof raw!=='object'||raw.confirmed!==true||typeof raw.id!=='string'||
+    !/^[a-z][a-z0-9_-]{1,39}$/.test(raw.id)||seen.has(raw.id)||!label(raw.label,64)||
+    !label(raw.value,48)||!label(raw.unit,18)||!label(raw.conditions,180))continue;
+  if(!/^[+\-−≤≥<>≈~0-9]/u.test(raw.value.trim())||!/[0-9]/.test(raw.value))continue;
+  seen.add(raw.id);rows.push({id:raw.id,label:raw.label.trim(),value:raw.value.trim(),unit:raw.unit.trim(),conditions:raw.conditions.trim()});
+ }
+ return rows;
+}
 export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
  const [copied,setCopied]=useState('');
  const {part,path}=material;
  const demo=material.status==='demo',review=material.status==='review';
  const notes=material.notes;
+ const characteristics=displayCharacteristics(material);
  async function copy(){
   if(!part)return;
   try{await navigator.clipboard.writeText(part.article);setCopied('Артикул скопирован');}
@@ -35,6 +51,15 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
     <details><summary>Связь с блоком</summary><p>{notes.signal}</p></details>
     <details><summary>Коды и что проверить</summary><p>{notes.checks}</p></details>
   </div>}
+  {characteristics.length>0&&<details className="tech-material-notes">
+     <summary>Характеристики</summary>
+     <dl style={{overflowWrap:'anywhere'}}>
+      {characteristics.map(r=><div key={r.id}>
+       <dt><b>{r.label}</b></dt>
+       <dd style={{marginInlineStart:0}}>{r.value} {r.unit}<br/><small>{r.conditions}</small></dd>
+      </div>)}
+     </dl>
+   </details>}
   {part&&<div className="tech-material-part">
    <div><small>Производитель · артикул</small><br/><b>{part.manufacturer}</b>{' · '}<code>{part.article}</code></div>
    <p>{demo?'Учебный артикул. Не использовать для подбора.':review?'Артикул из бюллетеня. Сверьте замену и применимость по VIN.':part.fit==='confirmed'?'Подтверждён для исполнения из этой карточки.':'Совместимость не подтверждена.'}</p>
