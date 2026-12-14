@@ -52,18 +52,49 @@ export class DtcDiscussionService {
       const hash=createHash('sha256').update(body.toLowerCase()).digest('hex');
       const receipt=(id:string):Receipt=>({id,receipt:'received'}); // Never promise publication.
       const duplicate=await q.one<{id:string;thread_key:string;body_sha:string}>(
-        'select id::text as id,thread_key,body_sha from technical_dtc_discussion_comments where author_id=$1 and client_request_id=$2',[user.id,requestId]);
+        'select c.id::text as id,c.thread_key,c.body_sha from technical_dtc_discussion_receipts r join technical_dtc_discussion_comments c on c.id=r.comment_id and c.author_id=r.author_id where r.author_id=$1 and r.client_request_id=$2',[user.id,requestId]);
       if(duplicate){
         if(duplicate.thread_key!==thread||duplicate.body_sha!==hash)throw conflict('discussion_request_conflict','Повтор относится к другой отправке');
         return receipt(duplicate.id);
       }
       const sameText=await q.one<{id:string}>('select id::text as id from technical_dtc_discussion_comments where author_id=$1 and thread_key=$2 and body_sha=$3',[user.id,thread,hash]);
-      if(sameText)return receipt(sameText.id);
+      const remember=async (id:string)=>{
+        await q.query('insert into technical_dtc_discussion_receipts(author_id,client_request_id,comment_id) values($1,$2,$3::bigint)',[user.id,requestId,id]);
+        return receipt(id);
+      };
+      if(sameText)return remember(sameText.id);
       const count=await q.one<{count:number}>("select count(*)::int as count from technical_dtc_discussion_comments where author_id=$1 and created_at>=now()-interval '1 hour'",[user.id]);
       if((count?.count??0)>=5)throw new HttpError(429,'discussion_rate_limit','Не больше пяти новых комментариев за час');
       const row=await q.one<{id:string}>('insert into technical_dtc_discussion_comments(thread_key,author_id,client_request_id,body,body_sha) values($1,$2,$3,$4,$5) returning id::text as id',[thread,user.id,requestId,body,hash]);
       if(!row)throw new Error('DTC discussion insert returned no row');
-      return receipt(row.id);
+      return remember(row.id);
+    });
+  }
+  async moderationQueue(user:AuthUser,scope:Scope){
+    return this.db.tx(async q=>{
+      const roles=await this.liveRoles(q,user);
+      if(!roles.some(r=>r==='admin'||r==='moderator'))throw forbidden();
+      const thread=await resolveDtcDiscussion(q,roles,scope);
+      if(!thread)throw notFound('Точная привязка обсуждения не подтверждена');
+      const items=await q.query(
+        "select id::text as id,body,state,created_at from technical_dtc_discussion_comments where thread_key=$1 and state in ('pending','approved') order by case when state='pending' then 0 else 1 end,id desc limit 50",[thread]);
+      return {items};
+    });
+  }
+  async review(user:AuthUser,scope:Scope,id:string,decision:'approved'|'rejected'|'hidden',note:string){
+    if(!/^\d{1,19}$/.test(id)||BigInt(id)>9223372036854775807n)throw notFound();
+    const reason=note.trim().replace(/\s+/g,' ');
+    if(reason.length<10||reason.length>300)throw bad('discussion_review_note','Нужно кратко указать основание (10–300 символов)');
+    return this.db.tx(async q=>{
+      const roles=await this.liveRoles(q,user);
+      if(!roles.some(r=>r==='admin'||r==='moderator'))throw forbidden();
+      const thread=await resolveDtcDiscussion(q,roles,scope);
+      if(!thread)throw notFound('Точная привязка обсуждения не подтверждена');
+      const row=await q.one<{id:string;state:string}>(
+        "update technical_dtc_discussion_comments set state=$3,reviewed_by=$4,reviewed_at=now(),review_reason=$5 where id=$1::bigint and thread_key=$2 and author_id<>$4 and state=$6 returning id::text as id,state",
+        [id,thread,decision,user.id,reason,decision==='hidden'?'approved':'pending']);
+      if(!row)throw notFound('Комментарий не найден или уже проверен');
+      return row;
     });
   }
 }
