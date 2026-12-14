@@ -38,8 +38,8 @@ async function exercise(role,width,height){
     if(a==='/api/me')return r.fulfill({json:{id:'qa-'+role,name:'Учебный '+role,roles:[role],...(role==='master'?{performer:{id:'qa-master',kind:'master',line_status:'online',online:true,approved:true,status:'active',verification:'approved'}}:{})}});
     if(a===endpoint||a==='/api/admin/tech/repair-cases'){
       const q0=u.searchParams.get('q')??'';reads.push([a,q0]);
-      if(fail)return r.fulfill({status:503,json:{error:'Временный учебный сбой'}});
-      if(queryMode==='denied')return r.fulfill({status:403,json:{error:'Учебный отказ доступа'}});
+      if(fail)return r.fulfill({status:503,json:{error:'fixture_unavailable',message:'Временный учебный сбой'}});
+      if(queryMode==='denied')return r.fulfill({status:403,json:{error:'forbidden',message:'Учебный отказ доступа'}});
       if(queryMode==='malformed')return r.fulfill({json:{items:null}});
       return r.fulfill({json:{items:a.startsWith('/api/admin')?fixture.slice(0,2):q0==='нет совпадений'?[]:q0==='Scania R'?fixture.slice(0,1):fixture,requestIdentity:true,...(q0==='старый сервер'?{}:{hasMore:q0==='есть остаток'})}});
     }
