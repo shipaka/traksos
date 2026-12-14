@@ -335,6 +335,19 @@ jobs:
           node e2e/approved-truck-hero.mjs
           node e2e/visual-text-geometry.mjs
           node e2e/preview-login.mjs
+      - name: ТехБаза — точная версия схемы, код и назначенная заявка
+        timeout-minutes: 10
+        run: |
+          set -e
+          mkdir -p e2e/shots/techbase-version e2e/shots/techbase-code e2e/shots/techbase-assigned
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'create database traksos_techbase_version_stand'
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'create database traksos_dtc_link_stand'
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'create database traksos_order_tech_stand'
+          failed=0
+          NODE_ENV=test TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand QA_SHOTS=e2e/shots/techbase-version node --import tsx e2e/techbase-exact-material-version-20261214.mjs || failed=1
+          NODE_ENV=test TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_dtc_link_stand QA_SHOTS=e2e/shots/techbase-code node --import tsx e2e/techbase-dtc-version-link-20261214.mjs || failed=1
+          NODE_ENV=test TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_order_tech_stand QA_SHOTS=e2e/shots/techbase-assigned node --import tsx e2e/techbase-from-assigned-order-20261214.mjs || failed=1
+          exit "$failed"
       - name: Реальный вид TrakBot — ПК и телефон
         if: always()
         uses: actions/upload-artifact@v4
