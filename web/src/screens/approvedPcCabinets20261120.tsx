@@ -20,6 +20,7 @@ import {TrakBotMascot} from '../trakbotMascot.tsx';
 import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
+import {usePerformerOfferFocus} from './performerOfferFocus.ts';
 import {isSubmittedPerformerReview,performerReviewLabel,performerOfferPlace} from './performerReviewSearch20261211.ts';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
@@ -460,6 +461,8 @@ function PerformDesk({tow}:{tow:boolean}){
   const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order'||e.type==='connection_restored');
   const [mode,setMode]=useState<'work'|'offers'>('work');
   const [chosen,setChosen]=useState('');
+  const desk=useRef<HTMLElement>(null);
+  usePerformerOfferFocus(desk,!!auctions.error);
   const verifiedJobs=!jobs.error&&jobs.data;
   const all=verifiedJobs||[];
   const review=all.filter(isSubmittedPerformerReview);
@@ -468,7 +471,7 @@ function PerformDesk({tow}:{tow:boolean}){
   const planned=dispatch.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
   const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||current[0]||planned[0];
   const offers=auctions.error?[]:auctions.data||[];
-  return <main className="approved-pc approved-pc-performer">
+  return <main ref={desk} className="approved-pc approved-pc-performer">
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
     <Tabs label="Очереди исполнителя" items={[[ 'work','Текущая работа · '+(verifiedJobs?current.length:'—')+'  |  Запланировано · '+(verifiedJobs?planned.length:'—'),null ],
       ['offers','Новые предложения',auctions.data&&!auctions.error?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
@@ -483,16 +486,20 @@ function PerformDesk({tow}:{tow:boolean}){
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
       <a className="approved-pc-small-link" href="#/work/me">Мои параметры →</a></Pane>}
       center={<Pane title={'Новые предложения · '+(auctions.data&&!auctions.error?offers.length:'—')}>
-        {!auctions.data||auctions.error?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
-          offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
-            <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
+        {auctions.error?<div className="approved-pc-empty">
+          <span role="status">Не удалось загрузить новые предложения.</span>{' '}
+          <button type="button" className="approved-pc-retry" data-performer-offer-focus="retry"
+            onClick={auctions.reload}>Обновить</button>
+        </div>:!auctions.data?<LoadingBlock/>:offers.length?
+          offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer" data-performer-offer-focus="offer">
+            <Photo v={a}/><div><h3 tabIndex={-1} data-performer-offer-result>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
               <p>{performerOfferPlace(a)}</p>
               {a.my_price!=null&&<b>Отклик отправлен. Ожидаем выбора клиента.</b>}
               {a.limits?<OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} compact onDone={auctions.reload}/>
                 :<a className="approved-pc-small-link" href={'#/order/'+a.order_id}>Подробнее →</a>}
             </div>
-          </article>):<Empty>Новых подходящих предложений пока нет.</Empty>}
+          </article>):<p className="approved-pc-empty" tabIndex={-1} data-performer-offer-result>Новых подходящих предложений пока нет.</p>}
       </Pane>}
       right={<>{!jobs.error&&<Calendar items={planned}/>}<Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
       :<WorkLayout left={<><Pane title={'В работе сегодня · '+(verifiedJobs?current.length:'—')}>
