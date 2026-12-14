@@ -2,11 +2,37 @@ import React, { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../api.ts';
 import './publicTechBase.css';
 
-type Summary = { id: string; version: string; title: string; system: string; codes: string[] };
+type Summary = { id: string; version: string; title: string; make: string | null; models: string[]; system: string; codes: string[] };
 type Card = Summary & {
   applicability: string; description: string; location: string; firstChecks: string;
   diagram: string[]; illustrationLabel: string;
 };
+
+type SystemSection = { label: string; items: Summary[] };
+type VehicleSection = { key: string; label: string; systems: SystemSection[] };
+
+function groupPublicResults(cards: readonly Summary[]): VehicleSection[] {
+  const vehicles = new Map<string, VehicleSection>();
+  for (const item of cards) {
+    // Do not infer a model, system or block from the title or the illustration.
+    const make = item.make?.trim();
+    const models = item.models.map(model => model.trim()).filter(Boolean);
+    const key = JSON.stringify([make || '', ...models]);
+    let vehicle = vehicles.get(key);
+    if (!vehicle) {
+      vehicle = { key, label: [make, models.join(' / ')].filter(Boolean).join(' · ') || 'Модель не указана', systems: [] };
+      vehicles.set(key, vehicle);
+    }
+    const label = item.system.trim() || 'Раздел не указан';
+    let system = vehicle.systems.find(section => section.label === label);
+    if (!system) {
+      system = { label, items: [] };
+      vehicle.systems.push(system);
+    }
+    system.items.push(item);
+  }
+  return [...vehicles.values()];
+}
 
 async function readPublic<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(API_URL + path, { signal, credentials: 'omit', cache: 'no-store' });
@@ -22,7 +48,18 @@ export function PublicTechBase() {
   const [selected, setSelected] = useState<Summary | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [cardError, setCardError] = useState(false);
+  const [vehicleKey, setVehicleKey] = useState('');
+  const [systemLabel, setSystemLabel] = useState('');
   const detailTitle = useRef<HTMLHeadingElement>(null);
+  const lastResult = useRef<HTMLButtonElement | null>(null);
+
+  const vehicles = list ? groupPublicResults(list) : [];
+  const vehicle = vehicles.find(item => item.key === vehicleKey);
+  const systemOptions = vehicle?.systems ?? [];
+  const visibleVehicles = vehicle ? [vehicle] : vehicles;
+  const resultCount = visibleVehicles.reduce((n, entry) => n + entry.systems
+    .filter(system => !systemLabel || systemLabel === system.label)
+    .reduce((count, system) => count + system.items.length, 0), 0);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -44,8 +81,20 @@ export function PublicTechBase() {
 
   useEffect(() => { if (card) detailTitle.current?.focus(); }, [card]);
 
+  function closeCard(restoreFocus = false) {
+    const button = lastResult.current;
+    setSelected(null); setCard(null); setCardError(false);
+    if (restoreFocus && button) requestAnimationFrame(() => {
+      if (!button.isConnected) return;
+      const system = button.closest('details');
+      if (system && !system.open) system.querySelector('summary')?.focus();
+      else button.focus();
+    });
+  }
+
   function search(value: string) {
-    setSelected(null); setCard(null); setList(null); setListError(false); setQuery({ value: value.trim() });
+    closeCard(); setVehicleKey(''); setSystemLabel(''); setList(null);
+    setListError(false); setQuery({ value: value.trim() });
   }
 
   return <section className="card public-techbase" aria-labelledby="public-techbase-title">
@@ -60,9 +109,46 @@ export function PublicTechBase() {
     {listError ? <p role="alert">Не удалось открыть список. Повторите поиск.</p>
       : !list ? <p role="status">Загружаем карточки…</p>
       : list.length === 0 ? <p role="status">В открытом разделе пока нет карточек по этому запросу.</p>
-      : <ul>{list.map(item => <li key={item.id + ':' + item.version}>
-        <button className="btn ghost" type="button" onClick={() => { setCard(null); setCardError(false); setSelected({ ...item }); }}>{item.title}</button>
-      </li>)}</ul>}
+      : <div className="public-techbase-index" aria-labelledby="public-techbase-results">
+        <div className="public-techbase-facets">
+          <label>Марка и модель
+            <select value={vehicleKey} onChange={event => {
+              closeCard(); setVehicleKey(event.target.value); setSystemLabel('');
+            }}>
+              <option value="">Все машины</option>
+              {vehicles.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
+            </select>
+          </label>
+          <label>Система
+            <select value={systemLabel} disabled={!vehicle} onChange={event => {
+              closeCard(); setSystemLabel(event.target.value);
+            }}>
+              <option value="">{vehicle ? 'Все системы' : 'Сначала выберите машину'}</option>
+              {systemOptions.map(system => <option key={system.label} value={system.label}>{system.label}</option>)}
+            </select>
+          </label>
+        </div>
+        <h2 id="public-techbase-results">Найдено материалов: {resultCount}</h2>
+        {visibleVehicles.map(entry => {
+          const systems = entry.systems.filter(system => !systemLabel || systemLabel === system.label);
+          return <section className="public-techbase-vehicle" key={entry.key}>
+            <h3>{entry.label}</h3>
+            {systems.map(system => <details className="public-techbase-system" key={system.label}
+              open={visibleVehicles.length === 1 && systems.length === 1}>
+              <summary>{system.label} <span>({system.items.length})</span></summary>
+              <ul>{system.items.map(item => <li key={item.id + ':' + item.version}>
+                <button className="btn ghost" type="button"
+                  aria-expanded={selected?.id === item.id && selected?.version === item.version}
+                  onClick={event => {
+                    lastResult.current = event.currentTarget;
+                    setCard(null); setCardError(false); setSelected({ ...item });
+                  }}>{item.title}</button>
+              </li>)}</ul>
+            </details>)}
+          </section>;
+        })}
+      </div>}
+    {selected && <button className="btn ghost public-techbase-back" type="button" onClick={() => closeCard(true)}>К списку материалов</button>}
     {selected && (cardError ? <p role="alert">Не удалось открыть именно эту версию карточки. Попробуйте ещё раз.</p>
       : !card ? <p role="status">Открываем карточку…</p>
       : <article className="public-techbase-detail" aria-labelledby="public-techbase-card-title">

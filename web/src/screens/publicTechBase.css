@@ -31,8 +31,23 @@
 .public-techbase > a {color:inherit;text-decoration:underline;text-decoration-color:#aa8743;text-underline-offset:.2em;justify-self:start}
 .public-techbase .public-techbase-search input {min-height:44px;background:#fff;color:#15283a;border:1px solid #aa8743;border-radius:.5rem;padding:.45rem .7rem}
 .public-techbase .public-techbase-search button {min-height:44px;background:#f6b653;color:#172131;border-color:#aa8743}
-.public-techbase > ul {list-style:none;padding:0;display:grid;gap:.45rem}
-.public-techbase > ul button {text-align:start}
+.public-techbase-index,.public-techbase-vehicle {display:grid;gap:.5rem;min-width:0}
+.public-techbase-index h2,.public-techbase-vehicle h3 {margin:0}
+.public-techbase-facets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.public-techbase-facets label {display:grid;min-width:0;gap:.25rem}
+.public-techbase-facets select {
+  min-width:0;width:100%;min-height:44px;padding:.3rem .55rem;
+  border:1px solid #aa8743;border-radius:.5rem;background:#fff;color:#15283a;
+}
+.public-techbase-system {border:1px solid #aa8743;border-radius:.55rem;padding:.1rem .6rem}
+.public-techbase-system summary {min-height:44px;padding:.55rem .15rem;cursor:pointer;font-weight:600}
+.public-techbase-system summary span {font-weight:normal}
+.public-techbase-system ul {display:grid;gap:.4rem;list-style:none;padding:0;margin:.15rem 0 .6rem}
+.public-techbase-system button {width:100%;white-space:normal;text-align:start}
+.public-techbase-back {justify-self:start}
+@media (max-width: 510px) {
+  .public-techbase-facets {grid-template-columns:1fr}
+}
 @media (min-width: 900px) {
   /* Keep the fixed helper in its own space on desktop, not over the reading area. */
   .public-techbase {width:min(54rem,calc(100% - 15.5rem));margin-inline-start:max(1rem,calc((100% - 54rem)/2 - 5rem))}

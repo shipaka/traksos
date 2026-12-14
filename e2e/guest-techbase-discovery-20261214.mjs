@@ -95,9 +95,33 @@ try{
    await p.getByText('В открытом разделе пока нет карточек по этому запросу.',{exact:true}).waitFor();
    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2013');
    await p.getByRole('button',{name:'Найти',exact:true}).click();
-   const actrosResults=p.getByRole('button',{name:/Actros MP4/});
-   await actrosResults.first().waitFor();
-   assert.equal(await actrosResults.count(),11);
+   await p.getByRole('heading',{name:'Найдено материалов: 11',exact:true}).waitFor();
+   const vehicle=p.getByRole('combobox',{name:'Марка и модель',exact:true});
+   const system=p.getByRole('combobox',{name:'Система',exact:true});
+   await p.getByRole('heading',{name:'Mercedes-Benz · Actros MP4',exact:true}).waitFor();
+   assert.equal(await system.isDisabled(),true);
+   await vehicle.selectOption({label:'Mercedes-Benz · Actros MP4'});
+   await p.locator('summary').filter({hasText:'КПП 715 · PowerShift 3'}).waitFor();
+   await p.locator('summary').filter({hasText:'Тормозная система · ABS/EBS'}).waitFor();
+   await system.selectOption({label:'КПП 715 · PowerShift 3'});
+   await p.getByRole('heading',{name:'Найдено материалов: 3',exact:true}).waitFor();
+   const gearbox=p.getByRole('button',{name:/Actros MP4.*A5 TCM/});
+   await gearbox.click();
+   await p.getByRole('article',{name:/Actros MP4.*A5 TCM/}).waitFor();
+   await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
+   await p.waitForFunction(() => document.activeElement?.textContent?.includes('A5 TCM'));
+   assert.equal(await system.inputValue(),'КПП 715 · PowerShift 3');
+   await system.selectOption({label:'Тормозная система · ABS/EBS'});
+   await p.getByRole('heading',{name:'Найдено материалов: 4',exact:true}).waitFor();
+   assert.equal(await gearbox.count(),0);
+   const ebs=p.getByRole('button',{name:/Actros MP4.*A20\/A20a/});
+   await ebs.click();
+   await p.getByRole('article',{name:/Actros MP4.*A20\/A20a/}).waitFor();
+   assert.equal(new URL(p.url()).hash,'#/explore/tech');
+   await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
+   await p.waitForFunction(() => document.activeElement?.textContent?.includes('A20/A20a'));
+   assert.equal(await system.inputValue(),'Тормозная система · ABS/EBS');
+   if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-system-chooser.png',fullPage:true});
    for (const [query, match, warning, slug] of [
       ['Actros 963 2013 PowerShift', /Actros MP4.*A5 TCM/, /31\.05\.2013/, 'powershift-a5-tcm'],
       ['актрос 963 ABS/EBS', /Actros MP4.*A20\/A20a/, /Z1H Wabco/, 'ebs-front-axle-modulator'],
@@ -118,6 +142,8 @@ try{
     assert.equal(await status(apiPath+'/r2'),404);
     if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-'+slug+'.png',fullPage:true});
    }
+   await p.goBack();
+   await p.getByRole('heading',{name:'Компания TrakSOS',exact:true}).waitFor();
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS guest TechBase search and menu',surface,width,height);
   }finally{await context.close();}
