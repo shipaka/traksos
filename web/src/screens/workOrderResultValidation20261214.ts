@@ -87,3 +87,11 @@ export function workDraftVersion(snapshot:unknown,orderId:string):string|null{
 export function visibleVersionedWorkDraft(draft:ScopedWorkDraft|null,stage:WorkDraftStage|null,version:string|null):ScopedWorkDraft|null{
   return version&&draft?.version===version?visibleWorkDraft(draft,stage):null;
 }
+
+/** A content match is not a receipt. Only the exact scoped server receipt
+ * can authorize clearing a versioned recovery marker. */
+export function workReceiptMatches(snapshot:unknown,orderId:string,requestKey:string):boolean{
+  if(!snapshot||typeof snapshot!=='object')return false;
+  const r=snapshot as {orderId?:unknown;requestKey?:unknown;received?:unknown};
+  return r.orderId===orderId&&r.requestKey===requestKey&&r.received===true;
+}
