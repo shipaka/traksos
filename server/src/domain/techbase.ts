@@ -32,6 +32,7 @@ export type TechDocument = {
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
     version?: string;
+    placementSketch?: 'actros-9634-a26';
     // Explicit editor opt-in for order browsing by model without a confirmed
     // ECU or VIN. Never use for variant-specific wiring or pinouts.
     orderReferenceServices?: readonly string[];

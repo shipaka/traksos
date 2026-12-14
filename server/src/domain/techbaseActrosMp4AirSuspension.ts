@@ -50,5 +50,5 @@ export const ACTROS_MP4_AIR_SUSPENSION: readonly TechDocument[] = cards.map(([id
  vehicleMake:'Mercedes-Benz',models:['Actros MP4'],modelYearFrom:2011,componentMake:null,system:'Пневмоподвеска · уровень рамы',
  type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',reviewedOn:'2026-12-15',
  warning:'Actros MP4, модель 963, только при совпадении исполнения пневмоподвески. Для B19 нужен A1A. Год выпуска не подтверждает комплектацию.',
- illustratedMaterial:{status:'approved',version:'r1',caption:'Авторская карта расположения TrakSOS. Не схема пневмолиний или инструкция проверки.',path,notes:{purpose,placement,signal:'Только обозначения и назначение узла. Показания, пины и маршруты трубок не приведены.',checks:'Сверьте исполнение, ось и маркировку. Не работайте под неподдерживаемой рамой и не разъединяйте линии по этой карте.'}},
+ illustratedMaterial:{status:'approved',version:'r1',...(id==='a26-clcs'?{placementSketch:'actros-9634-a26' as const}:{}),caption:'Авторская карта расположения TrakSOS. Не схема пневмолиний или инструкция проверки.',path,notes:{purpose,placement,signal:'Только обозначения и назначение узла. Показания, пины и маршруты трубок не приведены.',checks:'Сверьте исполнение, ось и маркировку. Не работайте под неподдерживаемой рамой и не разъединяйте линии по этой карте.'}},
 }));
