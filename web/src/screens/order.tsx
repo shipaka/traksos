@@ -19,7 +19,7 @@ import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { OrderDropControl } from './orderDropControl.tsx';
-import { validateWorkResultDraft, workDraftStage, visibleWorkDraft, workResultMatches, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
+import { validateWorkResultDraft, workDraftStage, visibleWorkDraft, workRecoveryKey, readWorkRecovery, writeWorkRecovery, clearWorkRecovery, makeWorkRecovery, matchesWorkRecovery, type WorkRecovery, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -133,12 +133,36 @@ function OrderForSession({id,initialTab,userId}:{
     void o.reload();
   };
   const [workDraft,setWorkDraft]=useState<ScopedWorkDraft|null>(null);
-  const [workPhase,setWorkPhase]=useState<'idle'|'sending'|'checking'|'unknown'>('idle');
+  const [workPhase,setWorkPhase]=useState<'initializing'|'idle'|'sending'|'checking'|'unknown'>('initializing');
   const [workNotice,setWorkNotice]=useState('');
-  const workAttempt=useRef<WorkResultFields|null>(null);
+  const workAttempt=useRef<WorkRecovery|null>(null);
+  const workKey=useRef<string|null>(null);
   const workSendLock=useRef(false);
   const workMounted=useRef(false);
-  useEffect(()=>{workMounted.current=true;return()=>{workMounted.current=false;};},[]);
+  const workSessionCurrent=(session:string|null)=>workMounted.current&&getToken()===session;
+  const initializeWorkRecovery=async(session:string|null)=>{
+    if(!session||!workSessionCurrent(session))return false;
+    try{
+      const key=await workRecoveryKey(session,userId,id);
+      if(!workSessionCurrent(session))return false;
+      const marker=readWorkRecovery(sessionStorage,key);
+      workKey.current=key;workAttempt.current=marker;
+      setWorkPhase(marker?'unknown':'idle');
+      setWorkNotice(marker?'Есть неподтверждённая отправка результата. Сверьте заявку; повторная отправка заблокирована.':'');
+      return true;
+    }catch{
+      if(workSessionCurrent(session)){
+        workKey.current=null;setWorkPhase('unknown');
+        setWorkNotice('Не удалось проверить сохранённую метку отправки. Отправка заблокирована; повторите сверку.');
+      }
+      return false;
+    }
+  };
+  useEffect(()=>{
+    workMounted.current=true;
+    void initializeWorkRecovery(getToken());
+    return()=>{workMounted.current=false;};
+  },[id,userId]);
   const stage=workDraftStage(o.data,id);
   const activeWorkDraft=visibleWorkDraft(workDraft,stage);
   useEffect(()=>{
@@ -147,46 +171,65 @@ function OrderForSession({id,initialTab,userId}:{
     if(o.error||o.data)setWorkDraft(old=>visibleWorkDraft(old,stage));
   },[o.error,o.data,stage]);
   const changeWorkDraft=(fields:WorkResultFields)=>{
-    if(stage&&!workSendLock.current&&!workAttempt.current)setWorkDraft({...fields,stage});
+    if(stage&&workPhase==='idle'&&!workSendLock.current&&!workAttempt.current)setWorkDraft({...fields,stage});
   };
-  // A transport failure can happen after the server commits the amount.
-  // Never resend an uncertain write from this mounted order session.
+  // Persist only an opaque recovery marker before the write. A reload in this
+  // tab must never silently turn an unresolved write into a fresh submission.
   const readWorkResult=async(session:string|null)=>{
-    const current=()=>workMounted.current&&getToken()===session;
-    if(!current())return;
+    if(!session||!workSessionCurrent(session))return;
     setWorkPhase('checking');
     let matches=false;
+    const marker=workAttempt.current,key=workKey.current;
     try{
       const latest=await get(`/api/orders/${id}`);
-      matches=!!workAttempt.current&&workResultMatches(latest as any,id,workAttempt.current);
+      matches=!!marker&&await matchesWorkRecovery(latest,id,session,marker);
     }catch{/* Failed reads prove nothing about the previous write. */}
-    if(!current())return;
+    if(!workSessionCurrent(session))return;
     await o.reload();
-    if(!current())return;
-    if(matches){
-      workAttempt.current=null;setWorkDraft(null);setWorkPhase('idle');
-      setWorkNotice('Текущий результат и строки расходов подтверждены чтением заявки.');
-    }else{
-      setWorkPhase('unknown');
-      setWorkNotice('Результат отправки не подтверждён. Не отправляйте сумму повторно. Сверьте заявку ещё раз; если данные не совпадают, обратитесь в поддержку.');
+    if(!workSessionCurrent(session))return;
+    if(matches&&marker&&key){
+      try{
+        clearWorkRecovery(sessionStorage,key,marker);
+        workAttempt.current=null;setWorkDraft(null);setWorkPhase('idle');
+        setWorkNotice('Текущий результат и строки расходов подтверждены чтением заявки.');
+        return;
+      }catch{/* Do not unlock while the persisted marker cannot be cleared safely. */}
     }
+    setWorkPhase('unknown');
+    setWorkNotice('Результат отправки не подтверждён или метка не снята. Не отправляйте сумму повторно. Сверьте заявку ещё раз; если данные не совпадают, обратитесь в поддержку.');
   };
   const retryWorkResult=async()=>{
-    if(workSendLock.current||!workAttempt.current||o.data?.id!==id||o.data?.you!=='performer')return;
+    if(workSendLock.current||workPhase!=='unknown'||o.data?.id!==id||o.data?.you!=='performer')return;
     const session=getToken();
     workSendLock.current=true;
-    try{await readWorkResult(session);}finally{workSendLock.current=false;}
+    try{
+      if(!workKey.current&&!await initializeWorkRecovery(session))return;
+      if(workAttempt.current)await readWorkResult(session);
+    }finally{workSendLock.current=false;}
   };
   const sendWorkResult=async(fields:WorkResultFields)=>{
-    if(!stage||workSendLock.current||workAttempt.current)return;
+    if(!stage||workPhase!=='idle'||workSendLock.current||workAttempt.current||!workKey.current)return;
     const validation=validateWorkResultDraft(fields.extras,fields.result,fields.note);
     if(validation.invalidExtras||validation.invalidNote)return;
-    const session=getToken();
+    const session=getToken(),key=workKey.current;
+    if(!session||!workSessionCurrent(session))return;
     const extras=fields.extras.map(x=>({name:x.name.trim(),amount:x.amount}));
-    // The existing server preserves the saved note when the note is omitted.
-    workAttempt.current={extras,result:fields.result,note:fields.note||o.data?.resultNote||''};
     workSendLock.current=true;setWorkPhase('sending');setWorkNotice('');
     try{
+      try{
+        // The existing server preserves the saved note when it is omitted.
+        const marker=await makeWorkRecovery(session,{extras,result:fields.result,note:fields.note||o.data?.resultNote||''});
+        if(!workSessionCurrent(session))return;
+        writeWorkRecovery(sessionStorage,key,marker);
+        workAttempt.current=marker;
+      }catch{
+        if(workSessionCurrent(session)){
+          workKey.current=null;setWorkPhase('unknown');
+          setWorkNotice('Не удалось сохранить метку восстановления. Сумма не отправлена. Повторите сверку.');
+        }
+        return;
+      }
+      if(!workSessionCurrent(session))return;
       try{await post(`/api/orders/${id}/amount`,{extras,result:fields.result,note:fields.note||undefined});}
       catch{/* An uncertain response does not authorize another POST. */}
       await readWorkResult(session);
@@ -295,7 +338,7 @@ function OrderForSession({id,initialTab,userId}:{
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
       {isPerformer&&(workPhase!=='idle'||workNotice)&&<section className="card stack" aria-label="Сверка результата работы">
-        <p role="status">{workPhase==='sending'?'Отправляем результат…':workPhase==='checking'?'Сверяем сохранённый результат…':workNotice}</p>
+        <p role="status">{workPhase==='initializing'?'Проверяем наличие незавершённой отправки…':workPhase==='sending'?'Отправляем результат…':workPhase==='checking'?'Сверяем сохранённый результат…':workNotice}</p>
         {workPhase==='unknown'&&<button type="button" className="btn ghost" onClick={()=>void retryWorkResult()}>Повторить сверку результата</button>}
       </section>}
       {cancelDraftNotice&&<p role="status" className="note">{cancelDraftNotice}</p>}
