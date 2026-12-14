@@ -495,11 +495,16 @@ function PerformDesk({tow}:{tow:boolean}){
   const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order'||e.type==='connection_restored');
   const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order'||e.type==='connection_restored');
   const [mode,setMode]=useState<'work'|'offers'>('work');
-  const [returned]=useState(()=>takeWorkContext('desktop'));
+  const [returned,setReturned]=useState(()=>takeWorkContext('desktop'));
   const [chosen,setChosen]=useState(returned?.orderId??'');
   const [preserveReturn,setPreserveReturn]=useState(!!returned);
   const returnDone=useRef(false);
   const returnTarget=useRef<HTMLAnchorElement>(null),returnStatus=useRef<HTMLParagraphElement>(null);
+  useEffect(()=>{
+    const reset=()=>{setReturned(null);setChosen('');setPreserveReturn(false);setMode('work');returnDone.current=true;};
+    window.addEventListener('traksos-auth-session-change',reset);
+    return()=>window.removeEventListener('traksos-auth-session-change',reset);
+  },[]);
   const choose=(id:string)=>{setPreserveReturn(false);setChosen(id);};
   const verifiedJobs=!jobs.error&&jobs.data;
   const all=verifiedJobs||[];

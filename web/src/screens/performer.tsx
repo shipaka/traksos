@@ -185,7 +185,7 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
   jobs:any[]; incoming:any[]; jobsError:string|null; offersError:string|null; jobsLoading:boolean; offersLoading:boolean;
   intent:{scope:'incoming'|'mine'|'archive';count:number};
 }) {
-  const [returned]=useState(()=>takeWorkContext('search'));
+  const [returned,setReturned]=useState(()=>takeWorkContext('search'));
   const [expanded,setExpanded] = useState(!!returned);
   const [query,setQuery] = useState(returned?.query??'');
   const [scope,setScope] = useState<'mine'|'incoming'|'archive'>(returned?.scope??'mine');
@@ -196,6 +196,16 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
   const focusNewResult=useRef(false);
   const focusedIntent=useRef(0);
   const incomingResults=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    // Landscape can keep the work screen mounted under the order window.
+    // Clearing the saved navigation snapshot alone does not clear this state.
+    const reset=()=>{
+      setReturned(null);setQuery('');setScope('mine');setExpanded(false);setShown(null);
+      returnDone.current=true;focusNewResult.current=false;
+    };
+    window.addEventListener('traksos-auth-session-change',reset);
+    return()=>window.removeEventListener('traksos-auth-session-change',reset);
+  },[]);
   useEffect(()=>{
     if(!intent.count) return;
     setScope(intent.scope);
