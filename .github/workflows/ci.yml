@@ -300,6 +300,7 @@ jobs:
           QA_SHOTS=e2e/shots/courier-workdesk node e2e/courier-workdesk-selection-and-presence-20261213.mjs
           # Real admin demand, SLA, notices and worker discounts under failures/account changes.
           node e2e/ops-admin-reliability-20261124.mjs
+          node e2e/admin-demand-hourly-20261214.mjs
           node e2e/learning-role-hardening-20261124.mjs
           node e2e/continuation-tour-role-20261124.mjs
           node e2e/ecu-handoff-web-session-20261124.mjs
