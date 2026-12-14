@@ -223,15 +223,15 @@ try{
   await pending(active,5);
   await respond(active,4,response('active',1,105,preview,525));
   await page.locator('.courier-overview').getByText('525',{exact:true}).waitFor();
-  if(await page.locator('.courier-overview').getByText('105',{exact:true}).count()!==2)
-    throw Error('Mobile dashboard counts only preview rows');
-  await page.getByText('Ещё остановки · 104',{exact:false}).waitFor();
+  if(await page.locator('.courier-overview a').filter({hasText:'Мои доставки'}).getByText('105',{exact:true}).count()!==1)
+    throw Error('Mobile trip count must use the total, not the preview size');
+  await page.getByText('Другие доставки · 104',{exact:false}).waitFor();
   await change('pc','E','courier-three');
   await pending(active,6);
   await respond(active,5,response('active',1,105,preview,525));
   await page.locator('.courier-pc-stats').getByText('525',{exact:true}).waitFor();
-  if(await page.locator('.courier-pc-stats').getByText('105',{exact:true}).count()!==2)
-    throw Error('Desktop dashboard counts only preview rows');
+  if(await page.locator('.courier-pc-stats a').filter({hasText:'Активные рейсы'}).getByText('105',{exact:true}).count()!==1)
+    throw Error('Desktop trip count must use the total, not the preview size');
   await page.getByText('Все активные доставки · 105',{exact:true}).waitFor();
   await change('pc','E','courier-four');
   await pending(active,7);

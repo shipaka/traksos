@@ -1,0 +1,3779 @@
+{
+  "schema": 1,
+  "kind": "editorial_locator_and_layout_audit",
+  "publish": false,
+  "publicationRights": "not_cleared",
+  "vehicleApplicability": "not_validated_by_vin_or_ecu",
+  "edition": "KAMAZ 740 V8 CR / Bosch EDC7UC31 / P702V141 only",
+  "source": {
+    "url": "https://ru.scribd.com/document/670256400/EDC7-ErrorHandBook-p702V141-Ru",
+    "type": "unverified_origin_html_table_transcription",
+    "htmlSha256": "02e4ee8f0ae4fdbc5c34c0a9a264284242bbed370fd3af378e2347b3fdc269be",
+    "normalizedExtractSha256": "c4a44c629ad01927f46f1ca17e88caeae52f0626954a4e9556f92e18d2490796",
+    "use": "editorial row locators only, author and source PDF not validated"
+  },
+  "externalProfileEvidence": {
+    "url": "https://eamotor.ru/images/downloads/DK-5_um_ru.pdf#page=13",
+    "publisher": "ООО «ЭЛЕКТРОННАЯ АВТОМАТИКА»",
+    "pdfSha256": "1145f2f11900388e94e3490ee3294b4ddd8e132f7e023b1f853d51d3debe72ec",
+    "physicalPage": 13,
+    "printedPage": 13,
+    "figure": "3.4",
+    "use": "P702V141 is a distinct tool profile, no cross-reference of diagnostic values"
+  },
+  "input": {
+    "path": "server/data/dtc-editorial/kamaz-edc7-p702v141-cards.json",
+    "blob": "69427b682e5c7d92a9e24c4c289204c38bd9722c"
+  },
+  "counts": {
+    "tableNumberedRows": 219,
+    "rowsUsedByExistingCards": 130,
+    "existingCards": 235,
+    "sourceLocators": 254,
+    "locatorStatus": {
+      "hold_fmi_subrow_alignment": 183,
+      "same_anchor_line": 71
+    },
+    "cardStatus": {
+      "some_hold": 171,
+      "same_line_all_locators": 64
+    },
+    "nonUniqueBlinkLabels": 55
+  },
+  "nonUniqueBlinkLabelCounts": {
+    "3-1-3": 6,
+    "1-1-1": 4,
+    "2-3-4": 6,
+    "2-2-1": 6,
+    "2-3-2": 4,
+    "3-3-5": 4,
+    "4-5-3": 2,
+    "3-2-3": 4,
+    "3-2-1": 2,
+    "3-4-4": 4,
+    "2-3-1": 4,
+    "1-2-4": 2,
+    "2-2-3": 2,
+    "2-2-4": 3,
+    "2-4-6": 4,
+    "3-2-5": 2,
+    "3-3-2": 3,
+    "2-2-2": 2,
+    "2-3-5": 9,
+    "3-5-1": 3,
+    "3-4-5": 2,
+    "1-1-4": 2,
+    "1-1-2": 2,
+    "1-1-3": 2,
+    "3-1-1": 4,
+    "2-1-5": 2,
+    "3-1-2": 6,
+    "2-1-3": 3,
+    "2-1-6": 2,
+    "1-5-2": 5,
+    "1-5-3": 8,
+    "1-3-2": 2,
+    "2-4-7": 4,
+    "2-4-3": 5,
+    "2-4-4": 5,
+    "4-5-4": 2,
+    "3-2-6": 4,
+    "3-5-2": 4,
+    "3-2-4": 10,
+    "3-3-4": 4,
+    "1-3-5": 6,
+    "1-3-4": 3,
+    "1-3-6": 3,
+    "1-3-3": 4,
+    "2-5-4": 2,
+    "2-5-3": 2,
+    "1-3-1": 2,
+    "1-4-1": 4,
+    "1-4-2": 4,
+    "1-4-3": 4,
+    "1-4-4": 4,
+    "1-4-5": 4,
+    "1-4-6": 4,
+    "1-4-7": 4,
+    "1-4-8": 4
+  },
+  "cards": [
+    {
+      "inputIndex": 0,
+      "code": "985:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 1,
+          "normalizedLine": 24,
+          "observedSpn": 985,
+          "observedBlinkLiteral": "3-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 1,
+      "code": "985:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 1,
+          "normalizedLine": 24,
+          "observedSpn": 985,
+          "observedBlinkLiteral": "3-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 2,
+      "code": "520192:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 2,
+          "normalizedLine": 33,
+          "observedSpn": 520192,
+          "observedBlinkLiteral": "1-1-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 3,
+      "code": "520192:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 2,
+          "normalizedLine": 33,
+          "observedSpn": 520192,
+          "observedBlinkLiteral": "1-1-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 4,
+      "code": "520192:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 2,
+          "normalizedLine": 33,
+          "observedSpn": 520192,
+          "observedBlinkLiteral": "1-1-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 5,
+      "code": "520192:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 2,
+          "normalizedLine": 33,
+          "observedSpn": 520192,
+          "observedBlinkLiteral": "1-1-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 6,
+      "code": "172:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 3,
+          "normalizedLine": 43,
+          "observedSpn": 172,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 7,
+      "code": "172:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 3,
+          "normalizedLine": 43,
+          "observedSpn": 172,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 8,
+      "code": "132:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 4,
+          "normalizedLine": 50,
+          "observedSpn": 132,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 6,
+          "normalizedLine": 64,
+          "observedSpn": 132,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 9,
+      "code": "132:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 4,
+          "normalizedLine": 50,
+          "observedSpn": 132,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 6,
+          "normalizedLine": 64,
+          "observedSpn": 132,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 10,
+      "code": "520193:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 5,
+          "normalizedLine": 57,
+          "observedSpn": 520193,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 11,
+      "code": "520193:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 5,
+          "normalizedLine": 57,
+          "observedSpn": 520193,
+          "observedBlinkLiteral": "2-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 12,
+      "code": "91:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 7,
+          "normalizedLine": 73,
+          "observedSpn": 91,
+          "observedBlinkLiteral": "2-2-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 13,
+      "code": "91:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 7,
+          "normalizedLine": 73,
+          "observedSpn": 91,
+          "observedBlinkLiteral": "2-2-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0122"
+        }
+      ]
+    },
+    {
+      "inputIndex": 14,
+      "code": "91:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 7,
+          "normalizedLine": 73,
+          "observedSpn": 91,
+          "observedBlinkLiteral": "2-2-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 15,
+      "code": "29:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 8,
+          "normalizedLine": 84,
+          "observedSpn": 29,
+          "observedBlinkLiteral": "2-2-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 16,
+      "code": "29:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 8,
+          "normalizedLine": 84,
+          "observedSpn": 29,
+          "observedBlinkLiteral": "2-2-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0222"
+        }
+      ]
+    },
+    {
+      "inputIndex": 17,
+      "code": "29:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 8,
+          "normalizedLine": 84,
+          "observedSpn": 29,
+          "observedBlinkLiteral": "2-2-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 18,
+      "code": "108:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 9,
+          "normalizedLine": 96,
+          "observedSpn": 108,
+          "observedBlinkLiteral": "2-3-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 19,
+      "code": "108:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 9,
+          "normalizedLine": 96,
+          "observedSpn": 108,
+          "observedBlinkLiteral": "2-3-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 20,
+      "code": "108:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 9,
+          "normalizedLine": 96,
+          "observedSpn": 108,
+          "observedBlinkLiteral": "2-3-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 21,
+      "code": "108:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 9,
+          "normalizedLine": 96,
+          "observedSpn": 108,
+          "observedBlinkLiteral": "2-3-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 22,
+      "code": "520194:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 10,
+          "normalizedLine": 125,
+          "observedSpn": 520194,
+          "observedBlinkLiteral": "3-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 23,
+      "code": "520194:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 10,
+          "normalizedLine": 125,
+          "observedSpn": 520194,
+          "observedBlinkLiteral": "3-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 24,
+      "code": "520194:5",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 10,
+          "normalizedLine": 125,
+          "observedSpn": 520194,
+          "observedBlinkLiteral": "3-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 25,
+      "code": "520194:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 10,
+          "normalizedLine": 125,
+          "observedSpn": 520194,
+          "observedBlinkLiteral": "3-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 26,
+      "code": "91:7",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 11,
+          "normalizedLine": 129,
+          "observedSpn": 91,
+          "observedBlinkLiteral": "2-2-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2299"
+        }
+      ]
+    },
+    {
+      "inputIndex": 27,
+      "code": "520195:15",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 12,
+          "normalizedLine": 133,
+          "observedSpn": 520195,
+          "observedBlinkLiteral": "4-5-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0402"
+        }
+      ]
+    },
+    {
+      "inputIndex": 28,
+      "code": "520196:17",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 13,
+          "normalizedLine": 138,
+          "observedSpn": 520196,
+          "observedBlinkLiteral": "4-5-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0401"
+        }
+      ]
+    },
+    {
+      "inputIndex": 29,
+      "code": "676:7",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 14,
+          "normalizedLine": 143,
+          "observedSpn": 676,
+          "observedBlinkLiteral": "3-2-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0540"
+        }
+      ]
+    },
+    {
+      "inputIndex": 30,
+      "code": "729:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 15,
+          "normalizedLine": 152,
+          "observedSpn": 729,
+          "observedBlinkLiteral": "3-2-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 17,
+          "normalizedLine": 166,
+          "observedSpn": 729,
+          "observedBlinkLiteral": "3-2-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 31,
+      "code": "729:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 15,
+          "normalizedLine": 152,
+          "observedSpn": 729,
+          "observedBlinkLiteral": "3-2-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 17,
+          "normalizedLine": 166,
+          "observedSpn": 729,
+          "observedBlinkLiteral": "3-2-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 32,
+      "code": "730:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 16,
+          "normalizedLine": 161,
+          "observedSpn": 730,
+          "observedBlinkLiteral": "3-2-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 33,
+      "code": "730:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 16,
+          "normalizedLine": 161,
+          "observedSpn": 730,
+          "observedBlinkLiteral": "3-2-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 34,
+      "code": "1192:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 18,
+          "normalizedLine": 169,
+          "observedSpn": 1192,
+          "observedBlinkLiteral": "3-4-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0048"
+        },
+        {
+          "sourceRow": 177,
+          "normalizedLine": 1326,
+          "observedSpn": 1192,
+          "observedBlinkLiteral": "3-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 35,
+      "code": "1192:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 19,
+          "normalizedLine": 172,
+          "observedSpn": 1192,
+          "observedBlinkLiteral": "3-4-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0047"
+        },
+        {
+          "sourceRow": 177,
+          "normalizedLine": 1326,
+          "observedSpn": 1192,
+          "observedBlinkLiteral": "3-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 36,
+      "code": "1192:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 20,
+          "normalizedLine": 196,
+          "observedSpn": 1192,
+          "observedBlinkLiteral": "3-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 177,
+          "normalizedLine": 1326,
+          "observedSpn": 1192,
+          "observedBlinkLiteral": "3-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 37,
+      "code": "1192:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 20,
+          "normalizedLine": 196,
+          "observedSpn": 1192,
+          "observedBlinkLiteral": "3-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 38,
+      "code": "102:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 21,
+          "normalizedLine": 203,
+          "observedSpn": 102,
+          "observedBlinkLiteral": "2-3-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 39,
+      "code": "102:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 21,
+          "normalizedLine": 203,
+          "observedSpn": 102,
+          "observedBlinkLiteral": "2-3-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0237"
+        }
+      ]
+    },
+    {
+      "inputIndex": 40,
+      "code": "102:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 21,
+          "normalizedLine": 203,
+          "observedSpn": 102,
+          "observedBlinkLiteral": "2-3-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 41,
+      "code": "102:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 21,
+          "normalizedLine": 203,
+          "observedSpn": 102,
+          "observedBlinkLiteral": "2-3-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 42,
+      "code": "168:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 22,
+          "normalizedLine": 210,
+          "observedSpn": 168,
+          "observedBlinkLiteral": "1-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 43,
+      "code": "168:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 22,
+          "normalizedLine": 210,
+          "observedSpn": 168,
+          "observedBlinkLiteral": "1-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 44,
+      "code": "597:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 23,
+          "normalizedLine": 214,
+          "observedSpn": 597,
+          "observedBlinkLiteral": "2-2-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 45,
+      "code": "597:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 23,
+          "normalizedLine": 214,
+          "observedSpn": 597,
+          "observedBlinkLiteral": "2-2-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 46,
+      "code": "520197:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 24,
+          "normalizedLine": 218,
+          "observedSpn": 520197,
+          "observedBlinkLiteral": "2-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 47,
+      "code": "520197:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 24,
+          "normalizedLine": 218,
+          "observedSpn": 520197,
+          "observedBlinkLiteral": "2-2-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P022B"
+        }
+      ]
+    },
+    {
+      "inputIndex": 48,
+      "code": "520197:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 24,
+          "normalizedLine": 218,
+          "observedSpn": 520197,
+          "observedBlinkLiteral": "2-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 49,
+      "code": "111:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 25,
+          "normalizedLine": 223,
+          "observedSpn": 111,
+          "observedBlinkLiteral": "2-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 50,
+      "code": "111:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 25,
+          "normalizedLine": 223,
+          "observedSpn": 111,
+          "observedBlinkLiteral": "2-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 51,
+      "code": "111:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 25,
+          "normalizedLine": 223,
+          "observedSpn": 111,
+          "observedBlinkLiteral": "2-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 52,
+      "code": "111:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 25,
+          "normalizedLine": 223,
+          "observedSpn": 111,
+          "observedBlinkLiteral": "2-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 53,
+      "code": "1072:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 26,
+          "normalizedLine": 230,
+          "observedSpn": 1072,
+          "observedBlinkLiteral": "3-2-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 54,
+      "code": "1072:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 26,
+          "normalizedLine": 230,
+          "observedSpn": 1072,
+          "observedBlinkLiteral": "3-2-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 55,
+      "code": "1081:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 27,
+          "normalizedLine": 236,
+          "observedSpn": 1081,
+          "observedBlinkLiteral": "3-3-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 56,
+      "code": "1081:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 27,
+          "normalizedLine": 236,
+          "observedSpn": 1081,
+          "observedBlinkLiteral": "3-3-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1636"
+        }
+      ]
+    },
+    {
+      "inputIndex": 57,
+      "code": "1081:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 27,
+          "normalizedLine": 236,
+          "observedSpn": 1081,
+          "observedBlinkLiteral": "3-3-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 58,
+      "code": "520198:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 29,
+          "normalizedLine": 274,
+          "observedSpn": 520198,
+          "observedBlinkLiteral": "2-4-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0116"
+        },
+        {
+          "sourceRow": 30,
+          "normalizedLine": 277,
+          "observedSpn": 520198,
+          "observedBlinkLiteral": "2-4-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0116"
+        }
+      ]
+    },
+    {
+      "inputIndex": 59,
+      "code": "520199:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 40,
+          "normalizedLine": 322,
+          "observedSpn": 520199,
+          "observedBlinkLiteral": "2-2-8",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0856"
+        }
+      ]
+    },
+    {
+      "inputIndex": 60,
+      "code": "598:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 42,
+          "normalizedLine": 331,
+          "observedSpn": 598,
+          "observedBlinkLiteral": "2-2-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 61,
+      "code": "598:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 42,
+          "normalizedLine": 331,
+          "observedSpn": 598,
+          "observedBlinkLiteral": "2-2-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 62,
+      "code": "171:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 43,
+          "normalizedLine": 340,
+          "observedSpn": 171,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 63,
+      "code": "171:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 43,
+          "normalizedLine": 340,
+          "observedSpn": 171,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0072"
+        }
+      ]
+    },
+    {
+      "inputIndex": 64,
+      "code": "171:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 43,
+          "normalizedLine": 340,
+          "observedSpn": 171,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 65,
+      "code": "520201:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 44,
+          "normalizedLine": 370,
+          "observedSpn": 520201,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 66,
+      "code": "520201:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 44,
+          "normalizedLine": 370,
+          "observedSpn": 520201,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 67,
+      "code": "520202:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 45,
+          "normalizedLine": 377,
+          "observedSpn": 520202,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 68,
+      "code": "520202:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 45,
+          "normalizedLine": 377,
+          "observedSpn": 520202,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 69,
+      "code": "520203:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 46,
+          "normalizedLine": 384,
+          "observedSpn": 520203,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 70,
+      "code": "520203:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 46,
+          "normalizedLine": 384,
+          "observedSpn": 520203,
+          "observedBlinkLiteral": "2-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 71,
+      "code": "520204:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 47,
+          "normalizedLine": 391,
+          "observedSpn": 520204,
+          "observedBlinkLiteral": "3-4-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P163E"
+        }
+      ]
+    },
+    {
+      "inputIndex": 72,
+      "code": "520205:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 48,
+          "normalizedLine": 398,
+          "observedSpn": 520205,
+          "observedBlinkLiteral": "3-5-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 73,
+      "code": "520205:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 48,
+          "normalizedLine": 398,
+          "observedSpn": 520205,
+          "observedBlinkLiteral": "3-5-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 74,
+      "code": "520205:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 48,
+          "normalizedLine": 398,
+          "observedSpn": 520205,
+          "observedBlinkLiteral": "3-5-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 75,
+      "code": "1041:8",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 49,
+          "normalizedLine": 404,
+          "observedSpn": 1041,
+          "observedBlinkLiteral": "3-4-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2530"
+        }
+      ]
+    },
+    {
+      "inputIndex": 76,
+      "code": "131:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 50,
+          "normalizedLine": 412,
+          "observedSpn": 131,
+          "observedBlinkLiteral": "3-4-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 77,
+      "code": "131:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 50,
+          "normalizedLine": 412,
+          "observedSpn": 131,
+          "observedBlinkLiteral": "3-4-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0472"
+        }
+      ]
+    },
+    {
+      "inputIndex": 78,
+      "code": "190:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 54,
+          "normalizedLine": 426,
+          "observedSpn": 190,
+          "observedBlinkLiteral": "1-1-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0008"
+        },
+        {
+          "sourceRow": 56,
+          "normalizedLine": 457,
+          "observedSpn": 190,
+          "observedBlinkLiteral": "1-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 79,
+      "code": "636:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 55,
+          "normalizedLine": 451,
+          "observedSpn": 636,
+          "observedBlinkLiteral": "1-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 80,
+      "code": "636:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 55,
+          "normalizedLine": 451,
+          "observedSpn": 636,
+          "observedBlinkLiteral": "1-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 81,
+      "code": "190:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 56,
+          "normalizedLine": 457,
+          "observedSpn": 190,
+          "observedBlinkLiteral": "1-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 82,
+      "code": "190:7",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 57,
+          "normalizedLine": 461,
+          "observedSpn": 190,
+          "observedBlinkLiteral": "1-1-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0016"
+        }
+      ]
+    },
+    {
+      "inputIndex": 83,
+      "code": "533:15",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 58,
+          "normalizedLine": 467,
+          "observedSpn": 533,
+          "observedBlinkLiteral": "2-2-6",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0219"
+        }
+      ]
+    },
+    {
+      "inputIndex": 84,
+      "code": "1074:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 59,
+          "normalizedLine": 473,
+          "observedSpn": 1074,
+          "observedBlinkLiteral": "3-1-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0478"
+        }
+      ]
+    },
+    {
+      "inputIndex": 85,
+      "code": "1074:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 60,
+          "normalizedLine": 475,
+          "observedSpn": 1074,
+          "observedBlinkLiteral": "3-1-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0477"
+        }
+      ]
+    },
+    {
+      "inputIndex": 86,
+      "code": "1074:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 61,
+          "normalizedLine": 477,
+          "observedSpn": 1074,
+          "observedBlinkLiteral": "3-1-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 87,
+      "code": "1074:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 61,
+          "normalizedLine": 477,
+          "observedSpn": 1074,
+          "observedBlinkLiteral": "3-1-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 88,
+      "code": "520236:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 62,
+          "normalizedLine": 481,
+          "observedSpn": 520236,
+          "observedBlinkLiteral": "1-2-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1007"
+        }
+      ]
+    },
+    {
+      "inputIndex": 89,
+      "code": "174:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 63,
+          "normalizedLine": 487,
+          "observedSpn": 174,
+          "observedBlinkLiteral": "2-1-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 90,
+      "code": "174:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 63,
+          "normalizedLine": 487,
+          "observedSpn": 174,
+          "observedBlinkLiteral": "2-1-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 91,
+      "code": "1071:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 64,
+          "normalizedLine": 494,
+          "observedSpn": 1071,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 65,
+          "normalizedLine": 499,
+          "observedSpn": 1071,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 92,
+      "code": "1071:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 64,
+          "normalizedLine": 494,
+          "observedSpn": 1071,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 65,
+          "normalizedLine": 499,
+          "observedSpn": 1071,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 93,
+      "code": "1071:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 64,
+          "normalizedLine": 494,
+          "observedSpn": 1071,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 94,
+      "code": "1071:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 64,
+          "normalizedLine": 494,
+          "observedSpn": 1071,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 95,
+      "code": "1639:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 66,
+          "normalizedLine": 502,
+          "observedSpn": 1639,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 96,
+      "code": "1639:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 66,
+          "normalizedLine": 502,
+          "observedSpn": 1639,
+          "observedBlinkLiteral": "3-1-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 97,
+      "code": "95:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 67,
+          "normalizedLine": 506,
+          "observedSpn": 95,
+          "observedBlinkLiteral": "2-1-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1015"
+        }
+      ]
+    },
+    {
+      "inputIndex": 98,
+      "code": "95:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 68,
+          "normalizedLine": 511,
+          "observedSpn": 95,
+          "observedBlinkLiteral": "2-1-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1016"
+        }
+      ]
+    },
+    {
+      "inputIndex": 99,
+      "code": "95:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 69,
+          "normalizedLine": 516,
+          "observedSpn": 95,
+          "observedBlinkLiteral": "2-1-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1017"
+        }
+      ]
+    },
+    {
+      "inputIndex": 100,
+      "code": "520207:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 70,
+          "normalizedLine": 521,
+          "observedSpn": 520207,
+          "observedBlinkLiteral": "2-1-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 101,
+      "code": "520207:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 70,
+          "normalizedLine": 521,
+          "observedSpn": 520207,
+          "observedBlinkLiteral": "2-1-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 102,
+      "code": "523352:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 116,
+          "normalizedLine": 817,
+          "observedSpn": 523352,
+          "observedBlinkLiteral": "1-5-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 103,
+      "code": "523352:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 116,
+          "normalizedLine": 817,
+          "observedSpn": 523352,
+          "observedBlinkLiteral": "1-5-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 104,
+      "code": "523352:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 116,
+          "normalizedLine": 817,
+          "observedSpn": 523352,
+          "observedBlinkLiteral": "1-5-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 105,
+      "code": "523353:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 117,
+          "normalizedLine": 822,
+          "observedSpn": 523353,
+          "observedBlinkLiteral": "1-5-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 106,
+      "code": "523353:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 117,
+          "normalizedLine": 822,
+          "observedSpn": 523353,
+          "observedBlinkLiteral": "1-5-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 107,
+      "code": "523354:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 118,
+          "normalizedLine": 832,
+          "observedSpn": 523354,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 108,
+      "code": "523354:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 118,
+          "normalizedLine": 832,
+          "observedSpn": 523354,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 109,
+      "code": "523354:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 118,
+          "normalizedLine": 832,
+          "observedSpn": 523354,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 110,
+      "code": "523354:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 118,
+          "normalizedLine": 832,
+          "observedSpn": 523354,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 111,
+      "code": "523355:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 119,
+          "normalizedLine": 864,
+          "observedSpn": 523355,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 112,
+      "code": "523355:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 119,
+          "normalizedLine": 864,
+          "observedSpn": 523355,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 113,
+      "code": "523355:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 119,
+          "normalizedLine": 864,
+          "observedSpn": 523355,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 114,
+      "code": "523355:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 119,
+          "normalizedLine": 864,
+          "observedSpn": 523355,
+          "observedBlinkLiteral": "1-5-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 115,
+      "code": "2634:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 141,
+          "normalizedLine": 1048,
+          "observedSpn": 2634,
+          "observedBlinkLiteral": "1-3-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P160E"
+        }
+      ]
+    },
+    {
+      "inputIndex": 116,
+      "code": "2634:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 142,
+          "normalizedLine": 1050,
+          "observedSpn": 2634,
+          "observedBlinkLiteral": "1-3-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P160F"
+        }
+      ]
+    },
+    {
+      "inputIndex": 117,
+      "code": "523420:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 143,
+          "normalizedLine": 1054,
+          "observedSpn": 523420,
+          "observedBlinkLiteral": "2-6-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P060C"
+        }
+      ]
+    },
+    {
+      "inputIndex": 118,
+      "code": "639:12",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 144,
+          "normalizedLine": 1058,
+          "observedSpn": 639,
+          "observedBlinkLiteral": "4-1-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "U0029"
+        }
+      ]
+    },
+    {
+      "inputIndex": 119,
+      "code": "1231:12",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 145,
+          "normalizedLine": 1061,
+          "observedSpn": 1231,
+          "observedBlinkLiteral": "4-1-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "U0038"
+        }
+      ]
+    },
+    {
+      "inputIndex": 120,
+      "code": "1235:12",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 146,
+          "normalizedLine": 1064,
+          "observedSpn": 1235,
+          "observedBlinkLiteral": "4-1-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "U0047"
+        }
+      ]
+    },
+    {
+      "inputIndex": 121,
+      "code": "98:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 147,
+          "normalizedLine": 1070,
+          "observedSpn": 98,
+          "observedBlinkLiteral": "2-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 122,
+      "code": "98:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 147,
+          "normalizedLine": 1070,
+          "observedSpn": 98,
+          "observedBlinkLiteral": "2-4-7",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P250C"
+        }
+      ]
+    },
+    {
+      "inputIndex": 123,
+      "code": "98:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 147,
+          "normalizedLine": 1070,
+          "observedSpn": 98,
+          "observedBlinkLiteral": "2-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 124,
+      "code": "98:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 147,
+          "normalizedLine": 1070,
+          "observedSpn": 98,
+          "observedBlinkLiteral": "2-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 125,
+      "code": "100:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 148,
+          "normalizedLine": 1098,
+          "observedSpn": 100,
+          "observedBlinkLiteral": "2-4-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 126,
+      "code": "100:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 148,
+          "normalizedLine": 1098,
+          "observedSpn": 100,
+          "observedBlinkLiteral": "2-4-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0522"
+        }
+      ]
+    },
+    {
+      "inputIndex": 127,
+      "code": "100:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 148,
+          "normalizedLine": 1098,
+          "observedSpn": 100,
+          "observedBlinkLiteral": "2-4-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 128,
+      "code": "100:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 148,
+          "normalizedLine": 1098,
+          "observedSpn": 100,
+          "observedBlinkLiteral": "2-4-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 129,
+      "code": "100:17",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 149,
+          "normalizedLine": 1103,
+          "observedSpn": 100,
+          "observedBlinkLiteral": "2-4-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0524"
+        }
+      ]
+    },
+    {
+      "inputIndex": 130,
+      "code": "175:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 150,
+          "normalizedLine": 1111,
+          "observedSpn": 175,
+          "observedBlinkLiteral": "2-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 131,
+      "code": "175:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 150,
+          "normalizedLine": 1111,
+          "observedSpn": 175,
+          "observedBlinkLiteral": "2-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 132,
+      "code": "175:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 150,
+          "normalizedLine": 1111,
+          "observedSpn": 175,
+          "observedBlinkLiteral": "2-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 133,
+      "code": "175:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 150,
+          "normalizedLine": 1111,
+          "observedSpn": 175,
+          "observedBlinkLiteral": "2-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 134,
+      "code": "175:17",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 151,
+          "normalizedLine": 1119,
+          "observedSpn": 175,
+          "observedBlinkLiteral": "2-4-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0196"
+        }
+      ]
+    },
+    {
+      "inputIndex": 135,
+      "code": "520229:15",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 154,
+          "normalizedLine": 1133,
+          "observedSpn": 520229,
+          "observedBlinkLiteral": "4-5-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2263"
+        }
+      ]
+    },
+    {
+      "inputIndex": 136,
+      "code": "520230:17",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 155,
+          "normalizedLine": 1136,
+          "observedSpn": 520230,
+          "observedBlinkLiteral": "4-5-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2263"
+        }
+      ]
+    },
+    {
+      "inputIndex": 137,
+      "code": "520231:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 156,
+          "normalizedLine": 1140,
+          "observedSpn": 520231,
+          "observedBlinkLiteral": "3-2-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 138,
+      "code": "520231:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 156,
+          "normalizedLine": 1140,
+          "observedSpn": 520231,
+          "observedBlinkLiteral": "3-2-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 139,
+      "code": "520231:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 156,
+          "normalizedLine": 1140,
+          "observedSpn": 520231,
+          "observedBlinkLiteral": "3-2-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 140,
+      "code": "520231:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 156,
+          "normalizedLine": 1140,
+          "observedSpn": 520231,
+          "observedBlinkLiteral": "3-2-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 141,
+      "code": "158:12",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 164,
+          "normalizedLine": 1204,
+          "observedSpn": 158,
+          "observedBlinkLiteral": "1-2-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2533"
+        }
+      ]
+    },
+    {
+      "inputIndex": 142,
+      "code": "1041:7",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 165,
+          "normalizedLine": 1207,
+          "observedSpn": 1041,
+          "observedBlinkLiteral": "1-2-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2530"
+        }
+      ]
+    },
+    {
+      "inputIndex": 143,
+      "code": "523550:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 166,
+          "normalizedLine": 1211,
+          "observedSpn": 523550,
+          "observedBlinkLiteral": "1-1-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0607"
+        }
+      ]
+    },
+    {
+      "inputIndex": 144,
+      "code": "520234:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 167,
+          "normalizedLine": 1217,
+          "observedSpn": 520234,
+          "observedBlinkLiteral": "3-5-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2142"
+        }
+      ]
+    },
+    {
+      "inputIndex": 145,
+      "code": "520234:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 168,
+          "normalizedLine": 1222,
+          "observedSpn": 520234,
+          "observedBlinkLiteral": "3-5-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P2141"
+        }
+      ]
+    },
+    {
+      "inputIndex": 146,
+      "code": "520234:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 169,
+          "normalizedLine": 1225,
+          "observedSpn": 520234,
+          "observedBlinkLiteral": "3-5-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 147,
+      "code": "520234:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 169,
+          "normalizedLine": 1225,
+          "observedSpn": 520234,
+          "observedBlinkLiteral": "3-5-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 148,
+      "code": "84:0",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 170,
+          "normalizedLine": 1253,
+          "observedSpn": 84,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 149,
+      "code": "84:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 170,
+          "normalizedLine": 1253,
+          "observedSpn": 84,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 150,
+      "code": "84:12",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 170,
+          "normalizedLine": 1253,
+          "observedSpn": 84,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0500"
+        }
+      ]
+    },
+    {
+      "inputIndex": 151,
+      "code": "84:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 170,
+          "normalizedLine": 1253,
+          "observedSpn": 84,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 152,
+      "code": "1624:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 171,
+          "normalizedLine": 1266,
+          "observedSpn": 1624,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 153,
+      "code": "1624:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 171,
+          "normalizedLine": 1266,
+          "observedSpn": 1624,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 154,
+      "code": "1624:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 171,
+          "normalizedLine": 1266,
+          "observedSpn": 1624,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 155,
+      "code": "645:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 172,
+          "normalizedLine": 1279,
+          "observedSpn": 645,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 156,
+      "code": "645:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 172,
+          "normalizedLine": 1279,
+          "observedSpn": 645,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 157,
+      "code": "645:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 172,
+          "normalizedLine": 1279,
+          "observedSpn": 645,
+          "observedBlinkLiteral": "3-2-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 158,
+      "code": "523600:12",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 174,
+          "normalizedLine": 1289,
+          "observedSpn": 523600,
+          "observedBlinkLiteral": "4-1-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0607"
+        }
+      ]
+    },
+    {
+      "inputIndex": 159,
+      "code": "624:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 175,
+          "normalizedLine": 1293,
+          "observedSpn": 624,
+          "observedBlinkLiteral": "3-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 160,
+      "code": "624:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 175,
+          "normalizedLine": 1293,
+          "observedSpn": 624,
+          "observedBlinkLiteral": "3-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 161,
+      "code": "624:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 175,
+          "normalizedLine": 1293,
+          "observedSpn": 624,
+          "observedBlinkLiteral": "3-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 162,
+      "code": "624:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 175,
+          "normalizedLine": 1293,
+          "observedSpn": 624,
+          "observedBlinkLiteral": "3-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 163,
+      "code": "1351:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 176,
+          "normalizedLine": 1299,
+          "observedSpn": 1351,
+          "observedBlinkLiteral": "3-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 164,
+      "code": "1351:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 176,
+          "normalizedLine": 1299,
+          "observedSpn": 1351,
+          "observedBlinkLiteral": "3-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 165,
+      "code": "1351:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 176,
+          "normalizedLine": 1299,
+          "observedSpn": 1351,
+          "observedBlinkLiteral": "3-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 166,
+      "code": "1351:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 176,
+          "normalizedLine": 1299,
+          "observedSpn": 1351,
+          "observedBlinkLiteral": "3-1-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 167,
+      "code": "523615:5",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 179,
+          "normalizedLine": 1334,
+          "observedSpn": 523615,
+          "observedBlinkLiteral": "1-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 168,
+      "code": "523615:2",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 179,
+          "normalizedLine": 1334,
+          "observedSpn": 523615,
+          "observedBlinkLiteral": "1-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 169,
+      "code": "523615:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 180,
+          "normalizedLine": 1338,
+          "observedSpn": 523615,
+          "observedBlinkLiteral": "1-3-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0254"
+        }
+      ]
+    },
+    {
+      "inputIndex": 170,
+      "code": "523615:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 181,
+          "normalizedLine": 1341,
+          "observedSpn": 523615,
+          "observedBlinkLiteral": "1-3-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0253"
+        }
+      ]
+    },
+    {
+      "inputIndex": 171,
+      "code": "523615:16",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 182,
+          "normalizedLine": 1346,
+          "observedSpn": 523615,
+          "observedBlinkLiteral": "1-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 172,
+      "code": "523615:18",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 182,
+          "normalizedLine": 1346,
+          "observedSpn": 523615,
+          "observedBlinkLiteral": "1-3-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 173,
+      "code": "523470:0",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 183,
+          "normalizedLine": 1354,
+          "observedSpn": 523470,
+          "observedBlinkLiteral": "1-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 174,
+      "code": "523470:11",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 183,
+          "normalizedLine": 1354,
+          "observedSpn": 523470,
+          "observedBlinkLiteral": "1-3-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P100F"
+        }
+      ]
+    },
+    {
+      "inputIndex": 175,
+      "code": "523470:7",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 183,
+          "normalizedLine": 1354,
+          "observedSpn": 523470,
+          "observedBlinkLiteral": "1-3-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 176,
+      "code": "523470:1",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 184,
+          "normalizedLine": 1365,
+          "observedSpn": 523470,
+          "observedBlinkLiteral": "1-3-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 177,
+      "code": "523470:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 184,
+          "normalizedLine": 1365,
+          "observedSpn": 523470,
+          "observedBlinkLiteral": "1-3-6",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1012"
+        }
+      ]
+    },
+    {
+      "inputIndex": 178,
+      "code": "523470:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 184,
+          "normalizedLine": 1365,
+          "observedSpn": 523470,
+          "observedBlinkLiteral": "1-3-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 179,
+      "code": "157:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 185,
+          "normalizedLine": 1393,
+          "observedSpn": 157,
+          "observedBlinkLiteral": "1-3-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 180,
+      "code": "157:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 185,
+          "normalizedLine": 1393,
+          "observedSpn": 157,
+          "observedBlinkLiteral": "1-3-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 181,
+      "code": "157:15",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 186,
+          "normalizedLine": 1401,
+          "observedSpn": 157,
+          "observedBlinkLiteral": "1-3-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 182,
+      "code": "157:17",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 186,
+          "normalizedLine": 1401,
+          "observedSpn": 157,
+          "observedBlinkLiteral": "1-3-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 183,
+      "code": "523613:16",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 187,
+          "normalizedLine": 1408,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1011"
+        }
+      ]
+    },
+    {
+      "inputIndex": 184,
+      "code": "523613:15",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 188,
+          "normalizedLine": 1412,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1012"
+        }
+      ]
+    },
+    {
+      "inputIndex": 185,
+      "code": "523613:17",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 189,
+          "normalizedLine": 1417,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1013"
+        }
+      ]
+    },
+    {
+      "inputIndex": 186,
+      "code": "523613:4",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 190,
+          "normalizedLine": 1422,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0087"
+        }
+      ]
+    },
+    {
+      "inputIndex": 187,
+      "code": "523613:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 191,
+          "normalizedLine": 1426,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0088"
+        }
+      ]
+    },
+    {
+      "inputIndex": 188,
+      "code": "523613:18",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 192,
+          "normalizedLine": 1431,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-7",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P101A"
+        }
+      ]
+    },
+    {
+      "inputIndex": 189,
+      "code": "523613:2",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 193,
+          "normalizedLine": 1436,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1014"
+        }
+      ]
+    },
+    {
+      "inputIndex": 190,
+      "code": "523613:7",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 194,
+          "normalizedLine": 1441,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-6",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1018"
+        }
+      ]
+    },
+    {
+      "inputIndex": 191,
+      "code": "523613:5",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 195,
+          "normalizedLine": 1466,
+          "observedSpn": 523613,
+          "observedBlinkLiteral": "2-5-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1019"
+        }
+      ]
+    },
+    {
+      "inputIndex": 192,
+      "code": "520235:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 196,
+          "normalizedLine": 1472,
+          "observedSpn": 520235,
+          "observedBlinkLiteral": "1-3-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 193,
+      "code": "520235:4",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 196,
+          "normalizedLine": 1472,
+          "observedSpn": 520235,
+          "observedBlinkLiteral": "1-3-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 194,
+      "code": "651:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 120,
+          "normalizedLine": 872,
+          "observedSpn": 651,
+          "observedBlinkLiteral": "1-4-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 195,
+      "code": "651:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 120,
+          "normalizedLine": 872,
+          "observedSpn": 651,
+          "observedBlinkLiteral": "1-4-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 196,
+      "code": "651:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 120,
+          "normalizedLine": 872,
+          "observedSpn": 651,
+          "observedBlinkLiteral": "1-4-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 121,
+          "normalizedLine": 878,
+          "observedSpn": 651,
+          "observedBlinkLiteral": "1-4-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1214"
+        }
+      ]
+    },
+    {
+      "inputIndex": 197,
+      "code": "651:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 121,
+          "normalizedLine": 878,
+          "observedSpn": 651,
+          "observedBlinkLiteral": "1-4-1",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 198,
+      "code": "652:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 122,
+          "normalizedLine": 883,
+          "observedSpn": 652,
+          "observedBlinkLiteral": "1-4-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 199,
+      "code": "652:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 122,
+          "normalizedLine": 883,
+          "observedSpn": 652,
+          "observedBlinkLiteral": "1-4-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 200,
+      "code": "652:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 122,
+          "normalizedLine": 883,
+          "observedSpn": 652,
+          "observedBlinkLiteral": "1-4-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 123,
+          "normalizedLine": 889,
+          "observedSpn": 652,
+          "observedBlinkLiteral": "1-4-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P1217"
+        }
+      ]
+    },
+    {
+      "inputIndex": 201,
+      "code": "652:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 123,
+          "normalizedLine": 889,
+          "observedSpn": 652,
+          "observedBlinkLiteral": "1-4-2",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 202,
+      "code": "653:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 124,
+          "normalizedLine": 894,
+          "observedSpn": 653,
+          "observedBlinkLiteral": "1-4-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 203,
+      "code": "653:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 124,
+          "normalizedLine": 894,
+          "observedSpn": 653,
+          "observedBlinkLiteral": "1-4-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 204,
+      "code": "653:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 124,
+          "normalizedLine": 894,
+          "observedSpn": 653,
+          "observedBlinkLiteral": "1-4-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 125,
+          "normalizedLine": 900,
+          "observedSpn": 653,
+          "observedBlinkLiteral": "1-4-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P121A"
+        }
+      ]
+    },
+    {
+      "inputIndex": 205,
+      "code": "653:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 125,
+          "normalizedLine": 900,
+          "observedSpn": 653,
+          "observedBlinkLiteral": "1-4-3",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 206,
+      "code": "654:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 126,
+          "normalizedLine": 905,
+          "observedSpn": 654,
+          "observedBlinkLiteral": "1-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 207,
+      "code": "654:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 126,
+          "normalizedLine": 905,
+          "observedSpn": 654,
+          "observedBlinkLiteral": "1-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 208,
+      "code": "654:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 126,
+          "normalizedLine": 905,
+          "observedSpn": 654,
+          "observedBlinkLiteral": "1-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 127,
+          "normalizedLine": 932,
+          "observedSpn": 654,
+          "observedBlinkLiteral": "1-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 209,
+      "code": "654:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 127,
+          "normalizedLine": 932,
+          "observedSpn": 654,
+          "observedBlinkLiteral": "1-4-4",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 210,
+      "code": "655:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 128,
+          "normalizedLine": 941,
+          "observedSpn": 655,
+          "observedBlinkLiteral": "1-4-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 211,
+      "code": "655:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 128,
+          "normalizedLine": 941,
+          "observedSpn": 655,
+          "observedBlinkLiteral": "1-4-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 212,
+      "code": "655:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 128,
+          "normalizedLine": 941,
+          "observedSpn": 655,
+          "observedBlinkLiteral": "1-4-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 129,
+          "normalizedLine": 949,
+          "observedSpn": 655,
+          "observedBlinkLiteral": "1-4-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 213,
+      "code": "655:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 129,
+          "normalizedLine": 949,
+          "observedSpn": 655,
+          "observedBlinkLiteral": "1-4-5",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 214,
+      "code": "656:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 130,
+          "normalizedLine": 958,
+          "observedSpn": 656,
+          "observedBlinkLiteral": "1-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 215,
+      "code": "656:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 130,
+          "normalizedLine": 958,
+          "observedSpn": 656,
+          "observedBlinkLiteral": "1-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 216,
+      "code": "656:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 130,
+          "normalizedLine": 958,
+          "observedSpn": 656,
+          "observedBlinkLiteral": "1-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 131,
+          "normalizedLine": 966,
+          "observedSpn": 656,
+          "observedBlinkLiteral": "1-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 217,
+      "code": "656:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 131,
+          "normalizedLine": 966,
+          "observedSpn": 656,
+          "observedBlinkLiteral": "1-4-6",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 218,
+      "code": "657:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 132,
+          "normalizedLine": 975,
+          "observedSpn": 657,
+          "observedBlinkLiteral": "1-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 219,
+      "code": "657:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 132,
+          "normalizedLine": 975,
+          "observedSpn": 657,
+          "observedBlinkLiteral": "1-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 220,
+      "code": "657:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 132,
+          "normalizedLine": 975,
+          "observedSpn": 657,
+          "observedBlinkLiteral": "1-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 133,
+          "normalizedLine": 983,
+          "observedSpn": 657,
+          "observedBlinkLiteral": "1-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 221,
+      "code": "657:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 133,
+          "normalizedLine": 983,
+          "observedSpn": 657,
+          "observedBlinkLiteral": "1-4-7",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 222,
+      "code": "658:3",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 134,
+          "normalizedLine": 992,
+          "observedSpn": 658,
+          "observedBlinkLiteral": "1-4-8",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 223,
+      "code": "658:8",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 134,
+          "normalizedLine": 992,
+          "observedSpn": 658,
+          "observedBlinkLiteral": "1-4-8",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 224,
+      "code": "658:11",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 134,
+          "normalizedLine": 992,
+          "observedSpn": 658,
+          "observedBlinkLiteral": "1-4-8",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        },
+        {
+          "sourceRow": 135,
+          "normalizedLine": 1000,
+          "observedSpn": 658,
+          "observedBlinkLiteral": "1-4-8",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 225,
+      "code": "658:12",
+      "status": "some_hold",
+      "sourceLocators": [
+        {
+          "sourceRow": 135,
+          "normalizedLine": 1000,
+          "observedSpn": 658,
+          "observedBlinkLiteral": "1-4-8",
+          "sameLineEvidence": "hold_fmi_subrow_alignment",
+          "pCodeOnSameLine": null
+        }
+      ]
+    },
+    {
+      "inputIndex": 226,
+      "code": "1323:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 31,
+          "normalizedLine": 281,
+          "observedSpn": 1323,
+          "observedBlinkLiteral": "5-1-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0301"
+        }
+      ]
+    },
+    {
+      "inputIndex": 227,
+      "code": "1324:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 32,
+          "normalizedLine": 286,
+          "observedSpn": 1324,
+          "observedBlinkLiteral": "5-1-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0302"
+        }
+      ]
+    },
+    {
+      "inputIndex": 228,
+      "code": "1325:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 33,
+          "normalizedLine": 291,
+          "observedSpn": 1325,
+          "observedBlinkLiteral": "5-1-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0303"
+        }
+      ]
+    },
+    {
+      "inputIndex": 229,
+      "code": "1326:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 34,
+          "normalizedLine": 296,
+          "observedSpn": 1326,
+          "observedBlinkLiteral": "5-3-1",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0304"
+        }
+      ]
+    },
+    {
+      "inputIndex": 230,
+      "code": "1327:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 35,
+          "normalizedLine": 301,
+          "observedSpn": 1327,
+          "observedBlinkLiteral": "5-3-2",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0305"
+        }
+      ]
+    },
+    {
+      "inputIndex": 231,
+      "code": "1328:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 36,
+          "normalizedLine": 305,
+          "observedSpn": 1328,
+          "observedBlinkLiteral": "5-3-3",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0306"
+        }
+      ]
+    },
+    {
+      "inputIndex": 232,
+      "code": "1329:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 37,
+          "normalizedLine": 309,
+          "observedSpn": 1329,
+          "observedBlinkLiteral": "5-1-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0307"
+        }
+      ]
+    },
+    {
+      "inputIndex": 233,
+      "code": "1330:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 38,
+          "normalizedLine": 313,
+          "observedSpn": 1330,
+          "observedBlinkLiteral": "5-3-4",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0308"
+        }
+      ]
+    },
+    {
+      "inputIndex": 234,
+      "code": "1322:3",
+      "status": "same_line_all_locators",
+      "sourceLocators": [
+        {
+          "sourceRow": 39,
+          "normalizedLine": 317,
+          "observedSpn": 1322,
+          "observedBlinkLiteral": "5-1-5",
+          "sameLineEvidence": "same_anchor_line",
+          "pCodeOnSameLine": "P0300"
+        }
+      ]
+    }
+  ]
+}
