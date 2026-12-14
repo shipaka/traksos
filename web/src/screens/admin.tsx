@@ -10,6 +10,7 @@ import {rawWholeNumber} from './plannedVisitRecovery20261209.ts';
 import { AdminSettings } from './adminSettings.tsx';
 import { AdminDiagnostics } from './adminDiagnostics.tsx';
 import { AdminTechnicalOverview } from './adminTechnicalOverview.tsx';
+import { AdminTechBaseMaterialGaps } from './adminTechBaseMaterialGaps.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminGlobalSearch } from './adminGlobalSearch20261213.tsx';
@@ -297,6 +298,7 @@ function ScopedAdmin({ initialSection, account }: { initialSection?: string; acc
                 <AdminTechnicalOverview />
               </details>
               <AdminDiagnostics />
+              <AdminTechBaseMaterialGaps />
             </div>}
           </div>
           <div className="admin-mobile-quick">

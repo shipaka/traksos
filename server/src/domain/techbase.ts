@@ -24,6 +24,17 @@ export type TechDocument = {
   applicability: 'brand' | 'model' | 'component' | 'vin';
   warning: string;
   reviewedOn: string;
+  // Only versions approved for distribution belong in the runtime catalog.
+  illustratedMaterial?: {
+    status: 'approved'; caption: string; path: [string, string, string];
+    version?: string;
+    // Explicit editor opt-in for order browsing by model without a confirmed
+    // ECU or VIN. Never use for variant-specific wiring or pinouts.
+    orderReferenceServices?: readonly string[];
+    relatedDtc?: readonly {recordId:string;recordRevision:string;applicabilityId:string}[];
+    notes?: { purpose: string; placement: string; signal: string; checks: string };
+    part?: { manufacturer: string; article: string; fit: 'confirmed' | 'unverified' };
+  };
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
@@ -168,4 +179,48 @@ export function techBaseForRoles(roles: readonly string[], requested?: string) {
   if (requested && requested !== 'driver' && requested !== 'master') return [];
   return TECHBASE_CATALOG.filter(doc => allowed.includes(doc.audience) &&
     (!requested || doc.audience === requested));
+}
+
+const illustratedVersion = /^r[1-9][0-9]{0,5}$/;
+function hasIllustratedVersion(doc: TechDocument) {
+  const value=doc.illustratedMaterial;
+  return value?.status==='approved' && typeof value.version==='string' && illustratedVersion.test(value.version);
+}
+export function techBaseDirectoryForRoles(roles: readonly string[], requested?: string) {
+  return techBaseForRoles(roles,requested).map(doc=>{
+    if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return doc;
+    const {illustratedMaterial,...summary}=doc;
+    return hasIllustratedVersion(doc)
+      ? {...summary,illustratedRef:{id:doc.id,version:illustratedMaterial!.version!}}
+      : summary;
+  });
+}
+export function techBaseIllustratedVersionForRoles(roles: readonly string[], audience: TechAudience, id: string, version: string) {
+  if(!illustratedVersion.test(version))return null;
+  const doc = techBaseForRoles(roles,audience).find(d=>d.id===id);
+  if(!doc||!hasIllustratedVersion(doc)||doc.illustratedMaterial?.version!==version)return null;
+  // Never guess a nearby revision or a version for a different audience.
+  const {title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial}=doc;
+  const {relatedDtc:_,orderReferenceServices:__,...material}=illustratedMaterial;
+  return {id,version,audience,title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial:material};
+}
+
+export function techBaseDtcLinkCandidates(roles: readonly string[], audience: TechAudience) {
+  return techBaseForRoles(roles,audience).flatMap(doc=>{
+    const material=doc.illustratedMaterial;
+    if(!hasIllustratedVersion(doc)||!material?.version||!material.relatedDtc?.length)return [];
+    return [{doc,version:material.version,bindings:material.relatedDtc}];
+  });
+}
+
+
+export function techBaseModelReferencesForOrder(make:string,model:string,year:number,service:string){
+  const eq=(a:string,b:string)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+  return techBaseForRoles(['master'],'master').flatMap(doc=>{
+    if(doc.kind!=='truck'||doc.applicability!=='model'||doc.type==='wiring'||!hasIllustratedVersion(doc)||
+       !doc.illustratedMaterial?.orderReferenceServices?.includes(service)||doc.illustratedMaterial.relatedDtc?.length||
+       !eq(doc.vehicleMake??'',make)||!doc.models.some(candidate=>eq(candidate,model))||
+       doc.modelYearFrom===undefined||doc.modelYearTo===undefined||year<doc.modelYearFrom||year>doc.modelYearTo)return [];
+    return [{id:doc.id,version:doc.illustratedMaterial.version!,title:doc.title,system:doc.system}];
+  }).slice(0,20);
 }
