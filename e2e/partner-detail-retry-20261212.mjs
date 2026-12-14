@@ -13,7 +13,7 @@ const fixtures=[
   {mode:'inspection',role:'inspection_operator',page:'#/inspections/'+id,
    endpoint:'/api/insurer/inspections/'+id,title:'Техосмотр №7121',back:/К техосмотрам/,
    data:{id,number:7121,kind:'inspection',brand:'Volvo',model:'FH 2022',year:2022,plate:'QA-7121',
-     status:'sent_to_partner',created_at:'2026-12-11T11:00:00Z',comment:'Учебный комментарий для проверки прокрутки. '.repeat(8)}},
+     status:'sent_to_partner',vin:'YV2RT40A0NB123456',created_at:'2026-12-11T11:00:00Z',comment:'Учебный комментарий для проверки прокрутки. '.repeat(8)}},
   {mode:'courier',role:'courier',page:'#/courier/jobs/'+id,
    endpoint:'/api/courier/jobs/'+id,title:'Доставка №7121',back:/К моим доставкам/,
    data:{id,shopOrderId:id,orderNumber:7121,status:'arrived',items:[{productId:id,name:'Учебная посылка',qty:1}],
@@ -37,7 +37,7 @@ try {
      localStorage.setItem('traksos.cookie','1');
    },f.mode);
    await c.routeWebSocket('**/ws?*',()=>{});
-   let status=503, gate=null, reads=0;
+   let status=503, gate=null, reads=0, inspectionSnapshot=null;
    const writes=[],errors=[];
    await c.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),p=u.pathname;
@@ -46,7 +46,7 @@ try {
     if(q.method()!=='GET'){writes.push(p);return r.abort();}
     if(p===f.endpoint){
       ++reads;if(gate)await gate;
-      return status===503?r.fulfill({status:503,json:{error:'Учебный сбой'}}):r.fulfill({json:f.data});
+      return status===503?r.fulfill({status:503,json:{error:'Учебный сбой'}}):r.fulfill({json:inspectionSnapshot??f.data});
     }
     if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
     if(p==='/api/me')return r.fulfill({json:{id:'qa-'+f.role,roles:[f.role],name:'Учебная роль'}});
@@ -90,6 +90,18 @@ try {
    assert.ok(await back.evaluate(e=>document.activeElement===e),'late result does not steal focus');
    await p.reload();await title.waitFor();
    assert.ok(await title.evaluate(e=>document.activeElement!==e),'initial load does not move focus');
+   if(f.mode==='inspection'){
+     await p.getByText('VIN: YV2RT40A0NB123456',{exact:true}).waitFor();
+     assert.match(await p.locator('.and20-inspection-vehicle strong').innerText(),/2022/);
+     inspectionSnapshot={...f.data,status:'completed',result_at:'2026-12-11T11:30:00Z',updated_at:'2026-12-12T11:30:00Z'};
+     await p.reload();await title.waitFor();
+     await p.getByText(/Результат зафиксирован в TrakSOS:/).waitFor();
+     assert.equal(await p.getByText(/Последнее обновление записи в TrakSOS:/).count(),0);
+     inspectionSnapshot={...inspectionSnapshot,result_at:null,status:'rejected'};
+     await p.reload();await title.waitFor();
+     await p.getByText(/Дата фиксации результата не подтверждена отдельным событием/).waitFor();
+     assert.equal(await p.getByText(/Результат зафиксирован в TrakSOS:/).count(),0);
+   }
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS direct card retry',f.mode,width,height);
   } finally {await c.close();}
