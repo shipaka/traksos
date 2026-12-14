@@ -678,13 +678,16 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
 
 
-        {!(window as any).TrakSOSNative && <aside className="public-app-card">
-          <div className="public-section-kicker">TRAKSOS В ТЕЛЕФОНЕ</div>
-          <h2>Мобильное приложение <em>TrakSOS</em></h2>
+        {!(window as any).TrakSOSNative && <aside className="public-app-card" aria-label="Приложение TrakSOS — информация о публикации">
+          <div className="traksos-app-preview-copy">
+            <span className="traksos-app-preview-kicker">Предпросмотр приложения</span>
+            <h2>Приложение <em>TrakSOS</em></h2>
+            <p>Заявки и связь с мастером в одном приложении.</p>
+            <span className="traksos-app-preview-store">Скоро в RuStore</span>
+            <small className="owner20-app-note">Ссылка на скачивание появится после публикации.</small>
+            <a className="owner20-app-info traksos-app-preview-link" href="#/company" aria-label="Приложение TrakSOS — информация о публикации">Подробнее о приложении <span aria-hidden="true">→</span></a>
+          </div>
           <TrakAppPhone className="public-app-phone"/>
-          <p>Заявки, специалисты, документы и связь с мастером — в одном приложении.</p>
-          <span className="public-rustore-soon">Скоро в RuStore</span>
-          <small>Ссылка на скачивание появится после публикации приложения.</small>
         </aside>}
       </div>
 
