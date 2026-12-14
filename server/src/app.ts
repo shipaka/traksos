@@ -1943,7 +1943,8 @@ export function createApp(d: Deps) {
   r.get('/api/admin/developer-reports', ['admin'], async (c: AuthedCtx) => {
     const raw=c.query.get('id');
     const id=raw===null?null:parse(z.string().uuid(),raw);
-    return (await adminAccess.listReports(id)).map(report=>({...report,delivery_configured:developerReportDelivery.enabled}));
+    const offset=parse(z.coerce.number().int().min(0).max(100000),c.query.get('offset')??0);
+    return (await adminAccess.listReports(id,id?0:offset)).map(report=>({...report,delivery_configured:developerReportDelivery.enabled}));
   });
   r.post('/api/admin/developer-reports/:id/resolve', ['admin'], (c: AuthedCtx) =>
     adminAccess.resolveReport(c.user, c.params.id));
@@ -2095,7 +2096,7 @@ export function createApp(d: Deps) {
     stage: z.enum(['searching', 'accepted', 'en_route_first_half', 'en_route_second_half', 'arrived', 'performer_fault']).optional(),
   }), c.body)));
   r.post('/api/admin/users/:id/block', staff, async (c: AuthedCtx) => {
-    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().max(300).optional() }), c.body);
+    const b = parse(z.object({ blocked: z.boolean(), reason: z.string().trim().max(300).optional() }).refine(b=>!b.blocked||(b.reason?.length??0)>=3,{path:['reason'],message:'Укажите причину блокировки'}), c.body);
     // A moderator may help with abuse cases, but cannot disable a privileged account.
     if (!c.user.roles.includes('admin')) {
       const target = await d.db.one<{ roles: string[] }>('select roles from users where id=$1', [c.params.id]);

@@ -43,6 +43,7 @@ export function AdminAccountAccess() {
   const toast=useToast();
   const [reportQuery,setReportQuery]=useState('');
   const [requestedReport,setRequestedReport]=useState<string|null>(null);
+  const [reportOffset,setReportOffset]=useState(0);
   const exact=exactReportNumber(reportQuery);
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
@@ -62,15 +63,16 @@ export function AdminAccountAccess() {
   const [error,setError]=useState('');
   const currentDraft=draftScope===scope;
   const exactLookup=currentDraft&&exact===requestedReport?requestedReport:null;
-  const reports=useDeveloperReportRead<DevReport>(scope,admin&&currentDraft,exactLookup);
+  const reports=useDeveloperReportRead<DevReport>(scope,admin&&currentDraft,exactLookup,currentDraft&&!exactLookup?reportOffset:0);
   const visibleReports=reports.data?.filter(report=>!!exactLookup||reportMatches(report.id,reportQuery))??[];
   function findReport(id:string|null){
     if(!id)return;
+    setReportOffset(0);
     if(id===exactLookup)reports.reload();else setRequestedReport(id);
   }
   useEffect(()=>{
     setPhone('');setName('');setRoles(['client']);setReason('');setCreated(null);setInsurerInvite(null);
-    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setReportQuery('');setRequestedReport(null);
+    setReportPhone('');setCategory('registration');setDetails('');setLastReport(null);setReportQuery('');setRequestedReport(null);setReportOffset(0);
     reportOperation.current=null;setReportBusy(false);setReceiptAbsent(false);
     setPendingReport(admin?readReportPending(scope):null);
     setError('');setDraftScope(scope);
@@ -276,19 +278,20 @@ export function AdminAccountAccess() {
         <label className="stack">Номер обращения<input className="field" value={reportQuery} maxLength={70} onChange={e=>{setReportQuery(e.target.value);setRequestedReport(null);}} placeholder="Номер из квитанции"/></label>
         <div className="row">
           <button type="submit" className="btn ghost small" disabled={!exact||reportQuery.length===0||reports.loading&&exact===exactLookup}>Найти по полному номеру</button>
-          {(reportQuery||exactLookup)&&<button type="button" className="btn ghost small" onClick={()=>{setReportQuery('');setRequestedReport(null);}}>Вернуться к очереди</button>}
+          {(reportQuery||exactLookup)&&<button type="button" className="btn ghost small" onClick={()=>{setReportQuery('');setRequestedReport(null);setReportOffset(0);}}>Вернуться к очереди</button>}
         </div>
-        <span className="note">Часть номера ищет среди 100 последних. Полный номер проверяется во всей очереди.</span>
+        <span className="note">Часть номера ищет на текущей странице. Полный номер проверяется во всей очереди.</span>
       </form>
       {reports.data&&!reports.loading&&!reports.error&&<p className="note" role="status">{exactLookup?
         (visibleReports.length?'Обращение найдено по точному номеру.':'Обращение с таким номером не найдено.'):
-        'Найдено: '+visibleReports.length+' из '+reports.data.length+' загруженных записей.'}</p>}
+        'Страница '+(Math.floor(reportOffset/100)+1)+' · найдено: '+visibleReports.length+' из '+reports.data.length+' загруженных записей.'}</p>}
+      {!exactLookup&&<div className="row"><button type="button" className="btn ghost small" disabled={!reportOffset||reports.loading} onClick={()=>setReportOffset(v=>Math.max(0,v-100))}>Предыдущая страница</button><button type="button" className="btn ghost small" disabled={reports.loading||!!reports.error||reports.data?.length!==100||reportOffset>=100000} onClick={()=>setReportOffset(v=>v+100)}>Следующая страница</button></div>}
       {!Array.isArray(reports.data)?<div className="card stack" role={reports.error?'alert':'status'}>
         <span>{reports.error?'Не удалось загрузить обращения: '+reports.error:
           reports.data?'Сервер вернул некорректный список обращений.':(exactLookup?'Проверяем точный номер…':'Загрузка обращений…')}</span>
         <button type="button" className="btn ghost small" onClick={reports.reload}>Повторить загрузку обращений</button>
       </div>
-      :!exactLookup&&reports.data.length===0?<span className="note">Очередь пуста</span>
+      :!exactLookup&&reports.data.length===0?<span className="note">{reports.loading||reports.error?'Результат не подтверждён':reportOffset?'На этой странице обращений нет':'Очередь пуста'}</span>
       :visibleReports.map(report=><div key={report.id} className="card stack">
         <div className="between">
           <b>{REPORT_TOPICS.find(x => x.value === report.category)?.label ?? report.category}</b>
