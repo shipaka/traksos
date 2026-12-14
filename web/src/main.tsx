@@ -244,7 +244,7 @@ function App() {
       if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['','#/'].includes(location.hash))return;
       const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('#public-home a[href]'):null;
       const href=a?.getAttribute('href')??'';
-      if(!a||!/^#\/explore\/[a-z-]+$/.test(href))return;
+      if(!a||(!/^#\/explore\/[a-z-]+$/.test(href)&&!(href==='#/join'&&a.closest('details'))))return;
       const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('#public-home a[href]'))
         .filter(link=>link.getAttribute('href')===href);
       guestExploreOrigin.current={path:href.slice(2),index:links.indexOf(a),desktop:matchMedia('(min-width: 900px)').matches};
@@ -271,7 +271,7 @@ function App() {
       const link=links[origin.index];
       const details=link?.closest('details');
       // When the source was a submenu, its closed disclosure is the same visible return point.
-      exploreTarget=(details&&!details.open ? details.querySelector<HTMLElement>('summary') : link)??null;
+      exploreTarget=(details&&(!details.open||origin.path==='join') ? details.querySelector<HTMLElement>('summary') : link)??null;
       if(exploreTarget&&!exploreTarget.getClientRects().length)exploreTarget=null;
     }
     const target=exploreTarget??(previous==='login'
