@@ -513,3 +513,19 @@ test('insurance recovery teaches readback and same-intent retry only to intended
   assert.match(correct?.label??'',/Сверить переписку без новой отправки/);
   assert.match(correct?.feedback??'',/тот же ключ/);
 });
+
+test('station catalogue training separates verified place, ranking and booking for both client roles',()=>{
+  const id='sto-catalog-place-and-sort';
+  for(const role of ['owner','driver'] as const){
+    const course=allowedScenario(role,id);
+    assert.ok(course);
+    assert.equal(course.link,'/services');
+    assert.equal(course.steps.length,3);
+    const correct=course.steps.map(step=>step.choices.filter(x=>x.recommended));
+    assert.deepEqual(correct.map(x=>x.length),[1,1,1]);
+    assert.match(correct[0][0].label,/Повторить.*район/);
+    assert.match(correct[1][0].label,/Свободнее.*расстояние/);
+    assert.match(correct[2][0].feedback,/не обещает партнёрство.*не создаёт запись/);
+  }
+  assert.equal(allowedScenario('master',id),null);
+});
