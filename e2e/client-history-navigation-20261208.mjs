@@ -44,6 +44,16 @@ try{
           localStorage.setItem('traksos.mode','client');
         },token);
         const page=await context.newPage();
+        await page.addInitScript(()=>{
+          if(window.top!==window||performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
+          // Read the outgoing navigation entry before the app can replay or replace it.
+          let entry=null;
+          try{
+            const token=history.state?.traksosArchiveEntry20261211;
+            entry=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token]??null;
+          }catch{}
+          window.__traksosArchiveBootSample=entry?{y:entry.y,top:entry.top,href:entry.href}:null;
+        });
         const errors=[];
         page.on('pageerror',e=>errors.push(e.message));
         const active=async ([hash,label])=>{
@@ -252,7 +262,11 @@ try{
               return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
             },{id:targetId,top:whileRetryTop});
           }catch(error){
-            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,afterF5:await archiveGeometry()}));
+            const atBoot=await page.evaluate(id=>{
+              const entry=window.__traksosArchiveBootSample;
+              return entry?{y:entry.y,top:entry.top,anchorIsTarget:entry.href==='#/order/'+id}:null;
+            },targetId);
+            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,atBoot,afterF5:await archiveGeometry()}));
             throw error;
           }
           console.log('PASS CAL-01 reload during claims retry',role,width);
