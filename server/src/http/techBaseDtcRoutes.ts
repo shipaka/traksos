@@ -1,6 +1,6 @@
 import type { Queryable } from '../db/index.ts';
-import { techBaseAudience } from '../domain/techbase.ts';
-import { readPublishedDtc, matchesDtcSearchAssociation, type DtcSearchScope } from '../domain/sharedDtcCatalog.ts';
+import { techBaseAudience, techBaseDtcLinkCandidates } from '../domain/techbase.ts';
+import { readPublishedDtc, matchesDtcSearchAssociation, matchesVehicle, type DtcSearchScope } from '../domain/sharedDtcCatalog.ts';
 import { bad, forbidden, type Router, type AuthedCtx } from './router.ts';
 import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
 function value(q:URLSearchParams,k:string,max:number):string {
@@ -41,8 +41,26 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
   const filtered=group?(selected?.records??[]):matches;
   const groups:DtcGroup[]=catalog.map(g=>g.group);
   const size=50;
+  const {vehicle,code}=scope;
+  // A general code/model search is only a list of candidates, not evidence for a specific diagram.
+  const linkable=code&&vehicle&&vehicle.year!==undefined?techBaseDtcLinkCandidates(roles,scope.audience):[];
+  const records=filtered.slice((page-1)*size,page*size).map(record=>{
+    if(!vehicle||vehicle.year===undefined||!linkable.length)return record;
+    const eq=(a:string,b:string)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+    const relatedMaterials=linkable.flatMap(({doc,version,bindings})=>{
+      const year=vehicle.year!;
+      const relevant=doc.kind===vehicle.kind&&eq(doc.vehicleMake??doc.componentMake??'',vehicle.make)&&
+        doc.models.some(model=>eq(model,vehicle.model))&&doc.modelYearFrom!==undefined&&doc.modelYearTo!==undefined&&
+        year>=doc.modelYearFrom&&year<=doc.modelYearTo;
+      if(!relevant||!bindings.some(link=>link.recordId===record.id&&link.recordRevision===record.revision&&
+        record.applicability.some(a=>a.id===link.applicabilityId&&matchesVehicle(a,vehicle)&&
+          eq(a.system_name,doc.system)&&(!group||selected?.group.system===a.system_name.trim()))))return [];
+      return [{id:doc.id,version,label:doc.title}];
+    });
+    return relatedMaterials.length?{...record,relatedMaterials}:record;
+  });
   return {page,pageSize:size,total:filtered.length,unfilteredTotal:matches.length,groups,
-    hasMore:page*size<filtered.length,records:filtered.slice((page-1)*size,page*size)};
+    hasMore:page*size<filtered.length,records};
 }
 export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
   r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query));

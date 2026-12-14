@@ -28,6 +28,7 @@ export type TechDocument = {
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
     version?: string;
+    relatedDtc?: readonly {recordId:string;recordRevision:string;applicabilityId:string}[];
     notes?: { purpose: string; placement: string; signal: string; checks: string };
     part?: { manufacturer: string; article: string; fit: 'confirmed' | 'unverified' };
   };
@@ -184,7 +185,7 @@ function hasIllustratedVersion(doc: TechDocument) {
 }
 export function techBaseDirectoryForRoles(roles: readonly string[], requested?: string) {
   return techBaseForRoles(roles,requested).map(doc=>{
-    if(doc.illustratedMaterial?.version===undefined)return doc;
+    if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return doc;
     const {illustratedMaterial,...summary}=doc;
     return hasIllustratedVersion(doc)
       ? {...summary,illustratedRef:{id:doc.id,version:illustratedMaterial!.version!}}
@@ -197,5 +198,14 @@ export function techBaseIllustratedVersionForRoles(roles: readonly string[], aud
   if(!doc||!hasIllustratedVersion(doc)||doc.illustratedMaterial?.version!==version)return null;
   // Never guess a nearby revision or a version for a different audience.
   const {title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial}=doc;
-  return {id,version,audience,title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial};
+  const {relatedDtc:_,...material}=illustratedMaterial;
+  return {id,version,audience,title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial:material};
+}
+
+export function techBaseDtcLinkCandidates(roles: readonly string[], audience: TechAudience) {
+  return techBaseForRoles(roles,audience).flatMap(doc=>{
+    const material=doc.illustratedMaterial;
+    if(!hasIllustratedVersion(doc)||!material?.version||!material.relatedDtc?.length)return [];
+    return [{doc,version:material.version,bindings:material.relatedDtc}];
+  });
 }
