@@ -1,0 +1,44 @@
+import {useId,useState} from 'react';
+import {ApiError,get} from '../api.ts';
+import {usePrivateRead} from './privateRead20261124.ts';
+import {techMaterialPath} from './techMaterialVersion.tsx';
+
+type MaterialRef={id:string;version:string;title:string;system:string};
+type ContextResponse={id:string;context:{make:string;model:string;year:number}|null;materials:MaterialRef[]};
+export function OrderTechBaseContext({orderId}:{orderId:string}){
+ const [open,setOpen]=useState(false);
+ const id=useId();
+ return <section className="stack" aria-label="ТехБаза по заявке">
+   <button type="button" className="btn ghost small" aria-expanded={open} aria-controls={id}
+     onClick={()=>setOpen(!open)}>{open?'Скрыть материалы по заявке':'Материалы по машине из заявки'}</button>
+   <div id={id} hidden={!open}>{open&&<ReadContext orderId={orderId}/>}</div>
+ </section>;
+}
+function ReadContext({orderId}:{orderId:string}){
+ const read=usePrivateRead(async()=>{
+   try{
+     const r=await get<ContextResponse>('/api/techbase/orders/'+encodeURIComponent(orderId)+'/materials');
+     if(!r||r.id!==orderId||!Array.isArray(r.materials)||r.materials.length>20||
+        (r.context!==null&&(!r.context||typeof r.context.make!=='string'||typeof r.context.model!=='string'||!Number.isInteger(r.context.year)))||
+        !r.materials.every(x=>x&&typeof x.title==='string'&&typeof x.system==='string'&&techMaterialPath('master',x.id,x.version)))
+       throw new Error('Invalid order material response');
+     return {r,unavailable:false};
+   }catch(error){
+     if(error instanceof ApiError&&[401,403,404].includes(error.status))return {r:null,unavailable:true};
+     throw error;
+   }
+ },orderId,e=>(e.type==='order'&&e.orderId===orderId)||e.type==='connection_restored'&&!!e.reconnected);
+ const r=read.data?.r;
+ return <div className="stack">
+   {read.loading?<p role="status">Проверяем машину из этой заявки…</p>
+     :read.error?<><p role="status">Не удалось подтвердить материалы для заявки.</p>
+       <button type="button" className="btn ghost small" onClick={()=>void read.reload()}>Повторить проверку материалов</button></>
+     :read.data?.unavailable?<p role="status">Материалы по этой заявке недоступны.</p>
+     :!r?.context?<p role="status">В заявке не подтверждены марка, модель и год. Можно открыть общий справочник.</p>
+     :<><b>{r.context.make} · {r.context.model} · {r.context.year}</b>
+       <span className="note">Справка по модели. Совместимость по VIN и ЭБУ не подтверждается этим подбором.</span>
+       {r.materials.length?r.materials.map(m=><a className="linkrow" key={m.id+':'+m.version}
+         href={techMaterialPath('master',m.id,m.version)!}>{m.title} · {m.system} · {m.version} →</a>)
+         :<p role="status">Нет подтверждённых материалов для этой машины и вида работы.</p>}</>}
+ </div>;
+}

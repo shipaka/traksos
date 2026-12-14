@@ -1,5 +1,5 @@
 import type { Queryable } from '../db/index.ts';
-import { techBaseAudience, techBaseDtcLinkCandidates, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
+import { techBaseAudience, techBaseDtcLinkCandidates, techBaseIllustratedVersionForRoles, techBaseModelReferencesForOrder } from '../domain/techbase.ts';
 import { readPublishedDtc, matchesDtcSearchAssociation, matchesVehicle, type DtcSearchScope, type DtcKey } from '../domain/sharedDtcCatalog.ts';
 import { bad, forbidden, notFound, type Router, type AuthedCtx } from './router.ts';
 import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
@@ -110,7 +110,28 @@ export async function readTechMaterialDtc(db:Queryable,roles:string[],id:string,
   return {id,version,audience,codes};
 }
 
+type OrderScope={id:string;brand:string|null;model:string|null;year:number|null;service:string};
+export async function readOrderTechBase(db:Queryable,userId:string,id:string){
+  if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))
+    throw notFound('Контекст заявки недоступен');
+  // One scoped SELECT: current assignment, current role profile and the
+  // order's saved vehicle fields. A changed garage is not the order itself.
+  const row=await db.one<OrderScope>(
+    `select o.id,o.brand,o.model,o.year,o.service from orders o
+       join performer_profiles p on p.user_id=o.performer_id
+      where o.id=$1 and o.performer_id=$2 and o.status in ('arrived','working')
+        and p.kind='master' and o.service not in ('tow','consult') and o.service=any(p.specialties)
+        and not exists (select 1 from order_unilateral_closures u
+           where u.order_id=o.id and u.status in ('pending_client','disputed'))`,[id,userId]);
+  if(!row)throw notFound('Контекст заявки недоступен');
+  const brand=row.brand?.trim()??'',model=row.model?.trim()??'',year=row.year;
+  const context=brand&&model&&typeof year==='number'&&Number.isInteger(year)&&year>=1900&&year<=2100
+    ?{make:brand,model,year}:null;
+  return {id:row.id,context,materials:context?techBaseModelReferencesForOrder(context.make,context.model,context.year,row.service):[]};
+}
+
 export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
+  r.get('/api/techbase/orders/:id/materials',['master'],(c:AuthedCtx)=>readOrderTechBase(db,c.user.id,c.params.id));
   r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query));
   r.get('/api/techbase/materials/:id/:version/codes',true,(c:AuthedCtx)=>
     readTechMaterialDtc(db,c.user.roles,c.params.id,c.params.version,c.query));
