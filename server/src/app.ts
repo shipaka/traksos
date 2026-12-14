@@ -27,7 +27,7 @@ import { SANDBOX_ROLES, issueSandboxTicket, exchangeSandboxTicket, switchSandbox
 import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sandboxCompatibility.ts';
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
-import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
+import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from './domain/techbase.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { registerMiniRepairReviewRoutes } from './http/miniRepairReviewRoutes.ts';
 import { registerMiniRepairDownloadRoutes } from './http/miniRepairDownloadRoutes.ts';
@@ -267,7 +267,16 @@ export function createApp(d: Deps) {
       throw bad('audience', 'Неизвестный раздел ТехБазы');
     if (requested && !allowed.includes(requested as 'driver' | 'master'))
       throw forbidden();
-    return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined) };
+    return { audiences: allowed, documents: techBaseDirectoryForRoles(c.user.roles, requested ?? undefined) };
+  });
+  r.get('/api/techbase/materials/:id/:version', true, (c: AuthedCtx) => {
+    const audience=parse(z.enum(['driver','master']),c.query.get('audience'));
+    if(!techBaseAudience(c.user.roles).includes(audience))throw forbidden();
+    const id=parse(z.string().regex(/^[a-z0-9][a-z0-9-]{0,95}$/),c.params.id);
+    const version=parse(z.string().regex(/^r[1-9][0-9]{0,5}$/),c.params.version);
+    const material=techBaseIllustratedVersionForRoles(c.user.roles,audience,id,version);
+    if(!material)throw notFound('Материал этой версии недоступен');
+    return material;
   });
   registerTechBaseDtcRoutes(r,d.db);
   registerMiniRepairReviewRoutes(r);

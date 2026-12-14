@@ -3,6 +3,7 @@ import { get,getSessionEpoch } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } from './techMaterialFigure.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
+import { techMaterialPath } from './techMaterialVersion.tsx';
 import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
 
 type Audience = 'driver' | 'master';
@@ -11,7 +12,7 @@ type TechDoc = {
   vehicleMake:string|null; models:string[]; modelYearFrom?:number; modelYearTo?:number; componentMake:string|null;
   system:string; type:string; language:string; source:string; url:string;
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
-  warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial;
+  warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
@@ -390,7 +391,10 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>
-        {validIllustratedMaterial(d.illustratedMaterial)&&<TechMaterialFigure material={d.illustratedMaterial} />}
+        {d.illustratedRef?.id===d.id&&techMaterialPath(audience,d.id,d.illustratedRef.version)
+          ? <a className="btn ghost small" aria-label={'Открыть иллюстрацию: '+d.title}
+              href={techMaterialPath(audience,d.id,d.illustratedRef.version)!}>Открыть иллюстрацию</a>
+          : validIllustratedMaterial(d.illustratedMaterial)&&<TechMaterialFigure material={d.illustratedMaterial} />}
         <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>
       </article>)}
         </div>
