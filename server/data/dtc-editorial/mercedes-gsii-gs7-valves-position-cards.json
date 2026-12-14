@@ -1403,20 +1403,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MKUE1 / MKUB1. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не замыкать общую обратную цепь напрямую на массу.",
+          "location": "Общая обратная цепь группы 370x: первая линия сцепления, MKUE1 (Y39.3) и MKUB1 (Y39.1). Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. Не объединять с линией 2 (390x).",
+          "checks": "Сохранить полный отчёт GS, статус 3703 и сопряжённые индивидуальные коды 3520/3522/3524, 3620/3622/3624, если есть. При совпадении событий сначала проверить общий участок 370x. Не объединять с линией 2 (390x). Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий разъём и подтверждённые соединения на ослабление контактов, коррозию и повреждение жил. При отключённом питании и штатном разъединении проверить целостность общего участка по схеме, затем отдельных ветвей. Не считать одновременные ошибки доказательством отказа всех катушек. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MKUE1 / MKUB1. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not jumper the shared return directly to ground.",
+          "location": "Shared return group 370x: clutch line 1, MKUE1 (Y39.3) and MKUB1 (Y39.1). Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. Do not combine with line 2 (390x).",
+          "checks": "Save full GS scan, 3703 status and accompanying individual codes 3520/3522/3524, 3620/3622/3624 if present. For coincident events prioritize common section 370x. Do not combine with line 2 (390x). Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect common connector and verified junctions for loose terminals, corrosion and conductor damage. With power isolated and connectors disconnected per procedure, check continuity of common section then individual branches using diagram. Simultaneous codes do not prove all coils failed. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1436,20 +1436,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MKUE1 / MKUB1. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не замыкать общую обратную цепь напрямую на массу.",
+          "location": "Общая обратная цепь группы 370x: первая линия сцепления, MKUE1 (Y39.3) и MKUB1 (Y39.1). Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. Не объединять с линией 2 (390x).",
+          "checks": "Сохранить полный отчёт GS, статус 3704 и сопряжённые индивидуальные коды 3520/3522/3524, 3620/3622/3624, если есть. При совпадении событий сначала проверить общий участок 370x. Не объединять с линией 2 (390x). Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий жгут в местах крепления и перетирания. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой; отличить штатный возврат от КЗ. Затем локализовать затронутую ветвь по схеме. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MKUE1 / MKUB1. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not jumper the shared return directly to ground.",
+          "location": "Shared return group 370x: clutch line 1, MKUE1 (Y39.3) and MKUB1 (Y39.1). Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. Do not combine with line 2 (390x).",
+          "checks": "Save full GS scan, 3704 status and accompanying individual codes 3520/3522/3524, 3620/3622/3624 if present. For coincident events prioritize common section 370x. Do not combine with line 2 (390x). Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect shared harness at mounting and chafe points. With power isolated and connectors disconnected per procedure, test unintended ground contact on identified conductor; distinguish intended return from short. Then localize affected branch using drawing. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1469,20 +1469,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MKUE1 / MKUB1. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не замыкать общую обратную цепь напрямую на массу.",
+          "location": "Общая обратная цепь группы 370x: первая линия сцепления, MKUE1 (Y39.3) и MKUB1 (Y39.1). Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. Не объединять с линией 2 (390x).",
+          "checks": "Сохранить полный отчёт GS, статус 3705 и сопряжённые индивидуальные коды 3520/3522/3524, 3620/3622/3624, если есть. При совпадении событий сначала проверить общий участок 370x. Не объединять с линией 2 (390x). Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий жгут рядом с питающими цепями и разъёмы на загрязнение. При отключённом питании и штатном разъединении проверить непредусмотренную связь общего проводника с питающей цепью, затем локализовать участок по схеме. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MKUE1 / MKUB1. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not jumper the shared return directly to ground.",
+          "location": "Shared return group 370x: clutch line 1, MKUE1 (Y39.3) and MKUB1 (Y39.1). Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. Do not combine with line 2 (390x).",
+          "checks": "Save full GS scan, 3705 status and accompanying individual codes 3520/3522/3524, 3620/3622/3624 if present. For coincident events prioritize common section 370x. Do not combine with line 2 (390x). Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect shared harness alongside supply circuits and connectors for contamination. With power isolated and connectors disconnected per procedure, test unintended connection from common conductor to supply, then localize section using drawing. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1502,20 +1502,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. MG1/MG2 в перечень 38xx не включены.",
+          "location": "Общая обратная цепь группы 380x: клапаны MS1/MS2, MR1/MR2, MGE/MUE и MGB/MUB. Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. MG1/MG2 не перечислены в документированной группе 380x; не присоединять их к этой ветви без схемы.",
+          "checks": "Сохранить полный отчёт GS, статус 3803 и сопряжённые индивидуальные коды 3020–3025, 3120–3125, 3220–3225, 3420–3425, если есть. При совпадении событий сначала проверить общий участок 380x. MG1/MG2 не перечислены в документированной группе 380x; не присоединять их к этой ветви без схемы. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий разъём и подтверждённые соединения на ослабление контактов, коррозию и повреждение жил. При отключённом питании и штатном разъединении проверить целостность общего участка по схеме, затем отдельных ветвей. Не считать одновременные ошибки доказательством отказа всех катушек. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. MG1/MG2 are not listed in this return group.",
+          "location": "Shared return group 380x: valves MS1/MS2, MR1/MR2, MGE/MUE and MGB/MUB. Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. MG1/MG2 are not listed in documented group 380x; do not assign them to this branch without the applicable drawing.",
+          "checks": "Save full GS scan, 3803 status and accompanying individual codes 3020–3025, 3120–3125, 3220–3225, 3420–3425 if present. For coincident events prioritize common section 380x. MG1/MG2 are not listed in documented group 380x; do not assign them to this branch without the applicable drawing. Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect common connector and verified junctions for loose terminals, corrosion and conductor damage. With power isolated and connectors disconnected per procedure, check continuity of common section then individual branches using diagram. Simultaneous codes do not prove all coils failed. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1535,20 +1535,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. MG1/MG2 в перечень 38xx не включены.",
+          "location": "Общая обратная цепь группы 380x: клапаны MS1/MS2, MR1/MR2, MGE/MUE и MGB/MUB. Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. MG1/MG2 не перечислены в документированной группе 380x; не присоединять их к этой ветви без схемы.",
+          "checks": "Сохранить полный отчёт GS, статус 3804 и сопряжённые индивидуальные коды 3020–3025, 3120–3125, 3220–3225, 3420–3425, если есть. При совпадении событий сначала проверить общий участок 380x. MG1/MG2 не перечислены в документированной группе 380x; не присоединять их к этой ветви без схемы. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий жгут в местах крепления и перетирания. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой; отличить штатный возврат от КЗ. Затем локализовать затронутую ветвь по схеме. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. MG1/MG2 are not listed in this return group.",
+          "location": "Shared return group 380x: valves MS1/MS2, MR1/MR2, MGE/MUE and MGB/MUB. Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. MG1/MG2 are not listed in documented group 380x; do not assign them to this branch without the applicable drawing.",
+          "checks": "Save full GS scan, 3804 status and accompanying individual codes 3020–3025, 3120–3125, 3220–3225, 3420–3425 if present. For coincident events prioritize common section 380x. MG1/MG2 are not listed in documented group 380x; do not assign them to this branch without the applicable drawing. Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect shared harness at mounting and chafe points. With power isolated and connectors disconnected per procedure, test unintended ground contact on identified conductor; distinguish intended return from short. Then localize affected branch using drawing. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1568,20 +1568,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. MG1/MG2 в перечень 38xx не включены.",
+          "location": "Общая обратная цепь группы 380x: клапаны MS1/MS2, MR1/MR2, MGE/MUE и MGB/MUB. Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. MG1/MG2 не перечислены в документированной группе 380x; не присоединять их к этой ветви без схемы.",
+          "checks": "Сохранить полный отчёт GS, статус 3805 и сопряжённые индивидуальные коды 3020–3025, 3120–3125, 3220–3225, 3420–3425, если есть. При совпадении событий сначала проверить общий участок 380x. MG1/MG2 не перечислены в документированной группе 380x; не присоединять их к этой ветви без схемы. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий жгут рядом с питающими цепями и разъёмы на загрязнение. При отключённом питании и штатном разъединении проверить непредусмотренную связь общего проводника с питающей цепью, затем локализовать участок по схеме. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MS1 / MS2 / MR1 / MR2 / MGE / MUE / MGB / MUB. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. MG1/MG2 are not listed in this return group.",
+          "location": "Shared return group 380x: valves MS1/MS2, MR1/MR2, MGE/MUE and MGB/MUB. Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. MG1/MG2 are not listed in documented group 380x; do not assign them to this branch without the applicable drawing.",
+          "checks": "Save full GS scan, 3805 status and accompanying individual codes 3020–3025, 3120–3125, 3220–3225, 3420–3425 if present. For coincident events prioritize common section 380x. MG1/MG2 are not listed in documented group 380x; do not assign them to this branch without the applicable drawing. Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect shared harness alongside supply circuits and connectors for contamination. With power isolated and connectors disconnected per procedure, test unintended connection from common conductor to supply, then localize section using drawing. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1601,20 +1601,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MKUE2 / MKUB2. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не замыкать общую обратную цепь напрямую на массу.",
+          "location": "Общая обратная цепь группы 390x: вторая линия сцепления, MKUE2 (Y39.4) и MKUB2 (Y39.2). Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. Не объединять с линией 1 (370x).",
+          "checks": "Сохранить полный отчёт GS, статус 3903 и сопряжённые индивидуальные коды 3521/3523/3525, 3621/3623/3625, если есть. При совпадении событий сначала проверить общий участок 390x. Не объединять с линией 1 (370x). Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий разъём и подтверждённые соединения на ослабление контактов, коррозию и повреждение жил. При отключённом питании и штатном разъединении проверить целостность общего участка по схеме, затем отдельных ветвей. Не считать одновременные ошибки доказательством отказа всех катушек. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MKUE2 / MKUB2. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not jumper the shared return directly to ground.",
+          "location": "Shared return group 390x: clutch line 2, MKUE2 (Y39.4) and MKUB2 (Y39.2). Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. Do not combine with line 1 (370x).",
+          "checks": "Save full GS scan, 3903 status and accompanying individual codes 3521/3523/3525, 3621/3623/3625 if present. For coincident events prioritize common section 390x. Do not combine with line 1 (370x). Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect common connector and verified junctions for loose terminals, corrosion and conductor damage. With power isolated and connectors disconnected per procedure, check continuity of common section then individual branches using diagram. Simultaneous codes do not prove all coils failed. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1634,20 +1634,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MKUE2 / MKUB2. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не замыкать общую обратную цепь напрямую на массу.",
+          "location": "Общая обратная цепь группы 390x: вторая линия сцепления, MKUE2 (Y39.4) и MKUB2 (Y39.2). Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. Не объединять с линией 1 (370x).",
+          "checks": "Сохранить полный отчёт GS, статус 3904 и сопряжённые индивидуальные коды 3521/3523/3525, 3621/3623/3625, если есть. При совпадении событий сначала проверить общий участок 390x. Не объединять с линией 1 (370x). Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий жгут в местах крепления и перетирания. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой; отличить штатный возврат от КЗ. Затем локализовать затронутую ветвь по схеме. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MKUE2 / MKUB2. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not jumper the shared return directly to ground.",
+          "location": "Shared return group 390x: clutch line 2, MKUE2 (Y39.4) and MKUB2 (Y39.2). Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. Do not combine with line 1 (370x).",
+          "checks": "Save full GS scan, 3904 status and accompanying individual codes 3521/3523/3525, 3621/3623/3625 if present. For coincident events prioritize common section 390x. Do not combine with line 1 (370x). Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect shared harness at mounting and chafe points. With power isolated and connectors disconnected per procedure, test unintended ground contact on identified conductor; distinguish intended return from short. Then localize affected branch using drawing. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1667,20 +1667,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "Код относится к общей обратной цепи для MKUE2 / MKUB2. Это не диагноз одного клапана.",
-          "location": "Группировка по таблице AD00.19-N-9012GA, не идентификация контакта или массы кузова.",
-          "checks": "Сопоставить индивидуальные DTC этой группы; общий участок проверять по штатной схеме: зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не замыкать общую обратную цепь напрямую на массу.",
+          "location": "Общая обратная цепь группы 390x: вторая линия сцепления, MKUE2 (Y39.4) и MKUB2 (Y39.2). Начать поиск с подтверждённых по штатной схеме общих разъёмов и участков жгута, затем ответвлений к отдельным клапанам. Точные контакты, точки соединений и цвета не подтверждены. Не объединять с линией 1 (370x).",
+          "checks": "Сохранить полный отчёт GS, статус 3905 и сопряжённые индивидуальные коды 3521/3523/3525, 3621/3623/3625, если есть. При совпадении событий сначала проверить общий участок 390x. Не объединять с линией 1 (370x). Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть общий жгут рядом с питающими цепями и разъёмы на загрязнение. При отключённом питании и штатном разъединении проверить непредусмотренную связь общего проводника с питающей цепью, затем локализовать участок по схеме. Не соединять общую обратную цепь напрямую с массой или плюсом. После устранения подтверждённого дефекта повторно считать ошибки; оставшиеся индивидуальные коды проверять отдельно.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: три группы кодов общей обратной цепи. Не монтажная схема."
+          "illustrations": "gsii-7155-return-groups.svg — три группы общей обратной цепи; функциональная карта кодов, не схема проводки или расположения точек соединений."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "This code applies to the shared return for MKUE2 / MKUB2. It does not identify a failed individual valve.",
-          "location": "Grouping from AD00.19-N-9012GA; it does not identify a connector terminal or a body ground.",
-          "checks": "Correlate the individual DTCs within this group. Use the vehicle-specific diagram to check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not jumper the shared return directly to ground.",
+          "location": "Shared return group 390x: clutch line 2, MKUE2 (Y39.4) and MKUB2 (Y39.2). Start at common connectors and harness sections identified by the applicable drawing, then individual valve branches. Exact terminals, junctions and colors are unconfirmed. Do not combine with line 1 (370x).",
+          "checks": "Save full GS scan, 3905 status and accompanying individual codes 3521/3523/3525, 3621/3623/3625 if present. For coincident events prioritize common section 390x. Do not combine with line 1 (370x). Secure vehicle, prevent movement and safely isolate energy per procedure. Inspect shared harness alongside supply circuits and connectors for contamination. With power isolated and connectors disconnected per procedure, test unintended connection from common conductor to supply, then localize section using drawing. Do not bridge shared return directly to ground or positive. Rescan after confirmed repair; diagnose remaining individual codes separately.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-7155-return-groups.svg: three shared-return code groups. Not a wiring diagram."
+          "illustrations": "gsii-7155-return-groups.svg — three shared return groups; conceptual code map, not wiring or junction-location drawing."
         }
       }
     },
@@ -1700,20 +1700,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
-          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить положение делителя и сигнал B62 в уже сохранённом отчёте.",
+          "location": "B62 — канал обратной связи положения делителя в GS II. Искать датчик и соответствующий разъём в функциональной зоне механизма делителя по документации установленной КПП. Точное положение на корпусе, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 4040, записанное положение делителя и сопряжённые коды 3020–3025/3803–3805 при наличии. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и изолировать энергию по инструкции. Осмотреть разъём B62, проверить фиксацию контактов и целостность идентифицированных проводников при отключённом питании и штатном разъединении по схеме. Отличить дефект жгута от датчика; измерять датчик только по процедуре его типа. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод или разбирать пневмосистему под давлением по этой карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — функциональная карта B62 и клапанов MS1/MS2; gsii-splitter-admission-diagnostic.svg — матрица клапанных кодов. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare the splitter position and B62 signal in the saved report before replacing components.",
+          "location": "B62 — splitter position feedback channel in GS II. Identify sensor and corresponding connector in the splitter mechanism area using fitted transmission documentation. Exact mounting, sensor type, terminals and colors unconfirmed.",
+          "checks": "Save full GS scan, 4040 status, recorded splitter position and any 3020–3025/3803–3805. Confirm variant and sensor type. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect B62 connector, terminal retention and continuity of identified conductors with power isolated and connectors disconnected per drawing. Distinguish harness from sensor; test sensor only using its type-specific procedure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble pressurized pneumatic system based on this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — conceptual B62 and MS1/MS2 feedback map; gsii-splitter-admission-diagnostic.svg — valve code matrix. Not installation or pinout drawings."
         }
       }
     },
@@ -1733,20 +1733,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
-          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить положение делителя и сигнал B62 в уже сохранённом отчёте.",
+          "location": "B62 — канал обратной связи положения делителя в GS II. Искать датчик и соответствующий разъём в функциональной зоне механизма делителя по документации установленной КПП. Точное положение на корпусе, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 4041, записанное положение делителя и сопряжённые коды 3020–3025/3803–3805 при наличии. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и изолировать энергию по инструкции. Осмотреть жгут B62 в местах крепления и рядом с корпусом. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной жилы с массой. Не принимать предусмотренный схемой возврат за КЗ. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод или разбирать пневмосистему под давлением по этой карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — функциональная карта B62 и клапанов MS1/MS2; gsii-splitter-admission-diagnostic.svg — матрица клапанных кодов. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare the splitter position and B62 signal in the saved report before replacing components.",
+          "location": "B62 — splitter position feedback channel in GS II. Identify sensor and corresponding connector in the splitter mechanism area using fitted transmission documentation. Exact mounting, sensor type, terminals and colors unconfirmed.",
+          "checks": "Save full GS scan, 4041 status, recorded splitter position and any 3020–3025/3803–3805. Confirm variant and sensor type. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect B62 harness at mounting and housing. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor. Do not mistake intended return for short. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble pressurized pneumatic system based on this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — conceptual B62 and MS1/MS2 feedback map; gsii-splitter-admission-diagnostic.svg — valve code matrix. Not installation or pinout drawings."
         }
       }
     },
@@ -1766,20 +1766,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
-          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить положение делителя и сигнал B62 в уже сохранённом отчёте.",
+          "location": "B62 — канал обратной связи положения делителя в GS II. Искать датчик и соответствующий разъём в функциональной зоне механизма делителя по документации установленной КПП. Точное положение на корпусе, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 4042, записанное положение делителя и сопряжённые коды 3020–3025/3803–3805 при наличии. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и изолировать энергию по инструкции. Осмотреть разъём B62 и жгут рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную связь с питающей цепью по схеме. Не подавать внешний плюс на датчик. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод или разбирать пневмосистему под давлением по этой карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — функциональная карта B62 и клапанов MS1/MS2; gsii-splitter-admission-diagnostic.svg — матрица клапанных кодов. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare the splitter position and B62 signal in the saved report before replacing components.",
+          "location": "B62 — splitter position feedback channel in GS II. Identify sensor and corresponding connector in the splitter mechanism area using fitted transmission documentation. Exact mounting, sensor type, terminals and colors unconfirmed.",
+          "checks": "Save full GS scan, 4042 status, recorded splitter position and any 3020–3025/3803–3805. Confirm variant and sensor type. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect B62 connector and harness alongside supply circuits. With power isolated and connectors disconnected per procedure, check unintended supply contact using drawing. Do not apply external positive voltage to sensor. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble pressurized pneumatic system based on this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — conceptual B62 and MS1/MS2 feedback map; gsii-splitter-admission-diagnostic.svg — valve code matrix. Not installation or pinout drawings."
         }
       }
     },
@@ -1799,20 +1799,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
-          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить положение делителя и сигнал B62. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "location": "B62 — канал обратной связи положения делителя в GS II. Искать датчик и соответствующий разъём в функциональной зоне механизма делителя по документации установленной КПП. Точное положение на корпусе, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 4043, записанное положение делителя и сопряжённые коды 3020–3025/3803–3805 при наличии. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и изолировать энергию по инструкции. Сопоставить записанные заданное и фактическое положения делителя, фазу переключения, 4040–4042 и клапанные ошибки 302x. Сначала исключить электрические дефекты, затем по OEM оценить обратную связь и работу механизма; функциональный код не доказывает неисправность самого датчика. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод или разбирать пневмосистему под давлением по этой карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — функциональная карта B62 и клапанов MS1/MS2; gsii-splitter-admission-diagnostic.svg — матрица клапанных кодов. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare the splitter position and B62 signal in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "location": "B62 — splitter position feedback channel in GS II. Identify sensor and corresponding connector in the splitter mechanism area using fitted transmission documentation. Exact mounting, sensor type, terminals and colors unconfirmed.",
+          "checks": "Save full GS scan, 4043 status, recorded splitter position and any 3020–3025/3803–3805. Confirm variant and sensor type. Secure vehicle, prevent movement and isolate energy per approved procedure. Compare recorded commanded/actual splitter position, shift phase, 4040–4042 and 302x valve faults. Exclude electrical defects first, then assess feedback and mechanism per OEM; functional fault does not prove sensor failure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble pressurized pneumatic system based on this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — conceptual B62 and MS1/MS2 feedback map; gsii-splitter-admission-diagnostic.svg — valve code matrix. Not installation or pinout drawings."
         }
       }
     },
@@ -1832,20 +1832,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
-          "location": "B62 · положение делителя по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить положение делителя и сигнал B62. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "location": "B62 — канал обратной связи положения делителя в GS II. Искать датчик и соответствующий разъём в функциональной зоне механизма делителя по документации установленной КПП. Точное положение на корпусе, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 4044, записанное положение делителя и сопряжённые коды 3020–3025/3803–3805 при наличии. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и изолировать энергию по инструкции. Сохранить фактическое значение B62, единицы и условия регистрации. Сверить тип датчика, калибровку и допустимый диапазон по документации установленной КПП; проверить цепь и связь показания с положением механизма. Не применять универсальные пределы и не сбрасывать обученные значения без подтверждения причины. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод или разбирать пневмосистему под давлением по этой карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — функциональная карта B62 и клапанов MS1/MS2; gsii-splitter-admission-diagnostic.svg — матрица клапанных кодов. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B62 · splitter position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare the splitter position and B62 signal in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "location": "B62 — splitter position feedback channel in GS II. Identify sensor and corresponding connector in the splitter mechanism area using fitted transmission documentation. Exact mounting, sensor type, terminals and colors unconfirmed.",
+          "checks": "Save full GS scan, 4044 status, recorded splitter position and any 3020–3025/3803–3805. Confirm variant and sensor type. Secure vehicle, prevent movement and isolate energy per approved procedure. Save actual B62 value, units and event conditions. Confirm sensor type, calibration and permissible range using fitted transmission documentation; assess circuit and relationship to mechanism position. Do not use generic thresholds or reset learned values before identifying cause. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble pressurized pneumatic system based on this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-splitter-position-diagnostic.svg — conceptual B62 and MS1/MS2 feedback map; gsii-splitter-admission-diagnostic.svg — valve code matrix. Not installation or pinout drawings."
         }
       }
     },
