@@ -124,8 +124,9 @@ def main():
         adb("shell", "settings", "put", "system", "font_scale", "1.0")
         launch()
         completed.append(save(output, "01-home", "Подключение", "База ошибок",
-                              "Справочники", "VCI", "ECU",
-                              forbidden=("Общая диагностика", "Параметры", "Отчёты")))
+                              "Справочники", "Bluetooth", "Адаптер", "Блок машины",
+                              "Связь не подтверждена",
+                              forbidden=("VCI", "ECU", "Общая диагностика", "Параметры", "Отчёты")))
         tap("База ошибок")
         completed.append(save(output, "02-fault-database", "Коды грузовиков", "Коды прицепов"))
         tap("Коды грузовиков")
@@ -139,21 +140,37 @@ def main():
         back()
         wait_for("Подключение", "Справочники")
         tap("Справочники")
-        completed.append(save(output, "05-reference-home", "Разъёмы, кабели и подключение"))
-        reveal("Грузовики — артикулы ЭБУ")
-        completed.append(save(output, "05b-reference-parts", "Грузовики — артикулы ЭБУ"))
-        # Reopen the reference menu from its top before testing the guide.
+        guide = "Разъёмы, кабели и подключение"
+        parts = "Артикулы ЭБУ грузовиков"
+        extra = "Разъёмы и каталоги · ещё"
+        # The compact menu must not make an offline reference a flat list.
+        completed.append(save(output, "05-reference-home", "По машине", "По блоку управления",
+                              extra, forbidden=(guide, parts)))
+        tap("По машине")
+        completed.append(save(output, "05a-reference-by-vehicle", "Энциклопедия · по машинам"))
         back()
-        wait_for("Подключение")
-        tap("Справочники")
-        tap("Разъёмы, кабели и подключение")
+        wait_for("По машине", "По блоку управления")
+        tap("По блоку управления")
+        completed.append(save(output, "05b-reference-by-ecu", "Энциклопедия · по блокам"))
+        back()
+        wait_for("По машине", "По блоку управления")
+        tap(extra)
+        wait_for("Свернуть: разъёмы и каталоги")
+        reveal(parts)
+        completed.append(save(output, "05c-reference-parts", parts))
+        tap(guide)
         completed.append(save(output, "06-connection-guide", "Разъёмы и подключение", "Кабели по производителям"))
         back()
-        reveal("Грузовики — артикулы ЭБУ")
-        tap("Грузовики — артикулы ЭБУ")
+        # A dialog can be recreated on Back. Open the bounded disclosure only
+        # if it needs opening; never skip checking that the route links exist.
+        root, _ = wait_for("По машине", "По блоку управления")
+        if extra in labels(root):
+            tap(extra)
+        reveal(parts)
+        tap(parts)
         completed.append(save(output, "07-part-catalog", "Поиск по артикулу ЭБУ", "Артикул"))
         back()
-        reveal("Грузовики — артикулы ЭБУ")
+        wait_for("По машине", "По блоку управления")
         back()
         wait_for("Подключение")
         tap("История")
@@ -178,6 +195,7 @@ def main():
         adb("shell", "settings", "put", "system", "font_scale", "1.4")
         launch()
         completed.append(save(output, "12-home-narrow-large-font", "Подключение",
+                              "Bluetooth", "Адаптер", "Блок машины", "Связь не подтверждена",
                               "Главная", "Диагностика", "История", "Настройки"))
         reveal("База ошибок")
         completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))

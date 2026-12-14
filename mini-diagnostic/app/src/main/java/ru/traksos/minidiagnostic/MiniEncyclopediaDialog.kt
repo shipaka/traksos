@@ -23,14 +23,14 @@ internal fun MiniEncyclopediaDialog(byVehicle:Boolean,onClose:()->Unit){
             if(selectedKind==VehicleKind.TRUCK)TruckCatalog.candidates.map{it.maker}
             else MiniTrailerModelCatalog.makes.map{it.maker}
         }
-        MiniSelectionDialog("Выберите марку",makers,null,{it},
+        MiniSelectionDialog(selectedKind.title+" · марка",makers,null,{it},
             onSelect={maker=it;model=null},onClose={kind=null})
     }else if(selectedModel==null){
         val models=remember(selectedKind,selectedMaker){
             if(selectedKind==VehicleKind.TRUCK)TruckCatalog.candidates.firstOrNull{it.maker==selectedMaker}?.families.orEmpty()
             else MiniTrailerModelCatalog.makes.firstOrNull{it.maker==selectedMaker}?.models.orEmpty()
         }
-        MiniSelectionDialog(selectedMaker+" · модели",models,null,{it},
+        MiniSelectionDialog(selectedKind.title+" › "+selectedMaker+" · модель",models,null,{it},
             onSelect={model=it},onClose={maker=null})
     }else{
         MiniModelWorkshopDialog(selectedKind,selectedMaker,selectedModel,TruckSystem.UNKNOWN){model=null}
