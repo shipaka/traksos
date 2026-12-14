@@ -14,6 +14,13 @@ const garageLabel=(vehicle:GarageVehicle)=>[vehicle.brand,vehicle.model,vehicle.
 const trailerLabel=(trailer:Trailer)=>'Прицеп · '+garageLabel(trailer)+(trailer.archived_at?' (архив)':'');
 type Report={id:string,observed_at:string,received_at:string,garage_vehicle_id:string|null,garage_trailer_id:string|null,diagnostic_order_id:string|null,shared:boolean,payload:{observedAt:number,kind:string,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,route:string,origin:string,outcome:string,details:string[],diagnosticEvidence?:unknown,apkVersion:number,location:Point|null}};
 type GarageStatus='loading'|'ready'|'error';
+type GaragePage={items:GarageVehicle[];nextOffset?:number|null};
+const garageUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function garagePageOffset(page:GaragePage,offset:number){
+  if(page.nextOffset==null)return null;
+  if(page.nextOffset!==offset+100)throw new Error('Invalid Mini garage cursor');
+  return page.nextOffset;
+}
 type Cursor={beforeAt:string,beforeId:string};
 type RetryKind='subscription'|'vehicles'|'trailers'|'history';
 type RetryIntent={source:HTMLButtonElement;handoff:boolean};
@@ -66,6 +73,10 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [trailers,setTrailers]=useState<Trailer[]>([]);
   const [vehicleStatus,setVehicleStatus]=useState<GarageStatus>('loading'),[trailerStatus,setTrailerStatus]=useState<GarageStatus>('loading');
   const garageBusy=vehicleStatus==='loading'||trailerStatus==='loading';
+  const [garageNext,setGarageNext]=useState<number|null>(null);
+  const [garageMoreBusy,setGarageMoreBusy]=useState(false),[garageMoreError,setGarageMoreError]=useState('');
+  const garageMoreLock=useRef(false);
+  const garageMoreButton=useRef<HTMLButtonElement>(null);
   const [historyRefresh,setHistoryRefresh]=useState({pending:false,revision:0});
   const fullRefreshLock=useRef(false);
   const [historyBusy,setHistoryBusy]=useState(false),[historyError,setHistoryError]=useState(''),[historyLoaded,setHistoryLoaded]=useState(false),[failedCursor,setFailedCursor]=useState<Cursor|null>(null);
@@ -94,18 +105,60 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     const setStatus=isTrailer?setTrailerStatus:setVehicleStatus;
     const n=++seq.current;
     setStatus('loading');
+    if(!isTrailer){setGarageNext(null);setGarageMoreError('');}
     try{
-      const data=await api<{items:Trailer[]}>('GET',isTrailer?'/api/me/mini-trailers':'/api/me/mini-garage');
-      if(!Array.isArray(data?.items))throw new Error('Invalid Mini garage response');
+      if(isTrailer){
+        const data=await api<{items:Trailer[]}>('GET','/api/me/mini-trailers');
+        if(!Array.isArray(data?.items))throw new Error('Invalid Mini trailer response');
+        if(alive.current&&n===seq.current){setTrailers(data.items);setStatus('ready');}
+        return;
+      }
+      const page=await api<GaragePage>('GET','/api/me/mini-garage');
+      if(!Array.isArray(page?.items))throw new Error('Invalid Mini garage response');
+      const nextOffset=garagePageOffset(page,0);
+      let items=page.items;
+      const selected=filterRef.current;
+      if(nextOffset!==null&&garageUuid.test(selected)&&!items.some(v=>v.id===selected)){
+        try{
+          const exact=await api<GaragePage>('GET','/api/me/mini-garage?vehicleId='+encodeURIComponent(selected));
+          if(!Array.isArray(exact?.items)||exact.items.length!==1||exact.items[0]?.id!==selected)
+            throw new Error('Invalid exact Mini garage response');
+          items=[...items,exact.items[0]];
+        }catch(error){
+          if(!(error instanceof ApiError&&error.status===404))throw error;
+        }
+      }
       if(alive.current&&n===seq.current){
-        if(isTrailer)setTrailers(data.items);else setVehicles(data.items);
-        setStatus('ready');
+        setVehicles(items);setGarageNext(nextOffset);setStatus('ready');
       }
     }catch{
       if(alive.current&&n===seq.current){
         if(isTrailer)setTrailers([]);else setVehicles([]);
         setStatus('error');
       }
+    }
+  }
+  async function moreGarage(){
+    if(garageNext===null||vehicleStatus!=='ready'||garageMoreLock.current)return;
+    const seq=vehicleSeq.current,offset=garageNext;
+    garageMoreLock.current=true;setGarageMoreBusy(true);setGarageMoreError('');
+    try{
+      const page=await api<GaragePage>('GET','/api/me/mini-garage?offset='+offset);
+      if(!Array.isArray(page?.items))throw new Error('Invalid Mini garage page');
+      const nextOffset=garagePageOffset(page,offset);
+      if(alive.current&&seq===vehicleSeq.current){
+        const moveFocus=nextOffset===null&&document.activeElement===garageMoreButton.current;
+        setVehicles(old=>[...new Map([...old,...page.items].map(v=>[v.id,v])).values()]);
+        setGarageNext(nextOffset);
+        if(moveFocus)requestAnimationFrame(()=>{
+          if(alive.current&&document.activeElement===document.body)garageFilter.current?.focus();
+        });
+      }
+    }catch{
+      if(alive.current&&seq===vehicleSeq.current)setGarageMoreError('Не удалось загрузить следующую страницу гаража.');
+    }finally{
+      garageMoreLock.current=false;
+      if(alive.current)setGarageMoreBusy(false);
     }
   }
   function refreshAllGarage(){return Promise.all([refreshGarage('vehicle'),refreshGarage('trailer')]);}
@@ -160,7 +213,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     });
   }
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
-    <button className="btn ghost" disabled={busy||subBusy||garageBusy||historyBusy||historyRefresh.pending} onClick={refreshSubscriptionAndHistory}>Обновить подписку и мои диагностики</button><p className="note">Полученные сводки мастеров обновляются отдельно в своём разделе.</p>
+    <button className="btn ghost" disabled={busy||subBusy||garageBusy||garageMoreBusy||historyBusy||historyRefresh.pending} onClick={refreshSubscriptionAndHistory}>Обновить подписку и мои диагностики</button><p className="note">Полученные сводки мастеров обновляются отдельно в своём разделе.</p>
     {(vehicleStatus==='error'||vehicleRetry)&&<div role={vehicleRetry?'status':'alert'} className="banner warn stack">
       {vehicleRetry?'Перечитываем список машин…':'Не удалось загрузить машины.'}
       <button type="button" className="btn ghost small" aria-disabled={vehicleRetry}
@@ -181,7 +234,9 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     <section aria-labelledby="mini-private-history"><h2 id="mini-private-history" ref={historyHeading} tabIndex={-1}>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
     {garageBusy&&<p role="status">Проверяем технику из гаража…</p>}
     {scope==='unavailable'&&<p role="alert">Эта техника недоступна. Выберите другую технику или явно откройте всю историю.</p>}
-    <label className="stack" style={{minWidth:0}}>Техника из гаража <select ref={garageFilter} className="field" style={{minWidth:0,maxWidth:"100%",width:"100%",boxSizing:"border-box",minHeight:44}} value={vehicleId} disabled={busy||historyBusy} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{garageLabel(v)}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{trailerLabel(t)}</option>)}</select></label>
+    <label className="stack" style={{minWidth:0}}>Техника из гаража <select ref={garageFilter} className="field" style={{minWidth:0,maxWidth:"100%",width:"100%",boxSizing:"border-box",minHeight:44}} value={vehicleId} disabled={busy||historyBusy||vehicleStatus==='loading'} onChange={e=>changeFilter(e.target.value)}><option value="">Все диагностики</option>{vehicleId&&scope!=='confirmed'&&<option value={vehicleId} disabled>Выбранная техника не подтверждена</option>}{vehicles.map(v=><option key={v.id} value={v.id}>{garageLabel(v)}</option>)}{trailers.map(t=><option key={'trailer-'+t.id} value={'trailer-'+t.id}>{trailerLabel(t)}</option>)}</select></label>
+    {garageMoreError&&<p role="alert">{garageMoreError}</p>}
+    {garageNext!==null&&<button ref={garageMoreButton} type="button" className="btn ghost" aria-disabled={garageMoreBusy} onClick={()=>void moreGarage()}>{garageMoreBusy?'Загружаем технику…':garageMoreError?'Повторить загрузку техники':'Показать ещё технику'}</button>}
     {selectedLabel&&<p className="note mini-garage-selection" style={{margin:0,overflowWrap:'anywhere'}}>Выбрано: {selectedLabel}</p>}
     {allowed&&historyStatus==='loading'&&!historyRetry&&<p role="status">Загружаем историю диагностик…</p>}
     {allowed&&(historyError||historyRetry)&&<div role={historyRetry?'status':'alert'} className="stack">
