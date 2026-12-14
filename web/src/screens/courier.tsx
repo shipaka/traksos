@@ -10,7 +10,7 @@ import {addressMapLinks} from './destinationPoint.ts';
  * codes, locations, contact numbers, payments or customer receipt.
  */
 import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type RefObject} from 'react';
-import {get,put,post,onEvent} from '../api.ts';
+import {get,put,post,onEvent,ApiError} from '../api.ts';
 import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
 import {useReturnedQueueFocus,type QueueReturnFocus} from './partnerQueueNavigation20261210.tsx';
 import {rememberCourierQueueReturn,takeCourierQueueReturn} from '../courierQueueReturn20261213.ts';
@@ -263,8 +263,15 @@ export function CourierDelivery({id}:{id:string}){
   // and any late async GET response for that order.
   return <CourierDeliveryForJob key={(me?.id??'guest')+':'+id} id={id}/>;
 }
+type CourierDeliveryRead={kind:'found';job:CourierJob}|{kind:'unavailable'};
 function CourierDeliveryForJob({id}:{id:string}){
-  const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id]);
+  const d=useLoad<CourierDeliveryRead>(async()=>{
+    try{return {kind:'found',job:await get<CourierJob>('/api/courier/jobs/'+encodeURIComponent(id))};}
+    catch(e){
+      if(e instanceof ApiError&&(e.status===403||e.status===404))return {kind:'unavailable'};
+      throw e;
+    }
+  },[id]);
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
   const [stale,setStale]=useState(()=>!navigator.onLine);
@@ -279,7 +286,7 @@ function CourierDeliveryForJob({id}:{id:string}){
     try{do{refreshQueued.current=false;await d.reload();}while(alive.current&&refreshQueued.current);}
     finally{refreshLock.current=false;if(alive.current)setRefreshing(false);}
   };
-  const shopOrderId=d.data?.shopOrderId;
+  const shopOrderId=d.data?.kind==='found'?d.data.job.shopOrderId:undefined;
   useEffect(()=>onEvent(e=>{
     // A shop event identifies the order, not the courier delivery. A new
     // assignment on the same route must not lock this order's handoff form.
@@ -294,9 +301,10 @@ function CourierDeliveryForJob({id}:{id:string}){
     window.addEventListener('traksos-connection',connection);
     return ()=>{window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('traksos-connection',connection);};
   },[d.reload]);
-  useEffect(()=>{if(d.data&&!d.error&&navigator.onLine){staleRef.current=false;setStale(false);}},[d.data,d.error]);
-  const job=d.error?null:d.data;
-  const caseRetry=useDetailRetryFocus(id,refreshing,!!job,!!d.error);
+  useEffect(()=>{if(d.data?.kind==='found'&&!d.error&&navigator.onLine){staleRef.current=false;setStale(false);}},[d.data,d.error]);
+  const job=!d.error&&d.data?.kind==='found'?d.data.job:null;
+  const unavailable=!d.error&&d.data?.kind==='unavailable';
+  const caseRetry=useDetailRetryFocus(id,refreshing,!!job||unavailable,!!d.error);
   const next=job&&NEXT[job.status];
   const nav=job&&!stale&&!refreshing&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
@@ -310,7 +318,11 @@ function CourierDeliveryForJob({id}:{id:string}){
   };
   return <main className="courier-android courier-detail" aria-label="Карточка курьерской доставки">
     <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
-    {!job?<section className="courier-trip" role={d.error?'alert':'status'}>
+    {unavailable?<section className="courier-trip" aria-labelledby="courier-unavailable-title">
+      <h1 id="courier-unavailable-title" ref={caseRetry.title} tabIndex={-1}>Доставка больше недоступна</h1>
+      <p>Проверьте актуальные задания в своём списке доставок.</p>
+      <a className="courier-primary" href="#/courier/jobs">Открыть мои доставки</a>
+    </section>:!job?<section className="courier-trip" role={d.error?'alert':'status'}>
       <b>{d.error?'Не удалось обновить назначенную доставку':'Загружаем назначенную доставку…'}</b>
       {d.error&&<><button className="courier-primary" type="button" aria-disabled={refreshing} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
         if(refreshLock.current)return;
