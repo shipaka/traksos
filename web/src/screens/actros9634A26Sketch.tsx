@@ -38,8 +38,8 @@ export function Actros9634A26Sketch(){
      <path d="M156 70h70l-9 10h-53z" fill="#296568" fillOpacity=".55" stroke={plate} strokeWidth="2"/>
      <path d="M170 80v8m44-8v8" stroke={plate} strokeWidth="2"/>
      <ellipse cx={191} cy={108} rx="10" ry="10" fill="#33475e" stroke={crossbar} strokeWidth="2" strokeDasharray="3 3"/>
-     <rect x="182" y="113" width="18" height="10" rx="2" fill={focus} stroke="#1b222b" strokeWidth="1.6"/>
-     <path d="M220 72l24-20m-53 56l-44 17m53-7 47 15" stroke={focus} strokeWidth="1.4"/>
+     <circle cx={191} cy={108} r="5" fill={focus} stroke="#1b222b" strokeWidth="1.6"/>
+     <path d="M220 72l24-20m-58 58l-39 15m49-16 51 24" stroke={focus} strokeWidth="1.4"/>
      <Mark x={251} y={44} n={1}/><Mark x={137} y={130} n={2}/><Mark x={258} y={137} n={3}/>
     </svg>
    </div>
