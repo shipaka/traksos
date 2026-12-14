@@ -111,6 +111,22 @@ try{
      const r=e.getBoundingClientRect(),s=e.querySelector('span').getBoundingClientRect();
      return {documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,link:r.width,right:r.right,textRight:s.right};
    });
+   if(geometry.documentWidth!==width){
+    const panels=await desk.evaluate(e=>{
+     const root=document.documentElement;
+     const describe=el=>{
+      const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+      return {x:r.x,width:r.width,right:r.right,client:el.clientWidth,scroll:el.scrollWidth,
+       display:s.display,overflow:s.overflowX,min:s.minWidth,compact:el.hasAttribute('data-compact')};
+     };
+     const info={viewportClient:root.clientWidth,desk:describe(e)};
+     for(const selector of ['.dispatcher-table-wrap','.dispatcher-table-scroll','.dispatcher-table']){
+      const p=e.querySelector(selector);if(p)info[selector]=describe(p);
+     }
+     return info;
+    });
+    console.error('Dispatcher measured content track and viewport',JSON.stringify(panels));
+   }
    assert.equal(geometry.documentWidth,width,JSON.stringify(geometry));
    assert.ok(geometry.textRight<=geometry.right+1&&geometry.right<=width+1,JSON.stringify(geometry));
    if(out&&[568,1440].includes(width)){await learn.evaluate(e=>e.scrollIntoView({block:'center'}));await p.screenshot({path:out+'/'+width+'-history.jpg',quality:70});}

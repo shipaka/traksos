@@ -99,7 +99,11 @@ function DispatcherSession({scope,onOpenSettings}:{scope:string;onOpenSettings:(
       // Choose by available content width, not by the device or screen width.
       // The wrapper has no border and does not change size when cards replace the table.
       // A regular table needs 870px plus the scroll region's two 1px borders.
-      const compact=wrap.getBoundingClientRect().width<872;
+      const bounds=wrap.getBoundingClientRect();
+      // A desktop sidebar may leave less visible width than the content track.
+      const viewport=document.documentElement.clientWidth;
+      const visibleWidth=Math.max(0,Math.min(bounds.right,viewport)-Math.max(0,bounds.left));
+      const compact=visibleWidth<872;
       setCompactRows(compact);
       setHorizontalScroll(!compact&&(style.overflowX==='auto'||style.overflowX==='scroll')&&region.scrollWidth>region.clientWidth+1);
     };

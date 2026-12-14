@@ -94,8 +94,9 @@ try{
      await page.waitForFunction(()=>{
        const t=document.querySelector('.dispatcher-table-scroll');
        const wrap=t?.closest('.dispatcher-table-wrap');
-       const width=wrap?.getBoundingClientRect().width??0;
-       return width>0&&wrap?.hasAttribute('data-compact')===(width<872);
+       const bounds=wrap?.getBoundingClientRect();
+       const visibleWidth=bounds?Math.max(0,Math.min(bounds.right,document.documentElement.clientWidth)-Math.max(0,bounds.left)):0;
+       return visibleWidth>0&&wrap?.hasAttribute('data-compact')===(visibleWidth<872);
      });
      await table.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
        // Do not give the app credit for side-scrolling when testing the action.
