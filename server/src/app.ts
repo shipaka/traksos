@@ -1677,7 +1677,11 @@ export function createApp(d: Deps) {
     // Суммы за работу здесь нет — её считает таймер. Только расходники и запчасти, каждая строкой
     extras: z.array(z.object({ name: z.string().min(2).max(60), amount: money })).max(10).optional(),
     result: z.enum(['solved', 'cause_found', 'not_found']).optional(), note: z.string().max(300).optional(),
+    requestKey:z.string().regex(/^[A-Za-z0-9._:-]{8,100}$/).optional(),
+    expectedVersion:z.string().regex(/^(arrived|working|awaiting_confirmation):[0-9]{1,10}$/).optional(),
   }), c.body)));
+  r.get('/api/orders/:id/amount-receipts/:requestKey', performerRoles, (c: AuthedCtx) =>
+    orders.workAmountReceipt(c.user,c.params.id,c.params.requestKey));
   // Work-complete without the customer: operational release, NOT payment confirmation.
   r.post('/api/orders/:id/emergency-close', performerRoles, (c: AuthedCtx) => {
     const b=parse(z.object({
