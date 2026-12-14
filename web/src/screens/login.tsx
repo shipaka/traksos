@@ -124,7 +124,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const [heroSlide, setHeroSlide] = useState(0);
   const nativeServicesRef=useRef<HTMLDetailsElement>(null);
   useLayoutEffect(()=>{
-    if(!native.isApp||intent||!nativeServicesRef.current||!['','#','#/'].includes(location.hash))return;
+    if(!native.isApp||entry||intent||!nativeServicesRef.current||!['','#','#/'].includes(location.hash))return;
     const id=takeNativeGuestTile();
     if(!id)return;
     const drawer=nativeServicesRef.current;
@@ -134,7 +134,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     drawer.open=true;
     tile.focus({preventScroll:true});
     tile.scrollIntoView({block:'nearest'});
-  },[intent]);
+  },[entry,intent]);
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
@@ -303,7 +303,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // have no effect after a previous visit to the same unchanged hash.
   const backToPublic = () => {
     authGeneration.current += 1;
-    setIntent(null);
+    // Routed native forms must return through the actual home route. Do not mount
+    // a transient landing in the auth component and consume its one-shot checkpoint.
+    if (!native.isApp || !entry) setIntent(null);
     setStep('phone');
     setCode('');
     setDevCode(null);
