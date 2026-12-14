@@ -7,6 +7,7 @@ test('DTC discussion uses exact published scope, approval, deduplication and an 
  const pg=new URL(process.env.TEST_DATABASE_URL??'postgres://postgres@127.0.0.1:5432/traksos_test');
  assert.equal(pg.hostname,'127.0.0.1');
  assert.match(pg.pathname,/^\/traksos_test(?:_\w+)?$/,'schema reset must stay on the disposable test database');
+ if(process.env.TRAKSOS_DISCUSSION_BROWSER==='1')assert.equal(pg.pathname,'/traksos_test_discussion_browser');
  const oldMode=process.env.NODE_ENV,oldFlag=process.env.TRAKSOS_DTC_DISCUSSION_FIXTURE;
  process.env.NODE_ENV='test';
  process.env.TRAKSOS_DTC_DISCUSSION_FIXTURE='1';
@@ -81,6 +82,11 @@ test('DTC discussion uses exact published scope, approval, deduplication and an 
     assert.deepEqual(Object.keys(row).sort(),['body','created_at','id']);
   }
   assert.deepEqual(ok(await post('/read',{scope:beta},second.token)).items,[]);
+  if(process.env.TRAKSOS_DISCUSSION_BROWSER==='1'){
+   const browserFixture='../../e2e/techbase-discussion-real-db-20261214.mjs';
+   const {assertDiscussionInBrowser}=await import(browserFixture);
+   await assertDiscussionInBrowser(t,reader,expected,beta,body);
+  }
   assert.equal((await report(alpha)).status,401);
   assert.equal((await report(beta,second.token)).status,404,'other vehicle cannot report the same comment id');
   assert.equal((await report(alpha,reader.token,'arbitrary explanation')).status,400);

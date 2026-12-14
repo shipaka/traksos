@@ -299,6 +299,8 @@ jobs:
           node e2e/techbase-audience-context-20261213.mjs
           node e2e/abit-m240-card-readback-20261214.mjs
           node e2e/techbase-discussion-card-20261214.mjs
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'create database traksos_test_discussion_browser'
+          TRAKSOS_DISCUSSION_BROWSER=1 TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_test_discussion_browser node --import tsx --test server/test/techBaseDtcDiscussionRoutes.test.ts
           node e2e/techbase-dtc-page-keyboard-20261213.mjs
           node e2e/techbase-order-gap-report-20261214.mjs
           node e2e/mini-garage-filter-20261213.mjs
