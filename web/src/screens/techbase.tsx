@@ -66,6 +66,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [model,setModel] = useState(incoming?.filters.model??'');
   const [year,setYear] = useState(incoming?.filters.year??'');
   const [preferResults,setPreferResults]=useState(false);
+  const [scopedTreeKey,setScopedTreeKey]=useState<string|null>(null);
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const codesEntry = useRef<HTMLDivElement>(null);
   const moveToCodes = useRef(false);
@@ -174,7 +175,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     const filters=incoming?.session===transferSession&&!initialVehicleId?incoming.filters:null;
     setMake(filters?.make??''); setModel(filters?.model??''); setYear(filters?.year??''); setSystem(''); setDocumentType('');
     setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(''); setView('materials');
-    setMaterialRecovery(null);setPreferResults(false);materialFocus.current=null;
+    setMaterialRecovery(null);setPreferResults(false);setScopedTreeKey(null);materialFocus.current=null;
   }, [transferSession,initialVehicleId,incoming]);
   useEffect(() => {
     if (isMaster) return;
@@ -232,8 +233,14 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
   const manualScope=!!(selectedMake||selectedModel||selectedYear||year||query||system||documentType||kind!=='all');
   const showTree=isMaster&&!manualScope&&!preferResults&&hasExactTechMaterial(knownDocs,audience);
-  const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
-  if(unknownDocs.length)groups.push({name:'Год применимости не подтверждён',entries:unknownDocs});
+  const unknownIds=new Set(unknownDocs.map(d=>d.id));
+  const scopeKey=JSON.stringify([transferSession,kind,selectedMake,selectedModel,selectedYear,year,system,documentType,query]);
+  const canBrowseScoped=isMaster&&manualScope&&hasExactTechMaterial(docs,audience);
+  const showScopedTree=canBrowseScoped&&scopedTreeKey===scopeKey;
+  // Incomplete applicability travels with the material, not an artificial system.
+  const groups=[...new Set(docs.map(d=>d.system))].sort().map(name=>({
+    name,entries:[...knownDocs.filter(d=>d.system===name),...unknownDocs.filter(d=>d.system===name)],
+  }));
   const clearVehicle=()=>{setMaterialRecovery(null);setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
   function recoverMaterials(kind:'all'|'system',e:MouseEvent<HTMLButtonElement>){
     restartFocus.current=null;
@@ -398,12 +405,17 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
-      {!showTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
+      {canBrowseScoped&&<button type="button" className="btn ghost small" aria-pressed={showScopedTree}
+        onClick={()=>setScopedTreeKey(showScopedTree?null:scopeKey)}>{showScopedTree?'Показать список результатов':'Открыть отфильтрованный каталог по разделам'}</button>}
+      {showScopedTree&&<TechBaseNavigator key={scopeKey} entries={docs} audience={audience}
+        year={selectedYear} startMake={canonicalMake} startModel={selectedModel}/>}
+      {!showTree&&!showScopedTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
         <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.url?(d.language+' · '+(d.access==='portal'?'Портал':'Открытый источник')):d.source}</span></div>
         <h3>{d.title}</h3>
+        {unknownIds.has(d.id)&&<p className="note" data-year-applicability="unconfirmed"><strong>Применимость к {selectedYear} году не подтверждена.</strong> Сверьте маркировку и комплектацию.</p>}
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>

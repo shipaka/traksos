@@ -1,28 +1,30 @@
 import { useLayoutEffect,useMemo,useRef,useState } from 'react';
+import {catalogYearGroup} from './techBaseSearchPresentation20261209.ts';
 import {readMaterialStructure,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import { TechMaterialVersion,techMaterialPath } from './techMaterialVersion.tsx';
 
 type Audience='driver'|'master';
 type Entry={
   id:string;title:string;kind:string;system:string;type:string;vehicleMake:string|null;
-  componentMake:string|null;models:string[];materialStructure?:TechMaterialStructure;illustratedRef?:{id:string;version:string};
+  componentMake:string|null;models:string[];modelYearFrom?:number;modelYearTo?:number;materialStructure?:TechMaterialStructure;illustratedRef?:{id:string;version:string};
 };
 type Node={index:number;key:string;label:string};
-type Leaf={id:string;version:string;title:string;nodes:Node[];structured:boolean};
+type Leaf={id:string;version:string;title:string;nodes:Node[];structured:boolean;yearUnconfirmed:boolean};
 function node(index:number,label:string,key=label):Node{return {index,label,key};}
 const order=new Intl.Collator('ru',{numeric:true,sensitivity:'base'});
 const stages=['Марка или производитель','Модель','Система','Блок','Компонент','Тип материала','Материалы раздела'];
 const types:Record<string,string>={operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт'};
 const size=10;
-function index(entries:readonly Entry[],audience:Audience):Leaf[]{
+function index(entries:readonly Entry[],audience:Audience,year:number|null):Leaf[]{
   return entries.flatMap(d=>{
     const ref=d.illustratedRef;
     if(!ref||ref.id!==d.id||!techMaterialPath(audience,d.id,ref.version))return [];
     const make=d.kind==='component'?d.componentMake:d.vehicleMake;
-    if(!make)return [];
+    const status=catalogYearGroup(year,d.modelYearFrom,d.modelYearTo);
+    if(!make||status==='outside')return [];
     const structure=readMaterialStructure(d.materialStructure,ref.version);
     return (d.models.length?d.models:['Общие материалы марки']).map(model=>({
-      id:d.id,version:ref.version,title:d.title,structured:!!structure,
+      id:d.id,version:ref.version,title:d.title,structured:!!structure,yearUnconfirmed:status==='unknown',
       nodes:[
         node(0,make),node(1,model),node(2,d.system||'Общие сведения'),
         structure?node(3,structure.block.label,structure.block.id):node(3,'Блок не указан',''),
@@ -36,11 +38,24 @@ export function hasExactTechMaterial(entries:readonly Entry[],audience:Audience)
   return entries.some(d=>d.illustratedRef?.id===d.id&&techMaterialPath(audience,d.id,d.illustratedRef.version)
     &&(d.kind==='component'?d.componentMake:d.vehicleMake));
 }
-export function TechBaseNavigator({entries,audience}:{entries:readonly Entry[];audience:Audience}){
-  const [trail,setTrail]=useState<Node[]>([]),[page,setPage]=useState(0),[selected,setSelected]=useState<Leaf|null>(null);
+export function TechBaseNavigator({entries,audience,year=null,startMake='',startModel=''}:{
+  entries:readonly Entry[];audience:Audience;year?:number|null;startMake?:string;startModel?:string;
+}){
+  const [trail,setTrail]=useState<Node[]>(()=>{
+    if(!startMake||!entries.some(e=>(e.vehicleMake||e.componentMake)===startMake))return [];
+    const initial=[node(0,startMake)];
+    if(startModel){
+      const normalized=(v:string)=>v.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
+      const original=entries.filter(e=>(e.vehicleMake||e.componentMake)===startMake).flatMap(e=>e.models)
+        .find(m=>normalized(m)===normalized(startModel));
+      if(original)initial.push(node(1,original));
+    }
+    return initial;
+  });
+  const [page,setPage]=useState(0),[selected,setSelected]=useState<Leaf|null>(null);
   const title=useRef<HTMLHeadingElement>(null),restore=useRef(false);
   const returnRow=useRef<HTMLButtonElement>(null),returnKey=useRef(''),nextFocus=useRef(false);
-  const leaves=useMemo(()=>index(entries,audience),[entries,audience]);
+  const leaves=useMemo(()=>index(entries,audience,year),[entries,audience,year]);
   const matches=leaves.filter(leaf=>trail.every(n=>n.key===leaf.nodes[n.index].key));
   const last=trail[trail.length-1];
   const next=(last?.index??-1)+1;
@@ -88,7 +103,8 @@ export function TechBaseNavigator({entries,audience}:{entries:readonly Entry[];a
             materials.slice(start,start+size).map(l=><button type="button" className="btn ghost"
               ref={returnKey.current===l.id+'/'+l.version?returnRow:undefined}
               key={l.id+'/'+l.version} aria-pressed={current?.id===l.id&&current.version===l.version}
-              onClick={()=>{returnKey.current=l.id+'/'+l.version;nextFocus.current=true;setSelected(l);}}>{l.title}</button>)}
+              onClick={()=>{returnKey.current=l.id+'/'+l.version;nextFocus.current=true;setSelected(l);}}>
+              <span>{l.title}{l.yearUnconfirmed&&<small style={{display:'block'}} className="note">Применимость к {year} году не подтверждена</small>}</span></button>)}
         </div>
         {maxPage>0&&<div className="techbase-tree-pages" aria-label="Страницы каталога">
           <button type="button" className="btn ghost small" disabled={activePage===0} onClick={()=>setPage(activePage-1)}>Предыдущая</button>
@@ -101,6 +117,7 @@ export function TechBaseNavigator({entries,audience}:{entries:readonly Entry[];a
           <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);}}>К списку раздела</button>
           <a className="btn ghost small" href={techMaterialPath(audience,current.id,current.version)!}>Открыть отдельной страницей</a>
         </div>
+        {current.yearUnconfirmed&&<p className="note" data-year-applicability="unconfirmed"><strong>Применимость к {year} году не подтверждена.</strong> Сверьте маркировку и комплектацию.</p>}
         <TechMaterialVersion key={current.id+'/'+current.version} audience={audience}
           id={current.id} version={current.version} embedded/>
       </section>}

@@ -6,6 +6,7 @@ on:
       - 'server/src/domain/techbase.ts'
       - 'web/src/screens/techBaseNavigator20261215.tsx'
       - 'e2e/techbase-navigation-20261215.mjs'
+      - 'e2e/techbase-year-system-20261215.mjs'
       - 'web/src/screens/techbase.tsx'
       - 'web/src/screens/techMaterial*.tsx'
 permissions:
@@ -42,6 +43,7 @@ jobs:
         run: |
           mkdir -p "$QA_SHOTS"
           node --import tsx e2e/techbase-navigation-20261215.mjs
+          node --import tsx e2e/techbase-year-system-20261215.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
