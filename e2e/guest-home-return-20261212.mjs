@@ -50,6 +50,14 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   if(i===0){await p.goForward();await dialog.waitFor();await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
  }
  console.log('PASS home SOS, TechBase and Parts restore source after Back or Escape',width,height);
+ const joinOpener=width>=900?p.getByText('Партнёрам',{exact:true}):p.getByRole('button',{name:'Хотим работать',exact:true});
+ await joinOpener.waitFor();await joinOpener.press('Enter');
+ if(width>=900)await p.getByRole('link',{name:'Хотим работать',exact:true}).press('Enter');
+ const partnerDialog=p.getByRole('dialog',{name:'Работать с TrakSOS',exact:true});
+ await partnerDialog.waitFor();await partnerDialog.getByRole('button',{name:'Закрыть окно'}).waitFor();
+ await p.keyboard.press('Escape');
+ await partnerDialog.waitFor({state:'hidden'});await visibleFocus(joinOpener);
+ console.log('PASS partner signup Escape restores entry point without submission',width,height);
  await policy.focus();await p.keyboard.press('Enter');
  await p.getByText('Документ пока не опубликован',{exact:true}).waitFor();
  for(let i=0;i<2;i++){
