@@ -12,7 +12,7 @@ async function run([width,height],audience){
  const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await context.newPage();page.setDefaultTimeout(7500);
- const requested=[],writes=[],errors=[];
+ const requested=[],writes=[],errors=[],scopedReads=[];
  let mode='hit';
  let release=null;
  try{
@@ -37,6 +37,15 @@ async function run([width,height],audience){
       const code=u.searchParams.get('code'),pageNum=Number(u.searchParams.get('page'));
       const group=u.searchParams.get('group')||'',outcome=mode;
       requested.push([code,pageNum,group]);
+      if(outcome.startsWith('scoped')){
+        scopedReads.push([code,pageNum,group,u.searchParams.get('make'),u.searchParams.get('model'),u.searchParams.get('year')]);
+        const rel=(id,vehicle_make,vehicle_model,system_name)=>({id,vehicle_kind:'truck',vehicle_make,vehicle_model,system_name,generation:'',component_variant:'',year_from:2020,year_to:2023});
+        const applicability=[rel('same','Scania','R450','Двигатель'),rel('other-system','Scania','R450','Трансмиссия'),rel('other-vehicle','Volvo','FH','Двигатель')];
+        const rec={id:'exact-qa',revision:'QA',code,title_ru:'Проверка применимости',make:'Scania',ecu:'EMS',protocol:'OEM',source_url:'https://example.invalid/manual',applicability};
+        const total=outcome==='scoped-shrunk'?1:51;
+        const records=pageNum===2&&total===1?[]:[rec];
+        return ok({records,groups:[{id:'engine',system:'Двигатель',make:'Scania',ecu:'EMS',protocol:'OEM',variant:null,count:total}],page:pageNum,total,unfilteredTotal:total,hasMore:pageNum===1&&total===51});
+      }
       if(release)await release.promise;
       if(outcome==='offline')return r.fulfill({status:503,json:{error:'Учебный сбой'}});
       const total=outcome==='zero-late'&&pageNum===2?0:outcome==='shrunk'?50:54;
@@ -138,6 +147,32 @@ async function run([width,height],audience){
   assert.deepEqual(requested.at(-1),['P0087',2,'']);
   console.log('PASS late zero accurately distinguished',audience,width,height);
 
+  mode='scoped';
+  await scopeFilter.check();
+  await region.locator('input[list="techbase-code-makes"]').fill('Scania');
+  await region.locator('input[list="techbase-code-models"]').fill('R450');
+  await region.getByLabel('Год выпуска',{exact:true}).fill('2022');
+  await search.press('Enter');await heading(51).waitFor();
+  const groupSelect=region.getByLabel('Система / электронный блок');
+  await groupSelect.selectOption('engine');
+  const source=region.locator('article summary').filter({hasText:'Применимость по источнику'});
+  await source.press('Enter');
+  for(const label of [
+    'Совпадает с моделью и выбранной системой: Scania R450 · Двигатель',
+    'Совпадает с моделью; другая система: Scania R450 · Трансмиссия',
+    'Другая применимость: Volvo FH · Двигатель',
+  ])await region.getByText(label,{exact:false}).waitFor();
+  assert.equal(await region.getByText(/Совпадает с моделью и выбранной системой: (Volvo|Scania R450 · Трансмиссия)/).count(),0);
+  assert.deepEqual(scopedReads.at(-1),['P0087',1,'engine','Scania','R450','2022']);
+  mode='scoped-shrunk';
+  await next.press('Enter');await region.getByText(/Эта страница больше недоступна/).waitFor();
+  assert.equal(await region.getByText(/Опубликованных расшифровок.*пока нет/).count(),0);
+  await button('Вернуться на первую страницу').press('Enter');
+  await region.getByRole('heading',{name:/P0087 — Проверка применимости/}).waitFor();
+  assert.deepEqual(scopedReads.slice(-2),[[2],[1]].map(([n])=>['P0087',n,'engine','Scania','R450','2022']));
+  assert.equal(await groupSelect.inputValue(),'engine');
+  assert.equal(await code.inputValue(),'P0087');
+  console.log('PASS #1065 exact model/system applicability and first-page recovery with scope',audience,width,height);
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log('PASS successful paging and existing unavailable-page recovery',audience,width,height);
 

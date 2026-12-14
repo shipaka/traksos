@@ -159,6 +159,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node e2e/web-start-gate-20261214.mjs
+          node e2e/techbase-dtc-page-keyboard-20261213.mjs
           node e2e/direct-call-readback-20261214.mjs
           node e2e/customer-desk-freshness-20261214.mjs
           psql -h 127.0.0.1 -U postgres -c 'create database traksos'
@@ -295,7 +296,6 @@ jobs:
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/techbase-audience-context-20261213.mjs
           node e2e/abit-m240-card-readback-20261214.mjs
-          node e2e/techbase-dtc-page-keyboard-20261213.mjs
           node e2e/techbase-order-gap-report-20261214.mjs
           node e2e/mini-garage-filter-20261213.mjs
           node e2e/sto-directory-verification-location-20261213.mjs
