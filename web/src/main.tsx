@@ -273,7 +273,7 @@ function App() {
       const link=links[origin.index];
       const details=link?.closest('details');
       // When the source was a submenu, its closed disclosure is the same visible return point.
-      exploreTarget=(details&&!details.open ? details.querySelector<HTMLElement>('summary') : link)??null;
+      exploreTarget=(details&&(!details.open||origin.path==='join') ? details.querySelector<HTMLElement>('summary') : link)??null;
       if(exploreTarget&&!exploreTarget.getClientRects().length)exploreTarget=null;
     }
     const target=exploreTarget??(previous==='login'
