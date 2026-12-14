@@ -188,11 +188,14 @@ jobs:
           node e2e/client-calendar-filters-20261213.mjs
           node e2e/planned-visit-recovery-20261213.mjs
           node e2e/performer-calendar-history-return-20261213.mjs
+          node e2e/performer-return-context-20261214.mjs
           node e2e/public-service-routing.mjs
           node e2e/public-map-directory-20261211.mjs
           node e2e/qa432-map-feed-20261214.mjs
           node --import tsx --test server/test/techBaseDtcDiscussionScope.test.ts
           node e2e/legacy-guest-deeplinks.mjs
+          node e2e/guest-techbase-discovery-20261214.mjs
+          node e2e/guest-home-return-20261212.mjs
           node e2e/guest-cookie-assistant-20261214.mjs
           node e2e/api-session-race.mjs
           node e2e/session-logout-reliability.mjs
@@ -250,6 +253,7 @@ jobs:
           node e2e/client-order-chat-20261124.mjs
           node e2e/order-parts-recommendations-20261130.mjs
           node e2e/performer-request-settings.mjs e2e/shots
+          node e2e/performer-queue-filters-20261214.mjs
           # Real performer React profile: same-route account isolation, schedule/finance and form contracts.
           node e2e/performer-profile-20261124.mjs
           node e2e/performer-standing-read-20261213.mjs

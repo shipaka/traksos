@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 
+export const guestTechBase={title:'ТехБаза',route:'/explore/tech'} as const;
+
 /** Small, honest navigation search: finds only actual existing TrakSOS
  * sections/workflows. Supplier inventory is searched in the parts shop itself. */
 const sections=[
@@ -17,6 +19,8 @@ const sections=[
     tags:'страхование осаго каско полис страховщик страховка',to:'/insurance/request/new',guest:'/register',icon:'◇'},
   {id:'parts',title:'Запчасти и аналоги',hint:'Перейти к поиску по артикулу в магазине',
     tags:'запчасти детали аналоги магазин каталог купить артикул',to:'/shop',guest:'/register',icon:'⚙'},
+  {id:'techbase',title:guestTechBase.title,hint:'Техническая библиотека · доступ после входа',
+    tags:'техническая база техническая библиотека тех база',to:guestTechBase.route,guest:guestTechBase.route,icon:'▤',guestOnly:true},
   {id:'inspection',title:'Техосмотр',hint:'Ваша техника и заявки на осмотр',
     tags:'техосмотр диагностическая карта осмотр',to:'/garage',guest:'/register',icon:'✓'},
   {id:'orders',title:'Мои заявки',hint:'Активные обращения и история',
@@ -33,13 +37,13 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
   const found=useMemo(()=>{
     if(!query)return [];
     const normalized=(text:string)=>text.toLocaleLowerCase('ru');
-    return sections.map(section=>{
+    return sections.filter(section=>!authenticated||!('guestOnly' in section)).map(section=>{
       const title=normalized(section.title);
       const rank=title===query?0:title.startsWith(query)?1:title.includes(query)?2:
         [section.hint,section.tags].some(v=>normalized(v).includes(query))?3:4;
       return {section,rank};
     }).filter(item=>item.rank<4).sort((a,b)=>a.rank-b.rank).slice(0,6).map(item=>item.section);
-  },[query]);
+  },[query,authenticated]);
   const expanded = focus && !!query;
   const selectedIndex = Math.min(activeIndex, Math.max(0,found.length-1));
   const choose=(section:typeof sections[number])=>{

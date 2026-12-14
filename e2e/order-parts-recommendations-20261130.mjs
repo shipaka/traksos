@@ -35,8 +35,8 @@ const bundle=await build({
 const js=bundle.outputFiles[0].text;
 const browser=await chromium.launch();
 try{
-  for(const width of [390,1440]){
-    const page=await browser.newPage({viewport:{width,height:900},locale:'ru-RU'});
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+    const page=await browser.newPage({viewport:{width,height},locale:'ru-RU'});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     try{
       const initial={enabled:true,accountId:randomUUID(),role:'master',orderId:randomUUID(),vehicleId:randomUUID()};
@@ -141,6 +141,13 @@ try{
       assert.equal(await page.evaluate(()=>window.__parts.calls.length),11);
       // Switching to the completed order shows a compact, lazy, read-only record.
       const archive={...client,archived:true,accountId:randomUUID()};
+      await page.evaluate(()=>{
+        window.__copyQA={deny:false,values:[]};
+        Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{
+          if(window.__copyQA.deny)throw new DOMException('Denied','NotAllowedError');
+          window.__copyQA.values.push(text);
+        }}});
+      });
       await setScope(archive);
       const opening=button('Рекомендации специалиста');
       await opening.waitFor();
@@ -155,7 +162,18 @@ try{
       assert.equal(await page.getByRole('textbox').count(),0);
       assert.equal(await button('Согласовать позиции').count(),0);
       assert.equal(await button('Составить список запчастей').count(),0);
-
+      const copy=button('Скопировать артикул QA-ART-11').first();
+      await copy.press('Enter');
+      await page.getByText('Артикул скопирован.',{exact:true}).waitFor();
+      assert.deepEqual(await page.evaluate(()=>window.__copyQA.values),['QA-ART-11']);
+      assert.equal(await copy.evaluate(el=>document.activeElement===el),true);
+      await page.evaluate(()=>{window.__copyQA.deny=true;});
+      await copy.click();
+      await page.getByText('Не удалось скопировать. Выделите артикул и скопируйте вручную.',{exact:true}).waitFor();
+      assert.deepEqual(await page.evaluate(()=>window.__copyQA.values),['QA-ART-11']);
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),12,'copy does not send anything');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      console.log('PASS archived recommendation copy, manual fallback, no write',width,height);
       await button('Обновить').click();await wait(13);
       await page.evaluate(()=>{window.__parts.token='archive-logout';window.dispatchEvent(new Event('traksos-auth-session-change'));});
       await settle(12,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'STALE PRIVATE ARCHIVE'}))},decisions:null}});

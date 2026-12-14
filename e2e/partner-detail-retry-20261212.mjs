@@ -37,16 +37,20 @@ try {
      localStorage.setItem('traksos.cookie','1');
    },f.mode);
    await c.routeWebSocket('**/ws?*',()=>{});
-   let status=503, gate=null, reads=0;
-   const writes=[],errors=[];
+   let status=503, gate=null, reads=0, exhausted=false;
+   const writes=[],errors=[],handoffs=[];
    await c.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),p=u.pathname;
     if(u.origin!==base)return r.abort();
     if(q.method()==='POST'&&p==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'synthetic'}});
+    if(f.mode==='courier'&&q.method()==='POST'&&p===f.endpoint+'/verify'){
+      handoffs.push(q.postDataJSON());exhausted=true;
+      return r.fulfill({status:409,json:{error:'fixture_only',message:'Учебный код отклонён'}});
+    }
     if(q.method()!=='GET'){writes.push(p);return r.abort();}
     if(p===f.endpoint){
       ++reads;if(gate)await gate;
-      return status===503?r.fulfill({status:503,json:{error:'Учебный сбой'}}):r.fulfill({json:f.data});
+      return status===200?r.fulfill({json:exhausted?{...f.data,codeAttemptsRemaining:0}:f.data}):r.fulfill({status,json:{error:'fixture_only',message:'Учебный ответ'}});
     }
     if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
     if(p==='/api/me')return r.fulfill({json:{id:'qa-'+f.role,roles:[f.role],name:'Учебная роль'}});
@@ -84,12 +88,48 @@ try {
      const code=p.getByRole('textbox',{name:'Шестизначный код вручения'});
      await code.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
      assert.ok(await code.evaluate(focusVisible),'the bottom menu must not hide the focused code field');
+     const verify=p.getByRole('button',{name:'Проверить код вручения',exact:true});
+     assert.ok(await verify.isDisabled());
+     await code.fill('123456');
+     let release;
+     gate=new Promise(r=>{release=r;});
+     const before=reads;
+     try{
+       const [rejected]=await Promise.all([
+        p.waitForResponse(r=>new URL(r.url()).pathname===f.endpoint+'/verify'&&r.request().method()==='POST'),
+        verify.press('Enter'),
+       ]);
+       assert.equal(rejected.status(),409);
+       await p.getByText(/актуальность доставки не подтверждена/).waitFor();
+       assert.ok(await code.isDisabled()&&await verify.isDisabled(),'pending read must lock both controls');
+     }finally{release();gate=null;}
+     await p.getByText(/Попытки исчерпаны/).waitFor();
+     assert.ok(await code.isDisabled()&&await verify.isDisabled(),'zero attempts must lock both controls');
+     assert.equal(await code.getAttribute('aria-describedby'),'courier-code-exhausted');
+     assert.equal(await p.getByRole('link',{name:'Связаться с поддержкой по доставке'}).getAttribute('href'),'#/support/new?delivery='+id);
+     assert.deepEqual(handoffs,[{code:'123456'}]);
+     assert.equal(reads,before+1);
+     console.log('PASS courier rejected handoff and confirmed exhaustion',width,height);
    }
    status=503;await p.reload();await retry.waitFor();
    release=await startHeld();await back.focus();status=200;await release();await title.waitFor();
    assert.ok(await back.evaluate(e=>document.activeElement===e),'late result does not steal focus');
    await p.reload();await title.waitFor();
    assert.ok(await title.evaluate(e=>document.activeElement!==e),'initial load does not move focus');
+   if(f.mode==='courier'){
+     const gone=p.getByRole('heading',{name:'Доставка больше недоступна',exact:true});
+     const list=p.getByRole('link',{name:'Открыть мои доставки',exact:true});
+     const code=p.getByRole('textbox',{name:'Шестизначный код вручения'});
+     status=503;await p.reload();await retry.waitFor();
+     status=404;await retry.press('Enter');await gone.waitFor();
+     assert.ok(await gone.evaluate(focusVisible),'failed assignment lookup returns keyboard focus to the new heading');
+     assert.equal(await list.getAttribute('href'),'#/courier/jobs');
+     assert.equal(await retry.count(),0);assert.equal(await title.count(),0);assert.equal(await code.count(),0);
+     status=403;await p.reload();await gone.waitFor();
+     assert.equal(await retry.count(),0);assert.equal(await title.count(),0);assert.equal(await code.count(),0);
+     await list.press('Enter');await p.waitForURL(base+'/#/courier/jobs');
+     console.log('PASS unavailable courier delivery, 503 to 404 and 403',width,height);
+   }
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS direct card retry',f.mode,width,height);
   } finally {await c.close();}

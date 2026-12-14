@@ -12,7 +12,7 @@ const A=card(5501,'assigned'),B={...card(5502,'code_verified'),deliveryAddress:A
 async function run(width,height,phone=false){
  const wide=width>=900,ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(phone?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await ctx.newPage();p.setDefaultTimeout(7500);
- let rows=[A,B,C],presenceFail=true,holdPresence=null,presenceReadStarted=false;
+ let rows=[A,B,C],presenceFail=true,holdPresence=null,presenceReadStarted=false,holdJobs=null;
  const waitFor=async test=>{for(let i=0;i<100&&!test();i++)await new Promise(r=>setTimeout(r,25));assert.ok(test());};
  const errors=[],writes=[],sockets=[],reads=[],metrics={width,height,phone,wide};
  try{
@@ -30,7 +30,10 @@ async function run(width,height,phone=false){
     if(holdPresence){presenceReadStarted=true;await holdPresence;}
     return presenceFail?r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}}):ok({online:true});
   }
-  if(a==='/api/courier/jobs/page')return ok({view:u.searchParams.get('view'),page:Number(u.searchParams.get('page')),pageSize:30,total:rows.length,totalUnits:rows.length*2,items:rows});
+  if(a==='/api/courier/jobs/page'){
+   if(holdJobs)await holdJobs;
+   return ok({view:u.searchParams.get('view'),page:Number(u.searchParams.get('page')),pageSize:30,total:rows.length,totalUnits:rows.length*2,items:rows});
+  }
   if(a.startsWith('/api/courier/jobs/'))return ok([A,B,C].find(c=>a.endsWith(c.id)));
   if(a.startsWith('/api/'))return ok([]);
   const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
@@ -58,10 +61,14 @@ async function run(width,height,phone=false){
  if(wide){
   const first=section.getByRole('heading',{name:'Доставка №5501',exact:true});
   await first.waitFor();
+  const support=section.getByRole('link',{name:'Поддержка по этой доставке',exact:true});
+  const supportPath=id=>'#/support/new?delivery='+encodeURIComponent(id);
+  assert.equal(await support.getAttribute('href'),supportPath(A.id));
   const select=section.getByRole('button',{name:'Выбрать доставку 5502',exact:true});
   await select.press('Enter');await section.getByRole('heading',{name:'Доставка №5502',exact:true}).waitFor();
   metrics.selection=await select.evaluate(e=>({label:e.getAttribute('aria-label'),pressed:e.getAttribute('aria-pressed'),current:e.getAttribute('aria-current'),class:e.className}));
   assert.equal(metrics.selection.pressed,'true');
+  assert.equal(await support.getAttribute('href'),supportPath(B.id));
   const progress=section.getByRole('list',{name:'Состояние доставки'});
   const step=progress.locator('[aria-current=step]');
   assert.equal(await step.count(),1);
@@ -78,15 +85,25 @@ async function run(width,height,phone=false){
   await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Продолжить доставку');
   await select.focus();
   const selected=[...sockets]; if(!selected.length)throw Error('Missing local socket');
+  let releaseJobs;
+  holdJobs=new Promise(r=>{releaseJobs=r;});
   rows=[A,C];await sockets.at(-1).send(JSON.stringify({type:'shop',shopOrderId:B.shopOrderId}));
+  try{
+   const generic=section.getByRole('link',{name:'Связаться с поддержкой',exact:true});
+   await generic.waitFor();
+   assert.equal(await generic.getAttribute('href'),'#/support');
+   assert.equal(await support.count(),0,'unconfirmed cached delivery cannot be linked');
+  }finally{releaseJobs();holdJobs=null;}
   const removed=section.getByText('Выбранная доставка больше недоступна. Выберите другую доставку.',{exact:true});
   await removed.waitFor();await p.waitForFunction(()=>document.activeElement?.textContent?.includes('Выбранная доставка больше недоступна.'));
   assert.equal(await open.count(),0);assert.equal(await section.getByRole('link',{name:'Открыть доставку',exact:true}).count(),0);
+  assert.equal(await support.count(),0,'removed selection must never link the previous delivery');
   assert.equal(await section.locator('button[aria-pressed=true][data-courier-choice]').count(),0);
   await shot('changed');
   await section.getByRole('button',{name:'Выбрать доставку 5503',exact:true}).press('Enter');
   await section.getByRole('heading',{name:'Доставка №5503',exact:true}).waitFor();
   assert.ok((await open.getAttribute('href')).endsWith(C.id));
+  assert.equal(await support.getAttribute('href'),supportPath(C.id));
   metrics.visual=await section.evaluate(e=>({viewport:innerWidth,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,images:[...e.querySelectorAll('img')].map(i=>[i.complete,i.naturalWidth]),sizes:[...e.querySelectorAll('.courier-pc-route-line button')].map(b=>[b.getBoundingClientRect().width,b.getBoundingClientRect().height]),cta:(()=>{let b=e.querySelector('.courier-pc-cta'),s=getComputedStyle(b);return [s.color,s.backgroundImage,s.fontSize]})()}));
   assert.equal(metrics.visual.cta[0],'rgb(24, 34, 44)');
  }else{
@@ -110,6 +127,10 @@ async function run(width,height,phone=false){
    await other.focus();presenceFail=false;release();holdPresence=null;
    await p.waitForFunction(()=>document.querySelector('main [role=switch]')?.getAttribute('aria-checked')==='true');
    assert.equal(await other.evaluate(e=>document.activeElement===e),true);
+ }
+ if(wide){
+  await section.getByRole('link',{name:'Поддержка по этой доставке',exact:true}).press('Enter');
+  await p.waitForURL(base+'/#/support/new?delivery='+encodeURIComponent(C.id));
  }
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
  res.push({...metrics,writes,reads,errors});console.log(JSON.stringify({...metrics,writes,errors}));

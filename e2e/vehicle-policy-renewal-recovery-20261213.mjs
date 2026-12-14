@@ -52,9 +52,13 @@ async function run(width,height,role){
  await change.press('Enter');await input.waitFor();assert.ok(await hasFocus(input));await shot('edit');
  await input.fill('2097-03-16');await cancel.press('Enter');await change.waitFor();assert.ok(await hasFocus(change));
  await change.press('Enter');await input.fill('2097-03-16');await input.focus();
- const ws0=ws.length,rs0=reads;ws.at(-1).close({code:1012,reason:'fixture reconnect'});
- for(let i=0;i<110&&ws.length<=ws0;i++)await p.waitForTimeout(50);
- await p.waitForFunction(()=>![...document.querySelectorAll('p')].some(e=>e.textContent.includes('Сверяем актуаль')));
+ const ws0=ws.length,rs0=reads;
+ // A replacement websocket may appear before the reconnect signal's GET.
+ // Observe that exact read before checking the counter and settled editor.
+ const reloaded=p.waitForResponse(res=>res.request().method()==='GET'&&new URL(res.url()).pathname==='/api/vehicles/truck-synthetic/service-history');
+ ws.at(-1).close({code:1012,reason:'fixture reconnect'});
+ assert.equal((await reloaded).status(),200);
+ await p.getByText(/^Сверяем актуальную историю услуг/).waitFor({state:'hidden'});
  assert.equal(ws.length,ws0+1);assert.equal(reads,rs0+1);
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.equal(await input.inputValue(),'2097-03-16');assert.ok(await hasFocus(input));await shot('reconnect-draft');

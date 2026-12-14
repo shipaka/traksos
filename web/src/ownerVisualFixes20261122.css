@@ -1704,12 +1704,136 @@ html.traksos-browser .guest-app .auth-entry-options > button:active {
 }
 
 @media(min-width:900px){
-  #public-home .owner20-bottom-app>.owner20-app-info{
-    position:relative;z-index:3;display:inline-flex;align-items:center;
-    min-height:44px;padding:0 10px;margin-left:-10px;color:#c9e8ff;
+  /* Keep the release note and its 44px action in normal flow.
+     Guest link styling must not pull the action over the status text. */
+  html.traksos-browser .guest-app.guest-home #public-home .owner20-bottom .owner20-bottom-app>.owner20-app-note{
+    flex:none;
+  }
+  html.traksos-browser .guest-app.guest-home #public-home .owner20-bottom .owner20-bottom-app>.owner20-app-info{
+    position:relative!important;z-index:3;display:inline-flex;align-items:center;
+    inset:auto!important;transform:none!important;flex:none;
+    box-sizing:border-box;min-height:44px;max-width:100%;
+    padding:0 10px;margin:0;color:#c9e8ff;
     font-weight:650;font-size:14px;text-decoration:underline;text-underline-offset:3px;
+    white-space:normal;overflow-wrap:anywhere;
   }
   #public-home .owner20-bottom-app>.owner20-app-info:focus-visible{
     outline:2px solid #ffbf78;outline-offset:2px;border-radius:4px;
+  }
+}
+
+/* RuStore preview: reserve room for the phone instead of shrinking it to
+   make room for the floating assistant; the CTA is a separate real link. */
+#public-home .traksos-app-preview-copy{
+  min-width:0;position:relative;z-index:3;display:grid;justify-items:start;gap:8px;
+  max-width:32rem;overflow-wrap:anywhere;
+}
+#public-home .traksos-app-preview-copy p{
+  margin:0!important;max-width:100%!important;line-height:1.45;
+}
+#public-home .traksos-app-preview-copy h2{margin:0!important;line-height:1.1}
+#public-home .traksos-app-preview-kicker{
+  color:#ffc987;font-size:clamp(10px,1vw,12px);font-weight:700;letter-spacing:.045em;
+}
+#public-home .traksos-app-preview-store{
+  display:inline-flex;align-items:center;color:#ffcc91;background:#6c40196b;
+  border:1px solid #c78645;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700;
+}
+#public-home .traksos-app-preview-copy .owner20-app-note{
+  position:static!important;color:#d0e5ee;font-size:12px;line-height:1.35;
+}
+#public-home .traksos-app-preview-copy .traksos-app-preview-link{
+  box-sizing:border-box;display:inline-flex!important;align-items:center;gap:10px;
+  position:static!important;max-width:100%;min-height:44px;margin:0!important;
+  padding:7px 12px;border:1px solid #ffbd77;border-radius:10px;line-height:1.2;
+  background:#f6bf7d;color:#232229!important;font-size:14px;font-weight:800;
+  text-decoration:none;transform:none!important;white-space:normal;
+}
+#public-home .traksos-app-preview-copy .traksos-app-preview-link:hover{background:#ffcf94}
+#public-home .traksos-app-preview-copy .traksos-app-preview-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#public-home .traksos-app-phone{
+  min-width:0;isolation:isolate;border-color:#536676;
+  box-shadow:0 12px 30px #040d145a,0 0 0 1px #ffc87e63;
+}
+#public-home .traksos-app-phone-screen{
+  box-sizing:border-box;position:relative;min-width:0;min-height:0;
+  display:grid;grid-template-rows:3px auto auto auto auto 1fr 3px;align-items:center;justify-items:stretch;
+  justify-content:stretch;gap:5px;padding:7px 6px 5px;
+  background:linear-gradient(160deg,#203f50 0,#10232e 37%,#071721 100%);
+}
+#public-home .traksos-app-phone-camera,#public-home .traksos-app-phone-home{justify-self:center}
+#public-home .traksos-app-phone-brand{
+  display:grid;grid-template-columns:20% minmax(0,1fr);align-items:center;gap:5px;
+}
+#public-home .traksos-app-phone-brand .traksos-app-phone-icon{
+  width:100%!important;max-width:24px!important;height:auto!important;box-shadow:none;
+  object-fit:contain!important;border-radius:4px;
+}
+#public-home .traksos-app-phone-brand .traksos-app-phone-mark{width:100%;height:auto;object-fit:contain}
+#public-home .traksos-app-phone-title{font-size:clamp(10px,1.25vw,17px);color:#fff;line-height:1.15}
+#public-home .traksos-app-phone-order{
+  display:grid;grid-template-columns:6px minmax(0,1fr) auto;align-items:center;gap:4px;padding:5px 4px;
+  color:#fff;background:#1a3b48;border:1px solid #45656d;border-radius:6px;font-size:10px;line-height:1.13;
+}
+#public-home .traksos-app-phone-order>i:first-child{width:5px;height:5px;margin-left:1px;background:#ffc785;border-radius:50%}
+#public-home .traksos-app-phone-order b,#public-home .traksos-app-phone-order small{display:block;color:inherit;font-size:inherit;line-height:inherit}
+#public-home .traksos-app-phone-order small{color:#c4dbe3;font-size:8px;margin-top:3px}
+#public-home .traksos-app-phone-arrow{font-style:normal;color:#ffca87}
+#public-home .traksos-app-phone-section{font-size:9px;color:#ffe0b0;font-weight:700}
+#public-home .traksos-app-phone-services{min-height:0;align-self:stretch;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px}
+#public-home .traksos-app-phone-services>span{
+  min-width:0;display:grid;place-content:center;justify-items:center;gap:3px;padding:3px 1px;
+  overflow-wrap:anywhere;text-align:center;border:1px solid #385764;border-radius:6px;
+  color:#f3f8fa;font-size:clamp(6.5px,.72vw,10px);line-height:1.12;background:linear-gradient(150deg,#284452,#132630);
+}
+#public-home .traksos-app-phone-services svg{width:15px;height:15px;color:#ffc57f}
+@media(min-width:900px){
+  html.traksos-browser .guest-app.guest-home #public-home .owner20-bottom .owner20-bottom-app{
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(150px,13vw,186px)!important;
+    align-items:center!important;gap:clamp(24px,6vw,92px);
+    min-height:0!important;height:auto!important;
+    padding:20px clamp(132px,13vw,218px) 20px clamp(24px,4vw,70px)!important;
+    background:radial-gradient(ellipse at 68% 48%,#75482880,transparent 58%),linear-gradient(115deg,#112c3a,#0c202a 62%,#143445)!important;
+  }
+  html.traksos-browser .guest-app.guest-home #public-home .owner20-bottom .owner20-bottom-app>.traksos-app-phone{
+    position:static!important;inset:auto!important;align-self:center;justify-self:center;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:0.61;
+    padding:6px!important;border-width:3px!important;border-radius:19px!important;transform:none!important;
+  }
+  #public-home .owner20-bottom-app .traksos-app-preview-copy>b{
+    color:#fff;font-size:clamp(25px,2.4vw,39px)!important;line-height:1.13;
+  }
+  #public-home .owner20-bottom-app .traksos-app-preview-copy>p{font-size:clamp(13px,1.12vw,16px)!important}
+}
+@media(max-width:899px){
+  html.traksos-browser .guest-app.guest-home #public-home .public-landing .public-app-card,
+  html.traksos-browser .guest-app.guest-home #public-home.public-landing .public-app-card{
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(106px,32vw,134px)!important;
+    grid-template-rows:auto!important;align-items:center!important;gap:10px!important;
+    min-height:0!important;height:auto!important;padding:14px!important;
+  }
+  html.traksos-browser .guest-app.guest-home #public-home.public-landing .public-app-card>.traksos-app-phone.public-app-phone{
+    position:static!important;grid-column:2;grid-row:1;align-self:center!important;justify-self:center;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:0.59;
+    margin:0!important;transform:none!important;
+  }
+  #public-home .public-app-card .traksos-app-preview-copy{gap:7px}
+  #public-home .public-app-card .traksos-app-preview-copy h2{font-size:clamp(17px,4.5vw,25px)!important}
+  #public-home .public-app-card .traksos-app-preview-copy p{font-size:12px!important}
+  #public-home .public-app-card .traksos-app-preview-copy .traksos-app-preview-link{font-size:12px;padding:6px 7px;gap:3px}
+  #public-home .public-app-card .traksos-app-preview-kicker,#public-home .public-app-card .traksos-app-preview-store{font-size:10px}
+  #public-home .traksos-app-phone-screen{gap:4px;padding:5px 4px}
+  #public-home .traksos-app-phone-order{font-size:8px}
+  #public-home .traksos-app-phone-order small{font-size:7px}
+  #public-home .traksos-app-phone-services svg{width:12px;height:12px}
+}
+/* Phone-width portrait: preserve a full line for the release copy and
+   the 44px app action; the preview below remains comfortably readable. */
+@media(max-width:430px) and (orientation:portrait){
+  html.traksos-browser .guest-app.guest-home #public-home.public-landing .public-app-card{
+    grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:14px!important;
+  }
+  html.traksos-browser .guest-app.guest-home #public-home.public-landing .public-app-card>.traksos-app-phone.public-app-phone{
+    grid-column:1;grid-row:2;width:clamp(126px,35vw,144px)!important;
   }
 }
