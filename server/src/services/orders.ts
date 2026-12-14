@@ -1006,6 +1006,21 @@ export class OrdersService {
     return this.view(user, orderId);
   }
 
+  /** Read only the receipt of this exact request, scoped to the current
+   * assigned performer. No request digest or financial payload is returned. */
+  async workAmountReceipt(user:AuthUser,orderId:string,requestKey:string){
+    if(!/^[A-Za-z0-9._:-]{8,100}$/.test(requestKey))
+      throw bad('bad_amount_request','Недопустимый ключ расчёта');
+    const row=await this.db.one<{id:string;performer_id:string|null;service:string;received:boolean}>(
+      `select o.id,o.performer_id,o.service,exists(
+         select 1 from order_amount_request_receipts r
+         where r.order_id=o.id and r.performer_id=$2 and r.request_key=$3
+       ) as received from orders o where o.id=$1`,[orderId,user.id,requestKey]);
+    if(!row)throw notFound();
+    if(row.performer_id!==user.id||row.service==='consult')throw forbidden('Это не ваша заявка');
+    return {orderId:row.id,requestKey,received:row.received};
+  }
+
   /** Мастер закрывает консультацию: подсказка обязательна — она перейдёт следующему мастеру, если понадобится выезд */
   async finishConsult(user: AuthUser, orderId: string, h: ConsultHint) {
     const o = await this.mustBePerformer(user, orderId);
