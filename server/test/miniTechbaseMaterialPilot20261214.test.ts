@@ -23,7 +23,7 @@ test('Mini exact material pilot uses the web resolver and fails closed',async()=
   }};
   const db={tx:async(fn:(v:typeof q)=>Promise<unknown>)=>fn(q)} as unknown as Db;
   const r=new Router();registerMiniSubscriptions(r,db);
-  const read=(revision='r1',credential:string|undefined=key,materialId=id)=>{
+  const read=async(revision='r1',credential:string|undefined=key,materialId=id)=>{
     const m=r.match('GET','/api/mini/techbase/materials/'+materialId+'/'+revision)!;
     assert.equal(m.route.auth,false); // dedicated subscription credential is checked inside the handler
     return m.route.handler({params:m.params,headers:{'x-mini-subscription-key':credential},query:new URLSearchParams()} as unknown as Ctx);
