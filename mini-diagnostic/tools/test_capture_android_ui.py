@@ -60,7 +60,7 @@ class FreshHierarchyTest(unittest.TestCase):
             (ET.fromstring(before), before), (ET.fromstring(after), after)
         ]), patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
             self.assertEqual(ui.reveal("Fresh")[1], after)
-        adb.assert_called_once_with("shell", "input", "swipe", "480", "775", "480", "525", "400")
+        adb.assert_called_once_with("shell", "input", "swipe", "480", "837", "480", "462", "400")
 
     def test_reveal_does_not_swipe_without_app_scroll_viewport(self):
         raw = b'<hierarchy><node text="Fixed banner" bounds="[0,0][960,400]"/><node scrollable="true" package="com.android.systemui" bounds="[0,0][960,1920]"/></hierarchy>'
@@ -76,9 +76,25 @@ class FreshHierarchyTest(unittest.TestCase):
         with patch.object(ui, "hierarchy", side_effect=[(ET.fromstring(raw), raw) for raw in (first, second, third)]), patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
             self.assertEqual(ui.reveal("Fresh")[1], third)
         self.assertEqual(adb.call_args_list, [
-            call("shell", "input", "swipe", "100", "400", "100", "200", "400"),
-            call("shell", "input", "swipe", "100", "350", "100", "250", "400"),
+            call("shell", "input", "swipe", "100", "450", "100", "150", "400"),
+            call("shell", "input", "swipe", "100", "375", "100", "225", "400"),
         ])
+
+
+    def test_reveal_can_reach_target_beyond_five_gestures(self):
+        before = b'<hierarchy><node scrollable="true" bounds="[0,100][200,300]"/></hierarchy>'
+        after = b'<hierarchy><node text="Fresh" bounds="[20,150][180,210]"/></hierarchy>'
+        with patch.object(ui, "hierarchy", side_effect=[(ET.fromstring(raw), raw) for raw in [before]*7+[after]]), patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            self.assertEqual(ui.reveal("Fresh")[1], after)
+        self.assertEqual(adb.call_count, 7)
+
+    def test_reveal_has_bounded_search_and_fails_if_target_absent(self):
+        raw = b'<hierarchy><node scrollable="true" bounds="[0,100][200,300]"/></hierarchy>'
+        with patch.object(ui, "hierarchy", return_value=(ET.fromstring(raw), raw)) as hierarchy, patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "Unable to reveal scroll target"):
+                ui.reveal("Fresh")
+        self.assertEqual(hierarchy.call_count, 13)
+        self.assertEqual(adb.call_count, 12)
 
 
 if __name__ == "__main__":

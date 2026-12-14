@@ -88,19 +88,22 @@ def reveal(label):
     # Never swipe based on a missing or stale viewport. hierarchy()
     # retries transient failures and still fails closed if they persist.
     last = ""
-    for attempt in range(6):
+    # Large accessibility text leaves little room between fixed app bars.
+    # Bound the search to 12 overlapping forward gestures, without skipping
+    # a screen assertion or taking a gesture outside the fresh viewport.
+    for attempt in range(13):
         root, raw = hierarchy()
         last = labels(root)
         if any(point(n) and (label in n.get("text", "") or label in n.get("content-desc", "")) for n in root.iter("node")):
             return root, raw
-        if attempt < 5:
+        if attempt < 12:
             viewport = scroll_viewport(root)
             if viewport is None:
                 raise RuntimeError(f"No app scroll viewport for {label!r}; observed {last[:1500]!r}")
             x1, y1, x2, y2 = viewport
             x = (x1+x2)//2
-            y_start = y1 + 3*(y2-y1)//4
-            y_end = y1 + (y2-y1)//4
+            y_start = y1 + 7*(y2-y1)//8
+            y_end = y1 + (y2-y1)//8
             adb("shell", "input", "swipe", str(x), str(y_start), str(x), str(y_end), "400")
             time.sleep(.5)
     raise RuntimeError(f"Unable to reveal scroll target {label!r}; observed {last[:1500]!r}")
