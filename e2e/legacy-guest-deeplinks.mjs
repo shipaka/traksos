@@ -165,11 +165,14 @@ try {
       }
       await open('explore/guide');
       await page.screenshot({path:'e2e/shots/legacy-guest/legacy-'+width+'.png'});
+      await open('explore/tech');
+      await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction')),null);
       // Existing approved service bookmarks must still retain the selected
       // destination; this is a regression check, not a fake login.
       for (const key of [
         'van','tow','sto','consult','insurance','parts','inspection',
-        'ecu','sos','air','club','tech','trakbot','garage','training'
+        'ecu','sos','air','club','trakbot','garage','training'
       ]) {
         await page.goto(BASE + '/#/', {waitUntil:'domcontentloaded'});
         await page.locator(landing).waitFor({state:'visible'});

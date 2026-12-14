@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Router, type Ctx } from '../src/http/router.ts';
+import { registerPublicTechBaseRoutes } from '../src/http/publicTechBaseRoutes.ts';
+import { techBaseIllustratedVersionForRoles } from '../src/domain/techbase.ts';
+
+const router = new Router();
+registerPublicTechBaseRoutes(router);
+const root = '/api/public/techbase';
+const path = root + '/materials/';
+const isuzu = 'isuzu-n-4hk1-nox-v1403';
+const maz = 'maz-dch8167-1-can-reference';
+
+function guestGet<T = unknown>(url: string): T {
+  const request = new URL(url, 'http://localhost');
+  const match = router.match('GET', request.pathname);
+  assert.ok(match);
+  assert.equal(match.route.auth, false);
+  return match.route.handler({ params: match.params, query: request.searchParams, user: null } as Ctx) as T;
+}
+
+type PublicList = { cards: { id: string }[] };
+type PublicCard = { applicability: string; description: string; diagram: string[] };
+
+test('guest search finds the reviewed Isuzu code and does not index master catalogue', () => {
+  for (const q of ['', 'Isuzu 2011', 'U029D', 'исузу']) {
+    assert.deepEqual(guestGet<PublicList>(root + '?q=' + encodeURIComponent(q)).cards.map((a: { id: string }) => a.id), [isuzu]);
+  }
+  assert.deepEqual(guestGet<PublicList>(root + '?q=Actros').cards, []);
+  assert.deepEqual(guestGet<PublicList>(root + '?q=%D0%9C%D0%90%D0%97&audience=master').cards, []);
+});
+
+test('public card is a narrow existing material DTO and version is exact', () => {
+  const publicCard = guestGet<PublicCard>(path + isuzu + '/r1');
+  assert.match(publicCard.applicability, /4HK1/);
+  assert.match(publicCard.description, /U029D/);
+  assert.equal(publicCard.diagram.length, 3);
+  assert.deepEqual(Object.keys(publicCard).sort(), [
+    'applicability','codes','description','diagram','firstChecks','id','illustrationLabel','location',
+    'make','models','system','title','version','yearFrom','yearTo',
+  ]);
+  assert.doesNotMatch(JSON.stringify(publicCard), /https?:|source_url|relatedDtc|permission_basis|article/);
+  for (const v of [isuzu + '/r2', isuzu + '/draft', 'pending/r1', maz + '/r1?audience=master']) {
+    assert.throws(() => guestGet(path + v), { status: 404 });
+  }
+  assert.equal(router.match('POST', path + isuzu + '/r1'), null);
+});
+
+test('master assignment and ordinary role policies are not changed by the guest pilot', () => {
+  assert.ok(techBaseIllustratedVersionForRoles(['master'], 'master', maz, 'r1'));
+  assert.equal(techBaseIllustratedVersionForRoles(['client'], 'master', maz, 'r1'), null);
+  assert.equal(techBaseIllustratedVersionForRoles([], 'master', isuzu, 'r1'), null);
+  for (const other of ['/api/techbase/dtc','/api/techbase/orders/1/materials','/api/mini/techbase/materials/' + maz + '/r1']) {
+    assert.equal(router.match('GET', other), null);
+  }
+});

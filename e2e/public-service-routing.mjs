@@ -105,9 +105,13 @@ try {
       for(const key of ['van','tow','sto','consult']){
         await guestAuth(page,key,'.owner20-quick>a[href="'+target(key)+'"]',landing);
       }
-      for(const key of ['tech','ecu','parts','insurance','inspection']){
+      for(const key of ['ecu','parts','insurance','inspection']){
         await guestAuth(page,key,'.owner20-feature-'+key,landing);
       }
+      await page.locator('.owner20-feature-tech').click();
+      await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+      await page.getByRole('link',{name:'На главную',exact:true}).click();
+      await page.locator(landing).waitFor();
       for(const key of ['air','club']){
         await guestAuth(page,key,'.owner20-bottom-'+key,landing);
       }
@@ -198,11 +202,15 @@ try {
       check(await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText('Вы выбрали: Страхование',{exact:true}).isVisible(),
         'Secondary mobile insurance CTA lost its selected-service context');
       for(const [key,selector] of [
-        ['parts','.public-track-parts'],['inspection','.public-track-inspection'],
-        ['tech','.public-track-techbase']
+        ['parts','.public-track-parts'],['inspection','.public-track-inspection']
       ]) {
         await guestAuth(page,key,selector,landing);
       }
+
+      await page.locator('.public-track-techbase').click();
+      await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+      await page.getByRole('link',{name:'На главную',exact:true}).click();
+      await page.locator(landing).waitFor();
 
       // Browser entry actions stay on the first screen in the header; the
       // hero leads to services without duplicate auth or an old guest guide.

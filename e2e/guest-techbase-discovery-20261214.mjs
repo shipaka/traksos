@@ -5,7 +5,13 @@ const base=new URL(process.env.BASE_URL??'http://127.0.0.1:8080');
 assert.ok(['127.0.0.1','localhost'].includes(base.hostname),'local test environment only');
 const shots='e2e/shots/guest-techbase-discovery';
 await mkdir(shots,{recursive:true});
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
+const cardPath='/api/public/techbase/materials/isuzu-n-4hk1-nox-v1403';
+const status=async(path)=> (await fetch(new URL(path,base))).status;
+assert.equal(await status(cardPath+'/r2'),404);
+assert.equal(await status('/api/public/techbase/materials/maz-dch8167-1-can-reference/r1'),404);
+assert.equal(await status('/api/techbase/materials/isuzu-n-4hk1-nox-v1403/r1?audience=master'),401);
+assert.equal(await status('/api/techbase/dtc?audience=master'),401);
 const phone=devices['Pixel 7'];
 try{
  for(const [width,height,surface] of [[1440,900,'pc'],[980,780,'desktop-touch'],[390,844,'mobile'],[320,568,'mobile'],[568,320,'mobile']]){
@@ -24,9 +30,17 @@ try{
    const company=()=>p.goto(new URL('/#/company',base).href);
    const entered=async()=>{
     await p.waitForURL(u=>u.hash==='#/explore/tech');
-    await p.getByRole('heading',{name:'Вход по номеру телефона',exact:true}).waitFor();
-    await p.getByText(/Вы выбрали:\s*ТехБаза/i).waitFor();
-    assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),1);
+    await p.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+    assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),0);
+    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('U029D');
+    await p.getByRole('button',{name:'Найти',exact:true}).click();
+    await p.getByRole('button',{name:/Isuzu N-Series.*NOx/}).click();
+    const card=p.getByRole('article',{name:/Isuzu N-Series.*NOx/});
+    await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
+    assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
+    assert.equal(await card.getByRole('link').count(),0);
+    await card.screenshot({path:shots+'/'+width+'-public-card.png'});
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
    };
    await company();
    await p.getByRole('heading',{name:'Компания TrakSOS',exact:true}).waitFor();
@@ -70,7 +84,6 @@ try{
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     await p.screenshot({path:shots+'/'+width+'-menu.png'});
     await entry.click();await entered();
-    await menu.waitFor({state:'hidden'});
    }
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS guest TechBase search and menu',surface,width,height);
