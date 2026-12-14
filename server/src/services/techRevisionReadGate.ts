@@ -23,6 +23,10 @@ export interface TechLinkReadAuthority {
 export type TechLinkReadResult={document:TechDocument;revisionId:string;sequence:number}|null;
 export type TechLinkCatalog={audiences:readonly TechAudience[];documents:TechDocument[]};
 
+// This legacy gate authorizes external link-only revisions. First-party
+// inline cards have their own exact-version reader and no link-only history.
+const isLinkOnlyDocument=(doc:TechDocument)=>doc.illustratedMaterial===undefined;
+
 /** Unmounted candidate; never fall back to static links when this gate is enabled. */
 export class TechRevisionReadGate {
   constructor(private db:Db,private authority:TechLinkReadAuthority) {
@@ -38,12 +42,12 @@ export class TechRevisionReadGate {
       await q.query('select pg_advisory_xact_lock(hashtextextended($1,0))',['tech-revision:'+documentId]);
       const roles=await this.authority.roles(q,actor);
       if(!roles) return null;
-      const doc=techBaseForRoles(roles).find(d=>d.id===documentId);
+      const doc=techBaseForRoles(roles).find(d=>d.id===documentId&&isLinkOnlyDocument(d));
       if(!doc) return null;
       const candidate=await this.current(q,actor,doc);
       if(!candidate.value)return null;
       const finalRoles=await this.authority.roles(q,actor);
-      if(!finalRoles||!techBaseForRoles(finalRoles).some(d=>d.id===documentId)) return null;
+      if(!finalRoles||!techBaseForRoles(finalRoles).some(d=>d.id===documentId&&isLinkOnlyDocument(d))) return null;
       // Do not return actor/reviewer/evidence identifiers or earlier editions.
       return candidate.value.result;
     });
@@ -67,8 +71,9 @@ export class TechRevisionReadGate {
       typeof actor?.sessionId!=='string'||!actor.sessionId||actor.sessionId.length>256)return null;
     // Lock the fixed catalog in deterministic order BEFORE taking any user/session locks.
     // Never accept client-controlled document lists. Bound the total candidate catalog.
-    const ids=TECHBASE_CATALOG.map(d=>d.id).sort();
-    if(ids.length>128||new Set(ids).size!==ids.length)throw Error('invalid TechBase catalog scope');
+    const allIds=TECHBASE_CATALOG.map(d=>d.id);
+    const ids=TECHBASE_CATALOG.filter(isLinkOnlyDocument).map(d=>d.id).sort();
+    if(ids.length>128||new Set(allIds).size!==allIds.length)throw Error('invalid TechBase catalog scope');
     return this.db.tx(async q=>{
       for(const id of ids)await q.query('select pg_advisory_xact_lock(hashtextextended($1,0))',['tech-revision:'+id]);
       const roles=await this.authority.roles(q,actor);
@@ -77,7 +82,7 @@ export class TechRevisionReadGate {
       if(!allowed.length||(requested&&!allowed.includes(requested)))return null;
       const candidates:NonNullable<Awaited<ReturnType<TechRevisionReadGate['current']>>['value']>[]=[];
       let bytes=0;
-      for(const doc of techBaseForRoles(roles,requested)){
+      for(const doc of techBaseForRoles(roles,requested).filter(isLinkOnlyDocument)){
         const candidate=await this.current(q,actor,doc);
         bytes+=candidate.bytes;
         if(bytes>8_000_000)throw Error('TechBase catalog history limit');
@@ -94,7 +99,7 @@ export class TechRevisionReadGate {
       if(!finalRoles)return null;
       const audiences=techBaseAudience(finalRoles);
       if(!audiences.length||(requested&&!audiences.includes(requested)))return null;
-      const finalIds=new Set(techBaseForRoles(finalRoles,requested).map(d=>d.id));
+      const finalIds=new Set(techBaseForRoles(finalRoles,requested).filter(isLinkOnlyDocument).map(d=>d.id));
       return {audiences,documents:documents.filter(d=>finalIds.has(d.id))};
     });
   }
