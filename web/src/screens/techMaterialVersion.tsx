@@ -13,7 +13,7 @@ const exact=(id:unknown,version:unknown)=>typeof id==='string'&&/^[a-z0-9][a-z0-
 export function techMaterialPath(audience:Audience,id:string,version:string){
   return exact(id,version)?'#/techbase/'+audience+'/material/'+id+'/'+version:null;
 }
-export function TechMaterialVersion({id,version,audience}:{id?:string;version?:string;audience:Audience}){
+export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:string;version?:string;audience:Audience;embedded?:boolean}){
   const {me}=useMe();
   const valid=exact(id,version);
   const title=useRef<HTMLHeadingElement>(null);
@@ -42,26 +42,56 @@ export function TechMaterialVersion({id,version,audience}:{id?:string;version?:s
     if(document.activeElement===document.body)title.current?.focus({preventScroll:true});
   },[resource.data]);
   const d=resource.data?.item;
-  return <main className="stack techbase-page">
-    <a className="btn ghost small" href={'#/techbase/'+audience}>К материалам ТехБазы</a>
+  const Container=embedded?'div':'main';
+  const Title=embedded?'h4':'h1';
+  return <Container className={embedded?'stack':'stack techbase-page'}>
+    {!embedded&&<a className="btn ghost small" href={'#/techbase/'+audience}>К материалам ТехБазы</a>}
     {d&&validIllustratedMaterial(d.illustratedMaterial)?
       <article className="card stack techbase-document">
-        <h1 ref={title} tabIndex={-1}>{d.title}</h1>
+        <Title ref={title} tabIndex={-1}>{d.title}</Title>
         <p className="note">{[d.vehicleMake||d.componentMake,...d.models,d.system].filter(Boolean).join(' · ')}</p>
         <p className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · Версия {d.version}</p>
-        <p>{d.warning}</p>
-        <TechMaterialFigure material={d.illustratedMaterial}/>
-        <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/>
+        {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial}/>:
+          <><p>{d.warning}</p>
+            <TechMaterialFigure material={d.illustratedMaterial}/>
+            <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
       </article>
     :<section className="card stack">
-      <h1>Иллюстрация ТехБазы</h1>
+      <Title>Иллюстрация ТехБазы</Title>
       {resource.loading?<p role="status">Загружаем одну версию материала…</p>
         :resource.error?<><p role="alert">Не удалось загрузить материал. Повторите проверку.</p>
           <button type="button" className="btn ghost small" onClick={()=>{retryFocus.current=true;void resource.reload();}}>Повторить загрузку</button></>
         :resource.data?.denied?<p role="alert">Нет доступа к этому материалу.</p>
         :<p role="status">Схема этой версии недоступна. Другую версию не подставляем.</p>}
     </section>}
-  </main>;
+  </Container>;
+}
+
+function MaterialSections({material,figure}:{material:Material;figure:Parameters<typeof TechMaterialFigure>[0]['material']}){
+  const [section,setSection]=useState<'overview'|'location'|'diagram'|'codes'>('overview');
+  const choices=[
+    ['overview','Обзор',true],
+    ['location','Расположение',!!figure.notes?.placement],
+    ['diagram','Схема',true],
+    ['parameters','Параметры',false],
+    ['codes','Коды',true],
+  ] as const;
+  const absent=choices.filter(x=>!x[2]).map(x=>x[1].toLowerCase()).join(', ');
+  return <div className="stack">
+    <div role="group" aria-label="Разделы карточки" className="techbase-tree-path">
+      {choices.map(([key,label,available])=><button type="button" key={key} className={'btn small '+(section===key?'primary':'ghost')}
+        aria-pressed={section===key} disabled={!available}
+        onClick={()=>{if(key!=='parameters')setSection(key);}}>{label}</button>)}
+    </div>
+    {absent&&<p className="note">Подтверждённых данных пока нет: {absent}.</p>}
+    {section==='overview'&&<section aria-label="Обзор материала" className="stack">
+      <p>{material.warning}</p>
+      {figure.notes&&<><p>{figure.notes.purpose}</p><p>{figure.notes.checks}</p></>}
+    </section>}
+    {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
+    {section==='diagram'&&<TechMaterialFigure material={figure}/>}
+    {section==='codes'&&<ReadRelatedCodes material={material}/>}
+  </div>;
 }
 
 
@@ -108,7 +138,7 @@ function ReadRelatedCodes({material}:{material:Material}){
         <button type="button" className="btn ghost small" onClick={()=>{retryFocus.current=true;void read.reload();}}>Повторить чтение кодов</button></>
       :read.data?.unavailable?<p role="status">Связи этой версии недоступны. Другую версию не подставляем.</p>
       :!read.data?.codes.length?<p role="status">Для этой версии нет подтверждённых связанных кодов.</p>
-      :read.data.codes.map(c=><details key={c.key} className="card">
+      :[...read.data.codes].sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true})||a.ecu.localeCompare(b.ecu,'ru',{numeric:true})).map(c=><details key={c.key} className="card">
         <summary>{c.code} · {c.ecu} · {c.title}</summary>
         <p className="note">{[c.make,c.model,c.from===c.to?String(c.from):c.from+'–'+c.to,c.system,c.generation,c.variant,c.protocol].filter(Boolean).join(' · ')}</p>
         {c.detail&&<p>{c.detail}</p>}

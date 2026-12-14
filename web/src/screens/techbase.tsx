@@ -5,6 +5,7 @@ import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } 
 import { TechBaseDtc } from './techBaseDtc.tsx';
 import { techMaterialPath } from './techMaterialVersion.tsx';
 import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {hasExactTechMaterial,TechBaseNavigator} from './techBaseNavigator20261215.tsx';
 import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
 
 type Audience = 'driver' | 'master';
@@ -62,6 +63,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [make,setMake] = useState(incoming?.filters.make??'');
   const [model,setModel] = useState(incoming?.filters.model??'');
   const [year,setYear] = useState(incoming?.filters.year??'');
+  const [preferResults,setPreferResults]=useState(false);
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const codesEntry = useRef<HTMLDivElement>(null);
   const moveToCodes = useRef(false);
@@ -170,7 +172,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     const filters=incoming?.session===transferSession&&!initialVehicleId?incoming.filters:null;
     setMake(filters?.make??''); setModel(filters?.model??''); setYear(filters?.year??''); setSystem(''); setDocumentType('');
     setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(''); setView('materials');
-    setMaterialRecovery(null);materialFocus.current=null;
+    setMaterialRecovery(null);setPreferResults(false);materialFocus.current=null;
   }, [transferSession,initialVehicleId,incoming]);
   useEffect(() => {
     if (isMaster) return;
@@ -226,6 +228,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const relatedComponents=isMaster?relatedTruckComponents(payload?.documents??[],{kind,make:selectedMake,documentType,system,query},makeKey):[];
   const knownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
+  const manualScope=!!(selectedMake||selectedModel||selectedYear||year||query||system||documentType||kind!=='all');
+  const showTree=isMaster&&!manualScope&&!preferResults&&hasExactTechMaterial(knownDocs,audience);
   const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
   if(unknownDocs.length)groups.push({name:'Год применимости не подтверждён',entries:unknownDocs});
   const clearVehicle=()=>{setMaterialRecovery(null);setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
@@ -387,7 +391,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
-      {groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
+      {isMaster&&!manualScope&&hasExactTechMaterial(knownDocs,audience)&&<div className="row">
+        <button type="button" className="btn ghost small" aria-pressed={showTree}
+          onClick={()=>setPreferResults(!preferResults)}>{showTree?'Показать список результатов':'Открыть каталог по разделам'}</button>
+      </div>}
+      {showTree&&<TechBaseNavigator key={transferSession} entries={knownDocs} audience={audience}/>}
+      {!showTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>

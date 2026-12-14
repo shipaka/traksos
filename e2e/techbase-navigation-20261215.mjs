@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {resolve,extname} from 'node:path';
+import {chromium,devices} from 'playwright';
+import {setup} from '../server/test/helpers.ts';
+
+const database=new URL(process.env.TEST_DATABASE_URL||'postgres://invalid/');
+assert.equal(process.env.NODE_ENV,'test');
+assert.equal(database.hostname,'127.0.0.1');
+assert.equal(database.pathname,'/traksos_techbase_version_stand','disposable DB only');
+const root=resolve(process.env.QA_WEB_DIST??'web/dist');
+const assets=resolve(process.env.QA_WEB_PUBLIC??'web/public');
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
+const base='http://techbase-navigation-stand.invalid',dir='/api/techbase';
+const path=dir+'/materials/isuzu-n-4hk1-nox-v1403/r1';
+const heading='Isuzu N-Series (2011, 4HK1) — датчик NOx №1';
+const t=await setup();let browser;
+try{
+ const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
+ assert.equal((await t.api('GET',path+'?audience=master',undefined,client.token)).status,403);
+ assert.equal((await t.api('GET',path.replace('/r1','/r2')+'?audience=master',undefined,master.token)).status,404);
+ browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM??process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
+ for(const [w,h] of [[1440,900],[390,844],[320,568],[568,320]]){
+  const context=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  try{
+   await context.addInitScript(()=>{localStorage.setItem('traksos.token','qa-session');localStorage.setItem('traksos.mode','master');localStorage.setItem('traksos.cookie','1');});
+   await context.routeWebSocket('**/ws?*',()=>{});
+   const reads=[],errors=[];
+   await context.route('**/*',async r=>{
+    const req=r.request(),u=new URL(req.url()),a=u.pathname;
+    if(u.origin!==base)return r.abort();
+    if(a==='/api/auth/realtime-ticket'&&req.method()==='POST')return r.fulfill({json:{ticket:'test-only'}});
+    if(req.method()!=='GET')return r.abort();
+    if(a==='/api/me')return r.fulfill({json:{id:'qa-master',name:'Учебный мастер',roles:['master']}});
+    if(a==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:process.env.QA_BUILD_REV}});
+    if(a===dir||a.startsWith(dir+'/materials/')){
+     reads.push(a);const res=await t.api('GET',a+u.search,undefined,master.token);
+     return r.fulfill({status:res.status,json:res.body});
+    }
+    if(a.startsWith('/api/'))return r.fulfill({json:[]});
+    for(const dir of [root,assets]){
+     const f=resolve(dir,a==='/'?'index.html':'.'+a);if(!f.startsWith(dir+'/'))continue;
+     try{return await r.fulfill({path:f,contentType:mime[extname(f)]});}catch{}
+    }
+    return r.fulfill({status:404,body:''});
+   });
+   const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
+   const tree=p.getByRole('region',{name:'Марка или производитель'});
+   await tree.waitFor();
+   const step=label=>p.locator('.techbase-tree-options').getByRole('button',{name:label,exact:true});
+   const nav=p.getByRole('navigation',{name:'Путь по каталогу'});
+   for(const label of ['Isuzu','N series','Доочистка выхлопа','Диагностика'])await step(label).click();
+   await step(heading).click();
+   assert.deepEqual(await nav.getByRole('button').allTextContents(),['Каталог','Isuzu','N series','Доочистка выхлопа','Диагностика']);
+   const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
+   await reader.getByRole('heading',{name:heading,exact:true}).waitFor();
+   assert.equal(await reader.getByRole('button',{name:'Параметры',exact:true}).isDisabled(),true);
+   assert.ok(await reader.getByText('Подтверждённых данных пока нет: параметры.').isVisible());
+   await reader.getByRole('button',{name:'Расположение',exact:true}).click();
+   await reader.getByRole('region',{name:'Расположение узла'}).waitFor();
+   await reader.getByRole('button',{name:'Схема',exact:true}).click();
+   await reader.getByRole('figure').waitFor();
+   assert.ok(reads.includes(path));
+   assert.equal(await reader.locator('a[href^=http]').count(),0);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+   if(process.env.QA_SHOTS&&(w===390||w===1440))await reader.screenshot({path:resolve(process.env.QA_SHOTS,'techbase-navigation-'+w+'.png')});
+   await reader.getByRole('button',{name:'К списку раздела'}).click();
+   await step(heading).waitFor();
+   assert.ok(await step(heading).evaluate(e=>e===document.activeElement),'back restores current card focus');
+   await nav.getByRole('button',{name:'N series',exact:true}).click();
+   await step('Доочистка выхлопа').waitFor();
+   assert.equal(await step(heading).count(),0);
+   assert.deepEqual(errors,[]);
+   console.log(`PASS ${w}×${h}: ordinary route → exact named levels → full card + diagram → same branch`);
+  }finally{await context.close();}
+ }
+}finally{await browser?.close();await t.close();}

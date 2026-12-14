@@ -1,0 +1,95 @@
+import { useLayoutEffect,useMemo,useRef,useState } from 'react';
+import { TechMaterialVersion,techMaterialPath } from './techMaterialVersion.tsx';
+
+type Audience='driver'|'master';
+type Entry={
+  id:string;title:string;kind:string;system:string;type:string;vehicleMake:string|null;
+  componentMake:string|null;models:string[];illustratedRef?:{id:string;version:string};
+};
+type Leaf={id:string;version:string;title:string;labels:string[]};
+const order=new Intl.Collator('ru',{numeric:true,sensitivity:'base'});
+const stages=['Марка или производитель','Модель','Система','Тип материала','Материалы раздела'];
+const types:Record<string,string>={operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт'};
+const size=10;
+function index(entries:readonly Entry[],audience:Audience):Leaf[]{
+  return entries.flatMap(d=>{
+    const ref=d.illustratedRef;
+    if(!ref||ref.id!==d.id||!techMaterialPath(audience,d.id,ref.version))return [];
+    const make=d.kind==='component'?d.componentMake:d.vehicleMake;
+    if(!make)return [];
+    return (d.models.length?d.models:['Общие материалы марки']).map(model=>({
+      id:d.id,version:ref.version,title:d.title,
+      labels:[make,model,d.system||'Общие сведения',types[d.type]||'Другие материалы']
+    }));
+  });
+}
+export function hasExactTechMaterial(entries:readonly Entry[],audience:Audience){
+  return entries.some(d=>d.illustratedRef?.id===d.id&&techMaterialPath(audience,d.id,d.illustratedRef.version)
+    &&(d.kind==='component'?d.componentMake:d.vehicleMake));
+}
+export function TechBaseNavigator({entries,audience}:{entries:readonly Entry[];audience:Audience}){
+  const [trail,setTrail]=useState<string[]>([]),[page,setPage]=useState(0),[selected,setSelected]=useState<Leaf|null>(null);
+  const title=useRef<HTMLHeadingElement>(null),restore=useRef(false);
+  const returnRow=useRef<HTMLButtonElement>(null),returnKey=useRef(''),nextFocus=useRef(false);
+  const leaves=useMemo(()=>index(entries,audience),[entries,audience]);
+  const depth=trail.length;
+  const matches=leaves.filter(leaf=>trail.every((label,i)=>label===leaf.labels[i]));
+  const options=depth<stages.length-1?[...new Set(matches.map(x=>x.labels[depth]))].sort(order.compare):[];
+  const materials=[...new Map(matches.map(l=>[l.id+'/'+l.version,l])).values()].sort((a,b)=>order.compare(a.title,b.title));
+  const count=depth<stages.length-1?options.length:materials.length;
+  const maxPage=Math.max(0,Math.ceil(count/size)-1),activePage=Math.min(page,maxPage);
+  const start=activePage*size;
+  const current=selected&&matches.some(l=>l.id===selected.id&&l.version===selected.version)?selected:null;
+  function move(labels:string[]){
+    nextFocus.current=true;setTrail(labels);setSelected(null);setPage(0);
+  }
+  useLayoutEffect(()=>{
+    if(restore.current){restore.current=false;returnRow.current?.focus();return;}
+    if(nextFocus.current){nextFocus.current=false;title.current?.focus();}
+  },[trail,current]);
+  return <section className="card stack techbase-tree" aria-labelledby="techbase-tree-title">
+    <style>{`
+      .techbase-tree { min-width:0 }
+      .techbase-tree-path,.techbase-tree-pages { display:flex;flex-wrap:wrap;gap:.45rem;align-items:center }
+      .techbase-tree-options { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem }
+      .techbase-tree-options button { min-width:0;min-height:44px;text-align:left;justify-content:flex-start;white-space:normal;overflow-wrap:anywhere }
+      .techbase-tree-reading { min-width:0 }
+      .techbase-tree-reading .techbase-document { min-width:0 }
+      @media(min-width:1050px) {
+        .techbase-tree-layout:has(.techbase-tree-reading) { display:grid;grid-template-columns:minmax(12rem,1fr) minmax(0,3fr);gap:1rem;align-items:start }
+        .techbase-tree-layout:has(.techbase-tree-reading) .techbase-tree-options { grid-template-columns:1fr }
+      }
+      @media(max-width:1049px) { .techbase-tree-layout.has-reader .techbase-tree-options,.techbase-tree-layout.has-reader .techbase-tree-pages { display:none } }
+      @media(max-width:600px) { .techbase-tree-options { grid-template-columns:1fr } }
+    `}</style>
+    <nav className="techbase-tree-path" aria-label="Путь по каталогу">
+      <button type="button" className="btn ghost small" onClick={()=>move([])}>Каталог</button>
+      {trail.map((label,i)=><button type="button" key={i} className="btn ghost small"
+        aria-current={i===trail.length-1?'location':undefined} onClick={()=>move(trail.slice(0,i+1))}>{label}</button>)}
+    </nav>
+    <h3 id="techbase-tree-title" ref={title} tabIndex={-1}>{current?'Карточка материала':stages[depth]}</h3>
+    <div className={'techbase-tree-layout'+(current?' has-reader':'')}>
+      <div className="stack">
+        <div className="techbase-tree-options">
+          {depth<stages.length-1?options.slice(start,start+size).map(label=><button type="button"
+            className="btn ghost" key={label} onClick={()=>move([...trail,label])}>{label}</button>):
+            materials.slice(start,start+size).map(l=><button type="button" className="btn ghost"
+              ref={returnKey.current===l.id+'/'+l.version?returnRow:undefined}
+              key={l.id+'/'+l.version} aria-pressed={current?.id===l.id&&current.version===l.version}
+              onClick={()=>{returnKey.current=l.id+'/'+l.version;nextFocus.current=true;setSelected(l);}}>{l.title}</button>)}
+        </div>
+        {maxPage>0&&<div className="techbase-tree-pages" aria-label="Страницы каталога">
+          <button type="button" className="btn ghost small" disabled={activePage===0} onClick={()=>setPage(activePage-1)}>Предыдущая</button>
+          <span className="note" role="status">{activePage+1} / {maxPage+1}</span>
+          <button type="button" className="btn ghost small" disabled={activePage===maxPage} onClick={()=>setPage(activePage+1)}>Следующая</button>
+        </div>}
+      </div>
+      {current&&<section className="stack techbase-tree-reading" aria-label="Чтение выбранного материала">
+        <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);}}>К списку раздела</button>
+        <TechMaterialVersion key={current.id+'/'+current.version} audience={audience}
+          id={current.id} version={current.version} embedded/>
+      </section>}
+    </div>
+    {!count&&<p role="status" className="note">В этом разделе пока нет подтверждённых материалов.</p>}
+  </section>;
+}
