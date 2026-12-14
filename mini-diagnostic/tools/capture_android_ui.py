@@ -18,9 +18,24 @@ def adb(*args, timeout=30):
     return subprocess.check_output(["adb", *args], timeout=timeout)
 
 def hierarchy():
-    adb("shell", "uiautomator", "dump", DUMP, timeout=20)
-    raw = adb("shell", "cat", DUMP)
-    return ET.fromstring(raw), raw
+    # UiAutomator can return a null root while Android is transitioning,
+    # leaving the previous dump on disk even when the command exits zero.
+    # Only a fresh, nonempty hierarchy may drive a tap or scroll.
+    for attempt in range(3):
+        try:
+            adb("shell", "rm", "-f", DUMP)
+            result = adb("shell", "uiautomator", "dump", DUMP, timeout=20)
+            if b"null root node" in result.lower():
+                raise ET.ParseError("UiAutomator returned a null root")
+            raw = adb("shell", "cat", DUMP)
+            root = ET.fromstring(raw)
+            if root.tag != "hierarchy" or root.find("node") is None:
+                raise ET.ParseError("Empty UI hierarchy")
+            return root, raw
+        except (subprocess.SubprocessError, ET.ParseError):
+            if attempt == 2:
+                raise
+            time.sleep(0.35)
 
 def labels(root):
     return " ".join(
@@ -56,12 +71,11 @@ def reveal(label):
     # Search within the currently visible scroll viewport, not a hidden
     # semantic node. Keep the bounded test deterministic and emulator-only.
     for attempt in range(6):
-        try:
-            root, raw = hierarchy()
-            if any(point(n) and (label in n.get("text", "") or label in n.get("content-desc", "")) for n in root.iter("node")):
-                return root, raw
-        except (subprocess.SubprocessError, ET.ParseError):
-            pass
+        # Never swipe based on a missing or stale viewport. hierarchy()
+        # retries transient failures and still fails closed if they persist.
+        root, raw = hierarchy()
+        if any(point(n) and (label in n.get("text", "") or label in n.get("content-desc", "")) for n in root.iter("node")):
+            return root, raw
         if attempt < 5:
             size = adb("shell", "wm", "size").decode()
             pairs = re.findall(r"(\d+)x(\d+)", size)
