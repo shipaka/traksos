@@ -33,6 +33,11 @@ private fun miniReferenceEntryTitle(target:MiniReferencePage)=when(target){
 
 @Composable
 internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniReferencePage)->Unit,onClose:()->Unit){
+    var special by remember(page){mutableStateOf(false)}
+    if(page==MiniReferencePage.REFERENCES&&special){
+        MiniSpecialFieldDialog{special=false}
+        return
+    }
     when(page){
         MiniReferencePage.ENCYCLOPEDIA_VEHICLES -> MiniEncyclopediaDialog(true){onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.ENCYCLOPEDIA_ECUS -> MiniEncyclopediaDialog(false){onNavigate(MiniReferencePage.REFERENCES)}
@@ -66,6 +71,11 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                         }
                     }
                     if(columns==2&&items.size==1)Spacer(Modifier.weight(1f))
+                }
+            }
+            if(page==MiniReferencePage.REFERENCES){
+                OutlinedButton(onClick={special=true},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+                    Text("Спецтехника · Полевые сведения")
                 }
             }
             if(extra.isNotEmpty()){

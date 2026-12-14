@@ -112,7 +112,7 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     requireEnabled();
     return db.tx(async(q)=>{
       const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');
-      return searchSpecialFieldBasic(c.query);
+      return {accountId:sub.account_id,...searchSpecialFieldBasic(c.query)};
     });
   });
   r.get('/api/mini/trailers',false,async(c:Ctx)=>{

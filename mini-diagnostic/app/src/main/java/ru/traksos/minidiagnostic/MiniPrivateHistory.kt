@@ -86,6 +86,19 @@ object MiniPrivateHistory {
         }
         return response
     }
+    // Server-only field observations. Do not write results into preferences or the APK.
+    internal fun specialFieldCards(c:Context,query:MiniSpecialFieldRequest):List<MiniSpecialFieldRow>{
+        val credential=synchronized(lock){
+            prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()
+        }
+        require(credential.first.matches(Regex("[0-9a-f]{64}"))&&credential.second.isNotEmpty())
+        val response=request("/api/mini/special-field-cards?"+query.encoded(),credential.first,maxResponse=100000)
+        val rows=MiniSpecialFieldCatalog.parse(response,credential.second)
+        synchronized(lock){
+            require(prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)
+        }
+        return rows
+    }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false
         val r=request("/api/mini/subscription",key)
