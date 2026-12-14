@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave27-wis2012.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "TCM",
+      "variant": "MB_WIS_TCM_2012",
+      "code": "00F5E3",
+      "expectedDescription": "Питание B500: КЗ на плюс",
+      "sourceUrl": "https://emdi.app/en/documents/ad0019w500335h",
+      "titleRu": "Питание B500, датчик оборотов выходного вала: замыкание на плюс",
+      "titleEn": "B500 output shaft speed sensor supply: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesWis2012Reference.kt / MB_WIS_TCM_2012 / 00F5E3",
+        "ru": {
+          "scope": "Actros серии 963, только применимое исполнение A5/TCM. Daimler WIS AD00.19-W-5003-35H, начало таблицы на стр. 28 PDF Kaufmann. Не GS и не AGS. Применимость по одному году или к любой версии A5 не подтверждена.",
+          "meaning": "A5 сообщает о нарушении питания: замыкание на плюс. По одному коду нельзя отличить дефект датчика B500 от повреждения его цепи.",
+          "checks": "Сохранить полный код, его статус, сопутствующие ошибки и идентификатор A5 из отчёта. Сверить комплектацию и версию блока перед подбором документации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model series 963 with applicable A5/TCM only, not GS or AGS. Daimler WIS AD00.19-W-5003-35H, table starts at Kaufmann PDF p. 28. Model year alone does not establish applicability.",
+          "meaning": "A5 reports short to positive in the supply for B500 output shaft speed sensor. The entry does not locate the fault or establish which sensor or channel failed.",
+          "checks": "Record the full code, status, related events and A5 identification. Check the build and ECU revision before selecting documentation; do not order parts from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-wis2012.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "TCM",
+      "variant": "MB_WIS_TCM_2012",
+      "code": "00F5E4",
+      "expectedDescription": "Питание B500: КЗ на массу",
+      "sourceUrl": "https://emdi.app/en/documents/ad0019w500335h",
+      "titleRu": "Питание B500, датчик оборотов выходного вала: замыкание на массу",
+      "titleEn": "B500 output shaft speed sensor supply: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesWis2012Reference.kt / MB_WIS_TCM_2012 / 00F5E4",
+        "ru": {
+          "scope": "Actros серии 963, только применимое исполнение A5/TCM. Daimler WIS AD00.19-W-5003-35H, начало таблицы на стр. 28 PDF Kaufmann. Не GS и не AGS. Применимость по одному году или к любой версии A5 не подтверждена.",
+          "meaning": "A5 сообщает о нарушении питания: замыкание на массу. По одному коду нельзя отличить дефект датчика B500 от повреждения его цепи.",
+          "checks": "Сохранить полный код, его статус, сопутствующие ошибки и идентификатор A5 из отчёта. Сверить комплектацию и версию блока перед подбором документации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model series 963 with applicable A5/TCM only, not GS or AGS. Daimler WIS AD00.19-W-5003-35H, table starts at Kaufmann PDF p. 28. Model year alone does not establish applicability.",
+          "meaning": "A5 reports short to ground in the supply for B500 output shaft speed sensor. The entry does not locate the fault or establish which sensor or channel failed.",
+          "checks": "Record the full code, status, related events and A5 identification. Check the build and ECU revision before selecting documentation; do not order parts from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-wis2012.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "TCM",
+      "variant": "MB_WIS_TCM_2012",
+      "code": "01F5E3",
+      "expectedDescription": "Питание Y900 b1/b2/b3: КЗ на плюс",
+      "sourceUrl": "https://emdi.app/en/documents/ad0019w500335h",
+      "titleRu": "Питание Y900 b1/b2/b3, датчики хода позиционера: замыкание на плюс",
+      "titleEn": "Y900 b1/b2/b3 positioner travel sensors supply: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesWis2012Reference.kt / MB_WIS_TCM_2012 / 01F5E3",
+        "ru": {
+          "scope": "Actros серии 963, только применимое исполнение A5/TCM. Daimler WIS AD00.19-W-5003-35H, начало таблицы на стр. 28 PDF Kaufmann. Не GS и не AGS. Применимость по одному году или к любой версии A5 не подтверждена.",
+          "meaning": "A5 сообщает о нарушении питания: замыкание на плюс. Код относится к питанию группы Y900 b1 (делитель), b2 (включение передачи), b3 (выбор ряда); конкретный датчик не назван.",
+          "checks": "Сохранить полный код, его статус, сопутствующие ошибки и идентификатор A5 из отчёта. Сверить комплектацию и версию блока перед подбором документации; не заказывать узел по одному коду.",
+          "location": "Позиционер Y900 на КПП. Точный разъём не подтверждён.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model series 963 with applicable A5/TCM only, not GS or AGS. Daimler WIS AD00.19-W-5003-35H, table starts at Kaufmann PDF p. 28. Model year alone does not establish applicability.",
+          "meaning": "A5 reports short to positive in the supply for Y900 b1/b2/b3 positioner travel sensors. The entry does not locate the fault or establish which sensor or channel failed.",
+          "checks": "Record the full code, status, related events and A5 identification. Check the build and ECU revision before selecting documentation; do not order parts from the code alone.",
+          "location": "Y900 positioner on the gearbox; exact connector not confirmed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-wis2012.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "TCM",
+      "variant": "MB_WIS_TCM_2012",
+      "code": "01F5E4",
+      "expectedDescription": "Питание Y900 b1/b2/b3: КЗ на массу",
+      "sourceUrl": "https://emdi.app/en/documents/ad0019w500335h",
+      "titleRu": "Питание Y900 b1/b2/b3, датчики хода позиционера: замыкание на массу",
+      "titleEn": "Y900 b1/b2/b3 positioner travel sensors supply: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesWis2012Reference.kt / MB_WIS_TCM_2012 / 01F5E4",
+        "ru": {
+          "scope": "Actros серии 963, только применимое исполнение A5/TCM. Daimler WIS AD00.19-W-5003-35H, начало таблицы на стр. 28 PDF Kaufmann. Не GS и не AGS. Применимость по одному году или к любой версии A5 не подтверждена.",
+          "meaning": "A5 сообщает о нарушении питания: замыкание на массу. Код относится к питанию группы Y900 b1 (делитель), b2 (включение передачи), b3 (выбор ряда); конкретный датчик не назван.",
+          "checks": "Сохранить полный код, его статус, сопутствующие ошибки и идентификатор A5 из отчёта. Сверить комплектацию и версию блока перед подбором документации; не заказывать узел по одному коду.",
+          "location": "Позиционер Y900 на КПП. Точный разъём не подтверждён.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model series 963 with applicable A5/TCM only, not GS or AGS. Daimler WIS AD00.19-W-5003-35H, table starts at Kaufmann PDF p. 28. Model year alone does not establish applicability.",
+          "meaning": "A5 reports short to ground in the supply for Y900 b1/b2/b3 positioner travel sensors. The entry does not locate the fault or establish which sensor or channel failed.",
+          "checks": "Record the full code, status, related events and A5 identification. Check the build and ECU revision before selecting documentation; do not order parts from the code alone.",
+          "location": "Y900 positioner on the gearbox; exact connector not confirmed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-wis2012.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "TCM",
+      "variant": "MB_WIS_TCM_2012",
+      "code": "02F5E3",
+      "expectedDescription": "Питание B503 b1/b2: КЗ на плюс",
+      "sourceUrl": "https://emdi.app/en/documents/ad0019w500335h",
+      "titleRu": "Питание B503 b1/b2, каналы датчика хода сцепления: замыкание на плюс",
+      "titleEn": "B503 b1/b2 clutch travel sensor channels supply: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesWis2012Reference.kt / MB_WIS_TCM_2012 / 02F5E3",
+        "ru": {
+          "scope": "Actros серии 963, только применимое исполнение A5/TCM. Daimler WIS AD00.19-W-5003-35H, начало таблицы на стр. 28 PDF Kaufmann. Не GS и не AGS. Применимость по одному году или к любой версии A5 не подтверждена.",
+          "meaning": "A5 сообщает о нарушении питания: замыкание на плюс. Код не различает каналы b1 и b2 и не подтверждает поломку сцепления.",
+          "checks": "Сохранить полный код, его статус, сопутствующие ошибки и идентификатор A5 из отчёта. Сверить комплектацию и версию блока перед подбором документации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model series 963 with applicable A5/TCM only, not GS or AGS. Daimler WIS AD00.19-W-5003-35H, table starts at Kaufmann PDF p. 28. Model year alone does not establish applicability.",
+          "meaning": "A5 reports short to positive in the supply for B503 b1/b2 clutch travel sensor channels. The entry does not locate the fault or establish which sensor or channel failed.",
+          "checks": "Record the full code, status, related events and A5 identification. Check the build and ECU revision before selecting documentation; do not order parts from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-wis2012.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "TCM",
+      "variant": "MB_WIS_TCM_2012",
+      "code": "02F5E4",
+      "expectedDescription": "Питание B503 b1/b2: КЗ на массу",
+      "sourceUrl": "https://emdi.app/en/documents/ad0019w500335h",
+      "titleRu": "Питание B503 b1/b2, каналы датчика хода сцепления: замыкание на массу",
+      "titleEn": "B503 b1/b2 clutch travel sensor channels supply: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesWis2012Reference.kt / MB_WIS_TCM_2012 / 02F5E4",
+        "ru": {
+          "scope": "Actros серии 963, только применимое исполнение A5/TCM. Daimler WIS AD00.19-W-5003-35H, начало таблицы на стр. 28 PDF Kaufmann. Не GS и не AGS. Применимость по одному году или к любой версии A5 не подтверждена.",
+          "meaning": "A5 сообщает о нарушении питания: замыкание на массу. Код не различает каналы b1 и b2 и не подтверждает поломку сцепления.",
+          "checks": "Сохранить полный код, его статус, сопутствующие ошибки и идентификатор A5 из отчёта. Сверить комплектацию и версию блока перед подбором документации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model series 963 with applicable A5/TCM only, not GS or AGS. Daimler WIS AD00.19-W-5003-35H, table starts at Kaufmann PDF p. 28. Model year alone does not establish applicability.",
+          "meaning": "A5 reports short to ground in the supply for B503 b1/b2 clutch travel sensor channels. The entry does not locate the fault or establish which sensor or channel failed.",
+          "checks": "Record the full code, status, related events and A5 identification. Check the build and ECU revision before selecting documentation; do not order parts from the code alone.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
