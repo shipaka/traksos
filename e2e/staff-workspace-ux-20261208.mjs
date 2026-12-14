@@ -33,6 +33,19 @@ async function openFromMenu(page,space){
    const menu=page.locator('header.top .account-menu>summary');
    if(await menu.locator('..').getAttribute('open')===null)await menu.click();
  }
+ if(!await link.isVisible()){
+   // The approved web menu nests account links in disclosures. The link can
+   // be attached after authorization loads but hidden until its group opens.
+   const account=page.locator('header.top .account-menu');
+   const target=account.locator('a[href="#/'+space+'-staff"]');
+   await target.waitFor({state:'attached'});
+   const group=account.locator('details.web-cabinet-menu-group').filter({has:page.locator('a[href="#/'+space+'-staff"]')});
+   if(await group.count()){
+     assert.equal(await group.count(),1,'staff link belongs to one menu group');
+     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+   }
+   link=target;
+ }
  await link.click();
  await page.waitForURL(base+'/#/'+space+'-staff');
 }
