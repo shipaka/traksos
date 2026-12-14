@@ -95,7 +95,7 @@ try{
    assert.equal(await p.getByRole('region',{name:'Чтение выбранного материала'}).count(),0);
    assert.equal(await open.count(),0);
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${w}×${h}: ${live?'published Actros source data':'synthetic catalog fixture'}, 2013 under real systems, 2010 excluded`);
+   console.log(`PASS ${w}×${h}: ${live?'Actros draft runtime data':'synthetic catalog fixture'}, 2013 under real systems, 2010 excluded`);
   }finally{await context.close();}
  }
 }finally{await browser?.close();await t.close();}
