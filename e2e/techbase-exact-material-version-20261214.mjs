@@ -134,8 +134,21 @@ try{
    if(w<900)await open.tap();else await open.press('Enter');
    await viewer.getByText('Датчик NOx №1',{exact:true}).waitFor();
    if(process.env.QA_SHOTS&&(w===390||w===1440))await viewer.screenshot({path:resolve(process.env.QA_SHOTS,'isuzu-nox-zoom-'+w+'.png')});
-   if(w<900)await close.tap();else await p.keyboard.press('Escape');
-   await viewer.waitFor({state:'hidden'});
+   if(w<900){
+    const sameCard=p.url();
+    const nativeBack=()=>p.evaluate(()=>window.dispatchEvent(new CustomEvent('traksos-native-back',{cancelable:true})));
+    assert.equal(await nativeBack(),false,'first Android Back is consumed by the enlarged map');
+    await viewer.waitFor({state:'hidden'});
+    assert.equal(p.url(),sameCard,'do not leave the exact card');
+    assert.equal(await open.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await nativeBack(),true,'second Android Back is passed to the normal host navigation');
+    await p.goBack();
+    await search.waitFor();
+    assert.match(p.url(),/#\/techbase\/master$/);
+   }else{
+    await p.keyboard.press('Escape');
+    await viewer.waitFor({state:'hidden'});
+   }
    console.log('PASS release Isuzu NOx card through real catalog and authenticated API',w,h);
    clientMode=true;const before=reads.length;
    await p.goto(base+'/?separate-role-session=1'+route,{waitUntil:'domcontentloaded'});
@@ -151,4 +164,3 @@ try{
  await browser?.close();
  await t.close();
 }
-

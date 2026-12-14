@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 export type IllustratedMaterial={
   status:'approved'|'demo'|'review'; caption:string;
   notes?:{purpose:string;placement:string;signal:string;checks:string};
@@ -18,6 +18,19 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
  const [enlarged,setEnlarged]=useState(false);
  const viewer=useRef<HTMLDialogElement>(null), opener=useRef<HTMLButtonElement>(null);
  const headingId=useId();
+ useEffect(()=>{
+  const back=(event:Event)=>{
+   const dialog=viewer.current;
+   if(!dialog?.open)return;
+   event.preventDefault();
+   // Android's WebView bridge must not pop the card or any background overlay.
+   event.stopImmediatePropagation();
+   dialog.close();
+  };
+  window.addEventListener('traksos-native-back',back,true);
+  return ()=>window.removeEventListener('traksos-native-back',back,true);
+ },[]);
+
  const {part,path}=material;
  const demo=material.status==='demo',review=material.status==='review';
  const notes=material.notes;
