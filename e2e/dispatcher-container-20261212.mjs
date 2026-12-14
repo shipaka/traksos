@@ -94,8 +94,9 @@ try{
      await page.waitForFunction(()=>{
        const t=document.querySelector('.dispatcher-table-scroll');
        const wrap=t?.closest('.dispatcher-table-wrap');
-       const width=t?.getBoundingClientRect().width??0;
-       return width>0&&wrap?.hasAttribute('data-compact')===(width<872);
+       const bounds=wrap?.getBoundingClientRect();
+       const visibleWidth=bounds?Math.max(0,Math.min(bounds.right,document.documentElement.clientWidth)-Math.max(0,bounds.left)):0;
+       return visibleWidth>0&&wrap?.hasAttribute('data-compact')===(visibleWidth<872);
      });
      await table.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
        // Do not give the app credit for side-scrolling when testing the action.
@@ -106,9 +107,13 @@ try{
        const items=[e.querySelector('a'),e.children[3].querySelector('.pill')].map(x=>{
          const r=x.getBoundingClientRect();return [r.left,r.right];
        });
-       return {table:[box.left,box.right],items,compact:e.closest('.dispatcher-table-wrap').hasAttribute('data-compact')};
+       return {table:[box.left,box.right],items,compact:e.closest('.dispatcher-table-wrap').hasAttribute('data-compact'),
+        viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth};
      });
      const [left,right]=geometry.table;
+     assert.equal(geometry.documentWidth,geometry.viewport,
+       'queue must not create page-wide horizontal scroll at '+width+': '+JSON.stringify(geometry));
+     assert.ok(right<=geometry.viewport+1,'queue must fit inside the viewport: '+JSON.stringify(geometry));
      assert.ok(geometry.items.every(([a,b])=>a>=left-1&&b<=right+1),
        'queue must show status and the entire action without horizontal scroll at '+width+': '+JSON.stringify(geometry));
      assert.ok(await visible(link),'action must receive pointer across its width at '+width);

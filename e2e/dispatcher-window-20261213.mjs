@@ -107,10 +107,48 @@ try{
    await exact.waitFor();assert.deepEqual(globalQueries,[['all','№ 890101'],['owner','']]);
    const learn=desk.getByRole('link',{name:'Открыть заявку №890201',exact:true});
    await learn.waitFor();
+    const history=await learn.evaluate(e=>{
+      const title=e.querySelector('b'),detail=e.querySelector('span.note');
+      const text=title.firstChild, length=text.textContent.indexOf(' ');
+      const digits=document.createRange();digits.setStart(text,0);digits.setEnd(text,length<0?text.length:length);
+      const h=title.getBoundingClientRect(),d=detail.getBoundingClientRect();
+      return {idLines:digits.getClientRects().length,titleBottom:h.bottom,detailTop:d.top};
+    });
+    assert.equal(history.idLines,1,'history request number must stay on one line');
+    assert.ok(history.detailTop>=history.titleBottom-1,'history address follows its own title, not a squeezed column');
    const geometry=await learn.evaluate(e=>{
      const r=e.getBoundingClientRect(),s=e.querySelector('span').getBoundingClientRect();
      return {documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,link:r.width,right:r.right,textRight:s.right};
    });
+   if(geometry.documentWidth!==width){
+    const panels=await desk.evaluate(e=>{
+     const root=document.documentElement;
+     const describe=el=>{
+      const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+      return {x:r.x,width:r.width,right:r.right,client:el.clientWidth,scroll:el.scrollWidth,
+       display:s.display,overflow:s.overflowX,min:s.minWidth,compact:el.hasAttribute('data-compact')};
+     };
+     const info={viewportClient:root.clientWidth,desk:describe(e)};
+     for(const selector of ['.dispatcher-table-wrap','.dispatcher-table-scroll','.dispatcher-table']){
+      const p=e.querySelector(selector);if(p)info[selector]=describe(p);
+     }
+     // A contained table does not rule out document overflow from the shell.
+     info.body={client:document.body.clientWidth,scroll:document.body.scrollWidth};
+     info.outside=Array.from(document.querySelectorAll('body *')).flatMap(el=>{
+       const r=el.getBoundingClientRect();
+       if(r.width<=0||r.right<=root.clientWidth+.5)return [];
+       const s=getComputedStyle(el);
+       return [{tag:el.tagName,cls:el.getAttribute('class')?.slice(0,100),right:r.right,
+        width:r.width,position:s.position,overflow:s.overflowX,parent:el.parentElement?.getAttribute('class')?.slice(0,90)}];
+     }).sort((a,b)=>b.right-a.right).slice(0,20);
+     info.spilling=Array.from(e.querySelectorAll('*')).flatMap(el=>{
+       if(!(el instanceof HTMLElement)||el.clientWidth<1||el.scrollWidth<=el.clientWidth+1)return [];
+       return [{tag:el.tagName,cls:el.getAttribute('class'),right:el.getBoundingClientRect().right,client:el.clientWidth,scroll:el.scrollWidth}];
+     }).slice(0,20);
+     return info;
+    });
+    console.error('Dispatcher measured content track and viewport',JSON.stringify(panels));
+   }
    assert.equal(geometry.documentWidth,width,JSON.stringify(geometry));
    assert.ok(geometry.textRight<=geometry.right+1&&geometry.right<=width+1,JSON.stringify(geometry));
    if(out&&[568,1440].includes(width)){await learn.evaluate(e=>e.scrollIntoView({block:'center'}));await p.screenshot({path:out+'/'+width+'-history.jpg',quality:70});}
