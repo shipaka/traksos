@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {auditEditorialCatalog} from '../src/domain/sharedDtcEditorialAudit.ts';
+const root=new URL('../data/',import.meta.url);
+const readJson=(p:string)=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
+const names=['allison-3000-4000-cards.json','mercedes-gsii-gs7-valves-position-cards.json','mercedes-legacy-psm-bs-cards.json'];
+const docs=names.map(n=>readJson('dtc-editorial/'+n));
+const packages=new Map<string,string>();
+for(const doc of docs)for(const card of doc.cards)if(!packages.has(card.package))
+ packages.set(card.package,readFileSync(new URL('dtc-candidates/'+card.package,root),'utf8'));
+test('real editorial data keeps GS and BS and several Allison variants distinct',()=>{
+ const r=auditEditorialCatalog(new Map(names.map((n,i)=>[n,docs[i]])),packages);
+ assert.equal(r.publication,'none');
+ assert.equal(r.manualRightsAndApplicabilityReview,true);
+ assert.equal(r.checkedPackets,3);
+ assert.deepEqual(r.invalidPackets,[]);
+ assert.equal(r.checkedRows,243);
+ assert.ok(r.groups.some(g=>g.ecu==='GS'&&g.protocol==='OEM'));
+ assert.ok(r.groups.some(g=>g.ecu==='BS'&&g.protocol==='OEM'&&g.sourceReview>0));
+ assert.ok(r.groups.filter(g=>g.make.includes('ALLISON')).length>1);
+ assert.ok(r.groups.every(g=>g.illustrations<=g.uniqueCodes));
+});
+test('exact copies, conflicting guidance, invalid source and a link-only check are distinct',()=>{
+ const a=structuredClone(docs[0].cards[0]),b=structuredClone(docs[0].cards[1]),c=structuredClone(docs[0].cards[2]);
+ const changed=structuredClone(b);changed.editorial.ru.checks='Учебный текст другой версии.';
+ c.editorial.ru.checks='https://example.invalid/fixture';
+ const wrong=structuredClone(a);wrong.expectedDescription+=' changed';
+ const p=(...cards:unknown[])=>({schema:1,cards});
+ const r=auditEditorialCatalog(new Map([['a.json',p(a,b,c)],['b.json',p(a,changed)],['failed.json',p(wrong)]]),packages);
+ assert.equal(r.distinctExactCodes,3);
+ assert.equal(r.checkedRows,5);
+ assert.equal(r.invalidPackets[0].packet,'failed.json');
+ assert.deepEqual(r.overlaps.map(o=>o.kind),['copy','needs_compare']);
+ assert.equal(r.groups.reduce((n,g)=>n+g.missingChecks,0),1);
+ assert.equal(r.groups.reduce((n,g)=>n+g.withoutCatalogDiagram,0),3);
+ assert.equal(r.publication,'none');
+});
