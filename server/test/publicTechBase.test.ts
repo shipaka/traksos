@@ -23,10 +23,14 @@ type PublicList = { cards: { id: string }[] };
 type PublicCard = { applicability: string; description: string; diagram: string[] };
 
 test('guest search finds the reviewed Isuzu code and does not index master catalogue', () => {
-  for (const q of ['', 'Isuzu 2011', 'U029D', 'исузу']) {
+  for (const q of ['Isuzu 2011', 'U029D', 'исузу']) {
     assert.deepEqual(guestGet<PublicList>(root + '?q=' + encodeURIComponent(q)).cards.map((a: { id: string }) => a.id), [isuzu]);
   }
-  assert.deepEqual(guestGet<PublicList>(root + '?q=Actros').cards, []);
+  assert.equal(guestGet<PublicList>(root + '?q=Actros').cards.length, 11);
+  assert.equal(guestGet<PublicList>(root).cards.length, 12);
+  for (const [q, count] of [['Actros 963 PowerShift', 3], ['актрос 963 ABS/EBS', 4], ['Actros 963 CPC', 1], ['Actros MP3', 0], ['Actros 963 2020', 0]] as const) {
+    assert.equal(guestGet<PublicList>(root + '?q=' + encodeURIComponent(q)).cards.length, count, q);
+  }
   assert.deepEqual(guestGet<PublicList>(root + '?q=%D0%9C%D0%90%D0%97&audience=master').cards, []);
 });
 
@@ -52,5 +56,26 @@ test('master assignment and ordinary role policies are not changed by the guest 
   assert.equal(techBaseIllustratedVersionForRoles([], 'master', isuzu, 'r1'), null);
   for (const other of ['/api/techbase/dtc','/api/techbase/orders/1/materials','/api/mini/techbase/materials/' + maz + '/r1']) {
     assert.equal(router.match('GET', other), null);
+  }
+});
+
+test('all and only the twelve explicit public releases, protected sources and draft data stay private', () => {
+  const ids = guestGet<PublicList>(root).cards.map(x=>x.id);
+  assert.deepEqual(ids, [isuzu,
+    'mercedes-actros-mp4-powershift-a5-tcm','mercedes-actros-mp4-powershift-y900-positioner','mercedes-actros-mp4-powershift-b505-oil-temperature',
+    'mercedes-actros-mp4-ebs-front-wheel-speed','mercedes-actros-mp4-ebs-rear-wheel-speed',
+    'mercedes-actros-mp4-ebs-front-axle-modulator','mercedes-actros-mp4-ebs-rear-axle-modulator',
+    'mercedes-actros-mp4-powertrain-a3-cpc','mercedes-actros-mp4-powertrain-a4-mcm',
+    'mercedes-actros-mp4-powertrain-a60-euro6','mercedes-actros-mp4-powertrain-a60-euro5-eev']);
+  for (const id of ids.slice(1)) {
+    const card = guestGet<PublicCard>(path + id + '/r1');
+    assert.match(card.applicability, /963/);
+    assert.match(card.applicability, /год выпуска не подтверждает исполнение/);
+    assert.equal(card.diagram.length, 3);
+    assert.doesNotMatch(JSON.stringify(card), /https?:|source_url|relatedDtc|permission_basis|article/);
+    assert.throws(() => guestGet(path + id + '/r2'), { status: 404 });
+  }
+  for (const id of ['mercedes-actros-mp4-dtc-candidate', 'mercedes-actros-mp3-body-bm', maz]) {
+    assert.throws(() => guestGet(path + id + '/r1'), { status: 404 });
   }
 });

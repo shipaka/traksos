@@ -1,43 +1,71 @@
 import { techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
 import { notFound, type Ctx, type Router } from './router.ts';
 
-// Public approval is separate from master-catalog approval and pinned to the
-// reviewed revision. New or updated master materials are private by default.
-const pilot = {
-  id: 'isuzu-n-4hk1-nox-v1403',
-  version: 'r1',
-  codes: ['U029D'],
-  illustrationLabel: 'Связь датчика с блоком, не схема прокладки жгута.',
-} as const;
+type PublicRelease = { id: string; version: 'r1'; codes: readonly string[]; searchAs: readonly string[]; illustrationLabel: string; editionWarning?: string };
 
-function publicPilotCard() {
-  const card = techBaseIllustratedVersionForRoles(['master'], 'master', pilot.id, pilot.version);
+// A public release is separate from master-catalog approval and opts in an
+// exact ID and revision. An approved master card is NOT public by default.
+const isuzu: PublicRelease = {
+  id: 'isuzu-n-4hk1-nox-v1403', version: 'r1', codes: ['U029D'], searchAs: ['исузу'],
+  illustrationLabel: 'Связь датчика с блоком, не схема прокладки жгута.',
+};
+
+const actrosIds = [
+  'mercedes-actros-mp4-powershift-a5-tcm',
+  'mercedes-actros-mp4-powershift-y900-positioner',
+  'mercedes-actros-mp4-powershift-b505-oil-temperature',
+  'mercedes-actros-mp4-ebs-front-wheel-speed',
+  'mercedes-actros-mp4-ebs-rear-wheel-speed',
+  'mercedes-actros-mp4-ebs-front-axle-modulator',
+  'mercedes-actros-mp4-ebs-rear-axle-modulator',
+  'mercedes-actros-mp4-powertrain-a3-cpc',
+  'mercedes-actros-mp4-powertrain-a4-mcm',
+  'mercedes-actros-mp4-powertrain-a60-euro6',
+  'mercedes-actros-mp4-powertrain-a60-euro5-eev',
+] as const;
+
+const releases: readonly PublicRelease[] = [isuzu, ...actrosIds.map((id): PublicRelease => ({
+  id, version: 'r1', codes: [], searchAs: ['актрос', '963'],
+  illustrationLabel: 'Расположение или связь узлов. Не распиновка, не схема жгута и не инструкция ремонта.',
+  editionWarning: 'Один год выпуска не подтверждает исполнение: сверьте модель 963 и маркировку узла.',
+}))];
+
+function publicCard(release: PublicRelease) {
+  const card = techBaseIllustratedVersionForRoles(['master'], 'master', release.id, release.version);
   if (!card || card.illustratedMaterial.status !== 'approved' || !card.illustratedMaterial.notes) return null;
   const { purpose, placement, checks } = card.illustratedMaterial.notes;
   return {
-    id: pilot.id, version: pilot.version, title: card.title, make: card.vehicleMake,
+    id: release.id, version: release.version, title: card.title, make: card.vehicleMake,
     models: card.models, yearFrom: card.modelYearFrom, yearTo: card.modelYearTo,
-    system: card.system, codes: pilot.codes, applicability: card.warning,
+    system: card.system, codes: release.codes,
+    applicability: release.editionWarning ? card.warning + ' ' + release.editionWarning : card.warning,
     description: purpose, location: placement, firstChecks: checks,
-    illustrationLabel: pilot.illustrationLabel,
+    illustrationLabel: release.illustrationLabel,
     diagram: [...card.illustratedMaterial.path],
   };
 }
 
+function words(value: string) {
+  return value.toLowerCase().replace(/ё/g,'е').match(/[a-zа-я0-9]+/g) ?? [];
+}
+
 export function registerPublicTechBaseRoutes(r: Router) {
   r.get('/api/public/techbase', false, (c: Ctx) => {
-    const q = (c.query.get('q') ?? '').slice(0, 100).trim().toLowerCase();
-    const card = publicPilotCard();
-    if (!card) return { cards: [] };
-    const { id, version, title, make, models, yearFrom, yearTo, system, codes } = card;
-    const haystack = [title, make, ...models, yearFrom, yearTo, system, ...codes, 'исузу'].join(' ').toLowerCase();
-    return { cards: q.split(/\s+/).every(word => haystack.includes(word))
-      ? [{ id, version, title, make, models, yearFrom, yearTo, system, codes }]
-      : [] };
+    const q = words((c.query.get('q') ?? '').slice(0, 100));
+    const cards = releases.flatMap(release => {
+      const card = publicCard(release);
+      if (!card) return [];
+      const { id, version, title, make, models, yearFrom, yearTo, system, codes } = card;
+      const haystack = words([title, make, ...models, yearFrom, yearTo, system, ...codes, ...release.searchAs].join(' '));
+      return q.every(word => haystack.some(term => term.includes(word)))
+        ? [{ id, version, title, make, models, yearFrom, yearTo, system, codes }]
+        : [];
+    });
+    return { cards };
   });
   r.get('/api/public/techbase/materials/:id/:version', false, (c: Ctx) => {
-    if (c.params.id !== pilot.id || c.params.version !== pilot.version) throw notFound('Материал этой версии не опубликован');
-    const card = publicPilotCard();
+    const release = releases.find(({ id, version }) => id === c.params.id && version === c.params.version);
+    const card = release && publicCard(release);
     if (!card) throw notFound('Материал этой версии не опубликован');
     return card;
   });

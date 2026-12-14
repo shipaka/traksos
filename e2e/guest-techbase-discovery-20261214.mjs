@@ -90,6 +90,26 @@ try{
     await p.screenshot({path:shots+'/'+width+'-menu.png'});
     await entry.click();await entered();
    }
+   for (const [query, match, warning, slug] of [
+      ['Actros 963 PowerShift', /Actros MP4.*A5 TCM/, /31\.05\.2013/, 'powershift-a5-tcm'],
+      ['актрос 963 ABS/EBS', /Actros MP4.*A20\/A20a/, /Z1H Wabco/, 'ebs-front-axle-modulator'],
+      ['Actros 963 CPC', /Actros MP4.*A3 CPC/, /Не переносить на CPC5/, 'powertrain-a3-cpc'],
+   ]) {
+    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill(query);
+    await p.getByRole('button',{name:'Найти',exact:true}).click();
+    const apiPath='/api/public/techbase/materials/mercedes-actros-mp4-'+slug;
+    const response=p.waitForResponse(r=>new URL(r.url()).pathname===apiPath+'/r1');
+    await p.getByRole('button',{name:match}).click();
+    assert.equal((await response).status(),200);
+    const card=p.getByRole('article',{name:match});
+    await card.getByText(warning).waitFor();
+    await card.getByRole('heading',{name:'Что это за узел'}).waitFor();
+    assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
+    assert.equal(await card.getByRole('link').count(),0);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    assert.equal(await status(apiPath+'/r2'),404);
+    if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-'+slug+'.png',fullPage:true});
+   }
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS guest TechBase search and menu',surface,width,height);
   }finally{await context.close();}

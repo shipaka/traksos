@@ -69,7 +69,7 @@ export function PublicTechBase() {
         <h2 id="public-techbase-card-title" ref={detailTitle} tabIndex={-1}>{card.title}</h2>
         <p>{card.system} · {card.version}</p>
         <p>{card.applicability}</p>
-        <section><h3>Что означает код</h3><p>{card.description}</p></section>
+        <section><h3>{card.codes.length ? 'Что означает код' : 'Что это за узел'}</h3><p>{card.description}</p></section>
         <section><h3>Где находится</h3><p>{card.location}</p></section>
         <section><h3>Что проверить сначала</h3><p>{card.firstChecks}</p></section>
         <figure className="public-techbase-flow">
