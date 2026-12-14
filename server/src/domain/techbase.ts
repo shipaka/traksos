@@ -36,6 +36,8 @@ export type TechDocument = {
     relatedDtc?: readonly {recordId:string;recordRevision:string;applicabilityId:string}[];
     notes?: { purpose: string; placement: string; signal: string; checks: string };
     part?: { manufacturer: string; article: string; fit: 'confirmed' | 'unverified' };
+    // Values are scoped to this approved material version; no cross-vehicle defaults.
+    characteristics?: readonly {id:string;label:string;value:string;unit:string;conditions:string;confirmed:true}[];
   };
 };
 

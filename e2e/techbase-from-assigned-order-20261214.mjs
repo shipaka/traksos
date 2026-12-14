@@ -3,6 +3,7 @@ import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
 import {setup,ok} from '../server/test/helpers.ts';
 import {TECHBASE_CATALOG} from '../server/src/domain/techbase.ts';
+import {dtcRevision} from '../server/src/domain/sharedDtcCatalog.ts';
 const db=new URL(process.env.TEST_DATABASE_URL||'postgres://invalid/');
 assert.equal(db.hostname,'127.0.0.1');assert.equal(db.pathname,'/traksos_order_tech_stand');assert.equal(process.env.NODE_ENV,'test');
 const origin='http://order-tech-reference.invalid',root=resolve(process.env.QA_WEB_DIST??'web/dist'),assets=resolve(process.env.QA_WEB_PUBLIC??'web/public');
@@ -24,6 +25,20 @@ const variants=[
 let b;
 try{
  TECHBASE_CATALOG.push(...variants);
+ for(const [suffix,model] of [['exact','QA Series'],['other','Other Series']]){
+   const record={protocol:'OEM',make:'Учебный производитель',ecu:'QA-'+suffix,code:'QA321',
+    title_en:'Fixture',title_ru:suffix==='exact'?'Учебная ошибка нужной машины':'Чужая учебная ошибка',
+    detail_en:null,detail_ru:'Учебный совет: сначала сверить название блока в отчёте.',source_url:'https://example.invalid/',
+    source_license:'Synthetic fixture',review_state:'approved',applicability:[{id:'qa-fit-'+suffix,vehicle_kind:'truck',
+     vehicle_make:'QA Truck',vehicle_model:model,generation:'',year_from:2011,year_to:2011,component_variant:'QA-'+suffix,
+     system_name:'Учебная система',evidence_url:'https://example.invalid/fixture'}]};
+   const key=[record.protocol,record.make,record.ecu,record.code],a=record.applicability[0];
+   await t.db.query('insert into diagnostic_codes(protocol,make,ecu,code,title_en,title_ru,detail_en,detail_ru,source_url,source_license,review_state) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+    [...key,record.title_en,record.title_ru,record.detail_en,record.detail_ru,record.source_url,record.source_license,record.review_state]);
+   await t.db.query('insert into diagnostic_code_applicability(id,protocol,make,ecu,code,vehicle_kind,vehicle_make,vehicle_model,generation,year_from,year_to,component_variant,system_name,evidence_url) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
+    [a.id,...key,a.vehicle_kind,a.vehicle_make,a.vehicle_model,a.generation,a.year_from,a.year_to,a.component_variant,a.system_name,a.evidence_url]);
+   await t.db.query('insert into diagnostic_code_publication(protocol,make,ecu,code,content_sha256,audience,permission_basis) values($1,$2,$3,$4,$5,$6,$7)',[...key,dtcRevision(record),'master','Fixture']);
+ }
  const admin=await t.login('+79990000001'),m=await t.login('+79995553530','master'),other=await t.login('+79995553532','master'),client=await t.login('+79995553531','client');
  ok(await t.api('PUT','/api/performer/profile',{name:'Учебный мастер',kind:'master',specialties:['electric']},m.token));
  ok(await t.api('POST','/api/admin/performers/'+m.id+'/verify',{decision:'approved'},admin.token));
@@ -55,7 +70,7 @@ try{
  for(const [w,h] of [[1440,900],[390,844],[320,568],[568,320]]){
   const c=await b.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
-  const p=await c.newPage();p.setDefaultTimeout(7500);let failure=false;const reads=[],writes=[],errors=[];
+  const p=await c.newPage();p.setDefaultTimeout(7500);let failure=false;const reads=[],writes=[],errors=[],codeQueries=[];
   p.on('pageerror',e=>errors.push(String(e)));
   p.on('console',e=>{if(e.text().includes('Section failed to render'))errors.push(e.text());});
   try{
@@ -67,7 +82,8 @@ try{
     if(a==='/api/auth/realtime-ticket'&&q.method()==='POST')return j({ticket:'sandbox-only'});
     if(q.method()!=='GET'){writes.push(a);return r.abort();}
     if(a==='/api/health')return j({ok:true,sandbox:true,buildRevision:process.env.QA_BUILD_REV??'unknown'});
-    if(a===ctx||a===order||a==='/api/me'||a===material){
+    if(a==='/api/techbase/dtc')codeQueries.push(Object.fromEntries(u.searchParams));
+    if(a===ctx||a===order||a==='/api/me'||a===material||a==='/api/techbase/dtc'){
      reads.push(a);if(a===ctx&&failure)return j({error:'fixture'},503);
      const x=await t.api('GET',a+u.search,undefined,m.token);
      return j(x.body,x.status);
@@ -93,11 +109,35 @@ try{
    assert.ok(await area.getByText('QA Truck · QA Series · 2011',{exact:true}).isVisible());
    assert.equal(reads.filter(a=>a===ctx).length,2);
    assert.equal(reads.filter(a=>a===material).length,0);
+   const codes=area.getByRole('button',{name:'Найти код по машине из заявки',exact:true});
+   await codes.press('Enter');
+   const pane=area.getByRole('region',{name:'Коды неисправностей',exact:true});
+   await pane.waitFor();
+   assert.deepEqual(codeQueries,[],'opening the panel must not browse the full model catalog');
+   assert.equal(await pane.getByLabel('Поиск по модели техники').count(),0);
+   assert.equal(await pane.getByLabel('Модель',{exact:true}).count(),0);
+   const submit=pane.getByRole('button',{name:'Найти расшифровку',exact:true});
+   assert.ok(await submit.isDisabled(),'model-only search is not an implicit diagnosis');
+   await pane.getByLabel('Код ошибки',{exact:true}).fill('QA321');
+   await pane.getByLabel('Вариант ЭБУ (если известен)',{exact:true}).fill('QA-exact');
+   await submit.press('Enter');
+   await pane.getByRole('heading',{name:/QA321.*Учебная ошибка нужной машины/}).waitFor();
+   await pane.getByText('Учебный совет: сначала сверить название блока в отчёте.',{exact:true}).waitFor();
+   assert.equal(await pane.getByText(/Чужая учебная ошибка/).count(),0);
+   assert.deepEqual(codeQueries,[{audience:'master',code:'QA321',kind:'truck',make:'QA Truck',model:'QA Series',year:'2011',variant:'QA-exact',page:'1'}]);
+   await pane.getByLabel('Вариант ЭБУ (если известен)',{exact:true}).fill('QA-other');
+   await submit.press('Enter');
+   await pane.getByText('Поиск завершён, результатов: 0.',{exact:true}).waitFor();
+   assert.equal(await pane.getByRole('heading',{name:/QA321/}).count(),0);
+   assert.deepEqual(codeQueries[1],{...codeQueries[0],variant:'QA-other'});
+   assert.equal(codeQueries.length,2,'no silent fallback to a broader search');
+   await area.getByRole('button',{name:'Скрыть поиск кода',exact:true}).press('Enter');
+   await pane.waitFor({state:'detached'});
    if(process.env.QA_SHOTS&&(w===1440||w===390))await area.screenshot({path:resolve(process.env.QA_SHOTS,'order-'+w+'.png')});
    await ref.press('Enter');await p.getByRole('figure').waitFor();
    assert.equal(reads.filter(a=>a===material).length,1);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
-   console.log('PASS exact active order → model reference → approved version',w,h);
+   console.log('PASS exact active order → scoped code and model reference → approved version',w,h);
   }finally{await c.close();}
  }
 }finally{
