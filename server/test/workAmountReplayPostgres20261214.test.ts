@@ -73,6 +73,10 @@ test('concurrent HTTP amount proposals commit once and permit an intentional cor
     assert.equal((await post(changed,stranger.token)).status,403);
     assert.deepEqual(await counts(),{events:2,chat:2,alerts:2});
     const read=async()=>ok(await t.api('GET','/api/orders/'+order.id,undefined,master.token));
+    const receipt=(key:string,token=master.token)=>t.api('GET','/api/orders/'+order.id+'/amount-receipts/'+key,undefined,token);
+    assert.deepEqual(ok(await receipt('qa-proposal-key-1')),{orderId:order.id,requestKey:'qa-proposal-key-1',received:false});
+    assert.equal((await receipt('qa-proposal-key-1',stranger.token)).status,403);
+    assert.equal((await receipt('qa-proposal-key-1',customer.token)).status,403);
     const version=(await read()).amountVersion;
     assert.equal(version,'awaiting_confirmation:2');
     const keyed={...changed,extras:[{name:'Провод',amount:25000}],requestKey:'qa-proposal-key-1',expectedVersion:version};
@@ -105,5 +109,10 @@ test('concurrent HTTP amount proposals commit once and permit an intentional cor
     assert.equal((await post(final,stranger.token)).status,403);
     const receipts=await t.db.one<{n:number}>('select count(*)::int as n from order_amount_request_receipts where order_id=$1',[order.id]);
     assert.equal(receipts?.n,4);
+    assert.deepEqual(ok(await receipt('qa-proposal-key-1')),{orderId:order.id,requestKey:'qa-proposal-key-1',received:true});
+    assert.deepEqual(ok(await receipt('qa-proposal-noop')),{orderId:order.id,requestKey:'qa-proposal-noop',received:true});
+    assert.deepEqual(ok(await receipt('qa-proposal-stale-2')),{orderId:order.id,requestKey:'qa-proposal-stale-2',received:false});
+    assert.equal((await receipt('qa-proposal-key-1',stranger.token)).status,403);
+    assert.deepEqual(await counts(),{events:5,chat:5,alerts:5});
   }finally{await t.close();}
 });
