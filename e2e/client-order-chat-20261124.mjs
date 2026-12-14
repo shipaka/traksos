@@ -5,6 +5,7 @@ import {chromium} from 'playwright';
 
 const api=`
   export function getToken(){return window.__orderMock.user?.id??null;}
+  export function getSessionEpoch(){return window.__orderMock.sessionEpoch;}
   export class ApiError extends Error {constructor(status,code,message){super(message);this.status=status;this.code=code;}}
   export function api(method,path,body){
     if(method==='GET')return get(path);
@@ -71,10 +72,11 @@ const b=await build({
       import React,{useState} from 'react';
       import {createRoot} from 'react-dom/client';
       import {Order} from './web/src/screens/order.tsx';
-      window.__orderMock={gets:[],posts:[],listeners:[],user:null};
+      window.__orderMock={gets:[],posts:[],listeners:[],user:null,sessionEpoch:0};
       function App(){
         const [route,setRoute]=useState({id:'A',user:'U1'});
         window.__orderRoute=setRoute;
+        if(window.__orderMock.user?.id!==route.user)window.__orderMock.sessionEpoch++;
         window.__orderMock.user={id:route.user,roles:['client']};
         return <Order id={route.id}/>;
       }

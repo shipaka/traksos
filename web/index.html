@@ -6,7 +6,34 @@
   <meta name="theme-color" content="#061426">
   <meta name="traksos-app" content="1">
   <title>TrakSos</title>
-  <link rel="stylesheet" href="app.css?v=%BUILD%">
+  <style>
+    body{margin:0}
+    .traksos-web-start{font-family:system-ui,sans-serif}
+    .traksos-web-start{min-height:100vh;min-height:100svh;display:grid;align-content:center;
+      padding:clamp(16px,5vw,56px);box-sizing:border-box;background:#061426;color:#f3faff}
+    .traksos-web-start-card{width:min(100%,560px);margin-inline:auto;padding:clamp(20px,5vw,44px);
+      box-sizing:border-box;border:1px solid #335866;border-radius:20px;
+      background:linear-gradient(140deg,#102f3c,#0a1e2b);box-shadow:0 12px 30px #030e1666}
+    .traksos-web-start-brand{margin:0 0 16px;font-weight:850;font-size:24px;letter-spacing:-.03em}
+    .traksos-web-start-brand span{color:#ffb864}
+    .traksos-web-start h1{margin:0 0 12px;font-size:clamp(23px,5vw,37px);line-height:1.13}
+    .traksos-web-start-copy,.traksos-web-start-status{max-width:48ch;color:#c7e0e9;line-height:1.45}
+    .traksos-web-start-status{margin:16px 0 0;padding-inline-start:13px;border-inline-start:2px solid #ffb864}
+    .traksos-web-start .btn{margin-top:16px;max-width:100%;white-space:normal}
+    .traksos-web-start button.traksos-start-action{
+      display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+      padding:10px 18px;font:inherit;font-weight:700;color:#191008;
+      background:#ffb864;border:1px solid #ffc883;border-radius:12px;cursor:pointer
+    }
+    .traksos-web-start button.traksos-start-action[hidden]{display:none}
+    .traksos-web-start button.traksos-start-action[aria-disabled=true]{opacity:.66;cursor:progress}
+    .traksos-web-start button.traksos-start-action:focus-visible{outline:2px solid #f3faff;outline-offset:3px}
+    .traksos-web-start-error{color:#ffd2af}
+    .traksos-web-start-build{display:block;color:#abc7d6;margin-top:12px}
+  </style>
+  <link rel="preload" as="style" href="app.css?v=%BUILD%">
+  <link rel="modulepreload" href="app.js?v=%BUILD%">
+  <noscript><style>#traksos-start-status{display:none}</style></noscript>
   <link rel="icon" href="icon-192.png?v=approved-20261120" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icon-192.png?v=approved-20261120" sizes="192x192">
   <link rel="manifest" href="manifest.webmanifest?v=approved-20261120">
@@ -18,11 +45,41 @@
         <p class="traksos-web-start-brand">Trak<span>SOS</span></p>
         <h1 id="traksos-first-heading">Помощь грузовикам в дороге</h1>
         <p class="traksos-web-start-copy">Выездной мастер, эвакуация и грузовые СТО.</p>
-        <p class="traksos-web-start-status" role="status">Загружаем TrakSOS…</p>
+        <p id="traksos-start-status" class="traksos-web-start-status" role="status">Загружаем TrakSOS…</p>
+        <p id="traksos-start-error" class="traksos-web-start-error" role="alert"></p>
+        <button id="traksos-start-retry" class="btn traksos-start-action" type="button" hidden>Повторить загрузку</button>
         <noscript><p>Чтобы открыть сайт и войти, включите JavaScript.</p></noscript>
       </section>
     </main>
   </div>
-  <script type="module" src="app.js?v=%BUILD%"></script>
+  <script>
+    // The local first screen paints without a bundle. Install the stylesheet
+    // before starting React, so the real UI never flashes without its styles.
+    (function () {
+      var style = document.createElement('link');
+      var module = document.createElement('script');
+      var retry = document.getElementById('traksos-start-retry');
+      var status = document.getElementById('traksos-start-status');
+      var error = document.getElementById('traksos-start-error');
+      function failed() {
+        status.hidden = true;
+        retry.hidden = false;
+        error.textContent = 'Не удалось загрузить сайт. Проверьте подключение и повторите.';
+      }
+      retry.addEventListener('click', function () { window.location.reload(); });
+      style.addEventListener('error', failed, {once:true});
+      module.addEventListener('error', failed, {once:true});
+      style.addEventListener('load', function () {
+        style.media = 'all';
+        module.type = 'module';
+        module.src = 'app.js?v=%BUILD%';
+        document.body.appendChild(module);
+      }, {once:true});
+      style.rel = 'stylesheet';
+      style.media = 'print';
+      style.href = 'app.css?v=%BUILD%';
+      document.head.appendChild(style);
+    }());
+  </script>
 </body>
 </html>

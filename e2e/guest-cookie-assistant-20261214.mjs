@@ -38,7 +38,14 @@ try {
     window.scrollBy({top:center(a)-center(b),behavior:'instant'});
     return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
    });
-   await align();
+   // Some small guest layouts put the launcher in the footer flow.
+   // Scrolling such an element moves it and the CTA together; pretending
+   // it is fixed sends the target outside the visual viewport.
+   const pinned=await bot.evaluate(e=>[e,e.closest('.trakbot-dock')].some(n=>{
+     if(!n)return false;
+     const p=getComputedStyle(n).position;return p==='fixed'||p==='sticky';
+   }));
+   if(pinned)await align();
    const geom=await cookie.evaluate(e=>{
     const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
     const r=rect(e);
