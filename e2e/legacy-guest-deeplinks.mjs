@@ -165,7 +165,7 @@ try {
       }
       await open('explore/guide');
       await page.screenshot({path:'e2e/shots/legacy-guest/legacy-'+width+'.png'});
-      await open('explore/tech');
+      await page.goto(BASE + '/#/explore/tech', {waitUntil:'domcontentloaded'});
       await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
       assert.equal(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction')),null);
       // Existing approved service bookmarks must still retain the selected
