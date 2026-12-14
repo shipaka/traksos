@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateWorkResultDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
+import {validateWorkResultDraft,workDraftStage,visibleWorkDraft,type ScopedWorkDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
 const check=(name:string,amount:number|null)=>validateWorkResultDraft([{name,amount}],'solved','').invalidExtras;
 test('no expense is valid',()=>assert.equal(validateWorkResultDraft([],'solved','').invalidExtras,false));
 test('positive whole kopecks and meaningful name are valid',()=>assert.equal(check('Провод',12500),false));
@@ -15,3 +15,17 @@ test('invalid row cannot be silently omitted',()=>assert.equal(validateWorkResul
 test('cause found requires ten trimmed characters',()=>{assert.equal(validateWorkResultDraft([],'cause_found',' 123456789 ').invalidNote,true);assert.equal(validateWorkResultDraft([],'cause_found',' 1234567890 ').invalidNote,false);});
 test('not found requires ten trimmed characters',()=>{assert.equal(validateWorkResultDraft([],'not_found','  ').invalidNote,true);assert.equal(validateWorkResultDraft([],'not_found','Не найдено').invalidNote,false);});
 test('solved does not acquire an extra explanation requirement',()=>assert.equal(validateWorkResultDraft([],'solved','').invalidNote,false));
+
+const snapshot={id:'a',you:'performer',service:'diag',status:'working'};
+const draft:ScopedWorkDraft={stage:'working',extras:[{name:'Провод',amount:200}],result:'solved',note:'черновик'};
+test('current performer working stage can retain draft',()=>assert.equal(workDraftStage(snapshot,'a'),'working'));
+test('awaiting confirmation is its own stage',()=>assert.equal(workDraftStage({...snapshot,status:'awaiting_confirmation'},'a'),'awaiting_confirmation'));
+test('same-stage draft preserves note, result and extras',()=>assert.equal(visibleWorkDraft(draft,workDraftStage({...snapshot},'a')),draft));
+test('stage transition hides old draft before effect runs',()=>assert.equal(visibleWorkDraft(draft,'awaiting_confirmation'),null));
+test('unavailable read hides draft',()=>assert.equal(visibleWorkDraft(draft,workDraftStage(null,'a')),null));
+test('another order cannot show draft',()=>assert.equal(workDraftStage(snapshot,'b'),null));
+test('client cannot use performer draft',()=>assert.equal(workDraftStage({...snapshot,you:'client'},'a'),null));
+test('candidate cannot use performer draft',()=>assert.equal(workDraftStage({...snapshot,you:'candidate'},'a'),null));
+test('consultation uses separate flow',()=>assert.equal(workDraftStage({...snapshot,service:'consult'},'a'),null));
+test('completed and cancelled stages cannot show draft',()=>{for(const status of ['completed','cancelled','arrived','accepted'])assert.equal(workDraftStage({...snapshot,status},'a'),null);});
+test('pending or disputed unilateral closure freezes editor',()=>{for(const status of ['pending_client','disputed'])assert.equal(workDraftStage({...snapshot,unilateralClosure:{status}},'a'),null);});
