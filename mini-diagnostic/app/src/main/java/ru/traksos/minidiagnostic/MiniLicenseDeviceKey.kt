@@ -23,7 +23,7 @@ internal object MiniLicenseDeviceKey {
     }.getOrNull()
     @Synchronized fun proof(accountId:String,challengeId:String,nonce:String,purpose:String,expiresAt:Long):Proof{
         require(uuid.matches(accountId)&&uuid.matches(challengeId)&&hex.matches(nonce)&&
-            purpose in setOf("ACTIVATE","RENEW","RECOVER")&&expiresAt>0)
+            purpose in setOf("ACTIVATE","RENEW","RECOVER","FIELD_REFERENCE")&&expiresAt>0)
         val ks=store()
         if(!ks.containsAlias(ALIAS)){
             KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC,"AndroidKeyStore").apply{
