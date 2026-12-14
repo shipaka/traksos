@@ -167,7 +167,8 @@ try {
       await page.screenshot({path:'e2e/shots/legacy-guest/legacy-'+width+'.png'});
       await page.goto(BASE + '/#/explore/tech', {waitUntil:'domcontentloaded'});
       await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
-      assert.equal(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction')),null);
+      assert(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
+        'Public TechBase must not leave a pending sign-in action');
       // Existing approved service bookmarks must still retain the selected
       // destination; this is a regression check, not a fake login.
       for (const key of [
