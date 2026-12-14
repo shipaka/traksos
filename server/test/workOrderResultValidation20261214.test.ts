@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateWorkResultDraft,workDraftStage,visibleWorkDraft,workResultMatches,type ScopedWorkDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
+import {validateWorkResultDraft,workDraftStage,visibleWorkDraft,workResultMatches,workRecoveryKey,parseWorkRecovery,readWorkRecovery,writeWorkRecovery,clearWorkRecovery,makeWorkRecovery,matchesWorkRecovery,type ScopedWorkDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
 const check=(name:string,amount:number|null)=>validateWorkResultDraft([{name,amount}],'solved','').invalidExtras;
 test('no expense is valid',()=>assert.equal(validateWorkResultDraft([],'solved','').invalidExtras,false));
 test('positive whole kopecks and meaningful name are valid',()=>assert.equal(check('Провод',12500),false));
@@ -44,3 +44,18 @@ test('missing or malformed expense list is not proof',()=>{for(const bill of [nu
 test('missing or extra expense is not proof',()=>{for(const extras of [expected.extras.slice(0,1),[...expected.extras,{name:'Ещё',amount:100}]])assert.equal(workResultMatches({...saved,bill:{extras}},'a',expected),false);});
 test('changed expense name or amount is not proof',()=>{for(const first of [{name:'Другой',amount:200},{name:'Провод',amount:201},{name:'Провод',amount:'200'}])assert.equal(workResultMatches({...saved,bill:{extras:[first,expected.extras[1]]}},'a',expected),false);});
 test('empty expense list must be explicit',()=>assert.equal(workResultMatches({...saved,bill:{extras:[]}},'a',{...expected,extras:[]}),true));
+
+const memoryStorage=()=>{const data=new Map<string,string>();return {getItem:(key:string)=>data.get(key)??null,setItem:(key:string,value:string)=>{data.set(key,value);},removeItem:(key:string)=>{data.delete(key);}};};
+const marker={nonce:'a'.repeat(32),digest:'b'.repeat(64)};
+test('no stored marker returns null',()=>assert.equal(parseWorkRecovery(null),null));
+test('valid marker round trips',()=>assert.deepEqual(parseWorkRecovery(JSON.stringify(marker)),marker));
+test('malformed marker fails closed',()=>{for(const raw of ['bad','{}','null',JSON.stringify({...marker,digest:'short'})])assert.throws(()=>parseWorkRecovery(raw));});
+test('same storage retains marker across reads',()=>{const storage=memoryStorage();writeWorkRecovery(storage,'key',marker);assert.deepEqual(readWorkRecovery(storage,'key'),marker);});
+test('unresolved marker cannot be overwritten',()=>{const storage=memoryStorage();writeWorkRecovery(storage,'key',marker);assert.throws(()=>writeWorkRecovery(storage,'key',{...marker,nonce:'c'.repeat(32)}));assert.deepEqual(readWorkRecovery(storage,'key'),marker);});
+test('different marker cannot clear original',()=>{const storage=memoryStorage();writeWorkRecovery(storage,'key',marker);assert.throws(()=>clearWorkRecovery(storage,'key',{...marker,digest:'c'.repeat(64)}));assert.deepEqual(readWorkRecovery(storage,'key'),marker);});
+test('exact marker can be cleared',()=>{const storage=memoryStorage();writeWorkRecovery(storage,'key',marker);clearWorkRecovery(storage,'key',marker);assert.equal(readWorkRecovery(storage,'key'),null);});
+test('storage errors propagate rather than authorize submission',()=>{const storage={...memoryStorage(),setItem:()=>{throw Error('disabled');}};assert.throws(()=>writeWorkRecovery(storage,'key',marker));});
+test('key isolates order, account and bearer',async()=>{const key=await workRecoveryKey('bearer-a','user-a','order-a');assert.equal(await workRecoveryKey('bearer-a','user-a','order-a'),key);for(const args of [['bearer-b','user-a','order-a'],['bearer-a','user-b','order-a'],['bearer-a','user-a','order-b']])assert.notEqual(await workRecoveryKey(args[0],args[1],args[2]),key);assert.match(key,/^traksos\.workPending\.v1:[a-f0-9]{64}$/);});
+test('marker persists no raw result fields',async()=>{const r=await makeWorkRecovery('bearer-a',expected);assert.deepEqual(Object.keys(r).sort(),['digest','nonce']);assert.match(r.nonce,/^[a-f0-9]{32}$/);assert.match(r.digest,/^[a-f0-9]{64}$/);});
+test('restored marker matches exact authorized result only',async()=>{const r=await makeWorkRecovery('bearer-a',expected);assert.equal(await matchesWorkRecovery(saved,'a','bearer-a',r),true);assert.equal(await matchesWorkRecovery(saved,'b','bearer-a',r),false);assert.equal(await matchesWorkRecovery(saved,'a','bearer-b',r),false);assert.equal(await matchesWorkRecovery({...saved,resultNote:'другое'},'a','bearer-a',r),false);});
+test('changed expense or malformed snapshot cannot unlock',async()=>{const r=await makeWorkRecovery('bearer-a',expected);for(const snapshot of [null,{...saved,bill:{extras:[]}},{...saved,bill:{extras:[{name:'Провод',amount:201},expected.extras[1]]}},{...saved,bill:{extras:[null,null]}}])assert.equal(await matchesWorkRecovery(snapshot,'a','bearer-a',r),false);});
