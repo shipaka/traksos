@@ -316,6 +316,7 @@ jobs:
           node e2e/owner-fleet-preview-count-20261213.mjs
           node e2e/cabinet-menu-groups-current.mjs
           node e2e/admin-technical-overview-20261129.mjs
+          node e2e/admin-techbase-material-gaps-20261214.mjs
           node e2e/admin-diagnostics-time-and-retry-20261211.mjs
           node e2e/admin-navigation-ux.mjs
           node e2e/cabinet-visual-sweep.mjs
