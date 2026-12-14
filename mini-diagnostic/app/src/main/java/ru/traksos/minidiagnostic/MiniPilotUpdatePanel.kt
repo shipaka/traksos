@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
+import java.util.Locale
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -16,6 +18,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+internal fun miniPilotCheckDuration(elapsedMs:Long):String =
+    if(elapsedMs < 1000L) "Проверка версии: меньше секунды."
+    else "Проверка версии: "+(elapsedMs / 1000L)+" с."
+
+internal fun miniPilotDownloadSize(bytes:Long):String =
+    if(bytes < 1_000_000L) "меньше 1 МБ"
+    else String.format(Locale.forLanguageTag("ru"),"%.1f МБ",bytes / 1_000_000.0)
 
 // A completed network check is not the same as an available compatible APK.
 internal fun miniUpdateStatusText(status:String,hasRelease:Boolean):String=when{
@@ -35,6 +45,7 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
     var release by remember{mutableStateOf<MiniPilotRelease?>(null)}
     var status by remember{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
+    var lastCheckMs by remember{mutableStateOf<Long?>(null)}
     var message by remember{mutableStateOf("")}
     val scope=rememberCoroutineScope()
     DisposableEffect(prefs){
@@ -60,7 +71,8 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
                     style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if(release!=null) {
-                Text("Устанавливайте поверх приложения. Не удаляйте текущую версию. Android запросит подтверждение.")
+                Text("Скачивание в браузере: "+miniPilotDownloadSize(release!!.size)+". Ход загрузки виден в браузере.")
+                Text("После скачивания откройте файл и подтвердите установку в Android. Текущую версию не удаляйте.")
                 Button(onClick={
                     val candidate=release
                     if(candidate==null||!MiniPilotUpdate.open(context,candidate))message="Не удалось открыть загрузку. Проверьте обновления ещё раз."
@@ -73,7 +85,8 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
                         style=MaterialTheme.typography.bodyMedium,
                         color=if(status=="SIGNER_MISMATCH")MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick={
-                        busy=true;message=""
+                        busy=true;message="";lastCheckMs=null
+                        val startedAt=SystemClock.elapsedRealtime()
                         scope.launch{try{
                             val checked=withContext(Dispatchers.IO){
                                 val ok=MiniPilotUpdate.check(context)
@@ -86,12 +99,13 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
                             revision++
                         }catch(e:CancellationException){throw e}
                         catch(_:Exception){message="Не удалось связаться с сервером. Состояние новой версии не проверено."}
-                        finally{busy=false}}
+                        finally{lastCheckMs=SystemClock.elapsedRealtime()-startedAt;busy=false}}
                     },enabled=enabled&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(busy)"Проверяем…" else "Проверить обновления")}
                     if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
                         TextButton(onClick={permission.launch(Manifest.permission.POST_NOTIFICATIONS)},enabled=enabled&&!busy){Text("Разрешить уведомления об обновлениях")}
                 }
                 if(busy)MiniLoadingLine()
+                lastCheckMs?.let{Text(miniPilotCheckDuration(it),style=MaterialTheme.typography.bodySmall)}
                 if(status=="SIGNER_MISMATCH")Text("Обратитесь к администратору для перехода на совместимую сборку.",style=MaterialTheme.typography.bodySmall)
             }
             if(message.isNotEmpty())Text(message)
