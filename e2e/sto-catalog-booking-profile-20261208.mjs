@@ -85,7 +85,10 @@ try{
       await p.getByRole('button',{name:'Гидравлика',exact:true}).click();
       await p.getByRole('button',{name:'Показать все услуги',exact:true}).click();
       assert.equal(await p.getByRole('button',{name:'15 км',exact:true}).getAttribute('aria-pressed'),'true');
-      await p.getByText('Центр СПб',{exact:true}).waitFor();
+      const selectedPlace=p.locator('#sto-search-selected-place');
+      await selectedPlace.waitFor();
+      assert.equal((await selectedPlace.innerText()).trim(),'Центр СПб');
+      await p.getByRole('button',{name:'Центр СПб',exact:true}).and(p.locator('[aria-pressed=true]')).waitFor();
       await p.getByRole('button',{name:'Электрика',exact:true}).click();
       await p.locator('a[href^="#/services/'+center.id+'?"]').click();
       await p.getByRole('link',{name:'Записаться',exact:true}).click();
