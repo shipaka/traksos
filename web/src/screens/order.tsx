@@ -19,7 +19,7 @@ import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { OrderDropControl } from './orderDropControl.tsx';
-import { validateWorkResultDraft, workDraftStage, visibleWorkDraft, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
+import { validateWorkResultDraft, workDraftStage, visibleWorkDraft, workResultMatches, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -133,9 +133,12 @@ function OrderForSession({id,initialTab,userId}:{
     void o.reload();
   };
   const [workDraft,setWorkDraft]=useState<ScopedWorkDraft|null>(null);
-  const [workSending,setWorkSending]=useState(false);
+  const [workPhase,setWorkPhase]=useState<'idle'|'sending'|'checking'|'unknown'>('idle');
+  const [workNotice,setWorkNotice]=useState('');
+  const workAttempt=useRef<WorkResultFields|null>(null);
   const workSendLock=useRef(false);
-  const {run:runWorkResult}=useAction();
+  const workMounted=useRef(false);
+  useEffect(()=>{workMounted.current=true;return()=>{workMounted.current=false;};},[]);
   const stage=workDraftStage(o.data,id);
   const activeWorkDraft=visibleWorkDraft(workDraft,stage);
   useEffect(()=>{
@@ -144,17 +147,50 @@ function OrderForSession({id,initialTab,userId}:{
     if(o.error||o.data)setWorkDraft(old=>visibleWorkDraft(old,stage));
   },[o.error,o.data,stage]);
   const changeWorkDraft=(fields:WorkResultFields)=>{
-    if(stage&&!workSendLock.current)setWorkDraft({...fields,stage});
+    if(stage&&!workSendLock.current&&!workAttempt.current)setWorkDraft({...fields,stage});
+  };
+  // A transport failure can happen after the server commits the amount.
+  // Never resend an uncertain write from this mounted order session.
+  const readWorkResult=async(session:string|null)=>{
+    const current=()=>workMounted.current&&getToken()===session;
+    if(!current())return;
+    setWorkPhase('checking');
+    let matches=false;
+    try{
+      const latest=await get(`/api/orders/${id}`);
+      matches=!!workAttempt.current&&workResultMatches(latest as any,id,workAttempt.current);
+    }catch{/* Failed reads prove nothing about the previous write. */}
+    if(!current())return;
+    await o.reload();
+    if(!current())return;
+    if(matches){
+      workAttempt.current=null;setWorkDraft(null);setWorkPhase('idle');
+      setWorkNotice('Текущий результат и строки расходов подтверждены чтением заявки.');
+    }else{
+      setWorkPhase('unknown');
+      setWorkNotice('Результат отправки не подтверждён. Не отправляйте сумму повторно. Сверьте заявку ещё раз; если данные не совпадают, обратитесь в поддержку.');
+    }
+  };
+  const retryWorkResult=async()=>{
+    if(workSendLock.current||!workAttempt.current||o.data?.id!==id||o.data?.you!=='performer')return;
+    const session=getToken();
+    workSendLock.current=true;
+    try{await readWorkResult(session);}finally{workSendLock.current=false;}
   };
   const sendWorkResult=async(fields:WorkResultFields)=>{
-    if(!stage||workSendLock.current)return;
+    if(!stage||workSendLock.current||workAttempt.current)return;
     const validation=validateWorkResultDraft(fields.extras,fields.result,fields.note);
     if(validation.invalidExtras||validation.invalidNote)return;
-    workSendLock.current=true;setWorkSending(true);
+    const session=getToken();
+    const extras=fields.extras.map(x=>({name:x.name.trim(),amount:x.amount}));
+    // The existing server preserves the saved note when the note is omitted.
+    workAttempt.current={extras,result:fields.result,note:fields.note||o.data?.resultNote||''};
+    workSendLock.current=true;setWorkPhase('sending');setWorkNotice('');
     try{
-      const response=await runWorkResult(()=>post(`/api/orders/${id}/amount`,{extras:fields.extras.map(x=>({name:x.name.trim(),amount:x.amount})),result:fields.result,note:fields.note||undefined}),'Клиенту отправлено на подтверждение');
-      if(response){setWorkDraft(null);await o.reload();}
-    }finally{workSendLock.current=false;setWorkSending(false);}
+      try{await post(`/api/orders/${id}/amount`,{extras,result:fields.result,note:fields.note||undefined});}
+      catch{/* An uncertain response does not authorize another POST. */}
+      await readWorkResult(session);
+    }finally{workSendLock.current=false;}
   };
   const [confirmation,setConfirmation]=useState(emptyConfirmation);
   const [emergency,setEmergency]=useState(emptyEmergency);
@@ -236,6 +272,7 @@ function OrderForSession({id,initialTab,userId}:{
     {cancelDraft.phase==='checking'&&<p role="status">Сверяем состояние заявки с сервером.</p>}
     {cancelDraft.phase==='unknown'&&<p role="status">Отмена не подтверждена. Повторите только загрузку заявки.</p>}
     {departure==='uncertain'&&<p role="status">Проверяем, сохранилась ли отметка выезда. Не повторяйте её без проверки.</p>}
+    {workPhase!=='idle'&&<p role="status">Результат отправки проверяется. Повторите только загрузку заявки.</p>}
     <Loading error={o.error}/>{(o.error||retryOrderIntent.current)&&<button type="button" className="btn ghost small"
       ref={retryOrderButton} aria-disabled={o.loading} onClick={retryOrder}>Повторить загрузку заявки</button>}</main>;
   const d = o.data;
@@ -257,6 +294,10 @@ function OrderForSession({id,initialTab,userId}:{
       </div>
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
+      {isPerformer&&(workPhase!=='idle'||workNotice)&&<section className="card stack" aria-label="Сверка результата работы">
+        <p role="status">{workPhase==='sending'?'Отправляем результат…':workPhase==='checking'?'Сверяем сохранённый результат…':workNotice}</p>
+        {workPhase==='unknown'&&<button type="button" className="btn ghost" onClick={()=>void retryWorkResult()}>Повторить сверку результата</button>}
+      </section>}
       {cancelDraftNotice&&<p role="status" className="note">{cancelDraftNotice}</p>}
       {completedClientPayment&&<section aria-labelledby="closed-work-payment" className="stack">
         <h2 id="closed-work-payment">Оплата завершённой заявки</h2>
@@ -356,7 +397,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
-      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} draft={activeWorkDraft} onDraftChange={changeWorkDraft} workSending={workSending} onSend={sendWorkResult} />}</section>}
+      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} draft={activeWorkDraft} onDraftChange={changeWorkDraft} workSending={workPhase!=='idle'} onSend={sendWorkResult} />}</section>}
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
 
@@ -752,7 +793,6 @@ function PerformerActions({d,onDone,draft,onDraftChange,workSending,onSend}:{d:a
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
-          {workSending&&<p role="status">Отправляем результат и обновляем заявку…</p>}
           <fieldset disabled={busy||workSending} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
           <b style={{ fontSize: 14 }}>{isTow ? 'Дополнительные расходы' : 'Расходники и запчасти'}</b>
           {extras.map((x, i) => (
@@ -783,7 +823,7 @@ function PerformerActions({d,onDone,draft,onDraftChange,workSending,onSend}:{d:a
         </div>
       )}
 
-      {d.status==='awaiting_confirmation' && !d.unilateralClosure && <EmergencyClose d={d} onDone={onDone} />}
+      {d.status==='awaiting_confirmation' && !d.unilateralClosure && !workSending && <EmergencyClose d={d} onDone={onDone} />}
       {['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <ClientRefuses d={d} onDone={onDone} />}
       {['accepted', 'en_route'].includes(d.status) && <OrderDropControl orderId={d.id} unavailable={busy}/>}
     </div>
