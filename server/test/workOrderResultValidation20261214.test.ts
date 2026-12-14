@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateWorkResultDraft,workDraftStage,visibleWorkDraft,workResultMatches,workDraftVersion,visibleVersionedWorkDraft,workRecoveryKey,parseWorkRecovery,readWorkRecovery,writeWorkRecovery,clearWorkRecovery,makeWorkRecovery,matchesWorkRecovery,type ScopedWorkDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
+import {validateWorkResultDraft,workDraftStage,visibleWorkDraft,workResultMatches,workDraftVersion,visibleVersionedWorkDraft,workReceiptMatches,workRecoveryKey,parseWorkRecovery,readWorkRecovery,writeWorkRecovery,clearWorkRecovery,makeWorkRecovery,matchesWorkRecovery,type ScopedWorkDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
 const check=(name:string,amount:number|null)=>validateWorkResultDraft([{name,amount}],'solved','').invalidExtras;
 test('no expense is valid',()=>assert.equal(validateWorkResultDraft([],'solved','').invalidExtras,false));
 test('positive whole kopecks and meaningful name are valid',()=>assert.equal(check('Провод',12500),false));
@@ -69,3 +69,9 @@ test('frozen closure cannot supply editable version',()=>assert.equal(workDraftV
 test('same revision retains draft',()=>{const draft:ScopedWorkDraft={...expected,stage:'awaiting_confirmation',version:'awaiting_confirmation:2'};assert.equal(visibleVersionedWorkDraft(draft,'awaiting_confirmation','awaiting_confirmation:2'),draft);});
 test('changed revision or stage discards draft',()=>{const draft:ScopedWorkDraft={...expected,stage:'awaiting_confirmation',version:'awaiting_confirmation:2'};assert.equal(visibleVersionedWorkDraft(draft,'awaiting_confirmation','awaiting_confirmation:3'),null);assert.equal(visibleVersionedWorkDraft(draft,'working','working:2'),null);});
 test('unversioned draft cannot be reused against fresh quote',()=>assert.equal(visibleVersionedWorkDraft({...expected,stage:'awaiting_confirmation'},'awaiting_confirmation','awaiting_confirmation:2'),null));
+
+const receiptKey='qa-proposal-key';
+test('exact committed receipt is accepted',()=>assert.equal(workReceiptMatches({orderId:'a',requestKey:receiptKey,received:true},'a',receiptKey),true));
+test('missing receipt cannot clear a marker',()=>assert.equal(workReceiptMatches({orderId:'a',requestKey:receiptKey,received:false},'a',receiptKey),false));
+test('another order or request key cannot confirm this operation',()=>{assert.equal(workReceiptMatches({orderId:'b',requestKey:receiptKey,received:true},'a',receiptKey),false);assert.equal(workReceiptMatches({orderId:'a',requestKey:'other',received:true},'a',receiptKey),false);});
+test('malformed receipt is not a confirmation',()=>{for(const r of [null,{},[],{orderId:'a',requestKey:receiptKey,received:'true'},{orderId:'a',requestKey:receiptKey,received:1}])assert.equal(workReceiptMatches(r,'a',receiptKey),false);});
