@@ -64,17 +64,26 @@ try{
       assert.equal(await p.getByRole('link',{name:/Открыть иллюстрацию: Actros MP4/}).count(),0,'MP4 must not match MP3');
     }
     await form.getByLabel('Модель',{exact:true}).fill('Actros MP4');
-    if(c===selected[0]){
-      const year=form.getByLabel('Год выпуска',{exact:true});
-      await year.fill('2010');
-      assert.equal(await p.getByRole('link',{name:/Открыть иллюстрацию: Actros MP4/}).count(),0,'2010 must not get this MP4 group');
-      await year.fill('2013');
-    }
-
-    const group=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:c.system})});
-    await group.waitFor({state:'visible'});
-    if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');
-    const link=group.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true});
+    const year=form.getByLabel('Год выпуска',{exact:true});
+    const groupFor=name=>p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:name})});
+    const exactIllustration='Открыть иллюстрацию: '+c.title;
+    const visibleLink=async group=>{
+      await group.waitFor({state:'visible'});
+      if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');
+      const cardLink=group.getByRole('link',{name:exactIllustration,exact:true});
+      await cardLink.waitFor({state:'visible'});
+      return cardLink;
+    };
+    await visibleLink(groupFor(c.system));
+    await year.fill('2010');
+    assert.equal(await p.getByRole('link',{name:exactIllustration,exact:true}).count(),0,'2010 precedes the supported model');
+    await year.fill('2013');
+    const uncertain=groupFor('Год применимости не подтверждён');
+    const uncertainCard=(await visibleLink(uncertain)).locator('xpath=ancestor::article');
+    assert.ok(await uncertainCard.getByText(c.warning,{exact:true}).isVisible());
+    assert.match(await uncertainCard.innerText(),/Годы: 2011 — не указан/);
+    await year.clear();
+    const link=await visibleLink(groupFor(c.system));
     const entry=link.locator('xpath=ancestor::article');
     assert.equal(await entry.locator('a[href^=http]').count(),0);
     assert.ok(await entry.getByText('Документация производителя',{exact:true}).isVisible());
