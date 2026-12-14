@@ -237,8 +237,11 @@ try{
     'Unexpected inspection decision or previous user comment');
   await finish(patch,beforePatchB,'resolve',{status:'completed'},'PATCH');
   await wait(D,oldV2+2);
-  await finish(D,oldV2+1,'resolve',{...visit('same-case','INSPECT-B'),status:'completed'});
+  await finish(D,oldV2+1,'resolve',{...visit('same-case','INSPECT-B'),status:'completed',vin:'XTEST000000000001',result_at:'2026-12-13T21:24:30Z',updated_at:'2026-12-14T08:00:00Z'});
   await page.getByText('Заявка завершена').waitFor();
+  await page.getByText('VIN: XTEST000000000001',{exact:true}).waitFor();
+  await page.getByText('Результат зафиксирован в TrakSOS: 2026-12-13T21:24:30Z. Это не дата выдачи диагностической карты.',{exact:true}).waitFor();
+  assertion(await page.getByText(/2026-12-14T08:00:00Z/).count()===0,'Updated date confused with result event');
   const nextDetail='/api/insurer/inspections/another-case';
   await page.evaluate(()=>window.__partnerSetRoute(['inspections','another-case']));
   await wait(nextDetail,1);
@@ -343,6 +346,20 @@ try{
   await wait(P,beforeClear+1);
   assertion(await search52.inputValue()==='','External reset did not clear the local search');
   await finish(P,beforeClear,'resolve',queue52);
+  // Only an explicit submit applies a complete plate alias. Other search terms
+  // (including the earlier DAF XF and not-found-52) remain unchanged.
+  const platePath=Q+'/page?view=active&page=1&q='+encodeURIComponent('А123ВС78')+'&group=action';
+  const beforePlate=await n(platePath);
+  await search52.fill(' a 123 bc 78 ');
+  assertion(await n(platePath)===beforePlate,'Typing triggered a search before submit');
+  await page.getByRole('button',{name:'Найти',exact:true}).click();
+  await wait(platePath,beforePlate+1);
+  assertion(await search52.inputValue()==='А123ВС78','Full plate did not normalize');
+  await finish(platePath,beforePlate,'resolve',result([]));
+  await page.getByText(/По запросу в выбранной очереди ничего не найдено/).waitFor();
+  const afterPlate=await n(P);
+  await page.getByRole('button',{name:'Очистить запрос'}).click();
+  await wait(P,afterPlate+1);await finish(P,afterPlate,'resolve',queue52);
   // An empty ledger is a known zero; a real entry carries its linked case ID.
   await wait(F,beforeFinance+1);
   const lastFinance=await n(F);
