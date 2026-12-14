@@ -144,9 +144,9 @@ export function Field({ label, children, hint, group }: { label: string; childre
 }
 
 /** Ввод рублей, наружу — копейки */
-export function RubInput({ value, onChange, placeholder }: { value: number | null; onChange: (k: number | null) => void; placeholder?: string }) {
+export function RubInput({ value, onChange, placeholder, disabled = false }: { value: number | null; onChange: (k: number | null) => void; placeholder?: string; disabled?: boolean }) {
   return (
-    <input className="field" inputMode="numeric" placeholder={placeholder ?? '0 ₽'}
+    <input className="field" inputMode="numeric" disabled={disabled} placeholder={placeholder ?? '0 ₽'}
       value={value == null ? '' : String(value / 100)}
       onChange={(e) => {
         const v = e.target.value.replace(/[^\d]/g, '');
