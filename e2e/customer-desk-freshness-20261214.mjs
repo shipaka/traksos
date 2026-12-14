@@ -17,17 +17,17 @@ const orders=[
 const views=[[900,700],[1440,900],[1536,864],[320,568],[390,844],[568,320]];
 const screenshots=process.env.QA_SHOTS;
 if(screenshots)await fs.mkdir(screenshots,{recursive:true});
-async function open(width,height,role='owner',fault=null){
+async function open(width,height,role='owner',fault=null,freshCookies=false){
  let state=fault||'empty',ws,ordersReads=0,hold=null;
  const wide=width>=900,ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(wide?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
  const writes=[],errors=[],serviceReads=[],fleetReads=[];
  page.on('pageerror',e=>errors.push(String(e)));
- await ctx.addInitScript(()=>{
-  localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-owner-location');
+ await ctx.addInitScript(fresh=>{
+  if(!fresh)localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-owner-location');
   window.qaGpsCalls=0;
   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(_yes,no){window.qaGpsCalls++;queueMicrotask(()=>no({code:1,message:'Permission denied (fixture)'}));}}});
- });
+ },freshCookies);
  await ctx.routeWebSocket('**/ws?*',socket=>{ws=socket;});
  await ctx.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort(); const ok=json=>r.fulfill({json});
@@ -105,4 +105,34 @@ try{for(const role of ['owner','driver'])for(const [w,h] of [[1440,900],[1024,76
    assert.deepEqual(q.errors,[]);assert.deepEqual(q.writes,[]);
    console.log('PASS customer desk',role,w,h,'cold error, current transition, stale active/empty, retry and focus');
  }finally{await q.ctx.close();}
-}}finally{await browser.close();}
+ }
+ for(const role of ['owner','driver'])for(const [w,h] of [[320,568],[390,844],[568,320]]){
+  const q=await open(w,h,role,null,true),p=q.page;
+  try{
+   await p.goto(base+'/#/');
+   const action=p.locator('main').getByRole('link',{name:'Новая заявка на сервис',exact:true});
+   const notice=p.locator('footer.site-footer > .banner');
+   await action.waitFor();await notice.waitFor();
+   const geometry=()=>action.evaluate(e=>{
+    const a=e.getBoundingClientRect(),b=document.querySelector('footer.site-footer > .banner').getBoundingClientRect();
+    const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2,hit=document.elementFromPoint(cx,cy);
+    return {visible:cy>=0&&cy<innerHeight,clickable:!!hit&&e.contains(hit),
+     overlap:Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))};
+   });
+   const first=await geometry();
+   if(first.visible)assert.equal(first.clickable,true,'visible service action is not covered on entry');
+   await action.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+   const scrolled=await geometry();
+   assert.ok(scrolled.visible&&scrolled.clickable&&scrolled.overlap===0,JSON.stringify(scrolled));
+   if(screenshots)await p.screenshot({path:screenshots+'/'+role+'-'+w+'-request-with-notice.png'});
+   await action.tap();await p.waitForURL(/#\/sos(?:\?|$)/);
+   assert.equal(await p.evaluate(()=>localStorage.getItem('traksos.cookie')),null);
+   await p.goto(base+'/#/');
+   const dismiss=notice.getByRole('button',{name:'Понятно',exact:true});
+   await dismiss.click();await notice.waitFor({state:'detached'});
+   await p.reload();await action.waitFor();assert.equal(await notice.count(),0);
+   assert.deepEqual(q.errors,[]);assert.deepEqual(q.writes,[]);
+   console.log('PASS mobile cookie notice and service route',role,w,h);
+  }finally{await q.ctx.close();}
+ }
+}finally{await browser.close();}

@@ -17,9 +17,9 @@
     box-shadow:0 14px 28px rgba(0,9,18,.58)!important;
     border-radius:14px!important;
   }
-  /* Order forms can have a fixed bottom action. Keep the cookie notice in
-   * the footer flow there so neither control covers the other's hit area. */
-  html.traksos-browser .app:not(.guest-app):has(.callbar-in) .site-footer > .banner {
+  /* Order forms and the customer workdesk keep their service actions clear.
+   * The same notice stays reachable in the normal footer flow. */
+  html.traksos-browser .app:not(.guest-app):has(.callbar-in, .and19-workspace.and19-client) .site-footer > .banner {
     position:static!important;
     inset:auto!important;
     max-height:none;
