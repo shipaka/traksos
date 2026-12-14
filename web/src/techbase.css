@@ -73,3 +73,5 @@
 .tech-material-part{overflow-wrap:anywhere}
 .tech-material-part p{margin:5px 0 9px}
 .tech-material-part [role=status]{display:block;margin-top:3px}
+
+.tech-material-node{flex:0 0 32px;min-width:32px;display:grid;place-items:center}.tech-material-notes details{border-top:1px solid #9a763b55;padding:2px 0}.tech-material-notes p{margin:0 0 9px;overflow-wrap:anywhere}.tech-material-notes{margin-bottom:14px}
