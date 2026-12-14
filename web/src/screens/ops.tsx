@@ -84,6 +84,23 @@ export function OpsDashboard() {
   if(!me?.roles.includes('admin'))return null;
   return <AdminOpsDashboard key={me.id} userId={me.id}/>;
 }
+const hourlyDemandFields=['total','unfilled','cancelled_before_acceptance','waiting_now','accepted_late'] as const;
+type HourlyDemand=Record<(typeof hourlyDemandFields)[number],number> & {hour:number};
+const zeroDemandHour={total:0,unfilled:0,cancelled_before_acceptance:0,waiting_now:0,accepted_late:0};
+
+// The server groups by hour and returns only buckets that have records.
+// A missing bucket in a confirmed array is zero; an incomplete report is not.
+function confirmedHourlyDemand(value:unknown){
+  if(!Array.isArray(value))return null;
+  const rows=new Map<number,HourlyDemand>();
+  for(const entry of value){
+    if(!entry||typeof entry!=='object'||!Number.isInteger(entry.hour)||entry.hour<0||entry.hour>23
+        ||rows.has(entry.hour)||!hourlyDemandFields.every(k=>Number.isSafeInteger(entry[k])&&entry[k]>=0))return null;
+    rows.set(entry.hour,entry);
+  }
+  return rows;
+}
+
 function AdminOpsDashboard({userId}:{userId:string}) {
   const admin=true;
   const [days,setDays]=useState(7);
@@ -96,6 +113,7 @@ function AdminOpsDashboard({userId}:{userId:string}) {
     'sla:'+userId+':'+days,true);
   const {busy,run}=useAction();
   const d=report.data;
+  const hourly=confirmedHourlyDemand(d?.hourly);
   const incidents=(d?.incidents??[]).filter((x:any)=>
     (filter==='all'||x.service===filter) && (!onlyOpen||x.review_state!=='resolved'));
   return <div className="stack" style={{gap:14}}>
@@ -128,15 +146,16 @@ function AdminOpsDashboard({userId}:{userId:string}) {
       <div className="card stack">
         <b>Спрос по часам (Москва, МСК)</b>
         <span className="note">«Не нашёлся» — итоговый статус. «Ждёт сейчас» — активная заявка. Отмена до принятия показана отдельно; эти категории нельзя складывать без проверки.</span>
+        {hourly===null?<p role="status" className="note">Почасовые данные не подтверждены. Обновите отчёт.</p>:
         <div className="scroll-x">
           <table><thead><tr><th>Час</th><th>Заявки</th><th>Никто не взял</th><th>Отмены до приёма</th><th>Ждут сейчас</th><th>Поздно взяли</th></tr></thead>
           <tbody>{Array.from({length:24},(_,h)=>{
-            const r=(d.hourly??[]).find((x:any)=>x.hour===h)??{};
+            const r=hourly.get(h)??zeroDemandHour;
             return <tr key={h}><td>{String(h).padStart(2,'0')}:00–{String((h+1)%24).padStart(2,'0')}:00</td>
-              <td>{r.total??0}</td><td>{r.unfilled??0}</td><td>{r.cancelled_before_acceptance??0}</td>
-              <td>{r.waiting_now??0}</td><td>{r.accepted_late??0}</td></tr>;
+              <td>{r.total}</td><td>{r.unfilled}</td><td>{r.cancelled_before_acceptance}</td>
+              <td>{r.waiting_now}</td><td>{r.accepted_late}</td></tr>;
           })}</tbody></table>
-        </div>
+        </div>}
       </div>
       <div className="card stack">
         <b>Где не хватает исполнителей</b>

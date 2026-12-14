@@ -226,6 +226,7 @@ function App() {
   const [revisionRetry, setRevisionRetry] = useState(0);
   const revisionRetryButton=useRef<HTMLButtonElement|null>(null);
   const restoreRevisionRetryFocus=useRef(false);
+  const revisionUpdateInFlight=useRef(false);
   const [revisionUpdating, setRevisionUpdating] = useState(false);
   const [revisionUpdateError, setRevisionUpdateError] = useState('');
   // A stale PWA/service-worker bundle must NEVER quietly render yesterday's
@@ -472,37 +473,33 @@ function App() {
   }
   if (browserRevision === 'unverified') return <WebsiteStart title="Версия интерфейса не проверена"
     status="Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.">
-    <button ref={revisionRetryButton} className="btn" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button>
+    <button ref={revisionRetryButton} className="btn traksos-start-action" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button>
   </WebsiteStart>;
-  if (browserRevision === 'stale') return <div className="app" style={{minHeight:'100vh',padding:'10vh 16px 24px'}}> 
-    <main className="stack" style={{margin:'0 auto',maxWidth:590,padding:24,
-      background:'linear-gradient(145deg,#163849,#081e2c)',border:'1px solid #4e8190',borderRadius:18,
-      color:'#f3faff',boxShadow:'0 18px 40px #0007'}}> 
-      <span className="pill accent">TRAKSOS · ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</span>
-      <h1 style={{fontSize:26}}>На сайте вышла новая версия</h1>
-      <p>Этот браузер сохранил предыдущую сборку. Чтобы не открыть старый интерфейс
-        и не смешать данные разных версий, текущий экран заблокирован.</p>
-      <button className="btn" type="button" disabled={revisionUpdating} onClick={async () => {
-        if(revisionUpdating)return;
-        setRevisionUpdating(true);setRevisionUpdateError('');
-        const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),6000);
-        try {
-          const health=await fetch('/api/health',{cache:'no-store',signal:abort.signal});
-          if(!health.ok)throw Error('health');
-          if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map(reg => reg.update()));
-          }
-          if(!navigator.onLine)throw Error('offline');
-          // Keep the previous static cache until the worker installs its replacement.
-          location.reload();
-        } catch {setRevisionUpdateError('Не удалось проверить обновление. Прежние файлы сохранены; повторите при восстановлении связи.');}
-        finally{clearTimeout(timeout);setRevisionUpdating(false);}
-      }}>{revisionUpdating?'Проверяем обновление…':'Загрузить актуальный интерфейс'}</button>
-      {revisionUpdateError&&<p role="alert">{revisionUpdateError}</p>}
-      <small style={{color:'#abc7d6'}}>Текущая сборка: {BROWSER_BUILD_REV.slice(0,12)}. Ничего из аккаунта не удалено.</small>
-    </main>
-  </div>;
+  if (browserRevision === 'stale') return <WebsiteStart title="На сайте вышла новая версия">
+    <p className="traksos-web-start-copy">Этот браузер сохранил предыдущую сборку. Чтобы не открыть старый интерфейс
+      и не смешать данные разных версий, текущий экран заблокирован.</p>
+    <button className="btn traksos-start-action" type="button" aria-disabled={revisionUpdating} onClick={async () => {
+      // A focused button stays in the tab order during retry.
+      if(revisionUpdateInFlight.current)return;
+      revisionUpdateInFlight.current=true;
+      setRevisionUpdating(true);setRevisionUpdateError('');
+      const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),6000);
+      try {
+        const health=await fetch('/api/health',{cache:'no-store',signal:abort.signal});
+        if(!health.ok)throw Error('health');
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(reg => reg.update()));
+        }
+        if(!navigator.onLine)throw Error('offline');
+        // Keep the previous static cache until the worker installs its replacement.
+        location.reload();
+      } catch {setRevisionUpdateError('Не удалось проверить обновление. Прежние файлы сохранены; повторите при восстановлении связи.');}
+      finally{clearTimeout(timeout);revisionUpdateInFlight.current=false;setRevisionUpdating(false);}
+    }}>{revisionUpdating?'Проверяем обновление…':'Загрузить актуальный интерфейс'}</button>
+    {revisionUpdateError&&<p className="traksos-web-start-error" role="alert">{revisionUpdateError}</p>}
+    <small className="traksos-web-start-build">Текущая сборка: {BROWSER_BUILD_REV.slice(0,12)}. Ничего из аккаунта не удалено.</small>
+  </WebsiteStart>;
   if (profileUnverified && getToken()) return <main className="stack"><h1>Состояние профиля не подтверждено</h1><p role="status">Не удалось проверить текущую сессию и права доступа. Вход не сброшен. Рабочие данные скрыты до успешной проверки.</p><button className="btn" onClick={()=>void reload()}>Повторить проверку профиля</button></main>;
   // Handoff takes place on the separate sandbox origin. The ticket is not a
   // production login and never reaches normal application API endpoints.
@@ -1250,11 +1247,13 @@ function localStorageSet(k: string, v: string) { try { localStorage.setItem(k, v
 // are already bundled, and the browser service worker must not be installed.
 if (!(window as any).TrakSOSNative && 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
+  const registerOfflineShell=() => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       // The site remains usable online if offline-cache initialization fails.
     });
-  }, { once: true });
+  };
+  if(document.readyState==='complete')registerOfflineShell();
+  else window.addEventListener('load', registerOfflineShell, { once: true });
 }
 
 createRoot(document.getElementById('root')!).render(
