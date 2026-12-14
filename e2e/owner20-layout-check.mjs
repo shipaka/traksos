@@ -470,6 +470,10 @@ try {
      const link=page.locator(selector).first();
      await link.waitFor();await link.click();
      await page.waitForURL('**/#/explore/'+key);
+     if(key==='tech'){
+       await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+       continue;
+     }
      await page.getByRole('dialog',{name:'Вход по номеру телефона'}).waitFor();
      if(!await page.locator('.owner20-home').isVisible())throw Error(key+': lost approved 617 home in service auth');
      if(key==='sos'||key==='van'){
