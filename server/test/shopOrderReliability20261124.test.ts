@@ -41,6 +41,11 @@ const stock=async()=>(
 test('fleet driver cannot cancel another driver purchase by known UUID; owner can',async()=>{
   const first=ok(await order(driverA.token));
   assert.equal(first.status,'new');
+  const detailBuyer=ok(await t.api('GET','/api/shop/orders/'+first.id,undefined,driverA.token));
+  const detailOwner=ok(await t.api('GET','/api/shop/orders/'+first.id,undefined,owner.token));
+  assert.equal(detailBuyer.cancelAction,'cancel');assert.equal(detailOwner.cancelAction,'cancel');
+  const entry=ok(await t.api('GET','/api/shop/orders',undefined,driverA.token)).find((v:any)=>v.id===first.id);
+  assert.equal(entry.cancelAction,'cancel');
   const listB=ok(await t.api('GET','/api/shop/orders',undefined,driverB.token));
   assert.equal(listB.some((v:any)=>v.id===first.id),false);
   const denied=await t.api('POST','/api/shop/orders/'+first.id+'/cancel',{},driverB.token);

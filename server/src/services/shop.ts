@@ -502,6 +502,12 @@ export class ShopService {
     };
   }
 
+  private cancelAction(user:AuthUser,o:any):'cancel'|'support'|null {
+    if(o.client_id!==(user.owner_id??user.id)||(user.owner_id&&o.created_by!==user.id))return null;
+    if(o.status==='new'&&(!o.courier_status||o.courier_status==='assigned'))return 'cancel';
+    return ['new','confirmed','ready','shipped'].includes(o.status)?'support':null;
+  }
+
   async myOrders(user: AuthUser) {
     const rows = await this.db.query(
       `select s.*,d.status as courier_status,d.received_at as courier_received_at
@@ -511,6 +517,7 @@ export class ShopService {
       [user.owner_id??user.id,user.id]);
     return rows.map((o: any) => ({...this.orderView(o),courierStatus:o.courier_status??null,
       courierReceivedAt:o.courier_status==='received'?o.courier_received_at??null:null,
+      cancelAction:this.cancelAction(user,o),
       canConfirmCourierReceipt:!!o.courier_status&&o.created_by===user.id}));
   }
 
@@ -524,6 +531,7 @@ export class ShopService {
     if(!o)throw notFound('Заказ не найден или недоступен');
     return {...this.orderView(o),courierStatus:o.courier_status??null,
       courierReceivedAt:o.courier_status==='received'?o.courier_received_at??null:null,
+      cancelAction:this.cancelAction(user,o),
       canConfirmCourierReceipt:!!o.courier_status&&o.created_by===user.id};
   }
 
