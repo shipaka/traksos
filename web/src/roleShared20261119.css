@@ -539,7 +539,20 @@
   .guest-explore-service-grid,.guest-info-grid{grid-template-columns:1fr}
 }
 
-/* Silent web bootstrap. The Android launcher covers this with approved seasonal artwork. */
+/* Low-cost public first paint, independent of the JS bundle and without a timer. */
+.traksos-web-start{min-height:100vh;min-height:100svh;display:grid;align-content:center;
+  padding:clamp(16px,5vw,56px);box-sizing:border-box;background:#061426;color:#f3faff}
+.traksos-web-start-card{width:min(100%,560px);margin-inline:auto;padding:clamp(20px,5vw,44px);
+  box-sizing:border-box;border:1px solid #335866;border-radius:20px;
+  background:linear-gradient(140deg,#102f3c,#0a1e2b);box-shadow:0 12px 30px #030e1666}
+.traksos-web-start-brand{margin:0 0 16px;font-weight:850;font-size:24px;letter-spacing:-.03em}
+.traksos-web-start-brand span{color:#ffb864}
+.traksos-web-start h1{margin:0 0 12px;font-size:clamp(23px,5vw,37px);line-height:1.13}
+.traksos-web-start-copy,.traksos-web-start-status{max-width:48ch;color:#c7e0e9;line-height:1.45}
+.traksos-web-start-status{margin:16px 0 0;padding-inline-start:13px;border-inline-start:2px solid #ffb864}
+.traksos-web-start .btn{margin-top:16px;max-width:100%;white-space:normal}
+
+/* Native loading. The Android launcher covers this with approved seasonal artwork. */
 .traksos-start-loading{display:grid;place-items:center;overflow:hidden;background:#061426;color:transparent}
 .traksos-start-loading-line{position:relative;display:block;width:min(230px,62vw);height:4px;
   overflow:hidden;border-radius:99px;background:#18516a;box-shadow:0 0 15px #0fddfa43}
