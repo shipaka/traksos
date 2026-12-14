@@ -26,23 +26,37 @@ try {
    const cookie=p.getByRole('button',{name:'Понятно',exact:true});
    const bot=p.getByRole('button',{name:'Открыть TrakBot',exact:true});
    await cookie.waitFor();await bot.waitFor();
+   // Align the target and the fixed dock only after fonts/layout settle.
+   // Preserve nine point hit checks and the real click on narrow screens.
+   await p.evaluate(()=>document.fonts.ready.then(()=>undefined));
    await cookie.scrollIntoViewIfNeeded();
-   await p.evaluate(()=>{
+   const align=()=>p.evaluate(()=>{
     const a=Array.from(document.querySelectorAll('.site-footer button')).find(e=>e.textContent?.trim()==='Понятно');
     const b=document.querySelector('[aria-label="Открыть TrakBot"]');
     if(!a||!b)throw Error('Missing footer or assistant control');
     const center=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2;};
     window.scrollBy({top:center(a)-center(b),behavior:'instant'});
+    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
    });
+   await align();
    const geom=await cookie.evaluate(e=>{
-    const r=e.getBoundingClientRect();
-    const hits=[.25,.5,.75].flatMap(y=>[.2,.5,.8].map(x=>
-      e.contains(document.elementFromPoint(r.left+x*r.width,r.top+y*r.height))));
-    const d=document.querySelector('[aria-label="Открыть TrakBot"]')?.getBoundingClientRect();
-    return {hits,height:r.height,overlapX:d?Math.min(r.right,d.right)-Math.max(r.left,d.left):0,
-      overflow:document.documentElement.scrollWidth>innerWidth};
+    const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+    const r=rect(e);
+    const v=window.visualViewport;
+    const viewport={width:innerWidth,height:innerHeight,visualWidth:v?.width,visualHeight:v?.height,offsetTop:v?.offsetTop,offsetLeft:v?.offsetLeft,scale:v?.scale};
+    const points=[.25,.5,.75].flatMap(y=>[.2,.5,.8].map(x=>{
+      const left=r.left+x*r.width,top=r.top+y*r.height;
+      const hit=document.elementFromPoint(left,top);
+      return {left,top,pass:e.contains(hit),hit:hit?{tag:hit.tagName,cls:hit.getAttribute('class'),label:hit.getAttribute('aria-label')}:null};
+    }));
+    const dock=document.querySelector('[aria-label="Открыть TrakBot"]');
+    const d=dock?rect(dock):null;
+    return {points,height:r.height,overlapX:d?Math.min(r.right,d.right)-Math.max(r.left,d.left):0,
+      overflow:document.documentElement.scrollWidth>innerWidth,cookie:r,dock:d,viewport,scrollY,
+      rootHeight:document.scrollingElement?.scrollHeight,footer:rect(e.closest('.site-footer'))};
    });
-   assert(geom.hits.every(Boolean),JSON.stringify({w,h,path,geom}));
+   if(!geom.points.every(x=>x.pass))await p.screenshot({path:shots+'/'+w+'-failed.png'});
+   assert(geom.points.every(x=>x.pass),JSON.stringify({w,h,path,geom}));
    assert(geom.height>=44);assert(geom.overlapX<=0);assert.equal(geom.overflow,false);
    if(w===1363||w===390)await p.screenshot({path:shots+'/'+w+'-before.png'});
    // Use actual hit testing, not dispatchEvent: the original bug opened the bot.
