@@ -48,9 +48,28 @@ export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOr
 function OrderForSession({id,initialTab,userId}:{
   id:string;initialTab:PerformerOrderTab;userId:string;
 }) {
+  const currentClientSearch=useRef(false);
+  const reconnectSearchFocus=useRef(false);
+  const orderView=useRef<HTMLElement>(null);
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
+    (e:any)=>{
+      if(e.type==='connection_restored'){
+        const root=orderView.current;
+        if(currentClientSearch.current&&root&&(
+          root.contains(document.activeElement)&&document.activeElement?.closest('[data-order-search]')||
+          root.querySelector('[data-order-search] dialog[open]')
+        ))reconnectSearchFocus.current=true;
+        return true;
+      }
+      if(e.orderId!==id)return false;
+      // The server explicitly marks availability-only events while searching.
+      // Search reconciles these itself; an order reload would unmount its
+      // keyboard target/dialog before the update can preserve or move focus.
+      if(e.type==='order'&&e.offers===true&&e.status==='searching'&&currentClientSearch.current)return false;
+      return e.type==='order'||e.type==='payment';
+    });
+  currentClientSearch.current=!o.loading&&o.data?.id===id&&o.data?.you==='client'&&o.data?.status==='searching';
   const cancelDraft=useOrderCancelDraft();
   const [cancelDraftNotice,setCancelDraftNotice]=useState('');
   useEffect(()=>{
@@ -70,6 +89,15 @@ function OrderForSession({id,initialTab,userId}:{
   },[id,o.loading,o.data,o.error,cancelDraft.phase,cancelDraft.open]);
   const retryOrderButton=useRef<HTMLButtonElement>(null);
   const retryOrderHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    if(o.loading||!reconnectSearchFocus.current)return;
+    reconnectSearchFocus.current=false;
+    if(document.activeElement!==document.body)return;
+    const target=o.data
+      ? orderView.current?.querySelector<HTMLElement>('[data-order-search] .search-title')??retryOrderHeading.current
+      : retryOrderButton.current;
+    target?.focus({preventScroll:true});
+  },[o.loading,o.data]);
   const retryOrderIntent=useRef<{button:HTMLButtonElement;handoff:boolean}|null>(null);
   useEffect(()=>{
     const onFocus=(event:FocusEvent)=>{
@@ -191,7 +219,7 @@ function OrderForSession({id,initialTab,userId}:{
   const completedClientPayment=d.you==='client'&&d.status==='completed'&&d.paymentMethod!=='cash';
 
   return (
-    <main>
+    <main ref={orderView}>
       <Back to={d.you === 'performer' ? 'work/jobs' : d.you === 'candidate' ? 'work' : d.you === 'admin' ? 'admin' : 'orders'} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>

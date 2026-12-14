@@ -73,7 +73,7 @@ try{
  // Once the pending read settles, periodic refresh is active again.
  await page.evaluate(()=>window.tickSearch());
  await reads(5);await resolve(4,[offer]);
- await page.waitForFunction(()=>!document.querySelector('.offer button')?.disabled);
+ await page.waitForFunction(()=>{const button=document.querySelector('.offer button');return !!button&&!button.disabled&&button.getAttribute('aria-disabled')!=='true';});
  // Opening and canceling never write, and Escape restores the opener.
  await choose.click();
  await dialog.waitFor();
@@ -116,7 +116,7 @@ try{
    await reads(count+1);
    await page.evaluate(({count,data})=>window.fixture.reads[count].resolve(data),{count,data});
    await choose.waitFor();
-   await page.waitForFunction(()=>!document.querySelector('.offer button')?.disabled);
+   await page.waitForFunction(()=>{const button=document.querySelector('.offer button');return !!button&&!button.disabled&&button.getAttribute('aria-disabled')!=='true';});
  };
  await nextSnapshot({offers:[offer],autoPick:true,until:new Date(Date.now()+120000).toISOString()});
  const countdown=page.getByText(/Выберите сами — или через \d+:\d{2} назначим лучшего/);
