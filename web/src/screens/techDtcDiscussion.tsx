@@ -5,7 +5,7 @@ type Scope={audience:'driver'|'master';recordId:string;revision:string;code:stri
  kind:'truck'|'trailer'|'component';make:string;model:string;year:number;variant:string;generation?:string;system?:string}};
 type Offer={scope:Scope;canSubmit:boolean};
 type Comment={id:string;body:string};
-type Identity=Pick<Scope,'audience'|'recordId'|'revision'|'code'>;
+type Identity=Pick<Scope,'audience'|'recordId'|'revision'|'code'>&{associationIds:readonly string[]};
 
 // No offer means no UI and no request. The server may expose the offer only
 // after it resolves an exact, published, permitted model/year/variant scope.
@@ -13,7 +13,7 @@ export function discussionForCard(value:unknown,card:Identity):Offer|null{
  if(!value||typeof value!=='object')return null;
  const raw=value as Partial<Offer>,s=raw.scope,v=s?.vehicle;
  if(!s||!v||typeof raw.canSubmit!=='boolean'||s.audience!==card.audience||s.recordId!==card.recordId||
-    s.revision!==card.revision||s.code!==card.code||typeof s.associationId!=='string'||!s.associationId||
+    s.revision!==card.revision||s.code!==card.code||typeof s.associationId!=='string'||!card.associationIds.includes(s.associationId)||
     !['truck','trailer','component'].includes(v.kind)||!Number.isInteger(v.year)||v.year<1900||v.year>2100||
     [v.make,v.model,v.variant].some(t=>typeof t!=='string'||!t.trim()))return null;
  return {canSubmit:raw.canSubmit,scope:s};

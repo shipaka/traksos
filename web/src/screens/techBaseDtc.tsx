@@ -246,7 +246,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
           return href?<a key={href} className="btn ghost small" href={href} aria-label={'Связанная схема: '+ref.label}>Открыть связанную схему</a>:null;
         })}
         <span className="note">Источник: {r.source_url}</span>
-        {(()=>{const enabled=discussionForCard(r.discussion,{audience,recordId:r.id,revision:r.revision,code:r.code});return enabled?
+        {(()=>{const enabled=discussionForCard(r.discussion,{audience,recordId:r.id,revision:r.revision,code:r.code,associationIds:r.applicability.map(a=>a.id)});return enabled?
           <Discussion key={JSON.stringify(enabled.scope)} offer={enabled}/> : null;})()}
       </article>)}
     </div>}
