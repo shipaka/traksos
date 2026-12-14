@@ -86,6 +86,32 @@ object MiniPrivateHistory {
         }
         return response
     }
+    // Exact server material: no persistent copy, no fallback to another revision.
+    internal fun mazPressureMaterial(c:Context):MiniServerMaterial {
+        require(BuildConfig.MINI_PILOT_BUILD && BuildConfig.MINI_API_URL.startsWith("https://"))
+        val credential=synchronized(lock){
+            require(expiry(c)>System.currentTimeMillis())
+            prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()
+        }
+        require(credential.first.matches(Regex("[0-9a-f]{64}")) && credential.second.isNotEmpty())
+        val response=request("/api/mini/techbase/materials/"+MiniServerMaterial.ID+"/"+MiniServerMaterial.VERSION,
+            credential.first,maxResponse=16384)
+        require(response.getString("accountId")==credential.second)
+        val m=response.getJSONObject("material")
+        val figure=m.getJSONObject("illustratedMaterial")
+        val notes=figure.getJSONObject("notes")
+        val path=figure.getJSONArray("path")
+        require(path.length()==3)
+        val material=MiniServerMaterial(m.getString("id"),m.getString("version"),m.getString("audience"),
+            figure.getString("status"),figure.getString("version"),m.getString("title"),m.getString("warning"),
+            figure.getString("caption"),(0 until path.length()).map{path.getString(it)},
+            listOf("purpose","placement","signal","checks").map{notes.getString(it)})
+        synchronized(lock){
+            require(prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second&&
+                expiry(c)>System.currentTimeMillis())
+        }
+        return material
+    }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false
         val r=request("/api/mini/subscription",key)
