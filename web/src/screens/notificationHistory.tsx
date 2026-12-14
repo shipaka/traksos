@@ -5,7 +5,7 @@ import {flagNoticeReadFailure,markNoticeTarget,noticeReadFailureEvent,noticeRetu
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string;serviceVerification?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 const exactId=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(x);
@@ -36,7 +36,21 @@ function noticeDestination(n:Notice,roles:readonly string[]):{path?:string;couri
   }
   if(exactId(d?.orderId))return {path:'order/'+d.orderId};
   if(exactId(d?.ticketId))return {path:'support/'+d.ticketId};
-  if(n.kind==='verification')return {path:'work/docs'};
+  if(n.kind==='verification'){
+    // Notifier stores event.type, not the normal push envelope kind.
+    // The marker is authoritative for new notices; older station notices
+    // are recognized only by the exact producer title/body pair.
+    const legacyApproved=n.title==='Сервис проверен'&&n.body==='СТО одобрена для работы. Публичная карта требует отдельной проверки адреса и вашего согласия.';
+    const legacyRejected=n.title==='Проверка не пройдена'&&n.body==='Напишите в поддержку';
+    const performer=roles.includes('master')||roles.includes('tow');
+    const legacyStation=legacyApproved||(legacyRejected&&roles.includes('service')&&!performer);
+    if(legacyRejected&&roles.includes('service')&&performer&&!d?.serviceVerification)
+      return {unavailable:'Не удалось определить вид старой проверки. Откройте карточку СТО или документы исполнителя в соответствующем кабинете.'};
+    if(d?.serviceVerification==='approved'||d?.serviceVerification==='rejected'||legacyStation){
+      return roles.includes('service')?{path:'base/me'}:{unavailable:'Карточка проверки СТО недоступна в вашем кабинете.'};
+    }
+    return {path:'work/docs'};
+  }
   if(n.kind==='balance')return {path:'work'};
   if(n.kind==='pricing')return {path:'profile'};
   return {};
