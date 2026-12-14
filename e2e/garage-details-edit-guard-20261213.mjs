@@ -8,7 +8,7 @@ const rows=[];const wait=()=>{let go;return {p:new Promise(r=>go=r),go:()=>go()}
 async function run(width,height,role){
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<800&&width!==620?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await ctx.newPage();p.setDefaultTimeout(7500);
- let engines={a:'DC13',b:'D13'},block=null,entered=null,reads=0;const errors=[],writes=[];
+ let engines={a:'DC13',b:'D13'},block=null,entered=null,reads=0,outcome='normal',failedReadbacks=0,failNextVerify=false;const errors=[],writes=[];
  const m={width,height,role,writes,errors};
  const car=(id,brand,model)=>({id,brand,model,plate:id==='a'?'У001УУ00':'У002УУ00',year:2022,kind:'truck',driver_id:role==='driver'?'qa-driver':null,vin:null,engine:engines[id],configuration_notes:null});
  try{
@@ -20,7 +20,16 @@ async function run(width,height,role){
   if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return ok({ticket:'fixture-only'});
   if(q.method()==='PATCH'&&/^\/api\/vehicles\/[ab]\/details$/.test(a)){
    const body=q.postDataJSON(),target=a.split('/')[3];writes.push({target,body});
-   if(block){entered.go();await block.p;}engines[target]=body.engine;
+   if(block){entered.go();await block.p;}
+   if(outcome==='stored-without-response'){
+    engines[target]=body.engine;failNextVerify=true;outcome='normal';
+    return r.abort();
+   }
+   if(outcome==='not-stored'){
+    outcome='normal';
+    return r.fulfill({status:503,json:{error:'fixture_only'}});
+   }
+   engines[target]=body.engine;
    return ok({ok:true});
   }
   if(q.method()==='POST'&&a==='/api/vehicles'){writes.push({unexpectedAdd:q.postDataJSON()});return r.abort();}
@@ -28,6 +37,9 @@ async function run(width,height,role){
   if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
   if(a==='/api/me')return ok({id:'qa-'+role,name:'Учебный участник',roles:role!=='owner'?['client','driver']:['client'],owner_id:role==='driver'?'qa-fleet':null});
   if(a==='/api/vehicles'){reads++;
+   if(failNextVerify){failNextVerify=false;failedReadbacks++;
+    return r.fulfill({status:503,json:{error:'fixture_only'}});
+   }
    return ok(role==='owner'?[car('a','Scania','R'),car('b','Volvo','FH')]:[car('a','Scania','R')]);}
   if(a==='/api/me/mini-trailers')return ok({items:[]});
   if(a.endsWith('/history'))return ok({vehicle:{id:a.split('/')[3]},summary:{total:0,isPage:false,spent:0},items:[],diagnostics:[],page:1,nextPage:null});
@@ -62,6 +74,31 @@ async function run(width,height,role){
  block.go();block=null;
  await A.getByText(/Сервер подтвердил характеристики: двигатель: DC13 146/).waitFor();
  assert.deepEqual(writes,[{target:'a',body:{engine:'DC13 146'}}]);
+ // Request accepted, then response and the first status read are both lost.
+ await engine(A).fill('DC13-165');
+ outcome='stored-without-response';await save(A).press('Enter');
+ const check=A.getByRole('button',{name:'Проверить характеристики без повтора',exact:true});
+ await A.getByText('Не удалось сверить характеристики. Проверьте сервер без повторной записи.',{exact:true}).waitFor();
+ assert.equal(failedReadbacks,1);assert.equal(writes.length,2);
+ assert.equal(await engine(A).inputValue(),'DC13-165');
+ assert.equal(await engine(A).isDisabled(),true);assert.equal(await save(A).isDisabled(),true);
+ assert.equal(await A.getByText(/Сервер подтвердил характеристики: двигатель: DC13-165/).count(),0);
+ await check.press('Enter');
+ await A.getByText(/Сервер подтвердил характеристики: двигатель: DC13-165/).waitFor();
+ await check.waitFor({state:'detached'});
+ assert.deepEqual(writes[1],{target:'a',body:{engine:'DC13-165'}});
+ assert.equal(writes.length,2,'a manual verification is GET-only');
+
+ // Request not applied: confirmed old value must not erase the user's draft.
+ await engine(A).fill('DC13-166');outcome='not-stored';await save(A).press('Enter');
+ await A.getByText(/На сервере: двигатель: DC13-165\. Черновик сохранён/).waitFor();
+ assert.equal(await engine(A).inputValue(),'DC13-166');
+ assert.equal(await engine(A).isDisabled(),false);assert.equal(await save(A).isEnabled(),true);
+ assert.equal(await A.getByText(/Сервер подтвердил характеристики: двигатель: DC13-166/).count(),0);
+ assert.equal(engines.b,'D13');
+ assert.deepEqual(writes[2],{target:'a',body:{engine:'DC13-166'}});
+ assert.equal(writes.length,3,'no automatic resubmission or cross-vehicle write');
+
  const form=p.locator('#garage-add-form');await form.getByLabel('Марка',{exact:true}).selectOption('Scania');
  const truck=form.getByRole('textbox',{name:'Госномер тягача',exact:true}),trailer=form.getByRole('textbox',{name:'Госномер прицепа',exact:true});
  const saveNew=form.getByRole('button',{name:'Сохранить',exact:true});
@@ -73,7 +110,7 @@ async function run(width,height,role){
  assert.equal(await trailer.inputValue(),'1234567890123456');assert.equal(await trailer.getAttribute('aria-invalid'),'true');
  await form.getByText('В госномере прицепа больше 15 символов.').waitFor();assert.equal(await saveNew.isDisabled(),true);
  await trailer.fill('123456789012345');assert.equal(await saveNew.isEnabled(),true);
- assert.equal(writes.length,1);assert.deepEqual(errors,[]);
+ assert.equal(writes.length,3);assert.deepEqual(errors,[]);
  rows.push(m);console.log('PASS garage details',role,width,height);
  }catch(e){console.error(JSON.stringify({role,width,reads,writes,e:String(e),body:(await p.locator('body').innerText()).slice(-4000)}));throw e;}
  finally{block?.go();await ctx.close();}
