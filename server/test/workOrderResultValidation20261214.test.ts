@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateWorkResultDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
+const check=(name:string,amount:number|null)=>validateWorkResultDraft([{name,amount}],'solved','').invalidExtras;
+test('no expense is valid',()=>assert.equal(validateWorkResultDraft([],'solved','').invalidExtras,false));
+test('positive whole kopecks and meaningful name are valid',()=>assert.equal(check('Провод',12500),false));
+test('blank expense name rejected',()=>assert.equal(check('  ',100),true));
+test('single character after trim rejected',()=>assert.equal(check(' А ',100),true));
+test('missing amount rejected',()=>assert.equal(check('Провод',null),true));
+test('zero rejected',()=>assert.equal(check('Провод',0),true));
+test('negative amount rejected',()=>assert.equal(check('Провод',-100),true));
+test('fractional kopecks rejected',()=>assert.equal(check('Провод',1.5),true));
+test('unsafe integer rejected',()=>assert.equal(check('Провод',Number.MAX_SAFE_INTEGER+1),true));
+test('invalid row cannot be silently omitted',()=>assert.equal(validateWorkResultDraft([{name:'Провод',amount:100},{name:'',amount:null}],'solved','').invalidExtras,true));
+test('cause found requires ten trimmed characters',()=>{assert.equal(validateWorkResultDraft([],'cause_found',' 123456789 ').invalidNote,true);assert.equal(validateWorkResultDraft([],'cause_found',' 1234567890 ').invalidNote,false);});
+test('not found requires ten trimmed characters',()=>{assert.equal(validateWorkResultDraft([],'not_found','  ').invalidNote,true);assert.equal(validateWorkResultDraft([],'not_found','Не найдено').invalidNote,false);});
+test('solved does not acquire an extra explanation requirement',()=>assert.equal(validateWorkResultDraft([],'solved','').invalidNote,false));
