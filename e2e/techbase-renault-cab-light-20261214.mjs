@@ -16,9 +16,9 @@ const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,4);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,12);
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,4);
+ assert.equal(found.length,12);
  for(const c of found){
   assert.equal(c.url,undefined);
   assert.equal(c.source,'Документация производителя');
