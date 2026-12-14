@@ -101,6 +101,11 @@ try{
    assert.equal(await p.getByRole('figure').count(),0);
    await p.goto(base+'/#/techbase/master');
    await search.getByLabel('Марка техники').fill('Isuzu');
+   await search.getByLabel('Модель',{exact:true}).fill('N series');
+   await search.getByLabel('Год выпуска',{exact:true}).fill('2011');
+   const systemGroup=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:/^Доочистка выхлопа/})});
+   await systemGroup.waitFor({state:'visible'});
+   if(await systemGroup.getAttribute('open')===null)await systemGroup.locator(':scope > summary').press('Enter');
    const releaseLink=p.getByRole('link',{name:'Открыть иллюстрацию: '+releaseRecord.title,exact:true});
    await releaseLink.press('Enter');
    await p.getByRole('figure').getByText('Датчик NOx №1',{exact:true}).waitFor();
