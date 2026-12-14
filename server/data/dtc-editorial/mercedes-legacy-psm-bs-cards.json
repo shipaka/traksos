@@ -4732,24 +4732,24 @@
       "titleRu": "Датчик скорости колеса (заднее левое): обрыв",
       "titleEn": "Rear left wheel speed sensor: open circuit",
       "editorial": {
-        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4340",
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4340; secondary cross-check https://pdfcoffee.com/actros-codes-bs-pdf-free.html and https://autogeriko.blogspot.com/2013/05/actros-bs.html",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Полевой запрос Actros 2012–2013; схема BM930–934 (MP2/MP3, 2003–2011) — ориентир, применимость к автомобилю не установлена.",
           "meaning": "Датчик скорости колеса (заднее левое): обрыв",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
-          "measurements": null,
+          "location": "На первом заднем мосту слева, у ступицы. B32 по схеме BM930–934; A28 — модулятор ведущего моста, A11 — BS; B34 — второй задний мост слева, если установлен. Сверить исполнение: https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/",
+          "checks": "Сначала исключить обрыв: при отключённом питании и отсоединённом разъёме проверить пассивный датчик (только после идентификации типа), затем жгут по схеме исполнения. При изгибании кабеля контролировать нестабильность сопротивления; не подавать внешнее напряжение. Полевой запрос Actros 2012–2013: при сочетании 4340/4346/4348 сначала устранить обрыв, затем перепроверить сигнал и механическую часть. Не эксплуатировать автомобиль до квалифицированной оценки тормозной системы; безопасно зафиксировать машину. Проверки с вращением только на оборудованном посту.",
+          "measurements": "Только сравнительный ориентир для пассивных датчиков из WABCO MM-0677 (стр. 22 / PDF 26): 900–2000 Ом, зазор не более 1,02 мм в описанной там системе. НЕ спецификация Actros; тип датчика, точный допуск и метод измерения требуют подтверждения. https://www.zf.com/products/media/automotive/cv/literature_downloads_wna/truck_solutions/abs_maintenance_manuals_/mm0677_web.pdf#page=26",
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — общая условная схема колеса, датчика и кольца для 4340/4346/4348; не монтажная."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Field query Actros 2012–2013; BM930–934 diagram (MP2/MP3, 2003–2011) is a reference, not confirmed fitment.",
           "meaning": "Rear left wheel speed sensor: open circuit",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
-          "measurements": null,
+          "location": "First rear axle left, near hub. B32 in BM930–934 diagram; A28 drive axle modulator, A11 BS; B34 second rear axle left if fitted. Confirm variant: https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/",
+          "checks": "Prioritize open circuit: with power isolated and connector disconnected, test a passive sensor only after identifying its type, then test harness continuity using the correct diagram. Check intermittent resistance while flexing the cable; do not apply external voltage. Field query Actros 2012–2013: if 4340/4346/4348 coexist, resolve open circuit first, then reassess signal and mechanical condition. Do not operate until qualified brake system assessment; secure vehicle. Rotation tests only at an equipped workshop.",
+          "measurements": "Comparative reference only for passive sensors in WABCO MM-0677 (printed p22 / PDF p26): 900–2000 ohms, gap max 1.02 mm for that system. NOT Actros specifications; confirm sensor type, limits and method. https://www.zf.com/products/media/automotive/cv/literature_downloads_wna/truck_solutions/abs_maintenance_manuals_/mm0677_web.pdf#page=26",
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — shared conceptual wheel, sensor and ring diagram for 4340/4346/4348; not installation drawing."
         }
       }
     },
@@ -4864,24 +4864,24 @@
       "titleRu": "Датчик скорости колеса (заднее левое): помехи сигнала",
       "titleEn": "Rear left wheel speed sensor: signal interference",
       "editorial": {
-        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4346",
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4346; secondary cross-check https://pdfcoffee.com/actros-codes-bs-pdf-free.html and https://autogeriko.blogspot.com/2013/05/actros-bs.html",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Полевой запрос Actros 2012–2013; схема BM930–934 (MP2/MP3, 2003–2011) — ориентир, применимость к автомобилю не установлена.",
           "meaning": "Датчик скорости колеса (заднее левое): помехи сигнала",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить записанные события с состоянием жгута, разъёма и кольца. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
-          "measurements": null,
+          "location": "На первом заднем мосту слева, у ступицы. B32 по схеме BM930–934; A28 — модулятор ведущего моста, A11 — BS; B34 — второй задний мост слева, если установлен. Сверить исполнение: https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/",
+          "checks": "Проверить разъём, перемежающийся контакт жгута, посадку датчика, повреждения зубьев, коррозию, биение кольца и люфт ступицы. Сопоставить записанные скорости колёс; исчезновение сигнала при вращении не доказывает неисправность ЭБУ. Полевой запрос Actros 2012–2013: при сочетании 4340/4346/4348 сначала устранить обрыв, затем перепроверить сигнал и механическую часть. Не эксплуатировать автомобиль до квалифицированной оценки тормозной системы; безопасно зафиксировать машину. Проверки с вращением только на оборудованном посту.",
+          "measurements": "Только сравнительный ориентир для пассивных датчиков из WABCO MM-0677 (стр. 22 / PDF 26): 900–2000 Ом, зазор не более 1,02 мм в описанной там системе. НЕ спецификация Actros; тип датчика, точный допуск и метод измерения требуют подтверждения. https://www.zf.com/products/media/automotive/cv/literature_downloads_wna/truck_solutions/abs_maintenance_manuals_/mm0677_web.pdf#page=26",
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — общая условная схема колеса, датчика и кольца для 4340/4346/4348; не монтажная."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Field query Actros 2012–2013; BM930–934 diagram (MP2/MP3, 2003–2011) is a reference, not confirmed fitment.",
           "meaning": "Rear left wheel speed sensor: signal interference",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Correlate recorded events with harness, connector and tone ring condition. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
-          "measurements": null,
+          "location": "First rear axle left, near hub. B32 in BM930–934 diagram; A28 drive axle modulator, A11 BS; B34 second rear axle left if fitted. Confirm variant: https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/",
+          "checks": "Inspect connector, intermittent harness contact, sensor retention, damaged teeth, corrosion, tone ring runout and bearing play. Compare recorded wheel speeds; signal dropout during rotation does not prove ECU failure. Field query Actros 2012–2013: if 4340/4346/4348 coexist, resolve open circuit first, then reassess signal and mechanical condition. Do not operate until qualified brake system assessment; secure vehicle. Rotation tests only at an equipped workshop.",
+          "measurements": "Comparative reference only for passive sensors in WABCO MM-0677 (printed p22 / PDF p26): 900–2000 ohms, gap max 1.02 mm for that system. NOT Actros specifications; confirm sensor type, limits and method. https://www.zf.com/products/media/automotive/cv/literature_downloads_wna/truck_solutions/abs_maintenance_manuals_/mm0677_web.pdf#page=26",
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — shared conceptual wheel, sensor and ring diagram for 4340/4346/4348; not installation drawing."
         }
       }
     },
@@ -4930,24 +4930,24 @@
       "titleRu": "Датчик скорости колеса (заднее левое): зазор",
       "titleEn": "Rear left wheel speed sensor: air gap fault",
       "editorial": {
-        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4348",
+        "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4348; secondary cross-check https://pdfcoffee.com/actros-codes-bs-pdf-free.html and https://autogeriko.blogspot.com/2013/05/actros-bs.html",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Полевой запрос Actros 2012–2013; схема BM930–934 (MP2/MP3, 2003–2011) — ориентир, применимость к автомобилю не установлена.",
           "meaning": "Датчик скорости колеса (заднее левое): зазор",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить механический монтаж по данным производителя оси; универсального зазора нет. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
-          "measurements": null,
+          "location": "На первом заднем мосту слева, у ступицы. B32 по схеме BM930–934; A28 — модулятор ведущего моста, A11 — BS; B34 — второй задний мост слева, если установлен. Сверить исполнение: https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/",
+          "checks": "Проверить фиксацию датчика во втулке, загрязнение/коррозию посадки, зубчатое кольцо, люфт подшипника и биение ступицы. Восстановить посадку и зазор только по инструкции конкретной оси и типа датчика; не ударять по датчику. Полевой запрос Actros 2012–2013: при сочетании 4340/4346/4348 сначала устранить обрыв, затем перепроверить сигнал и механическую часть. Не эксплуатировать автомобиль до квалифицированной оценки тормозной системы; безопасно зафиксировать машину. Проверки с вращением только на оборудованном посту.",
+          "measurements": "Только сравнительный ориентир для пассивных датчиков из WABCO MM-0677 (стр. 22 / PDF 26): 900–2000 Ом, зазор не более 1,02 мм в описанной там системе. НЕ спецификация Actros; тип датчика, точный допуск и метод измерения требуют подтверждения. https://www.zf.com/products/media/automotive/cv/literature_downloads_wna/truck_solutions/abs_maintenance_manuals_/mm0677_web.pdf#page=26",
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — общая условная схема колеса, датчика и кольца для 4340/4346/4348; не монтажная."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Field query Actros 2012–2013; BM930–934 diagram (MP2/MP3, 2003–2011) is a reference, not confirmed fitment.",
           "meaning": "Rear left wheel speed sensor: air gap fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect mechanical fitment using axle manufacturer data; no universal gap. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
-          "measurements": null,
+          "location": "First rear axle left, near hub. B32 in BM930–934 diagram; A28 drive axle modulator, A11 BS; B34 second rear axle left if fitted. Confirm variant: https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/",
+          "checks": "Inspect sensor retaining sleeve, contamination/corrosion at the seat, tone ring, bearing play and hub runout. Restore fitment and gap only per axle and sensor manufacturer instructions; do not strike the sensor. Field query Actros 2012–2013: if 4340/4346/4348 coexist, resolve open circuit first, then reassess signal and mechanical condition. Do not operate until qualified brake system assessment; secure vehicle. Rotation tests only at an equipped workshop.",
+          "measurements": "Comparative reference only for passive sensors in WABCO MM-0677 (printed p22 / PDF p26): 900–2000 ohms, gap max 1.02 mm for that system. NOT Actros specifications; confirm sensor type, limits and method. https://www.zf.com/products/media/automotive/cv/literature_downloads_wna/truck_solutions/abs_maintenance_manuals_/mm0677_web.pdf#page=26",
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — shared conceptual wheel, sensor and ring diagram for 4340/4346/4348; not installation drawing."
         }
       }
     },
