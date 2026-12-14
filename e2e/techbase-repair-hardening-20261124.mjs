@@ -8,6 +8,8 @@ const stubs={
   '../api.ts':`
     export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
     export function getSessionEpoch(){return 0;}
+    const listeners=new Set();
+    export function onEvent(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
     export function get(path){
       const m=window.__techMock;
       m.calls.push({method:'GET',path});

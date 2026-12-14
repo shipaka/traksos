@@ -184,8 +184,12 @@ export function Shop() {
   );
   const [cart, setCart] = useCart();
   const [cat, setCat] = useState('all');
-  const [term, setTerm] = useState('');
-  const [debouncedTerm, setDebouncedTerm] = useState('');
+  const rawArticle = params.get('article') ?? '';
+  const article = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(rawArticle) ? rawArticle : '';
+  const example = params.get('example') === '1' && !!article;
+  const [term, setTerm] = useState(article);
+  const [debouncedTerm, setDebouncedTerm] = useState(article);
+  useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
   const [page, setPage] = useState(0);
   const [offlineVersion, setOfflineVersion] = useState(0);
   const [offlineNote, setOfflineNote] = useState('');
@@ -194,19 +198,20 @@ export function Shop() {
     const t = setTimeout(() => { setDebouncedTerm(term); setPage(0); }, 280);
     return () => clearTimeout(t);
   }, [term]);
-  const search = useShopPrivateLoad<any>(() => c.data?.enabled
+  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example
     ? get(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}`)
     : Promise.resolve({ items: [], total: 0, page: 0, limit: 24 }),
-    [c.data?.enabled, cat, debouncedTerm, page], (e) => e.type === 'shop');
+    [c.data?.enabled, cat, debouncedTerm, page, example], (e) => e.type === 'shop');
   const local = useLoad(() => searchOfflineParts(debouncedTerm, cat), [debouncedTerm, cat, offlineVersion]);
   const localRefs = useLoad(() => searchOfflineReferences(debouncedTerm, cat), [debouncedTerm, cat, offlineVersion]);
   // A separate small result set for reviewed reference entries without live pricing.
   // Do not fetch it before a search/category selection or while the shop is closed.
   const references = useShopPrivateLoad<any>(() =>
-    c.data?.enabled && (debouncedTerm.trim() || cat !== 'all')
+    c.data?.enabled && !example && (debouncedTerm.trim() || cat !== 'all')
       ? get(`/api/shop/catalog/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}`)
       : Promise.resolve({ enabled: false, items: [], total: 0 }),
-    [c.data?.enabled, debouncedTerm, cat]);
+    [c.data?.enabled, debouncedTerm, cat, example]);
+  if(example) return <main className="track-shop-home"><section className="card hi" aria-label="Учебный переход в магазин"><h1>Проверка поиска по артикулу</h1><p>Учебный артикул: <code>{article}</code></p><p>Это пример. Наличие и цена не запрашиваются.</p><a className="btn ghost small" href="#/techbase/master">Назад в ТехБазу</a></section></main>;
   const d = c.data;
   if (!d) return <main><Loading error={c.error} />
     {c.error && <button className="btn ghost small" onClick={c.reload}>Повторить загрузку каталога</button>}
@@ -218,6 +223,7 @@ export function Shop() {
       <section className="card hi" aria-label="Статус магазина">
         <h1>{d.closedTitle || 'Каталог запчастей пока закрыт'}</h1>
         <span className="note">{d.closedText}</span>
+        {article&&<p>Артикул из ТехБазы: <code>{article}</code></p>}
         <a className="linkrow" href={historyHref}><span><b>История покупок</b><small>{hasGarageContext ? contextTrailerId ? 'Покупки по этому прицепу' : 'Покупки по этой машине' : 'Просмотреть предыдущие заказы'}</small></span><span aria-hidden="true">›</span></a>
       </section>
       {contextualBanner}
