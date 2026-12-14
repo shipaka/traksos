@@ -30,7 +30,7 @@ import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from './domain/techbase.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { registerMiniRepairReviewRoutes } from './http/miniRepairReviewRoutes.ts';
-import { registerSpecialFieldReviewRoutes } from './http/specialFieldReviewRoutes.ts';
+import { registerSpecialFieldReviewRoutes,registerSpecialFieldBasicRoutes } from './http/specialFieldReviewRoutes.ts';
 import { registerMiniRepairDownloadRoutes } from './http/miniRepairDownloadRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
@@ -282,6 +282,7 @@ export function createApp(d: Deps) {
   registerTechBaseDtcRoutes(r,d.db);
   registerMiniRepairReviewRoutes(r);
   registerSpecialFieldReviewRoutes(r,process.env.TECHBASE_SPECIAL_FIELD_REVIEW_ENABLED==='true'&&!config.sandboxInstance);
+  registerSpecialFieldBasicRoutes(r);
   registerMiniRepairDownloadRoutes(r,process.env,()=>config.sandboxInstance);
   const staff = ['admin', 'moderator'];
   const performerRoles = ['master', 'tow', 'service'];

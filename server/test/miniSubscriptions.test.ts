@@ -56,3 +56,9 @@ test('independent trailer identity only for trailer reports',()=>{
     for(const route of ['TRAILER_SIDE','TRAILER_UNKNOWN','TRUCK_PORT']) assert.equal(privateReport.safeParse({...report,route}).success,false);
   }
 });
+
+test('basic field catalog uses dedicated Mini subscription route, not a professional repair entitlement',()=>{
+ const r=new Router();registerMiniSubscriptions(r,{} as Db);
+ assert.equal(r.match('GET','/api/mini/special-field-cards')?.route.auth,false);
+ assert.equal(r.match('GET','/api/mini/special-field-cards/repair'),null);
+});

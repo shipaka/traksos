@@ -3,6 +3,7 @@ import { get,getSessionEpoch } from '../api.ts';
 import { useMe } from '../ui.tsx';
 import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } from './techMaterialFigure.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
+import { SpecialFieldCatalog } from './specialFieldCatalog.tsx';
 import { techMaterialPath } from './techMaterialVersion.tsx';
 import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
 
@@ -298,6 +299,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>
     </section>}
     <div hidden={view!=='materials'}>
+      {isMaster&&canSeeMaster&&view==='materials'&&<SpecialFieldCatalog key={transferSession} />}
     <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
       {!isMaster && !unverifiedVehicle && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
         {garageRetrying?'Перечитываем машины из гаража…':vehicleError}
