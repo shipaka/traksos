@@ -1005,6 +1005,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text(if(founderActive||accountLinked)"Кабинет" else "Войти",style=MaterialTheme.typography.labelLarge)
                 }
             }
+            MiniPublicTechBaseEntry(enabled=!busy&&!parameterRecording)
             MiniHomeDashboard(enabled=!busy&&!parameterRecording,
                 onConnect={
                     tab=MiniMobileTab.DIAGNOSTICS
