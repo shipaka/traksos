@@ -2,12 +2,13 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {ApiError,get} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {readMaterialStructure,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {TechMaterialFigure,validIllustratedMaterial} from './techMaterialFigure.tsx';
 
 type Audience='driver'|'master';
 type Material={id:string;version:string;audience:Audience;title:string;system:string;warning:string;
   vehicleMake:string|null;componentMake:string|null;models:string[];
-  modelYearFrom?:number;modelYearTo?:number;illustratedMaterial:unknown};
+  modelYearFrom?:number;modelYearTo?:number;materialStructure?:TechMaterialStructure;illustratedMaterial:unknown};
 const exact=(id:unknown,version:unknown)=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{0,95}$/.test(id)
   &&typeof version==='string'&&/^r[1-9][0-9]{0,5}$/.test(version);
 export function techMaterialPath(audience:Audience,id:string,version:string){
@@ -69,15 +70,18 @@ export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:st
 
 function MaterialSections({material,figure}:{material:Material;figure:Parameters<typeof TechMaterialFigure>[0]['material']}){
   const [section,setSection]=useState<'overview'|'location'|'diagram'|'codes'>('overview');
+  const structure=readMaterialStructure(material.materialStructure,material.version);
+  const locationAvailable=!!figure.notes?.placement&&structure?.coverage.location!=='unconfirmed';
   const choices=[
     ['overview','Обзор',true],
-    ['location','Расположение',!!figure.notes?.placement],
+    ['location','Расположение',locationAvailable],
     ['diagram','Схема',true],
     ['parameters','Параметры',false],
     ['codes','Коды',true],
   ] as const;
   const absent=choices.filter(x=>!x[2]).map(x=>x[1].toLowerCase()).join(', ');
-  return <div className="stack">
+  return <div className="stack" data-location-coverage={structure?.coverage.location}
+    data-diagram-coverage={structure?.coverage.diagram} data-parameters-coverage={structure?.coverage.parameters}>
     <div role="group" aria-label="Разделы карточки" className="techbase-tree-path">
       {choices.map(([key,label,available])=><button type="button" key={key} className={'btn small '+(section===key?'primary':'ghost')}
         aria-pressed={section===key} disabled={!available}
@@ -89,7 +93,8 @@ function MaterialSections({material,figure}:{material:Material;figure:Parameters
       {figure.notes&&<><p>{figure.notes.purpose}</p><p>{figure.notes.checks}</p></>}
     </section>}
     {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
-    {section==='diagram'&&<TechMaterialFigure material={figure}/>}
+    {section==='diagram'&&<>{structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
+      <TechMaterialFigure material={figure}/></>}
     {section==='codes'&&<ReadRelatedCodes material={material}/>}
   </div>;
 }
