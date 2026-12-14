@@ -4,6 +4,7 @@ import type { SettingsService } from './settings.ts';
 import type { Notifier } from './notify.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { estimate, isNight, billWork, type Tier, type Extra } from '../domain/pricing.ts';
+import { sameProposedWorkResult } from '../domain/workAmountReplay20261214.ts';
 import { assertRegionalTariff, CoverageError, type ServiceRegion } from '../domain/regionalCoverage.ts';
 import { rankCandidates, performerKindFor, type Candidate } from '../domain/dispatch.ts';
 import { transition, canDo, statusLabels, type Action, type Actor, type OrderStatus } from '../domain/orderState.ts';
@@ -922,14 +923,14 @@ export class OrdersService {
 
   /** Разбивка суммы за работу на этот момент: время с отметки «на месте» × цена часа, ожидание, расходники.
    *  Пока заявка на подтверждении — время заморожено на моменте, когда мастер отправил сумму. */
-  async billFor(o: any, extras: Extra[], at = this.now()) {
-    const all = await this.settings.all();
+  async billFor(o: any, extras: Extra[], at = this.now(), q?: Queryable) {
+    const all = await this.settings.all(q);
     // Клиент спорит только с расходниками — время уже отработано и не пересчитывается
     const frozen = (o.status === 'awaiting_confirmation' || o.bill?.disputed) && o.bill?.end ? new Date(o.bill.end) : null;
     const end = frozen ?? at;
     let waitMinutes = Number(o.wait_minutes ?? 0);
     if (o.wait_started_at && !frozen) waitMinutes += Math.max(1, Math.round((end.getTime() - new Date(o.wait_started_at).getTime()) / 60_000));
-    const p = o.performer_id ? await this.db.one<{ extras: any }>('select extras from performer_profiles where user_id=$1', [o.performer_id]) : null;
+    const p = o.performer_id ? await (q??this.db).one<{ extras: any }>('select extras from performer_profiles where user_id=$1', [o.performer_id]) : null;
     // Время идёт с отметки «Я на месте» — так договорились до вызова; «Начал работу» на сумму не влияет
     const from = o.arrived_at ?? o.work_started_at;
     const workMinutes = from ? Math.max(0, Math.floor((end.getTime() - new Date(from).getTime()) / 60_000)) : null;
@@ -943,30 +944,37 @@ export class OrdersService {
   /** Мастер закрывает выезд. Сумму за работу он не вводит: она идёт по таймеру и цене часа, о которой договорились заранее.
    *  Сверху — только расходники и запчасти отдельными строками, клиент видит каждую. */
   async proposeAmount(user: AuthUser, orderId: string, p: { extras?: Extra[]; result?: 'solved' | 'cause_found' | 'not_found'; note?: string }) {
-    const o = await this.mustBePerformer(user, orderId);
-    if (o.service === 'consult') throw bad('consult_fixed', 'Цена консультации фиксированная. Закройте её с подсказкой.');
-    if(await this.db.one(
-      "select 1 from order_unilateral_closures where order_id=$1 and status in ('pending_client','disputed')",[orderId]))
-      throw conflict('emergency_quote_frozen','После аварийной сдачи расчёт не редактируется без модерации');
-    const to = transition(o.status, 'propose_amount', 'performer');
-    if (['cause_found', 'not_found'].includes(p.result ?? '') && (p.note?.trim().length ?? 0) < 10)
-      throw bad('result_reason_required', 'Напишите, почему неисправность нельзя устранить на месте (не меньше 10 символов)');
-    const extras = (p.extras ?? []).map((x) => ({ name: x.name.trim(), amount: x.amount })).filter((x) => x.name && x.amount > 0);
-    if (extras.some((x) => !Number.isInteger(x.amount))) throw bad('bad_amount', 'Сумма — целое число копеек');
-    const bill = await this.billFor(o, extras);
-    await this.guarded(this.db,
-      `update orders set status=$2, work_amount=$3, bill=$9, amount_proposed_at=$6, amount_confirmed_at=null,
-         wait_minutes=$10, wait_started_at=null,
-         result=coalesce($4,result), result_note=coalesce($5,result_note) where id=$1 and status=$7 and performer_id=$8`,
-      [orderId, to, bill.total, p.result ?? null, p.note ?? null, this.now(), o.status, user.id, bill, bill.waitMinutes],
-    );
-    const m = this.money({ ...o, work_amount: bill.total });
-    await this.event(this.db, orderId, user.id, 'amount_proposed', { workAmount: bill.total, total: m.total, result: p.result, bill });
-    const parts = [
-      bill.units ? `работа ${hoursText(bill.units, bill.step)} × ${rub(bill.hour!)}/ч = ${rub(bill.time)}` : null,
-      bill.wait ? `ожидание ${bill.waitMinutes} мин ${rub(bill.wait)}` : null,
-      ...bill.extras.map((x) => `${x.name} ${rub(x.amount)}`),
-    ].filter(Boolean).join(', ');
+    const committed = await this.db.tx(async q => {
+      // Serialize proposals against each other and against acceptance/dispute.
+      // Authorization and the existing freeze are checked on the locked row.
+      const o = await q.one('select * from orders where id=$1 for update', [orderId]);
+      if (!o) throw notFound();
+      if (o.performer_id !== user.id) throw forbidden('Это не ваша заявка');
+      if (o.service === 'consult') throw bad('consult_fixed', 'Цена консультации фиксированная. Закройте её с подсказкой.');
+      if(await q.one(
+        "select 1 from order_unilateral_closures where order_id=$1 and status in ('pending_client','disputed')",[orderId]))
+        throw conflict('emergency_quote_frozen','После аварийной сдачи расчёт не редактируется без модерации');
+      const to = transition(o.status, 'propose_amount', 'performer');
+      if (['cause_found', 'not_found'].includes(p.result ?? '') && (p.note?.trim().length ?? 0) < 10)
+        throw bad('result_reason_required', 'Напишите, почему неисправность нельзя устранить на месте (не меньше 10 символов)');
+      const extras = (p.extras ?? []).map((x) => ({ name: x.name.trim(), amount: x.amount })).filter((x) => x.name && x.amount > 0);
+      if (extras.some((x) => !Number.isInteger(x.amount))) throw bad('bad_amount', 'Сумма — целое число копеек');
+      // Identical current proposals are a no-op, not another event or alert.
+      // A changed result remains a valid correction under the existing rules.
+      if(sameProposedWorkResult(o,extras,p.result,p.note))return null;
+      const bill = await this.billFor(o, extras, this.now(), q);
+      await this.guarded(q,
+        `update orders set status=$2, work_amount=$3, bill=$9, amount_proposed_at=$6, amount_confirmed_at=null,
+           wait_minutes=$10, wait_started_at=null,
+           result=coalesce($4,result), result_note=coalesce($5,result_note) where id=$1 and status=$7 and performer_id=$8`,
+        [orderId, to, bill.total, p.result ?? null, p.note ?? null, this.now(), o.status, user.id, bill, bill.waitMinutes],
+      );
+      const m = this.money({ ...o, work_amount: bill.total });
+      await this.event(q, orderId, user.id, 'amount_proposed', { workAmount: bill.total, total: m.total, result: p.result, bill });
+      return {o,to,m};
+    });
+    if(!committed)return this.view(user,orderId);
+    const {o,to,m}=committed;
     await this.systemMessage(orderId, 'Исполнитель завершил работы. Клиенту отправлен подробный расчёт для подтверждения в заявке.');
     await this.notifier.notify(await this.customerRecipients(o), { type: 'order', orderId, status: to },
       { kind: 'normal', title: 'Подтвердите сумму', body: `Заявка №${o.number}: ${rub(m.total)}`, data: { orderId } });
