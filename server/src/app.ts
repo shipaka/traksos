@@ -103,6 +103,7 @@ import { registerMasterWorkTemplateRoutes } from './http/masterWorkTemplateRoute
 import { registerMiniResearch } from './services/miniResearch.ts';
 import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
 import { registerMiniFounderActivation } from './services/miniFounderActivation.ts';
+import { registerMiniFounderFieldReference } from './services/miniFounderFieldReference.ts';
 
 import { registerRoadConnectivityRoutes } from './http/roadConnectivityRoutes.ts';
 import type { ConnectivityPolicy } from './services/roadConnectivityNotes.ts';
@@ -251,6 +252,7 @@ export function createApp(d: Deps) {
   registerMiniResearch(r,d.db);
   registerMiniSubscriptions(r,d.db);
   registerMiniFounderActivation(r,d.db,process.env,()=>config.sandboxInstance);
+  registerMiniFounderFieldReference(r,d.db,process.env,()=>config.sandboxInstance);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());

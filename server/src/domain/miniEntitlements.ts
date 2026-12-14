@@ -17,7 +17,7 @@ export function miniBindingDecision(input:{active:boolean,proofVerified:boolean,
  if(input.existingFingerprint===null)return 'BIND_FIRST';
  return input.existingFingerprint===input.candidateFingerprint?'SAME_DEVICE':'RECOVERY_REQUIRED';
 }
-export type MiniDeviceChallenge={accountId:string,challengeId:string,nonce:string,purpose:'ACTIVATE'|'RENEW'|'RECOVER',expiresAt:number};
+export type MiniDeviceChallenge={accountId:string,challengeId:string,nonce:string,purpose:'ACTIVATE'|'RENEW'|'RECOVER'|'FIELD_REFERENCE',expiresAt:number};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function strictB64url(s:string,max:number):Buffer|null{
  if(s.length===0||s.length>max||! /^[A-Za-z0-9_-]+$/.test(s))return null;
@@ -26,7 +26,7 @@ function strictB64url(s:string,max:number):Buffer|null{
 }
 export function miniLicenseChallengeBytes(c:MiniDeviceChallenge,fingerprint:string):Buffer{
  if(!uuid.test(c.accountId)||!uuid.test(c.challengeId)||! /^[0-9a-f]{64}$/.test(c.nonce)||
-  !['ACTIVATE','RENEW','RECOVER'].includes(c.purpose)||!Number.isSafeInteger(c.expiresAt)||c.expiresAt<=0||! /^[0-9a-f]{64}$/.test(fingerprint))throw Error('Invalid challenge');
+  !['ACTIVATE','RENEW','RECOVER','FIELD_REFERENCE'].includes(c.purpose)||!Number.isSafeInteger(c.expiresAt)||c.expiresAt<=0||! /^[0-9a-f]{64}$/.test(fingerprint))throw Error('Invalid challenge');
  return Buffer.from(['TRAKSOS-MINI-LICENSE-V1',c.accountId,c.challengeId,c.nonce,c.purpose,String(c.expiresAt),fingerprint].join('\n'),'ascii');
 }
 // SPKI DER public key, base64url; ECDSA SHA256 DER signature.

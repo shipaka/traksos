@@ -18,11 +18,14 @@ internal fun MiniSpecialFieldDialog(onBack:()->Unit){
     val context=LocalContext.current
     val prefs=remember(context){context.applicationContext.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)}
     var linked by remember{mutableStateOf(MiniPrivateHistory.linked(context))}
+    var founder by remember{mutableStateOf<Boolean?>(null)}
+    LaunchedEffect(context){founder=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
     var query by remember{mutableStateOf("")}
     var make by remember{mutableStateOf("")}
     var model by remember{mutableStateOf("")}
     var year by remember{mutableStateOf("")}
-    var request by remember{mutableStateOf<Pair<Int,MiniSpecialFieldRequest>?>(null)}
+    data class Search(val attempt:Int,val query:MiniSpecialFieldRequest,val owner:Boolean)
+    var request by remember{mutableStateOf<Search?>(null)}
     var attempt by remember{mutableIntStateOf(0)}
     var results by remember{mutableStateOf<List<MiniSpecialFieldRow>?>(null)}
     var busy by remember{mutableStateOf(false)}
@@ -40,7 +43,10 @@ internal fun MiniSpecialFieldDialog(onBack:()->Unit){
     LaunchedEffect(request){
         val current=request?:return@LaunchedEffect
         try{
-            val rows=withContext(Dispatchers.IO){MiniPrivateHistory.specialFieldCards(context,current.second)}
+            val rows=withContext(Dispatchers.IO){
+                if(current.owner)MiniFounderGrant.specialFieldCards(context,current.query)
+                else MiniPrivateHistory.specialFieldCards(context,current.query)
+            }
             if(request==current)results=rows
         }catch(e:CancellationException){throw e}
         catch(_:Exception){if(request==current)error="Не удалось загрузить карточки. Проверьте подписку, интернет и обновление сервера."}
@@ -49,9 +55,13 @@ internal fun MiniSpecialFieldDialog(onBack:()->Unit){
     MiniReferenceScreen("Спецтехника",onBack){
         Text("Установки ГНБ · полевые сведения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
         Text("Наблюдения на отдельных машинах. Не заводские схемы. Для поиска не нужен диагностический адаптер.",style=MaterialTheme.typography.bodyMedium)
-        if(!linked){
-            MiniEmptyState("Личный кабинет не подключён","Подключите действующую подписку в личном кабинете. Полевые карточки загружаются с сервера.")
+        if(!linked&&founder==null){
+            MiniLoadingLine()
+        }else if(!linked&&founder!=true){
+            MiniEmptyState("Личный кабинет не подключён","Подключите действующую подписку или подтвердите активацию владельца. Карточки загружаются с сервера.")
         }else{
+            val useOwner=founder==true&&(!linked||MiniPrivateHistory.expiry(context)<=System.currentTimeMillis())
+            Text(if(useOwner)"Доступ по активации владельца" else "Доступ по подписке кабинета",style=MaterialTheme.typography.labelMedium)
             OutlinedTextField(query,{query=it.take(200)},label={Text("Предохранитель, провод или симптом")},singleLine=true,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(make,{make=it.take(100)},label={Text("Марка")},singleLine=true,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(model,{model=it.take(100)},label={Text("Модель")},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -60,7 +70,7 @@ internal fun MiniSpecialFieldDialog(onBack:()->Unit){
             if(!validYear)Text("Введите год от 1900 до 2100.",color=MaterialTheme.colorScheme.error)
             Button(onClick={
                 attempt++;results=null;error="";busy=true
-                request=attempt to MiniSpecialFieldRequest(query.trim(),make.trim(),model.trim(),year)
+                request=Search(attempt,MiniSpecialFieldRequest(query.trim(),make.trim(),model.trim(),year),useOwner)
             },enabled=query.isNotBlank()&&validYear&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Найти карточки")}
             if(busy)MiniLoadingLine()
             if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
