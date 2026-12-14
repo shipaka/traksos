@@ -24,6 +24,11 @@ export type TechDocument = {
   applicability: 'brand' | 'model' | 'component' | 'vin';
   warning: string;
   reviewedOn: string;
+  // Add only after applicability and publication review; no demo records here.
+  illustratedMaterial?: {
+    status: 'approved'; caption: string; path: [string, string, string];
+    part?: { manufacturer: string; article: string; fit: 'confirmed' | 'unverified' };
+  };
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
