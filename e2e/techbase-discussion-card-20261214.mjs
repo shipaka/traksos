@@ -14,7 +14,7 @@ const application={id:'link-a',vehicle_kind:'truck',vehicle_make:vehicle.make,ve
  generation:vehicle.generation,year_from:2020,year_to:2025,component_variant:vehicle.variant,system_name:vehicle.system};
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const records=(audience,scope)=>[
- ['ok','Точная карточка',{scope,canSubmit:audience==='master'}],
+ ['ok','Точная карточка',{scope,canSubmit:audience==='master',canReport:audience==='driver'}],
  ['missing','Нет разрешения',undefined],
  ['stale','Другая редакция',{scope:{...scope,recordId:'stale',revision:'b'.repeat(64)},canSubmit:true}],
  ['foreign','Другая привязка',{scope:{...scope,recordId:'foreign',associationId:'link-b'},canSubmit:true}],
@@ -24,7 +24,7 @@ const records=(audience,scope)=>[
 try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]])for(const audience of ['driver','master']){
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
- const reads=[],submits=[],unhandled=[],errors=[];
+ const reads=[],submits=[],reports=[],unhandled=[],errors=[];
  const scope={audience,recordId:'ok',revision:rev,code,associationId:application.id,vehicle};
  try{
   await ctx.addInitScript(a=>{localStorage.setItem('traksos.token','fixture-'+a);localStorage.setItem('traksos.mode',a==='master'?'performer':'client');localStorage.setItem('traksos.cookie','1');},audience);
@@ -36,7 +36,12 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]])for(c
    if(q.method()==='POST'&&a===route+'/read'){
     reads.push(q.postDataJSON());
     if(reads.length===1)return r.fulfill({status:503,json:{error:'fixture_only'}});
-    return j({items:[{id:'reviewed-only',body:approved}]});
+    return j({items:[{id:'123',body:approved}]});
+   }
+   if(q.method()==='POST'&&a===route+'/123/report'){
+    reports.push(q.postDataJSON());
+    if(reports.length===1)return r.fulfill({status:503,json:{error:'fixture_only'}});
+    return j({receipt:'received'});
    }
    if(q.method()==='POST'&&a===route+'/submit'){
     submits.push(q.postDataJSON());
@@ -65,7 +70,7 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]])for(c
   await pane.getByLabel('SPN',{exact:true}).fill('641');await pane.getByLabel('FMI',{exact:true}).fill('2');
   const search=pane.getByRole('button',{name:'Найти расшифровку',exact:true});await search.click();
   const card=pane.getByRole('article').filter({hasText:'Точная карточка'});
-  const section=card.locator('details').filter({hasText:'Опыт мастеров'}),summary=section.locator('summary');
+  const section=card.locator('details').filter({has:p.locator('summary').filter({hasText:'Опыт мастеров'})}),summary=section.locator(':scope > summary');
   await summary.waitFor();assert.equal(await pane.locator('summary').filter({hasText:'Опыт мастеров'}).count(),1);
   assert.equal(await section.evaluate(e=>e.open),false);assert.deepEqual(reads,[]);
   await summary.press('Enter');
@@ -83,6 +88,21 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]])for(c
    assert.equal(await section.getByRole('listitem').count(),1);
    assert.equal(await section.getByText(msg,{exact:true}).count(),0);
   }else{assert.equal(await input.count(),0);assert.equal(await submit.count(),0);assert.deepEqual(submits,[]);}
+  const report=section.getByText('Пожаловаться',{exact:true});
+  if(audience==='driver'){
+   await report.press('Enter');assert.deepEqual(reports,[]);
+   const reason=section.getByRole('combobox',{name:'Причина жалобы',exact:true});
+   const sendReport=section.getByRole('button',{name:'Отправить жалобу',exact:true});
+   assert.ok(await sendReport.isDisabled());await reason.selectOption('unsafe');
+   assert.deepEqual(reports,[]);await sendReport.press('Enter');
+   await section.getByText(/Не удалось подтвердить жалобу/).waitFor();
+   assert.equal(await reason.inputValue(),'unsafe');
+   await sendReport.press('Enter');
+   await section.getByText('Жалоба передана модератору.',{exact:true}).waitFor();
+   assert.deepEqual(reports,[{scope,reason:'unsafe'},{scope,reason:'unsafe'}]);
+   assert.equal(await sendReport.count(),0);
+   assert.ok(await section.getByText(approved,{exact:true}).isVisible());
+  }else{assert.equal(await report.count(),0);assert.deepEqual(reports,[]);}
   await pane.getByLabel('FMI',{exact:true}).fill('9');await search.click();
   await section.waitFor({state:'detached'});
   assert.equal(await pane.getByText(approved,{exact:true}).count(),0);

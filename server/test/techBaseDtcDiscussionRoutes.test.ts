@@ -43,9 +43,9 @@ test('DTC discussion uses exact published scope, approval, deduplication and an 
     return t.api('GET','/api/techbase/dtc?'+params,undefined,token);
   };
   const expected={...alpha,vehicle:{...alpha.vehicle,system:'Двигатель'}};
-  assert.deepEqual(ok(await search(alpha,author.token)).records[0]?.discussion,{scope:expected,canSubmit:true});
-  assert.deepEqual(ok(await search(alpha,second.token)).records[0]?.discussion,{scope:expected,canSubmit:false});
-  assert.deepEqual(ok(await search(alpha,reader.token)).records[0]?.discussion,{scope:expected,canSubmit:false});
+  assert.deepEqual(ok(await search(alpha,author.token)).records[0]?.discussion,{scope:expected,canSubmit:true,canReport:true});
+  assert.deepEqual(ok(await search(alpha,second.token)).records[0]?.discussion,{scope:expected,canSubmit:false,canReport:true});
+  assert.deepEqual(ok(await search(alpha,reader.token)).records[0]?.discussion,{scope:expected,canSubmit:false,canReport:true});
   for(const param of ['year','variant']){
     const results=ok(await search(alpha,author.token,param)).records;
     assert.ok(results.length>0&&results.every((row:{discussion?:unknown})=>row.discussion===undefined));

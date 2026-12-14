@@ -210,7 +210,7 @@ async function attachDiscussion(db:Queryable,roles:string[],search:DtcSearchScop
   const write=roles.some(r=>r==='master'||r==='service')?await db.one<{approved:boolean}>(
     "select true as approved from users u join performer_profiles p on p.user_id=u.id where u.id=$1 and u.status='active' and u.deleted_at is null and p.verification='approved' and ('master'=any(u.roles) or 'service'=any(u.roles))",
     [fixture.accountId]):null;
-  return records.map(row=>{const scope=scopes.get(row.id);return scope?{...row,discussion:{scope,canSubmit:write?.approved===true}}:row;});
+  return records.map(row=>{const scope=scopes.get(row.id);return scope?{...row,discussion:{scope,canSubmit:write?.approved===true,canReport:true}}:row;});
 }
 export function registerTechBaseDtcRoutes(r:Router,db:Queryable,discussionFixture=false){
   r.post('/api/techbase/orders/:id/material-gap',['master'],(c:AuthedCtx)=>reportOrderTechBaseGap(db,c.user.id,c.params.id));

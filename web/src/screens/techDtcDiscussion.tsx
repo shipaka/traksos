@@ -3,7 +3,7 @@ import {post,ApiError} from '../api.ts';
 
 type Scope={audience:'driver'|'master';recordId:string;revision:string;code:string;associationId:string;vehicle:{
  kind:'truck'|'trailer'|'component';make:string;model:string;year:number;variant:string;generation?:string;system?:string}};
-type Offer={scope:Scope;canSubmit:boolean};
+type Offer={scope:Scope;canSubmit:boolean;canReport:boolean};
 type Comment={id:string;body:string};
 type Identity=Pick<Scope,'audience'|'recordId'|'revision'|'code'>&{associationIds:readonly string[]};
 
@@ -16,7 +16,7 @@ export function discussionForCard(value:unknown,card:Identity):Offer|null{
     s.revision!==card.revision||s.code!==card.code||typeof s.associationId!=='string'||!card.associationIds.includes(s.associationId)||
     !['truck','trailer','component'].includes(v.kind)||!Number.isInteger(v.year)||v.year<1900||v.year>2100||
     [v.make,v.model,v.variant].some(t=>typeof t!=='string'||!t.trim()))return null;
- return {canSubmit:raw.canSubmit,scope:s};
+ return {canSubmit:raw.canSubmit,canReport:raw.canReport===true,scope:s};
 }
 
 const base='/api/techbase/dtc-discussion';
@@ -66,7 +66,7 @@ export function Discussion({offer}:{offer:Offer}){
    <p className="note">Комментарии специалистов, не проверенная инструкция по ремонту.</p>
    {phase==='loading'&&<p role="status">Загружаем комментарии…</p>}
    {phase==='error'&&<p role="alert">Не удалось загрузить комментарии. <button className="btn ghost small" onClick={()=>void read()}>Повторить загрузку</button></p>}
-   {phase==='ready'&&(items.length?<ul>{items.map(item=><li key={item.id} style={{overflowWrap:'anywhere'}}>{item.body}</li>)}</ul>:<p>Одобренных комментариев пока нет.</p>)}
+   {phase==='ready'&&(items.length?<ul>{items.map(item=><li key={item.id} style={{overflowWrap:'anywhere'}}><span>{item.body}</span>{offer.canReport&&/^[1-9]\d{0,18}$/.test(item.id)&&<ReportComment scope={offer.scope} id={item.id}/>}</li>)}</ul>:<p>Одобренных комментариев пока нет.</p>)}
    {offer.canSubmit&&phase==='ready'&&<form className="stack" onSubmit={send}>
     <label className="stack">Что помогло в этом случае?
      <textarea className="field" rows={3} minLength={20} maxLength={800} required readOnly={status==='sending'} value={message}
@@ -78,5 +78,51 @@ export function Discussion({offer}:{offer:Offer}){
     {error&&<p role="alert">{error}</p>}
    </form>}
   </div>
+ </details>;
+}
+
+const reportReasons=[
+ ['incorrect','В комментарии ошибка'],['unsafe','Опасный совет'],['spam','Спам или реклама'],['private_data','Личные данные'],
+] as const;
+type ReportReason=(typeof reportReasons)[number][0];
+
+function ReportComment({scope,id}:{scope:Scope;id:string}){
+ const [reason,setReason]=useState<ReportReason|''>('');
+ const [status,setStatus]=useState<'idle'|'sending'|'sent'|'error'>('idle');
+ const [error,setError]=useState('');
+ const pending=useRef(false),alive=useRef(true);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+ async function submit(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();
+  if(pending.current||status==='sent'||!reportReasons.some(([value])=>value===reason))return;
+  pending.current=true;setStatus('sending');setError('');
+  try{
+   const r=await post<{receipt:string}>(base+'/'+encodeURIComponent(id)+'/report',{scope,reason});
+   if(r?.receipt!=='received')throw Error('report receipt');
+   if(alive.current)setStatus('sent');
+  }catch(e){
+   if(alive.current){
+    setError(e instanceof ApiError&&e.status===429?'Лимит жалоб за час исчерпан. Причина сохранена.'
+     :e instanceof ApiError&&[401,403,404].includes(e.status)?'Комментарий или доступ изменился. Откройте карточку заново.'
+     :'Не удалось подтвердить жалобу. Можно повторить с той же причиной.');
+    setStatus('error');
+   }
+  }finally{pending.current=false;}
+ }
+ return <details>
+  <summary>Пожаловаться</summary>
+  {status==='sent'?<p role="status">Жалоба передана модератору.</p>:<form className="stack" onSubmit={submit}>
+   <label className="stack">Причина жалобы
+    <select className="field" required value={reason} disabled={status==='sending'} onChange={event=>{
+     const selected=reportReasons.find(([value])=>value===event.target.value);
+     setReason(selected?.[0]??'');setError('');setStatus('idle');
+    }}>
+     <option value="">Выберите причину</option>
+     {reportReasons.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+    </select>
+   </label>
+   <button type="submit" className="btn ghost small" disabled={!reason||status==='sending'}>{status==='sending'?'Отправляем жалобу…':'Отправить жалобу'}</button>
+   {error&&<p role="alert">{error}</p>}
+  </form>}
  </details>;
 }
