@@ -12,10 +12,18 @@ test('courier normalizes digits before limiting length',()=>{
   assert.equal(normalizeHandoffCode(' 12-34-56 '),'123456');
   assert.equal(normalizeHandoffCode('1234567'),'123456');
 });
-test('inspection timestamp is only a record update, not official inspection date',()=>{
-  assert.match(inspectionRecordedTime({status:'completed',updated_at:'2026-12-10T02:12:34Z'},v=>v),/Последнее обновление записи/);
-  assert.equal(inspectionRecordedTime({status:'sent_to_partner',updated_at:'2026-12-10T02:12:34Z'},v=>v),'');
-  assert.equal(inspectionRecordedTime({status:'completed'},v=>v),'');
+test('inspection timestamp is a terminal event, never an official inspection date',()=>{
+  const result='2026-12-10T02:12:34Z',updated='2026-12-11T03:12:34Z';
+  for(const status of ['completed','rejected']){
+    const label=inspectionRecordedTime({status,result_at:result,updated_at:updated},v=>v);
+    assert.ok(label.includes(result)&&!label.includes(updated));
+    assert.match(label,/не дата выдачи диагностической карты/);
+    const legacy=inspectionRecordedTime({status,updated_at:updated},v=>v);
+    assert.match(legacy,/Дата фиксации результата не подтверждена/);
+    assert.ok(legacy.includes(updated));
+  }
+  assert.equal(inspectionRecordedTime({status:'sent_to_partner',result_at:result},v=>v),'');
+  assert.match(inspectionRecordedTime({status:'completed',result_at:'invalid'},v=>v),/Дата фиксации результата не подтверждена/);
 });
 test('warranty approval requires matching claim owner, current decision and zero charge',()=>{
   const claim={id:'c',orderId:'o',clientId:'u',status:'decision_recorded',decision:'repair_by_alternative'};
