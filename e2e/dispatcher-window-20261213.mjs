@@ -107,6 +107,15 @@ try{
    await exact.waitFor();assert.deepEqual(globalQueries,[['all','№ 890101'],['owner','']]);
    const learn=desk.getByRole('link',{name:'Открыть заявку №890201',exact:true});
    await learn.waitFor();
+    const history=await learn.evaluate(e=>{
+      const title=e.querySelector('b'),detail=e.querySelector('span.note');
+      const text=title.firstChild, length=text.textContent.indexOf(' ');
+      const digits=document.createRange();digits.setStart(text,0);digits.setEnd(text,length<0?text.length:length);
+      const h=title.getBoundingClientRect(),d=detail.getBoundingClientRect();
+      return {idLines:digits.getClientRects().length,titleBottom:h.bottom,detailTop:d.top};
+    });
+    assert.equal(history.idLines,1,'history request number must stay on one line');
+    assert.ok(history.detailTop>=history.titleBottom-1,'history address follows its own title, not a squeezed column');
    const geometry=await learn.evaluate(e=>{
      const r=e.getBoundingClientRect(),s=e.querySelector('span').getBoundingClientRect();
      return {documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,link:r.width,right:r.right,textRight:s.right};
