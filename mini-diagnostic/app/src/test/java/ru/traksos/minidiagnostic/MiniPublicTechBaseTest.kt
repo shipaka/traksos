@@ -29,6 +29,16 @@ class MiniPublicTechBaseTest {
         assertFalse(opened.toString().contains("https://"))
     }
 
+    @Test fun optionalContextShowsExactVehicleAndSystemWithoutLinks(){
+        val selected=MiniPublicRef(id,"r1",ref.getValue("title"))
+        val fields=mapOf("make" to "Isuzu","models" to listOf("N series","https://invalid.test"),
+            "yearFrom" to 2011,"yearTo" to 2011,"system" to "Доочистка выхлопа")
+        val full=MiniPublicTechBase{card+fields}.open(selected)
+        assertEquals(listOf("Isuzu · N series","2011","Доочистка выхлопа"),full.context)
+        assertEquals(listOf("Датчик","Разъём","Блок"),full.diagram)
+        assertTrue(MiniPublicTechBase{card}.open(selected).context.isEmpty())
+    }
+
     @Test fun emptyResultsAndUnpublishedVersionAreSeparate(){
         val empty=MiniPublicTechBase{mapOf("cards" to emptyList<Any>())}
         assertTrue(empty.search("Actros 2013").isEmpty())
