@@ -197,7 +197,9 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
   await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();
   // It is already December 1 in Moscow while still November 30
   // for two of these browser time zones. Keep date, time and МСК together.
-  const edition=p.getByText(/^Редакция QA-69 · с 01\.12\.26, 00:15 МСК$/);
+  // Chromium builds may render the short Russian year as 26 or 2026.
+  // The actual Moscow day, month, hour/minute and zone must still match.
+  const edition=p.locator('.offer-text .note').filter({hasText:/^Редакция QA-69 · с 01\.12\.(?:20)?26,?\s+00:15 МСК$/});
   await edition.waitFor();
   for(let n=0;n<2;n++){
    await p.goBack();await card.waitFor();
