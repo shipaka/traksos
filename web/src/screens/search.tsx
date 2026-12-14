@@ -56,6 +56,10 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
   const [response, setResponse] = useState<{key: string; value: any} | null>(null);
   const [requestError, setRequestError] = useState<{key: string; message: string} | null>(null);
   const seen = useRef(new Set<string>());
+  const confirmedOffers = useRef(new Set<string>());
+  const restoreOfferFocus = useRef(false);
+  const [unavailable, setUnavailable] = useState(0);
+  const [online, setOnline] = useState(()=>navigator.onLine);
   const choosingRef = useRef(false);
   const refreshRef = useRef<() => void>(() => {});
   const alive = useRef(false);
@@ -63,21 +67,44 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
   const currentSession = () => alive.current && getToken() === sessionToken;
   const requestPending = useRef(true);
   const [verifying, setVerifying] = useState(true);
+  const searchFrame = useRef<HTMLDivElement>(null);
   const data = response?.key === key ? response.value : null;
   const loadError = requestError?.key === key ? requestError.message : null;
   useEffect(() => { seen.current.clear(); choosingRef.current = false; }, [d.id]);
   useEffect(() => {
     let active = true;
     let generation = 0;
+    confirmedOffers.current.clear();
+    setUnavailable(0);
+    const focusedOffer = () => {
+      const focused=document.activeElement?.closest<HTMLElement>('[data-search-offer]');
+      return focused&&searchFrame.current?.contains(focused)?focused.dataset.searchOffer:null;
+    };
+    const offline = () => {
+      generation++;
+      requestPending.current = false;
+      setVerifying(false);
+      setOnline(false);
+    };
     const load = (discard = false) => {
       if (!currentSession()) return;
+      if (!navigator.onLine) { offline(); return; }
+      setOnline(true);
       const current = ++generation;
       requestPending.current = true;
       setVerifying(true);
-      if (discard) { setResponse(null); setRequestError(null); }
+      if (discard) {
+        if(focusedOffer())restoreOfferFocus.current=true;
+        setResponse(null); setRequestError(null);
+      }
       void get('/api/orders/' + d.id + '/offers?sort=' + sort)
         .then(value => {
-          if (!active || current !== generation || !currentSession()) return;
+          if (!active || current !== generation || !currentSession() || !navigator.onLine) return;
+          const ids=new Set<string>(Array.isArray((value as any)?.offers)?(value as any).offers.map((offer:any)=>offer?.id):[]);
+          const focusedId=focusedOffer();
+          if(focusedId&&!ids.has(focusedId))restoreOfferFocus.current=true;
+          if([...confirmedOffers.current].some(id=>!ids.has(id)))setUnavailable(revision=>revision+1);
+          confirmedOffers.current=ids;
           requestPending.current = false;
           setVerifying(false);
           setResponse({key, value});
@@ -89,6 +116,7 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
           setVerifying(false);
           // An unsuccessful refresh is NOT evidence that earlier offers are
           // still available. Hide the obsolete cards until a genuine 200.
+          if(focusedOffer())restoreOfferFocus.current=true;
           setResponse(null);
           setRequestError({key, message: e instanceof Error ? e.message : 'Нет связи с сервером'});
         });
@@ -102,24 +130,31 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
       else if (e.orderId === d.id && e.type === 'order') load();
     });
     window.addEventListener('online', recover);
+    window.addEventListener('offline', offline);
     document.addEventListener('visibilitychange', visible);
     // A slow GET can take up to 12 seconds. The 10-second timer must not
     // continually invalidate a still-pending read. Explicit order and
     // reconnect events still supersede obsolete availability immediately.
     const interval = window.setInterval(() => {
-      if (!requestPending.current) load();
+      if (navigator.onLine && !requestPending.current) load();
     }, 10_000);
     return () => {
       active = false;
       generation++;
       stop();
       window.removeEventListener('online', recover);
+      window.removeEventListener('offline', offline);
       document.removeEventListener('visibilitychange', visible);
       window.clearInterval(interval);
       if (refreshRef.current === load) refreshRef.current = () => {};
     };
   }, [d.id, sort, key]);
 
+  useEffect(()=>{
+    if(!unavailable)return;
+    const timeout=window.setTimeout(()=>setUnavailable(0),6500);
+    return ()=>window.clearTimeout(timeout);
+  },[unavailable]);
   const offers: any[] = data?.offers ?? [];
   const isTow = d.service === 'tow';
   const phrases = isTow ? TOW_PHRASES : d.service === 'consult' ? CONSULT_PHRASES : PHRASES;
@@ -127,7 +162,7 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
   // The offers response owns the current deadline. Do not resurrect a
   // cleared deadline from the older order card or show an invalid countdown.
   const deadline = data?.autoPick === true && typeof data.until === 'string'
-    && Number.isFinite(Date.parse(data.until)) ? data.until : null;
+    && Number.isFinite(Date.parse(data.until)) && online ? data.until : null;
   const left = useLeft(deadline);
   const lim = data?.limits ?? d.limits;
   const [review,setReview]=useState<OfferReview|null>(null);
@@ -138,7 +173,15 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
   const reviewOpen=review!==null;
   const latest=review?reviewOf(offers.find(offer=>offer.id===review.id)):null;
   const unchanged=!!(review&&latest&&sameTerms(review,latest));
-  const cannotConfirm=busy||verifying||!!loadError||!unchanged||left===0;
+  const cannotConfirm=!online||busy||verifying||!!loadError||!unchanged||left===0;
+  useLayoutEffect(()=>{
+    if(!restoreOfferFocus.current)return;
+    restoreOfferFocus.current=false;
+    if(document.activeElement===document.body&&currentSession()){
+      heading.current?.focus({preventScroll:true});
+      heading.current?.scrollIntoView({block:'nearest'});
+    }
+  },[response,requestError,verifying]);
   useLayoutEffect(()=>{
     const node=dialog.current;
     if(!reviewOpen||!node)return;
@@ -161,7 +204,7 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
   },[reviewOpen]);
 
   async function choose(snapshot: OfferReview) {
-    if (!currentSession() || choosingRef.current || requestPending.current || cannotConfirm || !latest || !sameTerms(snapshot,latest)) return;
+    if (!navigator.onLine || !currentSession() || choosingRef.current || requestPending.current || cannotConfirm || !latest || !sameTerms(snapshot,latest)) return;
     choosingRef.current = true;
     setReviewError('');
     const {id,price,hourPrice,etaMinutes}=snapshot;
@@ -185,14 +228,14 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
   }
 
   return (
-    <div className={'stack'+(desktopClient?' pc-client-search':'')} style={{ gap: 14 }}>
+    <div data-order-search className={'stack'+(desktopClient?' pc-client-search':'')} style={{ gap: 14 }}>
       {d.service !== 'consult' && <RoadsideMap
         point={Number.isFinite(d.lat)&&Number.isFinite(d.lng)?{lat:d.lat,lng:d.lng}:null}
         address={d.address} synthetic={String(d.id).startsWith('demo-')} />}
       {desktopClient&&<div className="pc-client-search-head">
         <div>
           <b>Поиск исполнителя</b>
-          {collapsed&&<span role="status">{loadError?'Не удалось обновить отклики'
+          {collapsed&&<span role="status">{!online?'Нет связи — отклики не проверены':loadError?'Не удалось обновить отклики'
             : verifying?'Проверяем актуальность откликов…'
             : offers.length?`${offers.length} ${plural(offers.length,'отклик','отклика','откликов')}`:'Пока без откликов'}
             {!loadError&&left===0?' · Ждём подтверждения сервера':''}</span>}
@@ -202,15 +245,15 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
           {collapsed?'Раскрыть поиск':'Свернуть поиск'}
         </button>
       </div>}
-      <div id={detailId} className="pc-client-search-frame" data-collapsed={desktopClient&&collapsed?'yes':undefined}>
+      <div ref={searchFrame} id={detailId} className="pc-client-search-frame" data-collapsed={desktopClient&&collapsed?'yes':undefined}>
        <div className="pc-client-search-content">
       <div className="card search-card">
-        <Radar dots={Math.min(d.search?.candidates ?? 0, 8)} hits={offers.length} />
-        {loadError && <div className="and19-search-error" role="alert">Не удалось получить свежие отклики. <button type="button" onClick={() => refreshRef.current()}>Повторить</button><small>{loadError}</small></div>}
+        <Radar dots={Math.min(d.search?.candidates ?? 0, 8)} hits={online?offers.length:0} />
+        {online&&loadError && <div className="and19-search-error" role="alert">Не удалось получить свежие отклики. <button type="button" onClick={() => refreshRef.current()}>Повторить</button><small>{loadError}</small></div>}
         <div className="stack" style={{ gap: 4, textAlign: 'center' }}>
-          <b className="search-title" tabIndex={-1} ref={heading}>{loadError ? 'Нет подтверждённых актуальных откликов' : offers.length ? `${offers.length} ${plural(offers.length, 'отклик', 'отклика', 'откликов')}` : phrase}</b>
+          <b className="search-title" tabIndex={-1} ref={heading}>{!online ? 'Отклики не проверены' : loadError ? 'Нет подтверждённых актуальных откликов' : offers.length ? `${offers.length} ${plural(offers.length, 'отклик', 'отклика', 'откликов')}` : phrase}</b>
           <span className="note">
-            {loadError ? 'Повторите загрузку, чтобы увидеть актуальные предложения.'
+            {!online ? 'Показанные цены и доступность могут измениться.' : loadError ? 'Повторите загрузку, чтобы увидеть актуальные предложения.'
               : offers.length
               ? (left === 0 ? 'Время автоматического выбора истекло — ожидаем подтверждения сервера.'
                 : left != null ? `Выберите сами — или через ${mmss(left)} назначим лучшего`
@@ -229,6 +272,8 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
         {lim && <div className="sum" style={{ justifyContent: 'center', gap: 6 }}><span>{d.service === 'consult' ? 'Стоимость консультации' : `Обычная цена ${isTow ? 'перевозки' : 'выезда'}`}</span><b>{rub(lim.usual)}</b></div>}
       </div>
 
+      {!online&&<p className="note" role="status">Нет связи. Проверим отклики после подключения.</p>}
+      {online&&!verifying&&!loadError&&!!unavailable&&<p className="note" role="status">Один из мастеров больше недоступен. Поиск продолжается.</p>}
       {offers.length > 0 && (
         <>
           <div className="scroll-x">
@@ -239,8 +284,9 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
             {offers.map((o, i) => {
               const fresh = !seen.current.has(o.id);
               seen.current.add(o.id);
+              const reviewDisabled=!online||busy||verifying||!!loadError||!reviewOf(o);
               return (
-                <div key={o.id} className={`card offer ${fresh ? 'fresh' : ''} ${i === 0 && sort === 'recommended' ? 'best' : ''}`}>
+                <div key={o.id} data-search-offer={o.id} className={`card offer ${fresh ? 'fresh' : ''} ${i === 0 && sort === 'recommended' ? 'best' : ''}`}>
                   {i === 0 && sort === 'recommended' && <span className="pill accent" style={{ alignSelf: 'flex-start' }}>Лучший выбор</span>}
                   <div className="between" style={{ alignItems: 'flex-start' }}>
                     <div className="stack" style={{ gap: 2 }}>
@@ -265,10 +311,10 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
                   {(o.extras?.weekendPct || o.extras?.nightPct || o.extras?.waitRate) && d.service !== 'consult' ? <span className="note">Наценки мастера: {[o.extras.weekendPct && `выходные +${o.extras.weekendPct}%`, o.extras.nightPct && `ночь +${o.extras.nightPct}%`, o.extras.waitRate && `ожидание ${rub(o.extras.waitRate)}/ч`].filter(Boolean).join(' · ')}</span> : null}
                   {o.extras?.prepay === 'always' && <span className="note" style={{ color: 'var(--warn)' }}>Берёт предоплату за работу</span>}
                   {o.car && d.service !== 'consult' && <span className="note">Приедет на: {o.car.brand}{o.car.color ? `, ${o.car.color}` : ''}</span>}
-                  <button type="button" className="btn small" style={{ width: '100%' }}
-                    disabled={busy || verifying || !!loadError || !reviewOf(o)}
+                  <button type="button" className="btn small" style={{width:'100%',opacity:reviewDisabled ? .62 : undefined,cursor:reviewDisabled?'not-allowed':undefined}}
+                    aria-disabled={reviewDisabled}
                     onClick={event=>{
-                      if(requestPending.current||!currentSession())return;
+                      if(!navigator.onLine||!online||busy||verifying||loadError||requestPending.current||!currentSession())return;
                       const snapshot=reviewOf(o);
                       if(snapshot){trigger.current=event.currentTarget;setReviewError('');setReview(snapshot);}
                     }}>Посмотреть условия</button>
@@ -292,7 +338,8 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
         {deadline&&left!==0&&<span className="note">Пока действует автоматический выбор по таймеру. Просмотр условий его не останавливает.</span>}
         {left===0&&<span role="alert">Время выбора по таймеру истекло. Проверяем состояние заявки.</span>}
         {reviewError&&<span className="banner warn" role="alert">{reviewError}</span>}
-        {loadError?<div role="alert">Не удалось проверить актуальность отклика.
+        {!online?<span role="status">Нет связи. Подтвердить выбор можно после проверки отклика.</span>
+          :loadError?<div role="alert">Не удалось проверить актуальность отклика.
           <button type="button" className="btn ghost small" onClick={()=>refreshRef.current()}>Обновить отклик</button>
         </div>:verifying?<span role="status">Проверяем актуальность отклика…</span>:!latest
           ?<span role="alert">Этот отклик больше недоступен. Вернитесь к списку.</span>
