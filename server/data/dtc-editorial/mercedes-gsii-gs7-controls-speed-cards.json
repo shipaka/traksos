@@ -710,20 +710,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Отсутствует сигнал входа B57; B99 и тахограф P3 — отдельные источники, даже если на экране всё названо скоростью.",
-          "location": null,
-          "checks": "Подтвердить исполнение и сравнить с кодами питания 1504/1505. Проверять по исходному записанному сеансу, не крутить трансмиссию для этой карточки.",
+          "location": "Канал выходных оборотов B57 в КПП и его жгут до GS; точку установки и вариант датчика подтвердить по маркировке КПП.",
+          "checks": "Сохранить исходный отчёт, условия отсутствия сигнала и коды 1504/1505. Подтвердить B57, а не B99. Осмотреть разъём и жгут; проверить питание и сигнальную цепь по штатной схеме и типу датчика. Нулевые обороты на неподвижной машине не доказывают дефект. Не вращать трансмиссию для проверки по этой карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The B57 input is missing. B99 and tachograph P3 are separate sources even if a generic display calls them all speed.",
-          "location": null,
-          "checks": "Confirm the build and compare sensor supply codes 1504/1505. Use the recorded session; do not run the transmission to check this draft.",
+          "location": "B57 transmission output-speed channel and harness to GS; confirm mounting and sensor variant from transmission identification.",
+          "checks": "Save the scan, missing-signal conditions and 1504/1505 faults. Confirm B57 rather than B99. Inspect connector and harness; assess supply and signal per correct drawing and sensor type. Zero speed at rest does not prove a fault. Do not rotate the drivetrain based on this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -743,20 +743,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Проблема функции канала B57, а не доказанный обрыв или полное отсутствие сигнала, как 5040.",
-          "location": null,
-          "checks": "Сопоставить сохранённые значения с событиями коробки и проверить, не ошибочно ли выбран вариант B57 вместо B99.",
+          "location": "Канал B57 выходных оборотов, его разъём и соответствующая ветвь жгута КПП. Точный монтаж не подтверждён.",
+          "checks": "Сопоставить записанные обороты с фазой переключения и другими каналами; отличить пропуски и неправдоподобные значения от полного отсутствия сигнала 5040. Проверить идентификацию B57, разъём и жгут. Оценивать сигнал и механическую задающую часть только по документации исполнения; не менять датчик по одному коду.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "A B57 functional issue, not a confirmed open circuit or necessarily complete absence as in 5040.",
-          "location": null,
-          "checks": "Correlate saved readings with transmission events and confirm the installed channel really is B57, not B99.",
+          "location": "B57 output-speed channel, connector and corresponding transmission harness. Exact mounting unconfirmed.",
+          "checks": "Correlate recorded speed with shift phase and other channels; distinguish dropouts or implausibility from total signal loss 5040. Confirm B57, inspect connector and harness. Evaluate signal and mechanical target only per variant documentation; do not replace sensor from one code.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -776,20 +776,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "B3 относится к промежуточному валу, а не к выходным датчикам B57/B99.",
-          "location": null,
-          "checks": "Сравнить запись B3 с ремаркой о скорости выходного вала и кодами 5141/5142. Не принимать 5140 за указание на один конкретный провод.",
+          "location": "B3 — канал оборотов промежуточного вала КПП, отдельно от B57/B99. Место датчика и пины определить по исполнению.",
+          "checks": "Сохранить показания B3 и фазу события; сравнить с 5141/5142/5143 и 8090, если присутствуют. Осмотреть ветвь B3, проверить соединения и питание/сигнал согласно типу датчика. Не считать остановку вала доказательством отказа датчика. Проверки с движением деталей — только на оборудованном посту по штатной процедуре.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "B3 relates to the countershaft, not the B57/B99 output channels.",
-          "location": null,
-          "checks": "Compare the B3 record with output speed and codes 5141/5142. Do not read 5140 as identifying one faulty conductor.",
+          "location": "B3 intermediate-shaft speed channel, separate from B57/B99. Identify mounting and pins for the installed variant.",
+          "checks": "Save B3 readings and event phase; compare any 5141/5142/5143 and 8090. Inspect B3 branch, connections and supply/signal per sensor type. A stationary shaft does not prove sensor failure. Moving-part tests only at an equipped workshop using approved procedure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -809,20 +809,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Это конкретная электрическая запись B3, не потеря оборотов всех валов.",
-          "location": null,
-          "checks": "Уточнить ветвь B3 по схеме и проверить непредусмотренный контакт с массой на изолированной машине.",
+          "location": "Электрическая ветвь B3 от датчика промежуточного вала к GS; точные жилы и разъёмы по схеме исполнения.",
+          "checks": "На закреплённой изолированной машине осмотреть повреждение изоляции и разъём. По штатной схеме при отключённом питании и разъединении цепи отличить непредусмотренный контакт с массой в жгуте от дефекта датчика. Не подавать внешнее напряжение и не проверять наугад соседние пины.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This is an electrical B3 entry, not an indication of missing speeds on all shafts.",
-          "location": null,
-          "checks": "Identify the B3 branch in the correct drawing and check unintended ground contact with the vehicle safely isolated.",
+          "location": "B3 intermediate-shaft sensor electrical branch to GS; identify conductors and connectors from correct drawing.",
+          "checks": "With vehicle secured and isolated, inspect insulation and connector. With power isolated and circuit disconnected per correct drawing, distinguish unintended ground contact in harness from a sensor fault. Do not apply external voltage or probe arbitrary adjacent pins.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -842,20 +842,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Диагноз B3 различает этот совмещённый случай от 5141, но не отделяет обрыв от плюса.",
-          "location": null,
-          "checks": "Проверять разъём и цепь B3 по документации исполнения; не подавать тестовое питание в сигнальную жилу.",
+          "location": "B3 и его электрическая ветвь; проверить разъёмы и участки жгута с соседними питающими цепями.",
+          "checks": "Сохранить отчёт. При безопасном отключении питания проверить по схеме целостность идентифицированной жилы и непредусмотренный контакт с питающей цепью — это два разных сценария. Проверить разъём и клеммы на повреждение. Не подавать плюс на сигнальный вход; после ремонта подтвердить отсутствие ошибки штатной диагностикой.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The table distinguishes this combined B3 condition from 5141 but does not decide between open and short to positive.",
-          "location": null,
-          "checks": "Use the fitted unit's drawing to assess the B3 circuit and connector. Do not apply test supply to the signal wire.",
+          "location": "B3 and electrical branch; inspect connectors and harness sections alongside supply circuits.",
+          "checks": "Save report. With supply safely isolated, check continuity of identified conductor and unintended connection to supply per drawing—two different cases. Inspect connector and terminals for damage. Do not apply positive voltage to signal input; verify repair with approved diagnostics.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -875,20 +875,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Код о функции сигнала промежуточного вала, а не о конкретном типе КЗ.",
-          "location": null,
-          "checks": "Взять за основу сохранённый график оборотов и фазу события, сопоставить с электрическими кодами B3 до решения о замене.",
+          "location": "Канал B3 промежуточного вала и связанная механическая задающая часть при наличии по исполнению КПП.",
+          "checks": "Сохранить график B3 и фазу переключения, сопоставить 5140–5142 и 8090. Сначала исключить электрические дефекты, затем сверить правдоподобие сигнала и состояние задающей части по руководству. Не запускать вращение или исполнительные тесты по этой карточке. Проверить результат ремонта штатным сеансом.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The fault concerns the countershaft signal function; it is not a specified short-circuit diagnosis.",
-          "location": null,
-          "checks": "Use the saved speed trace and fault phase, and correlate the electrical B3 entries before considering replacement.",
+          "location": "B3 intermediate-shaft channel and any associated mechanical target as fitted.",
+          "checks": "Save B3 trace and shift phase; correlate 5140–5142 and 8090. Exclude electrical defects first, then assess signal plausibility and target condition against manual. Do not initiate rotation or actuation from this card. Verify repair in approved diagnostic session.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -908,20 +908,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "GS сообщает об отсутствии входа от P3, а не о датчике промежуточного или выходного вала.",
-          "location": null,
-          "checks": "Сравнить отметки времени GS и P3. Работы с тахографом и защищёнными соединениями оставить уполномоченному сервису.",
+          "location": "Тахограф P3 и путь передачи данных скорости в GS; точный интерфейс определяется схемой автомобиля.",
+          "checks": "Сохранить отчёт GS и доступные записи P3, сравнить время и ошибки сети/питания. Проверить доступность источника в штатной диагностике. Если затронуты защищённые соединения, пломбы или тахограф, передать уполномоченному сервису. Не вмешиваться в калибровку и не заменять датчики КПП по этому коду.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "GS reports a missing P3 input, not a countershaft or output shaft sensor fault.",
-          "location": null,
-          "checks": "Compare GS and P3 logs by timestamp. Leave work on the tachograph or protected connections to an authorized service.",
+          "location": "Tachograph P3 and speed-data path to GS; actual interface depends on vehicle diagram.",
+          "checks": "Save GS and available P3 records; compare timestamps, network and supply faults. Check source availability using approved diagnostics. Refer protected connections, seals or tachograph work to an authorized workshop. Do not alter calibration or replace gearbox sensors based on this code.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -941,20 +941,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Затронуто качество сигнала P3; это не то же, что полное отсутствие сигнала в 5240.",
-          "location": null,
-          "checks": "Сохранить исходный отчёт скорости и сопутствующие коды, не корректировать калибровку тахографа по одному сообщению GS.",
+          "location": "Источник P3 и канал данных скорости до GS; не локализует неисправность непосредственно внутри тахографа.",
+          "checks": "Сравнить записанные показания скорости, время события и сопутствующие ошибки GS/P3; отличить недостоверность от отсутствия сигнала 5240. Проверить идентификацию источника и доступные внешние соединения только по разрешённой процедуре. Оценку тахографа поручить уполномоченному сервису, не корректировать калибровку.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This concerns P3 signal validity, distinct from complete absence in 5240.",
-          "location": null,
-          "checks": "Retain the original speed report and accompanying codes. Do not adjust tachograph calibration based on this single GS entry.",
+          "location": "P3 speed source and data path to GS; does not localize fault inside tachograph.",
+          "checks": "Compare recorded speed, event time and GS/P3 companion faults; distinguish implausibility from absent signal 5240. Verify source and accessible external connections only by approved procedure. Refer tachograph assessment to authorized workshop; do not alter calibration.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -974,20 +974,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Таблица прямо называет B99; применять трактовку B57 без проверки исполнения нельзя.",
-          "location": null,
-          "checks": "Сверить данные комплектации, коды питания 1504/1505 и сохранённый статус канала B99.",
+          "location": "B99 — вариант канала выходных оборотов КПП; разъём и ветвь до GS идентифицировать отдельно от B57.",
+          "checks": "Подтвердить установленный B99 по комплектации; сохранить показания и 1504/1505, если есть. Проверить разъём, жгут и предусмотренное для B99 питание/сигнал по схеме. Не применять распиновку B57. Нулевые обороты в покое не доказывают неисправность. Без самостоятельного вращения КПП.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The source names B99. Do not apply B57 assumptions without confirming the build.",
-          "location": null,
-          "checks": "Check as-built equipment, supply faults 1504/1505 and the recorded B99 channel status.",
+          "location": "B99 transmission output-speed variant; identify connector and branch to GS separately from B57.",
+          "checks": "Confirm fitted B99 from build; save readings and any 1504/1505. Inspect connector, harness and B99-specific supply/signal per drawing. Do not copy B57 pinout. Zero speed at rest does not prove failure. No independent gearbox rotation.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -1007,20 +1007,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Затронута функция B99. Эта строка не указывает полярность и не подтверждает неисправность самого датчика.",
-          "location": null,
-          "checks": "Сопоставить состояние B99 с выходными оборотами из исходного отчёта и исключить путаницу с соседним вариантом B57.",
+          "location": "Канал B99 выходных оборотов, разъём и соответствующая ветвь КПП; точный монтаж неизвестен.",
+          "checks": "Сопоставить сохранённый сигнал B99 с фазой переключения, выходными оборотами и 5340. Уточнить вариант B99, осмотреть контакты и жгут; оценить сигнал и механическую задающую часть по документации. Не считать функциональный сбой доказательством КЗ или обрыва.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The B99 input function is affected. This row provides no fault polarity and does not prove a failed sensor.",
-          "location": null,
-          "checks": "Correlate B99 with recorded output speed and avoid confusing it with the B57 variant.",
+          "location": "B99 output-speed channel, connector and associated transmission branch; exact mounting unknown.",
+          "checks": "Correlate recorded B99 signal with shift phase, output speed and 5340. Confirm B99 variant, inspect contacts and harness; assess signal and mechanical target per documentation. Functional fault is not proof of short or open circuit.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -1040,20 +1040,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Код электрической цепи клапана, не функционального отказа тормоза промежуточного вала 8090.",
-          "location": null,
-          "checks": "Сохранить сопутствующие записи; проверять цепь MKB по схеме исполнения только в безопасном изолированном состоянии, без принудительного включения.",
+          "location": "Электрическая ветвь клапана MKB тормоза промежуточного вала КПП; монтаж клапана, контакты и исполнение подтвердить отдельно.",
+          "checks": "Сохранить 6003 и сопряжённые 6004/6005/8090. Осмотреть разъём, клеммы и жгут MKB. При безопасно отключённом питании проверить целостность идентифицированной цепи по схеме и, только если предусмотрено, цепь катушки по заводскому допуску. Не подавать питание напрямую и не активировать клапан.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This describes the valve circuit, not the countershaft brake performance failure in 8090.",
-          "location": null,
-          "checks": "Retain related entries. Use the correct diagram with the equipment safely isolated, without commanding the valve.",
+          "location": "Electrical branch of MKB intermediate-shaft brake valve; confirm valve mounting, terminals and variant separately.",
+          "checks": "Save 6003 and any 6004/6005/8090. Inspect MKB connector, terminals and harness. With power safely isolated, check identified circuit continuity per drawing and coil only if specified, against OEM limits. Do not power directly or actuate valve.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -1073,20 +1073,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Зарегистрирован контакт цепи MKB с массой, а не обрыв 6003.",
-          "location": null,
-          "checks": "Искать признаки повреждения изоляции в идентифицированной по схеме ветви; не активировать клапан для проверки.",
+          "location": "Ветвь MKB у клапана тормоза промежуточного вала и до GS; определить жилы и возврат по схеме исполнения.",
+          "checks": "Осмотреть повреждения изоляции и влагу в соединениях. При изолированном питании и штатном разъединении проверить непредусмотренную связь проверяемой жилы с массой; отличить жгут от клапана. Не считать штатную массу или общий возврат коротким замыканием. Без активации клапана.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "MKB circuit short to ground is reported, not the open circuit in 6003.",
-          "location": null,
-          "checks": "Inspect the identified branch for damage to insulation; do not actuate the valve to test it.",
+          "location": "MKB branch at intermediate-shaft brake valve and to GS; identify conductors and return using correct drawing.",
+          "checks": "Inspect insulation damage and moisture. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; distinguish harness from valve. Do not interpret intended ground or common return as a short. No valve actuation.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -1106,20 +1106,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Зарегистрирован контакт цепи MKB с плюсом, не признак того, что привод механически заклинил.",
-          "location": null,
-          "checks": "Проверить по схеме непредусмотренную связь с питающей цепью, не подавать питание на клапан напрямую.",
+          "location": "Ветвь MKB и соседние цепи питания в жгуте КПП; конкретные проводники определять по схеме.",
+          "checks": "Сохранить исходные ошибки, осмотреть жгут и разъём на повреждение и контакт с соседней питающей цепью. При отключённом питании проверить непредусмотренную связь по штатной схеме. Не подключать плюс непосредственно к клапану; устранить найденный дефект и повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "MKB is reported shorted to positive. This does not establish that the mechanism is jammed.",
-          "location": null,
-          "checks": "Use the drawing to assess unintended contact with a supply circuit; do not power the valve directly.",
+          "location": "MKB branch and neighboring supply circuits in transmission harness; identify conductors from drawing.",
+          "checks": "Save original faults; inspect harness and connector for damage and contact with adjacent supply circuits. With supply isolated, test unintended connections per drawing. Do not apply positive voltage directly to valve; correct identified fault and rescan.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -1172,20 +1172,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Запись оценивает функцию узла, в отличие от электрических 6003–6005. Это тормоз внутри КПП, не рабочая тормозная система автомобиля.",
-          "location": null,
-          "checks": "Сопоставить сохранённые записи по MKB и B3, передать сервису условия появления. Не включать привод или трансмиссию для пробы по этой карточке.",
+          "location": "Тормоз промежуточного вала внутри системы КПП, управляющий клапан MKB и обратная информация B3; не колесные тормоза BS.",
+          "checks": "Сохранить фазу события, записанные обороты B3 и ошибки 6003–6005/514x. Сначала исключить подтверждённые электрические дефекты клапана и канала обратной связи. Затем специалист проверяет привод, подачу рабочей среды и механику по инструкции конкретной коробки. Не активировать тормоз и не вращать трансмиссию по карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This is a component function fault rather than the electrical 6003–6005 group. It concerns a transmission brake, not the service brakes.",
-          "location": null,
-          "checks": "Correlate stored MKB and B3 entries and pass the fault conditions to service. Do not actuate the mechanism or run the transmission based on this card.",
+          "location": "Intermediate-shaft brake in transmission system, MKB control valve and B3 feedback; not wheel brakes BS.",
+          "checks": "Save event phase, recorded B3 speed and 6003–6005/514x faults. Exclude confirmed valve electrical and feedback faults first. Specialist then assesses actuation, working-medium supply and mechanics using the transmission-specific manual. Do not actuate brake or rotate drivetrain from this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
@@ -1205,20 +1205,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Не получены достоверные данные выходных оборотов; нельзя автоматически назначить B57 или B99.",
-          "location": null,
-          "checks": "Уточнить исполнение КПП и сравнить сохранённые события 504x/534x, не объявлять неподвижность вала доказанной по записи.",
+          "location": "Функциональный канал выходных оборотов GS; возможный B57/B99 определяется комплектацией, а не данным кодом.",
+          "checks": "Сохранить фазу появления, значения выходных оборотов и сопутствующие 504x/534x/1504/1505. Определить фактически установленный канал, проверить его соединения и записанный сигнал. Не делать вывод о неподвижности вала или неисправности конкретного датчика до сопоставления данных. Дальнейшая проверка только по штатной процедуре.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: функциональная карта источников оборотов, тахографа и MKB; не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "Output shaft speed information is absent. This does not automatically identify B57 or B99.",
-          "location": null,
-          "checks": "Confirm the build and compare recorded 504x/534x entries. Do not infer the physical shaft was stationary from this record alone.",
+          "location": "GS output-speed functional channel; B57/B99 selection depends on build, not this code.",
+          "checks": "Save event phase, output speed readings and any 504x/534x/1504/1505. Identify fitted channel, inspect connections and recorded signal. Do not infer shaft standstill or a specific sensor fault before comparing evidence. Further testing only per approved procedure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+          "illustrations": "gsii-shaft-brake-diagnostic.svg: conceptual shaft speed, tachograph and MKB diagnostic map; not installation or pinout drawing."
         }
       }
     },
