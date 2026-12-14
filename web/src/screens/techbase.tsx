@@ -22,6 +22,7 @@ const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
+  ford:'fordtrucks',форд:'fordtrucks',фордтракс:'fordtrucks',фордтрак:'fordtrucks',
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
   мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',
   ивеко:'iveco',камаз:'kamaz',маз:'maz',

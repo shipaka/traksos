@@ -57,6 +57,26 @@ try{
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
     await form.getByLabel('Марка техники').fill('Ford Trucks');
     await form.getByLabel('Модель',{exact:true}).fill('F-MAX');
+    if(c===selected[0]){
+      const mark=form.getByLabel('Марка техники');
+      const exactLink=p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true});
+      const pack=p.locator('details.techbase-system').filter({has:exactLink});
+      await pack.waitFor();
+      if(await pack.getAttribute('open')===null)await pack.locator(':scope > summary').press('Enter');
+      await form.getByLabel('Модель',{exact:true}).fill('F‑MAX');
+      for(const alias of ['Ford','Форд','Форд Тракс','Форд Трак']){
+        await mark.fill(alias);
+        await exactLink.waitFor();
+        assert.equal(await exactLink.getAttribute('href'),'#/techbase/master/material/'+c.id+'/r1');
+      }
+      await mark.fill('Ford Unknown');
+      await p.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+      assert.equal(await exactLink.count(),0,'unknown strings must not broaden the match');
+      await mark.fill('Ford Trucks');
+      await form.getByLabel('Модель',{exact:true}).fill('F-MAX');
+      await exactLink.waitFor();
+      console.log('PASS exact Ford name and four aliases stay model- and version-scoped',w,h);
+    }
     const link=p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true});
     assert.equal(await link.locator('xpath=ancestor::article').locator('a[href^=http]').count(),0);
     await link.press('Enter');
