@@ -1,5 +1,5 @@
 import { useEffect,useState } from 'react';
-import { api } from '../api.ts';
+import { get } from '../api.ts';
 type Row={
  id:string;category:'special-equipment';subcategory:'hdd';make:string;model:string;year:number;
  observedBuildMonth:string;engine:string;title:string;sourceDate:string;scopeNote:string;
@@ -29,7 +29,7 @@ export function SpecialFieldCatalog(){
    if(request.make)q.set('make',request.make);
    if(request.model)q.set('model',request.model);
    if(request.year)q.set('year',request.year);
-   api('GET','/api/techbase/special-field-cards?'+q).then((value:unknown)=>{
+   get('/api/techbase/special-field-cards?'+q).then((value:unknown)=>{
      if(!validResult(value))throw Error('response');
      if(active)setData(value);
    }).catch(()=>{if(active)setError('Не удалось получить полевые карточки. Проверьте подключение и доступ.');})
@@ -41,15 +41,15 @@ export function SpecialFieldCatalog(){
    setData(null);setError('');setBusy(true);
    setRequest(old=>({query:query.trim(),make:make.trim(),model:model.trim(),year,attempt:(old?.attempt??0)+1}));
  }
- return <details className="card stack">
+ return <details className="card stack" aria-label="Поиск по спецтехнике">
    <summary><b>Спецтехника · Полевые сведения</b></summary>
    <p className="note">Установки ГНБ. Наблюдения на отдельных машинах, не заводские схемы.</p>
    <form className="stack" onSubmit={e=>{e.preventDefault();submit();}}>
      <label className="stack">Предохранитель, провод или симптом<input className="field" required maxLength={200} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Goodeng GS420-LS FU6"/></label>
      <div className="grid2">
-       <label className="stack">Марка<input className="field" maxLength={100} value={make} onChange={e=>setMake(e.target.value)}/></label>
-       <label className="stack">Модель<input className="field" maxLength={100} value={model} onChange={e=>setModel(e.target.value)}/></label>
-       <label className="stack">Год выпуска<input className="field" maxLength={4} inputMode="numeric" value={year} aria-invalid={!validYear} onChange={e=>setYear(e.target.value)}/></label>
+       <label className="stack">Марка спецтехники<input className="field" maxLength={100} value={make} onChange={e=>setMake(e.target.value)}/></label>
+       <label className="stack">Модель спецтехники<input className="field" maxLength={100} value={model} onChange={e=>setModel(e.target.value)}/></label>
+       <label className="stack">Год выпуска спецтехники<input className="field" maxLength={4} inputMode="numeric" value={year} aria-invalid={!validYear} onChange={e=>setYear(e.target.value)}/></label>
      </div>
      {!validYear&&<p role="alert">Введите год от 1900 до 2100.</p>}
      <button className="btn" type="submit" disabled={busy||!query.trim()||!validYear}>Найти по спецтехнике</button>
