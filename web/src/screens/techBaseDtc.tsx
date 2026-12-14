@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
+import {techBaseRepairSections} from './techBaseRepairSections.ts';
 import { ApiError, get } from '../api.ts';
 import { techMaterialPath } from './techMaterialVersion.tsx';
 import {clearTechScope,exactSpnFmi,techSearchHint,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
@@ -235,7 +236,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       {data.records.map(r=><article key={r.id} className="card stack techbase-document">
         <h3>{r.code} — {r.title_ru||r.title_en}</h3>
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
-        {(r.detail_ru||r.detail_en)&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.detail_ru||r.detail_en}</p>}
+        <RepairDetail detail={r.detail_ru||r.detail_en}/>
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
           {r.applicability.map(a=><p key={a.id}>{dtcAssociationPrefix(filterVehicle,associationMatches(a),a.system_name,!!search?.group,selectedSystem)}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
@@ -256,4 +257,16 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       {pageCarry&&<p className="note" role="status">Загружаем страницу {pageCarry.target}…</p>}
     </nav>}
   </section>;
+}
+
+function RepairDetail({detail}:{detail:string|null}){
+ if(!detail)return <p className="note">Расширенная инструкция для этого кода пока не опубликована.</p>;
+ const sections=techBaseRepairSections(detail);
+ if(!sections)return <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail}</p>;
+ return <div className="stack" aria-label="Диагностическая инструкция">
+   {sections.map(s=><section key={s.label} className="stack">
+     <h4 style={{margin:0}}>{s.label}</h4>
+     <p style={{margin:0,whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{s.value}</p>
+   </section>)}
+ </div>;
 }
