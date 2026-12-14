@@ -6,6 +6,7 @@ import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
 import { requestTrakBotOpen } from '../trakbotEvents.ts';
+import {rememberWorkContext,takeWorkContext} from './performerWorkReturn.ts';
 import { OfferForm } from './search.tsx';
 import { WorkerNotices } from './ops.tsx';
 import { useToast } from '../ui.tsx';
@@ -184,9 +185,12 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
   jobs:any[]; incoming:any[]; jobsError:string|null; offersError:string|null; jobsLoading:boolean; offersLoading:boolean;
   intent:{scope:'incoming'|'mine'|'archive';count:number};
 }) {
-  const [expanded,setExpanded] = useState(false);
-  const [query,setQuery] = useState('');
-  const [scope,setScope] = useState<'mine'|'incoming'|'archive'>('mine');
+  const [returned]=useState(()=>takeWorkContext('search'));
+  const [expanded,setExpanded] = useState(!!returned);
+  const [query,setQuery] = useState(returned?.query??'');
+  const [scope,setScope] = useState<'mine'|'incoming'|'archive'>(returned?.scope??'mine');
+  const restoredRef=useRef<HTMLAnchorElement>(null),searchRef=useRef<HTMLInputElement>(null);
+  const returnDone=useRef(false);
   const [shown,setShown]=useState<{key:string;limit:number}|null>(null);
   const newResult=useRef<HTMLElement|null>(null);
   const focusNewResult=useRef(false);
@@ -236,10 +240,20 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
       target.scrollIntoView({block:'center',behavior:'auto'});
     }
   },[limit]);
+  useLayoutEffect(()=>{
+    if(!returned||returnDone.current||readLoading||readError)return;
+    const target=restoredRef.current??searchRef.current;
+    returnDone.current=true;
+    if(document.activeElement===document.body&&target){
+      target.focus({preventScroll:true});
+      if(target.getBoundingClientRect().top<80||target.getBoundingClientRect().bottom>window.innerHeight-64)
+        target.scrollIntoView({block:'center',behavior:'instant'});
+    }
+  },[returned,readLoading,readError,selected.length]);
   return <section id="work-mobile-search" className="work-mobile-search" aria-label="Поиск заявок мастера">
     <div className="work-mobile-searchbar">
       <span aria-hidden="true" className="work-mobile-search-icon">⌕</span>
-      <input type="search" aria-label="Поиск по своим заявкам, номеру, госномеру или адресу"
+      <input ref={searchRef} type="search" aria-label="Поиск по своим заявкам, номеру, госномеру или адресу"
         placeholder="Номер, госномер, адрес…" autoComplete="off"
         value={query} onChange={e=>{setQuery(e.target.value);setExpanded(true)}}
         onFocus={()=>setExpanded(true)}/>
@@ -277,7 +291,8 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
                 }}>К отклику</button>
               </article>
             : <a key={o.id} href={`#/order/${o.id}`} className="work-mobile-search-result"
-                ref={index===moreFrom?newResult as React.Ref<HTMLAnchorElement>:undefined}>
+                onClick={event=>rememberWorkContext(event,String(o.id),{kind:'search',query,scope})}
+                ref={index===moreFrom?newResult as React.Ref<HTMLAnchorElement>:String(o.id)===returned?.orderId?restoredRef:undefined}>
                 <b>№{o.number} · {SERVICES[o.service]?.name??o.service}</b>
                 <span>{o.v_plate || o.v_model || o.brand || 'Грузовой транспорт'}</span>
                 <span className="note">{o.address || 'Адрес в заявке'} · {o.status==='completed'?'Завершена':

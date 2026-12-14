@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {go} from '../ui.tsx';
 import {getToken} from '../api.ts';
+import {hasWorkContext} from './performerWorkReturn.ts';
 import {Work} from './performer.tsx';
 import {Order} from './order.tsx';
 import './performerOrderWindow.css';
@@ -40,8 +41,9 @@ export function PerformerOrderWindow({id,initialTab='order'}:{id:string;initialT
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 899px)').matches);
   const closeOrder=()=>{
     const source=origin?.orderId===id&&origin.token===getToken()?origin:null;
+    const contextual=hasWorkContext(id);
     if(source)go(source.path);else go('work');
-    if(source)restoreWorkPosition(source.path,id,source.scroll);
+    if(source&&!contextual)restoreWorkPosition(source.path,id,source.scroll);
   };
   useEffect(() => {
     const mq=window.matchMedia('(max-width: 899px)');
