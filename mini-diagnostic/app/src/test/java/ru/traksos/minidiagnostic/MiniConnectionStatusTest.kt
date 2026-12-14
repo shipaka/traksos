@@ -96,6 +96,22 @@ class MiniConnectionStatusTest {
         assertTrue(ui(selected=false).clientView().hint.contains("Выберите"))
         assertEquals("Проверка остановлена",ui(ready.begin().cancel()).clientView().hint)
     }
+    @Test fun phoneAdapterAndMachineAreSeparateStages(){
+        val paired=ui().clientView().stages()
+        assertEquals("Включён",paired.phone)
+        assertEquals("Autocom / Delphi · не подключён",paired.adapter)
+        assertEquals("Связь не подтверждена",paired.vehicle)
+        val running=ready.begin()
+        val done=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
+        val connected=ui(done,opened=true,retained=true).clientView().stages()
+        assertEquals("Autocom / Delphi · подключён",connected.adapter)
+        assertEquals(paired.vehicle,connected.vehicle)
+        val lost=ui(done,health=MiniBluetoothHealth.PAIRING_LOST,opened=true,retained=true).clientView().stages()
+        assertEquals("Включён",lost.phone)
+        assertEquals("Autocom / Delphi · нет связи",lost.adapter)
+        assertEquals("Выключен",ui(health=MiniBluetoothHealth.OFF).clientView().stages().phone)
+        assertEquals("Демо · нет связи",ui(demo=true).clientView().stages().vehicle)
+    }
     @Test fun journalWarningRemainsVisibleAfterFailedProbe(){
         val running=ready.begin()
         val failed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.FAILED,"timeout"))
