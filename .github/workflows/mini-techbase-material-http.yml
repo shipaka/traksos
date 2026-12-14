@@ -1,0 +1,42 @@
+name: Mini — серверная карточка ТехБазы
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mini-techbase-material-http.yml'
+      - 'e2e/mini-techbase-material-http-20261214.mjs'
+      - 'server/src/services/miniSubscriptions.ts'
+      - 'server/src/domain/techbase.ts'
+      - 'server/src/app.ts'
+      - 'server/test/helpers.ts'
+permissions:
+  contents: read
+jobs:
+  exact-mini-material-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_mini_material_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_mini_material_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Проверка реальных HTTP-запросов Mini и веб-ТехБазы
+        env:
+          NODE_ENV: test
+          SANDBOX_INSTANCE: 'false'
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_mini_material_stand
+          MINI_MATERIAL_STAND_RESET: 'YES'
+        run: node --import tsx e2e/mini-techbase-material-http-20261214.mjs
