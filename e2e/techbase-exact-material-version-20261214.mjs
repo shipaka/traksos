@@ -94,6 +94,25 @@ try{
    const figure=p.getByRole('figure');await figure.waitFor();
    assert.equal(await figure.getByRole('listitem').count(),3);
    if(process.env.QA_SHOTS&&(w===390||w===1440))await figure.screenshot({path:resolve(process.env.QA_SHOTS,'material-'+w+'.png')});
+   const open=p.getByRole('button',{name:'Увеличить схему'});
+   await open.scrollIntoViewIfNeeded();
+   const startScroll=await p.evaluate(()=>scrollY);
+   const started=reads.length;
+   const inlineFont=await figure.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+   if(w<900)await open.tap();else await open.press('Enter');
+   const viewer=p.getByRole('dialog',{name:'Увеличенная схема'});
+   await viewer.waitFor();
+   const close=viewer.getByRole('button',{name:'Закрыть',exact:true});
+   const enlarged=viewer.getByRole('figure');
+   assert.deepEqual(await enlarged.locator('li b').allTextContents(),pilot.illustratedMaterial.path);
+   assert.ok(await enlarged.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>inlineFont);
+   assert.ok(await viewer.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'dialog fits without sideways scroll');
+   assert.equal(await close.evaluate(el=>el===document.activeElement),true);
+   if(w<900)await close.tap();else await p.keyboard.press('Escape');
+   await viewer.waitFor({state:'hidden'});
+   assert.equal(await open.evaluate(el=>el===document.activeElement),true);
+   assert.ok(Math.abs((await p.evaluate(()=>scrollY))-startScroll)<=1,'return to the same scroll position');
+   assert.equal(reads.length,started,'opening an existing diagram never refetches or makes a new request');
    assert.ok(await p.getByText('Годы: 2011 — 2011 · Версия r1',{exact:true}).isVisible());
    assert.equal(reads.filter(r=>r===dir).length,1,'article does not fetch another directory');
    await p.goto(base+'/'+route.replace('/r1','/r2'));
@@ -112,13 +131,18 @@ try{
    assert.ok(await p.getByText('8-98231-391-1',{exact:true}).isVisible());
    assert.equal(await p.getByRole('link',{name:'Найти в магазине',exact:true}).count(),0);
    if(process.env.QA_SHOTS&&(w===390||w===1440))await p.getByRole('figure').screenshot({path:resolve(process.env.QA_SHOTS,'isuzu-nox-'+w+'.png')});
+   if(w<900)await open.tap();else await open.press('Enter');
+   await viewer.getByText('Датчик NOx №1',{exact:true}).waitFor();
+   if(process.env.QA_SHOTS&&(w===390||w===1440))await viewer.screenshot({path:resolve(process.env.QA_SHOTS,'isuzu-nox-zoom-'+w+'.png')});
+   if(w<900)await close.tap();else await p.keyboard.press('Escape');
+   await viewer.waitFor({state:'hidden'});
    console.log('PASS release Isuzu NOx card through real catalog and authenticated API',w,h);
    clientMode=true;const before=reads.length;
    await p.goto(base+'/?separate-role-session=1'+route,{waitUntil:'domcontentloaded'});
    await p.getByText('Нет доступа к этому разделу ТехБазы',{exact:true}).waitFor();
    assert.equal(reads.length,before,'wrong role must not request material or catalog');
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
-   console.log('PASS exact version, lazy read, 503/retry, wrong revision and role',w,h);
+   console.log('PASS exact version and zoom return, lazy read, 503/retry, wrong revision and role',w,h);
   }finally{await c.close();}
  }
 }finally{
@@ -127,3 +151,4 @@ try{
  await browser?.close();
  await t.close();
 }
+

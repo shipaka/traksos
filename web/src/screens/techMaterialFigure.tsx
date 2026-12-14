@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 export type IllustratedMaterial={
   status:'approved'|'demo'|'review'; caption:string;
   notes?:{purpose:string;placement:string;signal:string;checks:string};
@@ -15,6 +15,9 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
 }
 export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
  const [copied,setCopied]=useState('');
+ const [enlarged,setEnlarged]=useState(false);
+ const viewer=useRef<HTMLDialogElement>(null), opener=useRef<HTMLButtonElement>(null);
+ const headingId=useId();
  const {part,path}=material;
  const demo=material.status==='demo',review=material.status==='review';
  const notes=material.notes;
@@ -23,13 +26,30 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
   try{await navigator.clipboard.writeText(part.article);setCopied('Артикул скопирован');}
   catch{setCopied('Не удалось скопировать. Выделите артикул в карточке.');}
  }
- return <details className="tech-material" open>
-  <summary>Иллюстрация и артикул</summary>
-  <figure>
+ const figure=(  <figure>
    <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':'Схема связи'}</strong></div>
    <ol aria-label="Маршрут по схеме">{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
    <figcaption>{material.caption}</figcaption>
   </figure>
+ );
+ return <details className="tech-material" open>
+  <summary>Иллюстрация и артикул</summary>
+  {figure}
+  {!demo&&!review&&<><button ref={opener} type="button" className="btn ghost small tech-material-enlarge" onClick={()=>{
+    if(!viewer.current||viewer.current.open)return;
+    viewer.current.showModal();
+    setEnlarged(true);
+  }}>Увеличить схему</button>
+  <dialog ref={viewer} aria-labelledby={headingId} className="tech-material-dialog" onClose={()=>{
+    setEnlarged(false);
+    opener.current?.focus({preventScroll:true});
+  }}>
+   <div className="tech-material-dialog-bar">
+    <strong id={headingId}>Увеличенная схема</strong>
+    <button type="button" className="btn ghost small" autoFocus onClick={()=>viewer.current?.close()}>Закрыть</button>
+   </div>
+   {enlarged&&figure}
+  </dialog></>}
   {notes&&<div className="tech-material-notes">
     <details open><summary>Что делает и где искать</summary><p>{notes.purpose}</p><p>{notes.placement}</p></details>
     <details><summary>Связь с блоком</summary><p>{notes.signal}</p></details>
