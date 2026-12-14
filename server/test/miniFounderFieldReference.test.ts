@@ -37,7 +37,7 @@ function harness(){
   } as unknown as Queryable;
   const db={driver:'pg',tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>fn(q)} as Db;
   const r=new Router();registerMiniFounderFieldReference(r,db,{MINI_FOUNDER_FIELD_REFERENCE_ENABLED:'true'},()=>false,()=>at);
-  const post=(path:string,body:unknown)=>r.match('POST',endpoint+path)!.route.handler({body});
+  const post=async(path:string,body:unknown):Promise<unknown>=>r.match('POST',endpoint+path)!.route.handler({body});
   const challenge=():Promise<MiniDeviceChallenge>=>post('challenge',identity) as Promise<MiniDeviceChallenge>;
   function payload(c:MiniDeviceChallenge,signer=pair,purpose=c.purpose){
     const pub=signer.publicKey.export({format:'der',type:'spki'});
