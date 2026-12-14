@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateWorkResultDraft,workDraftStage,visibleWorkDraft,type ScopedWorkDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
+import {validateWorkResultDraft,workDraftStage,visibleWorkDraft,workResultMatches,type ScopedWorkDraft} from '../../web/src/screens/workOrderResultValidation20261214.ts';
 const check=(name:string,amount:number|null)=>validateWorkResultDraft([{name,amount}],'solved','').invalidExtras;
 test('no expense is valid',()=>assert.equal(validateWorkResultDraft([],'solved','').invalidExtras,false));
 test('positive whole kopecks and meaningful name are valid',()=>assert.equal(check('Провод',12500),false));
@@ -29,3 +29,18 @@ test('candidate cannot use performer draft',()=>assert.equal(workDraftStage({...
 test('consultation uses separate flow',()=>assert.equal(workDraftStage({...snapshot,service:'consult'},'a'),null));
 test('completed and cancelled stages cannot show draft',()=>{for(const status of ['completed','cancelled','arrived','accepted'])assert.equal(workDraftStage({...snapshot,status},'a'),null);});
 test('pending or disputed unilateral closure freezes editor',()=>{for(const status of ['pending_client','disputed'])assert.equal(workDraftStage({...snapshot,unilateralClosure:{status}},'a'),null);});
+
+const expected={extras:[{name:'Провод',amount:200},{name:'Реле',amount:500}],result:'solved',note:'готово'};
+const saved={id:'a',you:'performer',service:'diag',status:'awaiting_confirmation',result:'solved',resultNote:'готово',bill:{extras:expected.extras}};
+test('exact authorized read confirms current submitted fields',()=>assert.equal(workResultMatches(saved,'a',expected),true));
+test('completed order can confirm saved current result',()=>assert.equal(workResultMatches({...saved,status:'completed'},'a',expected),true));
+test('working stage cannot confirm saved result',()=>assert.equal(workResultMatches({...saved,status:'working'},'a',expected),false));
+test('another order cannot confirm result',()=>assert.equal(workResultMatches(saved,'b',expected),false));
+test('another actor cannot confirm result',()=>assert.equal(workResultMatches({...saved,you:'client'},'a',expected),false));
+test('different result code cannot confirm',()=>assert.equal(workResultMatches({...saved,result:'not_found'},'a',expected),false));
+test('different note cannot confirm',()=>assert.equal(workResultMatches({...saved,resultNote:'другое'},'a',expected),false));
+test('empty note matches explicit absence',()=>assert.equal(workResultMatches({...saved,resultNote:null},'a',{...expected,note:''}),true));
+test('missing or malformed expense list is not proof',()=>{for(const bill of [null,{}, {extras:'bad'}, {extras:[null,null]}])assert.equal(workResultMatches({...saved,bill},'a',expected),false);});
+test('missing or extra expense is not proof',()=>{for(const extras of [expected.extras.slice(0,1),[...expected.extras,{name:'Ещё',amount:100}]])assert.equal(workResultMatches({...saved,bill:{extras}},'a',expected),false);});
+test('changed expense name or amount is not proof',()=>{for(const first of [{name:'Другой',amount:200},{name:'Провод',amount:201},{name:'Провод',amount:'200'}])assert.equal(workResultMatches({...saved,bill:{extras:[first,expected.extras[1]]}},'a',expected),false);});
+test('empty expense list must be explicit',()=>assert.equal(workResultMatches({...saved,bill:{extras:[]}},'a',{...expected,extras:[]}),true));
