@@ -19,3 +19,14 @@ export function workDraftStage(snapshot:WorkSnapshot|null|undefined,orderId:stri
 export function visibleWorkDraft(draft:ScopedWorkDraft|null,stage:WorkDraftStage|null):ScopedWorkDraft|null{
   return draft&&stage&&draft.stage===stage?draft:null;
 }
+
+/** A matching authorized read confirms current content, not a unique write receipt. */
+export function workResultMatches(snapshot:unknown,orderId:string,expected:WorkResultFields):boolean{
+  if(!snapshot||typeof snapshot!=='object')return false;
+  const d=snapshot as WorkSnapshot&{result?:unknown;resultNote?:unknown;bill?:{extras?:unknown}};
+  if(d.id!==orderId||d.you!=='performer'||d.service==='consult'||!['awaiting_confirmation','completed'].includes(d.status??'')||d.result!==expected.result)return false;
+  if((d.resultNote??'')!==expected.note)return false;
+  const rows=d.bill?.extras;
+  if(!Array.isArray(rows)||rows.length!==expected.extras.length)return false;
+  return rows.every((x,i)=>x&&typeof x==='object'&&x.name===expected.extras[i].name&&x.amount===expected.extras[i].amount);
+}
