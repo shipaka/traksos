@@ -71,6 +71,7 @@ export function vehicleDtc(records: PublishedDtc[], v: VehicleFilter) {
 export interface DtcSearchScope {
   audience:'driver'|'master';
   code?:string;
+  exactKeys?:readonly DtcKey[];
   vehicle?:VehicleFilter;
 }
 /** Model browsing may return candidates; every explicit extra constraint requires evidence. */
@@ -89,6 +90,15 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
     if(!techBaseAudience(roles).includes(scope.audience))return [];
     params.push(scope.audience);filters.push('p.audience=$'+params.length);
     if(scope.code){params.push(scope.code.toUpperCase());filters.push('upper(d.code)=$'+params.length);}
+    if(scope.exactKeys!==undefined){
+      if(!scope.exactKeys.length||scope.exactKeys.length>40)return [];
+      const slots=scope.exactKeys.map(({protocol,make,ecu,code})=>{
+        const i=params.length;
+        params.push(protocol,make,ecu,code);
+        return '($'+(i+1)+',$'+(i+2)+',$'+(i+3)+',$'+(i+4)+')';
+      });
+      filters.push('(d.protocol,d.make,d.ecu,d.code) in ('+slots.join(',')+')');
+    }
     if(scope.vehicle){
       const n=params.length;
       params.push(scope.vehicle.kind,scope.vehicle.make.toLowerCase(),scope.vehicle.model.toLowerCase());
