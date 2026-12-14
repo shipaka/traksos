@@ -91,7 +91,10 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   assert.equal(seen.length,marker);
   exactStatus=503;
   await openSelected(last.id);
-  await p.getByText('Не удалось загрузить машины.',{exact:true}).waitFor();
+  const garageFailure=p.getByRole('alert').filter({hasText:'Не удалось загрузить машины.'});
+  await garageFailure.waitFor();
+  await garageFailure.getByRole('button',{name:'Повторить загрузку машин',exact:true}).waitFor();
+  assert.ok(garageReads.some(q=>new URLSearchParams(q).get('vehicleId')===last.id));
   assert.equal(await p.getByText('Эта техника недоступна.',{exact:false}).count(),0);
   assert.equal(seen.length,marker);
   exactStatus=200;
