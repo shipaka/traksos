@@ -5,7 +5,7 @@ const api=`
 export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
 export const getToken=()=>window.__token;
 export const get=path=>window.__get(path);
-export const post=()=>Promise.reject(Error('Unexpected write'));
+export const post=(path,body)=>window.__post(path,body);
 export const onEvent=fn=>{window.__listeners.add(fn);return()=>window.__listeners.delete(fn);};
 `;
 const bundle=await build({stdin:{contents:`
@@ -27,6 +27,17 @@ window.__hold=false;
 window.__pending=[];
 window.__calls=[];
 window.__failPath=null;
+window.__staffFixture=false;
+window.__writes=[];
+window.__pendingInvite=true;
+window.__pendingGrant=true;
+window.__post=(path,body)=>{
+ if(!window.__staffFixture)return Promise.reject(Error('Unexpected write'));
+ if(path==='/api/fleet/staff/organizations/org-ci/invitations/invite-ci/revoke')window.__pendingInvite=false;
+ else if(path==='/api/fleet/staff/organizations/org-ci/grants/grant-ci/revoke')window.__pendingGrant=false;
+ else return Promise.reject(Error('Unexpected write '+path));
+ window.__writes.push({path,body});return Promise.resolve({});
+};
 const context=(role)=>({organizationId:'org-ci',membershipId:'member-'+role,name:'CI fleet',role});
 window.__get=path=>{
  window.__calls.push(path);
@@ -34,8 +45,17 @@ window.__get=path=>{
  let value;
  if(path==='/api/fleet/staff')value={enabled:true,contexts:window.__mode==='revoked'?[]:[context(window.__mode)],invitations:[]};
  else if(path==='/api/platform-staff/cabinet/manage?page=1')value={page:1,pageSize:30,total:0,items:[]};
- else if(path.endsWith('/manage'))value={employees:[],vehicles:[],grants:[],pending:[]};
- else if(path.includes('/accounting/invoices'))value=path.includes('?after=')?{invoices:[{id:'second',invoiceNumber:'PAGE-TWO',amountKopecks:'150',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:null}:{invoices:[{id:'first',invoiceNumber:'PAGE-ONE',amountKopecks:'100',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:'second'};
+ else if(path.endsWith('/manage'))value=window.__staffFixture?{
+ employees:[{id:'mechanic-ci',name:'Учебный механик',role:'mechanic'}],
+ vehicles:[{id:'vehicle-ci',brand:'Scania',model:'R',plate:'TEST-CI'}],
+ grants:window.__pendingGrant?[{id:'grant-ci',membershipId:'mechanic-ci',vehicleId:'vehicle-ci'}]:[],
+ pending:window.__pendingInvite?[{id:'invite-ci',name:'Учебный получатель',role:'accountant',expiresAt:'2026-12-31T12:00:00Z'}]:[]
+ }:{employees:[],vehicles:[],grants:[],pending:[]};
+ else if(path.includes('/accounting/invoices')){
+ const after=new URL(path,'http://fixture.invalid').searchParams.get('after');
+ const row=(id,invoiceNumber)=>({id,invoiceNumber,amountKopecks:id==='second'?'150':'100',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'});
+ value=after==='third'?{invoices:[row('third','PAGE-THREE')],nextCursor:null}:after==='second'?{invoices:[row('second','PAGE-TWO')],nextCursor:'third'}:{invoices:[row('first','PAGE-ONE')],nextCursor:'second'};
+ }
  else if(path.endsWith('/vehicles'))value={vehicles:[],nextCursor:null};
  else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode==='owner',assignments:window.__mode.startsWith('platform_')?[{id:'assignment',role:window.__mode.slice(9),state:'active',expiresAt:'2026-12-31'}]:[]};
  else if(path.includes('/assignment/report/')){const role=path.split('/').at(-1);value={role,period:role==='advertiser'?null:{from:'2026-11-01',to:'2026-12-01'},data:role==='accountant'?{entries:'1',platformNet:'100',clientPayments:'100',refunds:'0'}:role==='analyst'?{orders:'12',completedOrders:null,unfulfilledOrders:null,otherOrders:null}:{activePromotions:'2',scheduledPromotions:'0',endedPromotions:'0',disabledPromotions:'0'}};}
@@ -137,7 +157,25 @@ try{
  assert(await input.inputValue()==='','Old draft revived after fresh assignment');
  await input.fill('79990000001');
  await verifyOfflineBoundary(page,input,'/api/fleet/staff','Проверяем назначения…');
- await page.evaluate(()=>{window.__mode='accountant';window.__event('fleet_staff');});
+ await page.evaluate(()=>{window.__staffFixture=true;window.__event('fleet_staff');});
+ const revoke=page.getByRole('button',{name:'Отозвать',exact:true});
+ const unassign=page.getByRole('button',{name:'Снять назначение',exact:true});
+ await revoke.waitFor();await unassign.waitFor();
+ const chooseDialog=async(button,accept,required)=>{
+  let message='';
+  page.once('dialog',async dialog=>{message=dialog.message();if(accept)await dialog.accept();else await dialog.dismiss();});
+  await button.click();
+  assert(required.every(x=>message.includes(x)),'Confirmation must name exact target: '+message);
+ };
+ await chooseDialog(revoke,false,['Учебный получатель','Бухгалтер']);
+ await chooseDialog(unassign,false,['Учебный механик','Scania','TEST-CI']);
+ assert(await page.evaluate(()=>window.__writes.length)===0,'Cancelled confirmation wrote data');
+ await chooseDialog(revoke,true,['Учебный получатель','Бухгалтер']);
+ await page.getByText('Нет приглашений.',{exact:true}).waitFor();
+ await chooseDialog(unassign,true,['Учебный механик','Scania','TEST-CI']);
+ await unassign.waitFor({state:'detached'});
+ assert(await page.evaluate(()=>window.__writes.map(x=>x.path).join('|'))==='/api/fleet/staff/organizations/org-ci/invitations/invite-ci/revoke|/api/fleet/staff/organizations/org-ci/grants/grant-ci/revoke','Incorrect or duplicate revoke target');
+ await page.evaluate(()=>{window.__staffFixture=false;window.__mode='accountant';window.__event('fleet_staff');});
  await page.getByText('Счёт № PAGE-ONE').waitFor();
  await page.getByRole('button',{name:'Следующая страница'}).click();
  await page.getByText('Счёт № PAGE-TWO').waitFor();
@@ -145,6 +183,18 @@ try{
  await page.waitForFunction(()=>window.__calls.filter(x=>x.includes('/accounting/invoices?after=')).length>=2);
  await page.getByText('Счёт № PAGE-TWO').waitFor();
  assert(await page.getByText('Счёт № PAGE-ONE').count()===0,'Invoice page reset');
+ await page.getByRole('button',{name:'Следующая страница'}).evaluate(el=>{el.click();el.click();});
+ await page.getByText('Счёт № PAGE-THREE').waitFor();
+ await page.getByText('Страница 3',{exact:true}).waitFor();
+ assert(await page.getByRole('button',{name:'Следующая страница'}).count()===0,'Last page offers another cursor');
+ await page.getByRole('button',{name:'Предыдущая страница'}).click();
+ await page.getByText('Счёт № PAGE-TWO').waitFor();
+ await page.getByText('Страница 2',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'К первой странице'}).click();
+ await page.getByText('Счёт № PAGE-ONE').waitFor();
+ await page.getByText('Страница 1',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Следующая страница'}).click();
+ await page.getByText('Счёт № PAGE-TWO').waitFor();
  await page.evaluate(()=>{window.__mode='revoked';window.__tick();});
  await page.getByText(/Нет действующих назначений/).waitFor();
  assert(await page.getByText('Счёт № PAGE-TWO').count()===0,'Revoked company data survived polling');
