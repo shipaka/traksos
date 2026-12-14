@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises';
 
 const BASE=process.env.BASE_URL??'http://127.0.0.1:8080';
 if(!['127.0.0.1','localhost'].includes(new URL(BASE).hostname))throw Error('Local CI only');
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
 const fail=(message)=>{throw new Error(message)};
 const check=(condition,message)=>{if(!condition)fail(message)};
 const target=(key)=>'#/explore/'+key;

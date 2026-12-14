@@ -5,7 +5,7 @@ import {mkdir} from 'node:fs/promises';
 const BASE=process.env.BASE_URL||'http://127.0.0.1:8080';
 if(!['localhost','127.0.0.1'].includes(new URL(BASE).hostname)) throw Error('Local CI only');
 await mkdir('e2e/shots/owner20-pc',{recursive:true});
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
 try {
  for(const width of [900,1024,1280,1440,1536,1672,1920]){
   const ctx=await browser.newContext({viewport:{width,height:width===1920?1080:width===1536?864:900},locale:'ru-RU'});
