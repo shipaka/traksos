@@ -4,6 +4,7 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
+import { searchSpecialFieldBasic } from '../http/specialFieldReviewRoutes.ts';
 import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
@@ -107,6 +108,13 @@ function historyScope(c:Ctx){
 export function registerMiniSubscriptions(r:Router,db:Db){
   registerMiniSharing(r,db,enabled);
   registerTrailers(r,db);
+  r.get('/api/mini/special-field-cards',false,async(c:Ctx)=>{
+    requireEnabled();
+    return db.tx(async(q)=>{
+      const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');
+      return {accountId:sub.account_id,...searchSpecialFieldBasic(c.query)};
+    });
+  });
   r.get('/api/mini/trailers',false,async(c:Ctx)=>{
     requireEnabled();
     return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:(await listTrailers(q,sub.owner_id)).slice(0,100).map(t=>({id:t.id,brand:t.brand,model:t.model,plate:t.plate}))};});

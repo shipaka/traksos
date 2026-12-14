@@ -22,6 +22,8 @@ RUN npm install -w server --omit=dev && npm cache clean --force
 # Ship only code required by the running API (not tests, fixtures or seed data).
 # Migrations are required at startup, and tsconfig preserves TSX options.
 COPY server/src server/src
+# Runtime dependency of the opt-in special-equipment editorial search.
+COPY server/scripts/techbaseSpecialFieldSearch.mjs server/scripts/techbaseSpecialFieldSearch.mjs
 COPY server/migrations server/migrations
 COPY server/tsconfig.json server/tsconfig.json
 COPY --from=build /app/web/dist web/dist
