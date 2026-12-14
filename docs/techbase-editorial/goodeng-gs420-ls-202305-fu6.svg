@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="494" viewBox="0 0 420 494" role="img" aria-labelledby="title description">
+ <title id="title">Goodeng GS420-LS: карта наблюдений по FU6</title>
+ <desc id="description">FU6 15 А помечен как «Двигатель». На одной установке наблюдались четыре потребителя в кабине: передний и задний стеклоочистители, омыватель и верхний плафон. Три маркировки L4 не дают точной трассы и распиновки.</desc>
+ <rect width="420" height="494" rx="22" fill="#121b23"/>
+ <g font-family="DejaVu Sans, sans-serif">
+  <text x="24" y="33" fill="#eac478" font-size="16" font-weight="bold">TrakSOS · ПОЛЕВАЯ КАРТОЧКА</text>
+  <text x="24" y="64" fill="#f3f6f7" font-size="24" font-weight="bold">Goodeng GS420-LS</text>
+  <text x="24" y="89" fill="#c6d3db" font-size="16">05.2023 · одна осмотренная машина</text>
+  <rect x="24" y="112" width="372" height="68" rx="12" fill="#243542" stroke="#eac478" stroke-width="1.5"/>
+  <text x="42" y="140" fill="#f8d787" font-size="21" font-weight="bold">FU6 · 15 А</text>
+  <text x="42" y="162" fill="#e4ecf1" font-size="16">На крышке блока: «Двигатель»</text>
+  <text x="24" y="212" fill="#eac478" font-size="16" font-weight="bold">ОТМЕЧЕНО НА МАШИНЕ</text>
+  <rect x="24" y="229" width="372" height="147" rx="12" fill="#1e2b35"/>
+  <g fill="#eac478">
+   <circle cx="45" cy="254" r="4"/><circle cx="45" cy="286" r="4"/><circle cx="45" cy="318" r="4"/><circle cx="45" cy="350" r="4"/>
+  </g>
+  <g fill="#f3f6f7" font-size="17">
+   <text x="62" y="260">Передний стеклоочиститель</text><text x="62" y="292">Задний стеклоочиститель</text>
+   <text x="62" y="324">Омыватель</text><text x="62" y="356">Верхний плафон кабины</text>
+  </g>
+  <text x="24" y="407" fill="#c6d3db" font-size="16">У FU6 отмечены три провода L4.</text>
+  <text x="24" y="433" fill="#c6d3db" font-size="16">Трасса, разъёмы и пины не подтверждены.</text>
+  <text x="24" y="466" fill="#eac478" font-size="15" font-weight="bold">Карта потребителей, не электросхема</text>
+ </g>
+</svg>
