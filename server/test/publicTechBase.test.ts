@@ -70,7 +70,7 @@ test('all and only the twelve explicit public releases, protected sources and dr
   for (const id of ids.slice(1)) {
     const card = guestGet<PublicCard>(path + id + '/r1');
     assert.match(card.applicability, /963/);
-    assert.match(card.applicability, /год выпуска не подтверждает исполнение/);
+    assert.match(card.applicability, /год выпуска не подтверждает исполнение|По одному 2013 году исполнение не выбирать/);
     assert.equal(card.diagram.length, 3);
     assert.doesNotMatch(JSON.stringify(card), /https?:|source_url|relatedDtc|permission_basis|article/);
     assert.throws(() => guestGet(path + id + '/r2'), { status: 404 });

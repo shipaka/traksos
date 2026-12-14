@@ -27,7 +27,9 @@ const actrosIds = [
 const releases: readonly PublicRelease[] = [isuzu, ...actrosIds.map((id): PublicRelease => ({
   id, version: 'r1', codes: [], searchAs: ['актрос', '963'],
   illustrationLabel: 'Расположение или связь узлов. Не распиновка, не схема жгута и не инструкция ремонта.',
-  editionWarning: 'Один год выпуска не подтверждает исполнение: сверьте модель 963 и маркировку узла.',
+  editionWarning: id.startsWith('mercedes-actros-mp4-powertrain-')
+    ? 'Один год выпуска не подтверждает исполнение: сверьте модель 963 и маркировку узла.'
+    : undefined,
 }))];
 
 function publicCard(release: PublicRelease) {

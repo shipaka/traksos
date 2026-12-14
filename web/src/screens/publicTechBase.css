@@ -31,7 +31,7 @@
 .public-techbase > a {color:inherit;text-decoration:underline;text-decoration-color:#aa8743;text-underline-offset:.2em;justify-self:start}
 .public-techbase .public-techbase-search input {min-height:44px;background:#fff;color:#15283a;border:1px solid #aa8743;border-radius:.5rem;padding:.45rem .7rem}
 .public-techbase .public-techbase-search button {min-height:44px;background:#f6b653;color:#172131;border-color:#aa8743}
-.public-techbase > ul {list-style:none;padding:0}
+.public-techbase > ul {list-style:none;padding:0;display:grid;gap:.45rem}
 .public-techbase > ul button {text-align:start}
 @media (min-width: 900px) {
   /* Keep the fixed helper in its own space on desktop, not over the reading area. */
