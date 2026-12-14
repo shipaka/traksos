@@ -51,9 +51,12 @@ test('verified order material gap is explicit, deduplicated and exported without
   const old=ok(await t.api('GET',ctx+'/materials',undefined,m.token));
   assert.deepEqual(old.materials,[]);
   assert.deepEqual(ok(await t.api('GET',journal,undefined,admin.token)).items,[],'reading an empty view is not a report');
-  TECHBASE_CATALOG.push(sample);
+  // A synthetic entry is temporary and never added to production catalogue data.
+  assert.equal(Object.isFrozen(TECHBASE_CATALOG),false);
+  const fixtureCatalogue=TECHBASE_CATALOG as Array<(typeof TECHBASE_CATALOG)[number]>;
+  const fixtureIndex=fixtureCatalogue.push(sample)-1;
   try{assert.equal((await report(m.token)).status,409,'a newly available material blocks the stale report');}
-  finally{TECHBASE_CATALOG.splice(TECHBASE_CATALOG.indexOf(sample),1);}
+  finally{fixtureCatalogue.splice(fixtureIndex,1);}
   const repeats=await Promise.all([report(m.token),report(m.token),report(m.token)]);
   assert.deepEqual(repeats.map(ok),[{recorded:true},{recorded:true},{recorded:true}]);
   await t.db.query("update performer_profiles set specialties=array['air'] where user_id=$1",[m.id]);
