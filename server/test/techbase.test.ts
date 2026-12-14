@@ -20,7 +20,12 @@ test('all catalogue records have provenance and explicit applicability warnings'
   for (const item of TECHBASE_CATALOG) {
     assert.ok(!ids.has(item.id), item.id);
     ids.add(item.id);
-    assert.equal(new URL(item.url).protocol, 'https:');
+    if(item.url!==undefined)assert.equal(new URL(item.url).protocol, 'https:');
+    else {
+      assert.equal(item.source,'Документация производителя');
+      assert.equal(item.illustratedMaterial?.status,'approved');
+      assert.match(item.illustratedMaterial?.version??'',/^r[1-9][0-9]{0,5}$/);
+    }
     assert.ok(item.source && item.reviewedOn && item.warning && item.applicability);
     assert.ok(['driver','master'].includes(item.audience));
     assert.ok(['truck','trailer','component'].includes(item.kind));
@@ -30,6 +35,6 @@ test('all catalogue records have provenance and explicit applicability warnings'
   }
 });
 
-test('catalogue is links-only, without storing PDF content or VINs', () => {
+test('catalogue does not store raw PDF content or VINs', () => {
   assert.ok(TECHBASE_CATALOG.every(d => !Object.hasOwn(d,'fileContent') && !Object.hasOwn(d,'vin')));
 });
