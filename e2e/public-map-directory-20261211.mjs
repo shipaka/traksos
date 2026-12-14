@@ -142,6 +142,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
 // #432 QA24H-69-01/02: guest keyboard continuity without any server writes.
 await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,height])=>{
  const c=await browser.newContext({viewport:{width,height},isMobile:width<900,hasTouch:width<900,
+  timezoneId:width===1440?'Pacific/Honolulu':width===390?'Asia/Vladivostok':width===568?'UTC':'Europe/Moscow',
   userAgent:width<900?devices['Pixel 7'].userAgent:undefined,locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block'});
  const p=await c.newPage();p.setDefaultTimeout(8500);
  await c.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
@@ -157,7 +158,7 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
    await ready;return r.fulfill({json:{source:'verified_stationary_opt_in',points}});
   }
   if(u.pathname==='/api/offers/current/privacy')return r.fulfill({json:{
-   audience:'privacy',version:'QA-69',effective_at:'2026-12-10T00:00:00Z',body:'# Учебная политика QA-69'}});
+   audience:'privacy',version:'QA-69',effective_at:'2026-11-30T21:15:00Z',body:'# Учебная политика QA-69'}});
   return r.continue();
  });
  const focus=e=>e===document.activeElement;
@@ -194,13 +195,17 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
   await card.focus();
   await p.keyboard.press('Enter');
   await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();
+  // It is already December 1 in Moscow while still November 30
+  // for two of these browser time zones. Keep date, time and МСК together.
+  const edition=p.getByText(/^Редакция QA-69 · с 01\.12\.26, 00:15 МСК$/);
+  await edition.waitFor();
   for(let n=0;n<2;n++){
    await p.goBack();await card.waitFor();
    await p.waitForFunction(el=>{
     const b=el.getBoundingClientRect();
     return el===document.activeElement&&b.top>=0&&b.bottom<=innerHeight;
    },await card.elementHandle());
-   if(n===0){await shot('document-back');await p.goForward();await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();}
+   if(n===0){await shot('document-back');await p.goForward();await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();await edition.waitFor();}
   }
   await p.keyboard.press('Tab');
   assert.ok(await p.locator('.guest-info-grid a[href="#/offer/insurer"]').evaluate(focus));
@@ -208,7 +213,7 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
   await p.goto(base+'/#/');await p.goto(base+'/#/offers');await card.waitFor();
   assert.equal(await card.evaluate(focus),false);
   assert.deepEqual(errors,[]);
-  console.log('PASS guest map and document keyboard continuity',width,height);
+  console.log('PASS guest map and document keyboard continuity + Moscow effective date',width,height);
  }finally{release();await c.close();}
 }));}finally{await browser.close();}
 
