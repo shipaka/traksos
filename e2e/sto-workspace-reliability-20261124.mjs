@@ -76,7 +76,7 @@ const bundled=await build({
     contents:`
       import React,{useState} from 'react';
       import {createRoot} from 'react-dom/client';
-      import {BaseHome,BaseCar,BaseMoney,ServicesList,BookingPage,RequestCard} from './web/src/screens/base.tsx';
+      import {BaseHome,BaseCar,BaseMoney,ServicesList,BookingPage,RequestCard,BaseSetup} from './web/src/screens/base.tsx';
       function TestApp(){
         const [user,setUser]=useState('sto-A');
         const [view,setView]=useState('base');
@@ -86,6 +86,7 @@ const bundled=await build({
         window.__sto.changeView=setView;
         window.__sto.changeBooking=setBookingId;
         if(view==='base')return React.createElement(BaseHome);
+        if(view==='setup')return React.createElement(BaseSetup);
         if(view==='station-car')return React.createElement(BaseCar,{id:bookingId});
         if(view==='money')return React.createElement(BaseMoney);
         if(view==='search')return React.createElement(ServicesList);
@@ -522,6 +523,46 @@ try{
   assert(await page.evaluate(()=>window.__sto.pending.filter(
     x=>x.path==='/api/base/bookings/request-1/respond').length)===1,
     'A lost station response must never be auto-replayed');
+  // #432 / #834-3: verification is independent of map publication, and
+  // a failed GET never turns an existing editor into a new station form.
+  let readCount=await page.evaluate(()=>window.__sto.pending.filter(x=>x.method==='GET'&&x.path==='/api/base').length);
+  const writeCount=await page.evaluate(()=>window.__sto.pending.filter(x=>x.method!=='GET').length);
+  await change('setup');
+  const snapshot=(verification)=>({ ...center('СТО проверка CI'),center:{
+    ...center('СТО проверка CI').center,verification,inn:'',lat:null,lng:null,
+    brands:[],staff:{},conditions:[],closed_days:[],public_map_opt_in:false,
+    public_map_location_verified_at:null
+  }});
+  const readStatus=async data=>{
+    await waitGet('/api/base',++readCount);
+    await answer(await baseIndex(readCount),snapshot(data));
+  };
+  await readStatus('approved');
+  const verification=page.getByRole('region',{name:'Статус проверки СТО'});
+  await verification.getByText('СТО проверена',{exact:true}).waitFor();
+  await page.getByText('Для публикации координаты и адрес въезда должен подтвердить модератор.',{exact:true}).waitFor();
+  const refresh=verification.getByRole('button',{name:'Обновить статус проверки'});
+  const name=page.getByRole('textbox',{name:'Название',exact:true});
+  await name.fill('Несохранённое название CI');
+  await refresh.click();
+  await verification.getByText('Проверяем актуальный статус…',{exact:true}).waitFor();
+  assert(await verification.locator('.pill.good').count()===0,'Old verification shown as current during read');
+  assert(await page.getByRole('button',{name:'Сохранить',exact:true}).isDisabled(),'Save enabled while checking');
+  await waitGet('/api/base',++readCount);
+  await reject(await baseIndex(readCount),'Учебный сбой чтения');
+  await verification.getByText('Не удалось подтвердить актуальный статус проверки',{exact:true}).waitFor();
+  assert(await verification.locator('.pill.good').count()===0,'Old verification shown as current after error');
+  assert(await page.getByRole('button',{name:'Сохранить и пройти проверку',exact:true}).count()===0,'Existing station rendered as new after error');
+  assert(await name.inputValue()==='Несохранённое название CI','Draft lost on failed status read');
+  for(const [width,height,status,label] of [[320,568,'rejected','Проверка СТО не пройдена'],[390,844,'pending','СТО ожидает проверки'],[568,320,'unknown','Статус проверки уточняется'],[1440,900,'approved','СТО проверена']]){
+    await page.setViewportSize({width,height});
+    await refresh.click();
+    await readStatus(status);
+    await verification.getByText(label,{exact:true}).waitFor();
+    assert(await name.inputValue()==='Несохранённое название CI','Status read overwrote the unsaved draft');
+    assert(await verification.locator('.pill.good').count()===(status==='approved'?1:0),'Incorrect verified style');
+  }
+  assert(await page.evaluate(()=>window.__sto.pending.filter(x=>x.method!=='GET').length)===writeCount,'Status reads caused writes');
   assert(jsErrors.length===0,'Browser JavaScript errors: '+jsErrors.join('; '));
   console.log('PASS STO: station + booking + finance + search, session/route isolation, queued responses, retry and no duplicate writes');
 }finally{await browser.close()}
