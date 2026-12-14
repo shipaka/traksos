@@ -91,17 +91,21 @@ function DispatcherSession({scope,onOpenSettings}:{scope:string;onOpenSettings:(
   const [horizontalScroll,setHorizontalScroll]=useState(false);
   useLayoutEffect(()=>{
     const region=scrollRegion.current;
-    if(!region){setCompactRows(false);setHorizontalScroll(false);return;}
+    const wrap=region?.closest<HTMLElement>('.dispatcher-table-wrap');
+    if(!region||!wrap){setCompactRows(false);setHorizontalScroll(false);return;}
     const measure=()=>{
       const style=getComputedStyle(region);
       // Sidebars can leave less than half the viewport for the actual queue.
       // Choose by available content width, not by the device or screen width.
-      const compact=region.getBoundingClientRect().width<872;
+      // The wrapper has no border and does not change size when cards replace the table.
+      // A regular table needs 870px plus the scroll region's two 1px borders.
+      const compact=wrap.getBoundingClientRect().width<872;
       setCompactRows(compact);
       setHorizontalScroll(!compact&&(style.overflowX==='auto'||style.overflowX==='scroll')&&region.scrollWidth>region.clientWidth+1);
     };
     measure();
     const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measure);
+    observer?.observe(wrap);
     observer?.observe(region);
     const table=region.querySelector('table');
     if(table)observer?.observe(table);
