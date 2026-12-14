@@ -19,6 +19,7 @@ import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { OrderDropControl } from './orderDropControl.tsx';
+import { validateWorkResultDraft } from './workOrderResultValidation20261214.ts';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -684,6 +685,14 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
   const [result, setResult] = useState<string>(d.result ?? 'solved');
   const [note, setNote] = useState(d.resultNote ?? '');
+  const {invalidExtras,invalidNote}=validateWorkResultDraft(extras,result,note);
+  const submitting=useRef(false);
+  const sendResult=async()=>{
+    if(busy||submitting.current||invalidExtras||invalidNote)return;
+    submitting.current=true;
+    try{const response=await run(()=>post(`/api/orders/${d.id}/amount`,{extras:cleanExtras,result,note:note||undefined}),'Клиенту отправлено на подтверждение');if(response)await onDone();}
+    finally{submitting.current=false;}
+  };
   const step = (action: string, text: string) => run(() => post(`/api/orders/${d.id}/step`, { action }), text).then((r) => r && onDone());
   // Never offer master-only links to tow drivers, clients, or before actual arrival.
   const techbaseEligible = d.you === 'performer' && me?.roles?.includes('master') &&
@@ -720,6 +729,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
+          <fieldset disabled={busy} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
           <b style={{ fontSize: 14 }}>{isTow ? 'Дополнительные расходы' : 'Расходники и запчасти'}</b>
           {extras.map((x, i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
@@ -740,10 +750,12 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
             ))}
           </div>
           <input className="field" placeholder={isTow ? 'Куда доставили машину или почему не удалось' : 'Что сделали — одной строкой'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
-          <button className="btn" disabled={busy} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/amount`, { extras: cleanExtras, result, note: note || undefined }), 'Клиенту отправлено на подтверждение').then((r) => r && onDone())}>
+          {invalidExtras&&<p role="alert" className="note">Заполните название (от 2 символов) и положительную сумму каждой строки либо удалите лишнюю строку.</p>}
+          {invalidNote&&<p role="alert" className="note">Укажите пояснение результата — не менее 10 символов.</p>}
+          <button className="btn" disabled={busy||invalidExtras||invalidNote} onClick={()=>void sendResult()}>
             {d.status === 'awaiting_confirmation' ? 'Исправить сумму' : 'Отправить клиенту'}
           </button>
+          </fieldset>
         </div>
       )}
 
@@ -924,7 +936,7 @@ function ClientTab({ id, canEdit, historyOnly = false }: { id: string; canEdit: 
   const { busy, run } = useAction();
   const [fix, setFix] = useState(false);
   const [v, setV] = useState({ brand: '', model: '', year: '', axles: '' });
-  if (!card.data) return <Loading error={card.error} />;
+  if (!card.data) return <div className="stack"><Loading error={card.error}/>{card.error&&<button type="button" className="btn ghost small" onClick={()=>void card.reload()}>Повторить загрузку карточки клиента</button>}</div>;
   const c = card.data;
   const veh = c.vehicle;
   if(historyOnly) return <div className="stack trak-vehicle-history-panel">
