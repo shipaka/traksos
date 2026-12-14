@@ -85,7 +85,10 @@ export function TechBaseNavigator({entries,audience}:{entries:readonly Entry[];a
         </div>}
       </div>
       {current&&<section className="stack techbase-tree-reading" aria-label="Чтение выбранного материала">
-        <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);}}>К списку раздела</button>
+        <div className="techbase-tree-path">
+          <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);}}>К списку раздела</button>
+          <a className="btn ghost small" href={techMaterialPath(audience,current.id,current.version)!}>Открыть отдельной страницей</a>
+        </div>
         <TechMaterialVersion key={current.id+'/'+current.version} audience={audience}
           id={current.id} version={current.version} embedded/>
       </section>}

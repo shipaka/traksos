@@ -307,6 +307,11 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>
     </section>}
     <div hidden={view!=='materials'}>
+      {isMaster&&!manualScope&&hasExactTechMaterial(knownDocs,audience)&&<div className="row">
+        <button type="button" className="btn ghost small" aria-pressed={showTree}
+          onClick={()=>setPreferResults(!preferResults)}>{showTree?'Показать список результатов':'Открыть каталог по разделам'}</button>
+      </div>}
+      {showTree&&<TechBaseNavigator key={transferSession} entries={knownDocs} audience={audience}/>}
     <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
       {!isMaster && !unverifiedVehicle && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
         {garageRetrying?'Перечитываем машины из гаража…':vehicleError}
@@ -391,11 +396,6 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
-      {isMaster&&!manualScope&&hasExactTechMaterial(knownDocs,audience)&&<div className="row">
-        <button type="button" className="btn ghost small" aria-pressed={showTree}
-          onClick={()=>setPreferResults(!preferResults)}>{showTree?'Показать список результатов':'Открыть каталог по разделам'}</button>
-      </div>}
-      {showTree&&<TechBaseNavigator key={transferSession} entries={knownDocs} audience={audience}/>}
       {!showTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
