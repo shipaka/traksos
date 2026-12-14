@@ -413,20 +413,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: обрыв цепи; выпуск воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
-          "checks": "Для MUE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль включения передач, клапан выпуска воздуха для нечётных передач MUE (Y37). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3220 и сопряжённые 3221/3223/3225. Сопоставить с клапаном подачи воздуха того же ряда (3120/3122/3124) и 3803/3804/3805, если есть. При нескольких ошибках этой группы проверить общую обратную цепь 380x по схеме; не считать её массой кузова автоматически. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MUE (Y37) на влагу, ослабление контактов и повреждение жил. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи. Сопротивление катушки измерять только по процедуре и допуску её исполнения. Разделить дефект контакта, жгута и катушки. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает засорение выпускного канала; пневматическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at the odd-gear air exhaust. This electrical record does not establish a pneumatic fault.",
-          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
-          "checks": "For MUE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: gear engagement module, odd-gear air exhaust valve MUE (Y37). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3220 status and accompanying 3221/3223/3225. Compare corresponding admission valve (3120/3122/3124) and 3803/3804/3805 if present. For multiple faults in this group check shared return 380x per drawing; do not assume chassis ground. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MUE (Y37) connector for moisture, loose terminals and conductor damage. With power isolated and connectors disconnected per procedure, check continuity of identified circuit. Measure coil resistance only per variant procedure and specification. Distinguish connector, harness and coil. Rescan after correcting confirmed fault. Electrical fault does not prove a blocked exhaust passage; assess pneumatic function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -446,20 +446,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: обрыв цепи; выпуск воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
-          "checks": "Для MGE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль включения передач, клапан выпуска воздуха для чётных передач MGE (Y38). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3221 и сопряжённые 3220/3222/3224. Сопоставить с клапаном подачи воздуха того же ряда (3121/3123/3125) и 3803/3804/3805, если есть. При нескольких ошибках этой группы проверить общую обратную цепь 380x по схеме; не считать её массой кузова автоматически. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MGE (Y38) на влагу, ослабление контактов и повреждение жил. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи. Сопротивление катушки измерять только по процедуре и допуску её исполнения. Разделить дефект контакта, жгута и катушки. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает засорение выпускного канала; пневматическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at the even-gear air exhaust. This electrical record does not establish a pneumatic fault.",
-          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
-          "checks": "For MGE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: gear engagement module, even-gear air exhaust valve MGE (Y38). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3221 status and accompanying 3220/3222/3224. Compare corresponding admission valve (3121/3123/3125) and 3803/3804/3805 if present. For multiple faults in this group check shared return 380x per drawing; do not assume chassis ground. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MGE (Y38) connector for moisture, loose terminals and conductor damage. With power isolated and connectors disconnected per procedure, check continuity of identified circuit. Measure coil resistance only per variant procedure and specification. Distinguish connector, harness and coil. Rescan after correcting confirmed fault. Electrical fault does not prove a blocked exhaust passage; assess pneumatic function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -479,20 +479,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на массу; выпуск воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
-          "checks": "Для MUE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль включения передач, клапан выпуска воздуха для нечётных передач MUE (Y37). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3222 и сопряжённые 3221/3223/3225. Сопоставить с клапаном подачи воздуха того же ряда (3120/3122/3124) и 3803/3804/3805, если есть. При нескольких ошибках этой группы проверить общую обратную цепь 380x по схеме; не считать её массой кузова автоматически. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть жгут MUE (Y37) в точках крепления и у корпуса КПП. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной жилы с массой; отличить дефект жгута от катушки. Не принимать штатную обратную цепь за КЗ. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает засорение выпускного канала; пневматическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at the odd-gear air exhaust. This electrical record does not establish a pneumatic fault.",
-          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
-          "checks": "For MUE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: gear engagement module, odd-gear air exhaust valve MUE (Y37). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3222 status and accompanying 3221/3223/3225. Compare corresponding admission valve (3120/3122/3124) and 3803/3804/3805 if present. For multiple faults in this group check shared return 380x per drawing; do not assume chassis ground. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MUE (Y37) harness at mounting points and near gearbox housing. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; distinguish harness from coil. Do not mistake intended return for a short. Rescan after correcting confirmed fault. Electrical fault does not prove a blocked exhaust passage; assess pneumatic function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -512,20 +512,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на массу; выпуск воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
-          "checks": "Для MGE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль включения передач, клапан выпуска воздуха для чётных передач MGE (Y38). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3223 и сопряжённые 3220/3222/3224. Сопоставить с клапаном подачи воздуха того же ряда (3121/3123/3125) и 3803/3804/3805, если есть. При нескольких ошибках этой группы проверить общую обратную цепь 380x по схеме; не считать её массой кузова автоматически. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть жгут MGE (Y38) в точках крепления и у корпуса КПП. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной жилы с массой; отличить дефект жгута от катушки. Не принимать штатную обратную цепь за КЗ. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает засорение выпускного канала; пневматическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at the even-gear air exhaust. This electrical record does not establish a pneumatic fault.",
-          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
-          "checks": "For MGE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: gear engagement module, even-gear air exhaust valve MGE (Y38). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3223 status and accompanying 3220/3222/3224. Compare corresponding admission valve (3121/3123/3125) and 3803/3804/3805 if present. For multiple faults in this group check shared return 380x per drawing; do not assume chassis ground. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MGE (Y38) harness at mounting points and near gearbox housing. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; distinguish harness from coil. Do not mistake intended return for a short. Rescan after correcting confirmed fault. Electrical fault does not prove a blocked exhaust passage; assess pneumatic function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -545,20 +545,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на плюс; выпуск воздуха для нечётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
-          "checks": "Для MUE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль включения передач, клапан выпуска воздуха для нечётных передач MUE (Y37). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3224 и сопряжённые 3221/3223/3225. Сопоставить с клапаном подачи воздуха того же ряда (3120/3122/3124) и 3803/3804/3805, если есть. При нескольких ошибках этой группы проверить общую обратную цепь 380x по схеме; не считать её массой кузова автоматически. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MUE (Y37) и участки прокладки рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с соседней цепью питания по точной схеме. Не подавать внешний плюс на клапан. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает засорение выпускного канала; пневматическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at the odd-gear air exhaust. This electrical record does not establish a pneumatic fault.",
-          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
-          "checks": "For MUE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: gear engagement module, odd-gear air exhaust valve MUE (Y37). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3224 status and accompanying 3221/3223/3225. Compare corresponding admission valve (3120/3122/3124) and 3803/3804/3805 if present. For multiple faults in this group check shared return 380x per drawing; do not assume chassis ground. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MUE (Y37) connector and routing beside supply circuits. With power isolated and connectors disconnected per procedure, check unintended connection to adjacent supply circuit using exact drawing. Do not apply external positive voltage to valve. Rescan after correcting confirmed fault. Electrical fault does not prove a blocked exhaust passage; assess pneumatic function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -578,20 +578,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на плюс; выпуск воздуха для чётных передач. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "По функциональному делению: модуль включения передач. Место на шасси и контакты не установлены.",
-          "checks": "Для MGE сначала сохранить сопряжённые коды (380x вместе с несколькими клапанами этой группы); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль включения передач, клапан выпуска воздуха для чётных передач MGE (Y38). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3225 и сопряжённые 3220/3222/3224. Сопоставить с клапаном подачи воздуха того же ряда (3121/3123/3125) и 3803/3804/3805, если есть. При нескольких ошибках этой группы проверить общую обратную цепь 380x по схеме; не считать её массой кузова автоматически. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MGE (Y38) и участки прокладки рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с соседней цепью питания по точной схеме. Не подавать внешний плюс на клапан. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает засорение выпускного канала; пневматическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at the even-gear air exhaust. This electrical record does not establish a pneumatic fault.",
-          "location": "Functional group: gear-engagement module. Chassis location and terminals are not established.",
-          "checks": "For MGE, preserve accompanying codes (380x reported alongside several valves in this group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: gear engagement module, even-gear air exhaust valve MGE (Y38). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3225 status and accompanying 3220/3222/3224. Compare corresponding admission valve (3121/3123/3125) and 3803/3804/3805 if present. For multiple faults in this group check shared return 380x per drawing; do not assume chassis ground. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MGE (Y38) connector and routing beside supply circuits. With power isolated and connectors disconnected per procedure, check unintended connection to adjacent supply circuit using exact drawing. Do not apply external positive voltage to valve. Rescan after correcting confirmed fault. Electrical fault does not prove a blocked exhaust passage; assess pneumatic function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -611,20 +611,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: обрыв цепи; модуль выбора передачи · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
-          "checks": "Для MG1 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль выбора передач A90, клапан выбора 1 MG1 (Y33). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3320 и сопряжённые 3321/3323/3325. MG1/MG2 не перечислены в документированной группе 380x; не переносить на них общую обратную цепь других клапанов. При ошибках обоих клапанов проверить общие соединения только по схеме исполнения. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MG1 (Y33) на влагу, ослабление контактов и повреждение жил. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи. Сопротивление катушки измерять только по процедуре и допуску её исполнения. Разделить дефект контакта, жгута и катушки. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает заклинивание механизма выбора передач; механическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at the gear selection module · valve 1. This electrical record does not establish a pneumatic fault.",
-          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
-          "checks": "For MG1, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: A90 gear selection module, selection valve 1 MG1 (Y33). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3320 status and accompanying 3321/3323/3325. MG1/MG2 are not listed in documented group 380x; do not transfer the other valves' shared return to them. If both selection valves have faults, check shared connections only using the variant diagram. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MG1 (Y33) connector for moisture, loose terminals and conductor damage. With power isolated and connectors disconnected per procedure, check continuity of identified circuit. Measure coil resistance only per variant procedure and specification. Distinguish connector, harness and coil. Rescan after correcting confirmed fault. Electrical fault does not prove a jammed gear-selection mechanism; assess mechanical function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -644,20 +644,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: обрыв цепи; модуль выбора передачи · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
-          "checks": "Для MG2 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль выбора передач A90, клапан выбора 2 MG2 (Y34). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3321 и сопряжённые 3320/3322/3324. MG1/MG2 не перечислены в документированной группе 380x; не переносить на них общую обратную цепь других клапанов. При ошибках обоих клапанов проверить общие соединения только по схеме исполнения. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MG2 (Y34) на влагу, ослабление контактов и повреждение жил. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи. Сопротивление катушки измерять только по процедуре и допуску её исполнения. Разделить дефект контакта, жгута и катушки. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает заклинивание механизма выбора передач; механическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at the gear selection module · valve 2. This electrical record does not establish a pneumatic fault.",
-          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
-          "checks": "For MG2, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: A90 gear selection module, selection valve 2 MG2 (Y34). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3321 status and accompanying 3320/3322/3324. MG1/MG2 are not listed in documented group 380x; do not transfer the other valves' shared return to them. If both selection valves have faults, check shared connections only using the variant diagram. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MG2 (Y34) connector for moisture, loose terminals and conductor damage. With power isolated and connectors disconnected per procedure, check continuity of identified circuit. Measure coil resistance only per variant procedure and specification. Distinguish connector, harness and coil. Rescan after correcting confirmed fault. Electrical fault does not prove a jammed gear-selection mechanism; assess mechanical function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -677,20 +677,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на массу; модуль выбора передачи · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
-          "checks": "Для MG1 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль выбора передач A90, клапан выбора 1 MG1 (Y33). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3322 и сопряжённые 3321/3323/3325. MG1/MG2 не перечислены в документированной группе 380x; не переносить на них общую обратную цепь других клапанов. При ошибках обоих клапанов проверить общие соединения только по схеме исполнения. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть жгут MG1 (Y33) в точках крепления и у корпуса КПП. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной жилы с массой; отличить дефект жгута от катушки. Не принимать штатную обратную цепь за КЗ. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает заклинивание механизма выбора передач; механическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at the gear selection module · valve 1. This electrical record does not establish a pneumatic fault.",
-          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
-          "checks": "For MG1, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: A90 gear selection module, selection valve 1 MG1 (Y33). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3322 status and accompanying 3321/3323/3325. MG1/MG2 are not listed in documented group 380x; do not transfer the other valves' shared return to them. If both selection valves have faults, check shared connections only using the variant diagram. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MG1 (Y33) harness at mounting points and near gearbox housing. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; distinguish harness from coil. Do not mistake intended return for a short. Rescan after correcting confirmed fault. Electrical fault does not prove a jammed gear-selection mechanism; assess mechanical function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -710,20 +710,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на массу; модуль выбора передачи · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
-          "checks": "Для MG2 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль выбора передач A90, клапан выбора 2 MG2 (Y34). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3323 и сопряжённые 3320/3322/3324. MG1/MG2 не перечислены в документированной группе 380x; не переносить на них общую обратную цепь других клапанов. При ошибках обоих клапанов проверить общие соединения только по схеме исполнения. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть жгут MG2 (Y34) в точках крепления и у корпуса КПП. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной жилы с массой; отличить дефект жгута от катушки. Не принимать штатную обратную цепь за КЗ. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает заклинивание механизма выбора передач; механическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at the gear selection module · valve 2. This electrical record does not establish a pneumatic fault.",
-          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
-          "checks": "For MG2, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: A90 gear selection module, selection valve 2 MG2 (Y34). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3323 status and accompanying 3320/3322/3324. MG1/MG2 are not listed in documented group 380x; do not transfer the other valves' shared return to them. If both selection valves have faults, check shared connections only using the variant diagram. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MG2 (Y34) harness at mounting points and near gearbox housing. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; distinguish harness from coil. Do not mistake intended return for a short. Rescan after correcting confirmed fault. Electrical fault does not prove a jammed gear-selection mechanism; assess mechanical function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -743,20 +743,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на плюс; модуль выбора передачи · клапан 1. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
-          "checks": "Для MG1 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль выбора передач A90, клапан выбора 1 MG1 (Y33). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3324 и сопряжённые 3321/3323/3325. MG1/MG2 не перечислены в документированной группе 380x; не переносить на них общую обратную цепь других клапанов. При ошибках обоих клапанов проверить общие соединения только по схеме исполнения. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MG1 (Y33) и участки прокладки рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с соседней цепью питания по точной схеме. Не подавать внешний плюс на клапан. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает заклинивание механизма выбора передач; механическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at the gear selection module · valve 1. This electrical record does not establish a pneumatic fault.",
-          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
-          "checks": "For MG1, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: A90 gear selection module, selection valve 1 MG1 (Y33). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3324 status and accompanying 3321/3323/3325. MG1/MG2 are not listed in documented group 380x; do not transfer the other valves' shared return to them. If both selection valves have faults, check shared connections only using the variant diagram. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MG1 (Y33) connector and routing beside supply circuits. With power isolated and connectors disconnected per procedure, check unintended connection to adjacent supply circuit using exact drawing. Do not apply external positive voltage to valve. Rescan after correcting confirmed fault. Electrical fault does not prove a jammed gear-selection mechanism; assess mechanical function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
@@ -776,20 +776,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "GS II сообщает: замыкание на плюс; модуль выбора передачи · клапан 2. Это электрическая запись, а не доказанная неисправность пневматики.",
-          "location": "В исполнении 715.5 / GS7 без GE2 клапан входит в модуль выбора передач A90. Точка на машине и контакты не подтверждены.",
-          "checks": "Для MG2 сначала сохранить сопряжённые коды (ошибки MG1/MG2 отдельно от группы 380x); на безопасно изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Не активировать клапаны для проверки по этому черновику.",
+          "location": "Для 715.5 / GS7 без GE2: модуль выбора передач A90, клапан выбора 2 MG2 (Y34). Идентифицировать установленный узел и его доступный разъём по GF26.20-W-0001MP и схеме конкретной КПП. Точное положение, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт GS, статус 3325 и сопряжённые 3320/3322/3324. MG1/MG2 не перечислены в документированной группе 380x; не переносить на них общую обратную цепь других клапанов. При ошибках обоих клапанов проверить общие соединения только по схеме исполнения. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по инструкции. Осмотреть разъём MG2 (Y34) и участки прокладки рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с соседней цепью питания по точной схеме. Не подавать внешний плюс на клапан. После устранения подтверждённого дефекта повторно считать ошибки. Электрический код не доказывает заклинивание механизма выбора передач; механическую функцию проверять отдельно по OEM. Без принудительной активации и разборки под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — функциональная карта MUE/MGE и MG1/MG2 с матрицей кодов; gsii-7155-return-groups.svg — различие групп обратной цепи. Не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at the gear selection module · valve 2. This electrical record does not establish a pneumatic fault.",
-          "location": "In 715.5 / GS7 excluding GE2, this valve is part of the A90 gear-selection module. No chassis location or connector terminal is established.",
-          "checks": "For MG2, preserve accompanying codes (MG1/MG2 codes independently from the 380x group); with the vehicle safely isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Do not actuate valves based on this draft.",
+          "location": "For 715.5 / GS7 excluding GE2: A90 gear selection module, selection valve 2 MG2 (Y34). Identify fitted assembly and accessible connector using GF26.20-W-0001MP and variant diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full GS scan, 3325 status and accompanying 3320/3322/3324. MG1/MG2 are not listed in documented group 380x; do not transfer the other valves' shared return to them. If both selection valves have faults, check shared connections only using the variant diagram. Secure vehicle, prevent movement and isolate energy per approved procedure. Inspect MG2 (Y34) connector and routing beside supply circuits. With power isolated and connectors disconnected per procedure, check unintended connection to adjacent supply circuit using exact drawing. Do not apply external positive voltage to valve. Rescan after correcting confirmed fault. Electrical fault does not prove a jammed gear-selection mechanism; assess mechanical function separately per OEM. No forced actuation or disassembly under pressure.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-exhaust-selection-diagnostic.svg — conceptual MUE/MGE and MG1/MG2 code matrix; gsii-7155-return-groups.svg — return-group distinction. Not installation or pinout drawings."
         }
       }
     },
