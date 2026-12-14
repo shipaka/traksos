@@ -19,6 +19,7 @@ import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { OrderDropControl } from './orderDropControl.tsx';
+import { validateWorkResultDraft, workDraftStage, visibleWorkDraft, workRecoveryKey, readWorkRecovery, writeWorkRecovery, clearWorkRecovery, makeWorkRecovery, matchesWorkRecovery, type WorkRecovery, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -132,6 +133,109 @@ function OrderForSession({id,initialTab,userId}:{
     retryOrderIntent.current={button,handoff:active===button||active===document.body};
     void o.reload();
   };
+  const [workDraft,setWorkDraft]=useState<ScopedWorkDraft|null>(null);
+  const [workPhase,setWorkPhase]=useState<'initializing'|'idle'|'sending'|'checking'|'unknown'>('initializing');
+  const [workNotice,setWorkNotice]=useState('');
+  const workAttempt=useRef<WorkRecovery|null>(null);
+  const workKey=useRef<string|null>(null);
+  const workSendLock=useRef(false);
+  const workMounted=useRef(false);
+  const workSessionCurrent=(session:string|null)=>workMounted.current&&getToken()===session;
+  const initializeWorkRecovery=async(session:string|null)=>{
+    if(!session||!workSessionCurrent(session))return false;
+    try{
+      const key=await workRecoveryKey(session,userId,id);
+      if(!workSessionCurrent(session))return false;
+      const marker=readWorkRecovery(sessionStorage,key);
+      workKey.current=key;workAttempt.current=marker;
+      setWorkPhase(marker?'unknown':'idle');
+      setWorkNotice(marker?'Есть неподтверждённая отправка результата. Сверьте заявку; повторная отправка заблокирована.':'');
+      return true;
+    }catch{
+      if(workSessionCurrent(session)){
+        workKey.current=null;setWorkPhase('unknown');
+        setWorkNotice('Не удалось проверить сохранённую метку отправки. Отправка заблокирована; повторите сверку.');
+      }
+      return false;
+    }
+  };
+  useEffect(()=>{
+    workMounted.current=true;
+    void initializeWorkRecovery(getToken());
+    return()=>{workMounted.current=false;};
+  },[id,userId]);
+  const stage=workDraftStage(o.data,id);
+  const activeWorkDraft=visibleWorkDraft(workDraft,stage);
+  useEffect(()=>{
+    // Pending reads unmount private panels; keep the draft hidden until an
+    // authorized same-stage response arrives. Failed reads discard it.
+    if(o.error||o.data)setWorkDraft(old=>visibleWorkDraft(old,stage));
+  },[o.error,o.data,stage]);
+  const changeWorkDraft=(fields:WorkResultFields)=>{
+    if(stage&&workPhase==='idle'&&!workSendLock.current&&!workAttempt.current)setWorkDraft({...fields,stage});
+  };
+  // Persist only an opaque recovery marker before the write. A reload in this
+  // tab must never silently turn an unresolved write into a fresh submission.
+  const readWorkResult=async(session:string|null)=>{
+    if(!session||!workSessionCurrent(session))return;
+    setWorkPhase('checking');
+    let matches=false;
+    const marker=workAttempt.current,key=workKey.current;
+    try{
+      const latest=await get(`/api/orders/${id}`);
+      matches=!!marker&&await matchesWorkRecovery(latest,id,session,marker);
+    }catch{/* Failed reads prove nothing about the previous write. */}
+    if(!workSessionCurrent(session))return;
+    await o.reload();
+    if(!workSessionCurrent(session))return;
+    if(matches&&marker&&key){
+      try{
+        clearWorkRecovery(sessionStorage,key,marker);
+        workAttempt.current=null;setWorkDraft(null);setWorkPhase('idle');
+        setWorkNotice('Текущий результат и строки расходов подтверждены чтением заявки.');
+        return;
+      }catch{/* Do not unlock while the persisted marker cannot be cleared safely. */}
+    }
+    setWorkPhase('unknown');
+    setWorkNotice('Результат отправки не подтверждён или метка не снята. Не отправляйте сумму повторно. Сверьте заявку ещё раз; если данные не совпадают, обратитесь в поддержку.');
+  };
+  const retryWorkResult=async()=>{
+    if(workSendLock.current||workPhase!=='unknown'||o.data?.id!==id||o.data?.you!=='performer')return;
+    const session=getToken();
+    workSendLock.current=true;
+    try{
+      if(!workKey.current&&!await initializeWorkRecovery(session))return;
+      if(workAttempt.current)await readWorkResult(session);
+    }finally{workSendLock.current=false;}
+  };
+  const sendWorkResult=async(fields:WorkResultFields)=>{
+    if(!stage||workPhase!=='idle'||workSendLock.current||workAttempt.current||!workKey.current)return;
+    const validation=validateWorkResultDraft(fields.extras,fields.result,fields.note);
+    if(validation.invalidExtras||validation.invalidNote)return;
+    const session=getToken(),key=workKey.current;
+    if(!session||!workSessionCurrent(session))return;
+    const extras=fields.extras.map(x=>({name:x.name.trim(),amount:x.amount}));
+    workSendLock.current=true;setWorkPhase('sending');setWorkNotice('');
+    try{
+      try{
+        // The existing server preserves the saved note when it is omitted.
+        const marker=await makeWorkRecovery(session,{extras,result:fields.result,note:fields.note||o.data?.resultNote||''});
+        if(!workSessionCurrent(session))return;
+        writeWorkRecovery(sessionStorage,key,marker);
+        workAttempt.current=marker;
+      }catch{
+        if(workSessionCurrent(session)){
+          workKey.current=null;setWorkPhase('unknown');
+          setWorkNotice('Не удалось сохранить метку восстановления. Сумма не отправлена. Повторите сверку.');
+        }
+        return;
+      }
+      if(!workSessionCurrent(session))return;
+      try{await post(`/api/orders/${id}/amount`,{extras,result:fields.result,note:fields.note||undefined});}
+      catch{/* An uncertain response does not authorize another POST. */}
+      await readWorkResult(session);
+    }finally{workSendLock.current=false;}
+  };
   const [confirmation,setConfirmation]=useState(emptyConfirmation);
   const [emergency,setEmergency]=useState(emptyEmergency);
   const [decisionNotice,setDecisionNotice]=useState('');
@@ -212,6 +316,7 @@ function OrderForSession({id,initialTab,userId}:{
     {cancelDraft.phase==='checking'&&<p role="status">Сверяем состояние заявки с сервером.</p>}
     {cancelDraft.phase==='unknown'&&<p role="status">Отмена не подтверждена. Повторите только загрузку заявки.</p>}
     {departure==='uncertain'&&<p role="status">Проверяем, сохранилась ли отметка выезда. Не повторяйте её без проверки.</p>}
+    {workPhase!=='idle'&&<p role="status">Результат отправки проверяется. Повторите только загрузку заявки.</p>}
     <Loading error={o.error}/>{(o.error||retryOrderIntent.current)&&<button type="button" className="btn ghost small"
       ref={retryOrderButton} aria-disabled={o.loading} onClick={retryOrder}>Повторить загрузку заявки</button>}</main>;
   const d = o.data;
@@ -233,6 +338,10 @@ function OrderForSession({id,initialTab,userId}:{
       </div>
 
       {decisionNotice&&<p role="status" className="note">{decisionNotice}</p>}
+      {isPerformer&&(workPhase!=='idle'||workNotice)&&<section className="card stack" aria-label="Сверка результата работы">
+        <p role="status">{workPhase==='initializing'?'Проверяем наличие незавершённой отправки…':workPhase==='sending'?'Отправляем результат…':workPhase==='checking'?'Сверяем сохранённый результат…':workNotice}</p>
+        {workPhase==='unknown'&&<button type="button" className="btn ghost" onClick={()=>void retryWorkResult()}>Повторить сверку результата</button>}
+      </section>}
       {cancelDraftNotice&&<p role="status" className="note">{cancelDraftNotice}</p>}
       {completedClientPayment&&<section aria-labelledby="closed-work-payment" className="stack">
         <h2 id="closed-work-payment">Оплата завершённой заявки</h2>
@@ -332,7 +441,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
-      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />}</section>}
+      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} draft={activeWorkDraft} onDraftChange={changeWorkDraft} workSending={workPhase!=='idle'} onSend={sendWorkResult} />}</section>}
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
 
@@ -670,18 +779,25 @@ function MasterTechbaseShortcut() {
     <span>ТехБаза</span>
   </a>;
 }
-function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
+function PerformerActions({d,onDone,draft,onDraftChange,workSending,onSend}:{d:any;onDone:()=>void;draft:ScopedWorkDraft|null;onDraftChange:(fields:WorkResultFields)=>void;workSending:boolean;onSend:(fields:WorkResultFields)=>Promise<void>}) {
   const { me } = useMe();
   const { busy, run } = useAction();
   const isTow = d.service === 'tow';
-  const [extras, setExtras] = useState<{ name: string; amount: number | null }[]>(d.bill?.extras ?? []);
+  const current:WorkResultFields=draft??{extras:d.bill?.extras??[],result:d.result??'solved',note:d.resultNote??''};
+  const {extras,result,note}=current;
+  const setExtras=(value:WorkResultFields['extras'])=>onDraftChange({...current,extras:value});
+  const setResult=(value:string)=>onDraftChange({...current,result:value});
+  const setNote=(value:string)=>onDraftChange({...current,note:value});
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
   const cleanExtras = extras.filter((x) => x.name.trim().length >= 2 && (x.amount ?? 0) > 0).map((x) => ({ name: x.name.trim(), amount: x.amount as number }));
   const bill = liveBill(d, now, cleanExtras);
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
-  const [result, setResult] = useState<string>(d.result ?? 'solved');
-  const [note, setNote] = useState(d.resultNote ?? '');
+  const {invalidExtras,invalidNote}=validateWorkResultDraft(extras,result,note);
+  const sendResult=()=>{
+    if(busy||workSending||invalidExtras||invalidNote)return;
+    void onSend(current);
+  };
   const step = (action: string, text: string) => run(() => post(`/api/orders/${d.id}/step`, { action }), text).then((r) => r && onDone());
   // Never offer master-only links to tow drivers, clients, or before actual arrival.
   const techbaseEligible = d.you === 'performer' && me?.roles?.includes('master') &&
@@ -719,6 +835,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
+          <fieldset disabled={busy||workSending} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
           <b style={{ fontSize: 14 }}>{isTow ? 'Дополнительные расходы' : 'Расходники и запчасти'}</b>
           {extras.map((x, i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
@@ -739,14 +856,16 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
             ))}
           </div>
           <input className="field" placeholder={isTow ? 'Куда доставили машину или почему не удалось' : 'Что сделали — одной строкой'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
-          <button className="btn" disabled={busy} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/amount`, { extras: cleanExtras, result, note: note || undefined }), 'Клиенту отправлено на подтверждение').then((r) => r && onDone())}>
+          {invalidExtras&&<p role="alert" className="note">Заполните название (от 2 символов) и положительную сумму каждой строки либо удалите лишнюю строку.</p>}
+          {invalidNote&&<p role="alert" className="note">Укажите пояснение результата — не менее 10 символов.</p>}
+          <button className="btn" disabled={busy||workSending||invalidExtras||invalidNote} onClick={sendResult}>
             {d.status === 'awaiting_confirmation' ? 'Исправить сумму' : 'Отправить клиенту'}
           </button>
+          </fieldset>
         </div>
       )}
 
-      {d.status==='awaiting_confirmation' && !d.unilateralClosure && <EmergencyClose d={d} onDone={onDone} />}
+      {d.status==='awaiting_confirmation' && !d.unilateralClosure && !workSending && <EmergencyClose d={d} onDone={onDone} />}
       {['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <ClientRefuses d={d} onDone={onDone} />}
       {['accepted', 'en_route'].includes(d.status) && <OrderDropControl orderId={d.id} unavailable={busy}/>}
     </div>
@@ -923,7 +1042,7 @@ function ClientTab({ id, canEdit, historyOnly = false }: { id: string; canEdit: 
   const { busy, run } = useAction();
   const [fix, setFix] = useState(false);
   const [v, setV] = useState({ brand: '', model: '', year: '', axles: '' });
-  if (!card.data) return <Loading error={card.error} />;
+  if (!card.data) return <div className="stack"><Loading error={card.error}/>{card.error&&<button type="button" className="btn ghost small" onClick={()=>void card.reload()}>Повторить загрузку карточки клиента</button>}</div>;
   const c = card.data;
   const veh = c.vehicle;
   if(historyOnly) return <div className="stack trak-vehicle-history-panel">
