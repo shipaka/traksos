@@ -2,6 +2,7 @@ import {useId,useRef,useState} from 'react';
 import {ApiError,get,post} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {techMaterialPath} from './techMaterialVersion.tsx';
+import {TechBaseDtc} from './techBaseDtc.tsx';
 
 type MaterialRef={id:string;version:string;title:string;system:string};
 type ContextResponse={id:string;context:{make:string;model:string;year:number}|null;materials:MaterialRef[]};
@@ -15,6 +16,8 @@ export function OrderTechBaseContext({orderId}:{orderId:string}){
  </section>;
 }
 function ReadContext({orderId}:{orderId:string}){
+ const [codesOpen,setCodesOpen]=useState(false);
+ const codesId=useId();
  const read=usePrivateRead(async()=>{
    try{
      const r=await get<ContextResponse>('/api/techbase/orders/'+encodeURIComponent(orderId)+'/materials');
@@ -37,6 +40,12 @@ function ReadContext({orderId}:{orderId:string}){
      :!r?.context?<p role="status">В заявке не подтверждены марка, модель и год. Можно открыть общий справочник.</p>
      :<><b>{r.context.make} · {r.context.model} · {r.context.year}</b>
        <span className="note">Справка по модели. Совместимость по VIN и ЭБУ не подтверждается этим подбором.</span>
+       <button type="button" className="btn ghost small" aria-expanded={codesOpen} aria-controls={codesId}
+         onClick={()=>setCodesOpen(open=>!open)}>{codesOpen?'Скрыть поиск кода':'Найти код по машине из заявки'}</button>
+       <div id={codesId} hidden={!codesOpen}>{codesOpen&&
+         <TechBaseDtc key={JSON.stringify([orderId,r.context.make,r.context.model,r.context.year])} audience="master"
+           initialMake={r.context.make} initialModel={r.context.model} initialYear={r.context.year} fixedOrderVehicle />}
+       </div>
        {r.materials.length?r.materials.map(m=><a className="linkrow" key={m.id+':'+m.version}
          href={techMaterialPath('master',m.id,m.version)!}>{m.title} · {m.system} · {m.version} →</a>)
          : <><p role="status">Нет подтверждённых материалов для этой машины и вида работы.</p>
