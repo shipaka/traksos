@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="442" viewBox="0 0 320 442" role="img" aria-labelledby="t d">
+<title id="t">АБИТ M240, редакционная навигация</title><desc id="d">Выберите формат, узел и точный код. Это указатель, не схема подключения.</desc>
+<rect width="320" height="442" rx="14" fill="#0c1a28"/>
+<g font-family="sans-serif">
+<text x="18" y="33" font-size="19" fill="#f3f8ff">АБИТ M240 · AEC 07.05.119</text>
+<rect x="14" y="56" width="292" height="56" rx="10" fill="#162d42" stroke="#597390"/><text x="26" y="78" fill="#f3f8ff" font-size="16">1. Выберите формат</text><text x="26" y="98" fill="#c6d7eb" font-size="13.5">268 SPN/FMI · 32 ламповых</text>
+<rect x="14" y="134" width="292" height="56" rx="10" fill="#162d42" stroke="#597390"/><text x="26" y="156" fill="#f3f8ff" font-size="16">2. Найдите раздел и узел</text><text x="26" y="176" fill="#c6d7eb" font-size="13.5">11 рубрик без перебора кода</text>
+<rect x="14" y="212" width="292" height="56" rx="10" fill="#162d42" stroke="#597390"/><text x="26" y="234" fill="#f3f8ff" font-size="16">3. Откройте точную карточку</text><text x="26" y="254" fill="#c6d7eb" font-size="13.5">Русский ответ + страница источника</text>
+<rect x="14" y="290" width="292" height="56" rx="10" fill="#162d42" stroke="#597390"/><text x="26" y="312" fill="#f3f8ff" font-size="16">6 ключей на модерации</text><text x="26" y="332" fill="#c6d7eb" font-size="13.5">Без замены похожим кодом</text>
+<text x="18" y="395" fill="#c6d7eb" font-size="14">Нет привязки к автомобилю.</text><text x="18" y="417" fill="#c6d7eb" font-size="14">Иллюстрация навигации, не схема.</text>
+</g></svg>
