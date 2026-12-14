@@ -123,6 +123,19 @@ try{
      for(const selector of ['.dispatcher-table-wrap','.dispatcher-table-scroll','.dispatcher-table']){
       const p=e.querySelector(selector);if(p)info[selector]=describe(p);
      }
+     // A contained table does not rule out document overflow from the shell.
+     info.body={client:document.body.clientWidth,scroll:document.body.scrollWidth};
+     info.outside=Array.from(document.querySelectorAll('body *')).flatMap(el=>{
+       const r=el.getBoundingClientRect();
+       if(r.width<=0||r.right<=root.clientWidth+.5)return [];
+       const s=getComputedStyle(el);
+       return [{tag:el.tagName,cls:el.getAttribute('class')?.slice(0,100),right:r.right,
+        width:r.width,position:s.position,overflow:s.overflowX,parent:el.parentElement?.getAttribute('class')?.slice(0,90)}];
+     }).sort((a,b)=>b.right-a.right).slice(0,20);
+     info.spilling=Array.from(e.querySelectorAll('*')).flatMap(el=>{
+       if(!(el instanceof HTMLElement)||el.clientWidth<1||el.scrollWidth<=el.clientWidth+1)return [];
+       return [{tag:el.tagName,cls:el.getAttribute('class'),right:el.getBoundingClientRect().right,client:el.clientWidth,scroll:el.scrollWidth}];
+     }).slice(0,20);
      return info;
     });
     console.error('Dispatcher measured content track and viewport',JSON.stringify(panels));
