@@ -1386,7 +1386,7 @@ html.traksos-native .guest-app .tr-native-welcome-actions{
 html.traksos-native .guest-app .tr-native-welcome-actions a{
   display:flex;justify-content:center;align-items:center;text-align:center;
   box-sizing:border-box;min-width:0;min-height:52px;padding:8px;border-radius:13px;
-  white-space:normal;overflow-wrap:anywhere;word-break:normal;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
   text-decoration:none;font-size:13px;font-weight:850;line-height:1.2;
   border:1px solid #d9a457;color:#20180d;
   background:linear-gradient(145deg,#f1bb67,#d99135);
@@ -1424,7 +1424,9 @@ html.traksos-native .guest-app .tr-native-welcome-services>summary>span{
 html.traksos-native .guest-app .tr-native-welcome-services[open]>summary{
   border-bottom:1px solid #476773
 }
-html.traksos-native .guest-app .tr-native-welcome-services[open]>summary>span>span{
+html.traksos-native .guest-app .tr-native-welcome-services:not([open]) .tr-native-services-hide,
+html.traksos-native .guest-app .tr-native-welcome-services[open] .tr-native-services-show{display:none!important}
+html.traksos-native .guest-app .tr-native-welcome-services[open] .tr-native-services-arrow{
   display:inline-block;transform:rotate(180deg)
 }
 html.traksos-native .guest-app .tr-native-welcome-service-list{
@@ -1432,26 +1434,28 @@ html.traksos-native .guest-app .tr-native-welcome-service-list{
   gap:7px;padding:9px;
 }
 html.traksos-native .guest-app .tr-native-welcome-service-list>a.public-service-tile{
-  box-sizing:border-box;position:relative;display:flex!important;
-  align-items:center;justify-content:flex-start;flex-direction:row!important;
-  gap:8px;min-height:59px!important;min-width:0;
+  box-sizing:border-box;position:relative;display:grid!important;
+  grid-template-columns:25px minmax(0,1fr) 12px!important;
+  align-items:center;justify-content:stretch;gap:8px;min-height:59px!important;min-width:0!important;
   border:1px solid #456474!important;border-radius:11px!important;
   padding:8px!important;text-align:left!important;
   background:#142f3e!important;color:#f6f8f9!important;
   text-decoration:none;touch-action:manipulation;
 }
 html.traksos-native .guest-app .tr-native-welcome-service-list .public-service-icon{
-  display:grid;place-items:center;flex:0 0 25px;
-  width:25px;height:25px;color:#e8ad51
+  display:grid!important;place-items:center;position:static!important;
+  width:25px!important;min-width:0!important;max-width:25px!important;height:25px!important;color:#e8ad51
 }
 html.traksos-native .guest-app .tr-native-welcome-service-list .public-service-icon svg{
   width:24px;height:24px
 }
 html.traksos-native .guest-app .tr-native-welcome-service-list strong{
-  min-width:0;flex:1;font-size:12px;line-height:1.25;overflow-wrap:anywhere
+  display:block!important;position:static!important;width:auto!important;min-width:0!important;
+  font-size:12px;line-height:1.25;overflow-wrap:anywhere
 }
 html.traksos-native .guest-app .tr-native-welcome-service-list>a>span:last-child{
-  color:#e8ad51;font-size:18px
+  display:block!important;position:static!important;width:12px!important;min-width:0!important;max-width:12px!important;
+  text-align:center;color:#e8ad51;font-size:18px
 }
 html.traksos-native .guest-app .tr-native-welcome-partner{
   display:flex;align-items:center;justify-content:space-between;
@@ -1470,14 +1474,19 @@ html.traksos-native .guest-app .auth-desktop-layout:not(.tr-auth-panel){
   from{opacity:.65;transform:translateY(12px)}
   to{opacity:1;transform:translateY(0)}
 }
-@media(max-width:350px){
-  /* On genuine 320px APK windows, the 17-letter register label cannot fit
-     half a card without spilling into the neighbouring login button.
-     Stacking only at this width keeps full readable words and 52px targets;
-     360+ preserves the owner-approved side-by-side buttons. */
+@media(max-width:430px){
+  /* A single service column gives the actual label a readable track. */
+  html.traksos-native .guest-app .tr-native-welcome-service-list{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+@media(max-width:400px){
+  /* Keep the whole registration word and a 52px touch target at 320–390px. */
   html.traksos-native .guest-app .tr-native-welcome-actions{
     grid-template-columns:minmax(0,1fr);
   }
+}
+@media(max-width:350px){
   html.traksos-native .guest-app .tr-native-welcome{padding:9px!important;gap:9px!important}
   html.traksos-native .guest-app .tr-native-welcome-stage{padding:12px!important}
   html.traksos-native .guest-app .tr-native-welcome-photo{height:130px}
