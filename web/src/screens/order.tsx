@@ -19,7 +19,7 @@ import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { OrderDropControl } from './orderDropControl.tsx';
-import { validateWorkResultDraft } from './workOrderResultValidation20261214.ts';
+import { validateWorkResultDraft, workDraftStage, visibleWorkDraft, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -131,6 +131,30 @@ function OrderForSession({id,initialTab,userId}:{
     const button=retryOrderButton.current,active=document.activeElement;
     retryOrderIntent.current={button,handoff:active===button||active===document.body};
     void o.reload();
+  };
+  const [workDraft,setWorkDraft]=useState<ScopedWorkDraft|null>(null);
+  const [workSending,setWorkSending]=useState(false);
+  const workSendLock=useRef(false);
+  const {run:runWorkResult}=useAction();
+  const stage=workDraftStage(o.data,id);
+  const activeWorkDraft=visibleWorkDraft(workDraft,stage);
+  useEffect(()=>{
+    // Pending reads unmount private panels; keep the draft hidden until an
+    // authorized same-stage response arrives. Failed reads discard it.
+    if(o.error||o.data)setWorkDraft(old=>visibleWorkDraft(old,stage));
+  },[o.error,o.data,stage]);
+  const changeWorkDraft=(fields:WorkResultFields)=>{
+    if(stage&&!workSendLock.current)setWorkDraft({...fields,stage});
+  };
+  const sendWorkResult=async(fields:WorkResultFields)=>{
+    if(!stage||workSendLock.current)return;
+    const validation=validateWorkResultDraft(fields.extras,fields.result,fields.note);
+    if(validation.invalidExtras||validation.invalidNote)return;
+    workSendLock.current=true;setWorkSending(true);
+    try{
+      const response=await runWorkResult(()=>post(`/api/orders/${id}/amount`,{extras:fields.extras.map(x=>({name:x.name.trim(),amount:x.amount})),result:fields.result,note:fields.note||undefined}),'Клиенту отправлено на подтверждение');
+      if(response){setWorkDraft(null);await o.reload();}
+    }finally{workSendLock.current=false;setWorkSending(false);}
   };
   const [confirmation,setConfirmation]=useState(emptyConfirmation);
   const [emergency,setEmergency]=useState(emptyEmergency);
@@ -332,7 +356,7 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
-      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />}</section>}
+      {isPerformer && <section id="order-performer-actions">{isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} draft={activeWorkDraft} onDraftChange={changeWorkDraft} workSending={workSending} onSend={sendWorkResult} />}</section>}
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
 
@@ -673,25 +697,24 @@ function MasterTechbaseShortcut() {
     <span>ТехБаза</span>
   </a>;
 }
-function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
+function PerformerActions({d,onDone,draft,onDraftChange,workSending,onSend}:{d:any;onDone:()=>void;draft:ScopedWorkDraft|null;onDraftChange:(fields:WorkResultFields)=>void;workSending:boolean;onSend:(fields:WorkResultFields)=>Promise<void>}) {
   const { me } = useMe();
   const { busy, run } = useAction();
   const isTow = d.service === 'tow';
-  const [extras, setExtras] = useState<{ name: string; amount: number | null }[]>(d.bill?.extras ?? []);
+  const current:WorkResultFields=draft??{extras:d.bill?.extras??[],result:d.result??'solved',note:d.resultNote??''};
+  const {extras,result,note}=current;
+  const setExtras=(value:WorkResultFields['extras'])=>onDraftChange({...current,extras:value});
+  const setResult=(value:string)=>onDraftChange({...current,result:value});
+  const setNote=(value:string)=>onDraftChange({...current,note:value});
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
   const cleanExtras = extras.filter((x) => x.name.trim().length >= 2 && (x.amount ?? 0) > 0).map((x) => ({ name: x.name.trim(), amount: x.amount as number }));
   const bill = liveBill(d, now, cleanExtras);
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
-  const [result, setResult] = useState<string>(d.result ?? 'solved');
-  const [note, setNote] = useState(d.resultNote ?? '');
   const {invalidExtras,invalidNote}=validateWorkResultDraft(extras,result,note);
-  const submitting=useRef(false);
-  const sendResult=async()=>{
-    if(busy||submitting.current||invalidExtras||invalidNote)return;
-    submitting.current=true;
-    try{const response=await run(()=>post(`/api/orders/${d.id}/amount`,{extras:cleanExtras,result,note:note||undefined}),'Клиенту отправлено на подтверждение');if(response)await onDone();}
-    finally{submitting.current=false;}
+  const sendResult=()=>{
+    if(busy||workSending||invalidExtras||invalidNote)return;
+    void onSend(current);
   };
   const step = (action: string, text: string) => run(() => post(`/api/orders/${d.id}/step`, { action }), text).then((r) => r && onDone());
   // Never offer master-only links to tow drivers, clients, or before actual arrival.
@@ -729,7 +752,8 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
-          <fieldset disabled={busy} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
+          {workSending&&<p role="status">Отправляем результат и обновляем заявку…</p>}
+          <fieldset disabled={busy||workSending} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>
           <b style={{ fontSize: 14 }}>{isTow ? 'Дополнительные расходы' : 'Расходники и запчасти'}</b>
           {extras.map((x, i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
@@ -752,7 +776,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
           <input className="field" placeholder={isTow ? 'Куда доставили машину или почему не удалось' : 'Что сделали — одной строкой'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
           {invalidExtras&&<p role="alert" className="note">Заполните название (от 2 символов) и положительную сумму каждой строки либо удалите лишнюю строку.</p>}
           {invalidNote&&<p role="alert" className="note">Укажите пояснение результата — не менее 10 символов.</p>}
-          <button className="btn" disabled={busy||invalidExtras||invalidNote} onClick={()=>void sendResult()}>
+          <button className="btn" disabled={busy||workSending||invalidExtras||invalidNote} onClick={sendResult}>
             {d.status === 'awaiting_confirmation' ? 'Исправить сумму' : 'Отправить клиенту'}
           </button>
           </fieldset>
