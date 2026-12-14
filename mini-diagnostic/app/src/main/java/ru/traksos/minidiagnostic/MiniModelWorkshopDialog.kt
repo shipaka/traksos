@@ -19,6 +19,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         MiniModelCoverageIndex.forTruck(maker,model) else null}
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
     var showParameters by remember{mutableStateOf(false)}
+    var showMazServerMaterial by remember(kind,maker,model){mutableStateOf(false)}
     var showModelSources by remember(kind,maker,model){mutableStateOf(false)}
     var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
     var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
@@ -46,6 +47,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var technicalSection by remember{mutableStateOf<MiniTechnicalSection?>(null)}
     fun resetFamily(){chosen=null;selected=null;technicalSection=null;codeQuery="";page=0;familyPage=0}
     fun backToFamilies(){chosen=null;selected=null;technicalSection=null;codeQuery="";page=0}
+    if(showMazServerMaterial){
+        MiniServerMaterialScreen{showMazServerMaterial=false}
+        return
+    }
     if(importParameters){
         MiniJ1939ParameterDialog{importParameters=false}
         return
@@ -295,6 +300,12 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 }
                 if(maker=="МАЗ"&&model!=null&&system!=TruckSystem.UNKNOWN){
                     MazCandidateLookupContent(maker,model,system)
+                }
+                if(BuildConfig.MINI_PILOT_BUILD && kind==VehicleKind.TRUCK && maker=="МАЗ"){
+                    OutlinedButton(onClick={showMazServerMaterial=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text("ДЧ8167-1 · давление контуров · без кода")
+                    }
+                    Text("Серверная карточка · пилот · требуется подписка и профессиональный доступ. Применимость проверяется по установленному блоку.",style=MaterialTheme.typography.bodySmall)
                 }
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
                 if(modelBrowsing){
