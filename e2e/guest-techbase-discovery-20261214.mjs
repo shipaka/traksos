@@ -39,7 +39,12 @@ try{
     await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
     assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
     assert.equal(await card.getByRole('link').count(),0);
-    await card.screenshot({path:shots+'/'+width+'-public-card.png'});
+    const heading=card.getByRole('heading',{name:/Isuzu N-Series.*NOx/});
+    await heading.scrollIntoViewIfNeeded();
+    assert.equal(await heading.evaluate(el=>{
+      const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),true,'card title must be visible and not clipped or covered');
+    await p.screenshot({path:shots+'/'+width+'-public-card.png',fullPage:true});
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
    };
    await company();

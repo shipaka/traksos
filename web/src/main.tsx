@@ -714,7 +714,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     return () => media.removeEventListener('change', sync);
   }, []);
   const isAuthEntry = !me && ['login', 'register', 'join', 'reset', 'activate'].includes(route[0] ?? '');
-  const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore';
+  const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore' && !(route.length === 2 && route[1] === 'tech');
   // One coherent public menu. The full catalogue, fees and learning remain
   // accessible after login instead of exposing legacy guest detail screens.
   const guestServiceLinks = [

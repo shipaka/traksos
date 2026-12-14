@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../api.ts';
+import './publicTechBase.css';
 
 type Summary = { id: string; version: string; title: string; system: string; codes: string[] };
 type Card = Summary & {
@@ -47,11 +48,11 @@ export function PublicTechBase() {
     setSelected(null); setCard(null); setList(null); setListError(false); setQuery({ value: value.trim() });
   }
 
-  return <section className="card stack" aria-labelledby="public-techbase-title" style={{ maxWidth: '54rem', margin: '1rem auto', overflowWrap: 'anywhere' }}>
+  return <section className="card public-techbase" aria-labelledby="public-techbase-title">
     <a href="#/">На главную</a>
     <h1 id="public-techbase-title">ТехБаза TrakSOS</h1>
     <p>Открытые карточки пилота можно читать без аккаунта. Рабочие материалы и заявки доступны отдельно.</p>
-    <form className="stack" onSubmit={event => { event.preventDefault(); search(input); }}>
+    <form className="public-techbase-search" onSubmit={event => { event.preventDefault(); search(input); }}>
       <label htmlFor="public-techbase-query">Марка, модель или код ошибки</label>
       <input id="public-techbase-query" type="search" maxLength={100} value={input} onChange={event => setInput(event.target.value)} />
       <button className="btn" type="submit">Найти</button>
@@ -64,15 +65,15 @@ export function PublicTechBase() {
       </li>)}</ul>}
     {selected && (cardError ? <p role="alert">Не удалось открыть именно эту версию карточки. Попробуйте ещё раз.</p>
       : !card ? <p role="status">Открываем карточку…</p>
-      : <article className="stack" aria-labelledby="public-techbase-card-title">
+      : <article className="public-techbase-detail" aria-labelledby="public-techbase-card-title">
         <h2 id="public-techbase-card-title" ref={detailTitle} tabIndex={-1}>{card.title}</h2>
         <p>{card.system} · {card.version}</p>
         <p>{card.applicability}</p>
-        <h3>Что означает код</h3><p>{card.description}</p>
-        <h3>Где находится</h3><p>{card.location}</p>
-        <h3>Что проверить сначала</h3><p>{card.firstChecks}</p>
-        <figure className="card stack">
-          <figcaption>{card.illustrationLabel} TrakSOS</figcaption>
+        <section><h3>Что означает код</h3><p>{card.description}</p></section>
+        <section><h3>Где находится</h3><p>{card.location}</p></section>
+        <section><h3>Что проверить сначала</h3><p>{card.firstChecks}</p></section>
+        <figure className="public-techbase-flow">
+          <figcaption><strong>TrakSOS · карта связи</strong><span>{card.illustrationLabel}</span></figcaption>
           <ol>{card.diagram.map(step => <li key={step}>{step}</li>)}</ol>
         </figure>
       </article>)}
