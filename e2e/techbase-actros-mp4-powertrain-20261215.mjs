@@ -62,7 +62,7 @@ try{
     if(c===selected[0]){
       await form.getByLabel('Модель',{exact:true}).fill('Actros MP3');
       await p.getByRole('heading',{name:'Материалы',exact:true}).waitFor();
-      assert.equal(await p.getByRole('link',{name:/Открыть иллюстрацию: Actros MP4/}).count(),0,'MP4 must not match MP3');
+      assert.equal(await p.getByRole('link',{name:/Открыть иллюстрацию: Actros MP4/,includeHidden:true}).count(),0,'MP4 must not match MP3');
     }
     await form.getByLabel('Модель',{exact:true}).fill('Actros MP4');
     const year=form.getByLabel('Год выпуска',{exact:true});
@@ -77,7 +77,7 @@ try{
     };
     await visibleLink(groupFor(c.system));
     await year.fill('2010');
-    assert.equal(await p.getByRole('link',{name:exactIllustration,exact:true}).count(),0,'2010 precedes the supported model');
+    assert.equal(await p.getByRole('link',{name:exactIllustration,exact:true,includeHidden:true}).count(),0,'2010 precedes the supported model');
     await year.fill('2013');
     const uncertain=groupFor('Год применимости не подтверждён');
     const uncertainCard=(await visibleLink(uncertain)).locator('xpath=ancestor::article');
