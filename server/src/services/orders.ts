@@ -943,7 +943,14 @@ export class OrdersService {
 
   /** Мастер закрывает выезд. Сумму за работу он не вводит: она идёт по таймеру и цене часа, о которой договорились заранее.
    *  Сверху — только расходники и запчасти отдельными строками, клиент видит каждую. */
-  async proposeAmount(user: AuthUser, orderId: string, p: { extras?: Extra[]; result?: 'solved' | 'cause_found' | 'not_found'; note?: string }) {
+  async proposeAmount(user: AuthUser, orderId: string, p: { extras?: Extra[]; result?: 'solved' | 'cause_found' | 'not_found'; note?: string; requestKey?:string; expectedVersion?:string }) {
+    const key=p.requestKey;
+    if((key===undefined)!==(p.expectedVersion===undefined)||
+      (key!==undefined&&(!/^[A-Za-z0-9._:-]{8,100}$/.test(key)||!/^(arrived|working|awaiting_confirmation):[0-9]{1,10}$/.test(p.expectedVersion!))))
+      throw bad('bad_amount_request','Для защищённой отправки нужны ключ и версия расчёта');
+    const digest=key===undefined?null:createHash('sha256').update(JSON.stringify([
+      p.expectedVersion,p.extras?.map(x=>[x.name,x.amount])??null,p.result??null,p.note??null
+    ])).digest('hex');
     const committed = await this.db.tx(async q => {
       // Serialize proposals against each other and against acceptance/dispute.
       // Authorization and the existing freeze are checked on the locked row.
@@ -951,6 +958,23 @@ export class OrdersService {
       if (!o) throw notFound();
       if (o.performer_id !== user.id) throw forbidden('Это не ваша заявка');
       if (o.service === 'consult') throw bad('consult_fixed', 'Цена консультации фиксированная. Закройте её с подсказкой.');
+      if(key!==undefined){
+        const prior=await q.one<{request_digest:string}>(
+          'select request_digest from order_amount_request_receipts where order_id=$1 and performer_id=$2 and request_key=$3',
+          [orderId,user.id,key]);
+        if(prior){
+          if(prior.request_digest!==digest)throw conflict('amount_request_conflict','Ключ уже использован для другого расчёта');
+          // Return the current authorized view, not an old amount or a new write.
+          return null;
+        }
+        if(p.expectedVersion!==`${o.status}:${o.amount_revision}`)
+          throw conflict('amount_version_changed','Расчёт уже изменился — обновите заявку');
+      }
+      const remember=async()=>{
+        if(key!==undefined)await q.query(
+          'insert into order_amount_request_receipts(order_id,performer_id,request_key,request_digest) values($1,$2,$3,$4)',
+          [orderId,user.id,key,digest]);
+      };
       if(await q.one(
         "select 1 from order_unilateral_closures where order_id=$1 and status in ('pending_client','disputed')",[orderId]))
         throw conflict('emergency_quote_frozen','После аварийной сдачи расчёт не редактируется без модерации');
@@ -961,16 +985,17 @@ export class OrdersService {
       if (extras.some((x) => !Number.isInteger(x.amount))) throw bad('bad_amount', 'Сумма — целое число копеек');
       // Identical current proposals are a no-op, not another event or alert.
       // A changed result remains a valid correction under the existing rules.
-      if(sameProposedWorkResult(o,extras,p.result,p.note))return null;
+      if(sameProposedWorkResult(o,extras,p.result,p.note)){await remember();return null;}
       const bill = await this.billFor(o, extras, this.now(), q);
       await this.guarded(q,
         `update orders set status=$2, work_amount=$3, bill=$9, amount_proposed_at=$6, amount_confirmed_at=null,
-           wait_minutes=$10, wait_started_at=null,
+           amount_revision=amount_revision+1, wait_minutes=$10, wait_started_at=null,
            result=coalesce($4,result), result_note=coalesce($5,result_note) where id=$1 and status=$7 and performer_id=$8`,
         [orderId, to, bill.total, p.result ?? null, p.note ?? null, this.now(), o.status, user.id, bill, bill.waitMinutes],
       );
       const m = this.money({ ...o, work_amount: bill.total });
       await this.event(q, orderId, user.id, 'amount_proposed', { workAmount: bill.total, total: m.total, result: p.result, bill });
+      await remember();
       return {o,to,m};
     });
     if(!committed)return this.view(user,orderId);
@@ -1455,6 +1480,7 @@ export class OrdersService {
       pointsFee: actor === 'client' || actor === 'admin' ? o.points_fee ?? 0 : undefined,
       pointsCommission: actor === 'performer' || actor === 'admin' ? o.points_commission ?? 0 : undefined,
       points: actor === 'client' && o.status === 'awaiting_confirmation' && this.referral ? await this.referral.clientAvailable(o.client_id, this.money(o).amount, this.money(o).clientFee) : null,
+      amountVersion: actor==='performer'&&o.service!=='consult'?`${o.status}:${o.amount_revision}`:undefined,
       bill: o.bill ?? null, billingStep: Number((await this.settings.get('pricing')).billingStepMinutes ?? 60),
       site: o.site, workStartedAt: o.work_started_at ?? null, waitRate: performer?.wait_rate ?? null, ownerNote: o.owner_note ?? null, partMode: o.part_mode ?? null, waitStartedAt: o.wait_started_at ?? null, waitMinutes: o.wait_minutes ?? 0,
       consultHint: o.consult_hint, consultOf: o.consult_of,
