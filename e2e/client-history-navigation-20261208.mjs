@@ -67,7 +67,12 @@ try{
           await page.goto(base+'/#/',{waitUntil:'domcontentloaded'});
         }
         await summary.click();
-        await page.locator('.account-menu nav a[href="#/orders/history"]').click();
+        const historyLink=page.locator('.account-menu nav a[href="#/orders/history"]');
+        await historyLink.waitFor({state:'attached'});
+        const historyGroup=historyLink.locator('xpath=ancestor::details[@data-group][1]');
+        if(await historyGroup.count() && await historyGroup.getAttribute('open')===null)
+          await historyGroup.locator(':scope > summary').click();
+        await historyLink.click();
         await active(routes[0]);
         for(const item of routes){
           await page.getByRole('tab',{name:item[1]}).click();
