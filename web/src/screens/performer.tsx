@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
+import { ApiError, api, getToken, get, post, put, rub, onEvent } from '../api.ts';
 import { createCallSnapshotSync } from '../callSnapshotSync.ts';
 import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } from './performerGpsSender.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
@@ -654,6 +654,9 @@ export function IncomingCall() {
 function IncomingCallForAccount({token}:{token:string}) {
   const toast = useToast();
   const [calls,setCalls]=useState<any[]>([]);
+  const [pinned,setPinned]=useState<any|null>(null);
+  const pinnedRef=useRef<any|null>(null);
+  const pin=(value:any|null)=>{pinnedRef.current=value;setPinned(value);};
   const syncRef=useRef<ReturnType<typeof createCallSnapshotSync>|null>(null);
   const isCurrent=()=>syncRef.current?.current()===true;
 
@@ -687,7 +690,7 @@ function IncomingCallForAccount({token}:{token:string}) {
       }
       if(e.type==='order'&&e.status==='lost')toast('Клиент выбрал другого исполнителя');
       if(e.type==='order'&&e.status==='accepted'&&!location.hash.includes(e.orderId)){
-        toast('Клиент выбрал вас');go(`order/${e.orderId}`);
+        toast('Клиент выбрал вас');if(!pinnedRef.current)go(`order/${e.orderId}`);
       }
       if(e.type==='call_missed'||(e.type==='order'&&e.status!=='searching')){
         remove(e.orderId);
@@ -724,16 +727,17 @@ function IncomingCallForAccount({token}:{token:string}) {
     };
   },[token]);
 
-  const call=calls[0];
+  const call=pinned??calls[0];
   if(!call||getToken()!==token)return null;
   const close=()=>{
     if(!isCurrent())return;
     syncRef.current?.invalidate();
+    pin(null);
     setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
   };
   return call.type==='auction'
     ? <AuctionCallScreen key={call.orderId} call={call} onClose={close}/>
-    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent}/>;
+    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent} onPin={active=>pin(active?call:null)}/>;
 }
 
 function fromIncoming(r: any) {
@@ -741,19 +745,68 @@ function fromIncoming(r: any) {
     distanceKm: r.distance_km, brand: r.brand, callOut: r.estimate?.callOut, ringUntil: r.ring_until, description: r.description };
 }
 
-function CallScreen({ call, onClose, isCurrent }: { call: any; onClose: () => void; isCurrent:()=>boolean }) {
-  const { busy, run } = useAction();
-  const left = useCountdown(call.ringUntil);
-  const stopRing = useRinging();
-  useEffect(() => { if (left <= 0) { stopRing(); onClose(); } }, [left]); // eslint-disable-line
-
-  async function answer(action: 'accept' | 'decline') {
-    if(!isCurrent())return;
-    stopRing();
-    const r = await run(() => post(`/api/orders/${call.orderId}/${action}`), action === 'accept' ? 'Заявка ваша' : 'Отклонено');
-    if(!isCurrent())return;
+function CallScreen({ call, onClose, isCurrent, onPin }: {
+  call:any;onClose:()=>void;isCurrent:()=>boolean;onPin:(active:boolean)=>void;
+}){
+  const left=useCountdown(call.ringUntil);
+  const stopRing=useRinging();
+  const toast=useToast();
+  const locked=useRef(false);
+  const request=useRef<{action:'accept'|'decline';origin:string}|null>(null);
+  const [phase,setPhase]=useState<'sending'|'checking'|'unknown'|'closed'|null>(null);
+  const [notice,setNotice]=useState('');
+  useEffect(()=>{if(left<=0){stopRing();if(!request.current)onClose();}},[left]); // eslint-disable-line
+  const path='/api/orders/'+encodeURIComponent(String(call.orderId));
+  const isAssignment=(o:any)=>o?.id===call.orderId&&o.you==='performer'&&
+    ['accepted','en_route','arrived','working','awaiting_confirmation'].includes(o.status);
+  const finishAssignment=()=>{
+    const origin=request.current?.origin;
     onClose();
-    if (r && action === 'accept') go(`order/${call.orderId}`);
+    if(location.hash===origin)go('order/'+call.orderId);
+    else toast('Заявка закреплена за вами. Откройте её в рабочем столе.');
+  };
+  async function reconcile(){
+    if(!isCurrent())return;
+    setPhase('checking');
+    try{
+      if(request.current?.action==='accept'){
+        let exact;
+        try{exact=await get(path);}
+        catch(error){if(!(error instanceof ApiError)||![403,404].includes(error.status))throw error;}
+        if(!isCurrent())return;
+        if(isAssignment(exact)){finishAssignment();return;}
+        // A malformed or mismatched order is not authority to retry.
+        if(exact&&exact.id!==call.orderId)throw new Error('В ответе другая заявка');
+      }
+      const list=await get('/api/performer/incoming');
+      if(!isCurrent())return;
+      if(!Array.isArray(list)||list.some(row=>typeof row?.order_id!=='string'||
+        !Number.isFinite(Date.parse(row.ring_until))))throw new Error('Не удалось сверить входящие');
+      const now=Date.now();
+      if(Date.parse(call.ringUntil)>now&&list.some(row=>row.order_id===call.orderId&&Date.parse(row.ring_until)>now)){
+        request.current=null;onPin(false);setNotice('Вызов ещё активен. Можно ответить заново.');setPhase(null);
+      }else setPhase('closed');
+    }catch{if(isCurrent())setPhase('unknown');}
+  }
+  async function answer(action:'accept'|'decline'){
+    if(!isCurrent()||locked.current||request.current||left<=0)return;
+    locked.current=true;request.current={action,origin:location.hash};
+    onPin(true);setPhase('sending');setNotice('');stopRing();
+    try{
+      try{
+        const result=await post(path+'/'+action);
+        if(!isCurrent())return;
+        if(action==='accept'&&isAssignment(result)){finishAssignment();return;}
+        if(action==='decline'&&result?.ok===true){onClose();toast('Вызов отклонён');return;}
+      }catch{ /* The change may already be committed. Only read until state is known. */ }
+      await reconcile();
+    }finally{locked.current=false;}
+  }
+  async function retryCheck(){
+    if(locked.current||!request.current||!isCurrent())return;
+    locked.current=true;
+    try{await reconcile();}
+    finally{locked.current=false;}
   }
 
   return (
@@ -770,10 +823,16 @@ function CallScreen({ call, onClose, isCurrent }: { call: any; onClose: () => vo
       </div>
       <div className="stack" style={{ gap: 16 }}>
         <div className="timer">{left}</div>
-        <div className="acts">
-          <button className="btn bad" disabled={busy} onClick={() => answer('decline')}>Отклонить</button>
-          <button className="btn good" disabled={busy} onClick={() => answer('accept')}>Беру</button>
-        </div>
+        {(phase||notice)&&<p role="status">{phase==='sending'?'Отправляем ответ…':
+          phase==='checking'?'Уточняем результат…':phase==='unknown'?'Ответ сервера не получен. Проверьте вызов, не отправляя решение повторно.':
+          phase==='closed'?'Этот вызов больше не активен. Назначение не подтверждено.':notice}</p>}
+        {phase==='unknown'||phase==='closed'?<div className="acts">
+          {phase==='unknown'&&<button type="button" className="btn ghost" onClick={()=>void retryCheck()}>Проверить вызов</button>}
+          <button type="button" className="btn ghost" onClick={onClose}>Закрыть</button>
+        </div>:<div className="acts">
+          <button type="button" className="btn bad" disabled={!!phase||left<=0} onClick={()=>void answer('decline')}>Отклонить</button>
+          <button type="button" className="btn good" disabled={!!phase||left<=0} onClick={()=>void answer('accept')}>Беру</button>
+        </div>}
       </div>
     </div>
   );
