@@ -154,9 +154,14 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
       <a href="#/explore/club" className="owner20-bottom-card owner20-bottom-club"><b>♧　Клуб TrakSOS</b><p>Профессиональное сообщество. Обсуждения, советы, разборы, проекты.</p><span>О Клубе　→</span></a>
       <div className="owner20-bottom-card owner20-bottom-why"><b>Почему TrakSOS</b><ul><li>Реальная помощь в дороге</li><li>Проверенные исполнители</li><li>Профессиональное сообщество</li><li>Техническая база знаний</li><li>Развитие сервисов по регионам</li></ul></div>
       <aside className="owner20-bottom-card owner20-bottom-app" aria-label="Приложение TrakSOS — информация о публикации">
-        <b>Приложение TrakSOS</b><p>Заявки, специалисты, документы и связь с мастером — в одном приложении.</p>
-        <span className="owner20-store">Скоро в RuStore</span><small className="owner20-app-note">Ссылка на скачивание появится после публикации.</small>
-        <a className="owner20-app-info" href="#/company" aria-label="Приложение TrakSOS — информация о публикации">Подробнее о приложении →</a>
+        <div className="traksos-app-preview-copy">
+          <span className="traksos-app-preview-kicker">Предпросмотр приложения</span>
+          <b>Приложение TrakSOS</b>
+          <p>Заявки, специалисты, документы и связь с мастером в одном приложении.</p>
+          <span className="traksos-app-preview-store">Скоро в RuStore</span>
+          <small className="owner20-app-note">Ссылка на скачивание появится после публикации.</small>
+          <a className="owner20-app-info traksos-app-preview-link" href="#/company" aria-label="Приложение TrakSOS — информация о публикации">Подробнее о приложении <span aria-hidden="true">→</span></a>
+        </div>
         <TrakAppPhone/>
       </aside>
     </section>

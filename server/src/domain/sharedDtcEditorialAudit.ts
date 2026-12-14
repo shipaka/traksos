@@ -12,7 +12,7 @@ type Group={make:string;ecu:string;variant:string;protocol:string;rows:number;un
  sourceReview:number;missingChecks:number;location:number;measurements:number;wiring:number;illustrations:number;
  withoutCatalogDiagram:number;duplicates:number;conflicts:number};
 const gapLabels=['проверки','расположение','измерения','проводка','описание иллюстрации'];
-type ReviewSelection={make:string;ecu:string;variant?:string;protocol?:string};
+type ReviewSelection={make:string;ecu:string;variant?:string;protocol?:string;code?:string};
 type ReviewTask={scope:Candidate['scope'];reason:'conflicting_rows'|'source_review'|'fill_verified_gaps';
  gaps:Array<'checks'|(typeof fields)[number]>;packetCopies:number;
  sources:{package:string;locator:string;evidence:Candidate['inputEvidence']}[];
@@ -22,6 +22,8 @@ const compare=(a:string,b:string)=>a<b?-1:a>b?1:0;
 
 /** Offline planning report. Never publishes or claims a candidate is confirmed. */
 export function auditEditorialCatalog(packets:ReadonlyMap<string,unknown>,packages:ReadonlyMap<string,string>,bindings:readonly DiagramBinding[]=[], selection?:ReviewSelection){
+ if(selection?.code!==undefined&&(!selection.code.trim()||!selection.variant?.trim()||!selection.protocol?.trim()))
+  throw Error('A code query requires an exact protocol and ECU variant');
  const byId=new Map<string,{cards:Candidate[];packets:string[]}>();
  const invalidPackets:{packet:string;error:string}[]=[];
  const packetSummary:{packet:string;rows:number}[]=[];
@@ -62,7 +64,8 @@ export function auditEditorialCatalog(packets:ReadonlyMap<string,unknown>,packag
   if(!byBinding.has(id))g.withoutCatalogDiagram++;
   if(selection&&scope.make===selection.make&&scope.ecu===selection.ecu
      &&(!selection.variant||scope.variant===selection.variant)
-     &&(!selection.protocol||scope.protocol===selection.protocol)){
+     &&(!selection.protocol||scope.protocol===selection.protocol)
+     &&(selection.code===undefined||first.scope.code===selection.code)){
    const gaps=(['checks',...fields] as const).filter(field=>item.cards.some(c=>missing(c.reviewDraft.editorial.ru[field])));
    const sources=[...new Map(item.cards.map(c=>{
     const ref={package:c.sourcePackage,locator:c.sourceLocator,evidence:c.inputEvidence};

@@ -9,13 +9,15 @@ function applySelection(args:string[]){
  if(!args.length)return undefined;
  const values=new Map<string,string>();
  for(const arg of args){
-  const pair=/^--(make|ecu|variant|protocol)=(.{1,180})$/u.exec(arg);
-  if(!pair||!pair[2].trim()||values.has(pair[1]))throw Error('Use --make=MAKE --ecu=ECU [--variant=VARIANT] [--protocol=PROTOCOL]');
+  const pair=/^--(make|ecu|variant|protocol|code)=(.{1,180})$/u.exec(arg);
+  if(!pair||!pair[2].trim()||values.has(pair[1]))throw Error('Use --make=MAKE --ecu=ECU [--variant=VARIANT] [--protocol=PROTOCOL] [--code=CODE]');
   values.set(pair[1],pair[2].trim());
  }
  const make=values.get('make'),ecu=values.get('ecu');
  if(!make||!ecu)throw Error('Both --make and --ecu are required for an exact packet view');
- return {make,ecu,variant:values.get('variant'),protocol:values.get('protocol')};
+ const variant=values.get('variant'),protocol=values.get('protocol'),code=values.get('code');
+ if(code&&(!variant||!protocol))throw Error('--code requires both --variant and --protocol');
+ return {make,ecu,variant,protocol,...(code?{code}:{})};
 }
 async function main(){
  const selection=applySelection(process.argv.slice(2));

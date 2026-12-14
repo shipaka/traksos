@@ -56,3 +56,23 @@ test('targeted review points to exact BS rows without mixing GS or treating a di
  assert.deepEqual(auditEditorialCatalog(packets,packages,[],{...scope,variant:'absent'}).selected,[]);
  assert.equal(auditEditorialCatalog(packets,packages).selected,undefined);
 });
+
+test('KamAZ exact-code audit does not substitute other FMI, ECU or variant',()=>{
+ const name='kamaz-m240-cards.json', packet=readJson('dtc-editorial/'+name);
+ const inputs=new Map<string,string>();
+ for(const card of packet.cards)if(!inputs.has(card.package))
+  inputs.set(card.package,readFileSync(new URL('dtc-candidates/'+card.package,root),'utf8'));
+ const packets=new Map<string,unknown>([[name,packet]]);
+ const scope={protocol:'J1939',make:'KAMAZ',ecu:'ABIT M240 REFERENCE',variant:'AEC 07.05.119 2018-04-11',code:'641:2'};
+ const result=auditEditorialCatalog(packets,inputs,[],scope);
+ assert.deepEqual(result.invalidPackets,[]);
+ assert.equal(result.selected?.length,1);
+ assert.deepEqual(result.selected?.[0]?.scope,scope);
+ assert.equal(result.selected?.[0]?.diagramApplicability,'not_verified');
+ assert.equal(result.selected?.[0]?.matchingDiagramRecordId,false);
+ assert.equal(result.publication,'none');
+ assert.deepEqual(auditEditorialCatalog(packets,inputs,[],{...scope,code:'641:0'}).selected,[]);
+ assert.deepEqual(auditEditorialCatalog(packets,inputs,[],{...scope,variant:'another revision'}).selected,[]);
+ assert.deepEqual(auditEditorialCatalog(packets,inputs,[],{...scope,ecu:'another ECU'}).selected,[]);
+ assert.throws(()=>auditEditorialCatalog(packets,inputs,[],{...scope,protocol:undefined}),/exact protocol/);
+});
