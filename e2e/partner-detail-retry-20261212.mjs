@@ -37,7 +37,7 @@ try {
      localStorage.setItem('traksos.cookie','1');
    },f.mode);
    await c.routeWebSocket('**/ws?*',()=>{});
-   let status=503, gate=null, reads=0;
+   let status=503, gate=null, reads=0, onRead=()=>{};
    const writes=[],errors=[];
    await c.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),p=u.pathname;
@@ -45,7 +45,7 @@ try {
     if(q.method()==='POST'&&p==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'synthetic'}});
     if(q.method()!=='GET'){writes.push(p);return r.abort();}
     if(p===f.endpoint){
-      ++reads;if(gate)await gate;
+      ++reads;onRead();if(gate)await gate;
       return status===200?r.fulfill({json:f.data}):r.fulfill({status,json:{error:'fixture_only',message:'Учебный ответ'}});
     }
     if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
@@ -76,6 +76,20 @@ try {
    let release=await startHeld();await release();
    await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-disabled')==='false');
    assert.ok(await retry.evaluate(focusVisible),'repeat 503 keeps visible retry focus');
+   if(f.mode==='courier'){
+     const before=reads;
+     const finish=await startHeld();
+     // A transport failure can mark the connection stale while this GET is
+     // pending. The completed retry itself announces HTTP connectivity again.
+     await p.evaluate(()=>window.dispatchEvent(new CustomEvent('traksos-connection',{detail:{online:false}})));
+     const duplicate=new Promise(resolve=>{onRead=()=>resolve('duplicate');});
+     await finish();
+     const idle=p.waitForFunction(()=>document.activeElement?.getAttribute('aria-disabled')==='false').then(()=>'idle');
+     assert.equal(await Promise.race([duplicate,idle]),'idle','the retry response must not trigger a second delivery GET');
+     onRead=()=>{};
+     assert.equal(reads,before+1);
+     assert.ok(await retry.evaluate(focusVisible),'transport recovery keeps the retry button visibly focused');
+   }
    status=200;
    await retry.press('Enter');await title.waitFor();
    assert.ok(await title.evaluate(focusVisible),'success focuses the visible card title');
