@@ -15,9 +15,9 @@ const base='http://fmax-release-stand.invalid',dir='/api/techbase';
 const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,12);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,22);
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,12);
+ assert.equal(found.length,22);
  for(const c of found){
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
   assert.equal((await t.api('GET',dir+'/materials/'+c.id+'/r2?audience=master',undefined,master.token)).status,404);
@@ -49,7 +49,7 @@ try{
     return r.fulfill({status:404,body:''});
    });
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
-   const selected=w===390?cards:cards.filter(c=>/cab-kl30|chassis-kl30|trailer-reverse$/.test(c.id));
+   const selected=w===390?cards:cards.filter(c=>/(cab-kl30|chassis-kl30|roof-park|fms-can|trailer-stop)$/.test(c.id));
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
