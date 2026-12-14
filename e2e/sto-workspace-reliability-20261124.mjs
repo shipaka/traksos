@@ -53,8 +53,8 @@ export const useAction=()=>{
 export function Loading(){return React.createElement('span',{role:'status'},'Загрузка…')}
 export function Field({label,children}){return React.createElement('label',null,label,children)}
 export function Back(){return React.createElement('span',null,'Назад')}
-export function RubInput({value,onChange}){return React.createElement('input',{
-  'aria-label':'Денежная сумма',value:value??'',onChange:e=>onChange(Number(e.target.value)||null)
+export function RubInput({value,onChange,disabled=false,placeholder}){return React.createElement('input',{
+  'aria-label':'Денежная сумма',disabled,placeholder,value:value??'',onChange:e=>onChange(Number(e.target.value)||null)
 })}
 `;
 const stubs={
@@ -301,6 +301,52 @@ try{
   await disputeBanner.getByText(/Ожидайте решения модератора/).waitFor();
   assert(await page.getByRole('button',{name:'Выставить счёт',exact:true}).count()===0,'Disputed case offered invoice');
 
+  // Station forms use the existing server bounds and freeze the submitted draft.
+  const formId='form-station-ci',formPath='/api/bookings/'+formId,writePath='/api/base/bookings/'+formId;
+  await page.evaluate(id=>window.__sto.changeBooking(id),formId);
+  await waitGet(formPath);
+  const latestRequest=path=>page.evaluate(path=>window.__sto.pending.findLastIndex(x=>x.path===path),path);
+  const pendingWrite=path=>page.waitForFunction(path=>window.__sto.pending.some(x=>x.method==='POST'&&x.path===path),path);
+  const repair={...booking('СТО B',formId),mine:true,status:'in_work',statusName:'В работе',notesPublic:false};
+  await answer(await latestRequest(formPath),repair);
+  const noteField=page.getByRole('textbox',{name:'Заметка по машине'});
+  await noteField.waitFor();assert(await noteField.getAttribute('maxlength')==='500','Note limit differs from API');
+  await noteField.fill('  ');
+  assert(await page.getByRole('button',{name:'Добавить',exact:true}).isDisabled(),'Blank note can submit');
+  await noteField.fill('Учебная заметка');
+  await page.getByRole('button',{name:'Добавить',exact:true}).click();
+  await pendingWrite(writePath+'/note');
+  assert(await noteField.isDisabled(),'Pending note can be edited');
+  assert(await page.getByLabel('Показывать заметки клиенту').isDisabled(),'Note visibility can change during write');
+  await answer(await latestRequest(writePath+'/note'),{...repair,notes:[{at:'2026-12-14',text:'Учебная заметка'}]});
+  await page.waitForFunction(()=>document.querySelector('[aria-label="Заметка по машине"]')?.value==='');
+  await page.getByRole('button',{name:'Машина готова — оформить работы'}).click();
+  const ready=page.getByRole('button',{name:'Машина готова',exact:true});
+  assert(await ready.isDisabled(),'Empty work list can submit');
+  await page.getByRole('button',{name:'Диагностика',exact:true}).last().click();
+  await ready.click();await pendingWrite(writePath+'/ready');
+  assert(await page.getByRole('button',{name:'Диагностика',exact:true}).last().isDisabled(),'Pending work list can change');
+  assert(await page.getByRole('button',{name:'Назад',exact:true}).isDisabled(),'Pending work list can be cancelled');
+  await answer(await latestRequest(writePath+'/ready'),{...repair,status:'ready',statusName:'Готова',works:['Диагностика']});
+  const invoice=page.getByRole('button',{name:'Выставить счёт',exact:true});
+  await invoice.waitFor();
+  // RubInput is stubbed here in kopecks, matching the API's actual unit.
+  const total=page.getByPlaceholder('например, 12 000 ₽'),parts=page.getByPlaceholder('например, 3 000 ₽');
+  await total.fill('99');assert(await invoice.isDisabled(),'Below API minimum');
+  await total.fill('100000001');assert(await invoice.isDisabled(),'Above API maximum');
+  await total.fill('20000');await parts.fill('30000');assert(await invoice.isDisabled(),'Parts exceed total');
+  await parts.fill('10000');
+  const pointsPath='/api/base/points?amount=10000';await waitGet(pointsPath);
+  await answer(await latestRequest(pointsPath),{max:100,balance:500});
+  await page.getByText(/Погасить комиссию баллами/).waitFor();
+  await invoice.click();await pendingWrite(writePath+'/invoice');
+  assert(await total.isDisabled()&&await parts.isDisabled(),'Invoice amounts changed during write');
+  assert(await page.getByRole('checkbox',{name:/Погасить комиссию баллами/}).isDisabled(),'Points changed during write');
+  const invoiceBody=await page.evaluate(path=>window.__sto.pending.find(x=>x.path===path).body,writePath+'/invoice');
+  assert(invoiceBody.amount===20000&&invoiceBody.partsAmount===10000&&invoiceBody.points===0,'Submitted invoice draft changed');
+  await answer(await latestRequest(writePath+'/invoice'),{...repair,status:'invoiced',statusName:'Счёт выставлен',works:['Диагностика'],amount:20000,partsAmount:10000,feeBaseAmount:10000,commission:500,payout:19500});
+  await page.getByText(/Агентский счёт сформирован/).waitFor();
+
   // Real finance component: errors revoke amounts; retry fetches live data,
   // and a failed points call cannot invent a percentage limit.
   await change('money');
@@ -425,6 +471,9 @@ try{
 
   // The user can answer the real booking form once; a pending response must
   // never be submitted a second time from rapid presses.
+  assert(await page.getByPlaceholder('Ответ сервису').getAttribute('maxlength')==='500','Client answer must match API limit');
+  await page.getByPlaceholder('Ответ сервису').fill(' ');
+  assert(await page.getByRole('button',{name:'Ответить'}).isDisabled(),'Blank answer can submit');
   await page.getByPlaceholder('Ответ сервису').fill('Подтверждаю данные по грузовику');
   await page.getByRole('button',{name:'Ответить'}).click();
   await page.waitForFunction(()=>window.__sto.pending.some(x=>x.path==='/api/bookings/booking-2/answer'));
