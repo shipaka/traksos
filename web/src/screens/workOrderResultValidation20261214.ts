@@ -30,3 +30,49 @@ export function workResultMatches(snapshot:unknown,orderId:string,expected:WorkR
   if(!Array.isArray(rows)||rows.length!==expected.extras.length)return false;
   return rows.every((x,i)=>x&&typeof x==='object'&&x.name===expected.extras[i].name&&x.amount===expected.extras[i].amount);
 }
+
+// Same-tab recovery only. No raw bearer, order ID, note, expense names or
+// amounts are stored. The bearer is part of the digest input, not its output.
+export type WorkRecovery={nonce:string;digest:string};
+type RecoveryStorage=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
+const hex64=/^[a-f0-9]{64}$/;
+const noncePattern=/^[a-f0-9]{32}$/;
+async function workDigest(value:string):Promise<string>{
+  const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export async function workRecoveryKey(session:string,userId:string,orderId:string){
+  return 'traksos.workPending.v1:'+await workDigest(JSON.stringify([session,userId,orderId]));
+}
+export function parseWorkRecovery(raw:string|null):WorkRecovery|null{
+  if(raw===null)return null;
+  const data=JSON.parse(raw);
+  if(!data||typeof data.nonce!=='string'||!noncePattern.test(data.nonce)||typeof data.digest!=='string'||!hex64.test(data.digest))throw new Error('Invalid work recovery marker');
+  return {nonce:data.nonce,digest:data.digest};
+}
+export function readWorkRecovery(storage:RecoveryStorage,key:string){return parseWorkRecovery(storage.getItem(key));}
+export function writeWorkRecovery(storage:RecoveryStorage,key:string,marker:WorkRecovery){
+  if(readWorkRecovery(storage,key))throw new Error('Unresolved work result');
+  storage.setItem(key,JSON.stringify(marker));
+}
+export function clearWorkRecovery(storage:RecoveryStorage,key:string,marker:WorkRecovery){
+  const saved=readWorkRecovery(storage,key);
+  if(!saved||saved.nonce!==marker.nonce||saved.digest!==marker.digest)throw new Error('Work recovery marker changed');
+  storage.removeItem(key);
+}
+function workResultDigest(session:string,nonce:string,fields:WorkResultFields){
+  return workDigest(JSON.stringify([session,nonce,fields.result,fields.note,fields.extras.map(x=>[x.name,x.amount])]));
+}
+export async function makeWorkRecovery(session:string,fields:WorkResultFields):Promise<WorkRecovery>{
+  const nonce=Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  return {nonce,digest:await workResultDigest(session,nonce,fields)};
+}
+export async function matchesWorkRecovery(snapshot:unknown,orderId:string,session:string,marker:WorkRecovery){
+  if(!snapshot||typeof snapshot!=='object')return false;
+  const d=snapshot as WorkSnapshot&{result?:unknown;resultNote?:unknown;bill?:{extras?:unknown}};
+  const rows=d.bill?.extras;
+  if(typeof d.result!=='string'||(d.resultNote!=null&&typeof d.resultNote!=='string')||!Array.isArray(rows)||!rows.every(x=>x&&typeof x.name==='string'&&Number.isSafeInteger(x.amount)&&x.amount>0))return false;
+  const fields:WorkResultFields={result:d.result,note:(d.resultNote??'') as string,extras:rows.map(x=>({name:x.name,amount:x.amount}))};
+  if(!workResultMatches(d,orderId,fields))return false;
+  return await workResultDigest(session,marker.nonce,fields)===marker.digest;
+}
