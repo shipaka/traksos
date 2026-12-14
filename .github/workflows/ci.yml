@@ -194,6 +194,8 @@ jobs:
           node e2e/qa432-map-feed-20261214.mjs
           node --import tsx --test server/test/techBaseDtcDiscussionScope.test.ts
           node e2e/legacy-guest-deeplinks.mjs
+          node e2e/guest-techbase-discovery-20261214.mjs
+          node e2e/guest-home-return-20261212.mjs
           node e2e/guest-cookie-assistant-20261214.mjs
           node e2e/api-session-race.mjs
           node e2e/session-logout-reliability.mjs
