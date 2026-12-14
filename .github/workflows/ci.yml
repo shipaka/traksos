@@ -192,6 +192,7 @@ jobs:
           node e2e/public-map-directory-20261211.mjs
           node e2e/legacy-guest-deeplinks.mjs
           node e2e/guest-techbase-discovery-20261214.mjs
+          node e2e/guest-cookie-assistant-20261214.mjs
           node e2e/api-session-race.mjs
           node e2e/session-logout-reliability.mjs
           # Real React admin CSV import, partial-batch retry and account-change isolation (synthetic API only).

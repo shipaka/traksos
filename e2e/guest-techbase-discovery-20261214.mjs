@@ -23,7 +23,7 @@ try{
    });
    const company=()=>p.goto(new URL('/#/company',base).href);
    const entered=async()=>{
-    assert.equal(new URL(p.url()).hash,'#/explore/tech');
+    await p.waitForURL(u=>u.hash==='#/explore/tech');
     await p.getByRole('heading',{name:'Вход по номеру телефона',exact:true}).waitFor();
     await p.getByText(/Вы выбрали:\s*ТехБаза/i).waitFor();
     assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),1);
@@ -34,6 +34,12 @@ try{
     const q=p.getByRole('combobox',{name:'Поиск разделов и услуг',exact:true});
     const options=p.getByRole('listbox',{name:'Найденные разделы'});
     const tech=options.getByRole('option',{name:/ТехБаза/});
+    const openSearch=async()=>{
+     await p.locator('.track-site-search-wrap .track-site-search-icon').click();
+     await q.waitFor({state:'visible'});
+     assert.equal(await q.evaluate(e=>document.activeElement===e),true,'clicking the visible magnifier focuses the expanded field');
+    };
+    await openSearch();
     for(const text of ['ТехБаза','техбаза','техническая база']){
      await q.fill(text);
      await tech.waitFor();
@@ -51,7 +57,7 @@ try{
     await p.screenshot({path:shots+'/'+width+'-search.png'});
     await q.press('Enter');await entered();
     await company();
-    await q.waitFor();await q.fill('ТехБаза');
+    await openSearch();await q.fill('ТехБаза');
     await tech.click();await entered();
    }else{
     const opener=p.locator('details.guest-mobile-catalog > summary');
