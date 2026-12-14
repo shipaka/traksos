@@ -207,7 +207,7 @@ function ProfileTab({ c, reload, feeControls }: { c: any; reload: () => void;fee
       try{result=await post<{ok:boolean;balance:number}>(bonusPath,{amount,reason,requestId:p.requestId});}
       catch(error){
         if(!bonusCurrent(epoch))return;
-        if(!previous&&error instanceof ApiError&&error.status===400){
+        if(!previous&&error instanceof ApiError&&error.status===400&&['bad_amount','bad_reason'].includes(error.code)){
           clearBonusPending(bonusScope,p.requestId);setPendingBonus(null);
           setBonusError(error.message||'Операция отклонена');return;
         }
