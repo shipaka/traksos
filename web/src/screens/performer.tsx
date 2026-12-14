@@ -15,6 +15,7 @@ import './performerMobileWork.css';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { AndroidPerformerWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { PerformerHub } from './performerCabinet.tsx';
+import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
@@ -75,7 +76,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
     <WorkerNotices />
     <AndroidPerformerWorkspace performer={p} active={active} auctions={auctions.data ?? []} online={online}
       busy={busy} balance={balance.data} reloadAuctions={auctions.reload}
-      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length} accountRating={me}/>
+      reloadJobs={jobs.reload} offersError={!!auctions.error} offersLoading={!auctions.data&&!auctions.error} todayCount={todayCount} pendingReview={toReview.length} accountRating={me}/>
     <LiveStrip who={p.kind === 'tow' ? 'tow' : 'master'} />
     {online && <LocationSharing />}
   </main>;
@@ -138,10 +139,10 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
           <span className="note">Физическая работа завершена. Расчёт ещё не утверждён и не означает оплату. Открыть историю и чат →</span>
         </a>)}
       </section>}
-      {(auctions.data ?? []).length > 0 && (
+      {((!background&&online)||(auctions.data??[]).length>0) && (
         <div className="stack">
           <span className="label">Заявки рядом · торги</span>
-          {auctions.data!.map((a: any) => (
+          <PerformerQueueFilters items={auctions.data??[]} error={!!auctions.error} loading={!auctions.data&&!auctions.error}>{items=>items.map((a: any) => (
             <div key={a.order_id} className="card">
               <div className="between">
                 <b>{a.is_sos ? 'SOS · ' : ''}{SERVICES[a.service]?.name} · {a.brand ?? 'грузовик'}</b>
@@ -150,7 +151,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
               <span className="note">{a.address ?? a.estimate?.zoneName}{a.destination ? ` → ${a.destination}` : ''}{a.description ? ` · ${a.description}` : ''}</span>
               <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} onDone={auctions.reload} />
             </div>
-          ))}
+          ))}</PerformerQueueFilters>
         </div>
       )}
 
@@ -420,15 +421,15 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         <strong>№{o.number} · {SERVICES[o.service]?.name || o.service}</strong>
         <span>{stage[o.status] || o.status} ›</span></a>)}
     </section>}
-    {incoming.length>0 && <section className="work-mobile-list" aria-label="Новые предложения">
-      <h2 ref={incomingHeading} tabIndex={-1}>Новые предложения · {incoming.length}</h2>
-      {incoming.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
+    {(online||incoming.length>0) && <section className="work-mobile-list" aria-label="Новые предложения">
+      <h2 ref={incomingHeading} tabIndex={-1}>Новые предложения</h2>
+      <PerformerQueueFilters items={incoming} error={!!offersError} loading={offersLoading}>{items=>items.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
         <div className="between"><b>{offerLabel(a)}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
         <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
         <MobileOfferBrief description={a.description}/>
         <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
-          onDone={onOfferDone}/></div>)}
+          onDone={onOfferDone}/></div>)}</PerformerQueueFilters>
     </section>}
     {awaiting.length>0 && <section className="work-mobile-list" aria-label="Сданные работы на проверке">
       <h2>Сданные работы на проверке · {awaiting.length}</h2>
