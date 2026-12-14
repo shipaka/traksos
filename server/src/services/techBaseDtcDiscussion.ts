@@ -5,6 +5,9 @@ import {resolveDtcDiscussion} from '../domain/techBaseDtcDiscussionScope.ts';
 
 type Scope=Parameters<typeof resolveDtcDiscussion>[2];
 type Receipt={id:string;receipt:'received'};
+export const discussionReportReasons=['incorrect','unsafe','spam','private_data'] as const;
+type DiscussionReportReason=(typeof discussionReportReasons)[number];
+const validCommentId=(id:string)=>/^\d{1,19}$/.test(id)&&BigInt(id)<=9223372036854775807n;
 const requestKey=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const digits=/(?:^|[^\d])(?:\+?7|8)[\s().-]*\d{3}[\s().-]*\d{3}[\s().-]*\d{2}[\s().-]*\d{2}(?!\d)/;
 const directContact=/[\w.%+-]+@[\w.-]+\.[a-z]{2,}|(?:https?:\/\/|www\.|t\.me\/|wa\.me\/)|\b[A-HJ-NPR-Z0-9]{17}\b|(?:^|[^\p{L}\p{N}])[АВЕКМНОРСТУХABEKMHOPCTYX]\s*\d{3}\s*[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\s*\d{2,3}(?![\p{L}\p{N}])|(?:телефон|vin|госномер|паспорт)\s*:/iu;
@@ -70,6 +73,25 @@ export class DtcDiscussionService {
       return remember(row.id);
     });
   }
+  async report(user:AuthUser,scope:Scope,id:string,reason:DiscussionReportReason){
+    if(!validCommentId(id))throw notFound();
+    if(!discussionReportReasons.includes(reason))throw bad('discussion_report_reason','Укажите причину жалобы');
+    return this.db.tx(async q=>{
+      const roles=await this.liveRoles(q,user,true);
+      const thread=await resolveDtcDiscussion(q,roles,scope);
+      if(!thread)throw notFound('Точная привязка обсуждения не подтверждена');
+      const comment=await q.one<{id:string}>(
+        "select id::text as id from technical_dtc_discussion_comments where id=$1::bigint and thread_key=$2 and state='approved' for share",[id,thread]);
+      if(!comment)throw notFound('Комментарий не найден');
+      const receipt={receipt:'received' as const};
+      const existing=await q.one("select 1 from technical_dtc_discussion_reports where comment_id=$1::bigint and reporter_id=$2",[id,user.id]);
+      if(existing)return receipt;
+      const recent=await q.one<{count:number}>("select count(*)::int as count from technical_dtc_discussion_reports where reporter_id=$1 and created_at>=now()-interval '1 hour'",[user.id]);
+      if((recent?.count??0)>=10)throw new HttpError(429,'discussion_report_rate_limit','Не больше десяти новых жалоб за час');
+      await q.query("insert into technical_dtc_discussion_reports(comment_id,reporter_id,reason) values($1::bigint,$2,$3)",[id,user.id,reason]);
+      return receipt;
+    });
+  }
   async moderationQueue(user:AuthUser,scope:Scope){
     return this.db.tx(async q=>{
       const roles=await this.liveRoles(q,user);
@@ -77,12 +99,15 @@ export class DtcDiscussionService {
       const thread=await resolveDtcDiscussion(q,roles,scope);
       if(!thread)throw notFound('Точная привязка обсуждения не подтверждена');
       const items=await q.query(
-        "select id::text as id,body,state,created_at from technical_dtc_discussion_comments where thread_key=$1 and state in ('pending','approved') order by case when state='pending' then 0 else 1 end,id desc limit 50",[thread]);
+        `select c.id::text as id,c.body,c.state,c.created_at,
+          (select count(*)::int from technical_dtc_discussion_reports r where r.comment_id=c.id) as report_count
+          from technical_dtc_discussion_comments c where c.thread_key=$1 and c.state in ('pending','approved')
+          order by case when c.state='pending' then 0 else 1 end,report_count desc,c.id desc limit 50`,[thread]);
       return {items};
     });
   }
   async review(user:AuthUser,scope:Scope,id:string,decision:'approved'|'rejected'|'hidden',note:string){
-    if(!/^\d{1,19}$/.test(id)||BigInt(id)>9223372036854775807n)throw notFound();
+    if(!validCommentId(id))throw notFound();
     const reason=note.trim().replace(/\s+/g,' ');
     if(reason.length<10||reason.length>300)throw bad('discussion_review_note','Нужно кратко указать основание (10–300 символов)');
     return this.db.tx(async q=>{

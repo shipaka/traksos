@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import type {Db} from '../db/index.ts';
 import {bad,parse,type Router,type AuthedCtx} from './router.ts';
-import {DtcDiscussionService} from '../services/techBaseDtcDiscussion.ts';
+import {DtcDiscussionService,discussionReportReasons} from '../services/techBaseDtcDiscussion.ts';
 
 const scope=z.object({
   audience:z.enum(['driver','master']),code:z.string().min(1).max(120),recordId:z.string().min(1).max(600),
@@ -25,6 +25,11 @@ export function registerTechBaseDtcDiscussionRoutes(router:Router,db:Db){
     noQuery(c);
     const v=parse(request.extend({body:z.string().max(4000),requestId:z.string().uuid()}),c.body);
     return discussions.submit(c.user,v.scope,v.body,v.requestId);
+  });
+  router.post(base+'/:id/report',true,(c:AuthedCtx)=>{
+    noQuery(c);
+    const v=parse(request.extend({reason:z.enum(discussionReportReasons)}),c.body);
+    return discussions.report(c.user,v.scope,c.params.id,v.reason);
   });
   router.post(base+'/moderation',staff,(c:AuthedCtx)=>{
     noQuery(c);

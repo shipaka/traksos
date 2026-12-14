@@ -71,6 +71,8 @@ test('DTC discussion uses exact published scope, approval, deduplication and an 
   const queue=ok(await post('/moderation',{scope:alpha},admin.token)).items;
   assert.equal(queue.length,1);assert.equal(queue[0].state,'pending');
   const decision=(scope:typeof alpha,kind:string)=>post('/moderation/'+saved.id+'/decision',{scope,decision:kind,note:'Сверено на учебных данных'},admin.token);
+  const report=(scope:typeof alpha,token?:string,reason='incorrect')=>post('/'+saved.id+'/report',{scope,reason},token);
+  assert.equal((await report(alpha,reader.token)).status,404,'pending comment cannot be reported');
   assert.equal((await decision(beta,'approved')).status,404);
   assert.equal(ok(await decision(alpha,'approved')).state,'approved');
   for(const [token,scope] of [[author.token,alpha],[second.token,alpha],[reader.token,scopeDriver]] as const){
@@ -79,6 +81,16 @@ test('DTC discussion uses exact published scope, approval, deduplication and an 
     assert.deepEqual(Object.keys(row).sort(),['body','created_at','id']);
   }
   assert.deepEqual(ok(await post('/read',{scope:beta},second.token)).items,[]);
+  assert.equal((await report(alpha)).status,401);
+  assert.equal((await report(beta,second.token)).status,404,'other vehicle cannot report the same comment id');
+  assert.equal((await report(alpha,reader.token,'arbitrary explanation')).status,400);
+  const receipts=await Promise.all([report(alpha,reader.token),report(alpha,reader.token,'spam')]);
+  for(const receipt of receipts)assert.deepEqual(ok(receipt),{receipt:'received'});
+  assert.deepEqual(ok(await report(alpha,second.token,'unsafe')),{receipt:'received'});
+  const reviewed=ok(await post('/moderation',{scope:alpha},admin.token)).items[0];
+  assert.equal(reviewed.report_count,2);assert.equal(reviewed.state,'approved');
+  assert.deepEqual(Object.keys(reviewed).sort(),['body','created_at','id','report_count','state']);
+  assert.deepEqual(Object.keys(ok(await post('/read',{scope:alpha},reader.token)).items[0]).sort(),['body','created_at','id']);
   // One publication row per catalog code. A legitimate editorial audience
   // change retains its discussion, but former readers lose access at once.
   const row=await t.db.one<{id:string}>("update diagnostic_code_publication set audience='master' where ecu='Блок А' and code=$1 returning code as id",[alpha.code]);
@@ -87,6 +99,7 @@ test('DTC discussion uses exact published scope, approval, deduplication and an 
   assert.equal(ok(await post('/read',{scope:{...alpha,audience:'master'}},second.token)).items[0]?.id,saved.id);
   await t.db.query("update diagnostic_code_publication set audience='driver' where ecu='Блок А' and code=$1",[alpha.code]);
   assert.equal(ok(await decision(alpha,'hidden')).state,'hidden');
+  assert.equal((await report(alpha,reader.token)).status,404);
   assert.deepEqual(ok(await post('/read',{scope:scopeDriver},reader.token)).items,[]);
   assert.equal((await decision(alpha,'approved')).status,404);
   const added=await Promise.all(Array.from({length:6},(_,i)=>submit(randomUUID(),'Учебное наблюдение по другой реакции системы, вариант '+i)));
