@@ -191,7 +191,10 @@ jobs:
           node e2e/public-service-routing.mjs
           node e2e/public-map-directory-20261211.mjs
           node e2e/qa432-map-feed-20261214.mjs
+          node --import tsx --test server/test/techBaseDtcDiscussionScope.test.ts
           node e2e/legacy-guest-deeplinks.mjs
+          node e2e/guest-techbase-discovery-20261214.mjs
+          node e2e/guest-home-return-20261212.mjs
           node e2e/guest-cookie-assistant-20261214.mjs
           node e2e/api-session-race.mjs
           node e2e/session-logout-reliability.mjs
@@ -293,7 +296,9 @@ jobs:
           node e2e/garage-details-edit-guard-20261213.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/techbase-audience-context-20261213.mjs
+          node e2e/abit-m240-card-readback-20261214.mjs
           node e2e/techbase-dtc-page-keyboard-20261213.mjs
+          node e2e/techbase-order-gap-report-20261214.mjs
           node e2e/mini-garage-filter-20261213.mjs
           node e2e/sto-directory-verification-location-20261213.mjs
           node e2e/technical-case-moderation-isolation-20261213.mjs
@@ -325,6 +330,7 @@ jobs:
           node e2e/owner-fleet-preview-count-20261213.mjs
           node e2e/cabinet-menu-groups-current.mjs
           node e2e/admin-technical-overview-20261129.mjs
+          node e2e/admin-techbase-material-gaps-20261214.mjs
           node e2e/admin-diagnostics-time-and-retry-20261211.mjs
           node e2e/admin-navigation-ux.mjs
           node e2e/cabinet-visual-sweep.mjs

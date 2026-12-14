@@ -106,10 +106,12 @@ try {
               JSON.stringify({action,line}));
         }
       }
-      if(width<=350 && !(registerRect.top>=loginRect.bottom+2))
-        throw Error(width+'px native CTA stack missing at 320px');
-      if(width>=360 && Math.abs(registerRect.top-loginRect.top)>3)
-        throw Error(width+'px native CTA pair lost its 2-column approved layout');
+      if(actionsGeometry.some(action=>new Set(action.lines.map(line=>Math.round(line.top))).size!==1))
+        throw Error(width+'px native CTA label breaks onto multiple lines '+JSON.stringify(actionsGeometry));
+      if(width<=400 && !(registerRect.top>=loginRect.bottom+2))
+        throw Error(width+'px native CTA stack missing on narrow phone');
+      if(width>=412 && Math.abs(registerRect.top-loginRect.top)>3)
+        throw Error(width+'px native CTA pair lost its wide approved layout');
       const sos=welcome.locator('.public-guest-sos');
       if(!await sos.evaluate(el=>{
         const r=el.getBoundingClientRect();
@@ -131,7 +133,9 @@ try {
       if(await services.locator('a.public-service-tile').count()!==6)
         throw Error(width+'px lost six existing server-backed guest actions');
       await page.screenshot({path:'e2e/shots/android-guest/native-'+width+'-viewport.png'});
+      await services.getByText('Показать все',{exact:true}).waitFor();
       await services.locator('summary').click();
+      await services.getByText('Свернуть',{exact:true}).waitFor();
       if(!await services.evaluate(e=>e.open) ||
         !await services.getByRole('navigation',{name:'Услуги TrakSOS'}).isVisible())
         throw Error(width+'px native service drawer did not open');
@@ -141,6 +145,12 @@ try {
       });
       if(touch.h<48||touch.w<100)
         throw Error(width+'px services not touchable '+JSON.stringify(touch));
+      const serviceGeometry=await services.locator('a.public-service-tile').evaluateAll(tiles=>tiles.map(tile=>{
+        const box=tile.getBoundingClientRect(),icon=tile.firstElementChild.getBoundingClientRect(),label=tile.querySelector('strong').getBoundingClientRect(),arrow=tile.lastElementChild.getBoundingClientRect();
+        const range=document.createRange();range.selectNodeContents(tile.querySelector('strong'));
+        return {name:tile.textContent,box:box.width,label:label.width,valid:icon.right<=label.left+1&&label.right<=arrow.left+1&&arrow.right<=box.right+1&&[...range.getClientRects()].every(r=>r.left>=label.left-1&&r.right<=label.right+1)};
+      }));
+      if(serviceGeometry.some(g=>g.label<55||!g.valid))throw Error(width+'px service label clipped or overlaps '+JSON.stringify(serviceGeometry));
       await page.screenshot({path:'e2e/shots/android-guest/native-'+width+'-full.png',fullPage:true});
       await assertClean(width+'px native service drawer');
       await services.locator('a[href="#/explore/air"]').click();
@@ -153,7 +163,19 @@ try {
       await page.goBack();
       await welcome.waitFor({state:'visible'});
       await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')===null);
-      await assertClean(width+'px system Back');
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('data-native-service')==='air');
+      if(!await services.evaluate(e=>e.open))throw Error(width+'px system Back collapsed the services drawer');
+      await services.getByText('Свернуть',{exact:true}).waitFor();
+      await services.locator('a[href="#/explore/ecu"]').click();
+      await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
+      await page.getByRole('button',{name:'Назад',exact:true}).click();
+      await welcome.waitFor({state:'visible'});
+      await page.waitForFunction(()=>document.activeElement?.getAttribute('data-native-service')==='ecu');
+      if(!await services.evaluate(e=>e.open))throw Error(width+'px form Back collapsed the services drawer');
+      await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')===null);
+      await services.locator('summary').click();
+      await services.getByText('Показать все',{exact:true}).waitFor();
+      await assertClean(width+'px system/form Back');
       await login.click();
       await page.waitForURL('**/#/login');
       await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
