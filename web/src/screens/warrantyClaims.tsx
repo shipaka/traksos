@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {get,post,getToken} from '../api.ts';
+import {ApiError,get,post,getToken} from '../api.ts';
 import {useAction,useMe,go,Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {warrantyEventFor,remedyState,remedyClientAction} from './warrantyCourierQa20261210.ts';
@@ -130,8 +130,13 @@ function WarrantyClaimSession({id}:{id:string}){
     setReceipt('');
     const endpoint=selected==='decide'?'/api/admin/warranty-claims/'+encodeURIComponent(id)+'/decide':url+'/'+selected;
     const payload=selected==='respond'?{position,note}:selected==='appeal'?{reason:note}:selected==='decide'?{decision,note}:{note};
-    const result=await run(()=>post(endpoint,payload),'Запись сохранена');
+    let rejected=false;
+    const result=await run(async()=>{
+      try{return await post(endpoint,payload);}
+      catch(error){rejected=error instanceof ApiError&&error.status===400;throw error;}
+    },'Запись сохранена');
     if(result){setDrafts(old=>({...old,[selected]:''}));setAction('evidence');await info.reload();}
+    else if(rejected){setReceipt('Запись отклонена. Проверьте поля и повторите отправку.');}
     else{setPending(frozen);await info.reload();}
   };
   return <main className="stack"><a href="#/notifications">← Уведомления</a><a href={'#/'+back}>В рабочий раздел</a><h1>Претензия №{c.number}</h1>
@@ -143,9 +148,10 @@ function WarrantyClaimSession({id}:{id:string}){
       {c.performerPosition&&<p>Позиция исполнителя: {positions[c.performerPosition]??'Уточняется'} — {c.performerExplanation}</p>}
       {c.decision&&<p>{c.status==='decision_recorded'?'Актуальное решение':'Предыдущее решение (идёт повторная проверка)'}: {decisions[c.decision]??'Уточняется'} — {c.decisionNote} · {warrantyDate(c.decidedAt)}</p>}
       <h2>История претензии</h2>
-      {c.events.filter(e=>['evidence_added','decision_appealed','decision_recorded'].includes(e.event)).map((e,i)=><article className="card stack" key={i}>
-        <b>{e.event==='evidence_added'?'Дополнение к доказательствам':e.event==='decision_appealed'?'Обжалование':(c.events.filter(x=>x.event==='decision_recorded').indexOf(e)===0?'Первое решение':'Повторное решение')}</b>
+      {c.events.filter(e=>['review_started','performer_responded','evidence_added','decision_appealed','decision_recorded'].includes(e.event)).map((e,i)=><article className="card stack" key={i}>
+        <b>{e.event==='review_started'?'Начата проверка':e.event==='performer_responded'?'Ответ исполнителя':e.event==='evidence_added'?'Дополнение к доказательствам':e.event==='decision_appealed'?'Обжалование':(c.events.filter(x=>x.event==='decision_recorded').indexOf(e)===0?'Первое решение':'Повторное решение')}</b>
         <span className="note">{actorCaption(e.actorRole??(e.actorId===c.clientId?'customer':e.actorId===c.performerId?'performer':undefined))} · {warrantyDate(e.createdAt)}</span>
+        {e.event==='performer_responded'&&e.data?.position&&<span>{positions[e.data.position]??'Уточняется'}</span>}
         {e.data?.decision&&<span>{decisions[e.data.decision]??'Уточняется'}</span>}
         <p>{e.data?.note??e.data?.reason}</p>
       </article>)}

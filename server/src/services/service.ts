@@ -633,7 +633,7 @@ export class ServiceCenters {
     return rows
       .filter((c: any) => !p.need || (Object.hasOwn(NEEDS,p.need) && (p.need==='other'||c.staff?.[p.need]==='own'||c.staff?.[p.need]==='invite')))
       .map((c: any) => ({
-        id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: c.staff,
+        id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: c.staff, verification: c.verification,
         conditions: c.conditions, accepts: c.accepts, rating: c.rating, reviews: c.reviews_n, load: c.load_n,
         popularity: c.closed_n === 0 ? 'new' : c.closed_n / max > 0.66 ? 'top' : c.closed_n / max > 0.33 ? 'often' : 'rare',
         closedToday: (c.closed_days ?? []).some((d: any) => msk(new Date(d)) === today),
