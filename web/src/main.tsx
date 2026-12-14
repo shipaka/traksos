@@ -92,7 +92,7 @@ import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
 import { GuestCompany, GuestNotFound, GuestOffers } from './screens/guestInfo.tsx';
 
-import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
+import { SiteQuickSearch, guestTechBase } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
 import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection, TaxSection, MoneySection, FilterSection, LevelSection } from './screens/performerCabinet.tsx';
 import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
@@ -237,15 +237,48 @@ function App() {
     native.isApp || !/^[a-f0-9]{40}$/.test(BROWSER_BUILD_REV) ? 'ok' : 'checking');
   const guestPath = route.join('/');
   const previousGuestPath = useRef<string|null>(null);
+  const guestExploreOrigin=useRef<{path:string;index:number;desktop:boolean}|null>(null);
+  useEffect(()=>{
+    if(native.isApp||me)return;
+    const remember=(e:MouseEvent)=>{
+      if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['','#/'].includes(location.hash))return;
+      const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('#public-home a[href]'):null;
+      const href=a?.getAttribute('href')??'';
+      if(!a||!/^#\/explore\/[a-z-]+$/.test(href))return;
+      const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('#public-home a[href]'))
+        .filter(link=>link.getAttribute('href')===href);
+      guestExploreOrigin.current={path:href.slice(2),index:links.indexOf(a),desktop:matchMedia('(min-width: 900px)').matches};
+    };
+    const reset=()=>{guestExploreOrigin.current=null;};
+    document.addEventListener('click',remember,true);
+    window.addEventListener('traksos-auth-session-change',reset);
+    return()=>{
+      document.removeEventListener('click',remember,true);
+      window.removeEventListener('traksos-auth-session-change',reset);
+      reset();
+    };
+  },[me]);
   useLayoutEffect(()=>{
     const previous=previousGuestPath.current;
     previousGuestPath.current=guestPath;
+    const origin=guestExploreOrigin.current;
+    if(origin&&guestPath!==''&&guestPath!==origin.path)guestExploreOrigin.current=null;
     if(!ready||browserRevision!=='ok'||me||native.isApp||guestPath!==''||document.activeElement!==document.body)return;
-    const target=previous==='login'
+    let exploreTarget:HTMLElement|null=null;
+    if(origin&&previous===origin.path&&origin.desktop===matchMedia('(min-width: 900px)').matches){
+      const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('#public-home a[href]'))
+        .filter(link=>link.getAttribute('href')==='#/'+origin.path);
+      const link=links[origin.index];
+      const details=link?.closest('details');
+      // When the source was a submenu, its closed disclosure is the same visible return point.
+      exploreTarget=(details&&!details.open ? details.querySelector<HTMLElement>('summary') : link)??null;
+      if(exploreTarget&&!exploreTarget.getClientRects().length)exploreTarget=null;
+    }
+    const target=exploreTarget??(previous==='login'
       ? document.querySelector<HTMLElement>('.owner20-signin, .guest-header-actions a[href="#/login"]')
       : previous==='offer/privacy'&&history.state?.traksosHomePrivacyReturn===true
         ? document.querySelector<HTMLElement>('.site-footer a[data-home-privacy]')
-        : null;
+        : null);
     if(!target)return;
     const frame=requestAnimationFrame(()=>{
       if(!target.isConnected||document.activeElement!==document.body)return;
@@ -687,6 +720,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     {title:'Эвакуация', href:'#/explore/tow'},
     {title:'СТО и ремонт', href:'#/explore/sto'},
     {title:'Специалисты ЭБУ', href:'#/explore/ecu'},
+    {title:guestTechBase.title, href:'#'+guestTechBase.route},
     {title:'Консультация', href:'#/explore/consult'},
     {title:'Запчасти', href:'#/explore/parts'},
     {title:'Страхование', href:'#/explore/insurance'},
