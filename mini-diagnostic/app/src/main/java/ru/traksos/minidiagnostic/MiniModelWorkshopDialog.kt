@@ -68,7 +68,12 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         }
     }
     MiniReferenceScreen(if(showAsam)"Mercedes ASAM · контакты" else if(showParameters)"Параметры и источники" else if(currentRow!=null)"Карточка кода" else if(technicalSection!=null&&technicalAllowed)technicalSection!!.title else if(current!=null)current.title else if(maker==null) "Энциклопедия · блоки ЭБУ" else "Техническая база модели",back){
-        Text(listOfNotNull(maker,model).joinToString(" · ").ifBlank{kind.title},style=MaterialTheme.typography.titleMedium)
+        val contextPath=listOfNotNull(kind.title,maker,model,system.takeIf{it!=TruckSystem.UNKNOWN}?.title)
+        Text(contextPath.joinToString(" › "),style=MaterialTheme.typography.titleSmall)
+        if(maker!=null&&model!=null){
+            Text("Год и исполнение сверяйте по карточке блока.",style=MaterialTheme.typography.bodySmall,
+                color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if(showAsam){
             Text(MercedesAsamReference.scope)
             Text("Расположение: электронный отсек со стороны пассажира.")
