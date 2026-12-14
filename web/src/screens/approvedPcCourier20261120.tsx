@@ -26,12 +26,12 @@ const STATUS:Record<Stage,string>={
   assigned:'Назначен',picked_up:'Забран',en_route:'В пути',
   arrived:'На месте',code_verified:'Код проверен',received:'Вручено',cancelled:'Отменено'
 };
-const MILESTONES:Stage[]=['assigned','picked_up','en_route','arrived','received'];
+const MILESTONES:Stage[]=['assigned','picked_up','en_route','arrived','code_verified','received'];
 function navigate(address:string|null){
   return addressMapLinks(address)?.routeUrl??null;
 }
 function Progress({stage}:{stage:Stage}){
-  const current=stage==='code_verified'?3:MILESTONES.indexOf(stage);
+  const current=MILESTONES.indexOf(stage);
   return <ol className="courier-pc-progress" aria-label="Состояние доставки">
     {MILESTONES.map((item,i)=><li key={item} className={i<current?'done':i===current?'current':''}
       aria-current={i===current?'step':undefined}><span>{i<current?'✓':i+1}</span>
@@ -132,7 +132,6 @@ function ApprovedPcCourierAccount(){
         <div className="courier-pc-stats">
           <a className="orange" href="#/courier/jobs"><span>▣</span><small>Активные рейсы</small><strong>{activeCount??'—'}</strong></a>
           <a className="teal" href="#/courier/jobs"><span>⬡</span><small>Посылки</small><strong>{itemCount??'—'}</strong></a>
-          <a className="blue" href="#/courier/jobs"><span>⌖</span><small>Остановки</small><strong>{activeCount??'—'}</strong></a>
         </div>
         <section className={"courier-pc-trip"+(jobs.data&&active.length===0?" courier-pc-trip--empty":"")}>
           <header><div><span className="courier-pc-trip-icon">▣</span>
@@ -170,7 +169,7 @@ function ApprovedPcCourierAccount(){
       <aside className="courier-pc-side">
         <section className="courier-pc-route">
           <h2>{current||selectionMissing&&active.length?'Адреса доставок':unknown?'Назначения не подтверждены':confirmed?'Ожидание назначений':'Проверяем назначения'} <small>{current?'По текущим заказам':emptyRoute}</small></h2>
-          <div className={"courier-pc-schematic"+(!current?" courier-pc-schematic--empty":"")} aria-label={current?'Список остановок, без автоматической прокладки маршрута':emptyRoute}>
+          <div className={"courier-pc-schematic"+(!current?" courier-pc-schematic--empty":"")} aria-label={current?'Схема доставок, без автоматической прокладки маршрута':emptyRoute}>
             <span className="courier-pc-schematic-title">{current||selectionMissing&&active.length?'Доставки по заданиям':unknown?'Адреса не удалось проверить':confirmed?'Реальные адреса появятся после назначения':'Адреса уточняются'}</span>
             <div className="courier-pc-route-line">
               {active.length?active.slice(0,4).map((job,i)=><button key={job.id} type="button"

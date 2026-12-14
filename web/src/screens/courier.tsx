@@ -242,13 +242,12 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
       {section==='home'&&<div className="courier-overview">
         <a href="#/courier/jobs"><small>Мои доставки</small><strong>{activeCount??'—'}</strong></a>
         <a href="#/courier/jobs"><small>Посылки</small><strong>{packages??'—'}</strong></a>
-        <a href="#/courier/jobs"><small>Остановки</small><strong>{activeCount??'—'}</strong></a>
       </div>}
       {retryMessage??(!tasks.data?<section className="courier-trip" role="status"><b>Загружаем текущие доставки…</b></section>:
         current
           ? <><CourierJobLink job={current} focus/>
              {(activeCount??0)>1&&<a className="courier-list-row" href="#/courier/jobs">
-               Ещё остановки · {(activeCount??0)-1} <span aria-hidden="true">›</span></a>}</>
+               Другие доставки · {(activeCount??0)-1} <span aria-hidden="true">›</span></a>}</>
           : <section className="courier-trip"><b>Назначенных доставок нет</b>
               <p>Новые доставки появятся здесь после назначения диспетчером. Нет выдуманных маршрутов без назначенной доставки.</p></section>)}
       {current&&section==='home'&&directions(current.deliveryAddress)&&
