@@ -32,7 +32,7 @@
 .courier-pc-grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(310px,.9fr);
  gap:18px;min-width:0;align-items:start}
 .courier-pc-primary,.courier-pc-side{display:flex;flex-direction:column;gap:16px;min-width:0}
-.courier-pc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.courier-pc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .courier-pc-stats a{display:grid;grid-template-columns:41px minmax(0,1fr);grid-template-rows:auto 1fr;
  gap:4px 7px;min-height:98px;padding:15px 11px;border-radius:16px;
  border:1px solid #3b6d84;background:linear-gradient(140deg,#0d2b3e,#091728);
@@ -85,7 +85,7 @@
 .courier-pc-stops>button span{display:flex;flex-direction:column;gap:4px;min-width:0}
 .courier-pc-stops>button span strong{font-size:12px}
 .courier-pc-stops>button span small{font-size:10px;line-height:1.25;overflow-wrap:anywhere;color:#bed1de}
-.courier-pc-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;list-style:none;
+.courier-pc-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;list-style:none;
  border:1px solid #367588;border-radius:15px;background:linear-gradient(135deg,#173649,#0c2130);
  padding:18px 13px;margin:16px 0;box-shadow:inset 0 1px #ffffff22}
 .courier-pc-progress li{display:flex;align-items:center;gap:8px;flex-direction:column;

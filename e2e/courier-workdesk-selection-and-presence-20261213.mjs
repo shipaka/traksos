@@ -8,7 +8,7 @@ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROM
 const res=[];
 const id=n=>'11111111-2222-4333-8444-'+String(n).padStart(12,'0');
 const card=(n,stage)=>({id:id(n),shopOrderId:id(n+1000),orderNumber:n,status:stage,items:[{productId:id(n+2000),name:'Учебный фильтр '+n,qty:2}],deliveryAddress:'Учебная улица, дом '+n,codeAttemptsRemaining:5,updatedAt:'2026-12-13T10:00:00Z'});
-const A=card(5501,'assigned'),B=card(5502,'en_route'),C=card(5503,'picked_up');
+const A=card(5501,'assigned'),B={...card(5502,'code_verified'),deliveryAddress:A.deliveryAddress},C={...card(5503,'picked_up'),deliveryAddress:null};
 async function run(width,height,phone=false){
  const wide=width>=900,ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(phone?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await ctx.newPage();p.setDefaultTimeout(7500);
@@ -46,6 +46,15 @@ async function run(width,height,phone=false){
  await p.waitForFunction(()=>document.querySelector('main [role=switch]')?.getAttribute('aria-checked')==='true');
  await p.waitForFunction(()=>document.activeElement?.getAttribute('role')==='switch');
  metrics.presenceFocus=await focus();
+ const counters=section.locator(wide?'.courier-pc-stats':'.courier-overview');
+ await counters.getByText('6',{exact:true}).waitFor();
+ const cards=counters.locator('a');
+ assert.equal(await cards.count(),2,'deliveries and parcels are distinct; duplicate fake stop count is gone');
+ assert.deepEqual(await cards.locator('strong').allTextContents(),['3','6']);
+ assert.deepEqual(await cards.locator('small').allTextContents(),[wide?'Активные рейсы':'Мои доставки','Посылки']);
+ assert.equal(await counters.getByText('Остановки',{exact:true}).count(),0);
+ if(!wide)await section.getByRole('link',{name:'Другие доставки · 2'}).waitFor();
+ await shot('trip-and-parcel-counters');
  if(wide){
   const first=section.getByRole('heading',{name:'Доставка №5501',exact:true});
   await first.waitFor();
@@ -53,6 +62,13 @@ async function run(width,height,phone=false){
   await select.press('Enter');await section.getByRole('heading',{name:'Доставка №5502',exact:true}).waitFor();
   metrics.selection=await select.evaluate(e=>({label:e.getAttribute('aria-label'),pressed:e.getAttribute('aria-pressed'),current:e.getAttribute('aria-current'),class:e.className}));
   assert.equal(metrics.selection.pressed,'true');
+  const progress=section.getByRole('list',{name:'Состояние доставки'});
+  const step=progress.locator('[aria-current=step]');
+  assert.equal(await step.count(),1);
+  assert.match(await step.innerText(),/Код проверен/);
+  assert.ok(await progress.getByText('Вручено',{exact:true}).isVisible());
+  assert.equal(await progress.getByText('Вручено',{exact:true}).evaluate(e=>e.closest('li').classList.contains('done')),false);
+
   const open=section.getByRole('link',{name:'Продолжить доставку',exact:true});
   metrics.before=await open.getAttribute('href');
   await shot('selected');
@@ -78,7 +94,7 @@ async function run(width,height,phone=false){
    await cardOpen.waitFor();
    metrics.mobileFirst=await cardOpen.getAttribute('href'); metrics.mobileCta=await cardOpen.evaluate(b=>{let s=getComputedStyle(b);return [s.color,s.backgroundImage,s.fontSize]});
    assert.equal(metrics.mobileCta[0],'rgb(24, 34, 44)');assert.match(metrics.mobileCta[1],/243, 107, 13/);
-   metrics.mobileNav=await section.getByRole('link',{name:/Ещё остановки/}).getAttribute('href');
+   metrics.mobileNav=await section.getByRole('link',{name:/Другие доставки/}).getAttribute('href');
    metrics.visual=await section.evaluate(e=>({viewport:innerWidth,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,images:[...e.querySelectorAll('img')].map(i=>[i.complete,i.naturalWidth])}));
    await shot('ready');
  }
@@ -90,7 +106,7 @@ async function run(width,height,phone=false){
    let release;
    holdPresence=new Promise(r=>{release=r;});
    await p.keyboard.press('Enter');await waitFor(()=>presenceReadStarted);
-   const other=wide?section.getByRole('link',{name:'Продолжить доставку',exact:true}):section.getByRole('link',{name:/Ещё остановки/});
+   const other=wide?section.getByRole('link',{name:'Продолжить доставку',exact:true}):section.getByRole('link',{name:/Другие доставки/});
    await other.focus();presenceFail=false;release();holdPresence=null;
    await p.waitForFunction(()=>document.querySelector('main [role=switch]')?.getAttribute('aria-checked')==='true');
    assert.equal(await other.evaluate(e=>document.activeElement===e),true);

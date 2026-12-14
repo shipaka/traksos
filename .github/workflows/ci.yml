@@ -289,6 +289,7 @@ jobs:
           node e2e/techbase-audience-context-20261213.mjs
           node e2e/techbase-dtc-page-keyboard-20261213.mjs
           node e2e/mini-garage-filter-20261213.mjs
+          node e2e/sto-directory-verification-location-20261213.mjs
           node e2e/technical-case-moderation-isolation-20261213.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
@@ -297,6 +298,7 @@ jobs:
           node e2e/training-practice-courier-focus-20261213.mjs
           # Actual courier React: network retry, delivery-id/session isolation, no real writes.
           node e2e/courier-offline-reliability-20261124.mjs
+          node e2e/courier-current-stage-20261214.mjs
           mkdir -p e2e/shots/courier-workdesk
           QA_SHOTS=e2e/shots/courier-workdesk node e2e/courier-workdesk-selection-and-presence-20261213.mjs
           # Real admin demand, SLA, notices and worker discounts under failures/account changes.
