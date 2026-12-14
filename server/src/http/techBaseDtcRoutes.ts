@@ -1,7 +1,7 @@
 import type { Queryable } from '../db/index.ts';
 import { techBaseAudience, techBaseDtcLinkCandidates, techBaseIllustratedVersionForRoles, techBaseModelReferencesForOrder } from '../domain/techbase.ts';
 import { readPublishedDtc, matchesDtcSearchAssociation, matchesVehicle, type DtcSearchScope, type DtcKey } from '../domain/sharedDtcCatalog.ts';
-import { bad, forbidden, notFound, type Router, type AuthedCtx } from './router.ts';
+import { bad, conflict, forbidden, notFound, Raw, type Router, type AuthedCtx } from './router.ts';
 import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
 function value(q:URLSearchParams,k:string,max:number):string {
   const values=q.getAll(k);
@@ -111,7 +111,7 @@ export async function readTechMaterialDtc(db:Queryable,roles:string[],id:string,
 }
 
 type OrderScope={id:string;brand:string|null;model:string|null;year:number|null;service:string};
-export async function readOrderTechBase(db:Queryable,userId:string,id:string){
+async function readOrderTechBaseScope(db:Queryable,userId:string,id:string){
   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))
     throw notFound('Контекст заявки недоступен');
   // One scoped SELECT: current assignment, current role profile and the
@@ -127,10 +127,79 @@ export async function readOrderTechBase(db:Queryable,userId:string,id:string){
   const brand=row.brand?.trim()??'',model=row.model?.trim()??'',year=row.year;
   const context=brand&&model&&typeof year==='number'&&Number.isInteger(year)&&year>=1900&&year<=2100
     ?{make:brand,model,year}:null;
-  return {id:row.id,context,materials:context?techBaseModelReferencesForOrder(context.make,context.model,context.year,row.service):[]};
+  return {id:row.id,context,service:row.service,materials:context?techBaseModelReferencesForOrder(context.make,context.model,context.year,row.service):[]};
+}
+
+export async function readOrderTechBase(db:Queryable,userId:string,id:string){
+  const {service:_,...visible}=await readOrderTechBaseScope(db,userId,id);
+  return visible;
+}
+
+export async function reportOrderTechBaseGap(db:Queryable,userId:string,id:string){
+  const {context,materials,service}=await readOrderTechBaseScope(db,userId,id);
+  if(!context||materials.length||!(/^[a-z][a-z_]{1,39}$/.test(service)))
+    throw conflict('techbase_gap_unconfirmed','Сейчас нельзя подтвердить отсутствие материала.');
+  // Recheck the assignment and all compared context in the INSERT statement.
+  // Never persist raw order strings, a requester, a VIN, or an order identifier.
+  const row=await db.one<{recorded:boolean}>(`
+    with matches as (
+      select distinct b.brand_key,m.model_key,o.year,o.service
+      from orders o
+      join performer_profiles p on p.user_id=o.performer_id
+      join vehicle_ref_snapshots s on s.state='active'
+      join vehicle_ref_sources src on src.source_key=s.source_key
+        and src.state='approved' and src.redistribution_approved
+      join vehicle_ref_brands b on b.snapshot_id=s.id and b.category='truck'
+        and lower(btrim(b.display_name))=lower(btrim(o.brand))
+      join vehicle_ref_models m on m.snapshot_id=s.id and m.category=b.category and m.brand_key=b.brand_key
+        and lower(btrim(m.display_name))=lower(btrim(o.model))
+        and (m.year_from is null or m.year_from<=o.year)
+        and (m.year_to is null or m.year_to>=o.year)
+      where o.id=$1 and o.performer_id=$2 and o.status in ('arrived','working')
+        and p.kind='master' and o.service not in ('tow','consult') and o.service=any(p.specialties)
+        and not exists (select 1 from order_unilateral_closures u
+           where u.order_id=o.id and u.status in ('pending_client','disputed'))
+        and btrim(o.brand)=$3 and btrim(o.model)=$4 and o.year=$5 and o.service=$6
+    ), unambiguous as (
+      select brand_key,model_key,year,service from matches where (select count(*) from matches)=1
+    ), recorded as (
+      insert into techbase_order_material_gaps(brand_key,model_key,model_year,service)
+      select brand_key,model_key,year,service from unambiguous on conflict do nothing
+    )
+    select exists(select 1 from unambiguous) recorded`,
+    [id,userId,context.make,context.model,context.year,service]);
+  if(!row?.recorded)throw conflict('techbase_gap_unconfirmed','Совпадение с утверждённым справочником не подтверждено; запись не создана.');
+  return {recorded:true};
+}
+
+type GapSummary={brand_key:string;model_key:string;model_year:number;service:string};
+export function buildTechBaseGapCsv(rows:readonly GapSummary[]){
+  // Columns contain only the canonical product identifiers enforced by the database schema.
+  const safe=(s:string)=>/^[a-z0-9][a-z0-9_-]*$/.test(s)?s:'';
+  return ['brand_key,model_key,model_year,service',...rows.map(r=>
+    [safe(r.brand_key),safe(r.model_key),Number.isInteger(r.model_year)?r.model_year:'',safe(r.service)].join(','))].join('\r\n')+'\r\n';
+}
+
+async function listOrderTechBaseGaps(db:Queryable,q:URLSearchParams){
+  const raw=q.get('offset')??'0';
+  if(!/^(?:0|[1-9][0-9]{0,5})$/.test(raw))throw bad('techbase_gap_page','Неверная страница журнала.');
+  const offset=Number(raw);
+  const items=await db.query<GapSummary>(`
+    select brand_key,model_key,model_year,service from techbase_order_material_gaps
+    order by brand_key,model_key,model_year,service limit 501 offset $1`,[offset]);
+  return {items:items.slice(0,500),nextOffset:items.length>500?offset+500:null};
 }
 
 export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
+  r.post('/api/techbase/orders/:id/material-gap',['master'],(c:AuthedCtx)=>reportOrderTechBaseGap(db,c.user.id,c.params.id));
+  r.get('/api/admin/techbase/material-gaps',['admin'],(c:AuthedCtx)=>listOrderTechBaseGaps(db,c.query));
+  r.get('/api/admin/techbase/material-gaps/export',['admin'],async (c:AuthedCtx)=>{
+    const {items,nextOffset}=await listOrderTechBaseGaps(db,c.query);
+    return new Raw('text/csv; charset=utf-8',Buffer.from(buildTechBaseGapCsv(items)),{
+      'content-disposition':'attachment; filename="traksos-techbase-material-gaps.csv"',
+      ...(nextOffset===null?{}:{link:'</api/admin/techbase/material-gaps/export?offset='+nextOffset+'>; rel="next"'}),
+    });
+  });
   r.get('/api/techbase/orders/:id/materials',['master'],(c:AuthedCtx)=>readOrderTechBase(db,c.user.id,c.params.id));
   r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query));
   r.get('/api/techbase/materials/:id/:version/codes',true,(c:AuthedCtx)=>

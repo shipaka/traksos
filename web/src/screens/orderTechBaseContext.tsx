@@ -1,5 +1,5 @@
-import {useId,useState} from 'react';
-import {ApiError,get} from '../api.ts';
+import {useId,useRef,useState} from 'react';
+import {ApiError,get,post} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {techMaterialPath} from './techMaterialVersion.tsx';
 
@@ -11,7 +11,7 @@ export function OrderTechBaseContext({orderId}:{orderId:string}){
  return <section className="stack" aria-label="ТехБаза по заявке">
    <button type="button" className="btn ghost small" aria-expanded={open} aria-controls={id}
      onClick={()=>setOpen(!open)}>{open?'Скрыть материалы по заявке':'Материалы по машине из заявки'}</button>
-   <div id={id} hidden={!open}>{open&&<ReadContext orderId={orderId}/>}</div>
+   <div id={id} hidden={!open}>{open&&<ReadContext key={orderId} orderId={orderId}/>}</div>
  </section>;
 }
 function ReadContext({orderId}:{orderId:string}){
@@ -39,6 +39,28 @@ function ReadContext({orderId}:{orderId:string}){
        <span className="note">Справка по модели. Совместимость по VIN и ЭБУ не подтверждается этим подбором.</span>
        {r.materials.length?r.materials.map(m=><a className="linkrow" key={m.id+':'+m.version}
          href={techMaterialPath('master',m.id,m.version)!}>{m.title} · {m.system} · {m.version} →</a>)
-         :<p role="status">Нет подтверждённых материалов для этой машины и вида работы.</p>}</>}
+         : <><p role="status">Нет подтверждённых материалов для этой машины и вида работы.</p>
+         <ReportGap orderId={orderId}/></>}</>}
+ </div>;
+}
+
+function ReportGap({orderId}:{orderId:string}){
+ const lock=useRef(false);
+ const [phase,setPhase]=useState<'ready'|'sending'|'recorded'|'unconfirmed'|'offline'>('ready');
+ return <div className="stack">
+   <button type="button" className="btn ghost small" aria-disabled={phase==='sending'||phase==='recorded'} onClick={async ()=>{
+     if(lock.current||phase==='recorded')return;
+     lock.current=true;setPhase('sending');
+     try{
+       const r=await post<{recorded:boolean}>('/api/techbase/orders/'+encodeURIComponent(orderId)+'/material-gap',{});
+       if(r?.recorded!==true)throw new Error('Unconfirmed gap response');
+       setPhase('recorded');
+     }catch(e){
+       setPhase(e instanceof ApiError&&[401,403,404,409].includes(e.status)?'unconfirmed':'offline');
+     }finally{lock.current=false;}
+   }}>{phase==='sending'?'Отправляем…':'Сообщить, что не хватает материала'}</button>
+   <span className="note" role="status">{phase==='recorded'?'Пробел зарегистрирован. Номер заявки и данные клиента не добавлены.'
+     :phase==='unconfirmed'?'Пробел не зарегистрирован: не удалось подтвердить машину и доступ. Откройте материалы заново.'
+     :phase==='offline'?'Не удалось подтвердить отправку. Можно повторить: запись не продублируется.':''}</span>
  </div>;
 }
