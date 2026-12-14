@@ -18,6 +18,7 @@ import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
+import { OrderDropControl } from './orderDropControl.tsx';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -651,8 +652,6 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
   const [result, setResult] = useState<string>(d.result ?? 'solved');
   const [note, setNote] = useState(d.resultNote ?? '');
-  const [dropReason, setDropReason] = useState('');
-  const [showDrop, setShowDrop] = useState(false);
   const step = (action: string, text: string) => run(() => post(`/api/orders/${d.id}/step`, { action }), text).then((r) => r && onDone());
   // Never offer master-only links to tow drivers, clients, or before actual arrival.
   const techbaseEligible = d.you === 'performer' && me?.roles?.includes('master') &&
@@ -718,15 +717,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
 
       {d.status==='awaiting_confirmation' && !d.unilateralClosure && <EmergencyClose d={d} onDone={onDone} />}
       {['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <ClientRefuses d={d} onDone={onDone} />}
-      {['accepted', 'en_route'].includes(d.status) && (showDrop ? (
-        <div className="card">
-          <b>Не сможете приехать?</b>
-          <span className="note">Заявка уйдёт другим исполнителям. Частые отказы снижают рейтинг.</span>
-          <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
-        </div>
-      ) : <button className="btn bad" onClick={() => setShowDrop(true)}>Не смогу приехать</button>)}
+      {['accepted', 'en_route'].includes(d.status) && <OrderDropControl orderId={d.id} unavailable={busy}/>}
     </div>
   );
 }
@@ -1234,8 +1225,6 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
   const [hints, setHints] = useState<string[]>(d.consultHint?.hints ?? []);
   const [conf, setConf] = useState<string>(d.consultHint?.confidence ?? 'likely');
   const [note, setNote] = useState(d.consultHint?.note ?? '');
-  const [showDrop, setShowDrop] = useState(false);
-  const [dropReason, setDropReason] = useState('');
   if (['completed', 'cancelled'].includes(d.status)) return d.consultHint ? <ConsultHintCard from={{ hint: d.consultHint }} title="Ваша подсказка" /> : null;
   const toggle = (h: string) => setHints(hints.includes(h) ? hints.filter((x) => x !== h) : hints.length >= 3 ? hints : [...hints, h]);
   return (
@@ -1260,14 +1249,7 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
           {d.status === 'awaiting_confirmation' ? 'Исправить подсказку' : 'Завершить консультацию'}</button>
         {!hints.length && <span className="note">Нужна хотя бы одна галочка — без неё консультацию не закрыть. Ошибка в подсказке не штрафуется.</span>}
       </div>
-      {d.status === 'accepted' && (showDrop ? (
-        <div className="card">
-          <b>Не можете проконсультировать?</b>
-          <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
-        </div>
-      ) : <button className="btn bad" onClick={() => setShowDrop(true)}>Не могу проконсультировать</button>)}
+      {d.status === 'accepted' && <OrderDropControl orderId={d.id} consult unavailable={busy}/>}
     </div>
   );
 }
