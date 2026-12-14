@@ -26,7 +26,7 @@
  background:white;border-radius:50%;transition:transform .2s}
 .courier-switch.is-on .courier-switch-track{background:#10a99b}
 .courier-switch.is-on .courier-switch-track:before{transform:translateX(12px)}
-.courier-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.courier-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .courier-overview a{min-width:0;min-height:84px;display:flex;align-items:center;justify-content:center;
  flex-direction:column;gap:7px;padding:6px 3px;border:1px solid #526d84;
  border-radius:14px;background:linear-gradient(145deg,#18364e,#0b2132)}
@@ -59,7 +59,7 @@
 .courier-trip-address>b{font-size:20px;color:#ff872a}
 .courier-trip-address>span{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
 .courier-trip-address small{font-size:10px;color:#9bcee1}
-.courier-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;
+.courier-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;
  margin:4px 0 2px;padding:0;gap:0}
 .courier-progress li{display:flex;align-items:center;flex-direction:column;gap:5px;
  text-align:center;min-width:0;color:#90a9ba;position:relative}
@@ -70,7 +70,7 @@
  background:#142a3c;border:2px solid #4f6577;border-radius:50%;font-size:10px;box-sizing:border-box}
 .courier-progress li.current>span{background:#f27518;border-color:#ff9f42;box-shadow:0 0 12px #fb75245d}
 .courier-progress li.passed>span{background:#ef7f1e;border-color:#ffb45c;color:#fff}
-.courier-progress li>small{font-size:9px;line-height:1.1;overflow-wrap:anywhere}
+.courier-progress li>small{font-size:11px;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
 .courier-progress li.current>small{color:#ffd0a6;font-weight:800}
 .courier-primary,.courier-android button.courier-primary{
  display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
@@ -119,8 +119,15 @@
 .courier-customer-code small,.courier-customer-code span{color:#bbd8e2}
 .courier-customer-code strong{font-family:ui-monospace,monospace;letter-spacing:.2em;
  font-size:26px;color:#fff}
+/* At phone widths use two ordered rows; the numbers and current state
+   remain visible without shrinking labels or scrolling sideways. */
+@media(max-width:480px){
+ .courier-progress{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+ .courier-progress li:nth-child(3):after{display:none}
+}
+.courier-progress--terminal{grid-template-columns:minmax(0,1fr)}
+.courier-progress--terminal li{align-items:flex-start}
 @media(max-width:359px){
- .courier-progress li>small{font-size:8px}
  .courier-trip-content{grid-template-columns:minmax(70px,32%) minmax(0,1fr)}
  .courier-overview small{font-size:9px}
 }
