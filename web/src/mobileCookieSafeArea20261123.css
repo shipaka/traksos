@@ -17,13 +17,17 @@
     box-shadow:0 14px 28px rgba(0,9,18,.58)!important;
     border-radius:14px!important;
   }
-  /* Order forms and the customer workdesk keep their service actions clear.
+  /* Order forms and customer pages keep service actions and navigation clear.
    * The same notice stays reachable in the normal footer flow. */
-  html.traksos-browser .app:not(.guest-app):has(.callbar-in, .and19-workspace.and19-client) .site-footer > .banner {
+  html.traksos-browser .app:not(.guest-app):is(.role-client, :has(.callbar-in)) .site-footer > .banner {
     position:static!important;
     inset:auto!important;
     max-height:none;
     overflow:visible;
+  }
+  /* The footer is flex: a static notice with z-index can still cover the tabbar. */
+  html.traksos-browser .app.role-client:not(.guest-app) .site-footer > .banner {
+    z-index:auto!important;
   }
   html.traksos-browser .app:not(.guest-app) .site-footer > .banner .btn {
     min-height:42px!important;

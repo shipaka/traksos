@@ -4,6 +4,7 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
+import { techBaseAudience, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
 import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
@@ -164,6 +165,22 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       const token=randomBytes(32).toString('hex');
       await q.query('update mini_subscriptions set key_hash=$2,updated_at=now() where owner_id=$1',[c.user.id,digest(token)]);
       return {token,accountId:s.account_id,expiresAt:new Date(s.expires_at).getTime()};
+    });
+  });
+  // Explicit opt-in, read-only pilot. A subscription alone does not grant professional access.
+  // Read the same versioned material used by the web; never duplicate content or invent a DTC.
+  r.get('/api/mini/techbase/materials/:id/:version',false,async(c:Ctx)=>{
+    requireEnabled();
+    if(process.env.MINI_TECHBASE_MATERIAL_PILOT_ENABLED!=='true')throw forbidden('Mini TechBase pilot disabled');
+    return db.tx(async(q)=>{
+      const sub=await credential(q,c);
+      if(!active(sub))throw forbidden('Нет действующей подписки');
+      const user=await q.one<{roles:string[]}>("select roles from users where id::text=$1 and status='active' and deleted_at is null",[sub.owner_id]);
+      if(!user||!Array.isArray(user.roles)||!techBaseAudience(user.roles).includes('master'))throw forbidden();
+      if(c.params.id!=='maz-dch8167-1-can-reference'||c.params.version!=='r1')throw notFound('Материал этой версии недоступен');
+      const material=techBaseIllustratedVersionForRoles(user.roles,'master',c.params.id,c.params.version);
+      if(!material)throw notFound('Материал этой версии недоступен');
+      return {accountId:sub.account_id,material};
     });
   });
   r.get('/api/mini/subscription',false,async(c:Ctx)=>{

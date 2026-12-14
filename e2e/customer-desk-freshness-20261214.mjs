@@ -127,6 +127,15 @@ try{for(const role of ['owner','driver'])for(const [w,h] of [[1440,900],[1024,76
    if(screenshots)await p.screenshot({path:screenshots+'/'+role+'-'+w+'-request-with-notice.png'});
    await action.tap();await p.waitForURL(/#\/sos(?:\?|$)/);
    assert.equal(await p.evaluate(()=>localStorage.getItem('traksos.cookie')),null);
+   await p.goto(base+'/#/orders/history');
+   const menuTab=p.locator('.tabbar a[href="#/menu"]');
+   await notice.waitFor();await menuTab.waitFor();
+   const menuClear=await menuTab.evaluate(e=>{
+    const a=e.getBoundingClientRect(),el=document.elementFromPoint((a.left+a.right)/2,(a.top+a.bottom)/2);
+    return !!el&&e.contains(el);
+   });
+   assert.equal(menuClear,true,'cookie notice must not cover the bottom menu on order history');
+   await menuTab.tap();await p.waitForURL(/#\/menu$/);
    await p.goto(base+'/#/');
    const dismiss=notice.getByRole('button',{name:'Понятно',exact:true});
    await dismiss.click();await notice.waitFor({state:'detached'});
