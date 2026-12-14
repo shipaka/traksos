@@ -44,10 +44,10 @@ export function Actros9634A26Sketch(){
     </svg>
    </div>
   </div>
-  <ul aria-label="Обозначения на карте A26" style={{margin:0,paddingInlineStart:'1.2rem'}}>
-   <li>1. Седло.</li>
-   <li>2. Трубчатая поперечина рамы под седлом.</li>
-   <li>3. A26 CLCS: в центре трубчатой поперечины.</li>
-  </ul>
+  <div role="list" aria-label="Обозначения на карте A26" style={{display:'grid',gap:'.25rem'}}>
+   <p role="listitem" style={{margin:0}}><b>1.</b> Седло.</p>
+   <p role="listitem" style={{margin:0}}><b>2.</b> Трубчатая поперечина рамы под седлом.</p>
+   <p role="listitem" style={{margin:0}}><b>3.</b> A26 CLCS: в центре трубчатой поперечины.</p>
+  </div>
  </section>;
 }
