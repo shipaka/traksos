@@ -294,6 +294,27 @@ test('station admission course keeps existing repairs and verification separate'
     assert.equal(allowedScenario(role,'station-admission-pause'),null);
 });
 
+test('station verification notice requires current own card, not document or map approval',()=>{
+  const item=allowedScenario('service','station-admission-pause');
+  assert.ok(item);
+  for(const role of roles.filter(r=>r!=='service'))
+    assert.equal(allowedScenario(role,item.id),null);
+  const step=item.steps[2];
+  const recommended=step.choices.findIndex(c=>c.recommended);
+  const result=chooseScenarioOption(item,2,recommended);
+  assert.equal(result.recommended,true);
+  assert.match(result.feedback,/свою карточку, где нужно сверить актуальный статус/);
+  assert.match(result.feedback,/Документы исполнителя проверяются отдельно/);
+  assert.match(result.feedback,/неоднозначном старом отказе выберите соответствующий кабинет вручную/);
+  assert.match(result.feedback,/не заменяет проверку адреса и согласие на публикацию точки/);
+  const unsafe=step.choices.findIndex(c=>c.label==='Считать проверку СТО автоматически завершённой');
+  assert.ok(unsafe>=0);
+  const rejected=chooseScenarioOption(item,2,unsafe);
+  assert.equal(rejected.recommended,false);
+  assert.equal(rejected.nextStage,2);
+  assert.equal(rejected.finished,false);
+});
+
 test('STO revision course requires current payer approval and separate invoice components',()=>{
   for(const role of ['owner','service'] as const){
     const item=allowedScenario(role,'sto-current-invoice-revision');

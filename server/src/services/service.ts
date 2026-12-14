@@ -1000,7 +1000,7 @@ export class ServiceCenters {
       { kind: 'normal', title: decision === 'approved' ? 'Сервис проверен' : 'Проверка не пройдена',
         body: decision === 'approved'
           ? 'СТО одобрена для работы. Публичная карта требует отдельной проверки адреса и вашего согласия.'
-          : 'Напишите в поддержку', data: {} });
+          : 'Напишите в поддержку', data: { serviceVerification:decision } });
     return c;
   }
 
