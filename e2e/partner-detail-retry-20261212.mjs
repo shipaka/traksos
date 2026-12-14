@@ -46,7 +46,7 @@ try {
     if(q.method()!=='GET'){writes.push(p);return r.abort();}
     if(p===f.endpoint){
       ++reads;if(gate)await gate;
-      return status===503?r.fulfill({status:503,json:{error:'Учебный сбой'}}):r.fulfill({json:f.data});
+      return status===200?r.fulfill({json:f.data}):r.fulfill({status,json:{error:'fixture_only',message:'Учебный ответ'}});
     }
     if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
     if(p==='/api/me')return r.fulfill({json:{id:'qa-'+f.role,roles:[f.role],name:'Учебная роль'}});
@@ -90,6 +90,20 @@ try {
    assert.ok(await back.evaluate(e=>document.activeElement===e),'late result does not steal focus');
    await p.reload();await title.waitFor();
    assert.ok(await title.evaluate(e=>document.activeElement!==e),'initial load does not move focus');
+   if(f.mode==='courier'){
+     const gone=p.getByRole('heading',{name:'Доставка больше недоступна',exact:true});
+     const list=p.getByRole('link',{name:'Открыть мои доставки',exact:true});
+     const code=p.getByRole('textbox',{name:'Шестизначный код вручения'});
+     status=503;await p.reload();await retry.waitFor();
+     status=404;await retry.press('Enter');await gone.waitFor();
+     assert.ok(await gone.evaluate(focusVisible),'failed assignment lookup returns keyboard focus to the new heading');
+     assert.equal(await list.getAttribute('href'),'#/courier/jobs');
+     assert.equal(await retry.count(),0);assert.equal(await title.count(),0);assert.equal(await code.count(),0);
+     status=403;await p.reload();await gone.waitFor();
+     assert.equal(await retry.count(),0);assert.equal(await title.count(),0);assert.equal(await code.count(),0);
+     await list.press('Enter');await p.waitForURL(base+'/#/courier/jobs');
+     console.log('PASS unavailable courier delivery, 503 to 404 and 403',width,height);
+   }
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS direct card retry',f.mode,width,height);
   } finally {await c.close();}

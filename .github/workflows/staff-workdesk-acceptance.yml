@@ -69,6 +69,21 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm -w web run build
       - run: npx playwright install --with-deps chromium
+      - name: Dispatcher partial snapshot and offline acceptance
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          psql -h 127.0.0.1 -U postgres -c 'create database traksos_dispatcher_sandbox'
+          export DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_dispatcher_sandbox
+          export SANDBOX_INSTANCE=true PORT=38126 SANDBOX_BROWSER_BASE_URL=http://127.0.0.1:38126
+          export PUBLIC_URL=http://127.0.0.1:38126 ADMIN_PHONES=+79000000001 MODERATOR_PHONES=+79000000005
+          export APP_SECRET="$(openssl rand -hex 32)" SANDBOX_SHARED_SECRET="$(openssl rand -hex 32)"
+          node --import tsx server/src/seedSandbox.ts
+          node --import tsx server/src/main.ts > /tmp/dispatcher-acceptance.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          bash scripts/ci-wait-health.sh "$pid" /tmp/dispatcher-acceptance.log 120 38126
+          node --import tsx e2e/dispatcher-window-20261213.mjs
       - name: Staff pilot off then on in disposable database
         shell: bash
         run: |
@@ -128,18 +143,3 @@ jobs:
           node --import tsx e2e/performer-offer-read-recovery-20261211.mjs
           node --import tsx e2e/sto-reply-validation-20261212.mjs
           TRAKSOS_RUN_DISPOSABLE_SCENARIO=true node --import tsx e2e/sto-reply-http-20261212.mjs
-      - name: Dispatcher partial snapshot and offline acceptance
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          psql -h 127.0.0.1 -U postgres -c 'create database traksos_dispatcher_sandbox'
-          export DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_dispatcher_sandbox
-          export SANDBOX_INSTANCE=true PORT=38126 SANDBOX_BROWSER_BASE_URL=http://127.0.0.1:38126
-          export PUBLIC_URL=http://127.0.0.1:38126 ADMIN_PHONES=+79000000001 MODERATOR_PHONES=+79000000005
-          export APP_SECRET="$(openssl rand -hex 32)" SANDBOX_SHARED_SECRET="$(openssl rand -hex 32)"
-          node --import tsx server/src/seedSandbox.ts
-          node --import tsx server/src/main.ts > /tmp/dispatcher-acceptance.log 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
-          bash scripts/ci-wait-health.sh "$pid" /tmp/dispatcher-acceptance.log 120 38126
-          node --import tsx e2e/dispatcher-window-20261213.mjs

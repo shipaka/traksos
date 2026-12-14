@@ -94,8 +94,12 @@ async function run([width,height],role){
    await policyRow.press('Enter');await page.waitForURL(base+'/#/insurance/request/'+insuranceId);
    const download=button('Скачать PDF-полис');await download.waitFor();assert.ok(await download.isEnabled());
    assert.equal(pdf.length,0);
-   const request=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/insurance/requests/'+insuranceId+'/policy');
-   await download.click();await request;
+   // The request event may precede the route handler that records the fetch.
+   const [served]=await Promise.all([
+    page.waitForResponse(r=>new URL(r.url()).pathname==='/api/insurance/requests/'+insuranceId+'/policy'),
+    download.click(),
+   ]);
+   assert.equal(served.status(),200);
    assert.deepEqual(pdf,[insuranceId]);
    const link=page.getByRole('link',{name:/К уведомлениям/});await link.press('Enter');
    await page.waitForURL(base+'/#/notifications');await waitExactFocus(policyRow);
@@ -107,9 +111,9 @@ async function run([width,height],role){
    await page.goBack();await page.waitForURL(base+'/#/notifications');await waitExactFocus(policyRow);
   }
   // The missing exact item falls back to the heading, never to the next row.
-  const explicitMark=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/me/notifications/201/read');
+  const explicitMark=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/me/notifications/201/read'&&r.request().method()==='POST');
   await bookingRow.press('Enter');await page.waitForURL(base+'/#/'+(role==='service'?'base/car/':'booking/')+bookingId);
-  await explicitMark;
+  assert.equal((await explicitMark).status(),503);
   await page.getByText('Учебная запись 841',{exact:role==='service'}).first().waitFor();
   const oldWrites=writes.length;
   assert.equal(oldWrites,2);
