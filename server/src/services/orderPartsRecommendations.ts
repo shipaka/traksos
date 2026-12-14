@@ -27,10 +27,10 @@ function decisionOrder(rows: PartsRecommendationReview['rows']) {
 }
 
 /** Isolated service: never creates a purchase, changes prices, or updates an order.
- * Current direct participants only; historical/delegated access is deliberately absent. */
+ * Active writes and completed-order readback use the same direct-participant scope. */
 export class OrderPartsRecommendations {
   constructor(private db: Db) {}
-  private async scope(q: Queryable, actor: AuthUser, orderId: string, mode: 'master'|'payer'|'read') {
+  private async scope(q: Queryable, actor: AuthUser, orderId: string, mode: 'master'|'payer'|'read'|'archive') {
     const key = orderKey(orderId);
     if (!uuid.test(actor.id) || actor.status !== 'active') throw forbidden();
     const user = await q.one<{roles:string[]}>(
@@ -41,7 +41,8 @@ export class OrderPartsRecommendations {
     const master = o.performer_id === actor.id && actor.roles.includes('master') && user.roles.includes('master');
     const payer = o.client_id === actor.id && actor.roles.includes('client') && user.roles.includes('client');
     if (!(mode==='master'?master:mode==='payer'?payer:master||payer)) throw forbidden();
-    if (['tow','consult'].includes(o.service) || !o.performer_id || !o.vehicle_id || !o.assignment || !['arrived','working','awaiting_confirmation'].includes(o.status)) throw conflict('parts_order_unavailable');
+    const allowedStatus=mode==='archive'?o.status==='completed':['arrived','working','awaiting_confirmation'].includes(o.status);
+    if (['tow','consult'].includes(o.service) || !o.performer_id || !o.vehicle_id || !o.assignment || !allowedStatus) throw conflict('parts_order_unavailable');
     if (!await q.one('select id from vehicles where id=$1 and owner_id=$2 for share',[o.vehicle_id,o.client_id])) throw conflict('parts_vehicle_unavailable');
     return o;
   }
@@ -69,9 +70,20 @@ export class OrderPartsRecommendations {
       return false;
     }
   }
-  async current(actor: AuthUser, orderId: string) {
+  async archiveAvailable(actor: AuthUser, orderId: string) {
+    try {
+      return await this.db.tx(async q=> Boolean(await this.latest(q,await this.scope(q,actor,orderId,'archive'))));
+    } catch(error) {
+      if (!(error instanceof HttpError && [400,403,404,409].includes(error.status)))
+        console.warn('archived parts recommendation capability unavailable');
+      return false;
+    }
+  }
+  async current(actor: AuthUser, orderId: string) { return this.read(actor,orderId,'read'); }
+  async archive(actor: AuthUser, orderId: string) { return this.read(actor,orderId,'archive'); }
+  private async read(actor: AuthUser, orderId: string, context:'read'|'archive') {
     return this.db.tx(async q=>{
-      const scope = await this.scope(q,actor,orderId,'read');
+      const scope = await this.scope(q,actor,orderId,context);
       const current = await this.latest(q,scope);
       if (!current) return null;
       const existing = await this.getReview(q,current);

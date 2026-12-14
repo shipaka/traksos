@@ -139,6 +139,30 @@ try{
       await page.getByRole('region',{name:'Рекомендованные запчасти'}).waitFor({state:'detached'});
       assert.equal(await page.getByText('PRIVATE OLD SESSION').count(),0);
       assert.equal(await page.evaluate(()=>window.__parts.calls.length),11);
+      // Switching to the completed order shows a compact, lazy, read-only record.
+      const archive={...client,archived:true,accountId:randomUUID()};
+      await setScope(archive);
+      const opening=button('Рекомендации специалиста');
+      await opening.waitFor();
+      assert.equal(await opening.getAttribute('aria-expanded'),'false');
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),11);
+      await opening.press('Enter');await wait(12);
+      assert.equal((await request(11)).path,base+'/history');
+      assert.equal((await request(11)).method,'GET');
+      await settle(11,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,article:'QA-ART-11'}))},decisions:null}});
+      await page.getByText('Артикул: QA-ART-11',{exact:true}).first().waitFor();
+      await page.getByText('Редакция №2 · Решение не сохранено',{exact:true}).waitFor();
+      assert.equal(await page.getByRole('textbox').count(),0);
+      assert.equal(await button('Согласовать позиции').count(),0);
+      assert.equal(await button('Составить список запчастей').count(),0);
+
+      await button('Обновить').click();await wait(13);
+      await page.evaluate(()=>{window.__parts.token='archive-logout';window.dispatchEvent(new Event('traksos-auth-session-change'));});
+      await settle(12,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'STALE PRIVATE ARCHIVE'}))},decisions:null}});
+      await opening.waitFor({state:'detached'});
+      assert.equal(await page.getByText('STALE PRIVATE ARCHIVE').count(),0);
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),13);
+
       assert.deepEqual(errors,[]);
       console.log('PASS recommendation panel/editor '+width+'px');
     }finally{await page.close();}

@@ -254,6 +254,10 @@ function OrderForSession({id,initialTab,userId}:{
         {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
       </section>}
       {d.you==='client'&&d.status==='awaiting_owner'&&<p role="status" className="banner warn">Ждём решения владельца. Поиск ещё не запущен.</p>}
+      {d.id===id && d.partsRecommendationsArchiveAvailable===true && d.status==='completed' && (d.you==='client'||isPerformer)
+        && d.service!=='tow' && !isConsult &&
+        <OrderPartsRecommendationPanel enabled={true} archived={true} accountId={userId} role={isPerformer?'master':'client'}
+          orderId={id} vehicleId={d.vehicleId}/>}
       {d.you==='admin'&&d.status==='awaiting_confirmation'&&<a className="btn ghost small" href="#order-admin-resolution" onClick={e=>{e.preventDefault();document.getElementById('order-admin-resolution')?.scrollIntoView({block:'start'});}}>К разбору заявки</a>}
       {d.you==='client'&&!!d.performer&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
         <button className="btn ghost small" type="button" onClick={()=>{setChatOpen(true);requestAnimationFrame(()=>document.getElementById('order-chat')?.scrollIntoView({block:'start'}));}}>Связаться по заявке</button>}
