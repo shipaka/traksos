@@ -19,6 +19,8 @@ try{
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
  assert.equal(found.length,22);
  for(const c of found){
+  assert.equal(c.url,undefined);
+  assert.equal(c.source,'Документация производителя');
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
   assert.equal((await t.api('GET',dir+'/materials/'+c.id+'/r2?audience=master',undefined,master.token)).status,404);
  }
@@ -56,6 +58,7 @@ try{
     await form.getByLabel('Марка техники').fill('Ford Trucks');
     await form.getByLabel('Модель',{exact:true}).fill('F-MAX');
     const link=p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true});
+    assert.equal(await link.locator('xpath=ancestor::article').locator('a[href^=http]').count(),0);
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);

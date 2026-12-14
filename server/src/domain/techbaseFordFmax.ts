@@ -3,7 +3,6 @@ import type { TechDocument } from './techbase.ts';
 // Our own circuit-role maps, not reproductions of the Ford wiring diagrams.
 // Ford Trucks English F-MAX handbook, the 21.03.2025-hosted file. Page anchors
 // below are PDF sheet numbers; the handbook's printed pages are 244/251/253.
-const manual='https://media.fordtrucks.com.tr/Uploads/21032025kataloglar/en/f-max-usermanual-ingilizce.pdf';
 const loci={
   cab:{sheet:248,printed:244,label:'разъём надстройки кабины',check:'Сначала сверьте маркировку жгута AUST-14A459-PA. Этот разъём находится за блоком предохранителей (печатная стр. 245).',short:'Кабина'},
   chassis:{sheet:255,printed:251,label:'разъём надстройки на раме',check:'Сначала сверьте маркировку жгута JU5T-14A624-TA. Ford указывает зону лонжерона с внутренней стороны у топливного бака.',short:'Шасси'},
@@ -44,8 +43,7 @@ export const FORD_FMAX_ELECTRICAL: readonly TechDocument[] = channels.map(c=>{
     id:'ford-fmax-electrical-'+c.id, title:'F-MAX · '+locus.short+' · '+c.title, audience:'master',
     kind:'truck', vehicleMake:'Ford Trucks', models:['F-MAX'], componentMake:null,
     system:'Электрика надстройки и прицепа', type:'wiring', language:'RU', access:'open',
-    applicability:'model', reviewedOn:'2026-12-14', source:'Ford Trucks · F-MAX · печатная стр. '+locus.printed,
-    url:manual+'#page='+locus.sheet,
+    applicability:'model', reviewedOn:'2026-12-14', source:'Документация производителя',
     warning:'Только F-MAX с разъёмом из этой редакции руководства. Год и другие исполнения не подтверждены. Не для F-MAX MCA без отдельной сверки.',
     illustratedMaterial:{status:'approved',version:'r1',path:c.path,
       caption:'Карта подтверждённых контактов и назначения, не трасса жгута. Цвета проводов и промежуточные разъёмы не указаны.',
