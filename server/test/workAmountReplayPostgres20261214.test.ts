@@ -72,5 +72,38 @@ test('concurrent HTTP amount proposals commit once and permit an intentional cor
     assert.deepEqual(await counts(),{events:2,chat:2,alerts:2});
     assert.equal((await post(changed,stranger.token)).status,403);
     assert.deepEqual(await counts(),{events:2,chat:2,alerts:2});
+    const read=async()=>ok(await t.api('GET','/api/orders/'+order.id,undefined,master.token));
+    const version=(await read()).amountVersion;
+    assert.equal(version,'awaiting_confirmation:2');
+    const keyed={...changed,extras:[{name:'Провод',amount:25000}],requestKey:'qa-proposal-key-1',expectedVersion:version};
+    const keyedResults=await Promise.all([post(keyed),post(keyed)]);
+    keyedResults.forEach(ok);
+    const nextVersion=(await read()).amountVersion;
+    assert.equal(nextVersion,'awaiting_confirmation:3');
+    assert.deepEqual(await counts(),{events:3,chat:3,alerts:3});
+    assert.equal((await post({...keyed,note:'Другой результат'})).body.error,'amount_request_conflict');
+    assert.equal((await post({...keyed,requestKey:'qa-proposal-stale-2',note:'Запоздавшая правка'})).body.error,'amount_version_changed');
+    assert.equal((await post({...changed,requestKey:'qa-incomplete-key'})).status,400);
+    const newer={...changed,extras:[{name:'Провод',amount:30000}],requestKey:'qa-proposal-key-3',expectedVersion:nextVersion};
+    ok(await post(newer));
+    const latest=await state();
+    const latestVersion=(await read()).amountVersion;
+    assert.equal(latestVersion,'awaiting_confirmation:4');
+    const replay=ok(await post(keyed));
+    assert.deepEqual(replay.bill.extras,newer.extras,'old receipt returns current view, never overwrites it');
+    assert.deepEqual(await state(),latest);
+    assert.deepEqual(await counts(),{events:4,chat:4,alerts:4});
+    // A no-op with a fresh key is also remembered, so it cannot become a
+    // mutation after a later correction.
+    const alias={...newer,requestKey:'qa-proposal-noop',expectedVersion:latestVersion};
+    ok(await post(alias));
+    assert.equal((await read()).amountVersion,latestVersion);
+    const final={...newer,extras:[{name:'Провод',amount:35000}],requestKey:'qa-proposal-key-4',expectedVersion:latestVersion};
+    ok(await post(final));
+    assert.deepEqual(ok(await post(alias)).bill.extras,final.extras);
+    assert.deepEqual(await counts(),{events:5,chat:5,alerts:5});
+    assert.equal((await post(final,stranger.token)).status,403);
+    const receipts=await t.db.one<{n:number}>('select count(*)::int as n from order_amount_request_receipts where order_id=$1',[order.id]);
+    assert.equal(receipts?.n,4);
   }finally{await t.close();}
 });
