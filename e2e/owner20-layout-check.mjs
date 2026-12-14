@@ -149,16 +149,16 @@ try {
      if(!img.complete)await img.decode().catch(()=>{});
      const c=card.getBoundingClientRect(),p=phone.getBoundingClientRect(),
        b=bot.getBoundingClientRect();
-     const textCollision=[...card.querySelectorAll(':scope > b, :scope > p, :scope > .owner20-store')].some(el=>{
+     const textCollision=[...card.querySelectorAll('.traksos-app-preview-copy > b, .traksos-app-preview-copy > p, .traksos-app-preview-copy > .traksos-app-preview-store')].some(el=>{
        const range=document.createRange();
        range.selectNodeContents(el);
        return [...range.getClientRects()].some(r=>r.left<p.right && r.right>p.left && r.top<p.bottom && r.bottom>p.top);
      });
      // Geometric phone checks alone missed severe 1280px word splitting and
      // the RuStore badge printed over the description. Guard actual text flow.
-     const heading=card.querySelector(':scope > b');
-     const copy=card.querySelector(':scope > p');
-     const store=card.querySelector(':scope > .owner20-store');
+     const heading=card.querySelector('.traksos-app-preview-copy > b');
+     const copy=card.querySelector('.traksos-app-preview-copy > p');
+     const store=card.querySelector('.traksos-app-preview-copy > .traksos-app-preview-store');
      const headingRange=document.createRange();
      if(heading)headingRange.selectNodeContents(heading);
      const headingLines=heading?[...new Set([...headingRange.getClientRects()]
@@ -178,7 +178,7 @@ try {
        phone:[p.x,p.y,p.width,p.height],dock:[b.x,b.y,b.width,b.height],
        assetLoaded:img.naturalWidth>30,branded:mark.getAttribute('src')==='/traksos-brand-logo-approved-618.png' &&
          mark.naturalWidth>0 && mark.clientWidth>0 && mark.clientHeight>0,
-       rustore:card.querySelector('.owner20-store')?.textContent?.includes('RuStore')??false,
+       rustore:!!store?.textContent?.includes('RuStore') && !!copy?.textContent?.trim() && headingLines>=1,
        pseudoHidden:['::before','::after'].every(side=>getComputedStyle(card,side).display==='none'),
        phoneCount:card.querySelectorAll('.traksos-app-phone').length,
        inside:p.left>=c.left-2&&p.right<=c.right+2&&p.top>=c.top-2&&p.bottom<=c.bottom+2,
