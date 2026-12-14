@@ -44,6 +44,10 @@ try{
     if(q.method()!=='GET'){unexpected.push(a);return r.abort();}
     if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:process.env.QA_BUILD_REV??'unknown'});
     if(a==='/api/me')return ok({id:'qa-master',name:'Учебный мастер',roles:['master'],performer:{kind:'master',verification:'approved',line_status:'on_job'}});
+    if(a.startsWith(endpoint+'/amount-receipts/')){
+     const requestKey=a.split('/').at(-1);
+     return ok({orderId:id,requestKey,received:mode!=='lost'&&mode!=='missing-receipt'&&writes.some(x=>x.requestKey===requestKey)});
+    }
     if(a===endpoint){
      reads++;
      // The first GET after the lost POST is deliberately stale. F5 must not
@@ -85,9 +89,13 @@ try{
    const stored=await markers();assert.equal(stored.length,1);assert.deepEqual(Object.keys(stored[0]).sort(),['digest','nonce']);assert.equal(stored[0].nonce,writes[0].requestKey);
    await p.reload();await retry.waitFor();
    assert.equal(await send.isDisabled(),true);assert.deepEqual(await markers(),stored);assert.equal(writes.length,1);
-   const before=reads;mode='ready';
+   const before=reads;mode='missing-receipt';
+   await retry.click();await retry.waitFor();
+   assert.deepEqual(await markers(),stored);assert.equal(writes.length,1);
+   mode='ready';
+   if(width===1440)saved=proposed('Изменено после отправки',1);
    await retry.click();
-   await recovery.getByText('Текущий результат и строки расходов подтверждены чтением заявки.',{exact:true}).waitFor();
+   await recovery.getByText(width===1440?'Сервер подтвердил прежнюю отправку. Расчёт с тех пор изменился; отображается актуальная заявка.':'Текущий результат и строки расходов подтверждены чтением заявки.',{exact:true}).waitFor();
    await waitEnabled(amend);assert.ok(reads>before);assert.equal(writes.length,1);assert.deepEqual(await markers(),[]);
    await note.fill('Моя устаревшая правка');mode='conflict';
    await amend.click();
