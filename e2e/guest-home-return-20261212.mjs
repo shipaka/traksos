@@ -38,6 +38,18 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
  const login=p.getByRole('link',{name:'Войти',exact:true}).or(p.getByRole('button',{name:'Войти',exact:true}));
  const dialog=p.getByRole('dialog',{name:'Вход по номеру телефона'});
  await p.goto(base+'/#/');
+ const sourceSelector=width>=900?[
+   '.owner20-alert[href="#/explore/sos"]','.owner20-feature-tech[href="#/explore/tech"]','.owner20-feature-parts[href="#/explore/parts"]',
+ ]:[
+   '.public-guest-sos[href="#/explore/sos"]','.public-track-techbase[href="#/explore/tech"]','.public-track-parts[href="#/explore/parts"]',
+ ];
+ for(const [i,selector] of sourceSelector.entries()){
+  const source=p.locator('#public-home '+selector);await source.waitFor();await source.press('Enter');await dialog.waitFor();
+  if(i===1){await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
+  else {await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
+  if(i===0){await p.goForward();await dialog.waitFor();await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
+ }
+ console.log('PASS home SOS, TechBase and Parts restore source after Back or Escape',width,height);
  await policy.focus();await p.keyboard.press('Enter');
  await p.getByText('Документ пока не опубликован',{exact:true}).waitFor();
  for(let i=0;i<2;i++){
