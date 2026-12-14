@@ -108,8 +108,18 @@ try {
      const gone=p.getByRole('heading',{name:'Доставка больше недоступна',exact:true});
      const list=p.getByRole('link',{name:'Открыть мои доставки',exact:true});
      const code=p.getByRole('textbox',{name:'Шестизначный код вручения'});
-     status=503;await p.reload();await retry.waitFor();
-     status=404;await retry.press('Enter');await gone.waitFor();
+     status=503;
+     const readStatus=code=>p.waitForResponse(r=>new URL(r.url()).pathname===f.endpoint&&
+       r.request().method()==='GET'&&r.status()===code);
+     await Promise.all([readStatus(503),p.reload()]);
+     await p.getByRole('button',{name:'Повторить загрузку',exact:true,disabled:false}).waitFor();
+     // Do not advance to 404 until a focused user retry actually owns the
+     // pending read. Otherwise an automatic read can consume the fixture's
+     // 404 and detach the button before the keyboard action occurs.
+     const finishUnavailable=await startHeld();
+     const unavailableResponse=readStatus(404);
+     status=404;await finishUnavailable();
+     await unavailableResponse;await gone.waitFor();
      assert.ok(await gone.evaluate(focusVisible),'failed assignment lookup returns keyboard focus to the new heading');
      assert.equal(await list.getAttribute('href'),'#/courier/jobs');
      assert.equal(await retry.count(),0);assert.equal(await title.count(),0);assert.equal(await code.count(),0);
