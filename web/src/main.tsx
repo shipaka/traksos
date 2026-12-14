@@ -67,7 +67,7 @@ import './trakServicePremium20261123.css';
 import './mobileCookieSafeArea20261123.css';
 import './screens/supportThreadActions20261213.css';
 import { createRoot } from 'react-dom/client';
-import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, getToken, getSessionEpoch, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -200,6 +200,20 @@ const knownGuestWebRoots = new Set([
   'shop','privacy','qr','appeal','reviews','admin','moderation','offer','support',
   'notifications',
 ]);
+
+function WebsiteStart({status,title,children}:{
+  status?:string; title?:string; children?:ReactNode;
+}) {
+  return <main className="traksos-web-start">
+    <section className="traksos-web-start-card" aria-labelledby="traksos-first-heading">
+      <p className="traksos-web-start-brand">Trak<span>SOS</span></p>
+      <h1 id="traksos-first-heading">{title??'Помощь грузовикам в дороге'}</h1>
+      {!title&&<p className="traksos-web-start-copy">Выездной мастер, эвакуация и грузовые СТО.</p>}
+      {status&&<p className="traksos-web-start-status" role="status">{status}</p>}
+      {children}
+    </section>
+  </main>;
+}
 
 function App() {
   const route = useRoute();
@@ -448,11 +462,18 @@ function App() {
     if (e.type === 'order' && e.status === 'accepted' && modeRef.current !== 'performer' && !location.hash.startsWith('#/work')) toast('Исполнитель найден');
   }), [reload, toast]);
 
-  if (!ready || browserRevision === 'checking')
-    return <div className="traksos-start-loading" role="status" aria-label="Проверка версии интерфейса">
+  if (!ready || browserRevision === 'checking') {
+    // The native launcher retains its own artwork; do not make a second
+    // website-style splash in an installed app. No account data before either check.
+    if(native.isApp)return <div className="traksos-start-loading" role="status" aria-label="Проверка версии интерфейса">
       <span className="traksos-start-loading-line" aria-hidden="true" />
     </div>;
-  if (browserRevision === 'unverified') return <main className="stack" role="status"><h1>Версия интерфейса не проверена</h1><p>Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.</p><button ref={revisionRetryButton} className="btn" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button></main>;
+    return <WebsiteStart status={browserRevision==='checking'?'Проверяем версию сайта…':'Проверяем вход…'}/>;
+  }
+  if (browserRevision === 'unverified') return <WebsiteStart title="Версия интерфейса не проверена"
+    status="Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.">
+    <button ref={revisionRetryButton} className="btn" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button>
+  </WebsiteStart>;
   if (browserRevision === 'stale') return <div className="app" style={{minHeight:'100vh',padding:'10vh 16px 24px'}}> 
     <main className="stack" style={{margin:'0 auto',maxWidth:590,padding:24,
       background:'linear-gradient(145deg,#163849,#081e2c)',border:'1px solid #4e8190',borderRadius:18,
