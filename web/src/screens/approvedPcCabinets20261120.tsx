@@ -1,3 +1,4 @@
+import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 /**
  * Desktop workspaces based on owner-approved PC cabinets, 20 Nov 2026.
  * No fabricated orders, locations, prices or online statuses. Each action
@@ -539,8 +540,9 @@ function PerformDesk({tow}:{tow:boolean}){
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
       <a className="approved-pc-small-link" href="#/work/me">Мои параметры →</a></Pane>}
       center={<Pane title={'Новые предложения · '+(auctions.data&&!auctions.error?offers.length:'—')}>
-        {!auctions.data||auctions.error?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
-          offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
+        {auctions.error&&<LoadingBlock error={auctions.error} retry={auctions.reload}/>}
+        <PerformerQueueFilters items={offers} error={!!auctions.error} loading={!auctions.data&&!auctions.error}>{items=>
+          items.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
             <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
               <p>{performerOfferPlace(a)}</p>
@@ -548,7 +550,7 @@ function PerformDesk({tow}:{tow:boolean}){
               {a.limits?<OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} compact onDone={auctions.reload}/>
                 :<a className="approved-pc-small-link" href={'#/order/'+a.order_id}>Подробнее →</a>}
             </div>
-          </article>):<Empty>Новых подходящих предложений пока нет.</Empty>}
+          </article>)}</PerformerQueueFilters>
       </Pane>}
       right={<>{!jobs.error&&<Calendar items={planned}/>}<Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
       :<WorkLayout left={<><Pane title={'В работе сегодня · '+(verifiedJobs?current.length:'—')}>

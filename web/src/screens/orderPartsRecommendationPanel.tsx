@@ -80,7 +80,8 @@ function ReadPanel({orderId,vehicleId,token,role,archived}:{orderId:string;vehic
         <span className="note">Редакция №{data.recommendation.revision} · {data.decisions===null?(archived?'Решение не сохранено':'Ожидает решения клиента'):'Решение клиента сохранено'}</span>
         {data.recommendation.rows.map(row=><div className="card flat col" key={row.id}>
           <b>{row.name}</b>
-          {row.article&&<span>Артикул: {row.article}</span>}
+          {row.article&&(archived?<ArchivedArticle key={row.article} article={row.article} token={token}/>
+            :<span>Артикул: {row.article}</span>)}
           <span>Количество: {row.quantity}</span>
           <span>{row.purpose}</span>
           <span className="note">{decisions.get(row.id)==='accept'?'Согласовано клиентом':decisions.get(row.id)==='reject'?'Отклонено клиентом':'Решение не принято'}</span>
@@ -89,4 +90,27 @@ function ReadPanel({orderId,vehicleId,token,role,archived}:{orderId:string;vehic
     {!archived&&hadReady&&<OrderPartsRecommendationEditor current={data??null} readStatus={status} readGeneration={generation}
       role={role} orderId={orderId} vehicleId={vehicleId} token={token} onLock={setLocked} onRefresh={refresh}/>}
   </section>;
+}
+
+function ArchivedArticle({article,token}:{article:string;token:string}){
+ const [status,setStatus]=useState<'idle'|'copying'|'copied'|'manual'>('idle');
+ const copy=async()=>{
+  if(status==='copying'||getToken()!==token)return;
+  setStatus('copying');
+  try{
+   if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
+   await navigator.clipboard.writeText(article);
+   if(getToken()===token)setStatus('copied');
+  }catch{if(getToken()===token)setStatus('manual');}
+ };
+ return <div className="stack" style={{minWidth:0}}>
+  <span style={{overflowWrap:'anywhere'}}>Артикул: {article}</span>
+  <button type="button" className="btn ghost small" aria-label={'Скопировать артикул '+article}
+    aria-disabled={status==='copying'} onClick={()=>void copy()}
+    style={{alignSelf:'flex-start',maxWidth:'100%',minHeight:44}}>
+    {status==='copying'?'Копируем…':'Скопировать артикул'}
+  </button>
+  <span className="note" role="status">{status==='copied'?'Артикул скопирован.':
+    status==='manual'?'Не удалось скопировать. Выделите артикул и скопируйте вручную.':''}</span>
+ </div>;
 }
