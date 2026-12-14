@@ -297,6 +297,7 @@ jobs:
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/techbase-audience-context-20261213.mjs
           node e2e/abit-m240-card-readback-20261214.mjs
+          node e2e/techbase-discussion-card-20261214.mjs
           node e2e/techbase-dtc-page-keyboard-20261213.mjs
           node e2e/techbase-order-gap-report-20261214.mjs
           node e2e/mini-garage-filter-20261213.mjs

@@ -43,6 +43,7 @@ import { TrakBotService } from './services/trakbot.ts';
 import { DriverAirService } from './services/driverAir.ts';
 import { providerReady } from './services/trakbotProvider.ts';
 import { TechnicalCasesService } from './services/technicalCases.ts';
+import { registerTechBaseDtcDiscussionRoutes } from './http/techBaseDtcDiscussionRoutes.ts';
 import { ReviewsService, REVIEW_TAGS } from './services/reviews.ts';
 import { OffersService } from './services/offers.ts';
 import { AuctionService } from './services/auction.ts';
@@ -278,7 +279,8 @@ export function createApp(d: Deps) {
     if(!material)throw notFound('Материал этой версии недоступен');
     return material;
   });
-  registerTechBaseDtcRoutes(r,d.db);
+  const dtcDiscussionFixture=process.env.NODE_ENV==='test'&&process.env.TRAKSOS_DTC_DISCUSSION_FIXTURE==='1'&&d.db.driver==='pg';
+  registerTechBaseDtcRoutes(r,d.db,dtcDiscussionFixture);
   registerMiniRepairReviewRoutes(r);
   registerMiniRepairDownloadRoutes(r,process.env,()=>config.sandboxInstance);
   const staff = ['admin', 'moderator'];
@@ -661,6 +663,8 @@ export function createApp(d: Deps) {
     }), c.body);
     return trakbot.reply(c.user, body.message, body.vehicle, body.allowAiProcessing);
   });
+  // Phase-one routes are only reachable in an explicitly enabled test environment.
+  if(dtcDiscussionFixture)registerTechBaseDtcDiscussionRoutes(r,d.db);
   // Repair experience is private to verified specialists until an admin approves it.
   r.get('/api/tech/repair-cases', true, (c: AuthedCtx) =>
     technicalCases.approved(c.user, c.query.get('q') ?? ''));
