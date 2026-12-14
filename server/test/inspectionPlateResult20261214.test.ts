@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {setup} from './helpers.ts';
+import {VehicleServiceRequests} from '../src/services/vehicleServiceRequests.ts';
+import type {AuthUser} from '../src/http/router.ts';
+
+test('full plate aliases and exact inspection result retain authorized scope', {timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const owner=await t.login('+79996667301');
+  const otherOwner=await t.login('+79996667302');
+  const p=await t.login('+79996667303');
+  const other=await t.login('+79996667304');
+  await t.db.query("update users set roles=array['inspection_operator']::text[] where id=any($1::uuid[])",[[p.id,other.id]]);
+  const actor=async(id:string)=>{
+   const u=await t.db.one<AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[id]);
+   assert.ok(u);return u;
+  };
+  const operator=await actor(p.id),outsider=await actor(other.id);
+  const svc=new VehicleServiceRequests(t.db);
+  const vehicle=async(ownerId:string,plate:string,vin:string)=>{
+   const row=await t.db.one<{id:string}>(`insert into vehicles(owner_id,brand,model,year,plate,vin)
+    values ($1,'DAF','XF',2022,$2,$3) returning id`,[ownerId,plate,vin]);
+   assert.ok(row);return row.id;
+  };
+  const v=await vehicle(owner.id,'А123ВС78','XTEST000000000001');
+  const v2=await vehicle(otherOwner.id,'A123BC78','XTEST000000000002');
+  const v3=await vehicle(owner.id,'А124ВС78','XTEST000000000003');
+  const request=async(ownerId:string,vehicleId:string,assigned:string)=>{
+   const row=await t.db.one<{id:string}>(`insert into vehicle_service_requests(owner_id,requested_by,vehicle_id,kind,assigned_to,status)
+     values ($1,$1,$2,'inspection',$3,'sent_to_partner') returning id`,[ownerId,vehicleId,assigned]);
+   assert.ok(row);return row.id;
+  };
+  const id=await request(owner.id,v,p.id),outside=await request(otherOwner.id,v2,other.id);
+  await request(owner.id,v3,p.id);
+  for(const q of ['A123BC78','а123вс78',' a 123 bc 78 ','А123BC78']){
+   const page=await svc.inspectionPage(operator,'active',1,q);
+   assert.deepEqual(page.items.map(row=>row.id),[id]);
+   assert.equal(page.active,1);
+   assert.ok(!('vin' in page.items[0]),'Queue must not add VIN to its projection');
+   assert.ok(!('result_at' in page.items[0]));
+  }
+  assert.deepEqual((await svc.inspectionPage(outsider,'active',1,'А123ВС78')).items.map(row=>row.id),[outside]);
+  assert.equal((await svc.inspectionPage(operator,'active',1,'%')).items.length,0);
+  assert.equal((await svc.inspectionPage(operator,'active',1,'DAF')).items.length,2);
+  assert.equal((await svc.inspectionPage(operator,'active',1,'123')).items.length,1);
+  const detail=await svc.inspectionDetail(operator,id);
+  assert.equal(detail.vin,'XTEST000000000001');assert.equal(detail.year,2022);
+  assert.equal(detail.result_at,null);
+  await assert.rejects(()=>svc.inspectionDetail(outsider,id));
+  await svc.updateInspection(operator,id,'completed','Учебный результат');
+  const event=await t.db.one<{changed_at:string}>(`select changed_at from vehicle_service_request_events
+   where request_id=$1 and status='completed' order by changed_at desc limit 1`,[id]);
+  assert.ok(event,'Completion must have its own recorded event');
+  const completed=await svc.inspectionDetail(operator,id);
+  assert.equal(completed.status,'completed');
+  assert.equal(new Date(String(completed.result_at)).getTime(),new Date(String(event.changed_at)).getTime());
+  assert.equal((await svc.inspectionPage(operator,'history',1,'a123bc78')).items[0].id,id);
+  await assert.rejects(()=>svc.inspectionDetail(outsider,id));
+ }finally{await t.close();}
+});
