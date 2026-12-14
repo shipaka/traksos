@@ -23,7 +23,7 @@ const cards: ReadonlyArray<{key: string; title: string; path: [string, string, s
     "path": [
       "Левая сторона корпуса КПП 715",
       "Позиционер Y900 · рядом с A5",
-      "b1 — делитель / b2 — ход передачи / b3 — выбор ряда"
+      "Датчики хода b1 / b2 / b3"
     ],
     "notes": {
       "purpose": "Y900 приводит в движение механизм переключения. A5 использует сигналы его внутренних датчиков хода.",
@@ -52,7 +52,7 @@ const cards: ReadonlyArray<{key: string; title: string; path: [string, string, s
 export const ACTROS_MP4_POWERSHIFT: readonly TechDocument[] = cards.map(({key, title, path, notes}) => ({
   id: 'mercedes-actros-mp4-powershift-' + key,
   title: 'Actros MP4 · ' + title,
-  kind: 'truck', audience: 'master', vehicleMake: 'Mercedes-Benz', models: ['Actros MP4'],
+  kind: 'truck', audience: 'master', vehicleMake: 'Mercedes-Benz', models: ['Actros MP4'], modelYearFrom: 2011,
   componentMake: null, system: 'КПП 715 · PowerShift 3', type: 'diagnostics', language: 'RU',
   source: 'Документация производителя', access: 'open', applicability: 'model', reviewedOn: '2026-12-15',
   warning: applicability,
