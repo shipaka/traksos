@@ -22,7 +22,7 @@ export type TechDocument = {
   type: 'operation' | 'maintenance' | 'diagnostics' | 'wiring' | 'parts' | 'service';
   language: string;
   source: string;
-  url: string;
+  url?: string;
   access: 'open' | 'portal';
   applicability: 'brand' | 'model' | 'component' | 'vin';
   warning: string;

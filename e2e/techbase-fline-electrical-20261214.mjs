@@ -16,10 +16,12 @@ const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,22);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,32);
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,22);
+ assert.equal(found.length,32);
  for(const c of found){
+  assert.equal(c.url,undefined);
+  assert.equal(c.source,'Документация производителя');
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
   assert.equal((await t.api('GET',dir+'/materials/'+c.id+'/r2?audience=master',undefined,master.token)).status,404);
  }
@@ -65,6 +67,7 @@ try{
     await group.waitFor({state:'visible'});
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');
     const link=group.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true});
+    assert.equal(await link.locator('xpath=ancestor::article').locator('a[href^=http]').count(),0);
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
