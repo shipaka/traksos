@@ -1639,9 +1639,11 @@ export function createApp(d: Deps) {
     const view=await orders.view(c.user,c.params.id);
     const partsRole = view.you === 'client' ? 'payer' : view.you === 'performer' ? 'master' : null;
     const partsRecommendationsAvailable = orderPartsRecommendations !== null && partsRole !== null && await orderPartsRecommendations.available(c.user,c.params.id,partsRole);
+    const partsRecommendationsArchiveAvailable = orderPartsRecommendations !== null && partsRole !== null &&
+      view.status === 'completed' && await orderPartsRecommendations.archiveAvailable(c.user,c.params.id);
     // Route availability only, not authorization. Each operation still checks live scope.
     return {...view,
-      ...(orderPartsRecommendations ? {partsRecommendationsAvailable} : {}),
+      ...(orderPartsRecommendations ? {partsRecommendationsAvailable,partsRecommendationsArchiveAvailable} : {}),
       roadConnectivityAvailable:roadConnectivityRegistered&&view.you==='client',
       roadConnectivitySharingAvailable:roadConnectivitySharingRegistered&&(view.you==='client'||view.you==='performer')};
   });
