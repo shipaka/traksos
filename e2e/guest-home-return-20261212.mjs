@@ -50,21 +50,23 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   if(i===0){await p.goForward();await dialog.waitFor();await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
  }
  console.log('PASS home SOS, TechBase and Parts restore source after Back or Escape',width,height);
- if(width>=900){
-  const partner=p.locator('#public-home .owner20-topnav details:has(a[href="#/join"])');
-  const summary=partner.locator('summary');
-  const join=partner.getByRole('link',{name:'Хотим работать',exact:true});
-  const joinDialog=p.getByRole('dialog',{name:'Работать с TrakSOS'});
-  for(const close of ['Escape','Back']){
-   await summary.press('Enter');await join.waitFor();await join.press('Enter');await joinDialog.waitFor();
-   if(close==='Escape')await p.keyboard.press('Escape');else await p.goBack();
-   await joinDialog.waitFor({state:'hidden'});await visibleFocus(summary);
-  }
-  await p.goto(base+'/#/join');await p.reload();await joinDialog.waitFor();
-  await p.keyboard.press('Escape');await joinDialog.waitFor({state:'hidden'});await summary.waitFor();
-  assert.equal(await partner.evaluate(e=>e.open),false,'direct entry must not open the partner menu');
-  console.log('PASS partner registration Escape, Back and direct entry',width,height);
+ const partner= p.locator('#public-home .owner20-topnav details:has(a[href="#/join"])');
+ const joinOpener=width>=900?partner.locator('summary'):p.locator('#public-home button.public-button-partner');
+ const partnerDialog=p.getByRole('dialog',{name:'Работать с TrakSOS',exact:true});
+ for(const close of ['Escape','Back','button']){
+  await joinOpener.waitFor();await joinOpener.press('Enter');
+  if(width>=900)await partner.getByRole('link',{name:'Хотим работать',exact:true}).press('Enter');
+  await partnerDialog.waitFor();
+  if(close==='Escape')await p.keyboard.press('Escape');
+  else if(close==='Back')await p.goBack();
+  else await partnerDialog.getByRole('button',{name:'Закрыть окно'}).press('Enter');
+  await partnerDialog.waitFor({state:'hidden'});await visibleFocus(joinOpener);
  }
+ await p.goto(base+'/#/join');await p.reload();await partnerDialog.waitFor();
+ await p.keyboard.press('Escape');await partnerDialog.waitFor({state:'hidden'});await joinOpener.waitFor();
+ if(width>=900)assert.equal(await partner.evaluate(e=>e.open),false,'direct entry must not open the partner menu');
+ assert.equal(await joinOpener.evaluate(e=>e===document.activeElement),false,'direct entry has no remembered opener');
+ console.log('PASS partner signup Escape, Back, close and direct entry',width,height);
  await policy.focus();await p.keyboard.press('Enter');
  await p.getByText('Документ пока не опубликован',{exact:true}).waitFor();
  for(let i=0;i<2;i++){
