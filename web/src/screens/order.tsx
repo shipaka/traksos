@@ -19,7 +19,7 @@ import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { OrderDropControl } from './orderDropControl.tsx';
-import { validateWorkResultDraft, workDraftStage, workDraftVersion, visibleVersionedWorkDraft, workRecoveryKey, readWorkRecovery, writeWorkRecovery, clearWorkRecovery, makeWorkRecovery, matchesWorkRecovery, type WorkRecovery, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
+import { validateWorkResultDraft, workDraftStage, workDraftVersion, visibleVersionedWorkDraft, workReceiptMatches, workRecoveryKey, readWorkRecovery, writeWorkRecovery, clearWorkRecovery, makeWorkRecovery, matchesWorkRecovery, type WorkRecovery, type WorkResultFields, type ScopedWorkDraft } from './workOrderResultValidation20261214.ts';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -184,20 +184,25 @@ function OrderForSession({id,initialTab,userId}:{
   const readWorkResult=async(session:string|null)=>{
     if(!session||!workSessionCurrent(session))return;
     setWorkPhase('checking');
-    let matches=false;
+    let accepted=false,matches=false;
     const marker=workAttempt.current,key=workKey.current;
     try{
-      const latest=await get(`/api/orders/${id}`);
-      matches=!!marker&&await matchesWorkRecovery(latest,id,session,marker);
+      if(marker){
+        const receipt=await get(`/api/orders/${id}/amount-receipts/${encodeURIComponent(marker.nonce)}`);
+        if(!workSessionCurrent(session))return;
+        const latest=await get(`/api/orders/${id}`);
+        accepted=workReceiptMatches(receipt,id,marker.nonce)&&latest?.id===id&&latest?.you==='performer'&&latest?.service!=='consult';
+        matches=accepted&&await matchesWorkRecovery(latest,id,session,marker);
+      }
     }catch{/* Failed reads prove nothing about the previous write. */}
     if(!workSessionCurrent(session))return;
     await o.reload();
     if(!workSessionCurrent(session))return;
-    if(matches&&marker&&key){
+    if(accepted&&marker&&key){
       try{
         clearWorkRecovery(sessionStorage,key,marker);
         workAttempt.current=null;setWorkDraft(null);setWorkPhase('idle');
-        setWorkNotice('Текущий результат и строки расходов подтверждены чтением заявки.');
+        setWorkNotice(matches?'Текущий результат и строки расходов подтверждены чтением заявки.':'Сервер подтвердил прежнюю отправку. Расчёт с тех пор изменился; отображается актуальная заявка.');
         return;
       }catch{/* Do not unlock while the persisted marker cannot be cleared safely. */}
     }
