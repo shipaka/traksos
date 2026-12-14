@@ -224,10 +224,33 @@ function RealCase({o,owner=false,headingRef}:{o:any;owner?:boolean;headingRef?:R
 }
 function CustomerDesk({owner}:{owner:boolean}){
   const {me}=useMe();
-  const orders=useLoad(()=>get<any[]>('/api/orders'),[],e=>e.type==='order');
+  const orders=useLoad(async()=>{
+    const result=await get<any[]>('/api/orders');
+    if(!Array.isArray(result))throw new Error('Не удалось прочитать список заявок');
+    return result;
+  },[me?.id],e=>e.type==='order'||e.type==='connection_restored');
+  const confirmed=orders.error?null:orders.data;
+  const needsRetry=!!orders.error;
+  const retryFocus=useRef(false);
+  const retryLock=useRef(false);
+  const [retrying,setRetrying]=useState(false);
+  const helpRef=useRef<HTMLAnchorElement>(null);
+  useLayoutEffect(()=>{
+    if(!needsRetry&&retryFocus.current){
+      if(document.activeElement===document.body)helpRef.current?.focus({preventScroll:true});
+      retryFocus.current=false;
+    }
+  },[needsRetry]);
+  const retryOrders=async()=>{
+    if(retryLock.current)return;
+    retryLock.current=true;
+    setRetrying(true);
+    try{await orders.reload();}
+    finally{retryLock.current=false;setRetrying(false);}
+  };
   const fleet=useLoad(()=>owner?get<any>('/api/fleet'):Promise.resolve(null),[owner],e=>e.type==='fleet'||e.type==='order');
-  const active=(orders.data||[]).filter((o:any)=>activeStates.has(o.status));
-  const pendingOwner=(orders.data||[]).filter((o:any)=>o.status==='awaiting_owner');
+  const active=(confirmed||[]).filter((o:any)=>activeStates.has(o.status));
+  const pendingOwner=(confirmed||[]).filter((o:any)=>o.status==='awaiting_owner');
   const [chosen,setChosen]=useState<string>('');
   const selected=active.find((o:any)=>String(o.id)===chosen)||active.find((o:any)=>o.status!=='searching')||active[0];
   const selectedId=String(selected?.id||'');
@@ -245,37 +268,49 @@ function CustomerDesk({owner}:{owner:boolean}){
     setDetailJump(null);
   },[detailJump,selectedId]);
   const cars=owner?(fleet.data?.cars||[]):[];
+  const sidebar=<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
+        {owner?<><p>Машин в автопарке: <strong>{fleet.data?cars.length:'—'}</strong></p>
+          <p>Ждут решения владельца: <strong>{fleet.data?fleet.data.pending?.length||0:'—'}</strong></p></>
+          :<><a className="approved-pc-small-link" href="#/orders">Заявки и история →</a><a className="approved-pc-small-link" href="#/garage">Моя техника →</a></>}
+      </Pane><Bot message={owner?'Помогу с историей техники и заявками.':'Помогу с неисправностью или заявкой.'}/></>;
   return <main className="approved-pc approved-pc-client">
     <Heading title={owner?'Владелец автопарка':'Водитель'} roleArt={owner?'owner':'driver'} description={owner?'Заявки, ремонт и состояние техники вашего автопарка':'Вся информация о помощи по выбранной заявке, без лишних сервисов'}/>
     <div className="approved-pc-active-order-nav">
       <div className="approved-pc-order-heading"><span>Активные заявки</span>
-        <strong>{orders.data?active.length:'—'}</strong></div>
+        <strong>{confirmed?active.length:'—'}</strong></div>
       {active.length>0&&<Tabs active={String(selected?.id||'')} onChange={setChosen}
         items={active.map((o:any)=>[String(o.id),'№'+text(o.number||o.id)+' · '+(SERVICES[o.service]?.name||text(o.service)),null])}/>}
     </div>
-    {selected&&<a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть заявку №{text(selected.number||selected.id)} →</a>}
+    <div className="approved-pc-case-actions">
+      <a ref={helpRef} className={selected?'approved-pc-small-link':'approved-pc-primary'} href="#/sos">Вызвать специалиста</a>
+      {selected&&<a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть заявку №{text(selected.number||selected.id)} →</a>}
+    </div>
+    <div role="status" aria-live="polite">
+      {needsRetry ? <div className="approved-pc-empty">
+        <strong>Не удалось обновить заявки.</strong>{' '}
+        {orders.data?'Последний статус не подтверждён.':'Пока неизвестно, есть ли активные заявки.'}{' '}
+        <button type="button" className="approved-pc-retry" aria-disabled={retrying}
+          onFocus={()=>{retryFocus.current=true;}} onBlur={()=>{retryFocus.current=false;}}
+          onClick={()=>{void retryOrders();}}>{retrying?'Проверяем заявки…':'Повторить загрузку заявок'}</button>
+      </div> : !confirmed ? <Empty>Загружаем заявки…</Empty> : null}
+    </div>
     <OwnerPendingOrders orders={pendingOwner} owner={owner}/>
-    {orders.error&&<LoadingBlock error={orders.error} retry={orders.reload}/>}
-    <WorkLayout left={<>
+    {confirmed ? <WorkLayout left={<>
       <Pane title="Мои заявки">
-        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:active.length?
+        {active.length?
           active.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description, statusName(o))}
             active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={statusName(o)} v={transport(o)}/>)
-          :pendingOwner.length ? null : <Empty>Нет активных заявок. Создать новую можно через меню.</Empty>}
+          :pendingOwner.length ? null : <Empty>Нет активных заявок. Начать новую можно кнопкой «Вызвать специалиста».</Empty>}
       </Pane>
     </>} center={selected?<RealCase key={selectedId} o={selected} owner={owner} headingRef={owner?selectedHeading:undefined}/>:<Pane title="Рабочий стол">
-        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:<><h3>Помощь грузовому транспорту</h3><p>{pendingOwner.length ? 'Ожидающие подтверждения заявки показаны отдельно.' : 'Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.'}</p>
-        <div className="approved-pc-case-actions"><a className="approved-pc-primary" href="#/sos">Вызвать специалиста</a>
-          <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders/history">История заявок</a></div></>}
+        <h3>Помощь грузовому транспорту</h3><p>{pendingOwner.length ? 'Ожидающие подтверждения заявки показаны отдельно.' : 'Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.'}</p>
+        <div className="approved-pc-case-actions">
+          <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders/history">История заявок</a></div>
       </Pane>}
-      right={<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
-        {owner?<><p>Машин в автопарке: <strong>{fleet.data?cars.length:'—'}</strong></p>
-          <p>Ждут решения владельца: <strong>{fleet.data?fleet.data.pending?.length||0:'—'}</strong></p></>
-          :<><a className="approved-pc-small-link" href="#/orders">Заявки и история →</a><a className="approved-pc-small-link" href="#/garage">Моя техника →</a></>}
-      </Pane><Bot message={owner?'Помогу с историей техники и заявками.':'Помогу с неисправностью или заявкой.'}/></>}/>
+      right={sidebar}/> : <section className="approved-pc-fleet-footer-grid" aria-label="Другие разделы кабинета">{sidebar}</section>}
     {owner&&<div className="approved-pc-fleet-footer">
-      <Pane title={'Все активные заявки автопарка · '+(orders.data?active.length:'—')}>
-        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:active.length?<div className="approved-pc-table-wrap"><table className="approved-pc-order-table">
+      {active.length>0&&<Pane title={'Все активные заявки автопарка · '+active.length}>
+        <div className="approved-pc-table-wrap"><table className="approved-pc-order-table">
           <thead><tr><th>Заявка</th><th>Транспорт</th><th>Водитель / клиент</th><th>Неисправность</th><th>Статус</th><th>Действие</th></tr></thead>
           <tbody>{active.map((o:any)=><tr key={o.id} className={selected?.id===o.id?'selected':''}>
             <td>№{text(o.number||o.id)}</td><td>{vehicleLabel(transport(o))}</td>
@@ -284,8 +319,8 @@ function CustomerDesk({owner}:{owner:boolean}){
             <td><button type="button" aria-label={'Открыть заявку №'+text(o.number||o.id)} aria-controls="owner-desk-selected-order-panel"
               onClick={()=>{const id=String(o.id);setChosen(id);setDetailJump({id});}}>Открыть ›</button></td>
           </tr>)}</tbody>
-        </table></div>:<Empty>Активных ремонтов сейчас нет. Здесь появятся заявки по автопарку после их создания.</Empty>}
-      </Pane>
+        </table></div>
+      </Pane>}
       <Pane title="Техника автопарка" className="approved-pc-fleet-list">
         {!fleet.data?<LoadingBlock error={fleet.error} retry={fleet.reload}/>:cars.length?
           <div className="approved-pc-fleet-vehicle-row">{cars.slice(0,5).map((c:any)=>

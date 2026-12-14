@@ -313,6 +313,7 @@ jobs:
           QA_SHOTS=e2e/shots/grouped-header-menu node e2e/web-header-account-menu-groups-20261213.mjs
           node e2e/account-menu-tour-return-20261213.mjs
           node e2e/owner-fleet-preview-count-20261213.mjs
+          node e2e/customer-desk-freshness-20261214.mjs
           node e2e/cabinet-menu-groups-current.mjs
           node e2e/admin-technical-overview-20261129.mjs
           node e2e/admin-diagnostics-time-and-retry-20261211.mjs
