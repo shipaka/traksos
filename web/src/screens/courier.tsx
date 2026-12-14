@@ -296,7 +296,13 @@ function CourierDeliveryForJob({id}:{id:string}){
   useEffect(()=>{
     const offline=()=>{staleRef.current=true;setStale(true);};
     const online=()=>{if(staleRef.current)void refresh(true);};
-    const connection=(e:Event)=>{if((e as CustomEvent).detail?.online===false)offline();else if(navigator.onLine)online();};
+    const connection=(e:Event)=>{
+      if((e as CustomEvent).detail?.online===false)offline();
+      // An HTTP response (including this very read) announces online. It
+      // must not queue another read behind itself. Real online/WebSocket
+      // reconnections still go through their separate handlers above.
+      else if(navigator.onLine&&!refreshLock.current)online();
+    };
     window.addEventListener('offline',offline);window.addEventListener('online',online);
     window.addEventListener('traksos-connection',connection);
     return ()=>{window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('traksos-connection',connection);};
