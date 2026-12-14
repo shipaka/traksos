@@ -1,4 +1,4 @@
-name: ТехБаза — карточки Ford F-MAX
+name: ТехБаза — карточки Ford F-MAX и Isuzu
 on:
   pull_request:
     paths:
@@ -6,6 +6,7 @@ on:
       - 'server/src/domain/techbase.ts'
       - 'server/src/domain/techbaseFordFmax.ts'
       - 'e2e/techbase-fmax-electrical-20261214.mjs'
+      - 'e2e/techbase-exact-material-version-20261214.mjs'
       - 'web/src/screens/techbase.tsx'
       - 'web/src/screens/techMaterial*.tsx'
 permissions:
@@ -23,7 +24,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd 'pg_isready -U postgres -d traksos_techbase_version_stand'
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
@@ -42,9 +43,10 @@ jobs:
         run: |
           mkdir -p "$QA_SHOTS"
           node --import tsx e2e/techbase-fmax-electrical-20261214.mjs
+          node --import tsx e2e/techbase-exact-material-version-20261214.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ford-fmax-card-390
+          name: ford-fmax-and-isuzu-card-readback
           path: e2e/shots/ford-fmax/*.png
           if-no-files-found: ignore
