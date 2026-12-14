@@ -149,20 +149,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "В таблице это внутренний сбой без уточнения узла. Совпадающее краткое описание с 1014/1403 не делает коды взаимозаменяемыми.",
-          "location": null,
-          "checks": "Записать полный идентификатор блока и сопутствующие ошибки питания. При устойчивой ошибке направить первичный отчёт на проверку блока, не угадывать компонент.",
+          "location": "Блок управления GS II, его питание, масса и разъёмы; точное место контроллера и контакты уточнить по комплектации.",
+          "checks": "Сохранить идентификатор ЭБУ, статус и полный отчёт. Проверить сопутствующие 110x/1302 и события других блоков. Если питание или связь нарушены, сначала устранить эти неисправности. При повторном 1010 с исправными внешними цепями передать отчёт на проверку GS; не заменять блок без подтверждения.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The table gives an internal fault without localizing the failed part. A similar label in 1014/1403 does not make these codes interchangeable.",
-          "location": null,
-          "checks": "Retain the complete module identification and supply-related faults. For a persistent issue, send the original diagnostic report for controller assessment rather than guessing a component.",
+          "location": "GS II controller, power, ground and connectors; confirm physical mounting and pins from build.",
+          "checks": "Save ECU identification, status and full scan. Check related 110x/1302 and other ECU events. Resolve power or communication faults first. If 1010 persists with verified external circuits, refer GS for specialist evaluation; do not replace it without confirmation.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -182,20 +182,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "GS считает недействительными данные программирования, а не просто видит не ту опцию в комплектации (1012).",
-          "location": null,
-          "checks": "Выяснить, было ли недавнее программирование или прерывание питания. Сохранить версии до изменений и не подбирать прошивку по совпадению кода.",
+          "location": "Программные данные GS II; проверка начинается с диагностического идентификатора ЭБУ, а не с механики коробки.",
+          "checks": "Сохранить версию ПО и данные о предыдущих работах; выяснить, прерывалось ли питание при программировании. Проверить ошибки питания и связь. Сопоставить идентификаторы с документацией производителя; восстановление ПО только по штатной процедуре специалистом. Не загружать случайную прошивку.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "GS rejects programming data; that is distinct from a configuration mismatch in 1012.",
-          "location": null,
-          "checks": "Check for a recent programming session or interruption of supply. Record versions before making changes and do not select firmware by fault code.",
+          "location": "GS II software data; start with diagnostic ECU identification rather than transmission mechanics.",
+          "checks": "Save software version and prior repair history; determine whether programming power was interrupted. Check power and communication faults. Compare identifiers with manufacturer documentation; software recovery only by a qualified technician using the approved procedure. Do not load arbitrary firmware.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -215,20 +215,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Ошибка касается параметров GS, а не подтверждённой механической поломки КПП.",
-          "location": null,
-          "checks": "Сверить установленный блок и штатную комплектацию, особенно после замены. Сохранить конфигурацию только для чтения перед согласованием исправления.",
+          "location": "Конфигурация GS II и идентификация установленной КПП, включая маркировку блока и комплектацию автомобиля.",
+          "checks": "Зафиксировать текущую конфигурацию без изменения, маркировку GS и КПП, VIN и историю замен. Сопоставить заводскую комплектацию и параметры; отдельно проверить 8092/8093 при их наличии. Исправление параметров только после подтверждения варианта; не копировать кодировку с похожей машины.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This concerns GS configuration rather than a demonstrated mechanical transmission failure.",
-          "location": null,
-          "checks": "Compare the fitted controller with the vehicle build, especially after replacement. Preserve a read-only record of the configuration before authorizing a correction.",
+          "location": "GS II configuration and identification of the fitted transmission, including module label and vehicle build.",
+          "checks": "Record current configuration read-only, GS and transmission labels, VIN and replacement history. Compare build data and parameters; consider 8092/8093 if present. Change configuration only after identifying the correct variant; do not copy coding from a similar truck.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -248,20 +248,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Не установлена корректная регулировка выжимного узла. Это не тождественно обрыву датчика хода B2.",
-          "location": null,
-          "checks": "Уточнить, был ли ремонт сцепления; сохранить результаты уже проведённой регулировки и коды B2. Не повторять обучение вслепую.",
+          "location": "Узел выключения сцепления в зоне соединения двигателя и КПП; положение привода и датчика хода зависит от исполнения.",
+          "checks": "Уточнить ремонт сцепления и результаты регулировки. Сохранить записанные заданный/фактический ход и обученные границы, коды B2, 8095/8096 и 8185–8187 при наличии. На безопасно изолированной машине проверить доступные крепления и соединения; механический ход и регулировку проверять по инструкции производителя. Не повторять обучение без устранения причины.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The release adjustment is not accepted. This does not establish an open B2 travel-sensor circuit.",
-          "location": null,
-          "checks": "Check recent clutch work and keep existing adjustment results and B2 faults. Do not repeat an adaptation blindly.",
+          "location": "Clutch release assembly at the engine/transmission interface; actuator and travel sensor mounting depends on build.",
+          "checks": "Confirm clutch repair history and adjustment results. Preserve recorded target/actual travel, learned bounds and any B2, 8095/8096 or 8185–8187 faults. With vehicle safely isolated, inspect accessible mounts and connectors; mechanical travel and adjustment require manufacturer procedure. Do not repeat teach-in before resolving the cause.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -281,20 +281,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Самостоятельная запись GS II без раскрытия причины в этой редакции, не псевдоним другого внутреннего кода.",
-          "location": null,
-          "checks": "Сопоставить момент появления с запуском или недавней заменой блока, сохранить точную версию и полный список ошибок до каких-либо работ.",
+          "location": "Контроллер GS II и его внешние цепи питания/связи; конкретный внутренний компонент не указан.",
+          "checks": "Зафиксировать версию блока, условия запуска или замены и сопутствующие DTC. Сопоставить с отключением питания, проверить подтверждённые внешние цепи. При сохранении 1014 направить полный отчёт в профильный сервис. Не переносить трактовку 1010 на этот код.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "A distinct GS II entry with no root-cause detail in this edition, not an alias of another internal code.",
-          "location": null,
-          "checks": "Check whether it coincided with start-up or controller replacement, and retain exact version and full fault history before service.",
+          "location": "GS II controller and external power/communication circuits; no specific internal component identified.",
+          "checks": "Record module version, start/replacement conditions and companion faults. Correlate with power interruption and verify external circuits. Refer persistent 1014 with full report to a specialist; do not treat 1010 as an alias.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -314,20 +314,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Таблица не даёт интерпретировать эту запись как поломку отдельно от контекста теста.",
-          "location": null,
-          "checks": "Проверить, была ли штатная сессия проверки, и не выдавать 1080 клиенту как самостоятельный диагноз без других признаков.",
+          "location": "Диагностические данные GS II: отметка электронного теста. Конкретный физический узел по этой записи не определяется.",
+          "checks": "Проверить дату и происхождение отчёта, наличие штатного электронного теста и других активных неисправностей. Если это отдельная отметка теста, не назначать ремонт по ней. При необычном поведении сохранить данные и проверить состояние по штатной диагностике.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The table does not establish a component fault independently of the test context.",
-          "location": null,
-          "checks": "Confirm whether a diagnostic test was in progress; do not report 1080 alone as a diagnosed failure.",
+          "location": "GS II diagnostic data: electronic test marker; no physical component established by this entry.",
+          "checks": "Check report date and provenance, whether an approved electronic test was run and whether active faults exist. If an isolated test marker, do not prescribe repair. Preserve evidence and use approved diagnostics if behavior is abnormal.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -347,20 +347,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Это состояние, не электрический или механический диагноз. Карточка не описывает переключение режимов.",
-          "location": null,
-          "checks": "Уточнить происхождение отчёта, особенно если он получен на машине, а не на стенде. Проверку поручить сервису, не переключать режим по одному коду.",
+          "location": "Режим работы GS II в диагностическом отчёте; физическое место неисправности не указано.",
+          "checks": "Установить, был ли отчёт получен на стенде или установленной КПП, проверить идентификаторы и сопутствующие записи. При неожиданном стендовом режиме на автомобиле не эксплуатировать до оценки специалистом. Не переключать режим по этой карточке.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This is a mode indication, not an electrical or mechanical diagnosis. The card does not provide a procedure for changing modes.",
-          "location": null,
-          "checks": "Identify where the report was obtained, especially if from a vehicle rather than a bench. Have service verify it without changing settings on this code alone.",
+          "location": "GS II operating mode in the diagnostic report; no physical fault location indicated.",
+          "checks": "Determine whether scan was obtained on a bench or installed transmission; check identifiers and related records. If unexpected bench mode appears on a vehicle, do not operate until specialist assessment. Do not change modes based on this card.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -512,20 +512,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Документ оставляет причину внутри GS неопределённой. Запись не указывает элемент для замены.",
-          "location": null,
-          "checks": "Записать, был ли отказ единичным, нужна ли оценка питания и сохранился ли он в следующих штатных сеансах.",
+          "location": "Контроллер GS II, внешнее питание и соединения; внутренний участок неизвестен.",
+          "checks": "Сохранить статус и условия события; выяснить, повторяется ли оно при штатной диагностике. Проверить историю питания и сопутствующие ошибки, затем подтверждённые внешние цепи. Если событие сохраняется, требуется профильная проверка блока без угадывания внутреннего компонента.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The document does not localize the internal issue in GS. It does not point to a replaceable part.",
-          "location": null,
-          "checks": "Record whether it was isolated, assess associated supply history and check whether it persisted in subsequent approved sessions.",
+          "location": "GS II controller, external power and connections; internal area unknown.",
+          "checks": "Save status and event conditions; determine whether it recurs in approved diagnostics. Check power history, companion faults and verified external circuits. Persistent event requires specialist controller evaluation, not guesses about internal components.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -611,20 +611,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Причину нельзя уточнить по короткой строке OEM. Не переносить трактовку похожих кодов других коробок.",
-          "location": null,
-          "checks": "Сохранить полный статус события и идентификатор контроллера; проверить связь с отключениями питания до решения о ремонте блока.",
+          "location": "Контроллер GS II; внешние питающие и коммуникационные соединения по схеме исполнения. Причина внутри блока не локализована.",
+          "checks": "Сохранить номер блока, статус и историю отключений питания. Сопоставить с DTC питания и связи; устранить выявленные внешние дефекты. Если 1803 повторяется, передать отчёт специалисту; не применять расшифровки другого поколения КПП.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The short OEM label does not establish the cause. Do not use the meaning of a similar number from another transmission.",
-          "location": null,
-          "checks": "Preserve full fault status and controller ID. Check whether supply interruptions correlate before deciding on module repair.",
+          "location": "GS II controller; external supply and communications connections per build diagram. Internal cause not localized.",
+          "checks": "Save module ID, status and power interruption history. Correlate with supply and communication DTCs; correct identified external faults. Refer persistent 1803 to specialist; do not apply definitions from another generation.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -644,20 +644,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Оба варианта допустимы в рамках одного кода; это не код фактического перегрева масла.",
-          "location": null,
-          "checks": "Сохранить показание температуры из отчёта. Различать обрыв и контакт с плюсом по схеме и проверке подходящей цепи, не по одному числу.",
+          "location": "Канал температуры масла КПП: датчик и соответствующая ветвь жгута. Точное положение, тип датчика и пины не подтверждены.",
+          "checks": "Сохранить показание температуры и условия события, сопоставить с 4542 при наличии. Осмотреть разъём и жгут. После безопасного обесточивания по документации разделить обрыв и непредусмотренный контакт с плюсом. Сравнить датчик с характеристикой его конкретного типа. Не считать недостоверный сигнал перегревом; после ремонта проверить правдоподобие показаний.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "Both circuit conditions share this code; it is not an oil overtemperature diagnosis.",
-          "location": null,
-          "checks": "Retain the reported temperature reading. Distinguish an open from contact to positive using the correct circuit documentation, not that reading alone.",
+          "location": "Transmission oil temperature input: sensor and associated harness. Exact mounting, sensor type and pins unconfirmed.",
+          "checks": "Save temperature reading and event conditions; compare 4542 if present. Inspect connector and harness. With power isolated per documentation, distinguish open from unintended positive contact. Compare sensor with its type-specific characteristic. Invalid signal is not proof of overheating; verify plausibility after repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -677,20 +677,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Зарегистрирована электрическая неисправность входа температуры масла. Она не доказывает ошибку в системе охлаждения.",
-          "location": null,
-          "checks": "Проверить по схеме признаки контакта с массой и состояние разъёма на изолированной машине; не трактовать недостоверное значение как измеренную температуру.",
+          "location": "Датчик температуры масла КПП и сигнальная цепь до GS; монтаж и распиновку определять по исполнению.",
+          "checks": "Сохранить фактическое показание в отчёте. Осмотреть ветвь на перетирание и влагу, при обесточивании и штатном разъединении проверить непредусмотренный контакт с массой. Отличить дефект жгута от датчика по документации. После ремонта проверить сигнал в штатной диагностике; не подавать внешнее напряжение.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The oil temperature input has an electrical fault indication. This does not establish an oil-cooling issue.",
-          "location": null,
-          "checks": "With the vehicle isolated, check the connector and unintended contact to ground using the drawing. Do not treat an invalid signal as measured temperature.",
+          "location": "Transmission oil temperature sensor and signal circuit to GS; verify mounting and terminals for the installed variant.",
+          "checks": "Save the reported reading. Inspect harness for chafing and moisture; with power isolated and connectors disconnected per procedure, check unintended ground contact. Distinguish harness from sensor using documentation. Verify signal in approved diagnostics after repair; do not apply external voltage.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -1337,20 +1337,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Сравнение с обученной нижней границей, не с универсальным числом хода.",
-          "location": null,
-          "checks": "Сохранить обученные значения и историю ремонта. Сравнить с B2 и состоянием выжимного узла у специалиста, не сбрасывая данные заранее.",
+          "location": "Привод и выжимной механизм сцепления, канал положения B2 при соответствующем исполнении; функциональная зона колокола КПП.",
+          "checks": "Сохранить нижнюю обученную границу и записанное фактическое положение; проверить историю работ и сопутствующие 1013/B2. Сравнить сигнал и состояние доступного крепления; механическую регулировку проверять по штатной процедуре на изолированной машине. Не сбрасывать обученные значения заранее; не включать привод по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "A comparison with the learned lower limit, not a universal travel value.",
-          "location": null,
-          "checks": "Keep learned values and repair history. Have service compare B2 and the release assembly without clearing adaptation first.",
+          "location": "Clutch actuator/release assembly and B2 position channel where applicable; functional bellhousing area.",
+          "checks": "Save learned lower bound and recorded actual position; check repair history and any 1013/B2 faults. Compare signal and accessible mounting; assess mechanical adjustment using approved procedure on isolated vehicle. Do not reset learned values first or actuate from this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -1370,20 +1370,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Сравнение с обученной верхней границей; направление отклонения обратное 8095.",
-          "location": null,
-          "checks": "Сохранить условия появления и верхний предел из имеющегося отчёта; сверить, было ли вмешательство в механизм или замена датчика.",
+          "location": "Привод и выжимной механизм сцепления, канал хода при соответствующей комплектации; функциональная зона колокола КПП.",
+          "checks": "Сохранить верхнюю обученную границу и фактическое положение, сравнить с 8095 и кодами датчика. Уточнить замену сцепления/датчика и изменение регулировки. Проверить механический ход и сигнал по инструкции производителя, не применять универсальный предел; после подтверждённого ремонта проверить результат штатной процедуры.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This is the learned upper limit, opposite to the deviation in 8095.",
-          "location": null,
-          "checks": "Retain fault conditions and the saved upper limit. Check recent mechanical work or sensor replacement.",
+          "location": "Clutch actuator/release assembly and travel channel as fitted; functional bellhousing area.",
+          "checks": "Save learned upper bound and actual position; compare 8095 and sensor faults. Confirm clutch/sensor replacement and adjustment changes. Assess mechanical travel and signal using manufacturer procedure, not generic limits; verify result after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -1403,20 +1403,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Эта строка содержит вид проверки, но не сопротивление для любой модификации.",
-          "location": null,
-          "checks": "Идентифицировать датчик и применимую документацию. Не подставлять номиналы от других датчиков и не перемыкать вход.",
+          "location": "Датчик хода сцепления и его электрическая ветвь к GS; тип, контакт и допуск требуется идентифицировать.",
+          "checks": "Сначала идентифицировать тип датчика по маркировке и документации. Проверить доступный разъём и жгут при отключённом питании. Измерять сопротивление только если это предусмотрено документацией конкретного датчика; сравнить с её допуском и отделить дефект жгута. Не перемыкать вход и не подставлять чужой номинал.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "The entry identifies the type of deviation, but does not provide a resistance specification for all builds.",
-          "location": null,
-          "checks": "Identify the fitted sensor and applicable service reference. Do not borrow specifications from other sensors or bridge the input.",
+          "location": "Clutch travel sensor and electrical branch to GS; identify type, terminals and specified range.",
+          "checks": "Identify sensor type by label and documentation. Inspect accessible connector and harness with power isolated. Measure resistance only if specified for that sensor; compare against its documented limits and distinguish harness fault. Do not bridge input or substitute another sensor's nominal value.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
@@ -1436,20 +1436,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
           "meaning": "Ошибка правдоподобия заданного значения; отличается от оценки действий размыкания и замыкания в 8186/8187.",
-          "location": null,
-          "checks": "Сохранить расчётную уставку и историю работ. Сопоставить конфигурацию блока и установленный узел до любых попыток обучения.",
+          "location": "Управление регулировкой выжимного узла в GS и соответствующий привод сцепления; не отдельный подтверждённый электрический контакт.",
+          "checks": "Сохранить расчётную уставку, измеренный ход и обученные границы, историю замены/регулировки. Сопоставить с 1013, 8095/8096 и 8186/8187 при наличии. Сверить конфигурацию с установленным узлом до механических или программных изменений. Не запускать повторное обучение до установления причины.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: функциональная карта контроллера, регулировки сцепления и канала температуры; не монтажная схема."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
           "meaning": "This concerns the requested adjustment value, not the opening or closing behavior covered by 8186/8187.",
-          "location": null,
-          "checks": "Retain the target value and maintenance history. Compare controller configuration and fitted hardware before adaptation.",
+          "location": "GS release-assembly adjustment control and fitted clutch actuator; no specific confirmed electrical terminal.",
+          "checks": "Save calculated setpoint, measured travel, learned bounds and replacement/adjustment history. Correlate with 1013, 8095/8096 and 8186/8187 if present. Verify configuration against fitted assembly before mechanical or software changes. Do not repeat teach-in until cause established.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-control-clutch-temperature.svg: conceptual controller, clutch adjustment and temperature input map; not installation drawing."
         }
       }
     },
