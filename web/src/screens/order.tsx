@@ -27,6 +27,7 @@ import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { Cancel,useOrderCancelDraft } from './orderCancellation.tsx';
 import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {OrderTechBaseContext} from './orderTechBaseContext.tsx';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
@@ -654,9 +655,6 @@ function Money({ d }: { d: any }) {
 /** Offer professional reference only during a real master's arrived/working order.
  * The API is the authoritative source of role access and available documents. */
 function MasterTechbaseShortcut() {
-  const catalog = useLoad<{audiences:string[];documents:{id:string}[]}>(() =>
-    get('/api/techbase?audience=master'), []);
-  if (!catalog.data?.audiences?.includes('master') || !catalog.data.documents?.length) return null;
   return <a className="master-techbase-shortcut" href="#/techbase/master"
     aria-label="ТехБаза мастера — схемы, диагностика и инструкции"
     title="Открыть профессиональную ТехБазу">
@@ -709,6 +707,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
         {techbaseEligible && <MasterTechbaseShortcut />}
       </div>}
       {d.status === 'working' && techbaseEligible && <div className="master-working-techbase"><MasterTechbaseShortcut /></div>}
+      {techbaseEligible && <OrderTechBaseContext key={d.id} orderId={d.id}/>}
 
       {['working', 'awaiting_confirmation'].includes(d.status) && (
         <div className="card">

@@ -113,6 +113,7 @@ import { BaseHome, BaseCar, BaseSetup, BaseMoney, AdminServicePayouts, ServicesL
 import { Fleet, QrJoin } from './screens/fleet.tsx';
 import { Help } from './screens/help.tsx';
 import { TechBase } from './screens/techbase.tsx';
+import { TechMaterialVersion } from './screens/techMaterialVersion.tsx';
 import { PlatformIntro } from './screens/platformIntro.tsx';
 import { EconomicsPage } from './screens/economicsGuide.tsx';
 import { ScenarioLesson } from './screens/scenarioEncyclopedia.tsx';
@@ -617,7 +618,10 @@ function App() {
     case 'techbase': screen = (b === 'master'
       ? me.roles.some(r => ['master','service','admin','moderator'].includes(r))
       : me.roles.some(r => ['client','driver','master','tow','service','admin','moderator'].includes(r)))
-      ? <TechBase key={b + ':' + (route[2] ?? '')} audience={b === 'master' ? 'master' : 'driver'} initialVehicleId={route[2]} />
+      ? route[2]==='material'
+        ? <TechMaterialVersion key={JSON.stringify([me.id,getToken(),b,route[3],route[4]])}
+            audience={b === 'master' ? 'master' : 'driver'} id={route[3]} version={route[4]} />
+        : <TechBase key={b + ':' + (route[2] ?? '')} audience={b === 'master' ? 'master' : 'driver'} initialVehicleId={route[2]} />
       : <main><div className="empty">Нет доступа к этому разделу ТехБазы</div></main>; break;
     case 'tech': screen = b === 'codes' ? <TechCodes /> : b === 'cases' ? <RepairCases /> : b === 'review' && isAdmin ? <TechnicalCasesReview /> : <Help />; break;
     case 'training': screen = <Training chapter={b} />; break;
