@@ -1,7 +1,7 @@
 import type { Queryable } from '../db/index.ts';
-import { techBaseAudience, techBaseDtcLinkCandidates } from '../domain/techbase.ts';
-import { readPublishedDtc, matchesDtcSearchAssociation, matchesVehicle, type DtcSearchScope } from '../domain/sharedDtcCatalog.ts';
-import { bad, forbidden, type Router, type AuthedCtx } from './router.ts';
+import { techBaseAudience, techBaseDtcLinkCandidates, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
+import { readPublishedDtc, matchesDtcSearchAssociation, matchesVehicle, type DtcSearchScope, type DtcKey } from '../domain/sharedDtcCatalog.ts';
+import { bad, forbidden, notFound, type Router, type AuthedCtx } from './router.ts';
 import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
 function value(q:URLSearchParams,k:string,max:number):string {
   const values=q.getAll(k);
@@ -62,6 +62,56 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
   return {page,pageSize:size,total:filtered.length,unfilteredTotal:matches.length,groups,
     hasMore:page*size<filtered.length,records};
 }
+const eqField=(a:string,b:string)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+function materialDtcKey(id:string):DtcKey|null{
+  try{
+    const p:unknown=JSON.parse(id);
+    if(!Array.isArray(p)||p.length!==4||!p.every(x=>typeof x==='string'&&x.length>0&&x.length<=160))return null;
+    const [protocol,make,ecu,code]=p;
+    return {protocol,make,ecu,code};
+  }catch{return null;}
+}
+
+/** Reverse the same versioned editorial relation, not a fuzzy code search. */
+export async function readTechMaterialDtc(db:Queryable,roles:string[],id:string,version:string,q:URLSearchParams){
+  const audience=value(q,'audience',12);
+  if(audience!=='driver'&&audience!=='master')throw bad('audience','Неизвестный раздел ТехБазы');
+  if(!techBaseAudience(roles).includes(audience))throw forbidden();
+  if(!/^[a-z0-9][a-z0-9-]{0,95}$/.test(id)||!/^r[1-9][0-9]{0,5}$/.test(version))
+    throw bad('validation','Неверный ID или версия материала');
+  if(!techBaseIllustratedVersionForRoles(roles,audience,id,version))throw notFound('Материал этой версии недоступен');
+  const related=techBaseDtcLinkCandidates(roles,audience).find(x=>x.doc.id===id&&x.version===version);
+  if(!related)return {id,version,audience,codes:[]};
+  const {doc,bindings}=related;
+  if(doc.modelYearFrom===undefined||doc.modelYearTo===undefined)return {id,version,audience,codes:[]};
+  if(bindings.length>40)throw bad('validation','Для этого материала требуется редакционная разбивка кодов');
+  const unique=[...new Set(bindings.map(link=>link.recordId))];
+  const keys=unique.map(materialDtcKey).filter((k):k is DtcKey=>k!==null);
+  const records=await readPublishedDtc(db,roles,{audience,exactKeys:keys});
+  const byId=new Map(records.map(row=>[row.id,row]));
+  const seen=new Set<string>();
+  const codes=bindings.flatMap(binding=>{
+    const row=byId.get(binding.recordId);
+    if(!row||row.revision!==binding.recordRevision)return [];
+    const scope=row.applicability.find(a=>a.id===binding.applicabilityId);
+    if(!scope||!scope.evidence_url.trim()||scope.vehicle_kind!==doc.kind||
+      !eqField(scope.vehicle_make,doc.vehicleMake??doc.componentMake??'')||
+      !doc.models.some(model=>eqField(scope.vehicle_model,model))||!eqField(scope.system_name,doc.system)||
+      scope.year_from===null||scope.year_to===null)return [];
+    const from=Math.max(doc.modelYearFrom!,scope.year_from),to=Math.min(doc.modelYearTo!,scope.year_to);
+    if(from>to)return [];
+    const key=JSON.stringify([row.id,scope.id]);
+    if(seen.has(key))return [];
+    seen.add(key);
+    return [{key,code:row.code,ecu:row.ecu,protocol:row.protocol,title:row.title_ru||row.title_en,
+      detail:row.title_ru?row.detail_ru:(row.detail_en??row.detail_ru),make:scope.vehicle_make,model:scope.vehicle_model,
+      system:scope.system_name,generation:scope.generation,variant:scope.component_variant,from,to}];
+  });
+  return {id,version,audience,codes};
+}
+
 export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
   r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query));
+  r.get('/api/techbase/materials/:id/:version/codes',true,(c:AuthedCtx)=>
+    readTechMaterialDtc(db,c.user.roles,c.params.id,c.params.version,c.query));
 }
