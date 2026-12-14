@@ -15,7 +15,7 @@ const transmission='КПП 715 · PowerShift 3',brakes='Тормозная си�
 function sample(system,id,title){
  return {id,title,vehicleMake:'Mercedes-Benz',models:['Actros MP4'],modelYearFrom:2011,kind:'truck',componentMake:null,
   audience:'master',system,type:'diagnostics',language:'RU',source:'Стендовый пример',warning:'Только для проверки каталога.',
-  access:'open',applicability:'model',illustratedRef:{id,version:'r1'}};
+  access:'open',applicability:'model',reviewedOn:'2026-12-15',illustratedRef:{id,version:'r1'}};
 }
 const t=await setup();let browser;
 try{
