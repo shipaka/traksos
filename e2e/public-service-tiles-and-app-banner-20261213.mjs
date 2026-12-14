@@ -7,7 +7,7 @@ const rev=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'unknown',bas
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const records=[];
-try{for(const [width,height] of [[320,568],[390,844],[568,320],[900,700],[1024,768],[1363,936],[1440,900],[1536,864]]){
+try{for(const [width,height] of [[320,568],[360,780],[390,844],[430,932],[568,320],[900,700],[1024,768],[1363,936],[1440,900],[1536,864]]){
  const desk=width>=900,ctx=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(desk?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);const errors=[],writes=[],m={width,height,desk,errors,writes};
  try{
@@ -52,6 +52,7 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[900,700],[1024,7
   const between=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
   const copyBox=copy?.getBoundingClientRect();
   return {preview:phone?.querySelectorAll('.traksos-app-phone-services>span').length, hasWorkdesk:phone?.innerText.includes('Рабочий стол'), copyOverlap:!!p&&!!copyBox&&between(p,copyBox), isLink:el.matches('a'),links:[...el.querySelectorAll('a')].map(a=>a.getAttribute('href')),w:p?.width??0,h:p?.height??0,cardW:a.width,
+   copyAboveFull:!!p&&!!copyBox&&copyBox.bottom<=p.top+1&&copyBox.width>=a.width-40,
    within:!!p&&p.left>=a.left-1&&p.right<=a.right+1&&p.top>=a.top-1&&p.bottom<=a.bottom+1,
    overlaps:!!p&&!!d&&between(p,d),brand:!!img?.naturalWidth,
    overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,bot:document.querySelectorAll('.trakbot-dock-launcher').length,
@@ -59,6 +60,7 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[900,700],[1024,7
  });
  assert.ok(m.phone.brand&&m.phone.overflow<=1&&m.phone.bot===1&&!m.phone.externalFixed);
  if(!baseline){assert.ok(m.phone.within&&!m.phone.overlaps&&!m.phone.copyOverlap,JSON.stringify(m.phone));assert.deepEqual(m.phone.links,['#/company']);assert.equal(m.phone.preview,4);assert.ok(m.phone.hasWorkdesk);assert.ok(!m.phone.isLink&&m.phone.w>=(desk?149:100)&&m.phone.h>=(desk?240:168),JSON.stringify(m.phone));}
+ if(!baseline&&width<=430)assert.ok(m.phone.copyAboveFull&&m.phone.w>=125,'Portrait copy must have the full width without shrinking the phone: '+JSON.stringify(m.phone));
  if(!baseline){
   const note=app.locator('.owner20-app-note'), info=app.locator('.owner20-app-info');
   assert.match(await note.innerText(),/Ссылка на скачивание появится после публикации/);
