@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium,devices } from 'playwright';
+const base=new URL(process.env.BASE_URL??'http://127.0.0.1:8080');
+assert.ok(['127.0.0.1','localhost'].includes(base.hostname),'local test environment only');
+const shots='e2e/shots/guest-techbase-discovery';
+await mkdir(shots,{recursive:true});
+const browser=await chromium.launch();
+const phone=devices['Pixel 7'];
+try{
+ for(const [width,height,surface] of [[1440,900,'pc'],[980,780,'desktop-touch'],[390,844,'mobile'],[320,568,'mobile'],[568,320,'mobile']]){
+  const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',
+   reducedMotion:height<=568?'reduce':'no-preference',hasTouch:surface!=='pc',
+   ...(surface==='mobile'?{isMobile:true,userAgent:phone.userAgent}:{})});
+  const p=await context.newPage(), writes=[], errors=[];
+  p.setDefaultTimeout(8500);p.on('pageerror',e=>errors.push(String(e)));
+  try{
+   await context.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
+   await context.route('**/*',r=>{
+    const q=r.request(),u=new URL(q.url());
+    if(q.method()!=='GET'){writes.push(u.pathname);return r.abort();}
+    return u.origin===base.origin?r.continue():r.abort();
+   });
+   const company=()=>p.goto(new URL('/#/company',base).href);
+   const entered=async()=>{
+    assert.equal(new URL(p.url()).hash,'#/explore/tech');
+    await p.getByRole('heading',{name:'Вход по номеру телефона',exact:true}).waitFor();
+    await p.getByText(/Вы выбрали:\s*ТехБаза/i).waitFor();
+    assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),1);
+   };
+   await company();
+   await p.getByRole('heading',{name:'Компания TrakSOS',exact:true}).waitFor();
+   if(surface!=='mobile'){
+    const q=p.getByRole('combobox',{name:'Поиск разделов и услуг',exact:true});
+    const options=p.getByRole('listbox',{name:'Найденные разделы'});
+    const tech=options.getByRole('option',{name:/ТехБаза/});
+    for(const text of ['ТехБаза','техбаза','техническая база']){
+     await q.fill(text);
+     await tech.waitFor();
+     assert.equal(await tech.count(),1);
+     assert.equal(await tech.getAttribute('href'),'#/explore/tech');
+     assert.equal(await q.getAttribute('aria-activedescendant'),await tech.getAttribute('id'));
+    }
+    await q.press('Escape');
+    await options.waitFor({state:'hidden'});
+    assert.equal(await q.evaluate(e=>document.activeElement===e),true);
+    await q.fill('запчасти');
+    await options.getByRole('option',{name:/Запчасти и аналоги/}).waitFor();
+    await q.fill('техническая база');
+    await tech.waitFor();
+    await p.screenshot({path:shots+'/'+width+'-search.png'});
+    await q.press('Enter');await entered();
+    await company();
+    await q.waitFor();await q.fill('ТехБаза');
+    await tech.click();await entered();
+   }else{
+    const opener=p.locator('details.guest-mobile-catalog > summary');
+    await opener.click();
+    const menu=p.getByRole('navigation',{name:'Возможности TrakSOS',exact:true});
+    const entry=menu.getByRole('link',{name:'ТехБаза',exact:true});
+    await entry.waitFor();
+    assert.equal(await entry.count(),1);
+    assert.equal(await entry.getAttribute('href'),'#/explore/tech');
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    await p.screenshot({path:shots+'/'+width+'-menu.png'});
+    await entry.click();await entered();
+    await menu.waitFor({state:'hidden'});
+   }
+   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+   console.log('PASS guest TechBase search and menu',surface,width,height);
+  }finally{await context.close();}
+ }
+}finally{await browser.close();}

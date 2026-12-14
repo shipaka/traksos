@@ -92,7 +92,7 @@ import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
 import { GuestCompany, GuestNotFound, GuestOffers } from './screens/guestInfo.tsx';
 
-import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
+import { SiteQuickSearch, guestTechBase } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
 import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection, TaxSection, MoneySection, FilterSection, LevelSection } from './screens/performerCabinet.tsx';
 import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
@@ -683,6 +683,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     {title:'Эвакуация', href:'#/explore/tow'},
     {title:'СТО и ремонт', href:'#/explore/sto'},
     {title:'Специалисты ЭБУ', href:'#/explore/ecu'},
+    {title:guestTechBase.title, href:'#'+guestTechBase.route},
     {title:'Консультация', href:'#/explore/consult'},
     {title:'Запчасти', href:'#/explore/parts'},
     {title:'Страхование', href:'#/explore/insurance'},
