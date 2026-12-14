@@ -18,6 +18,7 @@ import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
+import { OrderDropControl } from './orderDropControl.tsx';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -48,9 +49,28 @@ export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOr
 function OrderForSession({id,initialTab,userId}:{
   id:string;initialTab:PerformerOrderTab;userId:string;
 }) {
+  const currentClientSearch=useRef(false);
+  const reconnectSearchFocus=useRef(false);
+  const orderView=useRef<HTMLElement>(null);
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
+    (e:any)=>{
+      if(e.type==='connection_restored'){
+        const root=orderView.current;
+        if(currentClientSearch.current&&root&&(
+          root.contains(document.activeElement)&&document.activeElement?.closest('[data-order-search]')||
+          root.querySelector('[data-order-search] dialog[open]')
+        ))reconnectSearchFocus.current=true;
+        return true;
+      }
+      if(e.orderId!==id)return false;
+      // The server explicitly marks availability-only events while searching.
+      // Search reconciles these itself; an order reload would unmount its
+      // keyboard target/dialog before the update can preserve or move focus.
+      if(e.type==='order'&&e.offers===true&&e.status==='searching'&&currentClientSearch.current)return false;
+      return e.type==='order'||e.type==='payment';
+    });
+  currentClientSearch.current=!o.loading&&o.data?.id===id&&o.data?.you==='client'&&o.data?.status==='searching';
   const cancelDraft=useOrderCancelDraft();
   const [cancelDraftNotice,setCancelDraftNotice]=useState('');
   useEffect(()=>{
@@ -70,6 +90,15 @@ function OrderForSession({id,initialTab,userId}:{
   },[id,o.loading,o.data,o.error,cancelDraft.phase,cancelDraft.open]);
   const retryOrderButton=useRef<HTMLButtonElement>(null);
   const retryOrderHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    if(o.loading||!reconnectSearchFocus.current)return;
+    reconnectSearchFocus.current=false;
+    if(document.activeElement!==document.body)return;
+    const target=o.data
+      ? orderView.current?.querySelector<HTMLElement>('[data-order-search] .search-title')??retryOrderHeading.current
+      : retryOrderButton.current;
+    target?.focus({preventScroll:true});
+  },[o.loading,o.data]);
   const retryOrderIntent=useRef<{button:HTMLButtonElement;handoff:boolean}|null>(null);
   useEffect(()=>{
     const onFocus=(event:FocusEvent)=>{
@@ -191,7 +220,7 @@ function OrderForSession({id,initialTab,userId}:{
   const completedClientPayment=d.you==='client'&&d.status==='completed'&&d.paymentMethod!=='cash';
 
   return (
-    <main>
+    <main ref={orderView}>
       <Back to={d.you === 'performer' ? 'work/jobs' : d.you === 'candidate' ? 'work' : d.you === 'admin' ? 'admin' : 'orders'} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
@@ -651,8 +680,6 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
   const [result, setResult] = useState<string>(d.result ?? 'solved');
   const [note, setNote] = useState(d.resultNote ?? '');
-  const [dropReason, setDropReason] = useState('');
-  const [showDrop, setShowDrop] = useState(false);
   const step = (action: string, text: string) => run(() => post(`/api/orders/${d.id}/step`, { action }), text).then((r) => r && onDone());
   // Never offer master-only links to tow drivers, clients, or before actual arrival.
   const techbaseEligible = d.you === 'performer' && me?.roles?.includes('master') &&
@@ -718,15 +745,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
 
       {d.status==='awaiting_confirmation' && !d.unilateralClosure && <EmergencyClose d={d} onDone={onDone} />}
       {['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <ClientRefuses d={d} onDone={onDone} />}
-      {['accepted', 'en_route'].includes(d.status) && (showDrop ? (
-        <div className="card">
-          <b>Не сможете приехать?</b>
-          <span className="note">Заявка уйдёт другим исполнителям. Частые отказы снижают рейтинг.</span>
-          <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
-        </div>
-      ) : <button className="btn bad" onClick={() => setShowDrop(true)}>Не смогу приехать</button>)}
+      {['accepted', 'en_route'].includes(d.status) && <OrderDropControl orderId={d.id} unavailable={busy}/>}
     </div>
   );
 }
@@ -1234,8 +1253,6 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
   const [hints, setHints] = useState<string[]>(d.consultHint?.hints ?? []);
   const [conf, setConf] = useState<string>(d.consultHint?.confidence ?? 'likely');
   const [note, setNote] = useState(d.consultHint?.note ?? '');
-  const [showDrop, setShowDrop] = useState(false);
-  const [dropReason, setDropReason] = useState('');
   if (['completed', 'cancelled'].includes(d.status)) return d.consultHint ? <ConsultHintCard from={{ hint: d.consultHint }} title="Ваша подсказка" /> : null;
   const toggle = (h: string) => setHints(hints.includes(h) ? hints.filter((x) => x !== h) : hints.length >= 3 ? hints : [...hints, h]);
   return (
@@ -1260,14 +1277,7 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
           {d.status === 'awaiting_confirmation' ? 'Исправить подсказку' : 'Завершить консультацию'}</button>
         {!hints.length && <span className="note">Нужна хотя бы одна галочка — без неё консультацию не закрыть. Ошибка в подсказке не штрафуется.</span>}
       </div>
-      {d.status === 'accepted' && (showDrop ? (
-        <div className="card">
-          <b>Не можете проконсультировать?</b>
-          <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
-        </div>
-      ) : <button className="btn bad" onClick={() => setShowDrop(true)}>Не могу проконсультировать</button>)}
+      {d.status === 'accepted' && <OrderDropControl orderId={d.id} consult unavailable={busy}/>}
     </div>
   );
 }

@@ -322,13 +322,16 @@ try{
  const ec=await browser.newContext({viewport:{width:1440,height:900},locale:'ru-RU',serviceWorkers:'block'});
  const ep=await ec.newPage();
  const assertRetryClean=watchPageErrors(ep);
- let ordersUnavailable=true;
+ let ordersUnavailable=true, ownerOrderReads=0;
  const unavailable={status:503,contentType:'application/json',body:JSON.stringify({error:'ci_outage',message:'Проверка недоступности API'})};
  await ep.route(url=>url.pathname==='/api/orders',
-   route=>route.fulfill(ordersUnavailable?unavailable:json([])));
+   route=>{ownerOrderReads++;return route.fulfill(ordersUnavailable?unavailable:json([]));});
  await ep.route(url=>url.pathname==='/api/fleet',route=>route.fulfill(unavailable));
  await open(ep,owner.token,owner.mode,'#/');
- await ep.locator('.approved-pc-center').getByText(/Ошибка загрузки данных/).waitFor();
+ const ownerError=ep.getByRole('status').filter({hasText:'Не удалось обновить заявки.'});
+ await ownerError.waitFor();
+ const ownerRetry=ownerError.getByRole('button',{name:'Повторить загрузку заявок',exact:true});
+ assert(await ownerRetry.count()===1,'Expected one owner orders retry');
  const failedOwnerText=await ep.locator('main.approved-pc-client').innerText();
  assert(!failedOwnerText.includes('Активных заявок сейчас нет.'),
    'Client desktop falsely claims no orders while API is unavailable');
@@ -336,8 +339,11 @@ try{
    'Fleet desktop falsely claims there are no vehicles while API failed');
  await assertRetryClean('owner API unavailable');
  ordersUnavailable=false;
- await ep.locator('.approved-pc-center').getByRole('button',{name:'Обновить'}).click();
+ const ownerBefore=ownerOrderReads;
+ await ownerRetry.press('Enter');
  await ep.locator('.approved-pc-center').getByText(/Активных заявок сейчас нет/).waitFor();
+ assert(ownerOrderReads>ownerBefore,'Retry must reread the actual owner order list');
+ assert(await ownerError.count()===0,'Successful response must remove the stale-error notice');
  await assertRetryClean('owner API retry');
  report.push({role:'owner API error/retry',status:'PASS',
    scenarios:['no false empty orders','no false empty fleet','retry on genuine empty response']});
