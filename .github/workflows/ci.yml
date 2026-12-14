@@ -220,6 +220,7 @@ jobs:
           node e2e/order-cancellation-reopen.mjs
           node e2e/order-cancel-readback-20261213.mjs
           node e2e/order-drop-truth-20261214.mjs
+          node e2e/work-result-versioned-readback-20261214.mjs
           node e2e/search-offer-revalidation.mjs
           node e2e/search-offer-offline-and-focus-20261214.mjs
           node e2e/pc-client-search-disclosure-20261212.mjs
