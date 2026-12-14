@@ -288,6 +288,7 @@ jobs:
           node e2e/techbase-audience-context-20261213.mjs
           node e2e/techbase-dtc-page-keyboard-20261213.mjs
           node e2e/mini-garage-filter-20261213.mjs
+          node e2e/sto-directory-verification-location-20261213.mjs
           node e2e/technical-case-moderation-isolation-20261213.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
