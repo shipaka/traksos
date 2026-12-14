@@ -12,6 +12,10 @@ export function registerOrderPartsRecommendationRoutes(r: Router, service: Order
     noQuery(c);
     return { current: await service.current(c.user, c.params.id) };
   });
+  r.get(path+'/history', true, async (c: AuthedCtx) => {
+    noQuery(c);
+    return {current:await service.archive(c.user,c.params.id)};
+  });
   r.post(path+'/submit', ['master'], (c: AuthedCtx) => {
     noQuery(c);
     return service.submit(c.user,c.params.id,c.body);

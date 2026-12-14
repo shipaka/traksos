@@ -4,6 +4,7 @@ import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '.
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
+import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
 import {shopHistoryPage,shopHistoryRoute,confirmedCourierReceipt,receiptReadCurrent} from './ledgerShopHistoryPresentation20261209.ts';
@@ -407,7 +408,6 @@ function CustomerCourierReceipt({orderId,reload}:{orderId:string;reload:()=>void
 }
 
 function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () => void; canOrder: boolean }) {
-  const { busy, run } = useAction();
   const [cart, setCart] = useCart();
   const [openAnalog, setOpenAnalog] = useState<string | null>(null);
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
@@ -443,7 +443,7 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
             <p className="note">Статус вручения не подтверждает оплату и не заменяет платёжный документ.</p>
           </details>}
           {o.cancelReason && <span className="note">Отменён: {o.cancelReason}</span>}
-          {o.status === 'new' && <button className="btn ghost small" disabled={busy} onClick={async () => { if (await run(() => post(`/api/shop/orders/${o.id}/cancel`), 'Заказ отменён')) reload(); }}>Отменить</button>}
+          <ShopCancellationControl key={o.id} orderId={o.id} capability={o.cancelAction} reload={reload} />
         </div>
       ))}
     </div>
