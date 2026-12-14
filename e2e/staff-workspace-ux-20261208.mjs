@@ -32,6 +32,13 @@ async function openFromMenu(page,space){
  if(!await link.isVisible()){
    const menu=page.locator('header.top .account-menu>summary');
    if(await menu.locator('..').getAttribute('open')===null)await menu.click();
+   if(!await link.isVisible()){
+     const menuGroup=page.locator('header.top .account-menu nav details[data-group]').filter({
+       has:page.locator('a[href="#/'+space+'-staff"]'),
+     });
+     await menuGroup.locator(':scope > summary').waitFor();
+     if(!await menuGroup.evaluate(element=>element.open))await menuGroup.locator(':scope > summary').click();
+   }
  }
  await link.click();
  await page.waitForURL(base+'/#/'+space+'-staff');
