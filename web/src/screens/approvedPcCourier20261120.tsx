@@ -192,7 +192,10 @@ function ApprovedPcCourierAccount(){
               {checking?<span>Проверяем доставку…</span>:<a ref={panelAction} className="courier-pc-cta" data-courier-choice onClick={e=>remember(e,'panel')} href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Открыть доставку</a>}
               {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
             </div>
-            <a className="courier-pc-support" href="#/support">Связаться с поддержкой</a>
+            <a className="courier-pc-support"
+              href={jobs.data&&!checking&&!jobs.error?'#/support/new?delivery='+encodeURIComponent(current.id):'#/support'}>
+              {jobs.data&&!checking&&!jobs.error?'Поддержка по этой доставке':'Связаться с поддержкой'}
+            </a>
             <small className="courier-pc-notice">Вручение завершает покупатель после проверки кода — не курьер.</small>
           </>:<p>{selectionMissing&&active.length?'Выберите доступную доставку в списке.':confirmed?'Выберите назначенную доставку, когда она появится.':statusNote}</p>}
         </section>
