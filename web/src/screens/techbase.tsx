@@ -5,6 +5,7 @@ import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } 
 import { TechBaseDtc } from './techBaseDtc.tsx';
 import { techMaterialPath } from './techMaterialVersion.tsx';
 import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -13,6 +14,7 @@ type TechDoc = {
   system:string; type:string; language:string; source:string; url:string;
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
+  relatedTruckMakes?:readonly string[];
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
@@ -219,6 +221,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
   const docs=matchingScope.filter(d=>!system||d.system===system);
+  const relatedComponents=isMaster?relatedTruckComponents(payload?.documents??[],{kind,make:selectedMake,documentType,system,query},makeKey):[];
   const knownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
   const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
@@ -399,6 +402,20 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </article>)}
         </div>
       </details>)}
+      {relatedComponents.length>0&&<section className="card stack" aria-label="Связанные агрегаты — применимость не подтверждена">
+        <h3>Связанные агрегаты — применимость не подтверждена</h3>
+        <p className="note">Справочные материалы по выбранной марке, отдельно от совпадений по модели и году. Сверьте маркировку установленного блока. Не включены в число подтверждённых материалов.</p>
+        {relatedComponents.map(d=>{
+          const material=d.illustratedRef?.id===d.id?techMaterialPath(audience,d.id,d.illustratedRef.version):null;
+          return <article className="card stack techbase-document" key={d.id}>
+            <h4>{d.title}</h4>
+            <p className="note">{d.componentMake} · {d.models.join(', ')} · {d.system}</p>
+            <p className="techbase-warning">{d.warning}</p>
+            {material?<a className="btn ghost small" aria-label={'Открыть иллюстрацию связанного агрегата: '+d.title} href={material}>Открыть иллюстрацию</a>:
+              <button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');setMake(d.componentMake??'');setQuery(d.models[0]??d.title);}}>Найти в справочнике агрегатов</button>}
+          </article>;
+        })}
+      </section>}
     </div>}
     </div>
     <div hidden={view!=='codes'} ref={codesEntry} className="techbase-codes-entry" role="group" aria-label="Поиск кодов для техники" tabIndex={-1}>
