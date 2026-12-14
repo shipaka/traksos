@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {api,ApiError} from '../api.ts';
+import {post,ApiError} from '../api.ts';
 
 type Scope={audience:'driver'|'master';recordId:string;revision:string;code:string;associationId:string;vehicle:{
  kind:'truck'|'trailer'|'component';make:string;model:string;year:number;variant:string;generation?:string;system?:string}};
@@ -32,7 +32,7 @@ export function Discussion({offer}:{offer:Offer}){
   if(reading.current)return;
   reading.current=true;setReading({phase:'loading',items:[]});
   try{
-   const data=await api<{items:Comment[]}>('POST',base+'/read',{scope:offer.scope});
+   const data=await post<{items:Comment[]}>(base+'/read',{scope:offer.scope});
    if(!Array.isArray(data?.items)||data.items.some(x=>!x||typeof x.body!=='string'||typeof x.id!=='string'))throw Error('discussion response');
    if(alive.current)setReading({phase:'ready',items:data.items});
   }catch{if(alive.current)setReading({phase:'error',items:[]});}
@@ -46,7 +46,7 @@ export function Discussion({offer}:{offer:Offer}){
   if(!id){setError('Не удалось подготовить безопасную отправку. Текст сохранён в поле.');setStatus('error');return;}
   receipt.current={text:body,id};sending.current=true;setStatus('sending');setError('');
   try{
-   const r=await api<{receipt:string}>('POST',base+'/submit',{scope:offer.scope,body,requestId:id});
+   const r=await post<{receipt:string}>(base+'/submit',{scope:offer.scope,body,requestId:id});
    if(r?.receipt!=='received')throw Error('discussion receipt');
    if(alive.current){receipt.current=null;setMessage('');setStatus('sent');}
   }catch(e){
