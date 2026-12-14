@@ -182,7 +182,7 @@ function StationLoading({error,reload,retryButton}: {error:string|null;reload:()
 // ═══════════════════════ Кабинет рембазы ═══════════════════════
 
 /** Счёт рембазы: по желанию погасить баллами часть комиссии TrakSOS (не больше половины) */
-function InvoicePoints({ amount, value, onChange }: { amount: number | null; value: number | null; onChange: (v: number | null) => void }) {
+function InvoicePoints({ amount, value, onChange, disabled=false }: { amount: number | null; value: number | null; onChange: (v: number | null) => void; disabled?:boolean }) {
   const a = useBaseLoad(() => (amount ? baseGet(`/api/base/points?amount=${amount}`) : Promise.resolve(null)), [amount]);
   const max: number = a.data?.max ?? 0;
   if (!amount) return null;
@@ -194,9 +194,9 @@ function InvoicePoints({ amount, value, onChange }: { amount: number | null; val
   const on = value != null && value > 0;
   return (
     <div className="card flat" style={{ gap: 6 }}>
-      <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked ? max : null)} style={{ marginTop: 3 }} />
+      <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" disabled={disabled} checked={on} onChange={(e) => onChange(e.target.checked ? max : null)} style={{ marginTop: 3 }} />
         <span>Погасить комиссию баллами — у вас {Math.round(a.data.balance / 100).toLocaleString('ru-RU')}, в этом счёте можно до {Math.round(max / 100).toLocaleString('ru-RU')}</span></label>
-      {on && <Field label="Сколько баллов"><RubInput value={value} onChange={(v) => onChange(v == null ? null : Math.min(v, max))} /></Field>}
+      {on && <Field label="Сколько баллов"><RubInput disabled={disabled} value={value} onChange={(v) => onChange(v == null ? null : Math.min(v, max))} /></Field>}
     </div>
   );
 }
@@ -794,22 +794,23 @@ function BaseCarPanel({ id }: { id: string }) {
           {d.notes.length ? d.notes.map((n: any, i: number) => <div key={i} className="note" style={{ color: 'var(--fg)' }}>{fmtTime(n.at)} · {n.text}</div>)
             : <span className="note">Пока пусто. Например: «заказали синхронизатор, будет в четверг».</span>}
           <div className="row" style={{ flexWrap: 'nowrap' }}>
-            <input className="field" placeholder="Дописать…" value={note} onChange={(e) => setNote(e.target.value)} />
-            <button className="btn small" disabled={busy || !note.trim()} onClick={async () => { if (await act('note', { text: note }, 'Заметка добавлена')) setNote(''); }}>Добавить</button>
+            <input className="field" placeholder="Дописать…" aria-label="Заметка по машине" value={note} maxLength={500} disabled={busy} onChange={(e) => setNote(e.target.value)} />
+            <button className="btn small" disabled={busy || !note.trim() || note.length>500} onClick={async () => { if (await act('note', { text: note.trim() }, 'Заметка добавлена')) setNote(''); }}>Добавить</button>
           </div>
-          <label className="agree"><input type="checkbox" checked={d.notesPublic} onChange={(e) => act('note', { notesPublic: e.target.checked }, e.target.checked ? 'Клиент видит заметки' : 'Заметки скрыты от клиента')} /><span>Показывать заметки клиенту</span></label>
+          <span className="note">Заметка: {note.length}/500 символов.</span>
+          <label className="agree"><input type="checkbox" disabled={busy} checked={d.notesPublic} onChange={(e) => act('note', { notesPublic: e.target.checked }, e.target.checked ? 'Клиент видит заметки' : 'Заметки скрыты от клиента')} /><span>Показывать заметки клиенту</span></label>
         </div>
       )}
 
-      {inRepair && works === null && <button className="btn" onClick={() => setWorks(d.works?.length ? d.works : [])}>Машина готова — оформить работы</button>}
+      {inRepair && works === null && <button className="btn" disabled={busy} onClick={() => setWorks(d.works?.length ? d.works : [])}>Машина готова — оформить работы</button>}
       {inRepair && works !== null && (
         <div className="card">
           <b>Что делали — коротко</b>
-          <div className="row">{WORKS.map((w) => <button key={w} type="button" className="chip" aria-pressed={works.includes(w)} onClick={() => setWorks(toggle(works, w))}>{w}</button>)}</div>
+          <div className="row">{WORKS.map((w) => <button key={w} type="button" className="chip" aria-pressed={works.includes(w)} disabled={busy} onClick={() => setWorks(toggle(works, w))}>{w}</button>)}</div>
           <span className="note">Галочки вместо описаний. Подробности — в заметках, по желанию. Клиент сверит перечень.</span>
           <div className="grid2">
             <button className="btn" disabled={busy || !works.length} onClick={async () => { if (await act('ready', { works }, 'Готово — клиент сверит работы')) setWorks(null); }}>Машина готова</button>
-            <button className="btn ghost" onClick={() => setWorks(null)}>Назад</button>
+            <button className="btn ghost" disabled={busy} onClick={() => setWorks(null)}>Назад</button>
           </div>
         </div>
       )}
@@ -817,15 +818,16 @@ function BaseCarPanel({ id }: { id: string }) {
         <div className="card">
           <b>Выставить счёт</b>
           <span className="note">Работы: {d.works.join(', ')}</span>
-          <Field label="Общая сумма работ и материалов"><RubInput value={amount} onChange={v => {setAmount(v);setInvPts(null);}} placeholder="например, 12 000 ₽" /></Field>
+          <Field label="Общая сумма работ и материалов" hint="От 1 до 1 000 000 ₽."><RubInput disabled={busy} value={amount} onChange={v => {setAmount(v);setInvPts(null);}} placeholder="например, 12 000 ₽" /></Field>
           <Field label="Из неё запчасти и материалы (в рублях, если есть)">
-            <RubInput value={partsAmount} onChange={v => {setPartsAmount(v);setInvPts(null);}} placeholder="например, 3 000 ₽" />
+            <RubInput disabled={busy} value={partsAmount} onChange={v => {setPartsAmount(v);setInvPts(null);}} placeholder="например, 3 000 ₽" />
           </Field>
           {amount!=null && <span className="note">База для комиссии — только работы: {rub(Math.max(0,amount-(partsAmount??0)))}. Запчасти в этот расчёт 5% не включаются. Клиент получит отдельную разбивку своего сбора.</span>}
           {amount!=null && (partsAmount??0)>amount && <span className="err">Стоимость запчастей не может превышать общий счёт.</span>}
           <span className="note">Счёт и акт с юридически корректными реквизитами требуют отдельного подключения платёжных и документооборотных сервисов. До этого админ сверяет платёж вручную.</span>
-          <InvoicePoints amount={amount == null ? null : Math.max(0,amount-(partsAmount??0))} value={invPts} onChange={setInvPts} />
-          <button className="btn" disabled={busy || !amount || (partsAmount??0)>amount || (invPts != null && (amount-(partsAmount??0)) <= 0)} onClick={() => act('invoice',
+          {amount!==null&&(!Number.isSafeInteger(amount)||amount<100||amount>100_000_000)&&<span className="err" role="status">Введите общую сумму от 1 до 1 000 000 ₽.</span>}
+          <InvoicePoints disabled={busy} amount={amount!==null&&Number.isSafeInteger(amount)&&amount>=100&&amount<=100_000_000&&(partsAmount??0)<=amount?Math.max(0,amount-(partsAmount??0)):null} value={invPts} onChange={setInvPts} />
+          <button className="btn" disabled={busy || !amount || !Number.isSafeInteger(amount) || amount<100 || amount>100_000_000 || (partsAmount??0)>amount || (invPts != null && (amount-(partsAmount??0)) <= 0)} onClick={() => act('invoice',
             { amount, partsAmount:partsAmount??0, points: invPts ?? 0 }, 'Счёт выставлен — клиенту отправлен итог')}>Выставить счёт</button>
         </div>
       )}
@@ -1548,6 +1550,7 @@ function BookingPagePanel({ id }: { id: string }) {
   const [mode,setMode]=useState<''|'agree'|'dispute'>('');
   const [stars,setStars]=useState(0);
   const [text,setText]=useState('');
+  const [disputeText,setDisputeText]=useState('');
   const [busy,setBusy]=useState(false);
   const [intent,setIntent]=useState<BookingIntent|null>(null);
   const [notice,setNotice]=useState('');
@@ -1577,7 +1580,7 @@ function BookingPagePanel({ id }: { id: string }) {
     if(!d||!intent||busy||b.error||b.loading||clientBookingReceipt(d,intent)==='pending')return;
     if(document.activeElement===focusRefs.retry.current)
       focusAfter(intent.path==='confirm'?'receipt':'status');
-    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');
+    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');setDisputeText('');
     setNotice('Показан подтверждённый статус записи.');
   },[d,intent,busy,b.error,b.loading]);
   if(!d)return <main><Back to="orders" label="Заявки"/><StationLoading error={b.error} reload={b.reload}/></main>;
@@ -1589,7 +1592,7 @@ function BookingPagePanel({ id }: { id: string }) {
   const confirmed=(receipt:NonNullable<typeof d>,pending:BookingIntent,anchor:Element|null)=>{
     const state=clientBookingReceipt(receipt,pending);
     if(state==='pending')return false;
-    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');
+    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');setDisputeText('');
     setNotice(state==='confirmed'&&pending.path==='answer'?pending.okText:
       state==='changed'?'Запись обновилась. Показан подтверждённый статус.':'');
     focusAfter(state==='confirmed'&&pending.path==='confirm'?'receipt':'status',anchor);
@@ -1665,8 +1668,9 @@ function BookingPagePanel({ id }: { id: string }) {
       {d.status === 'clarify' && (
         <div className="card">
           <b>Сервис уточняет: «{d.clarifyQ}»</b>
-          <textarea className="field" value={answer} disabled={!editable} onChange={(e) => setAnswer(e.target.value)} placeholder="Ответ сервису" />
-          <button className="btn" disabled={!editable || answer.trim().length < 2} onClick={()=>void act('answer',{text:answer},'Ответ отправлен')}>Ответить</button>
+          <textarea className="field" value={answer} maxLength={500} disabled={!editable} onChange={(e) => setAnswer(e.target.value)} placeholder="Ответ сервису" />
+          <span className="note">Ответ: {answer.length}/500 символов.</span>
+          <button className="btn" disabled={!editable || answer.trim().length < 2 || answer.length>500} onClick={()=>void act('answer',{text:answer},'Ответ отправлен')}>Ответить</button>
         </div>
       )}
       {d.status==='new'&&d.clarifyQ&&d.clientAnswer&&<section className="card stack" aria-label="Уточнение записи">
@@ -1696,7 +1700,7 @@ function BookingPagePanel({ id }: { id: string }) {
             {d.partsAmount > 0 && <><dt>Запчасти и материалы</dt><dd>{rub(d.partsAmount)}</dd></>}
             {d.clientFee > 0 && <><dt>Сервисный сбор TrakSOS ({d.clientFeePct}%, но не больше 5 000 ₽)</dt><dd>+ {rub(d.clientFee)}</dd></>}
             {d.discount > 0 && <><dt>Скидка по совету мастера</dt><dd>− {rub(d.discount)}</dd></>}
-            <dt>К оплате</dt><dd><b>{rub(d.toPay)}</b></dd>
+            <dt>{d.paymentStatus==='received'?'Сумма счёта (оплата подтверждена)':d.paymentStatus==='partial'?'Полная сумма счёта':'К оплате'}</dt><dd><b>{rub(d.toPay)}</b></dd>
           </dl>
           {d.paymentStatus === 'received' && <span className="note">Поступление оплаты подтверждено администратором.</span>}
           {d.paymentStatus === 'partial' && <span className="note">Часть оплаты получена; до полного расчёта выплата СТО не проводится.</span>}
@@ -1711,16 +1715,18 @@ function BookingPagePanel({ id }: { id: string }) {
             <div className="stack">
               <b className="label" ref={focusRefs.agree} tabIndex={-1}>Оцените сервис · необязательно</b>
               <div className="stars">{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} disabled={busy||!!intent} onClick={() => setStars(n)}>★</button>)}</div>
-              <textarea className="field" value={text} disabled={busy||!!intent} onChange={(e) => setText(e.target.value)} placeholder="Что понравилось или нет — по желанию" />
-              <button className="btn" disabled={!editable} onClick={() => act('confirm', { agree: true, stars:stars||undefined, text: stars?text||undefined:undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
+              <textarea className="field" value={text} maxLength={1000} disabled={busy||!!intent||!stars} onChange={(e) => setText(e.target.value)} placeholder="Что понравилось или нет — по желанию" />
+              <span className="note">Отзыв сохраняется вместе с оценкой. Для отзыва выберите звёзды. {text.length}/1000 символов.</span>
+              <button className="btn" disabled={!editable||text.length>1000} onClick={() => act('confirm', { agree: true, stars:stars||undefined, text: stars?text||undefined:undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
               <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('','choices')}>Назад к сверке</button>
-              <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>{setText('');showMode('dispute','dispute');}}>Не согласен</button>
+              <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('dispute','dispute')}>Не согласен</button>
             </div>
           )}
           {mode === 'dispute' && (
             <div className="stack">
-              <textarea className="field" value={text} ref={focusRefs.dispute} aria-label="Причина возражения по счёту" disabled={busy||!!intent} onChange={(e) => setText(e.target.value)} placeholder="Что не так: каких работ не было, что сделали без согласования" />
-              <button className="btn bad" disabled={!editable || text.trim().length < 5} onClick={() => act('confirm', { agree: false, why: text }, 'Спор открыт, модератор свяжется с обеими сторонами')}>Открыть спор</button>
+              <textarea className="field" value={disputeText} maxLength={1000} ref={focusRefs.dispute} aria-label="Причина возражения по счёту" disabled={busy||!!intent} onChange={(e) => setDisputeText(e.target.value)} placeholder="Что не так: каких работ не было, что сделали без согласования" />
+              <span className="note">Причина спора: от 5 до 1000 символов ({disputeText.length}/1000).</span>
+              <button className="btn bad" disabled={!editable || disputeText.trim().length < 5 || disputeText.length>1000} onClick={() => act('confirm', { agree: false, why: disputeText.trim() }, 'Спор открыт, модератор свяжется с обеими сторонами')}>Открыть спор</button>
               <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('','choices')}>Назад</button>
             </div>
           )}
