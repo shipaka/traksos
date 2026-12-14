@@ -1,11 +1,12 @@
 // Справка «Как всё устроено»: коротко по разделам, цифры — из настроек площадки, а не из головы.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { rub } from '../api.ts';
 import { useMe, Back } from '../ui.tsx';
 import { usePrices } from './client.tsx';
 import { learningRole, courses } from './platformIntro.tsx';
 import { EconomicsGuide } from './economicsGuide.tsx';
 import { ScenarioEncyclopedia } from './scenarioEncyclopedia.tsx';
+import { scenariosForRole } from './scenarioLibrary.ts';
 
 type Item = [string, string];
 
@@ -13,6 +14,7 @@ export function Help() {
   const { me, mode } = useMe();
   const { pricing: p } = usePrices();
   const [q, setQ] = useState('');
+  const searchRef=useRef<HTMLInputElement>(null);
   // A failed /api/pricing request must never produce invented promises.
   const feeText = typeof p?.clientFeePct === 'number' && Number.isFinite(p.clientFeePct)
     ? `Сервисный сбор TrakSOS — ${p.clientFeePct}% сверх стоимости работы, но не выше 5 000 ₽ с одного заказа.`
@@ -127,6 +129,8 @@ export function Help() {
     : isDriver ? [['Водителю', driver], ['Как всё устроено', client]]
     : [['Как всё устроено', client], ['Если управляете автопарком', owner]];
   const match = (it: Item) => !q.trim() || (it[0] + ' ' + it[1]).toLowerCase().includes(q.trim().toLowerCase());
+  const articleCount=sections.reduce((n,[,items])=>n+items.filter(match).length,0);
+  const noMatches=!!q.trim()&&articleCount===0&&(!me||scenariosForRole(role,q).length===0);
   return (
     <main>
       <Back to="" label="Назад" />
@@ -137,8 +141,11 @@ export function Help() {
         <div className="row"><a className="btn" href="#/training">Обучение по шагам</a><a className="btn ghost" href="#/practice">Быстрый учебный пример</a></div>
       </div>
       {me && <a className="btn" href="#/learn">Интерактивная практика и знакомство с TrakSOS</a>}
-      <label className="stack"><span>Поиск по справке и ситуациям</span><input className="field" type="search" placeholder="Введите слово или фразу" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-      {!!q.trim()&&<p role="status" className="note">{sections.reduce((n,[,items])=>n+items.filter(match).length,0)} совпадений в статьях справки. Ситуационные курсы показаны отдельно ниже. Общие материалы доступны после очистки поиска.</p>}
+      <div className="stack">
+        <label className="stack"><span>Поиск по справке и ситуациям</span><input ref={searchRef} className="field" type="search" placeholder="Введите слово или фразу" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        {!!q.trim()&&<><p role="status" className="note">{articleCount} совпадений в статьях справки. Ситуационные курсы показаны отдельно ниже. Общие материалы доступны после очистки поиска.{noMatches?' В статьях и ситуациях совпадений нет. Попробуйте другое слово.':''}</p>
+          <button type="button" className="btn ghost small" onClick={()=>{setQ('');searchRef.current?.focus();}}>Очистить поиск</button></>}
+      </div>
       {me && !q.trim() && <EconomicsGuide />}
       {me && !q.trim() && <details className="card"><summary><b>История приглашений и баллов</b></summary><p className="note">В разделе «Кого пригласили» показан общий счётчик и до 100 записей на странице. Новые регистрации могут сдвигать страницы. История баллов показывает последние 50 операций. Количество и роли приглашённых не гарантируют начисление. Предварительный расчёт по заявке не заменяет запись в истории баллов.</p><a href="#/invite">Открыть мои приглашения</a></details>}
       {me && !q.trim() && <details className="card"><summary><b>Сообщить о проблеме · техническая поддержка и повтор отправки</b></summary><p className="note">В меню помощи откройте «Сообщить о проблеме» и опишите, что не работает. Открытие формы не отправляет обращение. Если доступна безопасная повторная отправка и ответ не подтверждён, нажмите «Повторить отправку» в той же форме без изменения текста. После перезагрузки сначала проверьте список обращений; не повторяйте оплату или заказ из-за неизвестного результата. Технические сведения в открытом обращении прикрепляются только при наличии разрешения, после ручного просмотра и явного согласия. Не отправляйте пароли, SMS-коды и платёжные реквизиты. Обычная поддержка доступна без вложения.</p><a href="#/support">Мои обращения</a></details>}
