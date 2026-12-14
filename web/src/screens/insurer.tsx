@@ -496,6 +496,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <strong ref={completedInspectionRef} tabIndex={-1}>{item.status==='completed'?'Заявка завершена в TrakSOS':'Осмотр не активен'}</strong>
         {item.status==='completed'&&<p className="note">Официальная диагностическая карта оформляется отдельно уполномоченным оператором. Этот результат не является картой.</p>}
         {inspectionRecordedTime(item,fmtTime)&&<p className="note">{inspectionRecordedTime(item,fmtTime)}</p>}
+        {['completed','rejected'].includes(item.status)&&!(typeof item.result_at==='string'&&Number.isFinite(Date.parse(item.result_at)))&&<p className="note">Дата фиксации результата не подтверждена отдельным событием.</p>}
         {item.staff_note&&<p style={{overflowWrap:'anywhere'}}><b>Результат / причина оператора:</b> {item.staff_note}</p>}
       </section>}
     </main>;
