@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -22,7 +24,7 @@ import java.net.URLEncoder
 
 internal data class MiniPublicRef(val id:String,val version:String,val title:String)
 internal data class MiniPublicCard(val ref:MiniPublicRef,val applicability:String,val description:String,
-    val location:String,val firstChecks:String,val illustrationLabel:String,val diagram:List<String>)
+    val location:String,val firstChecks:String,val illustrationLabel:String,val diagram:List<String>,val context:List<String>)
 
 internal class MiniPublicMissing:Exception()
 internal class MiniPublicTechBase(private val get:(String)->Map<String,Any?>){
@@ -79,6 +81,24 @@ internal class MiniPublicTechBase(private val get:(String)->Map<String,Any?>){
         require(rows.size<=40)
         return rows.map{(it as? Map<*,*>)?.ref()?:error("Invalid public list row")}.distinct()
     }
+    private fun Map<String,Any?>.publicContext():List<String>{
+        fun valid(value:Any?):String?=(value as? String)?.trim()?.takeIf{
+            it.isNotEmpty()&&it.length<=120&&!external.containsMatchIn(it)
+        }
+        val vehicle=listOfNotNull(valid(this["make"])).plus(
+            (this["models"] as? List<*>)?.take(6)?.mapNotNull{valid(it)}.orEmpty()).distinct()
+        val from=(this["yearFrom"] as? Int)?.takeIf{it in 1900..2100}
+        val to=(this["yearTo"] as? Int)?.takeIf{it in 1900..2100}
+        val years=when{
+            from!=null&&to==from -> from.toString()
+            from!=null&&to!=null&&from<to -> from.toString()+"–"+to
+            from!=null&&to==null -> "от "+from
+            to!=null&&from==null -> "до "+to
+            else -> null
+        }
+        return listOfNotNull(vehicle.takeIf{it.isNotEmpty()}?.joinToString(" · "),years,valid(this["system"]))
+    }
+
     fun open(ref:MiniPublicRef):MiniPublicCard {
         require(idPattern.matches(ref.id)&&versionPattern.matches(ref.version))
         val data=get(ROOT+"/materials/"+ref.id+"/"+ref.version)
@@ -87,7 +107,7 @@ internal class MiniPublicTechBase(private val get:(String)->Map<String,Any?>){
         require(steps.size in 2..12)
         val diagram=steps.map{mapOf("step" to it).field("step",180)}
         return MiniPublicCard(ref,data.field("applicability",1500),data.field("description",1600),
-            data.field("location",1600),data.field("firstChecks",1600),data.field("illustrationLabel",500),diagram)
+            data.field("location",1600),data.field("firstChecks",1600),data.field("illustrationLabel",500),diagram,data.publicContext())
     }
 }
 
@@ -149,12 +169,22 @@ private fun MiniPublicTechBaseDialog(onClose:()->Unit){
                     }
                 } else detail?.let{card->
                     Text(card.ref.title,style=MaterialTheme.typography.titleMedium)
+                    if(card.context.isNotEmpty())Text(card.context.joinToString(" · "),
+                        style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(card.applicability)
                     Text(card.description)
                     Text("Где находится: "+card.location)
                     Text("Что проверить сначала: "+card.firstChecks)
                     Text(card.illustrationLabel,style=MaterialTheme.typography.labelLarge)
-                    card.diagram.forEachIndexed{i,step->Text((i+1).toString()+". "+step)}
+                    Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
+                        card.diagram.forEachIndexed{i,step->
+                            if(i>0)Text("↓",Modifier.clearAndSetSemantics{},color=MaterialTheme.colorScheme.primary)
+                            OutlinedCard(Modifier.fillMaxWidth()){
+                                Text((i+1).toString()+". "+step,Modifier.padding(10.dp),
+                                    style=MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
                     TextButton(onClick={detail=null},modifier=Modifier.heightIn(min=48.dp)){Text("К результатам")}
                 }
                 if(busy)MiniLoadingLine()
