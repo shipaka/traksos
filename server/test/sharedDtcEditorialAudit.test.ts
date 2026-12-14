@@ -36,3 +36,22 @@ test('exact copies, conflicting guidance, invalid source and a link-only check a
  assert.equal(r.groups.reduce((n,g)=>n+g.withoutCatalogDiagram,0),3);
  assert.equal(r.publication,'none');
 });
+
+test('targeted review points to exact BS rows without mixing GS or treating a diagram hint as evidence',()=>{
+ const packets=new Map(names.map((n,i)=>[n,docs[i]]));
+ const scope={make:'MERCEDES-BENZ',ecu:'BS',variant:'MB_LEGACY_BS',protocol:'OEM'};
+ const oldBinding={recordId:JSON.stringify(['OEM','MERCEDES-BENZ',JSON.stringify(['BS','MB_LEGACY_BS']),'4340']),
+  recordRevision:'a'.repeat(64),applicabilityId:'old',id:'example',version:'old-version'};
+ const r=auditEditorialCatalog(packets,packages,[oldBinding],scope);
+ assert.ok(r.selected?.length);
+ assert.ok(r.selected.every(c=>c.scope.ecu==='BS'&&c.scope.variant===scope.variant));
+ assert.equal(r.selected.find(c=>c.scope.code==='4340')?.matchingDiagramRecordId,true);
+ for(const code of ['4340','4346','4348']){
+  const row=r.selected.find(c=>c.scope.code===code);
+  assert.equal(row?.reason,'source_review');
+  assert.equal(row?.diagramApplicability,'not_verified');
+  assert.ok(row?.sources[0]?.locator);
+ }
+ assert.deepEqual(auditEditorialCatalog(packets,packages,[],{...scope,variant:'absent'}).selected,[]);
+ assert.equal(auditEditorialCatalog(packets,packages).selected,undefined);
+});

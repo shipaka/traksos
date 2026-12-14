@@ -5,7 +5,20 @@ import {techBaseDtcLinkCandidates} from '../domain/techbase.ts';
 const packetDir=new URL('../../data/dtc-editorial/',import.meta.url);
 const candidateDir=new URL('../../data/dtc-candidates/',import.meta.url);
 const internalName=/^[a-z0-9-]+\.json$/;
+function applySelection(args:string[]){
+ if(!args.length)return undefined;
+ const values=new Map<string,string>();
+ for(const arg of args){
+  const pair=/^--(make|ecu|variant|protocol)=(.{1,180})$/u.exec(arg);
+  if(!pair||!pair[2].trim()||values.has(pair[1]))throw Error('Use --make=MAKE --ecu=ECU [--variant=VARIANT] [--protocol=PROTOCOL]');
+  values.set(pair[1],pair[2].trim());
+ }
+ const make=values.get('make'),ecu=values.get('ecu');
+ if(!make||!ecu)throw Error('Both --make and --ecu are required for an exact packet view');
+ return {make,ecu,variant:values.get('variant'),protocol:values.get('protocol')};
+}
 async function main(){
+ const selection=applySelection(process.argv.slice(2));
  const files=(await readdir(packetDir,{withFileTypes:true})).filter(d=>d.isFile()&&internalName.test(d.name)).map(d=>d.name).sort();
  const packets=new Map<string,unknown>(), packages=new Map<string,string>(), names=new Set<string>();
  for(const file of files){
@@ -21,7 +34,7 @@ async function main(){
  }
  const refs=techBaseDtcLinkCandidates(['master'],'master').flatMap(({doc,version,bindings})=>
   bindings.map(b=>({...b,id:doc.id,version})));
- const report=auditEditorialCatalog(packets,packages,refs);
+ const report=auditEditorialCatalog(packets,packages,refs,selection);
  console.log(JSON.stringify(report,null,2));
  if(report.invalidPackets.length)process.exitCode=1;
 }

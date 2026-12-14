@@ -12,9 +12,16 @@ type Group={make:string;ecu:string;variant:string;protocol:string;rows:number;un
  sourceReview:number;missingChecks:number;location:number;measurements:number;wiring:number;illustrations:number;
  withoutCatalogDiagram:number;duplicates:number;conflicts:number};
 const gapLabels=['проверки','расположение','измерения','проводка','описание иллюстрации'];
+type ReviewSelection={make:string;ecu:string;variant?:string;protocol?:string};
+type ReviewTask={scope:Candidate['scope'];reason:'conflicting_rows'|'source_review'|'fill_verified_gaps';
+ gaps:Array<'checks'|(typeof fields)[number]>;packetCopies:number;
+ sources:{package:string;locator:string;evidence:Candidate['inputEvidence']}[];
+ matchingDiagramRecordId:boolean;diagramApplicability:'not_verified';};
+const priority={conflicting_rows:0,source_review:1,fill_verified_gaps:2} as const;
+const compare=(a:string,b:string)=>a<b?-1:a>b?1:0;
 
 /** Offline planning report. Never publishes or claims a candidate is confirmed. */
-export function auditEditorialCatalog(packets:ReadonlyMap<string,unknown>,packages:ReadonlyMap<string,string>,bindings:readonly DiagramBinding[]=[]){
+export function auditEditorialCatalog(packets:ReadonlyMap<string,unknown>,packages:ReadonlyMap<string,string>,bindings:readonly DiagramBinding[]=[], selection?:ReviewSelection){
  const byId=new Map<string,{cards:Candidate[];packets:string[]}>();
  const invalidPackets:{packet:string;error:string}[]=[];
  const packetSummary:{packet:string;rows:number}[]=[];
@@ -35,6 +42,7 @@ export function auditEditorialCatalog(packets:ReadonlyMap<string,unknown>,packag
   refs.add(JSON.stringify([b.id,b.version,b.recordRevision,b.applicabilityId]));byBinding.set(b.recordId,refs);
  }
  const groups=new Map<string,Group>(), overlaps:{kind:'copy'|'needs_compare';scope:Candidate['scope'];packets:string[]}[]=[];
+ const selected:ReviewTask[]=[];
  for(const [id,item] of byId){
   const first=item.cards[0];
   const {code:_,...scope}=first.scope;
@@ -52,11 +60,27 @@ export function auditEditorialCatalog(packets:ReadonlyMap<string,unknown>,packag
   if(item.cards.some(c=>missing(c.reviewDraft.editorial.ru.checks)))g.missingChecks++;
   for(const field of fields)if(item.cards.some(c=>missing(c.reviewDraft.editorial.ru[field])))g[field]++;
   if(!byBinding.has(id))g.withoutCatalogDiagram++;
+  if(selection&&scope.make===selection.make&&scope.ecu===selection.ecu
+     &&(!selection.variant||scope.variant===selection.variant)
+     &&(!selection.protocol||scope.protocol===selection.protocol)){
+   const gaps=(['checks',...fields] as const).filter(field=>item.cards.some(c=>missing(c.reviewDraft.editorial.ru[field])));
+   const sources=[...new Map(item.cards.map(c=>{
+    const ref={package:c.sourcePackage,locator:c.sourceLocator,evidence:c.inputEvidence};
+    return [JSON.stringify(ref),ref] as const;
+   })).entries()].sort(([a],[b])=>compare(a,b)).map(([,ref])=>ref);
+   selected.push({scope:first.scope,reason:differs?'conflicting_rows':
+    item.cards.some(c=>c.inputEvidence!=='verified')?'source_review':'fill_verified_gaps',
+    gaps,packetCopies:item.cards.length,sources,matchingDiagramRecordId:byBinding.has(id),diagramApplicability:'not_verified'});
+  }
   groups.set(key,g);
  }
  const sorted=[...groups.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([,g])=>g);
  const reviewOrder=sorted.filter(g=>g.conflicts||g.sourceReview||g.missingChecks).sort((a,b)=>b.conflicts-a.conflicts||b.missingChecks-a.missingChecks||b.sourceReview-a.sourceReview);
  return {publication:'none' as const,manualRightsAndApplicabilityReview:true as const,
   packets:packets.size,checkedPackets:packetSummary.length,checkedRows:packetSummary.reduce((n,p)=>n+p.rows,0),
-  distinctExactCodes:byId.size,invalidPackets,groups:sorted,overlaps,reviewOrder,gapLabels};
+  distinctExactCodes:byId.size,invalidPackets,groups:sorted,overlaps,reviewOrder,gapLabels,
+  diagramCountsAreRecordIdHintsOnly:true as const,
+  ...(selection?{selection,selected:selected.sort((a,b)=>priority[a.reason]-priority[b.reason]
+   ||Number(b.gaps.includes('checks'))-Number(a.gaps.includes('checks'))
+   ||compare(JSON.stringify(a.scope),JSON.stringify(b.scope)))}:{})};
 }
