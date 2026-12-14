@@ -7,7 +7,7 @@ const rev=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'unknown',bas
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 const records=[];
-try{for(const [width,height] of [[320,568],[390,844],[900,700],[1024,768],[1440,900],[1536,864]]){
+try{for(const [width,height] of [[320,568],[390,844],[900,700],[1024,768],[1363,936],[1440,900],[1536,864]]){
  const desk=width>=900,ctx=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(desk?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);const errors=[],writes=[],m={width,height,desk,errors,writes};
  try{
@@ -58,7 +58,27 @@ try{for(const [width,height] of [[320,568],[390,844],[900,700],[1024,768],[1440,
  });
  assert.ok(m.phone.brand&&m.phone.overflow<=1&&m.phone.bot===1&&!m.phone.externalFixed);
  if(!baseline){assert.ok(m.phone.within&&!m.phone.overlaps);assert.deepEqual(m.phone.links,desk?['#/company']:[]);if(desk)assert.ok(!m.phone.isLink&&m.phone.w>=110&&m.phone.h>=175);}
- await shot('app');
+ if(desk&&!baseline){
+  const note=app.locator('.owner20-app-note'), info=app.locator('.owner20-app-info');
+  assert.match(await note.innerText(),/Ссылка на скачивание появится после публикации/);
+  const measure=()=>app.evaluate(el=>{
+   const note=el.querySelector('.owner20-app-note').getBoundingClientRect();
+   const action=el.querySelector('.owner20-app-info').getBoundingClientRect();
+   const frame=el.getBoundingClientRect();
+   return {gap:action.top-note.bottom,actionHeight:action.height,
+    contained:action.top>=frame.top&&action.bottom<=frame.bottom+1&&action.right<=frame.right+1};
+  });
+  const check=box=>{
+   assert.ok(box.gap>=6,'App info action overlaps its release note: '+JSON.stringify(box));
+   assert.ok(box.actionHeight>=44&&box.contained,JSON.stringify(box));
+  };
+  check(await measure());
+  await info.hover();check(await measure());
+  await info.focus();check(await measure());
+  await shot('app');
+  await info.press('Enter');await page.waitForFunction(()=>location.hash==='#/company');
+  await page.goBack();await app.waitFor();check(await measure());
+ }else await shot('app');
  if(desk){
   for(const key of ['van','tow','sto','consult']){
    await home();const link=page.locator('.owner20-quick>a[href="#/explore/'+key+'"]');
