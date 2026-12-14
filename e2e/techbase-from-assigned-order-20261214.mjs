@@ -3,7 +3,7 @@ import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
 import {setup,ok} from '../server/test/helpers.ts';
 import {TECHBASE_CATALOG} from '../server/src/domain/techbase.ts';
-import {dtcRevision,type DtcContent} from '../server/src/domain/sharedDtcCatalog.ts';
+import {dtcRevision} from '../server/src/domain/sharedDtcCatalog.ts';
 const db=new URL(process.env.TEST_DATABASE_URL||'postgres://invalid/');
 assert.equal(db.hostname,'127.0.0.1');assert.equal(db.pathname,'/traksos_order_tech_stand');assert.equal(process.env.NODE_ENV,'test');
 const origin='http://order-tech-reference.invalid',root=resolve(process.env.QA_WEB_DIST??'web/dist'),assets=resolve(process.env.QA_WEB_PUBLIC??'web/public');
@@ -26,7 +26,7 @@ let b;
 try{
  TECHBASE_CATALOG.push(...variants);
  for(const [suffix,model] of [['exact','QA Series'],['other','Other Series']]){
-   const record:DtcContent={protocol:'OEM',make:'Учебный производитель',ecu:'QA-'+suffix,code:'QA321',
+   const record={protocol:'OEM',make:'Учебный производитель',ecu:'QA-'+suffix,code:'QA321',
     title_en:'Fixture',title_ru:suffix==='exact'?'Учебная ошибка нужной машины':'Чужая учебная ошибка',
     detail_en:null,detail_ru:'Учебный совет: сначала сверить название блока в отчёте.',source_url:'https://example.invalid/',
     source_license:'Synthetic fixture',review_state:'approved',applicability:[{id:'qa-fit-'+suffix,vehicle_kind:'truck',
@@ -125,6 +125,12 @@ try{
    await pane.getByText('Учебный совет: сначала сверить название блока в отчёте.',{exact:true}).waitFor();
    assert.equal(await pane.getByText(/Чужая учебная ошибка/).count(),0);
    assert.deepEqual(codeQueries,[{audience:'master',code:'QA321',kind:'truck',make:'QA Truck',model:'QA Series',year:'2011',variant:'QA-exact',page:'1'}]);
+   await pane.getByLabel('Вариант ЭБУ (если известен)',{exact:true}).fill('QA-other');
+   await submit.press('Enter');
+   await pane.getByText('Поиск завершён, результатов: 0.',{exact:true}).waitFor();
+   assert.equal(await pane.getByRole('heading',{name:/QA321/}).count(),0);
+   assert.deepEqual(codeQueries[1],{...codeQueries[0],variant:'QA-other'});
+   assert.equal(codeQueries.length,2,'no silent fallback to a broader search');
    await area.getByRole('button',{name:'Скрыть поиск кода',exact:true}).press('Enter');
    await pane.waitFor({state:'detached'});
    if(process.env.QA_SHOTS&&(w===1440||w===390))await area.screenshot({path:resolve(process.env.QA_SHOTS,'order-'+w+'.png')});
