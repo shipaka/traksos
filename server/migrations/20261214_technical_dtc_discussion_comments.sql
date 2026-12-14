@@ -17,3 +17,11 @@ create index if not exists technical_dtc_discussion_author_rate
   on technical_dtc_discussion_comments(author_id,created_at desc);
 create index if not exists technical_dtc_discussion_by_thread
   on technical_dtc_discussion_comments(thread_key,id desc) where state='approved';
+
+alter table technical_dtc_discussion_comments add column if not exists review_reason text;
+create table if not exists technical_dtc_discussion_receipts (
+  author_id uuid not null references users(id) on delete cascade,
+  client_request_id uuid not null,
+  comment_id bigint not null references technical_dtc_discussion_comments(id) on delete cascade,
+  primary key (author_id,client_request_id)
+);
