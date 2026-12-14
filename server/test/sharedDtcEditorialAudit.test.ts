@@ -47,7 +47,8 @@ test('targeted review points to exact BS rows without mixing GS or treating a di
  assert.ok(r.selected.every(c=>c.scope.ecu==='BS'&&c.scope.variant===scope.variant));
  assert.equal(r.selected.find(c=>c.scope.code==='4340')?.matchingDiagramRecordId,true);
  for(const code of ['4340','4346','4348']){
-  const row=r.selected.find(c=>c.scope.code===code);
+  const row: NonNullable<ReturnType<typeof auditEditorialCatalog>['selected']>[number] | undefined =
+   r.selected.find(c=>c.scope.code===code);
   assert.equal(row?.reason,'source_review');
   assert.equal(row?.diagramApplicability,'not_verified');
   assert.ok(row?.sources[0]?.locator);
