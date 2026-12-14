@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="465" viewBox="0 0 360 465" role="img" aria-labelledby="title desc">
+<title id="title">Три разных записи актуатора ТКР, АБИТ M240</title>
+<desc id="desc">641:9 — связь не установлена, 641:2 — нарушен темп обновлений по CAN, 641:19 — ожидаемая команда не получена. Схема чтения сохранённого отчёта, а не распиновка.</desc>
+<rect width="360" height="465" rx="22" fill="#101d2e"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="33" fill="#83d2ff" font-size="16" font-weight="700">АБИТ M240 · ВПУСК</text>
+<text x="20" y="66" fill="#fff" font-size="23" font-weight="700">Актуатор ТКР</text>
+<text x="20" y="92" fill="#d2dfec" font-size="16">Один SPN, три разных сообщения</text>
+<rect x="20" y="113" width="320" height="80" rx="13" fill="#1e334b"/>
+<text x="34" y="140" fill="#ffd798" font-size="18" font-weight="700">641:9 · НЕТ СВЯЗИ</text>
+<text x="34" y="166" fill="#f3f6fb" font-size="16">Обмен с актуатором не подтверждён.</text>
+<rect x="20" y="202" width="320" height="80" rx="13" fill="#1e334b"/>
+<text x="34" y="229" fill="#83d2ff" font-size="18" font-weight="700">641:2 · СБИТ ТЕМП</text>
+<text x="34" y="255" fill="#f3f6fb" font-size="16">Данные CAN обновляются не вовремя.</text>
+<rect x="20" y="291" width="320" height="93" rx="13" fill="#1e334b"/>
+<text x="34" y="318" fill="#83d2ff" font-size="18" font-weight="700">641:19 · НЕТ КОМАНДЫ</text>
+<text x="34" y="344" fill="#f3f6fb" font-size="16">Не получено ожидаемое указание.</text>
+<text x="34" y="367" fill="#f3f6fb" font-size="16">Это не общее отключение связи.</text>
+<text x="20" y="417" fill="#d2dfec" font-size="16">Карта чтения, не схема проводки.</text>
+<text x="20" y="440" fill="#d2dfec" font-size="16">AEC 07.05.119 · стр. 17</text>
+</g></svg>
