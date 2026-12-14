@@ -1695,10 +1695,18 @@ html.traksos-browser .guest-app .auth-entry-options > button:active {
 }
 
 @media(min-width:900px){
-  #public-home .owner20-bottom-app>.owner20-app-info{
-    position:relative;z-index:3;display:inline-flex;align-items:center;
-    min-height:44px;padding:0 10px;margin-left:-10px;color:#c9e8ff;
+  /* Keep the release note and its 44px action in normal flow.
+     Guest link styling must not pull the action over the status text. */
+  html.traksos-browser .guest-app.guest-home #public-home .owner20-bottom .owner20-bottom-app>.owner20-app-note{
+    flex:none;
+  }
+  html.traksos-browser .guest-app.guest-home #public-home .owner20-bottom .owner20-bottom-app>.owner20-app-info{
+    position:relative!important;z-index:3;display:inline-flex;align-items:center;
+    inset:auto!important;transform:none!important;flex:none;
+    box-sizing:border-box;min-height:44px;max-width:100%;
+    padding:0 10px;margin:0;color:#c9e8ff;
     font-weight:650;font-size:14px;text-decoration:underline;text-underline-offset:3px;
+    white-space:normal;overflow-wrap:anywhere;
   }
   #public-home .owner20-bottom-app>.owner20-app-info:focus-visible{
     outline:2px solid #ffbf78;outline-offset:2px;border-radius:4px;
