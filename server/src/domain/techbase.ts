@@ -187,10 +187,16 @@ function hasIllustratedVersion(doc: TechDocument) {
   const value=doc.illustratedMaterial;
   return value?.status==='approved' && typeof value.version==='string' && illustratedVersion.test(value.version);
 }
+// Explicit discovery links, not vehicle fitment. No DTC/order applicability is inferred.
+const relatedTruckMakesByComponent = new Map<string, readonly string[]>([
+  ['maz-dch8167-1-can-reference', ['МАЗ']],
+]);
 export function techBaseDirectoryForRoles(roles: readonly string[], requested?: string) {
   return techBaseForRoles(roles,requested).map(doc=>{
-    if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return doc;
-    const {illustratedMaterial,...summary}=doc;
+    const makes=doc.kind==='component'&&doc.vehicleMake===null?relatedTruckMakesByComponent.get(doc.id):undefined;
+    const directoryDoc=makes?{...doc,relatedTruckMakes:makes}:doc;
+    if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return directoryDoc;
+    const {illustratedMaterial,...summary}=directoryDoc;
     return hasIllustratedVersion(doc)
       ? {...summary,illustratedRef:{id:doc.id,version:illustratedMaterial!.version!}}
       : summary;
