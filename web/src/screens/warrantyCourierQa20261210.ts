@@ -14,6 +14,9 @@ export function remedyClientAction(job:any,claim:any,userId:string|undefined):'a
   return job.status==='reported_done'?'confirm':null;
 }
 export function inspectionRecordedTime(item:any,format:(value:string)=>string):string {
-  if(!['completed','rejected'].includes(item?.status)||typeof item.updated_at!=='string'||!Number.isFinite(Date.parse(item.updated_at)))return '';
+  if(!['completed','rejected'].includes(item?.status))return '';
+  if(typeof item.result_at==='string'&&Number.isFinite(Date.parse(item.result_at)))
+    return 'Результат зафиксирован в TrakSOS: '+format(item.result_at)+'. Это не дата выдачи диагностической карты.';
+  if(typeof item.updated_at!=='string'||!Number.isFinite(Date.parse(item.updated_at)))return '';
   return 'Последнее обновление записи в TrakSOS: '+format(item.updated_at)+'. Это не дата выдачи диагностической карты.';
 }
