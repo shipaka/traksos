@@ -11,7 +11,7 @@ type Audience = 'driver' | 'master';
 type TechDoc = {
   id:string; title:string; audience:Audience; kind:'truck'|'trailer'|'component';
   vehicleMake:string|null; models:string[]; modelYearFrom?:number; modelYearTo?:number; componentMake:string|null;
-  system:string; type:string; language:string; source:string; url:string;
+  system:string; type:string; language:string; source:string; url?:string;
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
@@ -141,13 +141,15 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         const documents = data.documents.filter(d => {
           if(!d || d.audience!==audience || !Array.isArray(d.models) ||
             d.models.some(m=>typeof m!=='string') ||
-            ['id','title','system','source','url','type','kind','access','applicability','language','warning','reviewedOn'].some(k=>typeof (d as any)[k]!=='string') ||
+            ['id','title','system','source','type','kind','access','applicability','language','warning','reviewedOn'].some(k=>typeof (d as any)[k]!=='string') ||
             [d.vehicleMake,d.componentMake].some(v=>v!==null&&typeof v!=='string') ||
             !['truck','trailer','component'].includes(d.kind) ||
             !['open','portal'].includes(d.access) ||
             !['brand','model','component','vin'].includes(d.applicability) ||
             [d.modelYearFrom,d.modelYearTo].some(v=>v!==undefined&&(!Number.isInteger(v)||v<1900||v>2100)) ||
             (d.modelYearFrom!==undefined&&d.modelYearTo!==undefined&&d.modelYearFrom>d.modelYearTo)) return false;
+          if(d.url===undefined)return d.illustratedRef?.id===d.id&&!!techMaterialPath(audience,d.id,d.illustratedRef.version);
+          if(typeof d.url!=='string')return false;
           try { const url=new URL(d.url); return url.protocol==='https:'||url.protocol==='http:'; }
           catch { return false; }
         });
@@ -389,7 +391,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
-        <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.language} · {d.access==='portal'?'Портал':'Открытый источник'}</span></div>
+        <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.url?(d.language+' · '+(d.access==='portal'?'Портал':'Открытый источник')):d.source}</span></div>
         <h3>{d.title}</h3>
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
@@ -398,7 +400,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           ? <a className="btn ghost small" aria-label={'Открыть иллюстрацию: '+d.title}
               href={techMaterialPath(audience,d.id,d.illustratedRef.version)!}>Открыть иллюстрацию</a>
           : validIllustratedMaterial(d.illustratedMaterial)&&<TechMaterialFigure material={d.illustratedMaterial} />}
-        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>
+        {d.url&&<div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>}
       </article>)}
         </div>
       </details>)}
