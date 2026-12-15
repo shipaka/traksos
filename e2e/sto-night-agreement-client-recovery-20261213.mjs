@@ -59,6 +59,9 @@ async function run(width,height,role){
  assert.ok(await panel.getByText(/Введённый интервал сохранён/).isVisible());
  await manual.press('Enter');assert.ok(await accept.isEnabled());
  const pre=reads;readMode='fail';await refresh.press('Enter');await panel.getByText('Согласование недоступно. Повторите чтение.').waitFor();
+ // The error is rendered before React's passive focus-restoration effect.
+ await p.waitForFunction(()=>document.activeElement?.matches('button[aria-disabled="false"]')&&
+   document.activeElement.textContent?.trim()==='Обновить');
  m.retryFailure={removed:!await accept.isVisible(),reads:reads-pre,focus:await active(),next:await refresh.isEnabled()};
  readMode='ok';await refresh.press('Enter');await accept.waitFor();m.retrySuccessFocus=await active();
  assert.equal(m.retryFailure.focus,'Обновить');assert.notEqual(m.retrySuccessFocus,'BODY');
