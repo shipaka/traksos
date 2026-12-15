@@ -1,7 +1,7 @@
 import { useLayoutEffect,useMemo,useRef,useState,type MouseEvent } from 'react';
 import {catalogYearGroup} from './techBaseSearchPresentation20261209.ts';
 import {readMaterialStructure,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
-import { TechMaterialVersion,techMaterialPath } from './techMaterialVersion.tsx';
+import { TechMaterialVersion,techMaterialPath,type TechMaterialSection } from './techMaterialVersion.tsx';
 
 type Audience='driver'|'master';
 type Entry={
@@ -10,7 +10,7 @@ type Entry={
 };
 type Node={index:number;key:string;label:string};
 type MaterialRef={id:string;version:string};
-export type TechReaderPosition={trail:Node[];page:number;material:MaterialRef};
+export type TechReaderPosition={trail:Node[];page:number;material:MaterialRef;section:TechMaterialSection};
 type Leaf={id:string;version:string;title:string;nodes:Node[];structured:boolean;yearUnconfirmed:boolean};
 function node(index:number,label:string,key=label):Node{return {index,label,key};}
 const order=new Intl.Collator('ru',{numeric:true,sensitivity:'base'});
@@ -57,6 +57,7 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
     return initial;
   });
   const [page,setPage]=useState(returnPosition?.page??0),[selected,setSelected]=useState<MaterialRef|null>(returnPosition?.material??null);
+  const [section,setSection]=useState<TechMaterialSection>(returnPosition?.section??'overview');
   const title=useRef<HTMLHeadingElement>(null),restore=useRef(false);
   const returnRow=useRef<HTMLButtonElement>(null),returnKey=useRef(returnPosition?returnPosition.material.id+'/'+returnPosition.material.version:''),nextFocus=useRef(false);
   const fullPageLink=useRef<HTMLAnchorElement>(null),focusReturnedLink=useRef(!!returnPosition);
@@ -74,10 +75,10 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
   const current=selected?matches.find(l=>l.id===selected.id&&l.version===selected.version)??null:null;
   function openFullPage(e:MouseEvent<HTMLAnchorElement>){
     if(!current||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-    onOpenFullPage?.({trail,page:activePage,material:{id:current.id,version:current.version}});
+    onOpenFullPage?.({trail,page:activePage,material:{id:current.id,version:current.version},section});
   }
   function move(labels:Node[]){
-    nextFocus.current=true;setTrail(labels);setSelected(null);setPage(0);
+    nextFocus.current=true;setTrail(labels);setSelected(null);setSection('overview');setPage(0);
   }
   useLayoutEffect(()=>{
     if(current&&focusReturnedLink.current){
@@ -119,7 +120,7 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
             materials.slice(start,start+size).map(l=><button type="button" className="btn ghost"
               ref={returnKey.current===l.id+'/'+l.version?returnRow:undefined}
               key={l.id+'/'+l.version} aria-pressed={current?.id===l.id&&current.version===l.version}
-              onClick={()=>{returnKey.current=l.id+'/'+l.version;nextFocus.current=true;setSelected(l);}}>
+              onClick={()=>{returnKey.current=l.id+'/'+l.version;nextFocus.current=true;setSection('overview');setSelected(l);}}>
               <span>{l.title}{l.yearUnconfirmed&&<small style={{display:'block'}} className="note">Применимость к {year} году не подтверждена</small>}</span></button>)}
         </div>
         {maxPage>0&&<div className="techbase-tree-pages" aria-label="Страницы каталога">
@@ -130,13 +131,13 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
       </div>
       {current&&<section className="stack techbase-tree-reading" aria-label="Чтение выбранного материала">
         <div className="techbase-tree-path">
-          <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);}}>К списку раздела</button>
+          <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);setSection('overview');}}>К списку раздела</button>
           <a ref={fullPageLink} className="btn ghost small" href={techMaterialPath(audience,current.id,current.version)!}
             onClick={openFullPage}>Открыть отдельной страницей</a>
         </div>
         {current.yearUnconfirmed&&<p className="note" data-year-applicability="unconfirmed"><strong>Применимость к {year} году не подтверждена.</strong> Сверьте маркировку и комплектацию.</p>}
         <TechMaterialVersion key={current.id+'/'+current.version} audience={audience}
-          id={current.id} version={current.version} embedded/>
+          id={current.id} version={current.version} embedded section={section} onSectionChange={setSection}/>
       </section>}
     </div>
     {!count&&<p role="status" className="note">В этом разделе пока нет подтверждённых материалов.</p>}

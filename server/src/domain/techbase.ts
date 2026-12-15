@@ -1,3 +1,6 @@
+import {ACTROS_963_BODY_DTC,type ActrosBodyDtcKey} from './techbaseActros963BodyDtc.ts';
+import {ACTROS_963_CONNECTION_MAPS,type ActrosConnectionKey} from './techbaseActros963ConnectionMaps.ts';
+import {ACTROS_963_EBS_COMPONENTS,type ActrosEbsComponentCode} from './techbaseActros963EbsComponents.ts';
 import {ACTROS_963_CAB_DTC,type ActrosCabDtcCode} from './techbaseActros963CabDtc.ts';
 import {ACTROS_963_START_CHARGE,type StartChargeSketch} from './techbaseActros963StartCharge.ts';
 import {ACTROS_963_OM471_THERMAL,type Om471ThermalZone} from './techbaseActros963Thermal.ts';
@@ -59,7 +62,7 @@ export type TechDocument = {
     status: 'approved'; caption: string; path: [string, string, string];
     placementSketch?: 'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
       |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'
-      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`
+      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`
       |`actros-body-${'cab-center'|'cab-roof'|'climate-panel'|'climate-evap'|'light-head'|'light-fog'|'light-rear'|'light-side'|'air-front'|'air-bellows'|'air-level'|'retarder'}`;
     relayAssignments?:readonly string[];
     gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
@@ -83,6 +86,9 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_OM471_THERMAL,
   ...ACTROS_963_START_CHARGE,
   ...ACTROS_963_CAB_DTC,
+  ...ACTROS_963_EBS_COMPONENTS,
+  ...ACTROS_963_CONNECTION_MAPS,
+  ...ACTROS_963_BODY_DTC,
   ...ACTROS_MP4_CABIN_INTERFACE,
   ...ACTROS_MP4_EXTERIOR_LIGHTING,
   ...ACTROS_MP4_HVAC,
