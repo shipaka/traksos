@@ -1,3 +1,6 @@
+import { ACTROS_MP4_CAB_FRAME } from './techbaseActrosMp4CabFrame.ts';
+import { ACTROS_MP4_AIR_SUSPENSION } from './techbaseActrosMp4AirSuspension.ts';
+import { ACTROS_MP4_EAPU } from './techbaseActrosMp4Eapu.ts';
 import { ACTROS_MP4_POWERSHIFT } from './techbaseActrosMp4Powershift.ts';
 import { ACTROS_MP4_EBS_LOCATION } from './techbaseActrosMp4EbsLocation.ts';
 import { ACTROS_MP4_POWERTRAIN } from './techbaseActrosMp4Powertrain.ts';
@@ -33,6 +36,7 @@ export type TechDocument = {
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
+    placementSketch?: 'actros-9634-a26';
     version?: string;
     // Explicit editor opt-in for order browsing by model without a confirmed
     // ECU or VIN. Never use for variant-specific wiring or pinouts.
@@ -44,6 +48,9 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...ACTROS_MP4_CAB_FRAME,
+  ...ACTROS_MP4_AIR_SUSPENSION,
+  ...ACTROS_MP4_EAPU,
   ...ACTROS_MP4_POWERSHIFT,
   ...ACTROS_MP4_EBS_LOCATION,
   ...ACTROS_MP4_POWERTRAIN,

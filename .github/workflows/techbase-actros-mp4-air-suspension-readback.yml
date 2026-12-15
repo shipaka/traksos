@@ -1,0 +1,50 @@
+name: ТехБаза — карточки Mercedes Actros MP4 пневмоподвеска
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-actros-mp4-air-suspension-readback.yml'
+      - 'server/src/domain/techbase.ts'
+      - 'server/src/domain/techbaseActrosMp4AirSuspension.ts'
+      - 'e2e/techbase-actros-mp4-air-suspension-20261215.mjs'
+      - 'web/src/screens/techbase.tsx'
+      - 'web/src/screens/techMaterial*.tsx'
+permissions:
+  contents: read
+jobs:
+  exact-actros-mp4-air-suspension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Открыть карточки из обычного поиска
+        env:
+          NODE_ENV: test
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand
+          QA_SHOTS: e2e/shots/actros-mp4-air-suspension
+          QA_BUILD_REV: ${{ github.sha }}
+        run: |
+          mkdir -p "$QA_SHOTS"
+          node --import tsx e2e/techbase-actros-mp4-air-suspension-20261215.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actros-mp4-air-suspension-card-390
+          path: e2e/shots/actros-mp4-air-suspension/*.png
+          if-no-files-found: ignore
