@@ -1,3 +1,4 @@
+import { ACTROS_963_RELAYS } from './techbaseActros963Relays.ts';
 import { ACTROS_963_GM } from './techbaseActros963Gm.ts';
 import { ACTROS_MP4_CAB_FRAME } from './techbaseActrosMp4CabFrame.ts';
 import { ACTROS_MP4_AIR_SUSPENSION } from './techbaseActrosMp4AirSuspension.ts';
@@ -43,7 +44,8 @@ export type TechDocument = {
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
-    placementSketch?: 'actros-9634-a26'|'actros-963-gm-carrier';
+    placementSketch?: 'actros-9634-a26'|'actros-963-gm-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32';
+    relayAssignments?:readonly string[];
     gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
     version?: string;
     // Explicit editor opt-in for order browsing by model without a confirmed
@@ -57,6 +59,7 @@ export type TechDocument = {
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_GM,
+  ...ACTROS_963_RELAYS,
   ...ACTROS_MP4_CAB_FRAME,
   ...ACTROS_MP4_AIR_SUSPENSION,
   ...ACTROS_MP4_EAPU,

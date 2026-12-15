@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Actros9634A26Sketch } from './actros9634A26Sketch.tsx';
 import { Actros963GmCarrierSketch } from './actros963GmCarrierSketch.tsx';
+const relayZones={'actros-963-relay-gm':'GM','actros-963-relay-a31':'A31','actros-963-relay-a32':'A32'} as const;
+function isRelaySketch(x:unknown):x is keyof typeof relayZones{return typeof x==='string'&&Object.hasOwn(relayZones,x);}
 export type IllustratedMaterial={
   status:'approved'|'demo'|'review'; caption:string;
-  placementSketch?:'actros-9634-a26'|'actros-963-gm-carrier';
+  placementSketch?:'actros-9634-a26'|'actros-963-gm-carrier'|keyof typeof relayZones;
+  relayAssignments?:readonly string[];
   gmFuses?:readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
   notes?:{purpose:string;placement:string;signal:string;checks:string};
   path:[string,string,string];
@@ -15,11 +18,16 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
  const label=(x:unknown,max:number)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
  return (a.status==='approved'||a.status==='demo'||a.status==='review')&&label(a.caption,250)&&Array.isArray(a.path)&&a.path.length===3&&a.path.every(x=>label(x,38))&&
   (a.notes===undefined||!!a.notes&&[a.notes.purpose,a.notes.placement,a.notes.signal,a.notes.checks].every(x=>label(x,350)))&&
-  (a.placementSketch===undefined||a.status==='approved'&&(a.placementSketch==='actros-9634-a26'||a.placementSketch==='actros-963-gm-carrier'))&&
+  (a.placementSketch===undefined||a.status==='approved'&&(a.placementSketch==='actros-9634-a26'||a.placementSketch==='actros-963-gm-carrier'||isRelaySketch(a.placementSketch)))&&
   (a.placementSketch==='actros-963-gm-carrier' ? a.status==='approved'&&Array.isArray(a.gmFuses)&&a.gmFuses.length===2&&
     a.gmFuses.every((r,i)=>r&&r.architecture===(i===0?'SCA':'single SAM')&&typeof r.position==='string'&&
       /^F[1-9][0-9]?$/.test(r.position)&&[5,10,15,20,25].includes(r.ratingA)&&
       (r.terminal===null||['15','30','30.1','30.2'].includes(r.terminal))) : a.gmFuses===undefined)&&
+  (isRelaySketch(a.placementSketch) ? a.status==='approved'&&Array.isArray(a.relayAssignments)&&
+    a.relayAssignments.length===(relayZones[a.placementSketch]==='GM'?2:1)&&a.relayAssignments.every((row,i)=>{
+      const prefix=relayZones[a.placementSketch as keyof typeof relayZones]==='GM'?(i===0?'SCA: ':'Single SAM: '):'';
+      return typeof row==='string'&&row.startsWith(prefix)&&/^K(?:[1-9]|10)(?:, K(?:[1-9]|10)){0,2}$/.test(row.slice(prefix.length));
+    }) : a.relayAssignments===undefined)&&
   (a.part===undefined||!!a.part&&label(a.part.manufacturer,72)&&typeof a.part.article==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(a.part.article)&&['confirmed','unverified'].includes(a.part.fit));
 }
 export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
@@ -38,6 +46,12 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
    <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':material.placementSketch?'Карта расположения':'Схема связи'}</strong></div>
    {material.placementSketch==='actros-9634-a26'&&<Actros9634A26Sketch/>}
    {material.placementSketch==='actros-963-gm-carrier'&&<Actros963GmCarrierSketch/>}
+   {isRelaySketch(material.placementSketch)&&<Actros963GmCarrierSketch zone={relayZones[material.placementSketch]}/>}
+   {material.relayAssignments&&<section className="stack" aria-label="Обозначения реле по исполнению">
+     <strong>Обозначения по заводской таблице</strong>
+     {material.relayAssignments.map(row=><b key={row}>{row}</b>)}
+     <small className="note">Артикул и заменители не подтверждены. Обозначение относится только к указанному блоку.</small>
+   </section>}
    {material.gmFuses&&<div className="stack" aria-label="Номиналы по исполнению">
      <strong>Два исполнения — сверьте своё</strong>
      {material.gmFuses.map(row=><div key={row.architecture} data-gm-architecture={row.architecture}
