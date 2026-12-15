@@ -30,5 +30,5 @@ export const ACTROS_MP4_EAPU: readonly TechDocument[] = cards.map(([id,title,pat
  vehicleMake:'Mercedes-Benz',models:['Actros MP4'],modelYearFrom:2011,componentMake:null,system:'Пневмосистема · подготовка воздуха',
  type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',reviewedOn:'2026-12-15',
  warning:'Actros MP4, модель 963, только описанные заводские исполнения EAPU B1C/B1D/B1E. Год выпуска не подтверждает комплектацию.',
- illustratedMaterial:{status:'approved',version:'r1',caption:'Авторская карта идентификации TrakSOS. Не схема пневмолиний или инструкция проверки.',path,notes:{purpose,placement,signal,checks:'Сверьте код комплектации и маркировку. Не разъединяйте линии по этой карте.'}},
+ illustratedMaterial:{status:'approved',version:'r1',...(id==='b1d-knorr-location'?{placementSketch:'actros-9634-eapu-knorr' as const}:{}),caption:'Авторская карта идентификации TrakSOS. Не схема пневмолиний или инструкция проверки.',path,notes:{purpose,placement,signal,checks:'Сверьте код комплектации и маркировку. Не разъединяйте линии по этой карте.'}},
 }));

@@ -49,6 +49,15 @@ const cards: ReadonlyArray<{key: string; title: string; path: [string, string, s
   }
 ];
 
+const sketches = {
+  'a5-tcm':'actros-963-715-a5',
+  'y900-positioner':'actros-963-715-y900',
+  'b505-oil-temperature':'actros-963-715-b505',
+} as const;
+function placementSketch(key:string){
+  return Object.prototype.hasOwnProperty.call(sketches,key)?sketches[key as keyof typeof sketches]:undefined;
+}
+
 export const ACTROS_MP4_POWERSHIFT: readonly TechDocument[] = cards.map(({key, title, path, notes}) => ({
   id: 'mercedes-actros-mp4-powershift-' + key,
   title: 'Actros MP4 · ' + title,
@@ -56,5 +65,5 @@ export const ACTROS_MP4_POWERSHIFT: readonly TechDocument[] = cards.map(({key, t
   componentMake: null, system: 'КПП 715 · PowerShift 3', type: 'diagnostics', language: 'RU',
   source: 'Документация производителя', access: 'open', applicability: 'model', reviewedOn: '2026-12-15',
   warning: applicability,
-  illustratedMaterial: {status: 'approved', version: 'r1', caption: 'Авторская карта расположения и связей TrakSOS. Не схема проводки или распиновка.', path, notes},
+  illustratedMaterial: {status: 'approved', version: 'r1', placementSketch:placementSketch(key), caption: 'Авторская карта расположения и связей TrakSOS. Не схема проводки или распиновка.', path, notes},
 }));
