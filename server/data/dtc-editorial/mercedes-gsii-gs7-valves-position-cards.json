@@ -1865,20 +1865,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
-          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить индикацию текущей передачи и показание B60 в уже сохранённом отчёте.",
+          "location": "B60 — положение механизма включения передач по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать включение передачи с выбором ряда B61 (424x).",
+          "checks": "Сохранить полный отчёт GS, статус 4140, заданную и фактическую передачу, положение B60 и фазу включения, если они уже записаны, и сопряжённые коды 3120–3125 / 3220–3225 / 3803–3805 при наличии. Не путать включение передачи с выбором ряда B61 (424x). Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B60 на влагу и фиксацию контактов. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников по схеме. Разделить дефекты контакта, жгута и датчика; измерять датчик только по процедуре его типа. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — функциональная карта B60, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare indicated gear and B60 reading in the saved report before replacing components.",
+          "location": "B60 — gear engagement mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Do not confuse gear engagement with B61 gate selection (424x).",
+          "checks": "Save full GS scan, 4140 status, commanded and actual gear, B60 position and engagement phase if already recorded, and any accompanying codes 3120–3125 / 3220–3225 / 3803–3805. Do not confuse gear engagement with B61 gate selection (424x). Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B60 connector for moisture and terminal retention. With power isolated and connectors disconnected per procedure, check continuity of identified conductors using drawing. Distinguish connector, harness and sensor faults; test sensor only using its type-specific procedure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — conceptual B60, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -1898,20 +1898,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
-          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить индикацию текущей передачи и показание B60 в уже сохранённом отчёте.",
+          "location": "B60 — положение механизма включения передач по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать включение передачи с выбором ряда B61 (424x).",
+          "checks": "Сохранить полный отчёт GS, статус 4141, заданную и фактическую передачу, положение B60 и фазу включения, если они уже записаны, и сопряжённые коды 3120–3125 / 3220–3225 / 3803–3805 при наличии. Не путать включение передачи с выбором ряда B61 (424x). Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть жгут B60 в местах крепления и перетирания. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой. Отличить дефект жгута от датчика; не принимать штатный возврат за КЗ. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — функциональная карта B60, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare indicated gear and B60 reading in the saved report before replacing components.",
+          "location": "B60 — gear engagement mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Do not confuse gear engagement with B61 gate selection (424x).",
+          "checks": "Save full GS scan, 4141 status, commanded and actual gear, B60 position and engagement phase if already recorded, and any accompanying codes 3120–3125 / 3220–3225 / 3803–3805. Do not confuse gear engagement with B61 gate selection (424x). Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B60 harness at mounting and chafe points. With power isolated and connectors disconnected per procedure, test unintended ground contact on identified conductor. Distinguish harness from sensor; do not mistake intended return for a short. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — conceptual B60, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -1931,20 +1931,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
-          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить индикацию текущей передачи и показание B60 в уже сохранённом отчёте.",
+          "location": "B60 — положение механизма включения передач по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать включение передачи с выбором ряда B61 (424x).",
+          "checks": "Сохранить полный отчёт GS, статус 4142, заданную и фактическую передачу, положение B60 и фазу включения, если они уже записаны, и сопряжённые коды 3120–3125 / 3220–3225 / 3803–3805 при наличии. Не путать включение передачи с выбором ряда B61 (424x). Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B60 и жгут рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — функциональная карта B60, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare indicated gear and B60 reading in the saved report before replacing components.",
+          "location": "B60 — gear engagement mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Do not confuse gear engagement with B61 gate selection (424x).",
+          "checks": "Save full GS scan, 4142 status, commanded and actual gear, B60 position and engagement phase if already recorded, and any accompanying codes 3120–3125 / 3220–3225 / 3803–3805. Do not confuse gear engagement with B61 gate selection (424x). Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B60 connector and harness alongside supply circuits. With power isolated and connectors disconnected per procedure, test unintended connection to supply using drawing. Do not apply external positive voltage to sensor. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — conceptual B60, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -1964,20 +1964,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
-          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить индикацию текущей передачи и показание B60. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "location": "B60 — положение механизма включения передач по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать включение передачи с выбором ряда B61 (424x).",
+          "checks": "Сохранить полный отчёт GS, статус 4143, заданную и фактическую передачу, положение B60 и фазу включения, если они уже записаны, и сопряжённые коды 3120–3125 / 3220–3225 / 3803–3805 при наличии. Не путать включение передачи с выбором ряда B61 (424x). Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сопоставить сохранённые данные обратной связи с фазой события и электрическими кодами 4140–4142. Сначала исключить подтверждённые электрические дефекты, затем оценить соответствие сигнала положению механизма включения передач по OEM. Функциональный код не доказывает неисправность самого датчика. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — функциональная карта B60, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare indicated gear and B60 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "location": "B60 — gear engagement mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Do not confuse gear engagement with B61 gate selection (424x).",
+          "checks": "Save full GS scan, 4143 status, commanded and actual gear, B60 position and engagement phase if already recorded, and any accompanying codes 3120–3125 / 3220–3225 / 3803–3805. Do not confuse gear engagement with B61 gate selection (424x). Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Compare saved feedback with event phase and electrical codes 4140–4142. Exclude confirmed electrical faults first, then assess correspondence of signal to gear engagement mechanism position per OEM. Functional code does not prove sensor failure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — conceptual B60, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -1997,20 +1997,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
-          "location": "B60 · положение механизма включения передач по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить индикацию текущей передачи и показание B60. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "location": "B60 — положение механизма включения передач по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать включение передачи с выбором ряда B61 (424x).",
+          "checks": "Сохранить полный отчёт GS, статус 4144, заданную и фактическую передачу, положение B60 и фазу включения, если они уже записаны, и сопряжённые коды 3120–3125 / 3220–3225 / 3803–3805 при наличии. Не путать включение передачи с выбором ряда B61 (424x). Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сохранить значение B60, единицы измерения и условия регистрации. Сверить тип, калибровку и допустимый диапазон по документации конкретного исполнения; отдельно оценить электрическую цепь и соответствие показания положению механизма включения передач. Не применять универсальные пределы и не сбрасывать обученные значения до локализации причины. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — функциональная карта B60, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B60 · gear engagement position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare indicated gear and B60 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "location": "B60 — gear engagement mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Do not confuse gear engagement with B61 gate selection (424x).",
+          "checks": "Save full GS scan, 4144 status, commanded and actual gear, B60 position and engagement phase if already recorded, and any accompanying codes 3120–3125 / 3220–3225 / 3803–3805. Do not confuse gear engagement with B61 gate selection (424x). Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Save B60 value, units and event conditions. Confirm type, calibration and permissible range using variant documentation; separately assess electrical circuit and correspondence to gear engagement mechanism position. Do not use generic thresholds or reset learned values before locating cause. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-engagement-diagnostic.svg — conceptual B60, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2030,20 +2030,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
-          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить заданный ряд и показание B61 в уже сохранённом отчёте.",
+          "location": "B61 — положение механизма выбора ряда по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x.",
+          "checks": "Сохранить полный отчёт GS, статус 4240, заданный и фактический ряд, положение B61 и фазу выбора, если они уже записаны, и сопряжённые коды 3320–3325 при наличии. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B61 на влагу и фиксацию контактов. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников по схеме. Разделить дефекты контакта, жгута и датчика; измерять датчик только по процедуре его типа. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — функциональная карта B61, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare requested gate and B61 reading in the saved report before replacing components.",
+          "location": "B61 — gate selection mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x.",
+          "checks": "Save full GS scan, 4240 status, commanded and actual gate, B61 position and selection phase if already recorded, and any accompanying codes 3320–3325. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B61 connector for moisture and terminal retention. With power isolated and connectors disconnected per procedure, check continuity of identified conductors using drawing. Distinguish connector, harness and sensor faults; test sensor only using its type-specific procedure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — conceptual B61, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2063,20 +2063,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
-          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить заданный ряд и показание B61 в уже сохранённом отчёте.",
+          "location": "B61 — положение механизма выбора ряда по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x.",
+          "checks": "Сохранить полный отчёт GS, статус 4241, заданный и фактический ряд, положение B61 и фазу выбора, если они уже записаны, и сопряжённые коды 3320–3325 при наличии. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть жгут B61 в местах крепления и перетирания. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой. Отличить дефект жгута от датчика; не принимать штатный возврат за КЗ. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — функциональная карта B61, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare requested gate and B61 reading in the saved report before replacing components.",
+          "location": "B61 — gate selection mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x.",
+          "checks": "Save full GS scan, 4241 status, commanded and actual gate, B61 position and selection phase if already recorded, and any accompanying codes 3320–3325. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B61 harness at mounting and chafe points. With power isolated and connectors disconnected per procedure, test unintended ground contact on identified conductor. Distinguish harness from sensor; do not mistake intended return for a short. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — conceptual B61, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2096,20 +2096,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
-          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить заданный ряд и показание B61 в уже сохранённом отчёте.",
+          "location": "B61 — положение механизма выбора ряда по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x.",
+          "checks": "Сохранить полный отчёт GS, статус 4242, заданный и фактический ряд, положение B61 и фазу выбора, если они уже записаны, и сопряжённые коды 3320–3325 при наличии. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B61 и жгут рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — функциональная карта B61, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare requested gate and B61 reading in the saved report before replacing components.",
+          "location": "B61 — gate selection mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x.",
+          "checks": "Save full GS scan, 4242 status, commanded and actual gate, B61 position and selection phase if already recorded, and any accompanying codes 3320–3325. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B61 connector and harness alongside supply circuits. With power isolated and connectors disconnected per procedure, test unintended connection to supply using drawing. Do not apply external positive voltage to sensor. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — conceptual B61, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2129,20 +2129,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
-          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить заданный ряд и показание B61. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "location": "B61 — положение механизма выбора ряда по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x.",
+          "checks": "Сохранить полный отчёт GS, статус 4243, заданный и фактический ряд, положение B61 и фазу выбора, если они уже записаны, и сопряжённые коды 3320–3325 при наличии. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сопоставить сохранённые данные обратной связи с фазой события и электрическими кодами 4240–4242. Сначала исключить подтверждённые электрические дефекты, затем оценить соответствие сигнала положению механизма выбора ряда по OEM. Функциональный код не доказывает неисправность самого датчика. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — функциональная карта B61, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare requested gate and B61 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "location": "B61 — gate selection mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x.",
+          "checks": "Save full GS scan, 4243 status, commanded and actual gate, B61 position and selection phase if already recorded, and any accompanying codes 3320–3325. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Compare saved feedback with event phase and electrical codes 4240–4242. Exclude confirmed electrical faults first, then assess correspondence of signal to gate selection mechanism position per OEM. Functional code does not prove sensor failure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — conceptual B61, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2162,20 +2162,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
-          "location": "B61 · положение механизма выбора ряда по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить заданный ряд и показание B61. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "location": "B61 — положение механизма выбора ряда по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x.",
+          "checks": "Сохранить полный отчёт GS, статус 4244, заданный и фактический ряд, положение B61 и фазу выбора, если они уже записаны, и сопряжённые коды 3320–3325 при наличии. Не путать с B60 (414x). MG1/MG2 не перечислены в документированной группе 380x. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сохранить значение B61, единицы измерения и условия регистрации. Сверить тип, калибровку и допустимый диапазон по документации конкретного исполнения; отдельно оценить электрическую цепь и соответствие показания положению механизма выбора ряда. Не применять универсальные пределы и не сбрасывать обученные значения до локализации причины. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — функциональная карта B61, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B61 · gate-selection position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare requested gate and B61 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "location": "B61 — gate selection mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x.",
+          "checks": "Save full GS scan, 4244 status, commanded and actual gate, B61 position and selection phase if already recorded, and any accompanying codes 3320–3325. Distinguish B60 (414x). MG1/MG2 are not listed in documented return group 380x. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Save B61 value, units and event conditions. Confirm type, calibration and permissible range using variant documentation; separately assess electrical circuit and correspondence to gate selection mechanism position. Do not use generic thresholds or reset learned values before locating cause. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-selection-diagnostic.svg — conceptual B61, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2195,20 +2195,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
-          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить выбранный диапазон и показание B63 в уже сохранённом отчёте.",
+          "location": "B63 — положение демультипликатора (Range) по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B62 делителя (404x) или кодом 4340 блока BS.",
+          "checks": "Сохранить полный отчёт GS, статус 4340, заданный и фактический диапазон, положение B63 и фазу переключения, если они уже записаны, и сопряжённые коды 3420–3425 / 3803–3805 при наличии. Не путать с B62 делителя (404x) или кодом 4340 блока BS. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B63 на влагу и фиксацию контактов. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников по схеме. Разделить дефекты контакта, жгута и датчика; измерять датчик только по процедуре его типа. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — функциональная карта B63, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare selected range and B63 reading in the saved report before replacing components.",
+          "location": "B63 — range mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B62 splitter (404x) and BS module code 4340.",
+          "checks": "Save full GS scan, 4340 status, commanded and actual range, B63 position and range shift phase if already recorded, and any accompanying codes 3420–3425 / 3803–3805. Distinguish B62 splitter (404x) and BS module code 4340. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B63 connector for moisture and terminal retention. With power isolated and connectors disconnected per procedure, check continuity of identified conductors using drawing. Distinguish connector, harness and sensor faults; test sensor only using its type-specific procedure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — conceptual B63, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2228,20 +2228,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
-          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить выбранный диапазон и показание B63 в уже сохранённом отчёте.",
+          "location": "B63 — положение демультипликатора (Range) по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B62 делителя (404x) или кодом 4340 блока BS.",
+          "checks": "Сохранить полный отчёт GS, статус 4341, заданный и фактический диапазон, положение B63 и фазу переключения, если они уже записаны, и сопряжённые коды 3420–3425 / 3803–3805 при наличии. Не путать с B62 делителя (404x) или кодом 4340 блока BS. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть жгут B63 в местах крепления и перетирания. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой. Отличить дефект жгута от датчика; не принимать штатный возврат за КЗ. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — функциональная карта B63, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare selected range and B63 reading in the saved report before replacing components.",
+          "location": "B63 — range mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B62 splitter (404x) and BS module code 4340.",
+          "checks": "Save full GS scan, 4341 status, commanded and actual range, B63 position and range shift phase if already recorded, and any accompanying codes 3420–3425 / 3803–3805. Distinguish B62 splitter (404x) and BS module code 4340. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B63 harness at mounting and chafe points. With power isolated and connectors disconnected per procedure, test unintended ground contact on identified conductor. Distinguish harness from sensor; do not mistake intended return for a short. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — conceptual B63, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2261,20 +2261,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
-          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить выбранный диапазон и показание B63 в уже сохранённом отчёте.",
+          "location": "B63 — положение демультипликатора (Range) по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B62 делителя (404x) или кодом 4340 блока BS.",
+          "checks": "Сохранить полный отчёт GS, статус 4342, заданный и фактический диапазон, положение B63 и фазу переключения, если они уже записаны, и сопряжённые коды 3420–3425 / 3803–3805 при наличии. Не путать с B62 делителя (404x) или кодом 4340 блока BS. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B63 и жгут рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — функциональная карта B63, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare selected range and B63 reading in the saved report before replacing components.",
+          "location": "B63 — range mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B62 splitter (404x) and BS module code 4340.",
+          "checks": "Save full GS scan, 4342 status, commanded and actual range, B63 position and range shift phase if already recorded, and any accompanying codes 3420–3425 / 3803–3805. Distinguish B62 splitter (404x) and BS module code 4340. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B63 connector and harness alongside supply circuits. With power isolated and connectors disconnected per procedure, test unintended connection to supply using drawing. Do not apply external positive voltage to sensor. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — conceptual B63, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2294,20 +2294,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
-          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить выбранный диапазон и показание B63. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "location": "B63 — положение демультипликатора (Range) по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B62 делителя (404x) или кодом 4340 блока BS.",
+          "checks": "Сохранить полный отчёт GS, статус 4343, заданный и фактический диапазон, положение B63 и фазу переключения, если они уже записаны, и сопряжённые коды 3420–3425 / 3803–3805 при наличии. Не путать с B62 делителя (404x) или кодом 4340 блока BS. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сопоставить сохранённые данные обратной связи с фазой события и электрическими кодами 4340–4342. Сначала исключить подтверждённые электрические дефекты, затем оценить соответствие сигнала положению демультипликатора по OEM. Функциональный код не доказывает неисправность самого датчика. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — функциональная карта B63, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare selected range and B63 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "location": "B63 — range mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B62 splitter (404x) and BS module code 4340.",
+          "checks": "Save full GS scan, 4343 status, commanded and actual range, B63 position and range shift phase if already recorded, and any accompanying codes 3420–3425 / 3803–3805. Distinguish B62 splitter (404x) and BS module code 4340. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Compare saved feedback with event phase and electrical codes 4340–4342. Exclude confirmed electrical faults first, then assess correspondence of signal to range mechanism position per OEM. Functional code does not prove sensor failure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — conceptual B63, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2327,20 +2327,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
-          "location": "B63 · положение диапазона Range по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить выбранный диапазон и показание B63. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "location": "B63 — положение демультипликатора (Range) по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Не путать с B62 делителя (404x) или кодом 4340 блока BS.",
+          "checks": "Сохранить полный отчёт GS, статус 4344, заданный и фактический диапазон, положение B63 и фазу переключения, если они уже записаны, и сопряжённые коды 3420–3425 / 3803–3805 при наличии. Не путать с B62 делителя (404x) или кодом 4340 блока BS. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сохранить значение B63, единицы измерения и условия регистрации. Сверить тип, калибровку и допустимый диапазон по документации конкретного исполнения; отдельно оценить электрическую цепь и соответствие показания положению демультипликатора. Не применять универсальные пределы и не сбрасывать обученные значения до локализации причины. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — функциональная карта B63, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B63 · range-group position in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare selected range and B63 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "location": "B63 — range mechanism position in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Distinguish B62 splitter (404x) and BS module code 4340.",
+          "checks": "Save full GS scan, 4344 status, commanded and actual range, B63 position and range shift phase if already recorded, and any accompanying codes 3420–3425 / 3803–3805. Distinguish B62 splitter (404x) and BS module code 4340. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Save B63 value, units and event conditions. Confirm type, calibration and permissible range using variant documentation; separately assess electrical circuit and correspondence to range mechanism position. Do not use generic thresholds or reset learned values before locating cause. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-range-diagnostic.svg — conceptual B63, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2360,20 +2360,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: обрыв цепи. Не заменяет сверку узла по маркировке.",
-          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить состояние доступного разъёма и целостность ветви по штатной схеме; по одному коду не отделить обрыв жгута от неисправности компонента. Перед заменой сверить сопутствующие коды сцепления и показание B2 в уже сохранённом отчёте.",
+          "location": "B2 — ход сцепления по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений.",
+          "checks": "Сохранить полный отчёт GS, статус 4440, заданный и измеренный ход, обученные границы и фазу замыкания/размыкания, если они уже записаны, и сопряжённые коды 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905 при наличии. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B2 на влагу и фиксацию контактов. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников по схеме. Разделить дефекты контакта, жгута и датчика; измерять датчик только по процедуре его типа. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — функциональная карта B2, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports circuit open at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check accessible connector condition and continuity against the correct diagram; the code alone cannot distinguish the harness from the component. Compare accompanying clutch codes and the B2 reading in the saved report before replacing components.",
+          "location": "B2 — clutch travel in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in.",
+          "checks": "Save full GS scan, 4440 status, target and measured travel, learned bounds and opening/closing phase if already recorded, and any accompanying codes 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B2 connector for moisture and terminal retention. With power isolated and connectors disconnected per procedure, check continuity of identified conductors using drawing. Distinguish connector, harness and sensor faults; test sensor only using its type-specific procedure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — conceptual B2, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2393,20 +2393,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на массу. Не заменяет сверку узла по маркировке.",
-          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить следы перетирания и непредусмотренный контакт проверяемой жилы с массой, опираясь на схему исполнения. Перед заменой сверить сопутствующие коды сцепления и показание B2 в уже сохранённом отчёте.",
+          "location": "B2 — ход сцепления по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений.",
+          "checks": "Сохранить полный отчёт GS, статус 4441, заданный и измеренный ход, обученные границы и фазу замыкания/размыкания, если они уже записаны, и сопряжённые коды 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905 при наличии. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть жгут B2 в местах крепления и перетирания. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой. Отличить дефект жгута от датчика; не принимать штатный возврат за КЗ. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — функциональная карта B2, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to ground at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check abrasion and unintended contact between the identified conductor and ground, using the vehicle-specific drawing. Compare accompanying clutch codes and the B2 reading in the saved report before replacing components.",
+          "location": "B2 — clutch travel in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in.",
+          "checks": "Save full GS scan, 4441 status, target and measured travel, learned bounds and opening/closing phase if already recorded, and any accompanying codes 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B2 harness at mounting and chafe points. With power isolated and connectors disconnected per procedure, test unintended ground contact on identified conductor. Distinguish harness from sensor; do not mistake intended return for a short. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — conceptual B2, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2426,20 +2426,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: замыкание на плюс. Не заменяет сверку узла по маркировке.",
-          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "На изолированной машине проверить зоны совместной прокладки с цепями питания по штатной схеме; не подавать питание на сигнальную жилу. Перед заменой сверить сопутствующие коды сцепления и показание B2 в уже сохранённом отчёте.",
+          "location": "B2 — ход сцепления по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений.",
+          "checks": "Сохранить полный отчёт GS, статус 4442, заданный и измеренный ход, обученные границы и фазу замыкания/размыкания, если они уже записаны, и сопряжённые коды 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905 при наличии. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Осмотреть разъём B2 и жгут рядом с питающими цепями. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — функциональная карта B2, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports short to positive at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "With the vehicle isolated, check shared routing with supply circuits using the applicable drawing; do not apply external power to the signal wire. Compare accompanying clutch codes and the B2 reading in the saved report before replacing components.",
+          "location": "B2 — clutch travel in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in.",
+          "checks": "Save full GS scan, 4442 status, target and measured travel, learned bounds and opening/closing phase if already recorded, and any accompanying codes 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Inspect B2 connector and harness alongside supply circuits. With power isolated and connectors disconnected per procedure, test unintended connection to supply using drawing. Do not apply external positive voltage to sensor. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — conceptual B2, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2459,20 +2459,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: функциональный сбой. Не заменяет сверку узла по маркировке.",
-          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить сопутствующие коды сцепления и показание B2. Сверить заводские условия испытания и сопоставимость данных и механического положения; не обозначает доказанный обрыв или подтверждённое КЗ.",
+          "location": "B2 — ход сцепления по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений.",
+          "checks": "Сохранить полный отчёт GS, статус 4443, заданный и измеренный ход, обученные границы и фазу замыкания/размыкания, если они уже записаны, и сопряжённые коды 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905 при наличии. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сопоставить сохранённые данные обратной связи с фазой события и электрическими кодами 4440–4442. Сначала исключить подтверждённые электрические дефекты, затем оценить соответствие сигнала положению привода и выжимного узла сцепления по OEM. Функциональный код не доказывает неисправность самого датчика. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — функциональная карта B2, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports functional fault at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare accompanying clutch codes and the B2 reading in the saved session. Use the specified conditions to assess reading consistency against physical position; this does not establish an open or a short.",
+          "location": "B2 — clutch travel in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in.",
+          "checks": "Save full GS scan, 4443 status, target and measured travel, learned bounds and opening/closing phase if already recorded, and any accompanying codes 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Compare saved feedback with event phase and electrical codes 4440–4442. Exclude confirmed electrical faults first, then assess correspondence of signal to clutch actuator and release assembly position per OEM. Functional code does not prove sensor failure. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — conceptual B2, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     },
@@ -2492,20 +2492,20 @@
         "ru": {
           "scope": "Actros BM930/932/933/934, таблица OEM GS II AD00.19-N-9012GA. Функциональные уточнения только для КПП 715.5 с GS7 без GE2 (GF26.20-W-0001MP); сверить по комплектации. Год, VIN и алиасы с Autocom/Delphi не установлены.",
           "meaning": "По этому входу GS II регистрирует: показание вне допустимого диапазона. Не заменяет сверку узла по маркировке.",
-          "location": "B2 · ход сцепления по номенклатуре GS II; геометрическая точка на корпусе не подтверждена.",
-          "checks": "В сохранённой записи сравнить сопутствующие коды сцепления и показание B2. Сверить заводские условия испытания и пределы по номеру узла и комплектации; одного значения с универсального сканера недостаточно.",
+          "location": "B2 — ход сцепления по номенклатуре GS II. Для 715.5 / GS7 без GE2 идентифицировать соответствующий датчик, доступный разъём и жгут по установленному узлу и документации. Точное положение, тип датчика, контакты и цвета жил не подтверждены. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений.",
+          "checks": "Сохранить полный отчёт GS, статус 4444, заданный и измеренный ход, обученные границы и фазу замыкания/размыкания, если они уже записаны, и сопряжённые коды 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905 при наличии. Сопоставить 1013, 8095/8096, 8099 и 8185–8187 при наличии. Сохранить историю ремонта до любых обучений. Подтвердить исполнение и тип датчика. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую/пневматическую энергию по инструкции. Сохранить значение B2, единицы измерения и условия регистрации. Сверить тип, калибровку и допустимый диапазон по документации конкретного исполнения; отдельно оценить электрическую цепь и соответствие показания положению привода и выжимного узла сцепления. Не применять универсальные пределы и не сбрасывать обученные значения до локализации причины. После устранения подтверждённой причины проверить результат штатной диагностикой. Не активировать привод и не разбирать под давлением по этому черновику.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — функциональная карта B2, соответствующих клапанов и механизма; не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Actros BM930/932/933/934, OEM GS II table AD00.19-N-9012GA. Functional notes only for 715.5 with GS7 excluding GE2 (GF26.20-W-0001MP); confirm installed equipment. Year, VIN and Autocom/Delphi aliases are not established.",
           "meaning": "GS II reports reading outside the accepted range at this input. Confirm which assembly is fitted before interpreting it.",
-          "location": "B2 · clutch travel in the GS II nomenclature; no exact location on the housing is verified.",
-          "checks": "Compare accompanying clutch codes and the B2 reading in the saved session. Use the specified conditions to assess limits for the fitted assembly and equipment; a generic scanner reading alone is insufficient.",
+          "location": "B2 — clutch travel in GS II nomenclature. For 715.5 / GS7 excluding GE2 identify the corresponding sensor, accessible connector and harness from the fitted assembly and documentation. Exact mounting, sensor type, terminals and wire colors unconfirmed. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in.",
+          "checks": "Save full GS scan, 4444 status, target and measured travel, learned bounds and opening/closing phase if already recorded, and any accompanying codes 3520–3525 / 3620–3625 / 3703–3705 / 3903–3905. Compare any 1013, 8095/8096, 8099 and 8185–8187. Preserve repair history before teach-in. Confirm variant and sensor type. Secure vehicle, prevent movement and safely isolate electrical/pneumatic energy per procedure. Save B2 value, units and event conditions. Confirm type, calibration and permissible range using variant documentation; separately assess electrical circuit and correspondence to clutch actuator and release assembly position. Do not use generic thresholds or reset learned values before locating cause. Verify confirmed repair using approved diagnostics. Do not actuate mechanism or disassemble under pressure based on this draft.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "gsii-position-clutch-diagnostic.svg — conceptual B2, associated valves and mechanism map; not an installation or pinout drawing."
         }
       }
     }
