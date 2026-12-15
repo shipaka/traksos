@@ -95,7 +95,7 @@ try{
    await p.getByText('В открытом разделе пока нет карточек по этому запросу.',{exact:true}).waitFor();
    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2013');
    await p.getByRole('button',{name:'Найти',exact:true}).click();
-   await p.getByRole('heading',{name:'Найдено материалов: 11',exact:true}).waitFor();
+   await p.getByRole('heading',{name:'Найдено материалов: 20',exact:true}).waitFor();
    const vehicle=p.getByRole('combobox',{name:'Марка и модель',exact:true});
    const system=p.getByRole('combobox',{name:'Система',exact:true});
    await p.getByRole('heading',{name:'Mercedes-Benz · Actros MP4',exact:true}).waitFor();
@@ -122,9 +122,16 @@ try{
    await p.waitForFunction(() => document.activeElement?.textContent?.includes('A20/A20a'));
    assert.equal(await system.inputValue(),'Тормозная система · ABS/EBS');
    if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-system-chooser.png',fullPage:true});
+   for (const label of ['Кабина и рама · бортовая электроника','Пневмоподвеска · уровень рамы','Пневмосистема · подготовка воздуха']) {
+    await system.selectOption({label});
+    await p.locator('summary').filter({hasText:label}).waitFor();
+   }
    for (const [query, match, warning, slug] of [
       ['Actros 963 2013 PowerShift', /Actros MP4.*A5 TCM/, /31\.05\.2013/, 'powershift-a5-tcm'],
       ['актрос 963 ABS/EBS', /Actros MP4.*A20\/A20a/, /Z1H Wabco/, 'ebs-front-axle-modulator'],
+      ['Actros 2013 CLCS', /Actros MP4.*A26 CLCS/, /только при совпадении исполнения/, 'air-suspension-a26-clcs'],
+      ['Actros 2013 CGW', /Actros MP4.*A2 CGW/, /поздний ASAM/, 'cab-frame-a2-cgw'],
+      ['Actros 2013 EAPU', /Actros MP4.*A18 EAPU/, /B1C\/B1D\/B1E/, 'eapu-variants'],
       ['Actros 963 CPC', /Actros MP4.*A3 CPC/, /Не переносить на CPC5/, 'powertrain-a3-cpc'],
    ]) {
     await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill(query);

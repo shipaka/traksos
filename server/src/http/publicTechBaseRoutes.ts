@@ -22,6 +22,15 @@ const actrosIds = [
   'mercedes-actros-mp4-powertrain-a4-mcm',
   'mercedes-actros-mp4-powertrain-a60-euro6',
   'mercedes-actros-mp4-powertrain-a60-euro5-eev',
+  'mercedes-actros-mp4-cab-frame-a2-cgw',
+  'mercedes-actros-mp4-cab-frame-a7-sca',
+  'mercedes-actros-mp4-cab-frame-a8-sch',
+  'mercedes-actros-mp4-air-suspension-a26-clcs',
+  'mercedes-actros-mp4-air-suspension-b19-front-pressure',
+  'mercedes-actros-mp4-air-suspension-b20-b21-drive-pressure',
+  'mercedes-actros-mp4-air-suspension-b24-b25-drive-height',
+  'mercedes-actros-mp4-eapu-variants',
+  'mercedes-actros-mp4-eapu-b1d-knorr-location',
 ] as const;
 
 const releases: readonly PublicRelease[] = [isuzu, ...actrosIds.map((id): PublicRelease => ({
