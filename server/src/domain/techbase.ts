@@ -1,3 +1,6 @@
+import { ACTROS_MP4_EXTERIOR_LIGHTING } from './techbaseActrosMp4ExteriorLighting.ts';
+import { ACTROS_MP4_HVAC } from './techbaseActrosMp4Hvac.ts';
+import { ACTROS_MP4_B3H } from './techbaseActrosMp4B3h.ts';
 import { ACTROS_MP4_CAB_FRAME } from './techbaseActrosMp4CabFrame.ts';
 import { ACTROS_MP4_AIR_SUSPENSION } from './techbaseActrosMp4AirSuspension.ts';
 import { ACTROS_MP4_EAPU } from './techbaseActrosMp4Eapu.ts';
@@ -48,6 +51,9 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...ACTROS_MP4_EXTERIOR_LIGHTING,
+  ...ACTROS_MP4_HVAC,
+  ...ACTROS_MP4_B3H,
   ...ACTROS_MP4_CAB_FRAME,
   ...ACTROS_MP4_AIR_SUSPENSION,
   ...ACTROS_MP4_EAPU,
