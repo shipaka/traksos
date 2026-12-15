@@ -1,3 +1,4 @@
+import {systemChoice} from './techbase-system-choice-20261215.mjs';
 import assert from 'node:assert/strict';
 import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
@@ -75,9 +76,9 @@ try{
    // Legacy view remains available unchanged; choose structured navigation with identical filters.
    await open.click();
    const menu=p.locator('.techbase-tree-options');
-   await menu.getByRole('button',{name:transmission,exact:true}).waitFor();
-   await menu.getByRole('button',{name:brakes,exact:true}).waitFor();
-   await menu.getByRole('button',{name:transmission,exact:true}).click();
+   await systemChoice(p,transmission);
+   await systemChoice(p,brakes);
+   await (await systemChoice(p,transmission)).click();
    await menu.getByRole('button',{name:'Диагностика',exact:true}).click();
    const selected=menu.getByRole('button',{name:expected.title+' Применимость к 2013 году не подтверждена',exact:true});
    await selected.click();

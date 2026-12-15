@@ -1,3 +1,4 @@
+import {systemChoice} from './techbase-system-choice-20261215.mjs';
 import assert from 'node:assert/strict';
 import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
@@ -87,7 +88,7 @@ try{
     if(c===selected[0]){
       await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
       const options=p.locator('.techbase-tree-options');
-      await options.getByRole('button',{name:c.system,exact:true}).click();
+      await (await systemChoice(p,c.system)).click();
       await options.getByRole('button',{name:'Диагностика',exact:true}).click();
       await options.getByRole('button',{name:c.title+' Применимость к 2013 году не подтверждена',exact:true}).click();
       const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
