@@ -1,0 +1,73 @@
+name: ТехБаза — системы OM471.9 и M5Z Actros 963
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-actros-om471-systems.yml'
+      - 'e2e/techbase-actros-om471-thermal-20261215.mjs'
+      - 'e2e/techbase-actros-om471-eatu-20261215.mjs'
+      - 'web/src/screens/om471ThermalMap.tsx'
+      - 'web/src/screens/om471EatuSketch.tsx'
+      - 'web/src/screens/techMaterial*.tsx'
+      - 'server/src/domain/techbaseActros963Thermal.ts'
+      - 'server/src/domain/techbaseActros963Eatu.ts'
+      - 'server/src/domain/techbaseActrosMp4Powertrain.ts'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: techbase-om471-systems-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  exact-readback:
+    name: Охлаждение и смазка / EATU и подогрев
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand
+      QA_BUILD_REV: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+        id: build
+      - run: npx playwright install --with-deps chromium
+        id: chrome
+      - name: Охлаждение, смазка и EGR
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        env:
+          QA_SHOTS: e2e/shots/om471-thermal
+        run: |
+          mkdir -p "$QA_SHOTS"
+          node --import tsx e2e/techbase-actros-om471-thermal-20261215.mjs
+      - name: EATU и подогрев M5Z
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        env:
+          QA_SHOTS: e2e/shots/om471-eatu
+        run: |
+          mkdir -p "$QA_SHOTS"
+          node --import tsx e2e/techbase-actros-om471-eatu-20261215.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: om471-systems-readback
+          path: |
+            e2e/shots/om471-thermal/
+            e2e/shots/om471-eatu/
+          if-no-files-found: ignore
