@@ -1,3 +1,4 @@
+import {ACTROS_963_AUX_FUSES} from './techbaseActros963AuxFuses.ts';
 import { ACTROS_963_GM } from './techbaseActros963Gm.ts';
 import { ACTROS_963_OM471,type Om471SketchCode } from './techbaseActros963Om471.ts';
 import { ACTROS_MP4_CABIN_INTERFACE } from './techbaseActrosMp4CabinInterface.ts';
@@ -49,7 +50,7 @@ export type TechDocument = {
     status: 'approved'; caption: string; path: [string, string, string];
     placementSketch?: 'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
       |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'
-      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|`om471-${Lowercase<Om471SketchCode>}`;
+      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|`om471-${Lowercase<Om471SketchCode>}`;
     gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
     version?: string;
     // Explicit editor opt-in for order browsing by model without a confirmed
@@ -63,6 +64,7 @@ export type TechDocument = {
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_GM,
+  ...ACTROS_963_AUX_FUSES,
   ...ACTROS_963_OM471,
   ...ACTROS_MP4_CABIN_INTERFACE,
   ...ACTROS_MP4_CAB_FRAME,
