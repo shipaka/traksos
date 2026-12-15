@@ -27,7 +27,7 @@ const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
-  мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',
+  мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',ренотракс:'renault',renaulttrucks:'renault',
   ивеко:'iveco',камаз:'kamaz',маз:'maz',
 };
 const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
@@ -44,7 +44,7 @@ type AudienceTransfer={session:string;from:Audience;to:Audience;filters:Audience
 let audienceTransfer:AudienceTransfer|null=null;
 type CatalogReturn={
   marker:string;session:string;audience:Audience;route:string;scopedKey:string|null;
-  filters:AudienceFilters;system:string;documentType:string;query:string;position:TechReaderPosition;
+  filters:AudienceFilters;system:string;documentType:string;query:string;position?:TechReaderPosition;listId?:string;
 };
 // Only the opaque key goes into browser history; all typed filters stay in memory.
 let catalogReturn:CatalogReturn|null=null;
@@ -79,7 +79,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [make,setMake] = useState(initialFilters?.make??'');
   const [model,setModel] = useState(initialFilters?.model??'');
   const [year,setYear] = useState(initialFilters?.year??'');
-  const [preferResults,setPreferResults]=useState(false);
+  const [preferResults,setPreferResults]=useState(!!returning?.listId);
   const [scopedTreeKey,setScopedTreeKey]=useState<string|null>(returning?.scopedKey??null);
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const codesEntry = useRef<HTMLDivElement>(null);
@@ -97,6 +97,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [documentType,setDocumentType] = useState(returning?.documentType??'');
   const [query,setQuery] = useState(returning?.query??'');
   const returnToReader=useRef(returning?.position);
+  const returnToList=useRef(returning?.listId);
+  const listLinks=useRef<HTMLDivElement>(null);
   const [materialRecovery,setMaterialRecovery]=useState<'all'|'system'|null>(null);
   const materialFocus=useRef<{kind:'all'|'system';keyboard:boolean;scope:string;source:HTMLButtonElement}|null>(null);
   const materialRecoveryStatus=useRef<HTMLParagraphElement>(null);
@@ -193,7 +195,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setSystem(resume?.system??''); setDocumentType(resume?.documentType??'');
     setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(resume?.query??''); setView('materials');
     setMaterialRecovery(null);setPreferResults(false);setScopedTreeKey(resume?.scopedKey??null);materialFocus.current=null;
-    if(!resume)returnToReader.current=undefined;
+    if(!resume){returnToReader.current=undefined;returnToList.current=undefined;}
   }, [transferSession,initialVehicleId,incoming,returning,audience]);
   useEffect(() => {
     if (isMaster) return;
@@ -255,13 +257,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const scopeKey=JSON.stringify([transferSession,kind,selectedMake,selectedModel,selectedYear,year,system,documentType,query]);
   const canBrowseScoped=isMaster&&manualScope&&hasExactTechMaterial(docs,audience);
   const showScopedTree=canBrowseScoped&&scopedTreeKey===scopeKey;
-  function rememberCatalogReader(position:TechReaderPosition,scopedKey:string|null){
+  function rememberCatalogReader(position:TechReaderPosition|undefined,scopedKey:string|null,listId?:string){
     if(!me?.id||vehicleId||initialVehicleId)return;
     const marker=String(++nextCatalogMarker);
     try{
       history.replaceState({...history.state,traksosTechCatalogReturn:marker},'');
       catalogReturn={marker,session:transferSession,audience,route:location.hash,scopedKey,
-        filters:{kind,make,model,year},system,documentType,query,position};
+        filters:{kind,make,model,year},system,documentType,query,position,listId};
     }catch{ /* Opening the material remains available without history support. */ }
   }
   function takeReaderPosition(scopedKey:string|null){
@@ -271,6 +273,20 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     if(!returnToReader.current||!(showTree||showScopedTree))return;
     returnToReader.current=undefined;
   },[showTree,showScopedTree]);
+  function openListMaterial(e:MouseEvent<HTMLAnchorElement>,id:string){
+    if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    rememberCatalogReader(undefined,null,id);
+  }
+  useLayoutEffect(()=>{
+    const id=returnToList.current,root=listLinks.current;
+    if(!id||!root||!payload||showTree||showScopedTree)return;
+    const link=Array.from(root.querySelectorAll<HTMLAnchorElement>('a[data-list-material]')).find(el=>el.dataset.listMaterial===id);
+    if(!link)return;
+    returnToList.current=undefined;
+    const panel=link.closest('details');
+    if(panel)panel.open=true;
+    if(document.activeElement===document.body)focusInView(link);
+  },[payload,showTree,showScopedTree,scopeKey]);
   // Incomplete applicability travels with the material, not an artificial system.
   const groups=[...new Set(docs.map(d=>d.system))].sort().map(name=>({
     name,entries:[...knownDocs.filter(d=>d.system===name),...unknownDocs.filter(d=>d.system===name)],
@@ -445,6 +461,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       {showScopedTree&&<TechBaseNavigator key={scopeKey} entries={docs} audience={audience}
         year={selectedYear} startMake={canonicalMake} startModel={selectedModel}
         returnPosition={takeReaderPosition(scopeKey)} onOpenFullPage={pos=>rememberCatalogReader(pos,scopeKey)}/>}
+      <div className="stack" ref={listLinks}>
       {!showTree&&!showScopedTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
@@ -457,12 +474,14 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <p className="techbase-warning">{d.warning}</p>
         {d.illustratedRef?.id===d.id&&techMaterialPath(audience,d.id,d.illustratedRef.version)
           ? <a className="btn ghost small" aria-label={'Открыть иллюстрацию: '+d.title}
-              href={techMaterialPath(audience,d.id,d.illustratedRef.version)!}>Открыть иллюстрацию</a>
+              href={techMaterialPath(audience,d.id,d.illustratedRef.version)!} data-list-material={d.id}
+              onClick={e=>openListMaterial(e,d.id)}>Открыть иллюстрацию</a>
           : validIllustratedMaterial(d.illustratedMaterial)&&<TechMaterialFigure material={d.illustratedMaterial} />}
         {d.url&&<div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>}
       </article>)}
         </div>
       </details>)}
+      </div>
       {relatedComponents.length>0&&<section className="card stack" aria-label="Связанные агрегаты — применимость не подтверждена">
         <h3>Связанные агрегаты — применимость не подтверждена</h3>
         <p className="note">Справочные материалы по выбранной марке, отдельно от совпадений по модели и году. Сверьте маркировку установленного блока. Не включены в число подтверждённых материалов.</p>
