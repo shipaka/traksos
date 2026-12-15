@@ -29,6 +29,7 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
     var expanded by remember{mutableIntStateOf(-1)}
     var query by remember{mutableStateOf("")}
     var page by remember{mutableIntStateOf(0)}
+    var techBaseLookup by remember{mutableStateOf<Triple<String,String,String>?>(null)}
     var codePage by remember{mutableIntStateOf(0)}
     fun load(item:MiniCloudHistoryCategory){
         if(busy)return
@@ -40,7 +41,7 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                     when(item){
                         MiniCloudHistoryCategory.ORDERS->MiniPrivateHistory.orders(context).map{MiniHistoryChoice(item.scope,it.id,"Заявка №"+it.number+" · "+it.brand+" "+it.model)}
                         else->MiniPrivateHistory.garage(context,if(item==MiniCloudHistoryCategory.TRAILERS)VehicleKind.TRAILER else VehicleKind.TRUCK)
-                            .map{MiniHistoryChoice(item.scope,it.id,listOf(it.brand,it.model,it.plate).filter(String::isNotBlank).joinToString(" · "))}
+                            .map{MiniHistoryChoice(item.scope,it.id,listOf(it.brand,it.model,it.plate).filter(String::isNotBlank).joinToString(" · "),it.brand,it.model)}
                     }
                 }
                 if(choices.isEmpty())message="Нет доступной техники или заявок."
@@ -80,6 +81,11 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
         }
     }
     fun date(at:Long)=if(at>=0)DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(at)) else "нет данных"
+    val lookup=techBaseLookup
+    if(lookup!=null){
+        MiniSharedTechBaseScreen(lookup.first,lookup.second,lookup.third){techBaseLookup=null}
+        return
+    }
     MiniScrollableDialog(
         if(selected!=null)"Отчёты по технике" else category?.title?:"История диагностики TrakSOS",
         {back()},canClose=!busy,showConnection=true,spacing=8){
@@ -152,6 +158,13 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                             val status=miniCloudHistoryStatus(row.optString("lastStatus"))
                             key(i,j,row.optString("code")){
                                 MiniExpandedFaultCard(MiniFaultPresentation.serverCode(row.optString("code"),status),contextLine=name,extra={
+                                    val vehicle=selected
+                                    val raw=MiniSharedTechBaseMaterialRules.capturedCode(row.optString("code"))
+                                    if(raw!=null&&vehicle!=null&&vehicle.make.isNotBlank()&&
+                                        category==MiniCloudHistoryCategory.TRUCKS&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")){
+                                        OutlinedButton(onClick={techBaseLookup=Triple(vehicle.make,vehicle.model,raw)},
+                                            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Найти этот код в ТехБазе")}
+                                    }
                                     Text("Чтений: "+row.optInt("readCount")+" · счётчик ЭБУ: "+if(row.isNull("ecuOccurrence"))"нет" else row.optInt("ecuOccurrence").toString())
                                     Text("Первое в выборке: "+date(row.optLong("firstObservedAt",-1)))
                                     Text("Последнее: "+date(row.optLong("lastObservedAt",-1)))

@@ -13,3 +13,6 @@ deploy/.env.sandbox
 deploy/sandbox.env
 
 deploy/mini-pilot-releases/
+
+/server/generated/mini-techbase-illustrations.json
+/web/.mini-figure-build-*/
