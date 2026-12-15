@@ -92,7 +92,19 @@ try{
     if(c===selected[0]){
       await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
       const options=p.locator('.techbase-tree-options');
-      await options.getByRole('button',{name:c.system,exact:true}).click();
+      await options.getByRole('button').first().waitFor();
+      const systemButton=options.getByRole('button',{name:c.system,exact:true});
+      const pager=p.locator('.techbase-tree-pages'),nextPage=pager.getByRole('button',{name:'Следующая',exact:true});
+      const pageStatus=pager.getByRole('status');
+      const first=await pageStatus.count()?(await pageStatus.innerText()).trim():'1 / 1';
+      const last=Number(first.split('/').at(-1)?.trim());
+      assert.ok(Number.isInteger(last)&&last>=1,'valid number of catalog pages');
+      for(let page=1;page<last&&await systemButton.count()===0;page++){
+       assert.equal(await nextPage.isEnabled(),true,'wanted system is not on the current catalog page');
+       await nextPage.click();
+       await pageStatus.getByText(`${page+1} / ${last}`,{exact:true}).waitFor();
+      }
+      await systemButton.click();
       await options.getByRole('button',{name:'Диагностика',exact:true}).click();
       await options.getByRole('button',{name:c.title+' Применимость к 2013 году не подтверждена',exact:true}).click();
       const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
