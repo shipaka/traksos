@@ -11,6 +11,11 @@ const publicActrosSketches: Readonly<Record<string,string>> = Object.freeze({
   'mercedes-actros-mp4-ebs-rear-wheel-speed':'actros-963-ebs-rear',
   'mercedes-actros-mp4-ebs-front-axle-modulator':'actros-963-ebs-front-modulator',
   'mercedes-actros-mp4-ebs-rear-axle-modulator':'actros-963-ebs-rear-modulator',
+  'mercedes-actros-mp4-air-suspension-a26-clcs':'actros-9634-a26',
+  'mercedes-actros-mp4-air-suspension-b19-front-pressure':'actros-body-air-front',
+  'mercedes-actros-mp4-air-suspension-b20-b21-drive-pressure':'actros-body-air-bellows',
+  'mercedes-actros-mp4-air-suspension-b24-b25-drive-height':'actros-body-air-level',
+  'mercedes-actros-mp4-eapu-b1d-knorr-location':'actros-9634-eapu-knorr',
 });
 
 type PublicRelease = { id: string; version: 'r1'; codes: readonly string[]; searchAs: readonly string[]; illustrationLabel: string; editionWarning?: string };
@@ -34,6 +39,11 @@ const actrosIds = [
   'mercedes-actros-mp4-powertrain-a4-mcm',
   'mercedes-actros-mp4-powertrain-a60-euro6',
   'mercedes-actros-mp4-powertrain-a60-euro5-eev',
+  'mercedes-actros-mp4-air-suspension-a26-clcs',
+  'mercedes-actros-mp4-air-suspension-b19-front-pressure',
+  'mercedes-actros-mp4-air-suspension-b20-b21-drive-pressure',
+  'mercedes-actros-mp4-air-suspension-b24-b25-drive-height',
+  'mercedes-actros-mp4-eapu-b1d-knorr-location',
 ] as const;
 
 const releases: readonly PublicRelease[] = [isuzu, ...actrosIds.map((id): PublicRelease => ({
