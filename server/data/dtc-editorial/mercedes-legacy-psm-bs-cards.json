@@ -3942,22 +3942,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4040",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): обрыв",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4040 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. При отключённом питании и штатном разъединении проверить разъём, целостность идентифицированных проводников и крепление кабеля у ступицы. Пассивный датчик проверять на сопротивление только после подтверждения типа и заводского допуска; для активного применять его собственную процедуру. Отделить обрыв датчика от жгута, проверить нестабильный контакт без вращения колеса. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: open circuit",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4040 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. With power isolated and connectors disconnected per procedure, check connector, continuity of identified conductors and cable retention at hub. Measure passive sensor resistance only after confirming type and OEM specification; use its own procedure for active sensors. Distinguish sensor open from harness fault; inspect intermittent contact without rotating wheel. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -3975,22 +3975,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4041",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4041 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть ветвь датчика у ступицы и точки крепления на перетирание и влагу. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой по схеме. Разделить дефект датчика и жгута; предусмотренную схемой обратную цепь не считать КЗ. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4041 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect sensor branch near hub and mounting points for chafe and moisture. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor using diagram. Distinguish sensor from harness; intended return is not a short. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4008,22 +4008,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4042",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): КЗ на плюс",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4042 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть повреждение жгута у ступицы, разъёма и соседних питающих цепей. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик; тип датчика определяет метод проверки. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4042 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect hub harness, connector and adjacent supply circuits for damage. With power isolated and connectors disconnected per procedure, check unintended connection to supply using diagram. Do not apply external positive voltage; sensor type determines test method. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4041,22 +4041,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4045",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): импульсное кольцо",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить состояние кольца и загрязнение, не подменять код электрическим обрывом. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4045 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть импульсное кольцо и крепление датчика на соответствующем колесе по процедуре установленной ступицы. Искать повреждение, коррозию, загрязнение или отсутствующие зубья, если кольцо зубчатое; уточнить тип задающего элемента. Сопоставить 4xx6/4xx7/4xx8 той же стороны. Не назначать датчик только по коду кольца. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: tone ring fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect the ring and contamination; do not equate this code to an open circuit. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4045 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect target ring and sensor mounting at affected wheel per fitted hub procedure. Check damage, corrosion, contamination and missing teeth if toothed ring; identify target type. Compare same-side 4xx6/4xx7/4xx8. Do not prescribe sensor from a ring fault alone. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4074,22 +4074,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4046",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): помехи сигнала",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить записанные события с состоянием жгута, разъёма и кольца. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4046 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить сохранённый график оборотов с другими колёсами, условия появления и коды электрической цепи того же колеса. Осмотреть контакты и крепление жгута, посадку датчика, импульсное кольцо и состояние подшипника. Сверка WIS описывает также дребезг датчика; причина не обязательно электромагнитная помеха. Отделить электрический шум от нестабильного механического зазора. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: signal interference",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Correlate recorded events with harness, connector and tone ring condition. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4046 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare saved wheel-speed trace with other wheels, event conditions and same-wheel circuit faults. Inspect contacts and harness retention, sensor seating, target ring and bearing condition. WIS cross-check also describes sensor rattle; electromagnetic interference is not the only possibility. Distinguish electrical noise from unstable mechanical gap. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4107,22 +4107,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4047",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): биение или перекос импульсного кольца (сверить исполнение)",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Не считать тип кольца и его допуск подтверждёнными; проверить исполнение оси. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4047 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сверить точную редакцию кода: перечень WIS описывает биение ротора. Осмотреть посадку и крепление кольца, оценить люфт ступицы и биение по инструкции конкретного моста на оснащённом посту. Исключить изменение зазора из-за механического дефекта; не подгонять кольцо ударами и не менять датчик вместо устранения причины. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: tone ring runout or misalignment (verify version)",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Do not assume the ring type or tolerance; verify axle version. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4047 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Confirm code revision: WIS listing describes rotor wobble. Inspect ring seating and retention, assess bearing play and runout per axle instructions at equipped workshop. Exclude mechanically varying gap; do not hammer ring into alignment or replace sensor instead of addressing cause. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4140,22 +4140,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4048",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): зазор",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить механический монтаж по данным производителя оси; универсального зазора нет. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4048 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Уточнить тип датчика и задающего кольца; проверить посадку, фиксацию, загрязнение и состояние держателя, люфт ступицы и биение кольца. Зазор измерять и регулировать только методом и по допуску установленного ABS и моста. Не применять универсальные зазоры, не прижимать датчик к кольцу без подтверждения процедуры. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: air gap fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect mechanical fitment using axle manufacturer data; no universal gap. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4048 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Confirm sensor and target ring types; inspect seating, retention, contamination, holder, bearing play and ring runout. Measure and adjust gap only by fitted ABS and axle specifications and method. Do not apply generic gaps or push sensor against ring without verifying procedure. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4173,22 +4173,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4049",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее правое): недостоверная скорость",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить сохранённые скорости колёс и размеры шин; не диагностировать один датчик по сравнению без условий. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B31, справа переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4049 и сопряжённые коды 404x/414x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить скорости всех колёс, условия регистрации, единицы и коды этой стороны. Сопоставить 1094, размеры и износ шин, идентификацию колеса, сигнал и фактическую механическую исправность. Исключить обрыв, КЗ, кольцо и зазор по соответствующим кодам. Оценивать динамические данные на оборудованном посту по OEM, не проводить дорожную пробу на неисправной тормозной системе. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front right wheel speed sensor: implausible speed",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Compare stored wheel speeds and tyre sizes; do not condemn a sensor from an unqualified comparison. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B31 at right front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4049 status and accompanying 404x/414x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save all wheel speeds, event conditions, units and same-side codes. Compare 1094, tire size and wear, wheel identification, signal and mechanical condition. Exclude circuit open, shorts, ring and gap faults using relevant codes. Assess dynamic data at an equipped workshop per OEM; no road test with faulty brake system. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B31; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4206,22 +4206,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4140",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): обрыв",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4140 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. При отключённом питании и штатном разъединении проверить разъём, целостность идентифицированных проводников и крепление кабеля у ступицы. Пассивный датчик проверять на сопротивление только после подтверждения типа и заводского допуска; для активного применять его собственную процедуру. Отделить обрыв датчика от жгута, проверить нестабильный контакт без вращения колеса. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: open circuit",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4140 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. With power isolated and connectors disconnected per procedure, check connector, continuity of identified conductors and cable retention at hub. Measure passive sensor resistance only after confirming type and OEM specification; use its own procedure for active sensors. Distinguish sensor open from harness fault; inspect intermittent contact without rotating wheel. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4239,22 +4239,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4141",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4141 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть ветвь датчика у ступицы и точки крепления на перетирание и влагу. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой по схеме. Разделить дефект датчика и жгута; предусмотренную схемой обратную цепь не считать КЗ. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4141 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect sensor branch near hub and mounting points for chafe and moisture. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor using diagram. Distinguish sensor from harness; intended return is not a short. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4272,22 +4272,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4142",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): КЗ на плюс",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4142 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть повреждение жгута у ступицы, разъёма и соседних питающих цепей. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик; тип датчика определяет метод проверки. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4142 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect hub harness, connector and adjacent supply circuits for damage. With power isolated and connectors disconnected per procedure, check unintended connection to supply using diagram. Do not apply external positive voltage; sensor type determines test method. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4305,22 +4305,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4145",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): импульсное кольцо",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить состояние кольца и загрязнение, не подменять код электрическим обрывом. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4145 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть импульсное кольцо и крепление датчика на соответствующем колесе по процедуре установленной ступицы. Искать повреждение, коррозию, загрязнение или отсутствующие зубья, если кольцо зубчатое; уточнить тип задающего элемента. Сопоставить 4xx6/4xx7/4xx8 той же стороны. Не назначать датчик только по коду кольца. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: tone ring fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect the ring and contamination; do not equate this code to an open circuit. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4145 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect target ring and sensor mounting at affected wheel per fitted hub procedure. Check damage, corrosion, contamination and missing teeth if toothed ring; identify target type. Compare same-side 4xx6/4xx7/4xx8. Do not prescribe sensor from a ring fault alone. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4338,22 +4338,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4146",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): помехи сигнала",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить записанные события с состоянием жгута, разъёма и кольца. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4146 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить сохранённый график оборотов с другими колёсами, условия появления и коды электрической цепи того же колеса. Осмотреть контакты и крепление жгута, посадку датчика, импульсное кольцо и состояние подшипника. Сверка WIS описывает также дребезг датчика; причина не обязательно электромагнитная помеха. Отделить электрический шум от нестабильного механического зазора. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: signal interference",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Correlate recorded events with harness, connector and tone ring condition. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4146 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare saved wheel-speed trace with other wheels, event conditions and same-wheel circuit faults. Inspect contacts and harness retention, sensor seating, target ring and bearing condition. WIS cross-check also describes sensor rattle; electromagnetic interference is not the only possibility. Distinguish electrical noise from unstable mechanical gap. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4371,22 +4371,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4147",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): биение или перекос импульсного кольца (сверить исполнение)",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Не считать тип кольца и его допуск подтверждёнными; проверить исполнение оси. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4147 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сверить точную редакцию кода: перечень WIS описывает биение ротора. Осмотреть посадку и крепление кольца, оценить люфт ступицы и биение по инструкции конкретного моста на оснащённом посту. Исключить изменение зазора из-за механического дефекта; не подгонять кольцо ударами и не менять датчик вместо устранения причины. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: tone ring runout or misalignment (verify version)",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Do not assume the ring type or tolerance; verify axle version. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4147 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Confirm code revision: WIS listing describes rotor wobble. Inspect ring seating and retention, assess bearing play and runout per axle instructions at equipped workshop. Exclude mechanically varying gap; do not hammer ring into alignment or replace sensor instead of addressing cause. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4404,22 +4404,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4148",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): зазор",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить механический монтаж по данным производителя оси; универсального зазора нет. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4148 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Уточнить тип датчика и задающего кольца; проверить посадку, фиксацию, загрязнение и состояние держателя, люфт ступицы и биение кольца. Зазор измерять и регулировать только методом и по допуску установленного ABS и моста. Не применять универсальные зазоры, не прижимать датчик к кольцу без подтверждения процедуры. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: air gap fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect mechanical fitment using axle manufacturer data; no universal gap. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4148 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Confirm sensor and target ring types; inspect seating, retention, contamination, holder, bearing play and ring runout. Measure and adjust gap only by fitted ABS and axle specifications and method. Do not apply generic gaps or push sensor against ring without verifying procedure. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4437,22 +4437,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4149",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (переднее левое): недостоверная скорость",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить сохранённые скорости колёс и размеры шин; не диагностировать один датчик по сравнению без условий. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: переднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B30, слева переднего моста. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4149 и сопряжённые коды 414x/404x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить скорости всех колёс, условия регистрации, единицы и коды этой стороны. Сопоставить 1094, размеры и износ шин, идентификацию колеса, сигнал и фактическую механическую исправность. Исключить обрыв, КЗ, кольцо и зазор по соответствующим кодам. Оценивать динамические данные на оборудованном посту по OEM, не проводить дорожную пробу на неисправной тормозной системе. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Front left wheel speed sensor: implausible speed",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Compare stored wheel speeds and tyre sizes; do not condemn a sensor from an unqualified comparison. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: front left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B30 at left front axle. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4149 status and accompanying 414x/404x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save all wheel speeds, event conditions, units and same-side codes. Compare 1094, tire size and wear, wheel identification, signal and mechanical condition. Exclude circuit open, shorts, ring and gap faults using relevant codes. Assess dynamic data at an equipped workshop per OEM; no road test with faulty brake system. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B30; A11 — BS. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-front-left-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4470,22 +4470,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4240",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): обрыв",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4240 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. При отключённом питании и штатном разъединении проверить разъём, целостность идентифицированных проводников и крепление кабеля у ступицы. Пассивный датчик проверять на сопротивление только после подтверждения типа и заводского допуска; для активного применять его собственную процедуру. Отделить обрыв датчика от жгута, проверить нестабильный контакт без вращения колеса. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: open circuit",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4240 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. With power isolated and connectors disconnected per procedure, check connector, continuity of identified conductors and cable retention at hub. Measure passive sensor resistance only after confirming type and OEM specification; use its own procedure for active sensors. Distinguish sensor open from harness fault; inspect intermittent contact without rotating wheel. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4503,22 +4503,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4241",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4241 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть ветвь датчика у ступицы и точки крепления на перетирание и влагу. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой по схеме. Разделить дефект датчика и жгута; предусмотренную схемой обратную цепь не считать КЗ. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4241 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect sensor branch near hub and mounting points for chafe and moisture. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor using diagram. Distinguish sensor from harness; intended return is not a short. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4536,22 +4536,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4242",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): КЗ на плюс",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4242 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть повреждение жгута у ступицы, разъёма и соседних питающих цепей. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик; тип датчика определяет метод проверки. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4242 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect hub harness, connector and adjacent supply circuits for damage. With power isolated and connectors disconnected per procedure, check unintended connection to supply using diagram. Do not apply external positive voltage; sensor type determines test method. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4569,22 +4569,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4245",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): импульсное кольцо",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить состояние кольца и загрязнение, не подменять код электрическим обрывом. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4245 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть импульсное кольцо и крепление датчика на соответствующем колесе по процедуре установленной ступицы. Искать повреждение, коррозию, загрязнение или отсутствующие зубья, если кольцо зубчатое; уточнить тип задающего элемента. Сопоставить 4xx6/4xx7/4xx8 той же стороны. Не назначать датчик только по коду кольца. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: tone ring fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect the ring and contamination; do not equate this code to an open circuit. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4245 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect target ring and sensor mounting at affected wheel per fitted hub procedure. Check damage, corrosion, contamination and missing teeth if toothed ring; identify target type. Compare same-side 4xx6/4xx7/4xx8. Do not prescribe sensor from a ring fault alone. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4602,22 +4602,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4246",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): помехи сигнала",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить записанные события с состоянием жгута, разъёма и кольца. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4246 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить сохранённый график оборотов с другими колёсами, условия появления и коды электрической цепи того же колеса. Осмотреть контакты и крепление жгута, посадку датчика, импульсное кольцо и состояние подшипника. Сверка WIS описывает также дребезг датчика; причина не обязательно электромагнитная помеха. Отделить электрический шум от нестабильного механического зазора. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: signal interference",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Correlate recorded events with harness, connector and tone ring condition. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4246 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare saved wheel-speed trace with other wheels, event conditions and same-wheel circuit faults. Inspect contacts and harness retention, sensor seating, target ring and bearing condition. WIS cross-check also describes sensor rattle; electromagnetic interference is not the only possibility. Distinguish electrical noise from unstable mechanical gap. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4635,22 +4635,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4247",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): биение или перекос импульсного кольца (сверить исполнение)",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Не считать тип кольца и его допуск подтверждёнными; проверить исполнение оси. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4247 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сверить точную редакцию кода: перечень WIS описывает биение ротора. Осмотреть посадку и крепление кольца, оценить люфт ступицы и биение по инструкции конкретного моста на оснащённом посту. Исключить изменение зазора из-за механического дефекта; не подгонять кольцо ударами и не менять датчик вместо устранения причины. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: tone ring runout or misalignment (verify version)",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Do not assume the ring type or tolerance; verify axle version. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4247 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Confirm code revision: WIS listing describes rotor wobble. Inspect ring seating and retention, assess bearing play and runout per axle instructions at equipped workshop. Exclude mechanically varying gap; do not hammer ring into alignment or replace sensor instead of addressing cause. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4668,22 +4668,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4248",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): зазор",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить механический монтаж по данным производителя оси; универсального зазора нет. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4248 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Уточнить тип датчика и задающего кольца; проверить посадку, фиксацию, загрязнение и состояние держателя, люфт ступицы и биение кольца. Зазор измерять и регулировать только методом и по допуску установленного ABS и моста. Не применять универсальные зазоры, не прижимать датчик к кольцу без подтверждения процедуры. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: air gap fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect mechanical fitment using axle manufacturer data; no universal gap. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4248 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Confirm sensor and target ring types; inspect seating, retention, contamination, holder, bearing play and ring runout. Measure and adjust gap only by fitted ABS and axle specifications and method. Do not apply generic gaps or push sensor against ring without verifying procedure. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4701,22 +4701,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4249",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее правое): недостоверная скорость",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить сохранённые скорости колёс и размеры шин; не диагностировать один датчик по сравнению без условий. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее правое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B33, справа первого заднего моста. B35 — второй задний мост справа при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4249 и сопряжённые коды 424x/434x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить скорости всех колёс, условия регистрации, единицы и коды этой стороны. Сопоставить 1094, размеры и износ шин, идентификацию колеса, сигнал и фактическую механическую исправность. Исключить обрыв, КЗ, кольцо и зазор по соответствующим кодам. Оценивать динамические данные на оборудованном посту по OEM, не проводить дорожную пробу на неисправной тормозной системе. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B33; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear right wheel speed sensor: implausible speed",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Compare stored wheel speeds and tyre sizes; do not condemn a sensor from an unqualified comparison. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear right wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B33 at right first rear axle. B35 is second rear axle right if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4249 status and accompanying 424x/434x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save all wheel speeds, event conditions, units and same-side codes. Compare 1094, tire size and wear, wheel identification, signal and mechanical condition. Exclude circuit open, shorts, ring and gap faults using relevant codes. Assess dynamic data at an equipped workshop per OEM; no road test with faulty brake system. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B33; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-legacy-bs-wheel-rear-right-diagnostic.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4767,22 +4767,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4341",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее левое): КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B32, слева первого заднего моста. B34 — второй задний мост слева при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4341 и сопряжённые коды 434x/424x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть ветвь датчика у ступицы и точки крепления на перетирание и влагу. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой по схеме. Разделить дефект датчика и жгута; предусмотренную схемой обратную цепь не считать КЗ. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B32; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear left wheel speed sensor: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B32 at left first rear axle. B34 is second rear axle left if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4341 status and accompanying 434x/424x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect sensor branch near hub and mounting points for chafe and moisture. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor using diagram. Distinguish sensor from harness; intended return is not a short. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B32; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4800,22 +4800,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4342",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее левое): КЗ на плюс",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B32, слева первого заднего моста. B34 — второй задний мост слева при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4342 и сопряжённые коды 434x/424x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть повреждение жгута у ступицы, разъёма и соседних питающих цепей. При отключённом питании и штатном разъединении проверить непредусмотренную электрическую связь с питающей цепью по схеме. Не подавать внешний плюс на датчик; тип датчика определяет метод проверки. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B32; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear left wheel speed sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B32 at left first rear axle. B34 is second rear axle left if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4342 status and accompanying 434x/424x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect hub harness, connector and adjacent supply circuits for damage. With power isolated and connectors disconnected per procedure, check unintended connection to supply using diagram. Do not apply external positive voltage; sensor type determines test method. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B32; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4833,22 +4833,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4345",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее левое): импульсное кольцо",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Проверить состояние кольца и загрязнение, не подменять код электрическим обрывом. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B32, слева первого заднего моста. B34 — второй задний мост слева при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4345 и сопряжённые коды 434x/424x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Осмотреть импульсное кольцо и крепление датчика на соответствующем колесе по процедуре установленной ступицы. Искать повреждение, коррозию, загрязнение или отсутствующие зубья, если кольцо зубчатое; уточнить тип задающего элемента. Сопоставить 4xx6/4xx7/4xx8 той же стороны. Не назначать датчик только по коду кольца. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B32; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear left wheel speed sensor: tone ring fault",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Inspect the ring and contamination; do not equate this code to an open circuit. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B32 at left first rear axle. B34 is second rear axle left if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4345 status and accompanying 434x/424x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Inspect target ring and sensor mounting at affected wheel per fitted hub procedure. Check damage, corrosion, contamination and missing teeth if toothed ring; identify target type. Compare same-side 4xx6/4xx7/4xx8. Do not prescribe sensor from a ring fault alone. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B32; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4899,22 +4899,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4347",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее левое): биение или перекос импульсного кольца (сверить исполнение)",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Не считать тип кольца и его допуск подтверждёнными; проверить исполнение оси. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B32, слева первого заднего моста. B34 — второй задний мост слева при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4347 и сопряжённые коды 434x/424x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сверить точную редакцию кода: перечень WIS описывает биение ротора. Осмотреть посадку и крепление кольца, оценить люфт ступицы и биение по инструкции конкретного моста на оснащённом посту. Исключить изменение зазора из-за механического дефекта; не подгонять кольцо ударами и не менять датчик вместо устранения причины. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B32; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear left wheel speed sensor: tone ring runout or misalignment (verify version)",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Do not assume the ring type or tolerance; verify axle version. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B32 at left first rear axle. B34 is second rear axle left if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4347 status and accompanying 434x/424x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Confirm code revision: WIS listing describes rotor wobble. Inspect ring seating and retention, assess bearing play and runout per axle instructions at equipped workshop. Exclude mechanically varying gap; do not hammer ring into alignment or replace sensor instead of addressing cause. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B32; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     },
@@ -4965,22 +4965,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 4349",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Дополнительная сверка: зеркало WIS AD00.19-N-9005EA (https://emdi.app/zh-tw/documents/ad0019n9005ea); обозначения элементов — схема MP2/MP3 BM930–934 (2003–2011), применимость по VIN не подтверждена.",
           "meaning": "Датчик скорости колеса (заднее левое): недостоверная скорость",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине осмотреть жгут и разъём указанного колеса, отличая электрическую неисправность от механической. Зазор, тип датчика и кольца сверить с документацией оси; дорожную проверку без допуска не проводить. Сопоставить сохранённые скорости колёс и размеры шин; не диагностировать один датчик по сравнению без условий. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "У ступицы: заднее левое колесо, датчик скорости и задающее кольцо. По схеме MP2/MP3 BM930–934 ориентир B32, слева первого заднего моста. B34 — второй задний мост слева при наличии. Сверить ось и исполнение по VIN; номера контактов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS, статус 4349 и сопряжённые коды 434x/424x. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить скорости всех колёс, условия регистрации, единицы и коды этой стороны. Сопоставить 1094, размеры и износ шин, идентификацию колеса, сигнал и фактическую механическую исправность. Исключить обрыв, КЗ, кольцо и зазор по соответствующим кодам. Оценивать динамические данные на оборудованном посту по OEM, не проводить дорожную пробу на неисправной тормозной системе. После устранения подтверждённой причины повторно считать ошибки; проверки с вращением только на оборудованном посту. Не эксплуатировать автомобиль с неисправными тормозами до квалифицированной оценки.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "wiring": "Ориентир по схеме BM930–934: B32; A11 — BS, A28 — модулятор ведущего моста. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Фактический маршрут жгута и контакты установить по исполнению; не переносить схему на другую модификацию.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — условный ориентир расположения и элементов датчика; не монтажная схема."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. Additional cross-check: WIS AD00.19-N-9005EA mirror (https://emdi.app/zh-tw/documents/ad0019n9005ea); component identifiers from MP2/MP3 BM930–934 (2003–2011) drawing, VIN fitment unconfirmed.",
           "meaning": "Rear left wheel speed sensor: implausible speed",
-          "location": null,
-          "checks": "With the vehicle secured and stationary inspect the named wheel harness and connector, distinguishing electrical and mechanical faults. Verify sensor, ring and gap specifications for the axle; no unauthorized road test. Compare stored wheel speeds and tyre sizes; do not condemn a sensor from an unqualified comparison. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "At hub: rear left wheel, speed sensor and target ring. MP2/MP3 BM930–934 drawing identifies B32 at left first rear axle. B34 is second rear axle left if fitted. Confirm axle and variant by VIN; terminals unconfirmed.",
+          "checks": "Save full BS scan, 4349 status and accompanying 434x/424x. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save all wheel speeds, event conditions, units and same-side codes. Compare 1094, tire size and wear, wheel identification, signal and mechanical condition. Exclude circuit open, shorts, ring and gap faults using relevant codes. Assess dynamic data at an equipped workshop per OEM; no road test with faulty brake system. Rescan after confirmed repair; rotation tests only at equipped workshop. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
-          "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "wiring": "BM930–934 diagram reference: B32; A11 — BS, A28 — drive axle modulator. https://diagnostdata.ru/mercedes-benz/actros/mp2mp3-930-934-2003-2011/system/gidravlicheskii-privod-i-mekhanicheskaia-chast-tormoznogo-upravleniia/elektricheskaia-skhema-sistemy-upravleniia-tormozheniem-bs/ . Confirm actual harness route and terminals for fitted variant; do not apply drawing to other variants.",
+          "illustrations": "illustrations/mercedes-actros-bs-rear-left.svg — conceptual location and sensor elements; not installation drawing."
         }
       }
     }
