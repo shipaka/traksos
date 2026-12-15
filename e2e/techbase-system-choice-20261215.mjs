@@ -18,3 +18,16 @@ export async function systemChoice(page,name){
  await target.waitFor({state:'visible'});
  return target;
 }
+
+// A legacy material keeps its own route, even beside new structured blocks.
+export async function legacyDiagnosticChoice(page){
+ const grid=page.locator('.techbase-tree-options');
+ const type=grid.getByRole('button',{name:'Диагностика',exact:true});
+ const blockTitle=page.getByRole('heading',{name:'Блок',exact:true});
+ await blockTitle.or(type).first().waitFor();
+ if(await blockTitle.isVisible()){
+  await (await systemChoice(page,'Блок не указан')).click();
+  await page.getByRole('navigation',{name:'Путь по каталогу'}).getByRole('button',{name:'Блок не указан',exact:true}).waitFor();
+ }
+ await type.click();
+}

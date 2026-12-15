@@ -14,19 +14,25 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 const base='http://actros-963-ith-dtc-stand.invalid',dir='/api/techbase';
 const t=await setup();let browser;
 try{
- assert.equal(cards.length,18);
+ assert.equal(cards.length,38);
  const lookup=(code)=>cards.find(c=>c.id.endsWith('-'+code));
  assert.match(lookup('1ef0e6').title,/A901 M2.*КЗ на массу/);
  assert.match(lookup('20f0e6').title,/: M2.*КЗ на массу/);
  assert.match(lookup('0af0e7').title,/Перегрев или обрыв защиты/);
  assert.match(lookup('2df0e7').title,/Сработала защита/);
+ assert.match(lookup('02f0ed').title,/внутренний сброс/);
+ assert.match(lookup('04f0ed').title,/кодировк/);
+ assert.match(lookup('08f0e7').title,/повтора нет пламени/);
+ assert.match(lookup('0bf0e7').illustratedMaterial.notes.checks,/Не отключать и не обходить/);
+ assert.match(lookup('34f0e2').illustratedMaterial.notes.purpose,/A2 → A13.*G2|A2 → A13.*g2/);
+ assert.equal(cards.filter(c=>c.id.endsWith('f0e2')).length,6);
  assert.ok(cards.every(c=>/A13 ITH/.test(c.warning)));
  assert.ok(cards.every(c=>!c.materialParameters&&!c.illustratedMaterial.part&&!c.url&&c.illustratedMaterial.notes.checks.length<=350));
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,18);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,38);
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,18);
+ assert.equal(found.length,38);
  for(const c of found){
   assert.equal(c.url,undefined);
   assert.ok(c.warning);
@@ -109,23 +115,30 @@ try{
     assert.equal(await p.getByRole('button',{name:'Скопировать артикул'}).count(),0);
     const related=p.getByRole('region',{name:'Узел ошибки ITH'});
     const code=c.id.split('-').at(-1),stem=code.slice(0,2);
-    const target='actros-963-'+({'0a':'climate-aux-a901b3','1c':'water-heater-a13','1d':'water-heater-a13',
-      '1e':'climate-aux-a901m2','1f':'climate-aux-a901m2','20':'water-heater-fuel-m2','21':'water-heater-fuel-m2',
-      '22':'climate-aux-a901m1','23':'climate-aux-a901m1','24':'water-heater-a901e','25':'water-heater-a901e',
-      '26':'water-heater-a901b1','27':'water-heater-a901b1','28':'climate-aux-a901b2','29':'climate-aux-a901b2',
-      '2a':'climate-aux-a901b3','2c':'climate-aux-a901m1','2d':'climate-aux-a901m1'}[stem]);
+    const grouped={
+      'water-heater-a13':['01','02','03','04','05','0b','0e','1c','1d','30','31','32','33','34','35'],
+      'water-heater-a901':['07','0c','0d'],'water-heater-combustion':['08','2e'],
+      'water-heater-a901b1':['06','26','27'],'water-heater-a901e':['09','24','25'],
+      'climate-aux-a901b3':['0a','2a'],'climate-aux-a901m2':['1e','1f'],'water-heater-fuel-m2':['20','21'],
+      'climate-aux-a901m1':['22','23','2c','2d'],'climate-aux-a901b2':['28','29'],
+    };
+    const [targetKey,targetCodes]=Object.entries(grouped).find(([,x])=>x.includes(stem));
+    const target='actros-963-'+targetKey;
+    const second=['30','31','32','35'].includes(stem)?'mercedes-actros-mp4-hvac-a12b-panel':
+      ['33','34'].includes(stem)?'mercedes-actros-mp4-cab-frame-a2-cgw':null;
     const actual=await related.getByRole('link').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')));
-    assert.deepEqual(actual,['#/techbase/master/material/'+target+'/r1']);
+    assert.deepEqual(actual,[target,...(second?[second]:[])].map(id=>'#/techbase/master/material/'+id+'/r1'),code);
+    if(second)assert.equal((await t.api('GET',dir+'/materials/'+second+'/r1?audience=master',undefined,master.token)).status,200,second);
     if(i%2===0){
       const path=dir+'/materials/'+target+'/r1',detail=await t.api('GET',path+'?audience=master',undefined,master.token);
       assert.equal(detail.status,200);
-      await related.getByRole('link').click();
+      await related.getByRole('link').first().click();
       await p.getByRole('heading',{name:detail.body.title,exact:true}).waitFor();
       const extra=p.waitForResponse(r=>new URL(r.url()).pathname===path+'/codes'&&r.status()===200);
       await p.getByRole('button',{name:'Показать связанные коды',exact:true}).click();
       const reverse=p.getByRole('list',{name:'Точные коды ITH A13'});
       await extra;await reverse.waitFor();
-      assert.equal(await reverse.getByRole('link').count(),['22','23','2c','2d'].includes(stem)?4:2);
+      assert.equal(await reverse.getByRole('link').count(),targetCodes.length);
       assert.equal(await p.getByText('Для этой версии нет подтверждённых связанных кодов.',{exact:true}).count(),0);
       assert.equal(await reverse.getByRole('link',{name:/HVAC|IAC/}).count(),0);
       await reverse.getByRole('link',{name:new RegExp(code.toUpperCase())}).click();
@@ -146,7 +159,7 @@ try{
     await input.fill(q);assert.equal(await target.count(),0,q);
    }
    assert.deepEqual(errors,[]);
-   console.log('PASS 18 ITH A13 D6M/D6N codes, diagrams and exact reciprocal nodes at '+w+'×'+h);
+   console.log('PASS 38 ITH A13 D6M/D6N codes, diagrams and exact reciprocal nodes at '+w+'×'+h);
   }finally{await context.close();}
  }
 }finally{await browser?.close();await t.close();}

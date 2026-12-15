@@ -41,6 +41,25 @@ test('qualified climate DTC queries use the exact controller key rather than cro
  assert.equal(materialSearchMatches('Actros MP4',hvac),true);
 });
 
+test('Actros exact A5 and A11 codes distinguish logging blocks from related modules',()=>{
+ const card=(title:string,ecu:MaterialDiagnosticKey['ecu'],code:string)=>({title,system:'Actros',source:'OEM',models:['Actros MP4'],materialDiagnosticKey:{ecu,code}});
+ const tcm=card('TCM 00F6E3', 'A5','00F6E3');
+ const tcmOld=card('TCM 15F4E3', 'A5','15F4E3');
+ const rcm=card('RCM BF000A: Нет сообщения A5 TCM', 'A11','BF000A');
+ const wrong=card('Несовместимый блок и ссылка на A5 00F6E3', 'A13','00F6E3');
+ for(const q of ['A5 00F6E3','00F6E3 / A5','tcm:00f6e3','00F6E3','A5 — 00F6E3']) {
+  assert.equal(materialSearchMatches(q,tcm),true,q);
+  if(q!=='00F6E3') assert.equal(materialSearchMatches(q,wrong),false,q);
+ }
+ for(const q of ['A11 BF000A','BF000A / A11','RCM BF000A','BF000A'])assert.equal(materialSearchMatches(q,rcm),true,q);
+ for(const q of ['A5 BF000A','TCM BF000A','A13 BF000A','A11 00F6E3','RCM 00F6E3','A5 00F6E4']) {
+  assert.equal(materialSearchMatches(q,tcm)||materialSearchMatches(q,rcm),false,q);
+ }
+ assert.equal(materialSearchMatches('a5 15f4e3',tcmOld),true);
+ assert.equal(materialSearchMatches('a11 15f4e3',tcmOld),false);
+ assert.equal(materialSearchMatches('Actros MP4',rcm),true);
+});
+
 test('door DTC qualification preserves the logging ECU, including reversed words',()=>{
  const make=(ecu:'A16'|'A17')=>({
   title:`Actros · ${ecu} 40F0E3`,system:'Двери · A16 и A17',source:'OEM',models:['Actros MP4'],
@@ -58,5 +77,26 @@ test('door DTC qualification preserves the logging ECU, including reversed words
  }
  for(const q of ['40F0E3','Actros MP4']){
   assert.equal(materialSearchMatches(q,left)&&materialSearchMatches(q,right),true,q);
+ }
+});
+
+test('printed Actros controller labels accept equivalent aliases, not conflicting ECUs',()=>{
+ const entries=[
+  ['A5','TCM','08F6E3'],['A11','RCM','BF000A'],['A12b','HVAC','21F0E3'],
+  ['A14','IAC','21F0E3'],['A13','ITH','21F0E3']
+ ] as const;
+ for(const [ecu,alias,code] of entries){
+  const conflicting=ecu==='A5'?'A11':'A5';
+  const base={system:'Actros 963',source:'OEM',models:['Actros MP4']};
+  const reference={...base,title:`Справка ${ecu}/${alias} ${code}`};
+  const card={...base,title:`${alias} ${code}`,materialDiagnosticKey:{ecu,code}};
+  const other={...reference,materialDiagnosticKey:{ecu:conflicting as 'A5'|'A11',code}};
+  for(const q of [`${ecu}/${alias} ${code}`,`${code} · ${ecu}/${alias}`,`${alias}/${ecu}: ${code.toLowerCase()}`]){
+   assert.equal(materialSearchMatches(q,card),true,q);
+   assert.equal(materialSearchMatches(q,reference)||materialSearchMatches(q,other),false,q);
+  }
+  const both=`${ecu}/${conflicting} ${code}`;
+  assert.equal(materialSearchMatches(both,{...card,title:both}),false,both);
+  assert.equal(materialSearchMatches(code,card),true);
  }
 });

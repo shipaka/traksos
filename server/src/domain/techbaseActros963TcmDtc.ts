@@ -29,6 +29,7 @@ export const ACTROS_963_TCM_DTC:readonly TechDocument[]=rows.map<TechDocument>(r
   system:'КПП 715 · коды A5 TCM',type:'diagnostics',language:'RU',source:'Документация производителя',
   access:'open',applicability:'model',reviewedOn:'2026-12-15',
   warning:'Только ранний Actros BM963 с коробкой 715 Mercedes PowerShift 3 (G5G) и A5 TCM, AD00.19-W-5003-35H. Не переносить на GS MP3, MP5 или BM964.',
+  materialDiagnosticKey:{ecu:'A5',code:r.code},
   materialStructure:{version:'r1',block:{id:'actros-tcm-dtc-'+r.group.toLowerCase().replace(/ /g,'-'),label:blocks[r.group as keyof typeof blocks]},
    component:{id,label:r.code+' · '+r.target},coverage:{location:'unconfirmed',diagram:'functional',parameters:'unconfirmed'}},
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:`actros-tcm-dtc-${r.key}`,
