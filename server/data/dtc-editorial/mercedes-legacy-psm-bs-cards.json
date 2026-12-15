@@ -2162,20 +2162,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа передних правых колодок: КЗ на плюс",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: переднее правое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5142/5143 противоположной стороны, а также питание 5204/5205. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. При обесточивании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с питанием; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Front right pad wear sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at front right wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5142/5143 and supply faults 5204/5205. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. With power isolated and connectors disconnected per procedure, check unintended supply contact on identified circuit; do not apply external positive voltage. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2195,20 +2195,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа передних правых колодок: нет сигнала",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отличать отсутствие сигнала от электрического КЗ и неверного показания. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: переднее правое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5142/5143 противоположной стороны, а также питание 5204/5205. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. Проверить предусмотренное питание датчика, разъём и целостность идентифицированной цепи при обесточивании. Отделить отсутствие питания от отсутствия выходного сигнала; тип датчика и метод проверки установить по OEM. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Front right pad wear sensor: no signal",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Distinguish absent signal from a short or an implausible reading. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at front right wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5142/5143 and supply faults 5204/5205. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. Check specified sensor supply, connector and identified circuit continuity with power isolated where required. Distinguish loss of supply from missing output; identify sensor type and test method per OEM. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2228,20 +2228,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа передних левых колодок: КЗ на плюс",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: переднее левое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5042/5043 противоположной стороны, а также питание 5204/5205. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. При обесточивании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с питанием; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Front left pad wear sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at front left wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5042/5043 and supply faults 5204/5205. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. With power isolated and connectors disconnected per procedure, check unintended supply contact on identified circuit; do not apply external positive voltage. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2261,20 +2261,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа передних левых колодок: нет сигнала",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отличать отсутствие сигнала от электрического КЗ и неверного показания. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: переднее левое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5042/5043 противоположной стороны, а также питание 5204/5205. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. Проверить предусмотренное питание датчика, разъём и целостность идентифицированной цепи при обесточивании. Отделить отсутствие питания от отсутствия выходного сигнала; тип датчика и метод проверки установить по OEM. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Front left pad wear sensor: no signal",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Distinguish absent signal from a short or an implausible reading. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at front left wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5042/5043 and supply faults 5204/5205. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. Check specified sensor supply, connector and identified circuit continuity with power isolated where required. Distinguish loss of supply from missing output; identify sensor type and test method per OEM. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2294,20 +2294,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Питание датчиков износа передней оси: КЗ на массу",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Общая питающая ветвь датчиков износа передней оси по архивной номенклатуре; фактическое разветвление и источник питания установить по схеме. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить значения обоих каналов, сопоставить 5042/5043/5142/5143. Идентифицировать общий участок, разъёмы и ответвления. При отключённом питании и штатном разъединении проверить непредусмотренную связь с массой; не принимать штатный возврат за КЗ. Разделить дефект общего участка, отдельной ветви и датчика по схеме. Проверить фактический износ обеих сторон по инструкции тормоза. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Front axle wear sensor supply: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Common supply branch of front axle pad wear sensors per archive nomenclature; identify actual branches and supply source using diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save both channel readings and compare 5042/5043/5142/5143. Identify common section, connectors and branches. With power isolated and connectors disconnected per procedure check unintended ground contact; do not mistake intended return for a short. Distinguish common section, individual branch and sensor faults using drawing. Check actual wear on both sides per brake instructions. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2327,20 +2327,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Питание датчиков износа передней оси: КЗ на плюс",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Общая питающая ветвь датчиков износа передней оси по архивной номенклатуре; фактическое разветвление и источник питания установить по схеме. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить значения обоих каналов, сопоставить 5042/5043/5142/5143. Идентифицировать общий участок, разъёмы и ответвления. При отключённом питании и штатном разъединении проверить непредусмотренную связь с соседней питающей цепью; не подавать внешнее напряжение. Разделить дефект общего участка, отдельной ветви и датчика по схеме. Проверить фактический износ обеих сторон по инструкции тормоза. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Front axle wear sensor supply: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Common supply branch of front axle pad wear sensors per archive nomenclature; identify actual branches and supply source using diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save both channel readings and compare 5042/5043/5142/5143. Identify common section, connectors and branches. With power isolated and connectors disconnected per procedure check unintended connection to adjacent supply; do not apply external voltage. Distinguish common section, individual branch and sensor faults using drawing. Check actual wear on both sides per brake instructions. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-front-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2360,20 +2360,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа задних правых колодок: КЗ на плюс",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: заднее правое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5442/5443 противоположной стороны, а также питание 5504/5506. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. При обесточивании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с питанием; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Rear right pad wear sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at rear right wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5442/5443 and supply faults 5504/5506. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. With power isolated and connectors disconnected per procedure, check unintended supply contact on identified circuit; do not apply external positive voltage. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2393,20 +2393,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа задних правых колодок: нет сигнала",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отличать отсутствие сигнала от электрического КЗ и неверного показания. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: заднее правое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5442/5443 противоположной стороны, а также питание 5504/5506. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. Проверить предусмотренное питание датчика, разъём и целостность идентифицированной цепи при обесточивании. Отделить отсутствие питания от отсутствия выходного сигнала; тип датчика и метод проверки установить по OEM. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Rear right pad wear sensor: no signal",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Distinguish absent signal from a short or an implausible reading. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at rear right wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5442/5443 and supply faults 5504/5506. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. Check specified sensor supply, connector and identified circuit continuity with power isolated where required. Distinguish loss of supply from missing output; identify sensor type and test method per OEM. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2426,20 +2426,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа задних левых колодок: КЗ на плюс",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: заднее левое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5342/5343 противоположной стороны, а также питание 5504/5506. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. При обесточивании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с питанием; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Rear left pad wear sensor: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at rear left wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5342/5343 and supply faults 5504/5506. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. With power isolated and connectors disconnected per procedure, check unintended supply contact on identified circuit; do not apply external positive voltage. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2459,20 +2459,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик износа задних левых колодок: нет сигнала",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отличать отсутствие сигнала от электрического КЗ и неверного показания. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик износа колодок тормозного механизма: заднее левое колесо; разъём датчика и ветвь жгута к тормозной системе. На многoосном шасси идентифицировать ось по документации. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сопоставить записанное значение износа и код 5342/5343 противоположной стороны, а также питание 5504/5506. Если ошибки на обеих сторонах, проверить общую питающую ветвь по схеме. Осмотреть колодки, механизм и жгут; оценивать фактическую толщину и допустимый износ по инструкции установленного тормоза, независимо от показаний сканера. Проверить предусмотренное питание датчика, разъём и целостность идентифицированной цепи при обесточивании. Отделить отсутствие питания от отсутствия выходного сигнала; тип датчика и метод проверки установить по OEM. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Rear left pad wear sensor: no signal",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Distinguish absent signal from a short or an implausible reading. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pad wear sensor at rear left wheel brake; sensor connector and harness branch to brake system. On multi-axle chassis identify axle using documentation. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Compare recorded wear value, opposite-side code 5342/5343 and supply faults 5504/5506. If both sides report faults, check shared supply using diagram. Inspect pads, brake mechanism and harness; assess actual thickness and wear limit per fitted brake instructions independently of scan values. Check specified sensor supply, connector and identified circuit continuity with power isolated where required. Distinguish loss of supply from missing output; identify sensor type and test method per OEM. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2492,20 +2492,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Питание датчиков износа задней оси: КЗ на массу",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Общая питающая ветвь датчиков износа задней оси по архивной номенклатуре; фактическое разветвление и источник питания установить по схеме. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить значения обоих каналов, сопоставить 5342/5343/5442/5443. Идентифицировать общий участок, разъёмы и ответвления. При отключённом питании и штатном разъединении проверить непредусмотренную связь с массой; не принимать штатный возврат за КЗ. Разделить дефект общего участка, отдельной ветви и датчика по схеме. Проверить фактический износ обеих сторон по инструкции тормоза. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Rear axle wear sensor supply: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Common supply branch of rear axle pad wear sensors per archive nomenclature; identify actual branches and supply source using diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save both channel readings and compare 5342/5343/5442/5443. Identify common section, connectors and branches. With power isolated and connectors disconnected per procedure check unintended ground contact; do not mistake intended return for a short. Distinguish common section, individual branch and sensor faults using drawing. Check actual wear on both sides per brake instructions. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2525,20 +2525,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Питание датчиков износа задней оси: КЗ на плюс",
-          "location": null,
-          "checks": "На закреплённой машине осмотреть колодки указанной стороны и жгут датчика; сравнить механический износ и состояние соседних каналов. Сигнал не заменяет измерение толщины по инструкции тормоза. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Общая питающая ветвь датчиков износа задней оси по архивной номенклатуре; фактическое разветвление и источник питания установить по схеме. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить значения обоих каналов, сопоставить 5342/5343/5442/5443. Идентифицировать общий участок, разъёмы и ответвления. При отключённом питании и штатном разъединении проверить непредусмотренную связь с соседней питающей цепью; не подавать внешнее напряжение. Разделить дефект общего участка, отдельной ветви и датчика по схеме. Проверить фактический износ обеих сторон по инструкции тормоза. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Rear axle wear sensor supply: short to positive",
-          "location": null,
-          "checks": "With the vehicle secured inspect the named pads and sensor harness; compare physical wear and adjacent channels. The signal does not replace thickness measurement using the brake procedure. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Common supply branch of rear axle pad wear sensors per archive nomenclature; identify actual branches and supply source using diagram. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save both channel readings and compare 5342/5343/5442/5443. Identify common section, connectors and branches. With power isolated and connectors disconnected per procedure check unintended connection to adjacent supply; do not apply external voltage. Distinguish common section, individual branch and sensor faults using drawing. Check actual wear on both sides per brake instructions. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-wheel.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2558,20 +2558,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик педали тормоза: неисправность",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Педальный узел рабочего тормоза и его электрические каналы к BS; компоновка и тип датчика зависят от исполнения. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить доступные записанные значения K1/K2 и состояния выключателей, сопоставить 6092 и 614x/624x/634x/644x. Проверить разъём, питание и жгут по схеме. Специалисту оценить согласованность каналов и механическое состояние по OEM; общий код не устанавливает неисправность одного датчика. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake pedal sensor: fault",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Service brake pedal assembly and electrical channels to BS; layout and sensor type depend on variant. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save recorded K1/K2 values and switch states if available; compare 6092 and 614x/624x/634x/644x. Inspect connector, supply and harness per drawing. Qualified technician to assess channel agreement and mechanical condition per OEM; generic code does not establish a specific sensor fault. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2591,20 +2591,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик педали тормоза: ошибка сигнала",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Сигнальная обратная связь педального узла в BS; конкретный канал по этому коду не установлен. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить значения, единицы, время и условия регистрации, сопоставить K1/K2 и состояния выключателей. Проверить питание и соединения, затем оценить правдоподобие и согласование сигналов по OEM. Не считать различие каналов неисправностью без заводской характеристики и не выполнять произвольную калибровку. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake pedal sensor: signal fault",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pedal assembly signal feedback to BS; exact channel not established by this code. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save values, units, timestamps and event conditions; compare K1/K2 and switch states. Check supply and connections then plausibility and correlation using OEM procedure. Do not treat channel difference as failure without manufacturer characteristics or perform arbitrary calibration. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2624,20 +2624,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Выключатель тормоза K1: обрыв",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "выключатель педального узла, канал K1; идентифицировать именно выключатель, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6140, записанные состояния обоих каналов и сопряжённые 6240/6241, 6000/6092 при наличии. Осмотреть разъём педального узла. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи и контакты по схеме. Проверку самого выключателя выполнять только по заводской таблице состояний. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake switch K1: open circuit",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal switch, channel K1; identify the switch rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6140 status, recorded states of both channels and any 6240/6241, 6000/6092. Inspect pedal assembly connector. With power isolated and connectors disconnected per procedure, check continuity of identified circuit and contacts per drawing. Test the switch only against the OEM state table. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2657,20 +2657,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Выключатель тормоза K1: КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "выключатель педального узла, канал K1; идентифицировать именно выключатель, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6141, записанные состояния обоих каналов и сопряжённые 6240/6241, 6000/6092 при наличии. Осмотреть разъём педального узла. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой; не принимать штатный возврат за КЗ. Разделить жгут и компонент. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake switch K1: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal switch, channel K1; identify the switch rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6141 status, recorded states of both channels and any 6240/6241, 6000/6092. Inspect pedal assembly connector. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; do not mistake intended return for a short. Distinguish harness from component. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2690,20 +2690,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Выключатель тормоза K2: обрыв",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "выключатель педального узла, канал K2; идентифицировать именно выключатель, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6240, записанные состояния обоих каналов и сопряжённые 6140/6141, 6000/6092 при наличии. Осмотреть разъём педального узла. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи и контакты по схеме. Проверку самого выключателя выполнять только по заводской таблице состояний. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake switch K2: open circuit",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal switch, channel K2; identify the switch rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6240 status, recorded states of both channels and any 6140/6141, 6000/6092. Inspect pedal assembly connector. With power isolated and connectors disconnected per procedure, check continuity of identified circuit and contacts per drawing. Test the switch only against the OEM state table. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2723,20 +2723,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Выключатель тормоза K2: КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "выключатель педального узла, канал K2; идентифицировать именно выключатель, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6241, записанные состояния обоих каналов и сопряжённые 6140/6141, 6000/6092 при наличии. Осмотреть разъём педального узла. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой; не принимать штатный возврат за КЗ. Разделить жгут и компонент. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake switch K2: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal switch, channel K2; identify the switch rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6241 status, recorded states of both channels and any 6140/6141, 6000/6092. Inspect pedal assembly connector. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; do not mistake intended return for a short. Distinguish harness from component. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2756,20 +2756,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик педали тормоза K1: КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "датчик педального узла, канал K1; идентифицировать именно датчик, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6341, записанные состояния обоих каналов и сопряжённые 6441/6443, 6000/6092 при наличии. Осмотреть разъём педального узла. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой; не принимать штатный возврат за КЗ. Разделить жгут и компонент. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake pedal sensor K1: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal sensor, channel K1; identify the sensor rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6341 status, recorded states of both channels and any 6441/6443, 6000/6092. Inspect pedal assembly connector. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; do not mistake intended return for a short. Distinguish harness from component. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2789,20 +2789,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик педали тормоза K1: нет сигнала",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отличать отсутствие сигнала от электрического КЗ и неверного показания. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "датчик педального узла, канал K1; идентифицировать именно датчик, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6343, записанные состояния обоих каналов и сопряжённые 6441/6443, 6000/6092 при наличии. Осмотреть разъём педального узла. Проверить предусмотренное питание, соединения и записанный сигнал канала; при обесточивании проверить целостность цепи по схеме. Отделить отсутствие питания, сигнала и нарушение связи; тип датчика установить до измерений. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake pedal sensor K1: no signal",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Distinguish absent signal from a short or an implausible reading. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal sensor, channel K1; identify the sensor rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6343 status, recorded states of both channels and any 6441/6443, 6000/6092. Inspect pedal assembly connector. Check specified supply, connections and recorded channel output; check circuit continuity with power isolated per drawing. Distinguish missing supply, signal and communication; identify sensor type before measurement. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2822,20 +2822,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик педали тормоза K2: КЗ на массу",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "датчик педального узла, канал K2; идентифицировать именно датчик, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6441, записанные состояния обоих каналов и сопряжённые 6341/6343, 6000/6092 при наличии. Осмотреть разъём педального узла. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированного проводника с массой; не принимать штатный возврат за КЗ. Разделить жгут и компонент. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake pedal sensor K2: short to ground",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal sensor, channel K2; identify the sensor rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6441 status, recorded states of both channels and any 6341/6343, 6000/6092. Inspect pedal assembly connector. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor; do not mistake intended return for a short. Distinguish harness from component. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -2855,20 +2855,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик педали тормоза K2: нет сигнала",
-          "location": null,
-          "checks": "На неподвижной закреплённой машине сопоставить сохранённые значения каналов K1/K2, осмотреть разъём педального узла. Не перемыкать выключатели и не выполнять калибровку без документации. Отличать отсутствие сигнала от электрического КЗ и неверного показания. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "датчик педального узла, канал K2; идентифицировать именно датчик, а не другой вход с тем же обозначением. Точное крепление, контакты и цвета проводов не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить статус 6443, записанные состояния обоих каналов и сопряжённые 6341/6343, 6000/6092 при наличии. Осмотреть разъём педального узла. Проверить предусмотренное питание, соединения и записанный сигнал канала; при обесточивании проверить целостность цепи по схеме. Отделить отсутствие питания, сигнала и нарушение связи; тип датчика установить до измерений. Не перемыкать K1/K2, не имитировать сигнал педали; проверять согласованность по OEM без произвольного изменения настроек. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake pedal sensor K2: no signal",
-          "location": null,
-          "checks": "With the vehicle secured compare stored K1/K2 channel values and inspect the pedal connector. Do not bridge switches or calibrate without documentation. Distinguish absent signal from a short or an implausible reading. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake pedal sensor, channel K2; identify the sensor rather than another input with the same channel label. Exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save 6443 status, recorded states of both channels and any 6341/6343, 6000/6092. Inspect pedal assembly connector. Check specified supply, connections and recorded channel output; check circuit continuity with power isolated per drawing. Distinguish missing supply, signal and communication; identify sensor type before measurement. Do not bridge K1/K2 or simulate pedal input; verify correlation per OEM without arbitrary setting changes. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-pedal-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
