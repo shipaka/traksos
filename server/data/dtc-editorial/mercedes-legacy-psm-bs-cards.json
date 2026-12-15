@@ -908,20 +908,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN автомобиля: нарушение связи",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Общая сеть автомобиля, функциональный путь BS к другим ЭБУ. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0160 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сопоставить 0163 и ошибки связи других ЭБУ. При общем сбое сначала проверить общие источники питания и сеть; при изолированном сбое BS — его ветвь и разъём. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Vehicle CAN: communication fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Vehicle network, functional path between BS and other ECUs. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0160 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare 0163 and other ECU communication faults. If widespread, prioritize shared power and network; if isolated to BS, inspect its branch and connector. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -941,20 +941,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN тахографа: сигнал скорости неисправен",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Источник скорости тахографа и путь передачи данных к BS; интерфейс уточнить по шасси. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0162 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сравнить сохранённые значения скорости, время событий и доступность тахографа. Не менять калибровку или нарушать пломбы; работы с защищёнными соединениями поручить уполномоченному сервису. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Tachograph CAN: speed signal fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Tachograph speed source and data path to BS; confirm interface by chassis. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0162 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare recorded speed, timestamps and tachograph reachability. Do not change calibration or disturb seals; refer protected connections to an authorized workshop. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -974,20 +974,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN автомобиля: обрыв или КЗ",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Ветвь CAN автомобиля, связанная с BS; конкретные жилы определить по схеме. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0163 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. При обесточивании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренные соединения между ними, с массой и питающими цепями. Отличить обрыв от КЗ; не подменять проверку универсальным сопротивлением. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Vehicle CAN: open or short circuit",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Vehicle CAN branch associated with BS; identify conductors using the correct drawing. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0163 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. With power isolated and connectors disconnected per procedure, check identified conductors for continuity and unintended connections between them, ground and supply. Distinguish open from short; do not substitute a generic resistance threshold. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1007,20 +1007,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN NR: нарушение сообщения",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Источник сообщения NR и путь его обмена с BS; комплектацию подтвердить. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0166 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Считать NR и BS, сопоставить события. При недоступности NR проверить его питание и соединения; при доступности оценить наличие и достоверность сообщения по документации. Не считать неисправность NR доказанной по записи BS. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "NR CAN: message fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "NR message source and communication path to BS; confirm installed equipment. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0166 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Scan NR and BS and correlate events. If NR is unreachable check its power and connections; if reachable assess the documented message availability and validity. A BS entry alone does not establish NR failure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1040,20 +1040,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN GS: нарушение сообщения",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Блок управления КПП GS и путь обмена с BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0167 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Считать GS и BS, сравнить время ошибок и сохранённые данные. Если GS не отвечает, проверить его питание и сеть; если отвечает, оценить документированное сообщение. Не путать потерю сообщения с механической неисправностью КПП. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "GS CAN: message fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Transmission controller GS and communication path to BS. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0167 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Scan GS and BS and compare event times and recorded data. If GS is unreachable, check its supply and network; otherwise assess the documented message. Do not confuse message loss with mechanical gearbox failure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1073,20 +1073,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN FR: нарушение сообщения",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Источник сообщения FR и его путь обмена с BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0168 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сопоставить отчёты FR и BS, проверить наличие сопутствующих общих ошибок питания или CAN. При недоступности FR проверить питание и разъём, затем ветвь сети. Не заменять FR только по этому коду. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "FR CAN: message fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "FR message source and communication path to BS. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0168 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Correlate FR and BS reports and shared power or CAN faults. If FR is unreachable inspect supply and connector, then network branch. Do not replace FR solely from this code. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1106,20 +1106,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN INS: нарушение сообщения",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Комбинация приборов INS и путь обмена с BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0169 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сравнить доступность INS и BS, время появления предупреждений и сетевые ошибки. Если INS отвечает, проверить документированное сообщение; при недоступности — питание и соединения. Индикация сама по себе не доказывает неисправность панели. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "INS CAN: message fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "INS instrument cluster and communication path to BS. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0169 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare INS and BS reachability, warning timestamps and network faults. If INS responds, check documented message; if unreachable check power and connections. Displayed warning alone does not prove cluster failure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1139,20 +1139,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN ретардера: нарушение сообщения",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Источник сообщений ретардера при его наличии и путь обмена с BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0170 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Подтвердить наличие и исполнение ретардера. Сохранить отчёты BS и доступного блока ретардера, сопоставить связь и питание. Проверить документированное сообщение; не активировать ретардер для поиска по этой карточке. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Retarder CAN: message fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Retarder message source if fitted and communication path to BS. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0170 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Confirm retarder fitment and variant. Save BS and available retarder reports, correlate communication and supply. Check documented message; do not actuate retarder based on this card. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-vehicle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1172,20 +1172,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN прицепа: нарушение связи",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Интерфейс связи тягача с EBS прицепа, кабель и соединители при наличии. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0260 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сохранить отчёты тягача и прицепа, уточнить наличие и тип EBS. Осмотреть кабель и соединители, проверить предусмотренное питание прицепа по схеме. Разделить отсутствие питания и потерю обмена; не считать неисправность блока прицепа установленной. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Trailer CAN: communication fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Tractor-to-trailer EBS communication interface, cable and connectors if fitted. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0260 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Save tractor and trailer reports, confirm EBS fitment and type. Inspect cable and connectors and check specified trailer supply using drawing. Distinguish loss of power from loss of communication; do not assume trailer ECU failure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1205,20 +1205,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN прицепа: обрыв",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Линия связи тягача и прицепа; разъёмы и участки кабеля по исполнению. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0263 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сопоставить 0260/0275/0276. При безопасном отключении питания и разъединении соединителей проверить целостность идентифицированных жил по схеме, отдельно участки кабеля тягача и прицепа. Не перемыкать контакты. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Trailer CAN: open circuit",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Tractor-trailer communication line; connectors and cable sections per variant. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0263 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare 0260/0275/0276. With power safely isolated and connectors disconnected, check identified conductor continuity using drawing, separating tractor and trailer cable sections. Do not bridge pins. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1238,20 +1238,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN-H прицепа: неисправность",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "CAN-H интерфейса прицепа; конкретный контакт и топологию подтвердить по исполнению. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0275 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Проверить CAN-H по схеме, сопоставить с 0276 и 0263. Осмотреть контакты и жгут; при обесточивании проверить целостность и непредусмотренную связь с CAN-L, массой или питанием. Код не уточняет тип дефекта. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Trailer CAN-H: fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Trailer interface CAN-H; confirm terminal and topology from variant documentation. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0275 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Check CAN-H using drawing and compare 0276 and 0263. Inspect terminals and harness; with power isolated check continuity and unintended contact with CAN-L, ground or supply. Code does not specify fault type. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1271,20 +1271,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN-L прицепа: неисправность",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "CAN-L интерфейса прицепа; конкретный контакт и топологию подтвердить по исполнению. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0276 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Проверить CAN-L по схеме, сопоставить с 0275 и 0263. Осмотреть контакты и жгут; при обесточивании проверить целостность и непредусмотренную связь с CAN-H, массой или питанием. Не считать CAN-L массой. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Trailer CAN-L: fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Trailer interface CAN-L; confirm terminal and topology from variant documentation. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0276 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Check CAN-L using drawing and compare 0275 and 0263. Inspect terminals and harness; with power isolated check continuity and unintended contact with CAN-H, ground or supply. CAN-L is not ground. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-trailer-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1304,20 +1304,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN тормозной системы: неисправность",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Функциональная сеть тормозной системы и подключённые к ней узлы по исполнению. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0300 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сопоставить 0360/0363 и ошибки отдельных узлов тормозов; определить доступность каждого предусмотренного узла. Проверить питание и общие соединения по схеме, затем отдельные ветви. Не приписывать конкретному модулятору без подтверждения. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-brake-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake system CAN: fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake system functional network and attached devices as fitted. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0300 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare 0360/0363 and individual brake-node faults; identify reachability of each specified node. Check power and common connections using drawing, then individual branches. Do not assign fault to a particular modulator without confirmation. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-brake-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1337,20 +1337,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN тормозной системы: неисправность",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Сеть тормозной системы BS; отличие от общей CAN автомобиля и связи прицепа определить по схеме. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0360 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сравнить статус 0360 с 0300/0363 и отчётами связанных узлов. Проверить общие источники питания, соединения и ветвь недоступного узла. Не считать коды 0300 и 0360 взаимозаменяемыми без OEM. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-brake-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake system CAN: fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "BS brake network; distinguish vehicle CAN and trailer link using drawing. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0360 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare 0360 status with 0300/0363 and related node reports. Check common supply, connections and branch of unreachable node. Do not treat 0300 and 0360 as aliases without OEM evidence. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-brake-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1370,20 +1370,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN тормозной системы: обрыв",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Идентифицированная по схеме ветвь CAN тормозной системы BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 0363 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. При отключённом питании и штатном разъединении проверить непрерывность обеих жил и подтверждённых соединений; отделить общий участок от отдельной ветви. Проверить терминалы и кабель на повреждение. Не ставить перемычки или дополнительные терминаторы наугад. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-brake-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake system CAN: open circuit",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake-system CAN branch identified from the appropriate drawing. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 0363 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. With power isolated and connectors disconnected per procedure check continuity of both conductors and verified junctions; distinguish common section from individual branch. Inspect terminals and cable. Do not install arbitrary jumpers or terminators. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-can-brake-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1403,20 +1403,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клемма 15: высокое напряжение",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Коммутируемая ветвь питания клеммы 15 до BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1001 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сопоставить событие с зажиганием, зарядкой и внешним источником. Проверить напряжение на разрешённых точках по OEM и сравнить с другими ЭБУ; если отклонение общее, проверить систему зарядки. Не отсоединять АКБ при работающем двигателе. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Terminal 15: high voltage",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Switched terminal 15 supply branch to BS. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1001 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Correlate event with ignition, charging and external supply. Measure at approved OEM points and compare other ECUs; if common, check charging system. Do not disconnect batteries while engine runs. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1436,20 +1436,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клеммы 15/30a/30b: низкое напряжение или плохой контакт",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Ветви питания 15, 30a и 30b и обратные цепи BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1002 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сопоставить 1102/1202/1302 и момент пуска. Проверить источник, затем каждую ветвь отдельно и падение напряжения в разрешённых условиях. Не считать код подтверждением отказа всех ветвей; не объединять их перемычкой. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Terminals 15/30a/30b: low voltage or poor contact",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "BS supply branches 15, 30a and 30b and returns. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1002 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare 1102/1202/1302 and cranking event. Check source, then each branch separately and voltage drop under approved conditions. Code does not prove all branches failed; do not bridge them. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1601,20 +1601,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клемма 30a: низкое напряжение или плохой контакт",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Ветвь постоянного питания 30a BS: защита, соединения и жгут по исполнению. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1102 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сравнить 1103 и 1202; проверить источник, падение напряжения на ветви 30a и обратной цепи в разрешённых условиях. Проверить контакт защиты и разъёма, не подменять 30a ветвью 30b. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Terminal 30a: low voltage or poor contact",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "BS permanent supply branch 30a: protection, connectors and harness per variant. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1102 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare 1103 and 1202; check source and voltage drop on 30a and return under approved conditions. Inspect protection and connector contact; do not substitute 30b for 30a. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1634,20 +1634,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клемма 30a: обрыв",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Идентифицированная ветвь постоянного питания 30a BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1103 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сохранить сопутствующие ошибки. Проверить защиту и соединения ветви 30a, при обесточивании — целостность по схеме. Не увеличивать номинал защиты и не ставить перемычки; 30b проверить отдельно. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Terminal 30a: open circuit",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Identified BS permanent supply branch 30a. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1103 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Save companion faults. Inspect 30a protection and connections, then continuity with power isolated using drawing. Do not increase protection rating or bridge; check 30b separately. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1667,20 +1667,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клемма 30b: низкое напряжение или плохой контакт",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Ветвь постоянного питания 30b BS: защита, соединения и жгут по исполнению. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1202 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сравнить 1203 и 1102; проверить источник, падение напряжения на ветви 30b и обратной цепи в разрешённых условиях. Осмотреть контакт защиты и разъёма; не подменять ветвью 30a. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Terminal 30b: low voltage or poor contact",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "BS permanent supply branch 30b: protection, connectors and harness per variant. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1202 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare 1203 and 1102; check source and voltage drop on 30b and return under approved conditions. Inspect protection and connector contact; do not substitute 30a. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1700,20 +1700,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клемма 30b: обрыв",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Идентифицированная ветвь постоянного питания 30b BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1203 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Проверить защиту, соединения и целостность ветви 30b при безопасном отключении питания по OEM. Сопоставить с 1103; не объединять ветви, не увеличивать номинал защиты. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Terminal 30b: open circuit",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Identified BS permanent supply branch 30b. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1203 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Check 30b protection, connections and continuity with power safely isolated per OEM. Compare 1103; do not combine branches or increase protection rating. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1733,20 +1733,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клемма 15: низкое напряжение или плохой контакт",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Коммутируемая ветвь 15 и её соединения до BS. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1302 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Сравнить время события с включением зажигания, 1002 и ошибками постоянного питания. Проверить цепь 15 по схеме и падение напряжения в разрешённых условиях; отличить её от 30a/30b. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Terminal 15: low voltage or poor contact",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Switched terminal 15 branch and connections to BS. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1302 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Compare event with ignition switching, 1002 and permanent supply faults. Check terminal 15 branch and voltage drop under approved conditions; distinguish from 30a/30b. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1766,20 +1766,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Цепь питания датчика 24 В: КЗ на массу",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Указанная архивом 24-вольтовая питающая ветвь датчика BS; конкретный датчик не установлен. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1404 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Идентифицировать питающую ветвь и её потребителей по схеме. При отключённом питании и штатном разъединении проверить непредусмотренный контакт с массой, отделить жгут от потребителя. Не подавать внешние 24 В на датчик: код не подтверждает допустимое испытательное напряжение. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "24 V sensor supply circuit: short to ground",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Sensor supply branch identified as 24 V in archive; actual sensor not established. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1404 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Identify supply branch and consumers using drawing. With power isolated and connectors disconnected check unintended ground contact, separate harness from load. Do not apply external 24 V to sensor; code does not establish test voltage. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1799,20 +1799,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Цепь питания датчика 24 В: КЗ на плюс",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Указанная архивом 24-вольтовая питающая ветвь датчика BS и соседние цепи питания. Функциональный ориентир, точное расположение, контакты и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт всех ЭБУ, статус 1405 и условия события. Зафиксировать автомобиль и безопасно изолировать энергию перед проверкой цепей по OEM. Определить ветвь и потребителей по схеме. При отключённом питании проверить непредусмотренную связь с соседней питающей цепью и повреждение изоляции. Не подавать внешний плюс на датчик или ЭБУ; код не устанавливает испытательное напряжение. После устранения подтверждённой причины повторно считать ошибки; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема и не распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "24 V sensor supply circuit: short to positive",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Sensor supply branch identified as 24 V in archive and adjacent supply circuits. Functional guide only; exact mounting, terminals and conductors unconfirmed.",
+          "checks": "Save full ECU scan, 1405 status and event conditions. Secure vehicle and safely isolate energy before circuit testing per OEM. Identify branch and loads using drawing. With power isolated check unintended contact with adjacent supply and insulation damage. Do not apply external positive voltage to sensor or ECU; code does not establish test voltage. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-power-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
