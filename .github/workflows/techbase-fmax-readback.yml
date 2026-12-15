@@ -9,6 +9,11 @@ on:
       - 'e2e/techbase-exact-material-version-20261214.mjs'
       - 'web/src/screens/techbase.tsx'
       - 'web/src/screens/techMaterial*.tsx'
+# Only an obsolete run of this workflow on the same PR can be cancelled.
+concurrency:
+  group: techbase-readback-${{ github.workflow }}-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
