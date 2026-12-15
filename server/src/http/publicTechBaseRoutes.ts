@@ -1,6 +1,18 @@
 import { techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
 import { notFound, type Ctx, type Router } from './router.ts';
 
+// Opt in each original graphic separately: a default master illustration
+// never becomes public just because the text is in the pilot.
+const publicActrosSketches: Readonly<Record<string,string>> = Object.freeze({
+  'mercedes-actros-mp4-powershift-a5-tcm':'actros-963-715-a5',
+  'mercedes-actros-mp4-powershift-y900-positioner':'actros-963-715-y900',
+  'mercedes-actros-mp4-powershift-b505-oil-temperature':'actros-963-715-b505',
+  'mercedes-actros-mp4-ebs-front-wheel-speed':'actros-963-ebs-front',
+  'mercedes-actros-mp4-ebs-rear-wheel-speed':'actros-963-ebs-rear',
+  'mercedes-actros-mp4-ebs-front-axle-modulator':'actros-963-ebs-front-modulator',
+  'mercedes-actros-mp4-ebs-rear-axle-modulator':'actros-963-ebs-rear-modulator',
+});
+
 type PublicRelease = { id: string; version: 'r1'; codes: readonly string[]; searchAs: readonly string[]; illustrationLabel: string; editionWarning?: string };
 
 // A public release is separate from master-catalog approval and opts in an
@@ -36,6 +48,8 @@ function publicCard(release: PublicRelease) {
   const card = techBaseIllustratedVersionForRoles(['master'], 'master', release.id, release.version);
   if (!card || card.illustratedMaterial.status !== 'approved' || !card.illustratedMaterial.notes) return null;
   const { purpose, placement, checks } = card.illustratedMaterial.notes;
+  const approvedSketch = publicActrosSketches[release.id];
+  const sketch = card.illustratedMaterial.placementSketch;
   return {
     id: release.id, version: release.version, title: card.title, make: card.vehicleMake,
     models: card.models, yearFrom: card.modelYearFrom, yearTo: card.modelYearTo,
@@ -44,6 +58,7 @@ function publicCard(release: PublicRelease) {
     description: purpose, location: placement, firstChecks: checks,
     illustrationLabel: release.illustrationLabel,
     diagram: [...card.illustratedMaterial.path],
+    ...(release.version === 'r1' && approvedSketch && sketch === approvedSketch ? { placementSketch: sketch } : {}),
   };
 }
 
