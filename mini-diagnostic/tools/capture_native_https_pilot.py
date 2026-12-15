@@ -1,0 +1,193 @@
+"""Exact Mini server-card UI on a disposable Android emulator, never a phone."""
+import json
+import os
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from capture_android_ui import adb, back, bounds, hierarchy, point, save, wait_for
+
+PACKAGE = "ru.traksos.minidiagnostic"
+COMPONENT = PACKAGE + "/.MainActivity"
+
+def owns_visible_home(root):
+    return any(n.get("package")==PACKAGE and point(n) and
+               "Войти" in (n.get("text"),n.get("content-desc")) for n in root.iter("node"))
+
+def app_has_focus():
+    raw=adb("shell","dumpsys","window","windows",timeout=10).decode(errors="replace")
+    return any("mCurrentFocus" in line and PACKAGE+"/" in line for line in raw.splitlines())
+
+def await_fresh_home(timeout=80):
+    """No tap or swipe on a launcher, a null root, or another application."""
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        try:
+            if app_has_focus():
+                root,_=hierarchy()
+                if owns_visible_home(root):
+                    return
+        except (subprocess.SubprocessError,ET.ParseError):
+            pass
+        time.sleep(1)
+    raise RuntimeError("Pilot Mini did not expose its own interactive start window")
+
+def startup(evidence):
+    adb("shell","input","keyevent","KEYCODE_WAKEUP")
+    adb("shell","wm","dismiss-keyguard")
+    adb("shell","am","force-stop",PACKAGE)
+    errors=[]
+    for attempt in range(2):
+        try:
+            out=adb("shell","am","start","-W","-n",COMPONENT,timeout=45).decode(errors="replace")
+            if "Status: ok" not in out:
+                raise RuntimeError("Activity manager did not report a successful Mini launch")
+            await_fresh_home(timeout=48 if attempt==0 else 35)
+            return
+        except (subprocess.SubprocessError,RuntimeError) as err:
+            errors.append(type(err).__name__)
+    # This point is before the account key is typed. Export only a bounded crash
+    # buffer and the focused component, never host files or subscription values.
+    lines=["Launch errors: "+", ".join(errors)]
+    for cmd in (("shell","dumpsys","window","windows"),("logcat","-b","crash","-d","-t","70")):
+        try:
+            text=adb(*cmd,timeout=10).decode(errors="replace")
+            if cmd[0]=="shell":
+                text="\n".join(line for line in text.splitlines() if "mCurrentFocus" in line or "mFocusedApp" in line)
+            lines.append(text[-12000:])
+        except subprocess.SubprocessError:
+            lines.append("Unavailable emulator diagnostic")
+    (evidence/"startup-diagnostics.txt").write_text("\n".join(lines))
+    raw=adb("exec-out","screencap","-p",timeout=10)
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        (evidence/"startup-window.png").write_bytes(raw)
+    raise RuntimeError("Pilot Mini did not expose a fresh home; see startup diagnostics")
+
+def locate(value, check=False):
+    for direction in (0, 1, -1):
+        for _ in range(1 if not direction else 8):
+            try:
+                root, _ = hierarchy()
+            except (subprocess.SubprocessError,ET.ParseError):
+                time.sleep(.8)
+                continue
+            for node in root.iter("node"):
+                if node.get("package")!=PACKAGE:
+                    continue
+                text = node.get("text", "")
+                desc = node.get("content-desc", "")
+                pos = point(node)
+                if value in (text, desc) and pos is not None:
+                    if check:
+                        parent = {child: p for p in root.iter("node") for child in p}
+                        while node is not None and node.get("checkable") != "true":
+                            hits = [n for n in node.iter("node") if n.get("checkable") == "true" and point(n)]
+                            if len(hits) == 1:
+                                node = hits[0]
+                                break
+                            node = parent.get(node)
+                        if node is None or point(node) is None:
+                            raise RuntimeError("Cannot locate the visible PowerShift confirmation")
+                        pos = point(node)
+                    return pos
+            if direction:
+                ports=[bounds(n) for n in root.iter("node") if n.get("package")==PACKAGE and n.get("scrollable")=="true"]
+                ports=[box for box in ports if box is not None]
+                if not ports:
+                    time.sleep(.5)
+                    continue
+                left,top,right,bottom=max(ports,key=lambda b:(b[2]-b[0])*(b[3]-b[1]))
+                cx=(left+right)//2
+                upper,lower=top+(bottom-top)*3//10,top+(bottom-top)*7//10
+                y1,y2=(lower,upper) if direction==1 else (upper,lower)
+                adb("shell", "input", "swipe", str(cx), str(y1), str(cx), str(y2), "580")
+                time.sleep(.35)
+    raise RuntimeError(f"Exact pilot control not visible: {value}")
+
+def tap(value, check=False):
+    adb("shell", "input", "tap", *map(str, locate(value,check)))
+
+def field(text, label):
+    tap(label)
+    adb("shell", "input", "keycombination", "113", "29")
+    adb("shell", "input", "text", text.replace(" ", "%s"))
+    back()
+
+def account(key,evidence):
+    startup(evidence)
+    tap("Войти")
+    tap("Ключ подписки")
+    if not re.fullmatch(r"[a-f0-9]{64}",key):
+        raise RuntimeError("Fixture key format")
+    # Avoid recording the entered secret in hierarchy/screenshot evidence.
+    try:
+        adb("shell", "input", "text", key)
+    except Exception:
+        raise RuntimeError("Could not enter the ephemeral fixture key") from None
+    back()
+    tap("Войти по ключу")
+    wait_for("Кабинет подключён")
+    back()
+
+def reader():
+    for label in ("Справочники","По машине","Тягач / грузовик","Mercedes-Benz","Actros 4","Подробности кода из ТехБазы"):
+        tap(label)
+    wait_for("Код в общей ТехБазе")
+
+def main():
+    devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
+    if len(devices)!=1 or len(devices[0])<2 or devices[0][1]!="device" or not devices[0][0].startswith("emulator-"):
+        raise RuntimeError("A fresh dedicated emulator is required")
+    root=Path(os.environ["QA_MINI_NATIVE_DIR"])
+    (root/"evidence").mkdir(exist_ok=True)
+    evidence=root/"evidence"
+    keys=json.loads((root/"keys.json").read_text())
+    try:
+        adb("shell","wm","size","1080x2340")
+        adb("shell","wm","density","480")
+        adb("shell","settings","put","system","font_scale","1.0")
+        account(keys["master"],evidence)
+        reader()
+        tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
+        for token,label in (("A5","A5 · управление КПП"),("Y900","Y900 · исполнительный узел"),("B505","B505 · температура масла")):
+            tap(label)
+            locate("Версия r1")
+            save(evidence,"master-"+token,"Версия r1","Иллюстрация из ТехБазы")
+            if token=="B505":
+                locate("Подтверждённые характеристики")
+                save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
+        field("Actros  MP4","Модель из ТехБазы")
+        field("A16","ЭБУ, например A16")
+        field("40F0E3","Точный код")
+        tap("Загрузить из ТехБазы")
+        locate("Версия r1")
+        save(evidence,"master-fault-exact","Версия r1","Иллюстрация из ТехБазы")
+        field("A99","ЭБУ, например A16")
+        tap("Загрузить из ТехБазы")
+        wait_for("Для выбранного запроса подробная карточка недоступна")
+        save(evidence,"master-fault-wrong-ecu","Для выбранного запроса подробная карточка недоступна",forbidden=("Иллюстрация из ТехБазы",))
+        adb("shell","pm","clear",PACKAGE)
+        account(keys["driver"],evidence)
+        reader()
+        tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
+        tap("A5 · управление КПП")
+        wait_for("Проверьте доступ мастера и действующую подписку")
+        save(evidence,"driver-refused","Проверьте доступ мастера и действующую подписку",forbidden=("Иллюстрация из ТехБазы",))
+        requests=json.loads((root/"requests.json").read_text())
+        def has(role,status,suffix):
+            return any(x["role"]==role and x["status"]==status and x["route"].endswith(suffix) for x in requests)
+        for id in ("a5-tcm","y900-positioner","b505-oil-temperature"):
+            assert has("master",200,id+"/r1") and has("master",200,id+"/r1/illustration")
+        assert has("master",200,"/fault") and has("master",404,"/fault") and has("driver",403,"a5-tcm/r1")
+        assert has("master",200,"/subscription") and has("driver",200,"/subscription")
+        (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
+    finally:
+        try:
+            adb("reverse","--remove","tcp:18443")
+        except subprocess.SubprocessError:
+            pass
+        adb("shell","pm","clear",PACKAGE)
+
+if __name__=="__main__":
+    main()

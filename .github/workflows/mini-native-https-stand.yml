@@ -1,0 +1,128 @@
+name: Mini — Android HTTPS test stand
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mini-native-https-stand.yml'
+      - 'server/test/miniNativeHttpsStand.mjs'
+      - 'mini-diagnostic/tools/*native_https*'
+      - 'mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniSharedTechBase*.kt'
+permissions:
+  contents: read
+concurrency:
+  group: mini-https-stand-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  native-https:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_mini_native_stand
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_mini_native_stand"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_mini_native_stand
+      MINI_SUBSCRIPTIONS_ENABLED: 'true'
+      MINI_TECHBASE_MATERIAL_PILOT_ENABLED: 'true'
+      MINI_TECHBASE_SHARED_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+          cache-disabled: true
+      - name: Create per-run root CA and debug-only Android trust
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QA_MINI_NATIVE_DIR="$RUNNER_TEMP/mini-native"
+          echo "QA_MINI_NATIVE_DIR=$QA_MINI_NATIVE_DIR" >> "$GITHUB_ENV"
+          bash mini-diagnostic/tools/make_native_https_fixture_ca.sh
+          debug=mini-diagnostic/app/src/debug
+          test ! -e "$debug/AndroidManifest.xml"
+          mkdir -p "$debug/res/raw" "$debug/res/xml"
+          cp "$QA_MINI_NATIVE_DIR/ca.crt" "$debug/res/raw/mini_fixture_ca.crt"
+          cat > "$debug/AndroidManifest.xml" <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:networkSecurityConfig="@xml/mini_fixture_network" />
+          </manifest>
+          XML
+          cat > "$debug/res/xml/mini_fixture_network.xml" <<'XML'
+          <network-security-config>
+            <domain-config cleartextTrafficPermitted="false">
+              <domain>127.0.0.1</domain>
+              <trust-anchors><certificates src="@raw/mini_fixture_ca" /></trust-anchors>
+            </domain-config>
+          </network-security-config>
+          XML
+      - run: npm install --include=dev --no-audit --no-fund
+      - name: Build SVG assets from the shared site catalogue
+        run: node --input-type=module -e "import {buildMiniTechBaseIllustrations} from './web/buildMiniTechBaseIllustrations.mjs'; await buildMiniTechBaseIllustrations()"
+      - name: Build the pilot debug variant only
+        working-directory: mini-diagnostic
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TRAKSOS_MINI_API_URL=https://127.0.0.1:18443
+          export TRAKSOS_MINI_PILOT_BUILD=true TRAKSOS_MINI_VERSION_CODE=9998 TRAKSOS_MINI_VERSION_NAME=0.0-ci-stand
+          export TRAKSOS_MINI_KEYSTORE="$QA_MINI_NATIVE_DIR/build-only.jks"
+          export TRAKSOS_MINI_STORE_PASSWORD=disposable-ci TRAKSOS_MINI_KEY_PASSWORD=disposable-ci TRAKSOS_MINI_KEY_ALIAS=fixture
+          keytool -genkeypair -storetype JKS -keystore "$TRAKSOS_MINI_KEYSTORE" -storepass "$TRAKSOS_MINI_STORE_PASSWORD" -keypass "$TRAKSOS_MINI_KEY_PASSWORD" -alias fixture -dname CN=Disposable -keyalg RSA -validity 1
+          gradle --no-daemon :app:assembleDebug
+      - name: Test startup and fresh viewport guards
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s mini-diagnostic/tools -p "test_capture*.py"
+      - name: Run Mini over HTTPS on a dedicated Android 35 emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          tools="$(dirname "$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)")"
+          test -x "$tools/sdkmanager"
+          export PATH="$tools:$sdk/platform-tools:$sdk/emulator:$PATH"
+          export ANDROID_USER_HOME="$QA_MINI_NATIVE_DIR/android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME" ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          unset ANDROID_SDK_HOME
+          mkdir -p "$ANDROID_AVD_HOME" "$QA_MINI_NATIVE_DIR/evidence"
+          sdkmanager --sdk_root="$sdk" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          printf 'no\n' | avdmanager create avd --force --name mini_native --path "$ANDROID_AVD_HOME/mini_native.avd" --package 'system-images;android-35;google_apis;x86_64'
+          node --import tsx server/test/miniNativeHttpsStand.mjs >"$QA_MINI_NATIVE_DIR/fixture.log" 2>&1 &
+          fixture=$!
+          emulator -avd mini_native -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on >"$QA_MINI_NATIVE_DIR/emulator.log" 2>&1 &
+          emu=$!
+          trap 'kill "$fixture" "$emu" 2>/dev/null || true; wait "$fixture" "$emu" 2>/dev/null || true; rm -f "$QA_MINI_NATIVE_DIR/keys.json" "$QA_MINI_NATIVE_DIR/ca.key" "$QA_MINI_NATIVE_DIR/leaf.key" "$QA_MINI_NATIVE_DIR/build-only.jks"' EXIT
+          deadline=$((SECONDS+420))
+          until [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ] && [ -s "$QA_MINI_NATIVE_DIR/keys.json" ]; do
+            kill -0 "$emu" "$fixture"
+            ((SECONDS<deadline))
+            sleep 3
+          done
+          adb shell input keyevent 82
+          adb reverse tcp:18443 tcp:18443
+          adb install mini-diagnostic/app/build/outputs/apk/debug/app-debug.apk
+          python3 mini-diagnostic/tools/capture_native_https_pilot.py
+      - name: Preserve only redacted UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-native-https-stand-ui
+          path: ${{ runner.temp }}/mini-native/evidence/
+          if-no-files-found: warn
+          retention-days: 7
