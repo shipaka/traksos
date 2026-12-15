@@ -70,6 +70,20 @@ export function createMiniPilotArtifactReader(root?:string){
 }
 const readDefault=createMiniPilotArtifactReader(process.env.MINI_PILOT_RELEASE_DIR);
 export const currentMiniPilotArtifact=readDefault;
+// Only a single byte range is supported. Ignore malformed/unknown and multipart
+// Range fields; distinguish valid but unsatisfiable requests from ignored fields.
+function miniByteRange(header:string|undefined,size:number):[number,number]|null|undefined {
+  const match=header?.match(/^bytes=(\d*)-(\d*)$/i);
+  if(!match||(!match[1]&&!match[2]))return undefined;
+  if(!match[1]){
+    const suffix=Number(match[2]);
+    return suffix===0?null:[Math.max(0,size-suffix),size-1];
+  }
+  const start=Number(match[1]),end=match[2]?Number(match[2]):Infinity;
+  if(end<start)return undefined;
+  if(start>=size)return null;
+  return [start,Math.min(end,size-1)];
+}
 export async function serveMiniPilotDownload(req:IncomingMessage,res:ServerResponse,sandbox:boolean,
   read=readDefault){
   const path=(req.url??'').split('?')[0];
@@ -81,8 +95,24 @@ export async function serveMiniPilotDownload(req:IncomingMessage,res:ServerRespo
     res.writeHead(404,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
     res.end(method==='HEAD'?undefined:'Not found');return;
   }
-  res.writeHead(200,{'content-type':'application/vnd.android.package-archive','content-length':artifact.metadata.size,
+  const size=artifact.metadata.size;
+  const etag='"'+artifact.metadata.sha256+'"';
+  const headers={'content-type':'application/vnd.android.package-archive',
     'content-disposition':'attachment; filename="traksos-mini.apk"','cache-control':'public, max-age=86400, immutable',
-    'x-content-type-options':'nosniff','etag':'"'+artifact.metadata.sha256+'"'});
+    'x-content-type-options':'nosniff','etag':etag,'accept-ranges':'bytes'};
+  // No Last-Modified validator is advertised; dates/weak tags are not matches.
+  const ifRange=req.headers['if-range'];
+  const range=method==='GET'&&(ifRange===undefined||ifRange===etag)
+    ? miniByteRange(req.headers.range,size):undefined;
+  if(range===null){
+    res.writeHead(416,{...headers,'cache-control':'no-store','content-range':'bytes */'+size,'content-length':0});
+    res.end();return;
+  }
+  if(range){
+    const [start,end]=range;
+    res.writeHead(206,{...headers,'content-range':'bytes '+start+'-'+end+'/'+size,'content-length':end-start+1});
+    res.end(artifact.bytes.subarray(start,end+1));return;
+  }
+  res.writeHead(200,{...headers,'content-length':size});
   res.end(method==='HEAD'?undefined:artifact.bytes);
 }
