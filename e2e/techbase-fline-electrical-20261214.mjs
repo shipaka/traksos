@@ -34,6 +34,8 @@ try{
  assert.equal(found.length,32);
  for(const c of found){
   assert.equal(c.url,undefined);
+  assert.deepEqual(c.catalogDesignation?.keys,materials.get(c.id).materialParameters.rows.map(row=>row.label));
+  assert.equal(c.materialParameters,undefined);
   assert.equal(c.source,'Документация производителя');
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
   assert.equal((await t.api('GET',dir+'/materials/'+c.id+'/r2?audience=master',undefined,master.token)).status,404);
@@ -69,13 +71,60 @@ try{
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
-    await form.getByLabel('Марка техники').fill('Ford Trucks');
+    await form.getByLabel('Марка техники').fill(w===390?'Форд':w===320?'Ford':'Ford Trucks');
     if(c===selected[0]){
       await form.getByLabel('Модель',{exact:true}).fill('F-MAX');
       await p.getByRole('heading',{name:'Материалы',exact:true}).waitFor();
       assert.equal(await p.getByRole('heading',{name:/^F-LINE ·/}).count(),0,'F-LINE cannot appear for F-MAX');
     }
     await form.getByLabel('Модель',{exact:true}).fill('F-LINE');
+    if(c===selected[0]){
+      const query=form.getByLabel('Название, модель или система');
+      const results=p.locator('article.techbase-document');
+      const small=p.getByRole('link',{name:/Открыть иллюстрацию: .*Мотор стеклоочистителей/});
+      const large=p.getByRole('link',{name:/Открыть иллюстрацию: .*Компоненты кондиционера/});
+      for(const terms of ['F19','F 19','f-19','Ford Trucks F‑LINE F19','Форд F-LINE F19','F-LINE: F19']){
+        await query.fill(terms);
+        const exactGroup=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:/^Предохранители кабины и освещения/})});
+        await exactGroup.waitFor({state:'visible'});
+        if(await exactGroup.getAttribute('open')===null)await exactGroup.locator(':scope > summary').press('Enter');
+        await small.waitFor();await large.waitFor();
+        assert.equal(await results.count(),2,'F19 matches exactly two blocks');
+        assert.equal(await results.filter({hasText:'Малый блок · F19 · 20 А'}).getByRole('link').getAttribute('href'),
+          '#/techbase/master/material/ford-fline-electrical-wiper-motor/r1');
+        assert.equal(await results.filter({hasText:'Большой блок · F19 · 5 А'}).getByRole('link').getAttribute('href'),
+          '#/techbase/master/material/ford-fline-electrical-air-conditioner-control/r1');
+      }
+      await large.press('Enter');
+      const figure=p.getByRole('figure');await figure.waitFor();
+      assert.equal(await figure.locator('svg[data-fline-board]').getAttribute('data-fline-board'),'large');
+      await p.goBack({waitUntil:'domcontentloaded'});await large.waitFor();
+      await p.waitForFunction(()=>document.activeElement?.getAttribute('data-list-material')==='ford-fline-electrical-air-conditioner-control');
+      assert.equal(await query.inputValue(),'F-LINE: F19');
+      assert.equal(await form.getByLabel('Модель',{exact:true}).inputValue(),'F-LINE');
+      assert.equal(await form.getByLabel('Марка техники').inputValue(),w===390?'Форд':w===320?'Ford':'Ford Trucks');
+      await small.press('Enter');await figure.waitFor();
+      assert.equal(await figure.locator('svg[data-fline-board]').getAttribute('data-fline-board'),'small');
+      await p.goBack({waitUntil:'domcontentloaded'});await small.waitFor();
+      await query.fill('R22');
+      const relay=p.getByRole('link',{name:/Открыть иллюстрацию: .*Реле тройных габаритных огней/});
+      const relayGroup=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:/^Предохранители кабины и освещения/})});
+      await relayGroup.waitFor({state:'visible'});
+      if(await relayGroup.getAttribute('open')===null)await relayGroup.locator(':scope > summary').press('Enter');
+      await relay.waitFor();
+      assert.equal(await results.count(),1);
+      await form.getByLabel('Модель',{exact:true}).fill('F-MAX');
+      await p.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+      assert.equal(await results.count(),0);
+      await form.getByLabel('Модель',{exact:true}).fill('F-LINE');
+      for(const terms of ['F2','F199']){
+        await query.fill(terms);
+        await p.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+        assert.equal(await results.count(),0,'no prefix or word-substring matching of the designation');
+      }
+      await query.clear();
+      console.log('PASS maintenance designations, two F19 blocks, exact return and F-MAX exclusion',w,h);
+    }
     const group=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:/^Предохранители кабины и освещения/})});
     await group.waitFor({state:'visible'});
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');

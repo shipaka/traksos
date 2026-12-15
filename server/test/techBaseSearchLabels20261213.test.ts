@@ -100,3 +100,14 @@ test('printed Actros controller labels accept equivalent aliases, not conflictin
   assert.equal(materialSearchMatches(code,card),true);
  }
 });
+
+test('Ford maintenance search finds a verified code, not a prefix or a cross-brand mention',()=>{
+ const record={title:'F-LINE · мотор стеклоочистителей',system:'Предохранители',source:'OEM',models:['F-LINE'],
+  vehicleMake:'Ford Trucks',catalogDesignation:{keys:['F19']}};
+ for(const value of ['F19','f 19','F‑19','F-LINE: F19','Ford Trucks F‑LINE F19','Ford F-LINE F 19','Форд F-LINE F19'])
+  assert.equal(materialSearchMatches(value,record),true,value);
+ for(const value of ['F1','F199','R19','F-MAX F19','Actros F19','Ford F-LINE F09'])
+  assert.equal(materialSearchMatches(value,record),false,value);
+ assert.equal(materialSearchMatches('F-LINE F19',{...record,vehicleMake:'Other'}),false);
+ assert.equal(materialSearchMatches('F19',{...record,title:'Напоминание F19',catalogDesignation:{keys:['F199']}}),false);
+});

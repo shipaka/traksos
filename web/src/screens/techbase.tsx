@@ -17,6 +17,7 @@ type TechDoc = {
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
+  catalogDesignation?:{block:'small'|'main';label:string;keys:readonly string[]};
   materialStructure?:TechMaterialStructure;
   materialDiagnosticKey?:MaterialDiagnosticKey;
 };
@@ -28,7 +29,7 @@ const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,''
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
   мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',ренотракс:'renault',renaulttrucks:'renault',
-  ивеко:'iveco',камаз:'kamaz',маз:'maz',
+  ивеко:'iveco',камаз:'kamaz',маз:'maz',ford:'fordtrucks',форд:'fordtrucks',фордтракс:'fordtrucks',
 };
 const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
 function sourceAction(d:TechDoc) {
@@ -170,6 +171,11 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
             !['brand','model','component','vin'].includes(d.applicability) ||
             [d.modelYearFrom,d.modelYearTo].some(v=>v!==undefined&&(!Number.isInteger(v)||v<1900||v>2100)) ||
             (d.modelYearFrom!==undefined&&d.modelYearTo!==undefined&&d.modelYearFrom>d.modelYearTo)) return false;
+          const designation=d.catalogDesignation;
+          if(designation!==undefined&&(!designation||!['small','main'].includes(designation.block)||
+            typeof designation.label!=='string'||!designation.label.trim()||designation.label.length>72||
+            !Array.isArray(designation.keys)||designation.keys.length<1||designation.keys.length>8||
+            designation.keys.some(key=>typeof key!=='string'||!/^([FRJ])[0-9]{1,3}$/.test(key))))return false;
           if(d.url===undefined)return d.illustratedRef?.id===d.id&&!!techMaterialPath(audience,d.id,d.illustratedRef.version);
           if(typeof d.url!=='string')return false;
           try { const url=new URL(d.url); return url.protocol==='https:'||url.protocol==='http:'; }
@@ -423,7 +429,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         </label>
         <label className="stack"><b id="techbase-material-search-label">Название, модель или система</b>
           <input className="field" value={query} placeholder="Например, Scania, BPW или EBS" aria-labelledby="techbase-material-search-label" aria-describedby="techbase-material-search-hint" onChange={e=>setQuery(e.target.value)} />
-          <small id="techbase-material-search-hint" className="note">Можно ввести марку техники или производителя агрегата.</small>
+          <small id="techbase-material-search-hint" className="note">Можно ввести марку техники, производителя агрегата или точное обозначение, например Ford F-LINE F19.</small>
         </label>
       </div>
       <p ref={materialRecoveryStatus} id="techbase-material-recovery" role="status" aria-atomic="true" tabIndex={-1} className="note" style={materialRecoveryText?undefined:{position:'absolute'}}>{materialRecoveryText}</p>
@@ -468,6 +474,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
         <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.url?(d.language+' · '+(d.access==='portal'?'Портал':'Открытый источник')):d.source}</span></div>
         <h3>{d.title}</h3>
+        {d.catalogDesignation&&<p className="note">{d.catalogDesignation.block==='small'?'Малый блок':'Большой блок'} · {d.catalogDesignation.label}</p>}
         {unknownIds.has(d.id)&&<p className="note" data-year-applicability="unconfirmed"><strong>Применимость к {selectedYear} году не подтверждена.</strong> Сверьте маркировку и комплектацию.</p>}
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
