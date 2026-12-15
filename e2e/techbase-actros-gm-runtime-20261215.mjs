@@ -88,7 +88,16 @@ try{
     if(c===selected[0]){
       await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
       const options=p.locator('.techbase-tree-options');
-      await options.getByRole('button',{name:c.system,exact:true}).click();
+      await options.getByRole('button').first().waitFor();
+      const systemButton=options.getByRole('button',{name:c.system,exact:true});
+      const nextPage=p.locator('.techbase-tree-pages').getByRole('button',{name:'Следующая',exact:true});
+      while(await systemButton.count()===0&&await nextPage.count()>0&&await nextPage.isEnabled()){
+        const counter=p.locator('.techbase-tree-pages').getByRole('status');
+        const before=(await counter.innerText()).trim();
+        await nextPage.click();
+        await counter.getByText(before,{exact:true}).waitFor({state:'hidden'});
+      }
+      await systemButton.click();
       await options.getByRole('button',{name:'Базовый модуль GM',exact:true}).click();
       await options.getByRole('button',{name:c.materialStructure.component.label,exact:true}).click();
       await options.getByRole('button',{name:'Диагностика',exact:true}).click();
