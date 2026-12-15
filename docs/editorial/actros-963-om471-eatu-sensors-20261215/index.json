@@ -1,0 +1,560 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-OM471-EATU-SENSORS-20261215",
+  "cards": [
+    {
+      "id": "mb-963-om471-eatu-b37",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B37 — давление выхлопа в зоне DOC",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Датчик давления; точка отбора не установлена: печ. 74 указывает перед DOC, печ. 216 — после DOC.",
+      "symptoms": [
+        "Показания давления недостоверны, диагностика загрузки фильтра затруднена."
+      ],
+      "diagnostic_check": "Сохранить DTC и параметры B37/B38. Проверить по VIN заводскую схему отбора давления; на остывшем выпуске осмотреть доступные трубки, если предусмотрены. Не рассчитывать перепад DPF, пока не установлено, где именно отбирается давление B37.",
+      "characteristics": {
+        "reference_values": "Точное положение, диапазон и пины не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-doc",
+        "mb-963-om471-fuel-eatu-dpf"
+      ],
+      "illustration": "b37.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          74,
+          216
+        ],
+        "html_pages": [
+          77,
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=77",
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-b38",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B38 — давление после DPF",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Контроль давления газа на выходной стороне сажевого фильтра; место корпуса датчика не установлено.",
+      "symptoms": [
+        "Неправдоподобное давление на выходе DPF."
+      ],
+      "diagnostic_check": "Сравнить параметр с другими показаниями при одинаковых условиях; проверить единицы и тип давления, затем доступную цепь и канал отбора по WIS. Не заменять DPF по одному показанию.",
+      "characteristics": {
+        "reference_values": "Не подтверждены электрическая характеристика и допустимое давление.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-doc",
+        "mb-963-om471-fuel-eatu-dpf"
+      ],
+      "illustration": "b38.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          74,
+          216
+        ],
+        "html_pages": [
+          77,
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=77",
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-b67",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B67 — температура перед DOC",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Измеряет температуру потока до окислительного катализатора.",
+      "symptoms": [
+        "Неверная температура перед DOC или запрет регенерации."
+      ],
+      "diagnostic_check": "После полного остывания сравнить показания температурных каналов с окружающей средой; проверить статус сигнала и жгут. Не запускать регенерацию при недостоверном сигнале.",
+      "characteristics": {
+        "reference_values": "Тип чувствительного элемента и кривая не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-doc",
+        "mb-963-om471-fuel-eatu-dpf"
+      ],
+      "illustration": "b67.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          216
+        ],
+        "html_pages": [
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-b68",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B68 — температура после верхнего DOC",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Контроль температуры за верхним окислительным катализатором в показанном исполнении.",
+      "symptoms": [
+        "Расхождение температурных данных или ошибка цепи B68."
+      ],
+      "diagnostic_check": "Идентифицировать верхний канал по заводской схеме. Сопоставить B68 с B67/B69 при одинаковых условиях; отличать температурный процесс от электрической неисправности.",
+      "characteristics": {
+        "reference_values": "Не взаимозаменять B68/B69 без каталога VIN.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-doc",
+        "mb-963-om471-fuel-eatu-dpf"
+      ],
+      "illustration": "b68.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          216
+        ],
+        "html_pages": [
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-b69",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B69 — температура после нижнего DOC",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Измерение в нижней ветви DOC в описанной архитектуре.",
+      "symptoms": [
+        "Расхождение температурных данных или ошибка цепи B69."
+      ],
+      "diagnostic_check": "Убедиться, что проверяется нижний канал; на холодном выпуске сравнить B68/B69 и осмотреть разъёмы. Не назначать замену катализатора без проверки достоверности сигнала.",
+      "characteristics": {
+        "reference_values": "Допуски и распиновка не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-doc",
+        "mb-963-om471-fuel-eatu-dpf"
+      ],
+      "illustration": "b69.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          216
+        ],
+        "html_pages": [
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-b70",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B70 — температура после DPF",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Измеряет температуру выхлопа на выходе сажевого фильтра.",
+      "symptoms": [
+        "Ошибочное показание температуры или незавершённая регенерация."
+      ],
+      "diagnostic_check": "Проверить DTC и текущую температуру, сравнить холодные каналы; оценивать динамику только в штатной диагностической процедуре. Не касаться горячего выпуска.",
+      "characteristics": {
+        "reference_values": "Пороговые значения не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-doc",
+        "mb-963-om471-fuel-eatu-dpf"
+      ],
+      "illustration": "b70.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          216
+        ],
+        "html_pages": [
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-b73",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B73 — температура после SCR",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Измерение температуры потока после SCR.",
+      "symptoms": [
+        "Неправдоподобное показание температуры при контроле SCR."
+      ],
+      "diagnostic_check": "Проверить холодный сигнал, статус прогрева и ошибки цепи; сопоставить с данными других датчиков. Не делать вывод о повреждении SCR только по одному значению.",
+      "characteristics": {
+        "reference_values": "Точный посадочный узел, контакты и диапазон не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-doc",
+        "mb-963-om471-fuel-eatu-dpf"
+      ],
+      "illustration": "b73.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          216
+        ],
+        "html_pages": [
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-b74",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "B74 — уровень и температура AdBlue",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Совмещённый датчик в баке AdBlue; температура используется алгоритмом подогрева.",
+      "symptoms": [
+        "Уровень не меняется либо неправдоподобна температура реагента."
+      ],
+      "diagnostic_check": "Сопоставить доступные данные уровня с фактическим заполнением и температурой после длительного простоя. Проверить DTC и доступность показаний в управляющих блоках. Не нагревать бак внешним источником.",
+      "characteristics": {
+        "reference_values": "Два измеряемых параметра; ёмкость бака, пины и характеристики не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-adblue-module",
+        "mb-963-om471-fuel-eatu-a67"
+      ],
+      "illustration": "b74.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          71
+        ],
+        "html_pages": [
+          74
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=74"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-y627",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "Y627 — клапан жидкостного подогрева AdBlue",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "На задней стороне двигателя; управляет поступлением ОЖ в контур подогрева. Команда от A4 MCM.",
+      "symptoms": [
+        "AdBlue не оттаивает после прогрева или есть ошибка управления подогревом."
+      ],
+      "diagnostic_check": "Проверить температуру B74 и ОЖ, запрос подогрева и DTC MCM. При холодном моторе осмотреть соединения. Не открывать горячую систему и не подавать питание на клапан напрямую.",
+      "characteristics": {
+        "reference_values": "В описании 09/2011 приведены ориентиры алгоритма около 8 °C для реагента и 65 °C для ОЖ; не универсальные пороги диагностики.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-adblue-module",
+        "mb-963-om471-fuel-eatu-a67"
+      ],
+      "illustration": "y627.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          71
+        ],
+        "html_pages": [
+          74
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=74"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-r6",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "R6 — электрический подогрев возвратной линии AdBlue",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Нагреватель возвратной магистрали; управление от ACM.",
+      "symptoms": [
+        "Ошибка нагрева возвратной линии или сбой работы в холодных условиях."
+      ],
+      "diagnostic_check": "Проверить идентификацию именно возвратной линии, запрос нагрева и DTC ACM. Электрические проверки только по схеме и с отключённым питанием. Не перемыкать нагреватель.",
+      "characteristics": {
+        "reference_values": "Сопротивление, мощность и контакты не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-adblue-module",
+        "mb-963-om471-fuel-eatu-a67"
+      ],
+      "illustration": "r6.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          71
+        ],
+        "html_pages": [
+          74
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=74"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-r7",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "R7 — подогрев всасывающей линии AdBlue",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Нагреватель линии всасывания, обозначенной R7 в перечне системы.",
+      "symptoms": [
+        "Ошибка соответствующего контура нагрева при низкой температуре."
+      ],
+      "diagnostic_check": "Проверить код и статус запроса R7, температуру B74; установить фактическую конфигурацию трубопроводов по VIN, поскольку документ описывает несколько способов обогрева. Не переносить параметры R6/R8.",
+      "characteristics": {
+        "reference_values": "Место участка, мощность и сопротивление требуют проверки комплектации.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-adblue-module",
+        "mb-963-om471-fuel-eatu-a67"
+      ],
+      "illustration": "r7.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          71
+        ],
+        "html_pages": [
+          74
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=74"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-r8",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "R8 — подогрев напорной линии AdBlue",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Электрический подогрев напорной магистрали реагента.",
+      "symptoms": [
+        "Ошибка подогрева линии подачи либо недоступно дозирование на холоде."
+      ],
+      "diagnostic_check": "Сопоставить запрос нагрева с температурой и связанными ошибками давления. Осмотреть жгут на остывшей машине; не включать нагрев напрямую.",
+      "characteristics": {
+        "reference_values": "Параметры нагревателя по VIN; универсального сопротивления нет в источнике.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-adblue-module",
+        "mb-963-om471-fuel-eatu-a67"
+      ],
+      "illustration": "r8.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          71
+        ],
+        "html_pages": [
+          74
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=74"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-eatu-a57",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EATU / SCR / DPF",
+      "title": "A57/A57 b1 — выходной датчик NOx",
+      "applicability": "Actros 963, OM471.9, раннее M5Z Euro VI, описанное в Daimler 09/2011; подтвердить по VIN и установленным компонентам",
+      "summary": "Измерительный элемент на выходной стороне EATU и его контроллер образуют единый узел с неразъёмным проводом.",
+      "symptoms": [
+        "Ошибки связи, готовности или неправдоподобное выходное содержание NOx."
+      ],
+      "diagnostic_check": "Проверить доступность контроллера и состояние готовности датчика; сравнивать входной и выходной NOx только при подходящих условиях работы SCR, проверить дозирование. Не разрезать провод между зондом и контроллером.",
+      "characteristics": {
+        "reference_values": "Встроенный нагрев зонда; точные электрические характеристики и артикул не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-fuel-eatu-a70"
+      ],
+      "illustration": "a57.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_pages": [
+          113,
+          216
+        ],
+        "html_pages": [
+          116,
+          219
+        ],
+        "urls": [
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=116",
+          "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=219"
+        ],
+        "evidence": "OEM text via HTML pages independently read; PDF unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}
