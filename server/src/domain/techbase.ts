@@ -33,6 +33,12 @@ export type TechDocument = {
   applicability: 'brand' | 'model' | 'component' | 'vin';
   warning: string;
   reviewedOn: string;
+  materialStructure?: {
+    version: string;
+    block: {id:string;label:string};
+    component: {id:string;label:string};
+    coverage: {location:'confirmed'|'unconfirmed';diagram:'functional'|'physical';parameters:'unconfirmed'};
+  };
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
@@ -175,7 +181,7 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   {"id":"shacman-dms-nbr-reference","title":"SHACMAN — мониторинг состояния водителя DMS","audience":"master","kind":"component","vehicleMake":null,"models":["DMS"],"componentMake":"SHACMAN (точный изготовитель ЭБУ не определён)","system":"Мониторинг водителя","type":"diagnostics","language":"RU","source":"НБР — сервисный справочник","url":"https://nbru.ru/diagnostika/sistemy/monitoring-sostoyaniya-voditelya/","access":"open","applicability":"component","warning":"Предварительная таблица НБР; только полные DTC/SPN/FMI по указанному семейству. Аппаратная версия, ПО и применимость к автомобилю не подтверждены. Значения FMI и категории неисправностей приведены по источнику, не как общая классификация.","reviewedOn":"2026-12-01"},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-4hk1-ecm-v1602","title":"Isuzu N-Series 4HK1 — ECM, P0401 / V1602","models":["N series","NPRHD","NPRXD","NQR","NRR"],"modelYearFrom":2016,"modelYearTo":2016,"system":"Двигатель","source":"Isuzu CB16-J-001 / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2016/MC-10183884-9999.pdf","warning":"США/Канада, конкретные автомобили 2016 MY. Проверить VIN и калибровку; не все N-Series."},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-4hk1-gpcm-u0106","title":"Isuzu N-Series 4HK1 — GPCM, U0106","models":["N series"],"modelYearFrom":2011,"modelYearTo":2018,"system":"Двигатель","source":"Isuzu SB18-N-001A / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2019/MC-10162991-9999.pdf","warning":"Проверка разъёмов GPCM E-64/E-65 и жгута по руководству. Только указанное североамериканское исполнение."},
-  {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"RU","access":"open","applicability":"model","reviewedOn":"2026-12-14","id":"isuzu-n-4hk1-nox-v1403","title":"Isuzu N-Series (2011, 4HK1) — датчик NOx №1","models":["N series"],"modelYearFrom":2011,"modelYearTo":2011,"system":"Доочистка выхлопа","source":"Isuzu CB14-L-001 / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf","warning":"Только североамериканский N-Series 2011 модельного года, 4HK1 5,2 л с SCR. Сам код не подтверждает поломку датчика. Для другой комплектации карточка не применима.","illustratedMaterial":{"status":"approved","version":"r1","caption":"Функциональная связь для указанной комплектации, не трасса проводки. Источники: Isuzu CB14-L-001, стр. 1–2, и SB14-L-002A, стр. 1. Контакты, цвета и нормы измерений не подтверждены.","path":["Датчик NOx №1","Связь по CAN","Блок управления DEF (DCU)"],"notes":{"purpose":"Датчик №1 относится к системе SCR. U029D означает потерю связи с датчиком №1; U029E относится к датчику №2.","placement":"Физическое место установки, разъёмы и маршрут жгута бюллетени для этого исполнения не подтверждают.","signal":"Isuzu указывает, что P2201, P2206 или P2207 в блоке DEF сопровождаются P20C9 в блоке двигателя. Сопутствующий код не подтверждает отдельную неисправность.","checks":"Сверьте двигатель 4HK1, модельный год и SCR. Запишите точный код и блок, который его выдал. Для U029D проверяйте цепь связи по заводской схеме этого исполнения; не меняйте датчик только по коду."},"part":{"manufacturer":"Isuzu","article":"8-98231-391-1","fit":"unverified"}}},
+  {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"RU","access":"open","applicability":"model","reviewedOn":"2026-12-14","id":"isuzu-n-4hk1-nox-v1403","title":"Isuzu N-Series (2011, 4HK1) — датчик NOx №1","models":["N series"],"modelYearFrom":2011,"modelYearTo":2011,"system":"Доочистка выхлопа","source":"Isuzu CB14-L-001 / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf","warning":"Только североамериканский N-Series 2011 модельного года, 4HK1 5,2 л с SCR. Сам код не подтверждает поломку датчика. Для другой комплектации карточка не применима.","illustratedMaterial":{"status":"approved","version":"r1","caption":"Функциональная связь для указанной комплектации, не трасса проводки. Источники: Isuzu CB14-L-001, стр. 1–2, и SB14-L-002A, стр. 1. Контакты, цвета и нормы измерений не подтверждены.","path":["Датчик NOx №1","Связь по CAN","Блок управления DEF (DCU)"],"notes":{"purpose":"Датчик №1 относится к системе SCR. U029D означает потерю связи с датчиком №1; U029E относится к датчику №2.","placement":"Физическое место установки, разъёмы и маршрут жгута бюллетени для этого исполнения не подтверждают.","signal":"Isuzu указывает, что P2201, P2206 или P2207 в блоке DEF сопровождаются P20C9 в блоке двигателя. Сопутствующий код не подтверждает отдельную неисправность.","checks":"Сверьте двигатель 4HK1, модельный год и SCR. Запишите точный код и блок, который его выдал. Для U029D проверяйте цепь связи по заводской схеме этого исполнения; не меняйте датчик только по коду."},"part":{"manufacturer":"Isuzu","article":"8-98231-391-1","fit":"unverified"}},"materialStructure":{"version":"r1","block":{"id":"def-dcu","label":"Блок управления DEF (DCU)"},"component":{"id":"nox-1","label":"Датчик NOx №1"},"coverage":{"location":"unconfirmed","diagram":"functional","parameters":"unconfirmed"}}},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-4hk1-dcu-p20ee","title":"Isuzu N-Series 4HK1 — DCU, P20EE","models":["N series"],"modelYearFrom":2016,"modelYearTo":2019,"system":"Доочистка выхлопа","source":"Isuzu SB18-L-002C / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2024/MC-11001117-0001.pdf","warning":"Североамериканские 4HK1; проверка калибровки после штатной диагностики. Не инструкция для прошивки Mini."},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-f-ida-2023","title":"Isuzu N/F-Series — перечень DTC системы IDA","models":["N series","F series"],"system":"Диагностика ECM/DCU","source":"Isuzu IB18-X-001F / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2023/MC-10238685-0001.pdf","warning":"Область применения различается по двигателю, году и блоку. Индекс кодов, не полная расшифровка; штатный IDA требует авторизованного доступа."},
   {"audience":"master","kind":"component","vehicleMake":null,"componentMake":"Denso","system":"Двигатель","type":"diagnostics","language":"EN","access":"open","applicability":"component","reviewedOn":"2026-12-06","id":"hino-j05d-j08e-denso-00400041eb","title":"Hino J05D/J08E — Denso CRS 00400041EB","models":["J05D","J08E"],"source":"Denso, 05.2010 (публичная копия)","url":"https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf","warning":"Североамериканские исполнения 2004/2007 и 2010 имеют разные таблицы. Проверять ECU, двигатель и рынок; не автоматически применять к российской 500."},
@@ -213,10 +219,12 @@ export function techBaseDirectoryForRoles(roles: readonly string[], requested?: 
   return techBaseForRoles(roles,requested).map(doc=>{
     const makes=doc.kind==='component'&&doc.vehicleMake===null?relatedTruckMakesByComponent.get(doc.id):undefined;
     const directoryDoc=makes?{...doc,relatedTruckMakes:makes}:doc;
-    if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return directoryDoc;
-    const {illustratedMaterial,...summary}=directoryDoc;
+    const {materialStructure,...directory}=directoryDoc;
+    if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return directory;
+    const {illustratedMaterial,...summary}=directory;
     return hasIllustratedVersion(doc)
-      ? {...summary,illustratedRef:{id:doc.id,version:illustratedMaterial!.version!}}
+      ? {...summary,illustratedRef:{id:doc.id,version:illustratedMaterial!.version!},
+          ...(materialStructure?.version===illustratedMaterial!.version?{materialStructure}:{})}
       : summary;
   });
 }
@@ -225,9 +233,10 @@ export function techBaseIllustratedVersionForRoles(roles: readonly string[], aud
   const doc = techBaseForRoles(roles,audience).find(d=>d.id===id);
   if(!doc||!hasIllustratedVersion(doc)||doc.illustratedMaterial?.version!==version)return null;
   // Never guess a nearby revision or a version for a different audience.
-  const {title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial}=doc;
+  const {title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial,materialStructure}=doc;
   const {relatedDtc:_,orderReferenceServices:__,...material}=illustratedMaterial;
-  return {id,version,audience,title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial:material};
+  return {id,version,audience,title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial:material,
+    ...(materialStructure?.version===version?{materialStructure}:{})};
 }
 
 export function techBaseDtcLinkCandidates(roles: readonly string[], audience: TechAudience) {

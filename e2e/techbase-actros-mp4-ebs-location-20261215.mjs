@@ -78,10 +78,29 @@ try{
     await year.fill('2010');
     assert.equal(await p.getByRole('link',{name:exactIllustration,exact:true,includeHidden:true}).count(),0,'2010 precedes the supported model');
     await year.fill('2013');
-    const uncertain=groupFor('Год применимости не подтверждён');
-    const uncertainCard=(await visibleLink(uncertain)).locator('xpath=ancestor::article');
+    const uncertainCard=(await visibleLink(groupFor(c.system))).locator('xpath=ancestor::article');
+    assert.equal(await groupFor('Год применимости не подтверждён').count(),0,'incomplete applicability never replaces the actual system');
     assert.ok(await uncertainCard.getByText(c.warning,{exact:true}).isVisible());
+    assert.ok(await uncertainCard.locator('[data-year-applicability="unconfirmed"]')
+      .getByText('Применимость к 2013 году не подтверждена.',{exact:true}).isVisible());
     assert.match(await uncertainCard.innerText(),/Годы: 2011 — не указан/);
+    if(c===selected[0]){
+      await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
+      const options=p.locator('.techbase-tree-options');
+      await options.getByRole('button',{name:c.system,exact:true}).click();
+      await options.getByRole('button',{name:'Диагностика',exact:true}).click();
+      await options.getByRole('button',{name:c.title+' Применимость к 2013 году не подтверждена',exact:true}).click();
+      const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
+      await reader.getByRole('heading',{name:c.title,exact:true}).waitFor();
+      assert.ok(await reader.locator('[data-year-applicability="unconfirmed"]')
+        .getByText('Применимость к 2013 году не подтверждена.',{exact:true}).isVisible());
+      await reader.getByRole('button',{name:'Схема',exact:true}).click();
+      const scopedFigure=reader.getByRole('figure');await scopedFigure.waitFor();
+      assert.deepEqual(await scopedFigure.locator('li b').allTextContents(),c.illustratedMaterial.path);
+      assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
+      await p.getByRole('button',{name:'Показать список результатов',exact:true}).click();
+      assert.equal(await reader.count(),0);
+    }
     await year.clear();
     const link=await visibleLink(groupFor(c.system));
     const entry=link.locator('xpath=ancestor::article');

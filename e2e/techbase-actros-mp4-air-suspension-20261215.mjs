@@ -78,9 +78,11 @@ try{
     await year.fill('2010');
     assert.equal(await p.getByRole('link',{name:exactIllustration,exact:true,includeHidden:true}).count(),0,'2010 precedes the supported model');
     await year.fill('2013');
-    const uncertain=groupFor('Год применимости не подтверждён');
-    const uncertainCard=(await visibleLink(uncertain)).locator('xpath=ancestor::article');
+    const uncertainCard=(await visibleLink(groupFor(c.system))).locator('xpath=ancestor::article');
+    assert.equal(await groupFor('Год применимости не подтверждён').count(),0,'incomplete applicability never replaces the actual system');
     assert.ok(await uncertainCard.getByText(c.warning,{exact:true}).isVisible());
+    assert.ok(await uncertainCard.locator('[data-year-applicability="unconfirmed"]')
+      .getByText('Применимость к 2013 году не подтверждена.',{exact:true}).isVisible());
     assert.match(await uncertainCard.innerText(),/Годы: 2011 — не указан/);
     await year.clear();
     const link=await visibleLink(groupFor(c.system));
