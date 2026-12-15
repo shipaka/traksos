@@ -774,22 +774,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1015",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик температуры масла: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "location": "Масляный контур двигателя; идентифицировать датчик температуры масла, не путать с датчиком давления или уровня. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1015 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить 161x/2020/2021/2026, фактическое состояние масла и записанную температуру. При предупреждении о давлении масла безопасно остановить двигатель. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренный контакт с питающей цепью. Осмотреть фиксацию контактов, коррозию, повреждение изоляции. Верхний предел электрического диапазона не означает автоматически высокое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Oil temperature sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "location": "Engine oil circuit; identify oil temperature sensor, distinguish pressure or level sensor. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1015 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare 161x/2020/2021/2026, actual oil condition and recorded temperature. Safely stop engine if oil pressure warning. With power isolated and connectors disconnected per procedure check identified conductor continuity and unintended connection to supply. Inspect terminal retention, corrosion and insulation. Upper electrical range limit does not necessarily mean a high physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -807,22 +807,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1016",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик температуры масла: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "location": "Масляный контур двигателя; идентифицировать датчик температуры масла, не путать с датчиком давления или уровня. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1016 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить 161x/2020/2021/2026, фактическое состояние масла и записанную температуру. При предупреждении о давлении масла безопасно остановить двигатель. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с массой; отличить штатный возврат от КЗ. Нижний предел электрического диапазона не означает автоматически низкое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Oil temperature sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "location": "Engine oil circuit; identify oil temperature sensor, distinguish pressure or level sensor. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1016 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare 161x/2020/2021/2026, actual oil condition and recorded temperature. Safely stop engine if oil pressure warning. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit; distinguish intended return from short. Lower electrical range limit does not necessarily mean a low physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -840,22 +840,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1115",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик температуры топлива: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "location": "Контур подачи/возврата топлива по комплектации; датчик температуры и его разъём. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1115 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить записанную температуру топлива, условия запуска и 1917/3015/3016. Осмотреть жгут без вскрытия топливной системы; исключить горячие поверхности, утечки и источники воспламенения. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренный контакт с питающей цепью. Осмотреть фиксацию контактов, коррозию, повреждение изоляции. Верхний предел электрического диапазона не означает автоматически высокое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Fuel temperature sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "location": "Fuel supply/return circuit per variant; temperature sensor and connector. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1115 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare recorded fuel temperature, starting conditions and 1917/3015/3016. Inspect harness without opening fuel system; avoid hot surfaces, leaks and ignition sources. With power isolated and connectors disconnected per procedure check identified conductor continuity and unintended connection to supply. Inspect terminal retention, corrosion and insulation. Upper electrical range limit does not necessarily mean a high physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -873,22 +873,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1116",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик температуры топлива: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "location": "Контур подачи/возврата топлива по комплектации; датчик температуры и его разъём. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1116 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить записанную температуру топлива, условия запуска и 1917/3015/3016. Осмотреть жгут без вскрытия топливной системы; исключить горячие поверхности, утечки и источники воспламенения. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с массой; отличить штатный возврат от КЗ. Нижний предел электрического диапазона не означает автоматически низкое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Fuel temperature sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "location": "Fuel supply/return circuit per variant; temperature sensor and connector. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1116 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare recorded fuel temperature, starting conditions and 1917/3015/3016. Inspect harness without opening fuel system; avoid hot surfaces, leaks and ignition sources. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit; distinguish intended return from short. Lower electrical range limit does not necessarily mean a low physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -906,22 +906,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1215",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Канал температуры комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "location": "Воздушный тракт после компрессора; температурный канал комбинированного датчика, если установлен, отличать от канала давления 14xx. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1215 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить 1415/1416/1417 и 1822, записанные температуру и давление; при нескольких ошибках проверить общие соединения только по схеме исполнения. Не делать вывод о перегреве по электрическому коду. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренный контакт с питающей цепью. Осмотреть фиксацию контактов, коррозию, повреждение изоляции. Верхний предел электрического диапазона не означает автоматически высокое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Combined boost sensor temperature channel: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "location": "Charge-air path downstream of compressor; temperature channel of combined sensor if fitted, distinguish pressure channel 14xx. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1215 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare 1415/1416/1417 and 1822, recorded temperature and pressure; if multiple faults inspect common connections only using variant diagram. Electrical code does not establish overheating. With power isolated and connectors disconnected per procedure check identified conductor continuity and unintended connection to supply. Inspect terminal retention, corrosion and insulation. Upper electrical range limit does not necessarily mean a high physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -939,22 +939,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1216",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Канал температуры комбинированного датчика наддува: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "location": "Воздушный тракт после компрессора; температурный канал комбинированного датчика, если установлен, отличать от канала давления 14xx. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1216 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить 1415/1416/1417 и 1822, записанные температуру и давление; при нескольких ошибках проверить общие соединения только по схеме исполнения. Не делать вывод о перегреве по электрическому коду. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с массой; отличить штатный возврат от КЗ. Нижний предел электрического диапазона не означает автоматически низкое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Combined boost sensor temperature channel: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "location": "Charge-air path downstream of compressor; temperature channel of combined sensor if fitted, distinguish pressure channel 14xx. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1216 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare 1415/1416/1417 and 1822, recorded temperature and pressure; if multiple faults inspect common connections only using variant diagram. Electrical code does not establish overheating. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit; distinguish intended return from short. Lower electrical range limit does not necessarily mean a low physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -972,22 +972,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1315",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик атмосферного давления: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "location": "Канал атмосферного давления MR; может быть встроенным или внешним в зависимости от версии, точное расположение неизвестно. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1315 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сравнить записанное абсолютное атмосферное давление с независимым местным эталоном при тех же высоте и условиях (не с приведённым к уровню моря). Если датчик встроен, не вскрывать MR и не искать внешний провод без подтверждения. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренный контакт с питающей цепью. Осмотреть фиксацию контактов, коррозию, повреждение изоляции. Верхний предел электрического диапазона не означает автоматически высокое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Barometric pressure sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "location": "MR barometric pressure channel; may be internal or external depending on version, exact position unknown. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1315 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare recorded absolute barometric pressure to independent local reference at the same elevation and conditions (not sea-level corrected). If integrated, do not open MR or assume external wiring. With power isolated and connectors disconnected per procedure check identified conductor continuity and unintended connection to supply. Inspect terminal retention, corrosion and insulation. Upper electrical range limit does not necessarily mean a high physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1005,22 +1005,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1316",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик атмосферного давления: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "location": "Канал атмосферного давления MR; может быть встроенным или внешним в зависимости от версии, точное расположение неизвестно. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1316 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сравнить записанное абсолютное атмосферное давление с независимым местным эталоном при тех же высоте и условиях (не с приведённым к уровню моря). Если датчик встроен, не вскрывать MR и не искать внешний провод без подтверждения. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с массой; отличить штатный возврат от КЗ. Нижний предел электрического диапазона не означает автоматически низкое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Barometric pressure sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "location": "MR barometric pressure channel; may be internal or external depending on version, exact position unknown. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1316 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare recorded absolute barometric pressure to independent local reference at the same elevation and conditions (not sea-level corrected). If integrated, do not open MR or assume external wiring. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit; distinguish intended return from short. Lower electrical range limit does not necessarily mean a low physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1038,22 +1038,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1415",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Канал давления комбинированного датчика наддува: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "location": "Канал давления наддува во впускном тракте; при комбинированном датчике отличать от температурного канала 12xx. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1415 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить 1315/1316, 1215/1216, 1417 и 1820; уточнить абсолютное или избыточное давление и единицы. При выключенном двигателе сравнение с атмосферным давлением выполнять только в условиях, предусмотренных OEM. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренный контакт с питающей цепью. Осмотреть фиксацию контактов, коррозию, повреждение изоляции. Верхний предел электрического диапазона не означает автоматически высокое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Combined boost sensor pressure channel: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "location": "Intake charge-pressure channel; on combined sensor distinguish temperature channel 12xx. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1415 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare 1315/1316, 1215/1216, 1417 and 1820; identify absolute/gauge pressure and units. Engine-off comparison to ambient pressure only under OEM-specified conditions. With power isolated and connectors disconnected per procedure check identified conductor continuity and unintended connection to supply. Inspect terminal retention, corrosion and insulation. Upper electrical range limit does not necessarily mean a high physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1071,22 +1071,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1416",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Канал давления комбинированного датчика наддува: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "location": "Канал давления наддува во впускном тракте; при комбинированном датчике отличать от температурного канала 12xx. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1416 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить 1315/1316, 1215/1216, 1417 и 1820; уточнить абсолютное или избыточное давление и единицы. При выключенном двигателе сравнение с атмосферным давлением выполнять только в условиях, предусмотренных OEM. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с массой; отличить штатный возврат от КЗ. Нижний предел электрического диапазона не означает автоматически низкое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Combined boost sensor pressure channel: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "location": "Intake charge-pressure channel; on combined sensor distinguish temperature channel 12xx. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1416 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare 1315/1316, 1215/1216, 1417 and 1820; identify absolute/gauge pressure and units. Engine-off comparison to ambient pressure only under OEM-specified conditions. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit; distinguish intended return from short. Lower electrical range limit does not necessarily mean a low physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1104,22 +1104,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1417",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик давления наддува: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "location": "Канал давления наддува и его обратная связь MR. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1417 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить показания, единицы, режим двигателя и 1415/1416/131x/1820. Сверить абсолютное/избыточное давление, питание и сигнал; проверить воздушный тракт на видимые дефекты после безопасной остановки. Сравнить с независимым измерением только по OEM, не назначать турбину по одному коду. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Boost pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "location": "Boost pressure feedback to MR. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1417 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save readings, units, engine mode and 1415/1416/131x/1820. Confirm absolute/gauge pressure, supply and signal; inspect charge path for visible defects after safe shutdown. Independent measurement only per OEM; do not condemn turbo from one code. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1137,22 +1137,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1515",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик температуры ОЖ: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о перегреве остановиться безопасно; не открывать горячую систему. После остывания сопоставить температуры, проверить уровень, разъём и цепь по руководству.",
+          "location": "Контур охлаждения двигателя, датчик температуры ОЖ в предусмотренной конструкцией точке. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1515 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить записанное значение после длительной стоянки с окружающей температурой с учётом условий; проверить уровень ОЖ только на безопасно остывшем двигателе. При признаках перегрева прекратить эксплуатацию по инструкции, не открывать горячую систему. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренный контакт с питающей цепью. Осмотреть фиксацию контактов, коррозию, повреждение изоляции. Верхний предел электрического диапазона не означает автоматически высокое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Coolant temperature sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If overheating is indicated stop safely; do not open the hot system. After cooling compare temperatures, check level, connector and circuit using the manual.",
+          "location": "Engine cooling circuit, coolant temperature sensor at design-specific position. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1515 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare recorded value after a long soak with ambient temperature accounting for conditions; check coolant level only when safely cooled. If overheating stop operation per instructions; do not open hot system. With power isolated and connectors disconnected per procedure check identified conductor continuity and unintended connection to supply. Inspect terminal retention, corrosion and insulation. Upper electrical range limit does not necessarily mean a high physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1170,22 +1170,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1516",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик температуры ОЖ: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о перегреве остановиться безопасно; не открывать горячую систему. После остывания сопоставить температуры, проверить уровень, разъём и цепь по руководству.",
+          "location": "Контур охлаждения двигателя, датчик температуры ОЖ в предусмотренной конструкцией точке. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1516 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить записанное значение после длительной стоянки с окружающей температурой с учётом условий; проверить уровень ОЖ только на безопасно остывшем двигателе. При признаках перегрева прекратить эксплуатацию по инструкции, не открывать горячую систему. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с массой; отличить штатный возврат от КЗ. Нижний предел электрического диапазона не означает автоматически низкое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Coolant temperature sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If overheating is indicated stop safely; do not open the hot system. After cooling compare temperatures, check level, connector and circuit using the manual.",
+          "location": "Engine cooling circuit, coolant temperature sensor at design-specific position. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1516 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare recorded value after a long soak with ambient temperature accounting for conditions; check coolant level only when safely cooled. If overheating stop operation per instructions; do not open hot system. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit; distinguish intended return from short. Lower electrical range limit does not necessarily mean a low physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-thermal-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1203,22 +1203,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1615",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик давления масла: выше диапазона, обрыв или КЗ на плюс. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "location": "Датчик давления в контуре смазки, точку измерения определить по двигателю. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1615 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При предупреждении о низком давлении безопасно остановить двигатель и не запускать до оценки специалистом. Сопоставить 1617/2017/2020/2021; электрическую неисправность отделить от реального падения давления, контроль по OEM. При отключённом питании и штатном разъединении проверить целостность идентифицированных проводников и непредусмотренный контакт с питающей цепью. Осмотреть фиксацию контактов, коррозию, повреждение изоляции. Верхний предел электрического диапазона не означает автоматически высокое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Oil pressure sensor: above range, open circuit or short to supply. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "location": "Oil pressure sensor in lubrication circuit; identify measurement point by engine. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1615 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. If low pressure warning, safely stop engine and do not restart until assessed. Compare 1617/2017/2020/2021; distinguish electrical failure from real pressure loss, verify per OEM. With power isolated and connectors disconnected per procedure check identified conductor continuity and unintended connection to supply. Inspect terminal retention, corrosion and insulation. Upper electrical range limit does not necessarily mean a high physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1236,22 +1236,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1616",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик давления масла: ниже диапазона, КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "location": "Датчик давления в контуре смазки, точку измерения определить по двигателю. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1616 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При предупреждении о низком давлении безопасно остановить двигатель и не запускать до оценки специалистом. Сопоставить 1617/2017/2020/2021; электрическую неисправность отделить от реального падения давления, контроль по OEM. При отключённом питании и штатном разъединении проверить непредусмотренный контакт идентифицированной цепи с массой; отличить штатный возврат от КЗ. Нижний предел электрического диапазона не означает автоматически низкое физическое значение. Проверку датчика выполнять только по характеристике установленного типа; не подавать внешний плюс. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Oil pressure sensor: below range, short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "location": "Oil pressure sensor in lubrication circuit; identify measurement point by engine. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1616 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. If low pressure warning, safely stop engine and do not restart until assessed. Compare 1617/2017/2020/2021; distinguish electrical failure from real pressure loss, verify per OEM. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit; distinguish intended return from short. Lower electrical range limit does not necessarily mean a low physical value. Test sensor only against fitted type specifications; no external positive voltage. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1269,22 +1269,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1617",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Датчик давления масла: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "location": "Канал обратной связи давления масла, контур смазки. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1617 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При предупреждении о давлении остановить двигатель и не запускать до проверки специалистом. Сохранить температуру, обороты, давление и единицы; сопоставить 1615/1616/2017/2020/2021. Проверить цепь и достоверность сигнала; фактическое давление — по процедуре OEM, не считать показание сканера достаточным. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Oil pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "location": "Oil pressure feedback channel and lubrication circuit. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1617 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. If pressure warning stop engine and do not restart until specialist assessment. Save temperature, speed, pressure and units; compare 1615/1616/2017/2020/2021. Check circuit and plausibility; actual pressure per OEM procedure, scan data alone insufficient. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1302,22 +1302,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1820",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Давление наддува: превышение. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При остановленном двигателе сопоставить давление впуска и атмосферы, если параметры сопоставимы; проверить разъём, жгут и герметичность впуска. Не регулировать турбину без заводской процедуры.",
+          "location": "Турбокомпрессор, тракт наддува, датчик давления и предусмотренное управление наддувом. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1820 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить заданное/фактическое давление, обороты, нагрузку и 141x/131x. Разделить ошибку измерения и действительный перенаддув; при подтверждённом превышении прекратить нагрузку и передать на проверку. На остановленном остывшем двигателе осмотреть доступные соединения; проверку управления проводить по OEM, не изменять настройки турбины и не воспроизводить перенаддув. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Boost pressure: excessive. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine stopped compare intake and atmospheric pressure where comparable; inspect connector, harness and intake sealing. Do not adjust turbo without manufacturer procedure.",
+          "location": "Turbocharger, charge-air path, pressure sensor and fitted boost control. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1820 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save requested/actual pressure, speed, load and 141x/131x. Distinguish invalid measurement from actual overboost; if confirmed discontinue load and refer for inspection. With engine stopped and cooled inspect accessible connections; test control per OEM, do not adjust turbo or reproduce overboost. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1335,22 +1335,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1822",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Температура наддувочного воздуха: превышение. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "На холодном двигателе сопоставить показание с окружающей средой и другими температурными параметрами. На обесточенной цепи осмотреть разъём и жгут; нормы и точки измерения брать из схемы конкретного ЭБУ.",
+          "location": "Тракт наддувочного воздуха, охладитель и канал измерения температуры. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1822 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить температуру, нагрузку, условия окружающей среды и 1215/1216. Отделить ошибку датчика от реального перегрева, после безопасной остановки осмотреть охладитель и доступные воздуховоды. При реальном перегреве прекратить нагрузку; не проводить испытания под нагрузкой до проверки. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Charge-air temperature: excessive. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "With engine cold compare reading with ambient and other temperatures. Inspect connector and harness with power isolated; obtain limits and test points from the exact controller diagram.",
+          "location": "Charge-air path, cooler and temperature measurement channel. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1822 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save temperature, load, ambient conditions and 1215/1216. Separate sensor error from real overheating; after safe shutdown inspect cooler and accessible ducts. If overheating discontinue load; no loaded testing before assessment. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-boost-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1368,22 +1368,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 1917",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Дополнительная сверка по архивному перечню https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; совпадает с опубликованной расшифровкой WIS GA 2011 https://es.scribd.com/document/556961085/Fault-Code-List-for-Engine-Control-MR. В проверенной AA 2004 код не указан на стр. 1.",
           "meaning": "Датчик давления топлива: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить фактическое давление и условия ошибки; проверить фильтры, низкую сторону подачи и разъём. Не разгерметизировать высокое давление; нормы зависят от двигателя.",
+          "location": "Канал давления топлива MR; конкретный датчик и измеряемый контур определить по типу системы, не считать автоматически Common Rail. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 1917 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить давление, единицы и режим, сопоставить 3015/3016 и 2415/2416, не смешивать давление подачи с перепадом на фильтре. Проверить питание и сигнал по схеме. Фактическое давление измерять только специалистом по процедуре конкретного двигателя; не ослаблять топливные трубки для проверки. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-fuel-pressure-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Additional legacy comparison https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; matches published WIS GA 2011 description https://es.scribd.com/document/556961085/Fault-Code-List-for-Engine-Control-MR. Not listed on reviewed AA 2004 p1.",
           "meaning": "Fuel pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare actual pressure and event conditions; inspect filters, low-pressure supply and connector. Do not open the high-pressure circuit; specifications depend on the engine.",
+          "location": "MR fuel pressure channel; identify sensor and measured circuit by system type, do not assume common rail. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 1917 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save pressure, units and operating mode; compare 3015/3016 and 2415/2416, distinguish supply pressure from filter differential. Verify supply and signal using diagram. Actual pressure only by qualified technician using exact engine procedure; do not loosen fuel lines for testing. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-fuel-pressure-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1401,22 +1401,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2017",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Дополнительная сверка по архивному перечню https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; совпадает с опубликованной расшифровкой WIS GA 2011 https://es.scribd.com/document/556961085/Fault-Code-List-for-Engine-Control-MR. В проверенной AA 2004 код не указан на стр. 1.",
           "meaning": "Датчик давления масла: недостоверность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "location": "Канал достоверности давления масла; различие с 1617 зависит от таблицы MR. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 2017 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При предупреждении о низком давлении безопасно остановить двигатель и не запускать до оценки. Сохранить давление, обороты и температуру, сопоставить 1617/2020/2021. Проверить датчик и цепь; механическое контрольное измерение по OEM специалистом. Не считать 2017 и 1617 взаимозаменяемыми без редакции. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Additional legacy comparison https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; matches published WIS GA 2011 description https://es.scribd.com/document/556961085/Fault-Code-List-for-Engine-Control-MR. Not listed on reviewed AA 2004 p1.",
           "meaning": "Oil pressure sensor: implausible reading. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "location": "Oil pressure plausibility channel; distinction from 1617 depends on MR table. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 2017 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. If low-pressure warning safely stop engine and do not restart before assessment. Save pressure, speed and temperature; compare 1617/2020/2021. Verify sensor and circuit; independent pressure measurement per OEM by specialist. Do not treat 2017 and 1617 as aliases without edition. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1434,22 +1434,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2020",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Давление масла: слишком низкое. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "location": "Контур смазки двигателя и контроль давления MR. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 2020 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Безопасно остановить двигатель, не запускать до квалифицированной проверки. Сохранить давление, температуру, обороты, условия события и 161x/2017. Проверить уровень масла на остановленном двигателе по инструкции, видимые утечки; специалисту подтвердить фактическое давление, затем диагностировать причину по OEM. Не продолжать движение и не заменять датчик вместо проверки давления. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Oil pressure: too low. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "location": "Engine lubrication circuit and MR pressure monitoring. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 2020 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Safely stop engine, no restart before qualified assessment. Save pressure, temperature, speed, event conditions and 161x/2017. Check oil level with stopped engine per instructions and visible leakage; specialist to verify actual pressure then diagnose cause per OEM. Do not continue driving or substitute sensor replacement for pressure check. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1467,22 +1467,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2021",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Дополнительная сверка по архивному перечню https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; отдельный порог не подтверждён. В проверенной AA 2004 код не указан на стр. 1.",
           "meaning": "Давление масла: слишком низкое. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "location": "Контур смазки и отдельная запись о низком давлении по архивной таблице; отличие от 2020 не подтверждено. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 2021 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Безопасно остановить двигатель и не запускать до квалифицированной проверки. Сохранить условия, обороты, температуру, показание и 2020/161x/2017; проверить уровень и видимые утечки на остановленном двигателе. Фактическое давление подтвердить по OEM. Не придумывать отдельный порог 2021 и не считать код дубликатом 2020 без версии ЭБУ. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Additional legacy comparison https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; separate threshold unconfirmed. Not listed on reviewed AA 2004 p1.",
           "meaning": "Oil pressure: too low. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "location": "Lubrication circuit and separate low-pressure entry in archive; distinction from 2020 unconfirmed. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 2021 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Safely stop engine and do not restart until qualified assessment. Save conditions, speed, temperature, reading and 2020/161x/2017; check level and visible leaks with engine stopped. Verify actual pressure per OEM. Do not invent separate threshold for 2021 or treat as duplicate of 2020 without ECU version. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -1500,22 +1500,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 2026",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверка WIS AD00.19-N-9019AA от 09.02.2004, стр. 1, BM950/952/953/954 (указанные в документе исполнения): https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Это другая модельная область, не доказательство применимости к Actros BM930–934.",
           "meaning": "Уровень масла: вне допуска. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При предупреждении о давлении или уровне масла безопасно остановить двигатель. Проверить уровень по руководству, сопоставить показание с измерением штатным способом; цепь проверять по схеме. Не продолжать работу при подтверждённом низком давлении.",
+          "location": "Контур смазки, уровень масла и канал его контроля. Функциональный ориентир; точная геометрия, тип датчика, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 2026 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. На безопасно остановленном автомобиле проверить уровень способом и при условиях, указанным для двигателя; сверить 2509/2515/2516/2517 и историю долива. Различить недостаток, избыток и ошибку датчика. Не доливать масло по одному коду; при недопустимом уровне или предупреждении о давлении не запускать двигатель до устранения причины. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-check WIS AD00.19-N-9019AA 09 Feb 2004 p1, specified BM950/952/953/954 variants: https://manuals-free.com/uploads/files/2021-10/1634883874_mercedes-benz-fault-code-list-for-control-unit-of-engine-control-mr.pdf#page=1. Different model scope, not proof of Actros BM930–934 fitment.",
           "meaning": "Oil level: outside limits. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "If oil pressure or level warning occurs stop the engine safely. Check level using the manual and compare with an approved measurement; inspect circuit using the diagram. Do not continue operating with confirmed low pressure.",
+          "location": "Lubrication circuit, oil level and monitoring channel. Functional guide; exact mounting, sensor type, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 2026 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. With vehicle safely stopped check level using engine-specific method and conditions; compare 2509/2515/2516/2517 and top-up history. Distinguish low level, overfill and sensor fault. Do not add oil from code alone; if unsafe level or pressure warning do not restart until resolved. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-oil-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
