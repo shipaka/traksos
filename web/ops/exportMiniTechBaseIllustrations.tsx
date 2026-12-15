@@ -1,7 +1,7 @@
 import {renderToStaticMarkup} from 'react-dom/server';
-import {Actros963715Sketch,type Actros963715SketchKind} from '../screens/actros963715Sketch.tsx';
-import {ActrosDoorDtcSketch,isActrosDoorDtcSketch} from '../screens/actrosDoorDtcSketch.tsx';
-import {ACTROS_963_DOOR_DTC} from '../../../server/src/domain/techbaseActros963DoorDtc.ts';
+import {Actros963715Sketch,type Actros963715SketchKind} from '../src/screens/actros963715Sketch.tsx';
+import {ActrosDoorDtcSketch,isActrosDoorDtcSketch} from '../src/screens/actrosDoorDtcSketch.tsx';
+import {ACTROS_963_DOOR_DTC} from '../../server/src/domain/techbaseActros963DoorDtc.ts';
 
 const powershift:readonly Actros963715SketchKind[]=['actros-963-715-a5','actros-963-715-y900','actros-963-715-b505'];
 // Extract only the vector artwork from the actual web components. Native Mini

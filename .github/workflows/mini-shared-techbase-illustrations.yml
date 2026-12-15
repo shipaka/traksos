@@ -5,7 +5,7 @@ on:
       - '.github/workflows/mini-shared-techbase-illustrations.yml'
       - 'Dockerfile'
       - 'web/build*.mjs'
-      - 'web/src/ops/exportMiniTechBaseIllustrations.tsx'
+      - 'web/ops/exportMiniTechBaseIllustrations.tsx'
       - 'web/src/screens/actros963715Sketch.tsx'
       - 'web/src/screens/actrosDoorDtcSketch.tsx'
       - 'server/src/domain/miniSharedTechBase*.ts'

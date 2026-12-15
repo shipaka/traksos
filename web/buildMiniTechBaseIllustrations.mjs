@@ -7,7 +7,7 @@ export async function buildMiniTechBaseIllustrations(){
  const dir=await mkdtemp(fileURLToPath(new URL('./.mini-figure-build-',import.meta.url)));
  const bundled=join(dir,'render.mjs');
  try{
-  await build({entryPoints:[fileURLToPath(new URL('./src/ops/exportMiniTechBaseIllustrations.tsx',import.meta.url))],
+  await build({entryPoints:[fileURLToPath(new URL('./ops/exportMiniTechBaseIllustrations.tsx',import.meta.url))],
    outfile:bundled,bundle:true,platform:'node',format:'esm',target:'node22',jsx:'automatic',
    packages:'external',logLevel:'warning'});
   const {generateMiniTechBaseIllustrations}=await import(pathToFileURL(bundled).href);

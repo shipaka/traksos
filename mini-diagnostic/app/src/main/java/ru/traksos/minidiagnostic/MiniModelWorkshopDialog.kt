@@ -170,29 +170,34 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             OutlinedButton(onClick={importParameters=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
         }else if(currentRow!=null){
             Text(currentRow.code,style=MaterialTheme.typography.titleLarge)
-            if(modelBrowsing&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")){
-                MiniSharedTechBaseMaterialRules.capturedCode(currentRow.code)?.let{raw->
-                    OutlinedButton(onClick={sharedCode=raw;showSharedTechBase=true},
-                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подробности этого кода из ТехБазы")}
-                }
+            val raw=MiniSharedTechBaseMaterialRules.capturedCode(currentRow.code)
+            val sharedMode=modelBrowsing&&raw!=null&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")
+            if(sharedMode){
+                OutlinedButton(onClick={sharedCode=raw;showSharedTechBase=true},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подробности этого кода из ТехБазы")}
             }
             Text(currentRow.description)
-            Text(currentRow.scope)
-            Text("Формат: "+currentRow.format)
-            Text("Источник: "+currentRow.source,style=MaterialTheme.typography.bodySmall)
-            val key=remember(currentRow){MiniLinkedReferenceIndex.repairKey(currentRow)}
-            val repair=remember(currentRow){if(key==null)null else MiniRepairSnapshotBridge.forRow(currentRow)}
-            if(key==null)Text("Наблюдательная или частичная запись: точный диагноз не установлен.")
-            else{
-                if(kind==VehicleKind.TRUCK&&maker.equals("Shacman",ignoreCase=true)){
-                    val notes=ShacmanRepairAudit.notes(currentRow,repair)
-                    if(notes.isNotEmpty()){
-                        Text("Полнота данных",style=MaterialTheme.typography.titleSmall)
-                        notes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+            if(sharedMode){
+                Text("Это краткая офлайн-расшифровка. Схемы, параметры и проверки доступны в общей ТехБазе.",
+                    style=MaterialTheme.typography.bodySmall)
+            }else{
+                Text(currentRow.scope)
+                Text("Формат: "+currentRow.format)
+                Text("Источник: "+currentRow.source,style=MaterialTheme.typography.bodySmall)
+                val key=remember(currentRow){MiniLinkedReferenceIndex.repairKey(currentRow)}
+                val repair=remember(currentRow){if(key==null)null else MiniRepairSnapshotBridge.forRow(currentRow)}
+                if(key==null)Text("Наблюдательная или частичная запись: точный диагноз не установлен.")
+                else{
+                    if(kind==VehicleKind.TRUCK&&maker.equals("Shacman",ignoreCase=true)){
+                        val notes=ShacmanRepairAudit.notes(currentRow,repair)
+                        if(notes.isNotEmpty()){
+                            Text("Полнота данных",style=MaterialTheme.typography.titleSmall)
+                            notes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+                        }
                     }
+                    MiniRepairDetails(repair)
+                    MiniDownloadedRepairSupplement(key,repair)
                 }
-                MiniRepairDetails(repair)
-                MiniDownloadedRepairSupplement(key,repair)
             }
         }else if(current!=null&&technicalSection!=null&&technicalAllowed){
             val section=technicalSection!!

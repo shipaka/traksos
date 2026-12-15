@@ -11,6 +11,12 @@ class MiniSharedTechBaseMaterialTest {
         assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("</svg>","<foreignObject/></svg>")))
         assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("<svg ","<svg onload=\"run()\" ")))
     }
+    @Test fun detailedCardNeedsNetworkAndUnexpiredEntitlement() {
+        assertTrue(miniSharedCanShow(true,true,2000,1999))
+        assertFalse(miniSharedCanShow(false,true,2000,1999))
+        assertFalse(miniSharedCanShow(true,false,2000,1999))
+        assertFalse(miniSharedCanShow(true,true,2000,2000))
+    }
     @Test fun capturedCodeIsASelectorHintNotADecode() {
         assertEquals("40F0E3",MiniSharedTechBaseMaterialRules.capturedCode(" 40F0E3 "))
         assertNull(MiniSharedTechBaseMaterialRules.capturedCode("FAULT"))

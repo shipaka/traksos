@@ -2,6 +2,7 @@ package ru.traksos.minidiagnostic
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
 import android.webkit.WebView
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -12,11 +13,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collect
 
 @Composable
 internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialCode:String?=null,onBack:()->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
+    val connectivity=remember(context){context.getSystemService(ConnectivityManager::class.java)}
+    var online by remember(connectivity){mutableStateOf(miniHasServerNetwork(connectivity))}
+    var now by remember{mutableLongStateOf(System.currentTimeMillis())}
     var exactMake by remember{mutableStateOf(maker)}
     var model by remember{mutableStateOf(selectedModel)}
     var ecu by remember{mutableStateOf("")}
@@ -36,9 +41,17 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose{prefs.unregisterOnSharedPreferenceChangeListener(listener);job?.cancel()}
     }
+    LaunchedEffect(connectivity){
+        miniSharedNetworkChanges(connectivity).collect{connected->
+            online=connected
+            if(!connected)invalidate()
+        }
+    }
     LaunchedEffect(Unit){
         while(true){
-            if(result!=null&&MiniPrivateHistory.expiry(context)<=System.currentTimeMillis())invalidate()
+            val current=System.currentTimeMillis()
+            now=current
+            if((result!=null||pending)&&!miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),current))invalidate()
             delay(1000)
         }
     }
@@ -49,15 +62,22 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
         OutlinedTextField(model,{invalidate();model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth())
         OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth())
         OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        val active=MiniPrivateHistory.linked(context)&&MiniPrivateHistory.expiry(context)>System.currentTimeMillis()
-        if(!active)Text("Для подробностей нужна действующая подписка мастера.")
+        val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
+        if(!online)Text("Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике.")
+        else if(!active)Text("Для подробностей нужна действующая подписка мастера.")
         fun load(read:()->MiniSharedTechBaseMaterial){
+            if(!miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
+                MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis())){
+                invalidate()
+                return
+            }
             invalidate();pending=true
             val ticket=generation
             job=scope.launch{
                 try{
                     val item=withContext(Dispatchers.IO){read()}
-                    if(ticket==generation)result=item
+                    if(ticket==generation&&miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
+                        MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis()))result=item
                 }catch(e:CancellationException){throw e}
                 catch(_:Exception){if(ticket==generation)error="Подробности не получены. Сверьте исполнение, проверьте сеть и подписку."}
                 finally{if(ticket==generation)pending=false}
@@ -87,7 +107,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
         }
         if(pending)LinearProgressIndicator(Modifier.fillMaxWidth())
         if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
-        result?.let{item->
+        result?.takeIf{active}?.let{item->
             Text(item.title,style=MaterialTheme.typography.titleLarge)
             Text("Версия "+item.version,style=MaterialTheme.typography.labelMedium)
             Text(item.warning)

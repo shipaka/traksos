@@ -1,5 +1,8 @@
 package ru.traksos.minidiagnostic
 
+internal fun miniSharedCanShow(connected:Boolean,linked:Boolean,expiresAt:Long,now:Long):Boolean =
+    connected&&linked&&expiresAt>now
+
 internal object MiniSharedTechBaseMaterialRules {
     val id=Regex("[a-z0-9][a-z0-9-]{0,95}")
     val ecu=Regex("[A-Za-z0-9]{1,12}")
