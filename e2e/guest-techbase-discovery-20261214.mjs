@@ -5,7 +5,13 @@ const base=new URL(process.env.BASE_URL??'http://127.0.0.1:8080');
 assert.ok(['127.0.0.1','localhost'].includes(base.hostname),'local test environment only');
 const shots='e2e/shots/guest-techbase-discovery';
 await mkdir(shots,{recursive:true});
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
+const cardPath='/api/public/techbase/materials/isuzu-n-4hk1-nox-v1403';
+const status=async(path)=> (await fetch(new URL(path,base))).status;
+assert.equal(await status(cardPath+'/r2'),404);
+assert.equal(await status('/api/public/techbase/materials/maz-dch8167-1-can-reference/r1'),404);
+assert.equal(await status('/api/techbase/materials/isuzu-n-4hk1-nox-v1403/r1?audience=master'),401);
+assert.equal(await status('/api/techbase/dtc?audience=master'),401);
 const phone=devices['Pixel 7'];
 try{
  for(const [width,height,surface] of [[1440,900,'pc'],[980,780,'desktop-touch'],[390,844,'mobile'],[320,568,'mobile'],[568,320,'mobile']]){
@@ -24,9 +30,22 @@ try{
    const company=()=>p.goto(new URL('/#/company',base).href);
    const entered=async()=>{
     await p.waitForURL(u=>u.hash==='#/explore/tech');
-    await p.getByRole('heading',{name:'Вход по номеру телефона',exact:true}).waitFor();
-    await p.getByText(/Вы выбрали:\s*ТехБаза/i).waitFor();
-    assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),1);
+    await p.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+    assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),0);
+    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('U029D');
+    await p.getByRole('button',{name:'Найти',exact:true}).click();
+    await p.getByRole('button',{name:/Isuzu N-Series.*NOx/}).click();
+    const card=p.getByRole('article',{name:/Isuzu N-Series.*NOx/});
+    await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
+    assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
+    assert.equal(await card.getByRole('link').count(),0);
+    const heading=card.getByRole('heading',{name:/Isuzu N-Series.*NOx/});
+    await heading.scrollIntoViewIfNeeded();
+    assert.equal(await heading.evaluate(el=>{
+      const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),true,'card title must be visible and not clipped or covered');
+    await p.screenshot({path:shots+'/'+width+'-public-card.png',fullPage:true});
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
    };
    await company();
    await p.getByRole('heading',{name:'Компания TrakSOS',exact:true}).waitFor();
@@ -70,8 +89,61 @@ try{
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     await p.screenshot({path:shots+'/'+width+'-menu.png'});
     await entry.click();await entered();
-    await menu.waitFor({state:'hidden'});
    }
+   await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2010');
+   await p.getByRole('button',{name:'Найти',exact:true}).click();
+   await p.getByText('В открытом разделе пока нет карточек по этому запросу.',{exact:true}).waitFor();
+   await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2013');
+   await p.getByRole('button',{name:'Найти',exact:true}).click();
+   await p.getByRole('heading',{name:'Найдено материалов: 11',exact:true}).waitFor();
+   const vehicle=p.getByRole('combobox',{name:'Марка и модель',exact:true});
+   const system=p.getByRole('combobox',{name:'Система',exact:true});
+   await p.getByRole('heading',{name:'Mercedes-Benz · Actros MP4',exact:true}).waitFor();
+   assert.equal(await system.isDisabled(),true);
+   await vehicle.selectOption({label:'Mercedes-Benz · Actros MP4'});
+   await p.locator('summary').filter({hasText:'КПП 715 · PowerShift 3'}).waitFor();
+   await p.locator('summary').filter({hasText:'Тормозная система · ABS/EBS'}).waitFor();
+   await system.selectOption({label:'КПП 715 · PowerShift 3'});
+   await p.getByRole('heading',{name:'Найдено материалов: 3',exact:true}).waitFor();
+   const gearbox=p.getByRole('button',{name:/Actros MP4.*A5 TCM/});
+   await gearbox.click();
+   await p.getByRole('article',{name:/Actros MP4.*A5 TCM/}).waitFor();
+   await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
+   await p.waitForFunction(() => document.activeElement?.textContent?.includes('A5 TCM'));
+   assert.equal(await system.inputValue(),'КПП 715 · PowerShift 3');
+   await system.selectOption({label:'Тормозная система · ABS/EBS'});
+   await p.getByRole('heading',{name:'Найдено материалов: 4',exact:true}).waitFor();
+   assert.equal(await gearbox.count(),0);
+   const ebs=p.getByRole('button',{name:/Actros MP4.*A20\/A20a/});
+   await ebs.click();
+   await p.getByRole('article',{name:/Actros MP4.*A20\/A20a/}).waitFor();
+   assert.equal(new URL(p.url()).hash,'#/explore/tech');
+   await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
+   await p.waitForFunction(() => document.activeElement?.textContent?.includes('A20/A20a'));
+   assert.equal(await system.inputValue(),'Тормозная система · ABS/EBS');
+   if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-system-chooser.png',fullPage:true});
+   for (const [query, match, warning, slug] of [
+      ['Actros 963 2013 PowerShift', /Actros MP4.*A5 TCM/, /31\.05\.2013/, 'powershift-a5-tcm'],
+      ['актрос 963 ABS/EBS', /Actros MP4.*A20\/A20a/, /Z1H Wabco/, 'ebs-front-axle-modulator'],
+      ['Actros 963 CPC', /Actros MP4.*A3 CPC/, /Не переносить на CPC5/, 'powertrain-a3-cpc'],
+   ]) {
+    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill(query);
+    await p.getByRole('button',{name:'Найти',exact:true}).click();
+    const apiPath='/api/public/techbase/materials/mercedes-actros-mp4-'+slug;
+    const response=p.waitForResponse(r=>new URL(r.url()).pathname===apiPath+'/r1');
+    await p.getByRole('button',{name:match}).click();
+    assert.equal((await response).status(),200);
+    const card=p.getByRole('article',{name:match});
+    await card.getByText(warning).waitFor();
+    await card.getByRole('heading',{name:'Что это за узел'}).waitFor();
+    assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
+    assert.equal(await card.getByRole('link').count(),0);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    assert.equal(await status(apiPath+'/r2'),404);
+    if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-'+slug+'.png',fullPage:true});
+   }
+   await p.goBack();
+   await p.getByRole('heading',{name:'Компания TrakSOS',exact:true}).waitFor();
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS guest TechBase search and menu',surface,width,height);
   }finally{await context.close();}

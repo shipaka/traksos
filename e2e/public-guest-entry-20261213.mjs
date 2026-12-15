@@ -33,6 +33,7 @@ async function run([width,height,mobile,native=false]){
    if(u.origin!==base)return r.abort();
    if(req.method()!=='GET'){writes.push(p);return r.abort();}
    if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
+   if(p==='/api/public/techbase')return r.fulfill({json:{cards:[]}});
    if(p==='/api/me')return r.fulfill({status:401,json:{error:'No login in guest fixture'}});
    if(p.startsWith('/api/'))return r.fulfill({json:[]});
    const file=resolve(root,p==='/'?'index.html':'.'+p);
@@ -138,7 +139,7 @@ async function run([width,height,mobile,native=false]){
     await menu.locator('summary').press('Enter');
     await menu.getByRole('link',{name:'ТехБаза',exact:true}).press('Enter');
     await page.waitForURL(base+'/#/explore/tech');
-    await page.getByRole('heading',{name:'Вход по номеру телефона'}).waitFor();
+    await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
     await start();await home.waitFor();
     checks.push('full menu routes to TechBase and inspection without duplication');
    }

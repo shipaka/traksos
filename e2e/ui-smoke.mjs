@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:8080';
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
 try {
@@ -325,11 +325,10 @@ try {
       assert(await link.getAttribute('href') === '#/explore/tech',
         width + 'px: TechBase feature must be a working direct link');
       await link.click();
-      const modal=page.getByRole('dialog',{name:'Вход по номеру телефона'});
-      await modal.waitFor({timeout:10000});
+      await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor({timeout:10000});
       assert(new URL(page.url()).hash === '#/explore/tech',
-        width + 'px: TechBase must open contextual login');
-      await modal.getByRole('button',{name:'Закрыть окно'}).click();
+        width + 'px: TechBase must open without login');
+      await page.getByRole('link',{name:'На главную',exact:true}).click();
       await page.locator('.public-service-tiles').waitFor();
     }
 

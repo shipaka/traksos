@@ -113,6 +113,7 @@ import { BaseHome, BaseCar, BaseSetup, BaseMoney, AdminServicePayouts, ServicesL
 import { Fleet, QrJoin } from './screens/fleet.tsx';
 import { Help } from './screens/help.tsx';
 import { TechBase } from './screens/techbase.tsx';
+import { PublicTechBase } from './screens/publicTechBase.tsx';
 import { TechMaterialVersion } from './screens/techMaterialVersion.tsx';
 import { PlatformIntro } from './screens/platformIntro.tsx';
 import { EconomicsPage } from './screens/economicsGuide.tsx';
@@ -421,7 +422,8 @@ function App() {
   useEffect(() => {
     // Real service deep links keep their selection until sign-in, but retired
     // catalogue links must NEVER reuse the previous service from this tab.
-    const knownExplore = route[0] === 'explore' && guestCustomerDestination(route[1]) !== null;
+    const publicTech = !native.isApp && route.length === 2 && route[0] === 'explore' && route[1] === 'tech';
+    const knownExplore = !publicTech && route[0] === 'explore' && guestCustomerDestination(route[1]) !== null;
     if (!ready || profileUnverified || me || knownExplore ||
         ['login','register','reset','activate'].includes(route[0] ?? '')) return;
     try {
@@ -549,7 +551,7 @@ function App() {
     const unknownGuestRoot=!native.isApp && !!route[0] && !knownGuestWebRoots.has(route[0]);
     const guestShell=(
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
-        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{unknownGuestRoot ? <GuestNotFound key={route.join('/')} /> : (route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
+        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{unknownGuestRoot ? <GuestNotFound key={route.join('/')} /> : (route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : !native.isApp && route.length === 2 && route[0] === 'explore' && route[1] === 'tech' ? <PublicTechBase /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
     // Keep one map instance across desktop/mobile; discard it on real navigation.
@@ -712,7 +714,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     return () => media.removeEventListener('change', sync);
   }, []);
   const isAuthEntry = !me && ['login', 'register', 'join', 'reset', 'activate'].includes(route[0] ?? '');
-  const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore';
+  const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore' && !(route.length === 2 && route[1] === 'tech');
   // One coherent public menu. The full catalogue, fees and learning remain
   // accessible after login instead of exposing legacy guest detail screens.
   const guestServiceLinks = [
