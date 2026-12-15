@@ -109,8 +109,8 @@ try{
     assert.equal(await p.getByRole('button',{name:'Скопировать артикул'}).count(),0);
     const related=p.getByRole('region',{name:'Связанные карты CGW'}).getByRole('link');
     const suffix=c.id.split('-').at(-1);
-    const targets={ '11ffff':'mercedes-actros-mp4-cabin-interface-a43-msf', '18ffff':'actros-asa-location-a34', '60ffff':'actros-963-start-charge-beso',
-       'f3feff':'actros-asa-location-b66', 'f7feff':'mercedes-actros-mp4-cabin-interface-a1-icuc', 'f9feff':'mercedes-actros-mp4-hvac-a12b-panel' };
+    const targets={ '0affff':'actros-adas-reference-a15', '11ffff':'mercedes-actros-mp4-cabin-interface-a43-msf', '18ffff':'actros-asa-location-a34', '60ffff':'actros-963-start-charge-beso',
+       'ccffff':'actros-cab-door-a16', 'cdffff':'actros-cab-door-a17', 'f3feff':'actros-asa-location-b66', 'f7feff':'mercedes-actros-mp4-cabin-interface-a1-icuc', 'f9feff':'mercedes-actros-mp4-hvac-a12b-panel' };
     const gateway='mercedes-actros-mp4-cab-frame-a2-cgw';
     const target=targets[suffix];
     assert.equal(await related.count(),target?2:1);
