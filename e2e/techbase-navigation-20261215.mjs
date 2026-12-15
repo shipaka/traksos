@@ -30,7 +30,13 @@ try{
  assert.equal((await t.api('GET',mazPath.replace('/r1','/r2')+'?audience=master',undefined,master.token)).status,404);
  const exact=(await t.api('GET',path+'?audience=master',undefined,master.token)).body;
  assert.deepEqual(exact.materialStructure,isuzu.materialStructure);
- assert.equal(dirPayload.documents.find(x=>x.id==='ford-fmax-electrical-cab-kl30').materialStructure,undefined);
+ const legacy=dirPayload.documents.find(x=>x.id==='ford-fline-electrical-wiper-motor');
+ assert.ok(legacy);
+ assert.equal(legacy.materialStructure,undefined,'An unstructured F-LINE card remains visibly legacy');
+ const fmax=dirPayload.documents.find(x=>x.id==='ford-fmax-electrical-cab-kl30');
+ assert.equal(fmax?.materialStructure?.version,'r1');
+ assert.equal(fmax?.materialStructure?.block?.id,'ford-fmax-zone-cab');
+ assert.equal(fmax?.materialStructure?.component?.id,fmax.id);
  assert.equal((await t.api('GET',path+'?audience=master',undefined,client.token)).status,403);
  assert.equal((await t.api('GET',path.replace('/r1','/r2')+'?audience=master',undefined,master.token)).status,404);
  browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM??process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
