@@ -23,13 +23,13 @@ export function Maz5440SLowerCarrierSketch({kind,label}:{kind:Maz5440SLowerCarri
   <text x="171" y="94" fill={light} textAnchor="middle" fontSize="13">A2</text>
   {[8,14].map((start,row)=>relayXs.map((x,i)=>{
    const actual=row===0?i+7:start+i,y=row===0?111:146,selected=actual===p;
-   return <g key={actual}><rect data-position={actual} data-selected={selected||undefined} x={x} y={y} width="46" height="28" rx="4"
+   return <g key={actual}><rect data-position={actual} data-selected={selected||undefined} data-tech-zoom-target={selected||undefined} x={x} y={y} width="46" height="28" rx="4"
     fill={selected?active:bg} stroke={selected?gold:line} strokeWidth={selected?3:1}/>
     <text x={x+23} y={y+19} fill={selected?gold:line} textAnchor="middle" fontSize="13">{actual}</text></g>;
   }))}
   {fuses.map(k=>{
    const second=k>=53,i=second?k-53:k-27,x=92+i*16+Math.floor(i/5)*9,y=second?246:211,selected=k===p;
-   return <rect key={k} data-position={k} data-selected={selected||undefined} x={x} y={y} width="12" height="22" rx="2"
+   return <rect key={k} data-position={k} data-selected={selected||undefined} data-tech-zoom-target={selected||undefined} x={x} y={y} width="12" height="22" rx="2"
      fill={selected?active:reserves.has(k)?metal:bg} stroke={selected?gold:line} strokeWidth={selected?3:1}
      strokeDasharray={reserves.has(k)?'3 2':undefined}/>;
   })}

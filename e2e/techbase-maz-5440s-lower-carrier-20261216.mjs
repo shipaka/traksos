@@ -93,13 +93,34 @@ try{
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+    const trigger=figure.getByRole('button',{name:'Увеличить схему'});
+    await trigger.press('Enter');
+    const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('svg[data-maz-s-lower]').count(),1);
+    const scroll=dialog.getByRole('region',{name:'Область прокрутки схемы'});
+    const visible=await scroll.evaluate(port=>{
+     const mark=port.querySelector('[data-tech-zoom-target="true"]');
+     if(!mark||port.querySelectorAll('[data-tech-zoom-target="true"]').length!==1)return false;
+     const r=mark.getBoundingClientRect(),v=port.getBoundingClientRect();
+     const left=v.left+port.clientLeft,top=v.top+port.clientTop;
+     return r.left>=left-1&&r.right<=left+port.clientWidth+1&&r.top>=top-1&&r.bottom<=top+port.clientHeight+1;
+    });
+    assert.ok(visible,`zoom must reveal ${c.id} without manual scrolling at ${w}×${h}`);
+    const back=dialog.getByRole('button',{name:'Назад к схеме'});
+    assert.ok(await back.evaluate(e=>document.activeElement===e));
     if(c===selected[0]){
-     await figure.getByRole('button',{name:'Увеличить схему'}).click();
-     const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});await dialog.waitFor();
-     assert.equal(await dialog.locator('svg[data-maz-s-lower]').count(),1);
      if(process.env.QA_SHOTS)await dialog.screenshot({path:resolve(process.env.QA_SHOTS,'zoom-'+w+'.png')});
-     await dialog.getByRole('button',{name:'Назад к схеме'}).click();await dialog.waitFor({state:'hidden'});
+     if(w<900){
+      await scroll.evaluate(e=>{e.scrollLeft=0;e.scrollTop=0;});
+      await p.waitForTimeout(70);
+      assert.deepEqual(await scroll.evaluate(e=>[e.scrollLeft,e.scrollTop]),[0,0],'manual panning is not reset');
+     }
     }
+    if(w===1440)await p.keyboard.press('Escape');
+    else await back.click();
+    await dialog.waitFor({state:'hidden'});
+    await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
     if(process.env.QA_SHOTS&&w===390&&/-(f19|f24|k12)$/.test(c.id))await figure.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'.png')});
    }
    assert.deepEqual(errors,[]);

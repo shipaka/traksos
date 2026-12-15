@@ -146,6 +146,9 @@ try{
      await zoom.click();
      const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
      assert.equal(await dialog.locator('svg[data-fline-board]').count(),1);
+     assert.equal(await dialog.locator('[data-tech-zoom-target="true"]').count(),0);
+     assert.deepEqual(await dialog.getByRole('region',{name:'Область прокрутки схемы'})
+      .evaluate(e=>[e.scrollLeft,e.scrollTop]),[0,0],'unmarked drawings keep their original framing');
      await dialog.getByRole('button',{name:'Назад к схеме'}).click();
      await dialog.waitFor({state:'hidden'});
      await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
