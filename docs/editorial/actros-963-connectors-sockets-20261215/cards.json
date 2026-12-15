@@ -1,0 +1,612 @@
+[
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-CABCHASSIS-bumper",
+    "title": "Переход кабина–шасси: бампер",
+    "system": "Электрика / переход кабина–шасси",
+    "componentIds": [
+      "X12.18"
+    ],
+    "location": "Электроотсек кабины; расположение отдельного гнезда требует сверки по заводскому изображению.",
+    "summary": "Группа переходных соединений кабина–шасси, назначение: Бампер.",
+    "checks": [
+      "После работ с бампером проверить фактическую цепь неисправного оборудования по VIN-схеме. Осмотреть фиксацию переходного соединения, следы механического повреждения, влагу. Не выводить назначение отдельных пинов из названия группы.",
+      "После ремонта повторить исходный штатный тест и сравнить результат; не применять неизвестные пины."
+    ],
+    "parameters": null,
+    "illustration": "bumper.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1001-16H",
+      "printedPages": [
+        547
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-CABCHASSIS-front",
+    "title": "Переход кабина–шасси: передняя часть",
+    "system": "Электрика / переход кабина–шасси",
+    "componentIds": [
+      "X13.18",
+      "X21.18"
+    ],
+    "location": "Электроотсек кабины; расположение отдельного гнезда требует сверки по заводскому изображению.",
+    "summary": "Группа переходных соединений кабина–шасси, назначение: Передний модуль.",
+    "checks": [
+      "При отказе переднего оборудования сопоставить точный потребитель с одной из двух ветвей по схеме. Не менять разъёмы местами. Осмотреть переход и доступный участок жгута после ремонта передней части.",
+      "После ремонта повторить исходный штатный тест и сравнить результат; не применять неизвестные пины."
+    ],
+    "parameters": null,
+    "illustration": "front.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1001-16H",
+      "printedPages": [
+        547
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-CABCHASSIS-engine",
+    "title": "Переход кабина–шасси: двигатель",
+    "system": "Электрика / переход кабина–шасси",
+    "componentIds": [
+      "X23.18",
+      "X31.18",
+      "X32.18",
+      "X42.18",
+      "X51.18",
+      "X62.18"
+    ],
+    "location": "Электроотсек кабины; расположение отдельного гнезда требует сверки по заводскому изображению.",
+    "summary": "Группа переходных соединений кабина–шасси, назначение: Двигатель.",
+    "checks": [
+      "При потере связи или питания двигателя записать коды всех отвечающих блоков. Определить по VIN-схеме, какой из шести переходов относится к отказавшей цепи. При обесточенной системе осмотреть фиксаторы, контакты и жгут; MCM X601.14/X602.14 — другие соединения.",
+      "После ремонта повторить исходный штатный тест и сравнить результат; не применять неизвестные пины."
+    ],
+    "parameters": null,
+    "illustration": "engine.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1001-16H",
+      "printedPages": [
+        547
+      ]
+    },
+    "relatedEditorial": [
+      {
+        "pr": 1775,
+        "componentIds": [
+          "X601.14",
+          "X602.14"
+        ],
+        "kind": "distinct_downstream_context_not_direct_wiring"
+      }
+    ]
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-CABCHASSIS-longitudinal",
+    "title": "Переход кабина–шасси: лонжероны",
+    "system": "Электрика / переход кабина–шасси",
+    "componentIds": [
+      "X33.18",
+      "X41.18",
+      "X43.18",
+      "X52.18",
+      "X53.18",
+      "X54.18",
+      "X61.18"
+    ],
+    "location": "Электроотсек кабины; расположение отдельного гнезда требует сверки по заводскому изображению.",
+    "summary": "Группа переходных соединений кабина–шасси, назначение: Лонжероны.",
+    "checks": [
+      "При периодическом отказе рамного оборудования проверять по схеме конкретную ветвь из семи обозначений; осмотреть доступные места контакта жгута с рамой и следы коррозии. Точная сторона и маршрут каждого жгута не установлены.",
+      "После ремонта повторить исходный штатный тест и сравнить результат; не применять неизвестные пины."
+    ],
+    "parameters": null,
+    "illustration": "longitudinal.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1001-16H",
+      "printedPages": [
+        547
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-CABCHASSIS-crossmember",
+    "title": "Переход кабина–шасси: поперечина",
+    "system": "Электрика / переход кабина–шасси",
+    "componentIds": [
+      "X34.18"
+    ],
+    "location": "Электроотсек кабины; расположение отдельного гнезда требует сверки по заводскому изображению.",
+    "summary": "Группа переходных соединений кабина–шасси, назначение: Поперечина рамы.",
+    "checks": [
+      "После вмешательства в оборудование рамы установить точную цепь X34.18 по схеме. Осмотреть возможные повреждения и крепления жгута, не выводить назначение потребителей из названия группы.",
+      "После ремонта повторить исходный штатный тест и сравнить результат; не применять неизвестные пины."
+    ],
+    "parameters": null,
+    "illustration": "crossmember.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1001-16H",
+      "printedPages": [
+        547
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-CABCHASSIS-body",
+    "title": "Переход кабина–шасси: кузов",
+    "system": "Электрика / переход кабина–шасси",
+    "componentIds": [
+      "X72.18",
+      "X73.18"
+    ],
+    "location": "Электроотсек кабины; расположение отдельного гнезда требует сверки по заводскому изображению.",
+    "summary": "Группа переходных соединений кабина–шасси, назначение: Кузов / надстройка.",
+    "checks": [
+      "При отказе кузовного оборудования подтвердить установленную надстройку и электрическую документацию изготовителя. Проверить конкретную ветвь X72.18 или X73.18, не подменять её предполагаемой универсальной распиновкой PSM.",
+      "После ремонта повторить исходный штатный тест и сравнить результат; не применять неизвестные пины."
+    ],
+    "parameters": null,
+    "illustration": "body.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1001-16H",
+      "printedPages": [
+        547
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X100.16",
+    "title": "Диагностическая колодка",
+    "system": "Электрика / розетки",
+    "componentIds": [
+      "X100.16"
+    ],
+    "location": "Передняя левая область кабины по обзорной карте",
+    "summary": "Назначение — подключение диагностического оборудования.",
+    "checks": [
+      "Сверить исполнение и совместимость VCI. Осмотреть доступный разъём, проверить питание и связь по заводской схеме до замены блока. Не подключать произвольное питание или самодельную перемычку.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": null,
+    "illustration": "diagnostic.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X102.15",
+    "title": "15-контактная розетка прицепа",
+    "system": "Электрика прицепа",
+    "componentIds": [
+      "X102.15"
+    ],
+    "location": "Зона соединений тягач–прицеп за кабиной",
+    "summary": "Электрическое соединение с прицепом; 15 контактов по руководству.",
+    "checks": [
+      "Осмотреть крышку, контактную поверхность, маркировку и кабель. Сопоставить отсутствующую функцию с точной схемой тягача/прицепа. Не считать исправность одной розетки подтверждением исправности тормозов.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": {
+      "value": 15,
+      "unit": "контактов",
+      "condition": "Число контактов, указанное в обозначении розетки; не распиновка."
+    },
+    "illustration": "trailer.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X103.7",
+    "title": "7-контактная розетка ABS прицепа",
+    "system": "Электрика прицепа",
+    "componentIds": [
+      "X103.7"
+    ],
+    "location": "Зона соединений тягач–прицеп за кабиной",
+    "summary": "Отдельное соединение системы ABS прицепа; 7 контактов по руководству.",
+    "checks": [
+      "При предупреждении ABS/EBS сохранить коды тягача и прицепа, проверить маркировку, кабель, фиксацию и питание по точной схеме. Не выезжать до подтверждения исправности тормозов; не перемыкать выводы.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": {
+      "value": 7,
+      "unit": "контактов",
+      "condition": "Указанное в документе число контактов; назначение контактов не подтверждено."
+    },
+    "illustration": "trailer.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X135.3",
+    "title": "Розетка приборной панели 24 В",
+    "system": "Электрика / розетки",
+    "componentIds": [
+      "X135.3"
+    ],
+    "location": "Приборная панель",
+    "summary": "Номинальная розетка 24 В для установленного исполнения.",
+    "checks": [
+      "Сверить маркировку и допустимую нагрузку в руководстве автомобиля. При отсутствии питания отключить потребитель, проверить его исправность, предохранитель и цепь питания по VIN-схеме.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": {
+      "value": 24,
+      "unit": "В",
+      "condition": "Номинал розетки; не диапазон измерения и не допустимый ток."
+    },
+    "illustration": "dashboard.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X137.3",
+    "title": "Розетка в нише ног 12 В",
+    "system": "Электрика / розетки",
+    "componentIds": [
+      "X137.3"
+    ],
+    "location": "Передняя левая зона кабины, ниша ног",
+    "summary": "Номинальная розетка 12 В.",
+    "checks": [
+      "При отсутствии питания проверить маркировку, установленное оборудование и соответствующий предохранитель. Не подключать 24-вольтовое питание непосредственно к 12-вольтовой цепи.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": {
+      "value": 12,
+      "unit": "В",
+      "condition": "Номинал розетки в описанном варианте."
+    },
+    "illustration": "footwell.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X150.3",
+    "title": "Разъём розетки заднего левого отсека",
+    "system": "Электрика / розетки",
+    "componentIds": [
+      "X150.3"
+    ],
+    "location": "Левый задний вещевой отсек",
+    "summary": "Соединение электропроводки розетки вещевого отсека.",
+    "checks": [
+      "При отказе розетки установить, имеется ли данная опция, проверить потребитель и точный жгут. Не предполагать 12 или 24 В по расположению.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": null,
+    "illustration": "stowage.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X168.3",
+    "title": "Розетка в нише ног 24 В",
+    "system": "Электрика / розетки",
+    "componentIds": [
+      "X168.3"
+    ],
+    "location": "Передняя левая зона кабины, ниша ног",
+    "summary": "Номинальная розетка 24 В.",
+    "checks": [
+      "Отличить от X137.3 по маркировке и схеме. Проверить розетку и штатную цепь при отключённом потребителе, затем подтвердить питание допустимым измерением.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": {
+      "value": 24,
+      "unit": "В",
+      "condition": "Номинал конкретной розетки, не допустимый ток."
+    },
+    "illustration": "footwell.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "Документация 09/2011; только совпадающее исполнение, подтверждать по VIN. Не переносить на MP3, поздний ASAM или модель 964 автоматически."
+    },
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "pinout": null,
+    "wireNumbers": null,
+    "partNumbers": null,
+    "analogs": null,
+    "dtc": null,
+    "illustrationKind": "original_functional_or_zone_map_not_mounting",
+    "rightsStatus": "pending",
+    "physicalLocationVerified": false,
+    "id": "TB-963-SOCKET-X171.2",
+    "title": "Разъём розетки в нише ног",
+    "system": "Электрика / розетки",
+    "componentIds": [
+      "X171.2"
+    ],
+    "location": "Ниша ног в кабине",
+    "summary": "Соединение жгута розетки; номинальное напряжение не установлено данным листом.",
+    "checks": [
+      "Проверить, к какой розетке относится соединение в фактической комплектации. При выключенной системе осмотреть соединение и фиксатор; не считать X171.2 тождественным X137.3 или X168.3.",
+      "После устранения подтверждённой причины повторить штатную проверку соответствующей функции."
+    ],
+    "parameters": null,
+    "illustration": "footwell.svg",
+    "source": {
+      "document": "Daimler, Electronic systems Actros 963, 09/2011",
+      "section": "GF00.19-W-1003H / GF00.19-W-1003-01H",
+      "printedPages": [
+        549,
+        550
+      ]
+    },
+    "relatedEditorial": []
+  }
+]
