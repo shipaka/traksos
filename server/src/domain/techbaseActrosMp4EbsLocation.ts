@@ -71,5 +71,5 @@ export const ACTROS_MP4_EBS_LOCATION: readonly TechDocument[] = cards.map(({key,
   componentMake: null, system: 'Тормозная система · ABS/EBS', type: 'diagnostics', language: 'RU',
   source: 'Документация производителя', access: 'open', applicability: 'model', reviewedOn: '2026-12-15',
   warning: applicability,
-  illustratedMaterial: {status: 'approved', version: 'r1', caption: 'Авторская карта расположения TrakSOS. Не схема проводки или пневматики, не инструкция ремонта.', path, notes},
+  illustratedMaterial: {status: 'approved', version: 'r1', ...(key==='front-wheel-speed'?{placementSketch:'actros-963-ebs-front' as const}:key==='rear-wheel-speed'?{placementSketch:'actros-963-ebs-rear' as const}:{}), caption: 'Авторская карта расположения TrakSOS. Не схема проводки или пневматики, не инструкция ремонта.', path, notes},
 }));
