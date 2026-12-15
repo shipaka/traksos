@@ -20,6 +20,8 @@ try{
    assert.ok(code in zones);assert.match(c.warning,/M5Z Euro VI/);
    assert.deepEqual(c.materialParameters?.rows.map(r=>r.value),code==='y627'?['около 8','65']:undefined);
    assert.equal(c.illustratedMaterial.part,undefined);
+   assert.equal(c.materialStructure.coverage.location,code==='b38'?'unconfirmed':'confirmed');
+   if(code==='b38')assert.equal(c.materialStructure.coverage.diagram,'functional');
  }
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
@@ -111,6 +113,39 @@ try{
       await dlg.waitFor({state:'hidden'});
     }
 
+   }
+   // The drawing locates the pressure tap, not the sensor housing. Preserve both
+   // the useful drawing and the boundary of what was actually verified.
+   for(const code of ['b38','b67']){
+    const c=cards.find(card=>card.id.endsWith('-'+code));
+    await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
+    const form=p.getByRole('region',{name:'Поиск технических материалов'});
+    await form.getByLabel('Марка техники').fill('Mercedes-Benz');
+    await form.getByLabel('Модель',{exact:true}).fill('Actros MP4');
+    await form.getByLabel('Год выпуска',{exact:true}).fill('2013');
+    await form.getByLabel('Название, модель или система').fill(c.title.split(': ').at(-1));
+    await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
+    const options=p.locator('.techbase-tree-options');
+    for(const label of [c.system,c.materialStructure.block.label,c.materialStructure.component.label,'Диагностика']){
+      await options.getByRole('button',{name:label,exact:true}).click();
+    }
+    await options.getByRole('button',{name:c.title,exact:false}).click();
+    const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
+    await reader.getByRole('heading',{name:c.title,exact:true}).waitFor();
+    const location=reader.getByRole('button',{name:'Расположение',exact:true});
+    assert.equal(await location.isDisabled(),code==='b38');
+    if(code==='b38'){
+      await reader.getByText(/Подтверждённых данных пока нет: расположение/).waitFor();
+      await reader.getByRole('button',{name:'Схема',exact:true}).click();
+      await reader.getByText('Функциональная карта. Трасса и распиновка не подтверждены.',{exact:true}).waitFor();
+      const f=reader.getByRole('figure');
+      await f.getByText(/Показана точка отбора давления за DPF. Место корпуса датчика не подтверждено/).waitFor();
+      await f.getByRole('img',{name:'Actros M5Z · B38 · '+zones.b38,exact:true}).waitFor();
+      if(process.env.QA_SHOTS&&w===390)await reader.screenshot({path:resolve(process.env.QA_SHOTS,'b38-hierarchy.png')});
+    }else{
+      await location.click();
+      await reader.getByRole('region',{name:'Расположение узла'}).getByText(/До окислительного катализатора/).waitFor();
+    }
    }
    assert.deepEqual(errors,[]);
    console.log('PASS 11 OM471.9 M5Z EATU cards with scoped maps at '+w+'×'+h);
