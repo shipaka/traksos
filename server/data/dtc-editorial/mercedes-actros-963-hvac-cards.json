@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "HVAC",
+      "variant": "MB_WIS_HVAC_BM963_964",
+      "code": "00F0E3",
+      "expectedDescription": "B929 температура испарителя: КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=104",
+      "titleRu": "B929 · температура испарителя: КЗ на массу",
+      "titleEn": "B929 evaporator temperature sensor: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 104 / 00F0E3",
+        "ru": {
+          "scope": "Actros серии 963 с применимым штатным A12b/HVAC и установленным узлом. Не автономный стояночный климат. Daimler WIS AD00.19-W-5003-16H, 0100 от 28.09.2012; совместимость блока сверяется по комплектации.",
+          "meaning": "A12b сообщает об электрическом отклонении одной из линий датчика: КЗ на массу. Код не доказывает, что неисправен сам узел.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и жалобу на климат. Сверить установленный узел по комплектации до подбора деталей. Не вскрывать холодильный контур.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A12b HVAC and fitted component, not independent parking climate. Daimler WIS AD00.19-W-5003-16H 0100 (2012-09-28).",
+          "meaning": "A12b reports short to ground affecting the one sensor line, not proof of component failure.",
+          "checks": "Record the full code, status, reporting ECU and symptom. Verify fitted equipment before selecting parts. Do not open the refrigerant circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "HVAC",
+      "variant": "MB_WIS_HVAC_BM963_964",
+      "code": "00F0E4",
+      "expectedDescription": "B929 температура испарителя: обрыв или КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=104",
+      "titleRu": "B929 · температура испарителя: обрыв или КЗ на плюс",
+      "titleEn": "B929 evaporator temperature sensor: open or short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 104 / 00F0E4",
+        "ru": {
+          "scope": "Actros серии 963 с применимым штатным A12b/HVAC и установленным узлом. Не автономный стояночный климат. Daimler WIS AD00.19-W-5003-16H, 0100 от 28.09.2012; совместимость блока сверяется по комплектации.",
+          "meaning": "A12b сообщает об электрическом отклонении одной из линий датчика: обрыв или КЗ на плюс. Код не доказывает, что неисправен сам узел.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и жалобу на климат. Сверить установленный узел по комплектации до подбора деталей. Не вскрывать холодильный контур.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A12b HVAC and fitted component, not independent parking climate. Daimler WIS AD00.19-W-5003-16H 0100 (2012-09-28).",
+          "meaning": "A12b reports open or short to positive affecting the one sensor line, not proof of component failure.",
+          "checks": "Record the full code, status, reporting ECU and symptom. Verify fitted equipment before selecting parts. Do not open the refrigerant circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "HVAC",
+      "variant": "MB_WIS_HVAC_BM963_964",
+      "code": "06F0E3",
+      "expectedDescription": "B33 давление хладагента: КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=104",
+      "titleRu": "B33 · давление хладагента: КЗ на массу",
+      "titleEn": "B33 refrigerant pressure sensor: short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 104 / 06F0E3",
+        "ru": {
+          "scope": "Actros серии 963 с применимым штатным A12b/HVAC и установленным узлом. Не автономный стояночный климат. Daimler WIS AD00.19-W-5003-16H, 0100 от 28.09.2012; совместимость блока сверяется по комплектации.",
+          "meaning": "A12b сообщает об электрическом отклонении сигнальной линии датчика: КЗ на массу. Это не измерение давления и не подсказка о количестве хладагента.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и жалобу на климат. Сверить установленный узел по комплектации до подбора деталей. Не вскрывать холодильный контур.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A12b HVAC and fitted component, not independent parking climate. Daimler WIS AD00.19-W-5003-16H 0100 (2012-09-28).",
+          "meaning": "A12b reports short to ground affecting the sensor signal line, not proof of component failure.",
+          "checks": "Record the full code, status, reporting ECU and symptom. Verify fitted equipment before selecting parts. Do not open the refrigerant circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "HVAC",
+      "variant": "MB_WIS_HVAC_BM963_964",
+      "code": "06F0E4",
+      "expectedDescription": "B33 давление хладагента: обрыв или КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=104",
+      "titleRu": "B33 · давление хладагента: обрыв или КЗ на плюс",
+      "titleEn": "B33 refrigerant pressure sensor: open or short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 104 / 06F0E4",
+        "ru": {
+          "scope": "Actros серии 963 с применимым штатным A12b/HVAC и установленным узлом. Не автономный стояночный климат. Daimler WIS AD00.19-W-5003-16H, 0100 от 28.09.2012; совместимость блока сверяется по комплектации.",
+          "meaning": "A12b сообщает об электрическом отклонении сигнальной линии датчика: обрыв или КЗ на плюс. Это не измерение давления и не подсказка о количестве хладагента.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и жалобу на климат. Сверить установленный узел по комплектации до подбора деталей. Не вскрывать холодильный контур.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A12b HVAC and fitted component, not independent parking climate. Daimler WIS AD00.19-W-5003-16H 0100 (2012-09-28).",
+          "meaning": "A12b reports open or short to positive affecting the sensor signal line, not proof of component failure.",
+          "checks": "Record the full code, status, reporting ECU and symptom. Verify fitted equipment before selecting parts. Do not open the refrigerant circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "HVAC",
+      "variant": "MB_WIS_HVAC_BM963_964",
+      "code": "12F0E2",
+      "expectedDescription": "M901 заслонка температуры или питание: обрыв или КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=104",
+      "titleRu": "M901 · привод регулировки температуры: обрыв или КЗ на массу",
+      "titleEn": "M901 temperature actuator: open or short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 104 / 12F0E2",
+        "ru": {
+          "scope": "Actros серии 963 с применимым штатным A12b/HVAC и установленным узлом. Не автономный стояночный климат. Daimler WIS AD00.19-W-5003-16H, 0100 от 28.09.2012; совместимость блока сверяется по комплектации.",
+          "meaning": "A12b сообщает об электрическом отклонении привода или его питания: обрыв или КЗ на массу. Код не доказывает, что неисправен сам узел.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и жалобу на климат. Сверить установленный узел по комплектации до подбора деталей. Не вскрывать холодильный контур.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A12b HVAC and fitted component, not independent parking climate. Daimler WIS AD00.19-W-5003-16H 0100 (2012-09-28).",
+          "meaning": "A12b reports open or short to ground affecting the motor or its supply, not proof of component failure.",
+          "checks": "Record the full code, status, reporting ECU and symptom. Verify fitted equipment before selecting parts. Do not open the refrigerant circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "HVAC",
+      "variant": "MB_WIS_HVAC_BM963_964",
+      "code": "12F0E3",
+      "expectedDescription": "M901 заслонка температуры или питание: КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=104",
+      "titleRu": "M901 · привод регулировки температуры: КЗ на плюс",
+      "titleEn": "M901 temperature actuator: short to positive",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 104 / 12F0E3",
+        "ru": {
+          "scope": "Actros серии 963 с применимым штатным A12b/HVAC и установленным узлом. Не автономный стояночный климат. Daimler WIS AD00.19-W-5003-16H, 0100 от 28.09.2012; совместимость блока сверяется по комплектации.",
+          "meaning": "A12b сообщает об электрическом отклонении привода или его питания: КЗ на плюс. Код не доказывает, что неисправен сам узел.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и жалобу на климат. Сверить установленный узел по комплектации до подбора деталей. Не вскрывать холодильный контур.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A12b HVAC and fitted component, not independent parking climate. Daimler WIS AD00.19-W-5003-16H 0100 (2012-09-28).",
+          "meaning": "A12b reports short to positive affecting the motor or its supply, not proof of component failure.",
+          "checks": "Record the full code, status, reporting ECU and symptom. Verify fitted equipment before selecting parts. Do not open the refrigerant circuit.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
