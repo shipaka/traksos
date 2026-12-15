@@ -42,6 +42,7 @@ test('Mini reads the same approved exact TechBase revision with active master en
    assert.ok(exact?.illustratedMaterial.placementSketch);
    assert.ok(exact?.illustratedMaterial.notes?.checks);
    assert.deepEqual(await lookup(select(ecu,code.toLowerCase())),{accountId:account,material:exact});
+   assert.deepEqual(await lookup(select(ecu,code,'Ｍercedes-Benz','ACTROS  ＭＰ４')),{accountId:account,material:exact});
    assert.deepEqual(await read(detail+card.id+'/r1',new URLSearchParams()),{accountId:account,material:exact});
   }
   for(const bad of [select('A5',code),select('A16','FFFFFF'),select('A16',code,'Mercedes-Benz','Actros MP3'),

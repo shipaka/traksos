@@ -24,6 +24,24 @@ class MiniSharedTechBaseMaterialTest {
         assertEquals(3,MiniSharedPowerShiftNode.entries.map{it.materialId}.distinct().size)
         assertEquals("mercedes-actros-mp4-powershift-b505-oil-temperature",MiniSharedPowerShiftNode.B505.materialId)
     }
+    @Test fun catalogModelAcceptsServerEquivalentWhitespaceButNotDifferentVehicle() {
+        val same=MiniSharedTechBaseMaterialRules::sameCatalogName
+        assertTrue(same("Actros MP4","Actros  MP4"))
+        assertTrue(same("Actros MP4","\uFEFFACTROS\u00a0\u2007ＭＰ４\u202f"))
+        assertTrue(same("Mercedes-Benz","Ｍercedes-Benz"))
+        assertFalse(same("Actros MP4","Actros MP5"))
+        assertFalse(same("Actros MP4","Actros"))
+        assertFalse(same("Actros MP4","Actros-MP4"))
+        assertFalse(same("Actros MP4","Actros\u0085MP4"))
+        assertFalse(same(" "," "))
+    }
+    @Test fun serviceFailuresPromptTheCorrectNextStep() {
+        assertTrue(miniSharedFailureText(404).contains("справочнике"))
+        assertFalse(miniSharedFailureText(404).contains("подписку"))
+        assertTrue(miniSharedFailureText(403).contains("мастера"))
+        assertTrue(miniSharedFailureText(409).contains("несколько"))
+        assertTrue(miniSharedFailureText(null).contains("подключение"))
+    }
     @Test fun parametersRequireConditions() {
         assertEquals("3",MiniSharedMaterialParameter("Разъём","3","конт.","Без распиновки").value)
         assertThrows(IllegalArgumentException::class.java){MiniSharedMaterialParameter("Разъём","3","конт.","")}

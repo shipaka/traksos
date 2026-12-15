@@ -1,9 +1,21 @@
 package ru.traksos.minidiagnostic
 
+import java.text.Normalizer
+import java.util.Locale
+
 internal fun miniSharedCanShow(connected:Boolean,linked:Boolean,expiresAt:Long,now:Long):Boolean =
     connected&&linked&&expiresAt>now
 
 internal object MiniSharedTechBaseMaterialRules {
+    // Align model/make comparison with the server resolver (NFKC and ECMAScript whitespace).
+    // No aliases or partial matching: a nearby model is still a different vehicle.
+    private val catalogWhitespace=Regex("[\\u0009-\\u000D\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+")
+    fun normalizeCatalogName(value:String)=Normalizer.normalize(value,Normalizer.Form.NFKC)
+        .lowercase(Locale.ROOT).replace(catalogWhitespace," ").trim(' ')
+    fun sameCatalogName(actual:String,requested:String):Boolean {
+        val expected=normalizeCatalogName(requested)
+        return expected.isNotEmpty()&&normalizeCatalogName(actual)==expected
+    }
     val id=Regex("[a-z0-9][a-z0-9-]{0,95}")
     val ecu=Regex("[A-Za-z0-9]{1,12}")
     val code=Regex("[A-Za-z0-9]{4,12}")
@@ -11,6 +23,13 @@ internal object MiniSharedTechBaseMaterialRules {
     private val unsafe=Regex("""<(?:script|foreignObject|iframe|style|a)\b|(?:href|src)\s*=|\bon\w+\s*=|url\s*\(""",RegexOption.IGNORE_CASE)
     fun validVector(svg:String)=svg.length in 45..18000&&
         svg.startsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" ")&&svg.endsWith("</svg>")&&!unsafe.containsMatchIn(svg)
+}
+internal fun miniSharedFailureText(status:Int?):String=when(status){
+    401,403->"Проверьте доступ мастера и действующую подписку."
+    404->"Для выбранного запроса подробная карточка недоступна. Краткую расшифровку можно поискать в офлайн-справочнике."
+    409->"Найдено несколько карточек. Уточните модель и ЭБУ."
+    400->"Проверьте модель, обозначение ЭБУ и формат исходного кода."
+    else->"Не удалось загрузить подробности. Проверьте подключение и повторите."
 }
 // Locators only. Titles, diagrams, values and checks come from the server.
 internal enum class MiniSharedPowerShiftNode(val label:String,private val key:String){

@@ -21,7 +21,7 @@ object MiniPrivateHistory {
     fun linked(c:Context)=prefs(c).getString("account","").orEmpty().isNotEmpty()
     fun pending(c:Context)=synchronized(lock){outbox(c).length()}
     private fun outbox(c:Context)=JSONArray(prefs(c).getString("outbox","[]")?:"[]")
-    private class MiniHttpFailure(val status:Int):IllegalStateException("Mini subscription request failed")
+    internal class MiniHttpFailure(val status:Int):IllegalStateException("Mini subscription request failed")
     private fun request(path:String,key:String,body:JSONObject?=null,maxResponse:Int=4096):JSONObject {
         check(BuildConfig.MINI_API_URL.isNotBlank())
         val conn=URL(BuildConfig.MINI_API_URL+path).openConnection() as HttpURLConnection
@@ -140,9 +140,9 @@ object MiniPrivateHistory {
         val id=m.getString("id")
         require(expectedId==null||expectedId==id)
         require(MiniSharedTechBaseMaterialRules.id.matches(id)&&m.getString("audience")=="master"&&m.getString("version")=="r1")
-        require(m.getString("vehicleMake").equals(maker,ignoreCase=true))
+        require(MiniSharedTechBaseMaterialRules.sameCatalogName(m.getString("vehicleMake"),maker))
         val models=m.getJSONArray("models")
-        require(models.length()<=64&&(0 until models.length()).any{models.getString(it).equals(model,ignoreCase=true)})
+        require(models.length()<=64&&(0 until models.length()).any{MiniSharedTechBaseMaterialRules.sameCatalogName(models.getString(it),model)})
         val figure=m.getJSONObject("illustratedMaterial")
         require(figure.getString("status")=="approved"&&figure.getString("version")=="r1")
         val path=figure.getJSONArray("path")

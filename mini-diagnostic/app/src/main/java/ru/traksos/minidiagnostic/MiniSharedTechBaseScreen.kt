@@ -79,7 +79,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                     if(ticket==generation&&miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
                         MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis()))result=item
                 }catch(e:CancellationException){throw e}
-                catch(_:Exception){if(ticket==generation)error="Подробности не получены. Сверьте исполнение, проверьте сеть и подписку."}
+                catch(e:Exception){if(ticket==generation)error=miniSharedFailureText((e as? MiniPrivateHistory.MiniHttpFailure)?.status)}
                 finally{if(ticket==generation)pending=false}
             }
         }
