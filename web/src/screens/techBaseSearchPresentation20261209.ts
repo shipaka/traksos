@@ -28,7 +28,15 @@ const materialEcuAliases={a3:'A3',cpc:'A3',a12b:'A12b',hvac:'A12b',a14:'A14',iac
 export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
  materialDiagnosticKey?:MaterialDiagnosticKey;
+ catalogDesignation?:{keys:readonly string[]};
 }):boolean{
+ // Keep a Ford maintenance position separate from a free-text DTC or a prefix.
+ const exact=/^(?:(?<qualifier>(?:ford(?:[\s-]+trucks)?|форд(?:[\s-]+тракс)?)(?:[\s-]+f\s*-?\s*line)?|f\s*-?\s*line)[\s:·/]+)?([frj])\s*-?\s*([0-9]{1,3})$/i
+  .exec(query.trim().replace(/[‐‑‒–—−]/g,'-'));
+ if(exact&&material.catalogDesignation){
+  if(exact.groups?.qualifier&&(!/^ford trucks$/i.test(material.vehicleMake??'')||!material.models.some(m=>/^f-line$/i.test(m))))return false;
+  return material.catalogDesignation.keys.includes(exact[2].toUpperCase()+exact[3]);
+ }
  const normalize=(text:string)=>text.trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ');
  const normalized=normalize(query);
  const tokens=normalized.split(/[ :/·-]+/);
