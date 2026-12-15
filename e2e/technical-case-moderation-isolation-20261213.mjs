@@ -130,6 +130,11 @@ async function exercise(role,width,height){
     await p.getByText('Кейс одобрен после проверки.',{exact:true}).waitFor();
     assert.deepEqual(reviewActions,['200','201','202']);
     await verify('201').waitFor();await verify('200').waitFor();
+    // Successful approval also refreshes the queue. The status toast appears
+    // before that request completes; a key press on the disabled button is lost.
+    await p.getByText('Кейсов на проверке нет',{exact:true}).waitFor();
+    await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>
+      b.getAttribute('aria-label')==='Сверить очередь повторно · кейс №200'&&!b.disabled));
     restore.add('200');
     await verify('200').press('Enter');
     const confirmed=p.getByText(/Кейс №200 ещё ожидает проверки/);

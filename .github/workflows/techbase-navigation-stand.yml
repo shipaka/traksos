@@ -12,6 +12,21 @@ on:
       - 'e2e/techbase-maz-5440s-config-20261215.mjs'
       - 'e2e/techbase-maz-5440s-brake-cab-20261215.mjs'
       - 'e2e/techbase-maz-5440s-lower-carrier-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-hvac-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-display-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SHvacDisplay.ts'
+      - 'web/src/screens/maz5440SHvacDisplaySketch.tsx'
+      - 'server/src/domain/techbaseMaz5440SHvac.ts'
+      - 'web/src/screens/maz5440SHvacSketch.tsx'
+      - 'e2e/techbase-volvo-fh4-wiper-20261216.mjs'
+      - 'server/src/domain/techbaseVolvoFh4Wiper.ts'
+      - 'web/src/screens/volvoFh4WiperSketch.tsx'
+      - 'e2e/techbase-maz-5440s-lamps-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SLamps.ts'
+      - 'web/src/screens/maz5440SLampSketch.tsx'
+      - 'e2e/techbase-maz-5440s-power-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SLowerPower.ts'
+      - 'web/src/screens/maz5440SLowerPowerSketch.tsx'
       - 'server/src/domain/techbaseMaz5440SLowerCarrier.ts'
       - 'web/src/screens/maz5440SLowerCarrierSketch.tsx'
       - 'server/src/domain/techbaseMaz5440SBrakeCab.ts'
@@ -64,6 +79,11 @@ jobs:
           node --import tsx e2e/techbase-maz-5440s-config-20261215.mjs
           node --import tsx e2e/techbase-maz-5440s-brake-cab-20261215.mjs
           node --import tsx e2e/techbase-maz-5440s-lower-carrier-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-hvac-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-display-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-wiper-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-lamps-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-power-20261216.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
