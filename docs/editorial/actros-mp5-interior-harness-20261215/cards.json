@@ -1,0 +1,635 @@
+[
+  {
+    "id": "TB-963-MP5-INT-X115.40",
+    "component": "X115.40",
+    "title": "Задняя панель водителя: соединение X115.40",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Слева внутри кабины у нижней части задней стенки, рядом с X169.12 и креплением жгута.",
+    "summary": "Задняя панель водителя: соединение X115.40.",
+    "checks": [
+      "При отказе функций задней панели записать симптомы, сверить установленную панель и отдельную цепь X115.40. Осмотреть фиксатор и доступный жгут; X169.12 не взаимозаменяем без схемы.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "rear-panel.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-04FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A032-09",
+      "url": "https://emdi.app/en/documents/gf0019w100404fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03209",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X169.12"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X169.12",
+    "component": "X169.12",
+    "title": "Задняя панель водителя: соединение X169.12",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "В той же нижней зоне задней стенки, что X115.40, но отдельное обозначение.",
+    "summary": "Задняя панель водителя: соединение X169.12.",
+    "checks": [
+      "Если часть функций панели работает, сопоставить отказавшую функцию с конкретной цепью. Не считать оба соединения одним; проверять питание и связь по VIN-схеме.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "rear-panel.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-04FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A032-09",
+      "url": "https://emdi.app/en/documents/gf0019w100404fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03209",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X115.40"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X118.6",
+    "component": "X118.6",
+    "title": "Освещение левого вещевого отсека",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "У левого вещевого отсека, в верхней области открытой ниши возле облицовки.",
+    "summary": "Освещение левого вещевого отсека.",
+    "checks": [
+      "Сверить наличие освещения отсека, проверить состояние лампы, доступного соединения и штатного управления. Не переносить пины с правой стороны.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "left-storage.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-04FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A032-09",
+      "url": "https://emdi.app/en/documents/gf0019w100404fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03209",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X148.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X148.2",
+    "component": "X148.2",
+    "title": "Холодильник: электрическое соединение",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Левая внутренняя зона кабины, у основания холодильного оборудования рядом с облицовкой.",
+    "summary": "Холодильник: электрическое соединение.",
+    "checks": [
+      "Подтвердить наличие и тип холодильника, проверить его штатные условия включения, отдельную цепь защиты и доступный разъём. Не угадывать напряжение по типу прибора.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "left-storage.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-04FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A032-09",
+      "url": "https://emdi.app/en/documents/gf0019w100404fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03209",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X118.6"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X138.4",
+    "component": "X138.4",
+    "title": "Подключение управления уровнем CLCS",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / CLCS",
+    "location": "Нижняя левая зона кабины у пола возле металлического крепления.",
+    "summary": "Подключение управления уровнем CLCS.",
+    "checks": [
+      "При жалобе на управление уровнем сохранить DTC и проверить применимость панели/органа управления; отделить отказ связи от неисправности пневматики. Не приводить подвеску в движение при нахождении людей в опасной зоне.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "left-clcs.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-04FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A032-09",
+      "url": "https://emdi.app/en/documents/gf0019w100404fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03209",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": []
+  },
+  {
+    "id": "TB-963-MP5-INT-X119.6",
+    "component": "X119.6",
+    "title": "Освещение правого вещевого отсека",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Правая внутренняя зона, возле края вещевого отсека и его крепления.",
+    "summary": "Освещение правого вещевого отсека.",
+    "checks": [
+      "Убедиться, что предусмотрена подсветка этого отсека, проверить лампу и соединение. При отсутствии питания сверить точный источник и штатную логику включения.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "right-storage.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-05FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A033-06",
+      "url": "https://emdi.app/en/documents/gf0019w100405fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03306",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": []
+  },
+  {
+    "id": "TB-963-MP5-INT-X109.21",
+    "component": "X109.21",
+    "title": "Переход жгута крыши со стороны водителя X109.21",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Левая ниша ног, у группы жгутов и соединений рядом с боковой панелью.",
+    "summary": "Переход жгута крыши со стороны водителя X109.21.",
+    "checks": [
+      "Если несколько потолочных функций отказали одновременно, проверить связь их цепей с X109.21 по схеме. Не считать это общим питанием всех устройств крыши.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "left-footwell.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-13FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A038-09",
+      "url": "https://emdi.app/en/documents/gf0019w100413fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03809",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X110.40",
+      "TB-963-MP5-INT-X123.12",
+      "TB-963-MP5-INT-X408.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X110.40",
+    "component": "X110.40",
+    "title": "Переход жгута крыши со стороны водителя X110.40",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Левая ниша ног, в группе переходов рядом с X109.21 и дверным соединением.",
+    "summary": "Переход жгута крыши со стороны водителя X110.40.",
+    "checks": [
+      "При периодическом отказе потолочного оборудования осмотреть натяжение и крепление жгута; отличить X110.40 от соседних соединений. Сверить точные контакты и штатную нагрузку.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "left-footwell.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-13FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A038-09",
+      "url": "https://emdi.app/en/documents/gf0019w100413fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03809",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X109.21",
+      "TB-963-MP5-INT-X123.12",
+      "TB-963-MP5-INT-X408.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X123.12",
+    "component": "X123.12",
+    "title": "Переход жгута двери водителя",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Левая ниша ног, нижняя область группы соединений у боковой стенки.",
+    "summary": "Переход жгута двери водителя.",
+    "checks": [
+      "При отказе стеклоподъёмника, зеркала или других дверных функций определить фактическую цепь по комплектации; осмотреть доступный переход и жгут двери. Не замыкать управляющие выходы.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "left-footwell.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-13FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A038-09",
+      "url": "https://emdi.app/en/documents/gf0019w100413fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03809",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X109.21",
+      "TB-963-MP5-INT-X110.40",
+      "TB-963-MP5-INT-X408.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X408.2",
+    "component": "X408.2",
+    "title": "Соединение антенны навигации",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Левая ниша ног, в зоне переходов жгутов возле боковой панели.",
+    "summary": "Соединение антенны навигации.",
+    "checks": [
+      "При потере навигационного сигнала проверить режим и тип установленного оборудования; осмотреть кабель и фиксацию антенного разъёма. Не подавать тестовое напряжение в ВЧ-цепь.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "left-footwell.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-13FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A038-09",
+      "url": "https://emdi.app/en/documents/gf0019w100413fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03809",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X109.21",
+      "TB-963-MP5-INT-X110.40",
+      "TB-963-MP5-INT-X123.12"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X139.18",
+    "component": "X139.18",
+    "title": "Соединение рулевой колонки",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Левая нижняя часть приборной панели у рулевой колонки, отдельно от боковой группы жгутов.",
+    "summary": "Соединение рулевой колонки.",
+    "checks": [
+      "При отказе функций колонки записать DTC, проверить маркировку. Не разбирать SRS, не прозванивать пиропатроны и не подавать питание на неизвестные выводы; точный состав цепей по WIS.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "steering-base.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-13FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A038-09",
+      "url": "https://emdi.app/en/documents/gf0019w100413fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03809",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": []
+  },
+  {
+    "id": "TB-963-MP5-INT-X111.21",
+    "component": "X111.21",
+    "title": "Переход жгута крыши со стороны пассажира X111.21",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Правая ниша ног, возле электроотсека и вертикальной группы жгутов.",
+    "summary": "Переход жгута крыши со стороны пассажира X111.21.",
+    "checks": [
+      "При отказе оборудования крыши определить соответствующую цепь; осмотреть доступный разъём после штатного обесточивания. Не переносить контакты водительской стороны.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "right-footwell.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-14FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A039-06",
+      "url": "https://emdi.app/en/documents/gf0019w100414fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03906",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X112.40",
+      "TB-963-MP5-INT-X125.12"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X112.40",
+    "component": "X112.40",
+    "title": "Переход жгута крыши со стороны пассажира X112.40",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Правая ниша ног, рядом с X111.21 и X125.12.",
+    "summary": "Переход жгута крыши со стороны пассажира X112.40.",
+    "checks": [
+      "При периодических отказах проверить фиксацию и состояние конкретного соединения, сопоставить его с VIN-схемой. Не считать соседние переходы идентичными.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "right-footwell.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-14FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A039-06",
+      "url": "https://emdi.app/en/documents/gf0019w100414fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03906",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X111.21",
+      "TB-963-MP5-INT-X125.12"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X125.12",
+    "component": "X125.12",
+    "title": "Переход жгута двери пассажира",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / жгуты",
+    "location": "Правая ниша ног, у группы жгутов рядом с электроотсеком.",
+    "summary": "Переход жгута двери пассажира.",
+    "checks": [
+      "При отказе оборудования двери подтвердить неисправную функцию и установленный вариант. Осмотреть жгут, его крепление и переход; не заменять блок без подтверждения причины.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "right-footwell.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-14FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A039-06",
+      "url": "https://emdi.app/en/documents/gf0019w100414fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03906",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": [
+      "TB-963-MP5-INT-X111.21",
+      "TB-963-MP5-INT-X112.40"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-INT-X196.2",
+    "component": "X196.2",
+    "title": "Подсветка эмблемы Mercedes: электрическое соединение",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B/V2F, только соответствующее установленное оборудование; MP4 и BM964 не включены."
+    },
+    "system": "Электрика кабины / наружная подсветка",
+    "location": "Передняя зона кабины, жгут около внутренней панели и крепёжных деталей; не на самой эмблеме.",
+    "summary": "Подсветка эмблемы Mercedes: электрическое соединение.",
+    "checks": [
+      "При отсутствии подсветки проверить наличие опции, команду включения и состояние доступной проводки. Не подключать внешнее питание до подтверждения напряжения и схемы.",
+      "После квалифицированного устранения подтверждённой причины повторить штатную проверку функции; записать исходные и итоговые наблюдения."
+    ],
+    "illustration": "front-cab.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-25FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A036-06",
+      "url": "https://emdi.app/en/documents/gf0019w100425fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03606",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "related": []
+  }
+]
