@@ -1,3 +1,4 @@
+import {calendarDisplayDays,isCalendarContinuation} from './clientCalendarDisplayDays.ts';
 import { useEffect,useRef,useState } from 'react';
 import { get } from '../api.ts';
 import { SERVICES } from '../dict.ts';
@@ -142,7 +143,12 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
   const maintenance=isFiltering?allMaintenance.filter(matches):allMaintenance;
   const incomplete=Boolean(calendar.data?.truncated||calendar.data?.maintenanceDates?.truncated);
   const count=items.length+maintenance.length;
-  const groups=Array.from(new Set([...items.map(item=>item.day),...maintenance.map(item=>item.day)])).sort();
+  const displayItems=new Map<string,CalendarItem[]>();
+  for(const item of items)for(const day of calendarDisplayDays(item,from,to)){
+    const row=displayItems.get(day);
+    if(row)row.push(item);else displayItems.set(day,[item]);
+  }
+  const groups=Array.from(new Set([...displayItems.keys(),...maintenance.map(item=>item.day)])).sort();
   return <main className={(performer?'performer-orders-page':'client-orders-page')+' stack'}>
     <h1>Заявки</h1>
     <div className="scroll-x" role="tablist" aria-label="Разделы заявок"
@@ -218,13 +224,14 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
           ?incomplete?'В загруженной части совпадений нет. Сузьте период, чтобы проверить остальные записи.':'В выбранном периоде совпадений нет. Измените фильтры или период.'
           :'На этот период записей нет'}</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
           <h3>{dateLabel(day)}</h3>
-          <div className="rows">{items.filter(item=>item.day===day).map(item=><a key={item.kind+':'+item.id}
+          <div className="rows">{(displayItems.get(day)??[]).map(item=><a key={item.kind+':'+item.id}
             href={item.kind==='service'?'#/booking/'+item.id:'#/order/'+item.order_id}
             className="list-item" style={{alignItems:'flex-start',flexWrap:'wrap',scrollMarginBlock:'80px'}}>
             <div className="stack" style={{gap:4,minWidth:0,overflowWrap:'anywhere'}}>
               <b>№{item.number} · {item.kind==='service'?'СТО: '+(NEEDS[item.service]??'Ремонт'):(SERVICES[item.service]?.name??'Выезд')}</b>
               <span className="note">{[item.brand,item.model].filter(Boolean).join(' ')||'Автомобиль не указан'}</span>
               <span>{timeLabel(item)}</span>
+              {isCalendarContinuation(item,day)&&<span className="note">Продолжение с предыдущего дня</span>}
               {cancellationLabel(item)&&<span className="note">{cancellationLabel(item)}</span>}
             </div>
             <span className={'pill '+(item.confirmation==='confirmed'?'good':'')}>{stateNames[item.confirmation]??'Статус уточняется'}</span>
