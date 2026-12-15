@@ -1,0 +1,472 @@
+{
+  "batch": "ACTROS-MP2-MR-CAN-SYNC-20261215",
+  "schema": "editorial-dtc-v1",
+  "base": "ecfee99a23ae4748f44514925af3267dadb762b3",
+  "cards": [
+    {
+      "id": "mb-actros-mp2-mr-pld-0100",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0100",
+      "system": "Двигатель / связь FR–MR",
+      "short_ru": "Неисправна линия CAN-H между MR и FR",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Обрыв или замыкание CAN-H, контакт разъёма, трансивер.",
+      "possible_symptoms": "Возможны ограничение тяги, ошибки связи или запуска; зависит от исполнения.",
+      "component_location": "Жгут между A3 FR и A6 MR; точный маршрут по VIN.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Проверить наличие связи с обоими ЭБУ, питание и массу, осмотреть разъёмы. На обесточенной изолированной цепи по схеме проверить CAN-H на обрыв и замыкание. Осциллографом сравнить H/L при работе.",
+      "technical_characteristics": "Для стандартной высокоскоростной CAN с двумя резисторами 120 Ом типично около 60 Ом между H и L при снятом питании; это не подтверждённая норма именно этой сети. Топология и контакты по VIN.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "FR_A3",
+        "MR_A6",
+        "engine_CAN"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Отметка H — проверяемый провод, а не контакт разъёма.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0100: CAN-H</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0100 · CAN-H</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">FR A3</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M225 92 H675\" stroke=\"#cf6c28\" stroke-width=\"5\" stroke-dasharray=\"12 5\"/><path d=\"M225 122 H675\" stroke=\"#78909c\" stroke-width=\"2\" stroke-dasharray=\"none\"/><text x=\"450\" y=\"85\" text-anchor=\"middle\" font-size=\"12\">CAN-H</text><text x=\"450\" y=\"143\" text-anchor=\"middle\" font-size=\"12\">CAN-L</text><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Отметка H — проверяемый провод, а не контакт разъёма.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0101",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0101",
+      "system": "Двигатель / связь FR–MR",
+      "short_ru": "Неисправна линия CAN-L между MR и FR",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Повреждение CAN-L, влага, плохой контакт, неисправность трансивера.",
+      "possible_symptoms": "Возможны ограничение тяги, ошибки связи или запуска; зависит от исполнения.",
+      "component_location": "Жгут двигателя между A3 FR и A6 MR.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Сопоставить ошибки связи FR и MR; проверить питание; при выключенном питании проверить CAN-L отдельно от CAN-H по схеме. Сопоставить осциллограммы двух линий.",
+      "technical_characteristics": "Для стандартной высокоскоростной CAN с двумя резисторами 120 Ом типично около 60 Ом между H и L при снятом питании; это не подтверждённая норма именно этой сети. Топология и контакты по VIN.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "FR_A3",
+        "MR_A6",
+        "engine_CAN"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Отметка L — проверяемый провод.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0101: CAN-L</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0101 · CAN-L</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">FR A3</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M225 92 H675\" stroke=\"#78909c\" stroke-width=\"2\" stroke-dasharray=\"none\"/><path d=\"M225 122 H675\" stroke=\"#087d91\" stroke-width=\"5\" stroke-dasharray=\"12 5\"/><text x=\"450\" y=\"85\" text-anchor=\"middle\" font-size=\"12\">CAN-H</text><text x=\"450\" y=\"143\" text-anchor=\"middle\" font-size=\"12\">CAN-L</text><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Отметка L — проверяемый провод.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0102",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0102",
+      "system": "Двигатель / связь FR–MR",
+      "short_ru": "MR получает ошибочные данные от FR",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Недостоверный вход FR, несогласованная конфигурация ЭБУ, нарушения передачи.",
+      "possible_symptoms": "Возможны ограничение тяги, ошибки связи или запуска; зависит от исполнения.",
+      "component_location": "Блок FR A3, блок MR A6 и их сеть.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Считать ошибки FR и MR, сохранить freeze frame при наличии; сравнить параметры запроса момента и состояния педали; проверить корректность конфигурации и питание. Не менять FR только на основании кода.",
+      "technical_characteristics": "Для стандартной высокоскоростной CAN с двумя резисторами 120 Ом типично около 60 Ом между H и L при снятом питании; это не подтверждённая норма именно этой сети. Топология и контакты по VIN.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "FR_A3",
+        "MR_A6",
+        "engine_CAN"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Проверка данных отдельно от физической линии.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0102: FR → данные</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0102 · FR → данные</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">Входы FR</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M225 92 H675\" stroke=\"#cf6c28\" stroke-width=\"2\" stroke-dasharray=\"none\"/><path d=\"M225 122 H675\" stroke=\"#087d91\" stroke-width=\"2\" stroke-dasharray=\"none\"/><text x=\"450\" y=\"85\" text-anchor=\"middle\" font-size=\"12\">CAN-H</text><text x=\"450\" y=\"143\" text-anchor=\"middle\" font-size=\"12\">CAN-L</text><rect x=\"375\" y=\"96\" width=\"150\" height=\"23\" fill=\"#fff\" stroke=\"#667\"/><text x=\"450\" y=\"112\" text-anchor=\"middle\" font-size=\"12\">данные FR → MR</text><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Проверка данных отдельно от физической линии.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0104",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0104",
+      "system": "Двигатель / связь FR–MR",
+      "short_ru": "Нарушена связь MR с FR по CAN",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Потеря питания блока, повреждение пары CAN, неисправность ЭБУ или разъёма.",
+      "possible_symptoms": "Возможны ограничение тяги, ошибки связи или запуска; зависит от исполнения.",
+      "component_location": "A3 FR, A6 MR и соединяющий жгут.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Проверить доступность обоих ЭБУ; проверить питание и массу под нагрузкой; затем целостность пары и топологию. Сопротивление измерять только при отключённом питании и с учётом топологии.",
+      "technical_characteristics": "Для стандартной высокоскоростной CAN с двумя резисторами 120 Ом типично около 60 Ом между H и L при снятом питании; это не подтверждённая норма именно этой сети. Топология и контакты по VIN.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "FR_A3",
+        "MR_A6",
+        "engine_CAN"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Проверять сеть целиком; не считать код доказательством отказа ЭБУ.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0104: CAN-H / CAN-L</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0104 · CAN-H / CAN-L</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">FR A3</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M225 92 H675\" stroke=\"#cf6c28\" stroke-width=\"5\" stroke-dasharray=\"none\"/><path d=\"M225 122 H675\" stroke=\"#087d91\" stroke-width=\"5\" stroke-dasharray=\"none\"/><text x=\"450\" y=\"85\" text-anchor=\"middle\" font-size=\"12\">CAN-H</text><text x=\"450\" y=\"143\" text-anchor=\"middle\" font-size=\"12\">CAN-L</text><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Проверять сеть целиком; не считать код доказательством отказа ЭБУ.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0308",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0308",
+      "system": "Двигатель / синхронизация",
+      "short_ru": "Цепь датчика коленвала замкнута на массу",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Перетёртый жгут, вода в разъёме, внутренний дефект датчика.",
+      "possible_symptoms": "Возможны затруднённый запуск, нестабильная работа, остановка двигателя; зависит от исполнения.",
+      "component_location": "Датчик CKP в зоне считывания положения коленвала; крепление по варианту OM501/OM502 и VIN.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Зафиксировать автомобиль, выключить зажигание. Разъединить цепь по OEM-процедуре; проверить проводники на нежелательную связь с массой с учётом штатного экрана и схемы. Сравнить измерение с нормой конкретного датчика.",
+      "technical_characteristics": "Тип датчика, зазор, амплитуда, сопротивление, полярность и эталонная форма сигнала по номеру двигателя и заводской документации; универсальные цифры не назначены.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "MR_A6",
+        "CKP"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Условная ветвь на массу; не штатный вывод.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0308: CKP / жгут</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0308 · CKP / жгут</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">Метка коленвала</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M225 106 H675 M450 106 V150 M432 150 H468 M439 156 H461 M445 162 H455\" stroke=\"#b65c24\" stroke-width=\"3\" fill=\"none\"/><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Условная ветвь на массу; не штатный вывод.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0309",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0309",
+      "system": "Двигатель / синхронизация",
+      "short_ru": "Обрыв цепи датчика коленвала",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Обрыв проводника, разъединение контакта, дефект обмотки для индуктивного исполнения.",
+      "possible_symptoms": "Возможны затруднённый запуск, нестабильная работа, остановка двигателя; зависит от исполнения.",
+      "component_location": "Датчик CKP и жгут от двигателя к MR.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Осмотреть крепление и разъёмы; на обесточенной цепи проверить непрерывность каждого подтверждённого провода, пошевелить жгут; проверить датчик по его типу. После сборки сравнить сигнал на входе MR.",
+      "technical_characteristics": "Тип датчика, зазор, амплитуда, сопротивление, полярность и эталонная форма сигнала по номеру двигателя и заводской документации; универсальные цифры не назначены.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "MR_A6",
+        "CKP"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Разрыв условно показывает проверяемую цепь.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0309: CKP / жгут</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0309 · CKP / жгут</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">Метка коленвала</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M225 106 H424 M476 106 H675\" stroke=\"#b65c24\" stroke-width=\"3\"/><circle cx=\"424\" cy=\"106\" r=\"5\" fill=\"#fff\" stroke=\"#b65c24\"/><circle cx=\"476\" cy=\"106\" r=\"5\" fill=\"#fff\" stroke=\"#b65c24\"/><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Разрыв условно показывает проверяемую цепь.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0310",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0310",
+      "system": "Двигатель / синхронизация",
+      "short_ru": "Недостаточная амплитуда сигнала коленвала",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Большой зазор, малая скорость прокрутки, загрязнение/повреждение задающего элемента, потери сигнала.",
+      "possible_symptoms": "Возможны затруднённый запуск, нестабильная работа, остановка двигателя; зависит от исполнения.",
+      "component_location": "Датчик CKP, задающий элемент и соединение с MR.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Проверить скорость прокрутки, состояние АКБ и крепление CKP; снять осциллограмму по безопасной процедуре, сопоставить с эталоном данного мотора. Проверить зазор только по OEM-норме.",
+      "technical_characteristics": "Тип датчика, зазор, амплитуда, сопротивление, полярность и эталонная форма сигнала по номеру двигателя и заводской документации; универсальные цифры не назначены.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "MR_A6",
+        "CKP"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Слабый сигнал — качественная иллюстрация, не эталонная осциллограмма.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0310: CKP: сигнал</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0310 · CKP: сигнал</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">Задающий диск</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M245 108 L285 108 L305 101 L325 115 L345 108 L385 108 L405 101 L425 115 L445 108 L655 108\" fill=\"none\" stroke=\"#087d91\" stroke-width=\"3\"/><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Слабый сигнал — качественная иллюстрация, не эталонная осциллограмма.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0311",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0311",
+      "system": "Двигатель / синхронизация",
+      "short_ru": "Нарушено согласование сигналов коленвала и распредвала",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Нарушение фаз, неверная установка датчика/задающего элемента, дефект сигнала или полярности.",
+      "possible_symptoms": "Возможны затруднённый запуск, нестабильная работа, остановка двигателя; зависит от исполнения.",
+      "component_location": "Датчики CKP/CMP и их задающие элементы; механические фазы по конкретному двигателю.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Сохранить сопутствующие ошибки. Проверить оба сигнала одновременно осциллографом; сопоставить фазовое положение с эталоном конкретного двигателя. Механические фазы проверять при остановленном моторе по процедуре OEM.",
+      "technical_characteristics": "Тип датчика, зазор, амплитуда, сопротивление, полярность и эталонная форма сигнала по номеру двигателя и заводской документации; универсальные цифры не назначены.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "MR_A6",
+        "CKP",
+        "CMP"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Две дорожки условны; угол и число импульсов не заданы.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0311: CMP</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0311 · CMP</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">CKP</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR: синхронизация</text><path d=\"M245 93 h40 v-17 h20 v17 h40 v-17 h20 v17 h40 v-17 h20 v17 h210\" fill=\"none\" stroke=\"#087d91\" stroke-width=\"3\"/><path d=\"M245 134 h115 v-20 h30 v20 h265\" fill=\"none\" stroke=\"#b65c24\" stroke-width=\"3\"/><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Две дорожки условны; угол и число импульсов не заданы.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0312",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0312",
+      "system": "Двигатель / синхронизация",
+      "short_ru": "Нет сигнала датчика коленвала",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Нет сигнала при прокрутке, обрыв, неправильный зазор, датчик или задающий элемент.",
+      "possible_symptoms": "Возможны затруднённый запуск, нестабильная работа, остановка двигателя; зависит от исполнения.",
+      "component_location": "Датчик CKP и цепь до MR; место по номеру двигателя.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Проверить фактическую прокрутку; считать обороты MR; проверить электрическую цепь по типу CKP и осциллограмму при прокрутке. Если на датчике сигнал есть, сравнить на входе MR.",
+      "technical_characteristics": "Тип датчика, зазор, амплитуда, сопротивление, полярность и эталонная форма сигнала по номеру двигателя и заводской документации; универсальные цифры не назначены.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "MR_A6",
+        "CKP"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Горизонтальная линия — иллюстрация отсутствия сигнала.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0312: CKP: нет сигнала</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0312 · CKP: нет сигнала</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">Коленвал</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M245 108 H655\" fill=\"none\" stroke=\"#087d91\" stroke-width=\"3\"/><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Горизонтальная линия — иллюстрация отсутствия сигнала.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-mp2-mr-pld-0313",
+      "record_type": "dtc",
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "MP2, применимость по VIN/ЭБУ; MP3 отдельно не подтверждён",
+      "ecu": "MR / PLD",
+      "protocol": "OEM; 4-значный код из WIS, транспортный протокол не подтверждён",
+      "code": "0313",
+      "system": "Двигатель / синхронизация",
+      "short_ru": "Неверная полярность сигнала датчика коленвала",
+      "expanded_ru": "Код описывает обнаруженное отклонение, а не установленную неисправность детали. Переставленные провода после ремонта, неподходящий датчик, ошибочная форма сигнала.",
+      "possible_symptoms": "Возможны затруднённый запуск, нестабильная работа, остановка двигателя; зависит от исполнения.",
+      "component_location": "Датчик CKP, ремонтный участок жгута, разъёмы MR.",
+      "driver_safety": "При остановке двигателя или опасном ограничении тяги безопасно остановить и зафиксировать автомобиль. Не выполнять ремонт на работающем двигателе.",
+      "workshop_checks": "Уточнить тип CKP и схему по VIN; сравнить подключение с OEM и осциллограмму с эталоном; не менять провода наугад и не подавать внешнее питание на датчик.",
+      "technical_characteristics": "Тип датчика, зазор, амплитуда, сопротивление, полярность и эталонная форма сигнала по номеру двигателя и заводской документации; универсальные цифры не назначены.",
+      "acceptance": "После устранения повторно считать DTC и проверить соответствующие живые параметры в условиях возникновения ошибки; отсутствие активного кода после безопасной контрольной проверки.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "related_component_keys": [
+        "MR_A6",
+        "CKP"
+      ],
+      "illustration": {
+        "file": null,
+        "alt": "Две условные формы показывают инверсию, не реальные контакты.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"900\" height=\"220\" viewBox=\"0 0 900 220\" font-family=\"sans-serif\"><title>MR 0313: Полярность</title><rect width=\"900\" height=\"220\" fill=\"#eef4f7\" rx=\"12\"/><text x=\"22\" y=\"32\" font-size=\"19\" font-weight=\"bold\" fill=\"#172e3b\">MR 0313 · Полярность</text><rect x=\"22\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><rect x=\"675\" y=\"72\" width=\"203\" height=\"72\" rx=\"8\" fill=\"#fff\" stroke=\"#36596b\"/><text x=\"123\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">CKP</text><text x=\"776\" y=\"112\" font-size=\"13\" text-anchor=\"middle\">MR A6</text><path d=\"M245 85 h45 l25 -15 l25 30 l25 -15 h290\" fill=\"none\" stroke=\"#087d91\" stroke-width=\"3\"/><path d=\"M245 134 h45 l25 15 l25 -30 l25 15 h290\" fill=\"none\" stroke=\"#b65c24\" stroke-width=\"3\"/><text x=\"22\" y=\"185\" font-size=\"12\" fill=\"#36596b\">Две условные формы показывают инверсию, не реальные контакты.</text><text x=\"22\" y=\"204\" font-size=\"12\" fill=\"#36596b\">Условная диагностическая иллюстрация, не OEM-схема и не эталонный сигнал.</text></svg>"
+      },
+      "internal_sources": [
+        {
+          "url": "https://studylib.es/doc/9117918/codigos-actros-camionchileno",
+          "section": "Unidad de control de regulación del motor (MR), WIS CD G/08/06, 06.09.2006",
+          "role": "Код и описание; зеркало WIS, права на перепубликацию оригинала не подтверждены"
+        },
+        {
+          "url": "https://www.pdfmanual4trucks.com/mercedes-benz/mercedes-benz-actros-fault-codes-mr-engine-management-system-pld/",
+          "section": "MR engine management system PLD, 0100–0313",
+          "role": "Вторичная сверка кода; независимость происхождения не установлена"
+        }
+      ],
+      "source_check": "Два открытых списка совпадают по смыслу, не независимое OEM-подтверждение; диагностика редакционная.",
+      "status": "editorial_review_required",
+      "publish": false
+    }
+  ]
+}
