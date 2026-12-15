@@ -30,6 +30,15 @@ export function reconcileFleetDraft(draft:FleetSettingsDraft,next:any) {
 export function fleetDriverLabel(driver:any):string {
   return !driver?'Не назначен':driver.name?.trim()||driver.phone||'Водитель назначен, имя не указано';
 }
+function firstArchiveInstant(...values:unknown[]):number {
+  for(const value of values){if(typeof value!=='string')continue;const n=Date.parse(value);if(Number.isFinite(n))return n;}
+  return -Infinity;
+}
+const orderOutcome=(x:any)=>firstArchiveInstant(x.status==='cancelled'?x.cancelled_at:x.status==='completed'?x.completed_at:null,x.created_at);
+const bookingOutcome=(x:any)=>firstArchiveInstant(x.status==='closed'?x.closedAt:null,x.lastChangedAt,x.createdAt);
+function newestCase(x:{orders:any[];bookings:any[]}){
+ return Math.max(...x.orders.map(orderOutcome),...x.bookings.map(bookingOutcome));
+}
 export function groupClosedCases(orders:any[],bookings:any[]){
   const byId=new Map(orders.map(o=>[o.id,o]));
   const root=(o:any):string=>{
@@ -62,7 +71,7 @@ export function groupClosedCases(orders:any[],bookings:any[]){
     const group=(b.caseRootId?groups.get(b.caseRootId):undefined)??(order?groups.get(root(order)):groups.get(b.fromOrderId));
     if(group)group.bookings.push(b);else loose.push(b);
   }
-  return {list:[...groups.values()].sort((a,b)=>+new Date(b.orders[b.orders.length-1].created_at)-+new Date(a.orders[a.orders.length-1].created_at)),loose};
+  return {list:[...groups.values()].sort((a,b)=>newestCase(b)-newestCase(a)),loose:loose.sort((a,b)=>bookingOutcome(b)-bookingOutcome(a))};
 }
 
 // Chronology uses the recorded service date (scheduled day for a booking,

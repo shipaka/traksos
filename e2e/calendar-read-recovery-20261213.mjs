@@ -64,7 +64,16 @@ async function run(role,[width,height]){
  const refresh=region.getByRole('button',{name:'Обновить календарь'});
  const empty=region.getByText('На этот период записей нет',{exact:true});
  const alert=region.getByRole('alert');
- const row=region.locator('a[href="#/order/79010000-0000-4000-8000-000000000033"]');
+ const rows=region.locator('a[href="#/order/79010000-0000-4000-8000-000000000033"]');
+ const row=rows.first();
+ const overnight=region.getByText('Продолжение с предыдущего дня',{exact:true});
+ const weekRows=async()=>{
+  await row.waitFor();
+  await overnight.waitFor();
+  assert.equal(await rows.count(),2);
+  assert.equal(await rows.nth(1).getByText('Продолжение с предыдущего дня',{exact:true}).count(),1);
+  assert.equal(await row.getByText('Продолжение с предыдущего дня',{exact:true}).count(),0);
+ };
  const shot=(name)=>process.env.QA_SHOTS?page.screenshot({path:process.env.QA_SHOTS+'/'+role+'-'+width+'-'+name+'.png'}):Promise.resolve();
  const focus=()=>page.evaluate(()=>{
   const e=document.activeElement,r=e?.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
@@ -89,13 +98,13 @@ async function run(role,[width,height]){
   assert.equal(await sameFocus(retry),true);assert.equal(await retry.getAttribute('aria-disabled'),'true');
   await page.keyboard.press('Enter');await page.keyboard.press('Space');await shot('retry-pending');
   assert.equal(reads.length,start+1);
-  done();await row.waitFor();assert.equal(await sameFocus(refresh),true);
+  done();await weekRows();assert.equal(await sameFocus(refresh),true);
   assert.match(await row.innerText(),/23:45.*01:15/);
   await page.keyboard.press('Tab');assert.equal(await sameFocus(row),true);assert.equal((await focus()).hit,true);
   await shot('retry-settled');
   const oldSocket=socket,oldCount=reads.length;nextLabel='cancelled';
   await oldSocket.close({code:1012,reason:'Изолированный перезапуск'});
-  await row.getByText('Отменено',{exact:true}).waitFor();assert.notEqual(socket,oldSocket);assert.equal(reads.length,oldCount+1);
+  await row.getByText('Отменено',{exact:true}).waitFor();await rows.nth(1).getByText('Отменено',{exact:true}).waitFor();assert.notEqual(socket,oldSocket);assert.equal(reads.length,oldCount+1);
   await shot('after-reconnect');
   phase='malformed';await refresh.press('Enter');await alert.waitFor();assert.equal(await empty.count(),0);
   assert.equal(await sameFocus(retry),true);
@@ -118,10 +127,10 @@ async function run(role,[width,height]){
   await dayButton.press('Enter');await selected;await page.waitForURL(u=>u.hash.endsWith('/day'));await row.waitFor();
   responded=page.waitForResponse(r=>calendarRequest(r)&&r.status()===503&&new URL(r.url()).search===outdated.url);
   finishOld();await responded;
-  assert.equal(await alert.count(),0);assert.equal(await row.count(),1);
+  assert.equal(await alert.count(),0);assert.equal(await rows.count(),1);assert.equal(await overnight.count(),0);
   assert.equal(await dayButton.getAttribute('aria-pressed'),'true');
   const originalWeek=nextRequest(day,'2026-12-19');
-  await weekButton.press('Enter');await originalWeek;await row.waitFor();
+  await weekButton.press('Enter');await originalWeek;await weekRows();
   assert.equal(await weekButton.getAttribute('aria-pressed'),'true');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
