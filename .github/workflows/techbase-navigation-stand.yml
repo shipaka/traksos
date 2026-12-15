@@ -12,6 +12,9 @@ on:
       - 'e2e/techbase-maz-5440s-config-20261215.mjs'
       - 'e2e/techbase-maz-5440s-brake-cab-20261215.mjs'
       - 'e2e/techbase-maz-5440s-lower-carrier-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-wiper-20261216.mjs'
+      - 'server/src/domain/techbaseVolvoFh4Wiper.ts'
+      - 'web/src/screens/volvoFh4WiperSketch.tsx'
       - 'server/src/domain/techbaseMaz5440SLowerCarrier.ts'
       - 'web/src/screens/maz5440SLowerCarrierSketch.tsx'
       - 'server/src/domain/techbaseMaz5440SBrakeCab.ts'
@@ -64,6 +67,7 @@ jobs:
           node --import tsx e2e/techbase-maz-5440s-config-20261215.mjs
           node --import tsx e2e/techbase-maz-5440s-brake-cab-20261215.mjs
           node --import tsx e2e/techbase-maz-5440s-lower-carrier-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-wiper-20261216.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
