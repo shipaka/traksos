@@ -44,6 +44,8 @@ on:
       - 'e2e/techbase-actros-cpc-pedal-20261215.mjs'
       - 'server/src/domain/techbaseActros963CpcPedal.ts'
       - 'web/src/screens/actrosCpcPedalSketch.tsx'
+      - 'e2e/techbase-actros-tcm-sensor-20261215.mjs'
+      - 'server/src/domain/techbaseActros963TcmSensorDtc.ts'
   workflow_dispatch:
 permissions:
   contents: read
@@ -236,3 +238,8 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
         timeout-minutes: 9
         run: node --import tsx e2e/techbase-actros-cpc-pedal-20261215.mjs
+
+      - name: A5 TCM · датчики хода Y900, B503 и B504
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-sensor-20261215.mjs

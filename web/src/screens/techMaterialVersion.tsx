@@ -73,6 +73,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmNode material={d}/>
         <ActrosTcmSharedSensorLinks material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosTcmSensorReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosShiftNodeReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosY900AirReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmSingleValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
@@ -951,4 +952,23 @@ function ActrosCpcPedalReferences({material,onOpen}:{material:Material;onOpen?:M
  if(suffix==='node')return <details className="stack"><summary>Коды A3 CPC, связанные с B44</summary><ul>{cpcPedalCodes.map(code=><li key={code}><a href={techMaterialPath('master',cpcPedalBase+code,'r1')} onClick={onOpen}>{code.toUpperCase()}</a></li>)}</ul></details>;
  if(!cpcPedalCodes.includes(suffix))return null;
  return <section aria-label="Связанный узел B44"><a href={techMaterialPath('master',cpcPedalBase+'node','r1')} onClick={onOpen}>B44 · педаль акселератора</a></section>;
+}
+
+const tcmSensorStem='actros-963-tcm-sensor-';
+const tcmSensorGroups={
+ 'y900-b1':['10f5e2','10f5e5'],
+ 'y900-b2':['0df5e2','0df5e5'],
+ 'y900-b3':['0cf5e2','0cf5e5'],
+ b503:['0ef5e2','0ef5e5','13f5e2','13f5e5'],
+ b504:['0ff5e2','0ff5e3','0ff5e4','0ff5e5'],
+} as const satisfies Record<string,readonly string[]>;
+function ActrosTcmSensorReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const matches=Object.entries(tcmSensorGroups) as [string,readonly string[]][];
+ const group=matches.find(([node])=>material.id===shiftNodePrefix+node);
+ if(group)return <details className="stack"><summary>Коды A5 по этому датчику</summary><ul>
+  {group[1].map(code=><li key={code}><a href={techMaterialPath('master',tcmSensorStem+code,'r1')} onClick={onOpen}>TCM {code.toUpperCase()}</a></li>)}
+ </ul></details>;
+ const related=material.id.startsWith(tcmSensorStem)&&matches.find(([,codes])=>codes.includes(material.id.slice(tcmSensorStem.length)));
+ return related?<section aria-label="Связанный датчик PowerShift"><a href={techMaterialPath('master',shiftNodePrefix+related[0],'r1')} onClick={onOpen}>Открыть карточку датчика {related[0].toUpperCase()}</a></section>:null;
 }

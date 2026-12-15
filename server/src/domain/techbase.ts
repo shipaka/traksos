@@ -1,3 +1,4 @@
+import {ACTROS_963_TCM_SENSOR_DTC} from './techbaseActros963TcmSensorDtc.ts';
 import {ACTROS_963_CPC_PEDAL,type ActrosCpcPedalMode} from './techbaseActros963CpcPedal.ts';
 import {ACTROS_963_ROLL_CONTROL,type ActrosRollControlKey} from './techbaseActros963RollControl.ts';
 import {ACTROS_963_EAPU_FUNCTIONS,type ActrosEapuFunctionKey} from './techbaseActros963EapuFunctions.ts';
@@ -131,6 +132,7 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_TCM_SINGLE_VALVES,
   ...ACTROS_963_TCM_SHIFT_VALVES,
   ...ACTROS_963_TCM_LAST_VALVES,
+  ...ACTROS_963_TCM_SENSOR_DTC,
   ...ACTROS_963_DRIVING_SIGNALS,
   ...ACTROS_963_CGW_NETWORK_DTC,
   ...ACTROS_963_CGW_TARGET_DTC,
