@@ -1,0 +1,448 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-963-EAPU-INTERNALS-20261215",
+  "cards": [
+    {
+      "id": "mb-963-eapu-a18-b1",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 b1 — давление заднего тормозного контура",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "В EAPU; точное место внутри корпуса не установлено.",
+      "summary": "Измеряет давление запаса заднего контура.",
+      "symptoms": [
+        "На панели неверное давление заднего контура или предупреждение."
+      ],
+      "diagnostic_check": "При предупреждении не продолжать движение. Сохранить DTC и текущие данные A18, сравнить с индикацией. Независимую проверку давления выполнять в сервисе по точной схеме; не отсоединять трубки под давлением.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-b1.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-b2",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 b2 — давление переднего тормозного контура",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "В EAPU.",
+      "summary": "Отслеживает запас воздуха передних тормозов.",
+      "symptoms": [
+        "Неверное показание переднего контура."
+      ],
+      "diagnostic_check": "Зафиксировать предупреждение, DTC A18 и показания обеих цепей. Не считать исправность заднего контура подтверждением безопасности переднего. При расхождении необходима профессиональная проверка.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-b2.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-b3",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 b3 — давление управления прицепом",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "В EAPU указанного исполнения.",
+      "summary": "Контролирует давление цепи управления прицепом.",
+      "symptoms": [
+        "Сообщение о давлении прицепного контура."
+      ],
+      "diagnostic_check": "Уточнить исполнение тягача и наличие прицепа, считать DTC и статусы A18. Не подменять датчик сигналом другой цепи и не выпускать машину с предупреждением тормозов.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-b3.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-b6",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 b6 — запас воздуха управления КПП и сцеплением",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "В EAPU.",
+      "summary": "Измеряет давление питания пневматических исполнительных механизмов трансмиссии.",
+      "symptoms": [
+        "КПП не готова к включению, сообщение о недостатке воздуха."
+      ],
+      "diagnostic_check": "Сопоставить ошибки TCM и A18, фактическое давление и статус готовности. Не принуждать КПП включать передачу. Отдельно исключить утечки в сервисе.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-b6.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-b7",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 b7 — давление пневмоподвески",
+      "applicability": "Actros 963, Только Haldex B1E high; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "Дополнительный датчик в EAPU high.",
+      "summary": "Контроль отдельного воздушного контура подвески.",
+      "symptoms": [
+        "Подвеска не поднимается или показание давления неверно."
+      ],
+      "diagnostic_check": "Подтвердить B1E. Сравнить статусы A18 и A26; не работать под кузовом без механических опор. Не переносить на B1D.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": "В описанном B1E запас подвески 15,0 бар (уровень архитектуры, не допустимое давление тормозов и не сервисная уставка)."
+      },
+      "illustration": "a18-b7.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          120,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-y1",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 y1 — электромагнитный клапан предварительного управления",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "Внутренний узел EAPU.",
+      "summary": "Участвует в предварительном управлении пневматикой EAPU.",
+      "symptoms": [
+        "Ошибка внутреннего управления или нарушение набора давления."
+      ],
+      "diagnostic_check": "Сохранить код и статус A18, проверить комплектацию и связанные сообщения. Не подавать питание на внутренний соленоид и не разбирать EAPU под давлением.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-y1.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-y2",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 y2 — клапан регенерации осушителя",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "Внутри EAPU.",
+      "summary": "Управляет этапом восстановления осушающего элемента.",
+      "symptoms": [
+        "Вода в ресиверах или нарушения цикла осушения."
+      ],
+      "diagnostic_check": "Проверить сервисную историю картриджа, DTC A18 и B26 при наличии. Причину подтверждать по заводской процедуре. Не перекрывать выпуск воздуха.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-y2.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-y3",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 y3 — электромагнитный клапан контура прицепа",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "Внутри EAPU.",
+      "summary": "Участвует в управлении контуром прицепа.",
+      "symptoms": [
+        "Ошибка управления прицепным контуром."
+      ],
+      "diagnostic_check": "Проверить точное исполнение EAPU и DTC A18; сопоставить с измерением b3. Не использовать прямое включение клапана как проверку.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-y3.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-y4",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 y4 — клапан контура пневмоподвески",
+      "applicability": "Actros 963, Только Haldex B1E high; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "Дополнительный внутренний клапан EAPU high.",
+      "summary": "Управляет заполнением отдельного запаса воздуха подвески.",
+      "symptoms": [
+        "Подвеска не получает достаточного запаса воздуха."
+      ],
+      "diagnostic_check": "Подтвердить B1E, сопоставить b7 и данные A26. Не вскрывать контур, не принуждать подвеску к подъёму.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-y4.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          120,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-a18-r1",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "A18 r1 — нагревательный элемент EAPU",
+      "applicability": "Actros 963, Haldex B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "Внутри EAPU; место крепления не подтверждено.",
+      "summary": "Подогрев узла подготовки воздуха.",
+      "symptoms": [
+        "Ошибки при низкой температуре."
+      ],
+      "diagnostic_check": "Проверить DTC и историю появления при холодном пуске. Электрические проверки — только по точной документации и при безопасно отключённом питании. Не подавать питание напрямую.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a18-r1.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          354,
+          355
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-b26",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "B26 — датчик конденсата",
+      "applicability": "Actros 963, Только опция B4A; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "Снизу ресивера 5.01 переднего контура V2, показанное исполнение.",
+      "summary": "Определяет накопление воды в запасе сжатого воздуха.",
+      "symptoms": [
+        "Жёлтое предупреждение о конденсате либо неисправность сигнала."
+      ],
+      "diagnostic_check": "Проверить наличие B4A, статусы воды и ошибки A18. Осмотреть наружный разъём без демонтажа. Сервисную проверку осушения и слива проводить по инструкции; не выкручивать датчик из ресивера под давлением.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "b26.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          121,
+          412
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-compressor",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "Компрессор сжатого воздуха",
+      "applicability": "Actros 963, 963 с EAPU; показаны отключаемые двухцилиндровые варианты; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "На двигателе; точный кронштейн зависит от мотора.",
+      "summary": "Создаёт запас сжатого воздуха, поступающий на подготовку.",
+      "symptoms": [
+        "Медленный набор давления в нескольких контурах."
+      ],
+      "diagnostic_check": "Не выезжать до нормального восстановления давления. Считать DTC, проверить историю обслуживания и внешние повреждения на остановленном моторе. Производительность и герметичность подтверждать по WIS, не обходить регулирование.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "compressor.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          117,
+          118,
+          120
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-eapu-desiccant",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Пневмосистема / EAPU",
+      "title": "Осушающий картридж EAPU",
+      "applicability": "Actros 963, 963 с EAPU B1C/B1D/B1E; сверить VIN, производителя и код комплектации с документацией 09/2011",
+      "location": "В составе узла подготовки воздуха; тип картриджа по VIN.",
+      "summary": "Удерживает влагу и загрязнения из воздуха перед распределением.",
+      "symptoms": [
+        "Конденсат, частые жалобы на качество воздуха."
+      ],
+      "diagnostic_check": "Проверить обслуживание, предупреждения B26 при наличии и связанные DTC. Замена по регламенту и после безопасного сброса давления в сервисе. Не считать наличие конденсата однозначным доказательством отказа картриджа.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "desiccant.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "printed_pages": [
+          120
+        ],
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "evidence": "OEM text via HTML transcription; page images not inspected",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}

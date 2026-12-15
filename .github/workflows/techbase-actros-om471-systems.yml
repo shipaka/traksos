@@ -20,7 +20,7 @@ concurrency:
 jobs:
   exact-readback:
     name: Охлаждение и смазка / EATU и подогрев
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     services:
       postgres:

@@ -23,6 +23,7 @@ export const ACTROS_963_CONTROL_DTC:readonly TechDocument[]=rows.map<TechDocumen
   system:clcs?'Пневмоподвеска · коды A26':'Ретардер · коды A11',
   type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',
   reviewedOn:'2026-12-15',warning:r.warning,
+  ...(clcs?{}:{materialDiagnosticKey:{ecu:'A11',code:r.code}}),
   materialStructure:{version:'r1',block:{id:'actros-963-control-dtc-'+r.ecu.toLowerCase(),label:r.block},
    component:{id,label:r.code+' · '+r.target},coverage:{location:'unconfirmed',diagram:'functional',parameters:'unconfirmed'}},
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:`actros-control-dtc-${r.key}`,
