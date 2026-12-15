@@ -15,22 +15,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0101",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "CAN-L связи FR. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "location": "Линия CAN-L между MR и FR; разъёмы блоков и соединения моторного жгута по схеме. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0101 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить 0104 и ошибки FR. При отключённом питании проверить идентифицированную жилу CAN-L на целостность и непредусмотренный контакт с массой, плюсом или CAN-H. CAN-L не является массой; не перемыкать линии. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "FR CAN low line. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "location": "CAN-L link between MR and FR; controller connectors and engine harness connections per diagram. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0101 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare 0104 and FR faults. With power isolated check identified CAN-L conductor for continuity and unintended contact with ground, positive or CAN-H. CAN-L is not ground; do not bridge lines. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -48,22 +48,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0102",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "CAN данные FR недостоверны. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "location": "Данные FR, поступающие в MR по моторной сети; конкретное сообщение уточнить по версии. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0102 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить отчёты MR и FR, время события и параметры FR. Разделить недоступность FR и недостоверные данные доступного блока; проверить его питание и документированный источник сообщения. Не заменять FR только по 0102. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Invalid CAN data from FR. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "location": "FR data received by MR over engine network; identify exact message by version. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0102 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save MR/FR reports, event times and FR parameters. Distinguish unreachable FR from invalid data from a reachable controller; check its supply and documented message source. Do not condemn FR from 0102 alone. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -81,22 +81,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0104",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "CAN связь FR нарушена. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "location": "Функциональный путь обмена MR–FR по моторной CAN. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0104 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сопоставить доступность обоих ЭБУ и ошибки сети, 0101 и 0102. Проверить питание и массы обоих блоков, затем разъёмы и идентифицированные линии по схеме. Не применять универсальные сопротивления без топологии. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "FR CAN communication fault. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "location": "Functional MR–FR communication path on engine CAN. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0104 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Compare reachability of both ECUs, network faults, 0101 and 0102. Verify supplies and returns, then connectors and identified lines using diagram. Do not apply generic resistance limits without topology. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -114,22 +114,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0149",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "CAN параметризация. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сохранить идентификаторы ПО и аппаратной версии MR/FR, проверить историю замен и совместимость конфигурации. Не кодировать по одному коду.",
+          "location": "Конфигурация CAN и идентификация установленных MR/FR. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0149 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить параметры только для чтения, номера блоков, ПО, VIN и историю замен. Сверить допустимую конфигурацию по заводской комплектации. Сначала исключить питание и физический сбой сети. Не копировать кодировку с другой машины. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "CAN configuration. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Save MR/FR software and hardware identifiers; check replacement history and configuration compatibility. Do not code modules based on one fault.",
+          "location": "CAN configuration and installed MR/FR identification. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0149 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save settings read-only, ECU IDs, software, VIN and replacement history. Verify supported configuration against factory build. First exclude supply and physical network faults. Do not copy coding from another vehicle. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -147,22 +147,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0204",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Архивная сверка: https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; применимость к BM930–934 требует таблицы соответствующего исполнения, в просмотренной первой странице GA 20.04.2004 код не указан.",
           "meaning": "CAN-H модуля SCR. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сохранить полный отчёт, проверить наличие других блоков в сети, питание и массу соответствующих ЭБУ; CAN проверять по схеме конкретного шасси. Не перемыкать линии.",
+          "location": "CAN-H связи MR с рамным модулем SCR при наличии соответствующего Euro IV/V исполнения. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0204 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Подтвердить наличие SCR и таблицу именно этого ЭБУ: в просмотренной GA 20.04.2004 код отсутствует на первой странице. Сопоставить доступность SCR, питание и отчёты MR. При изоляции проверить идентифицированную CAN-H по схеме; не считать неисправность дозирования доказанной. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Legacy comparison: https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; BM930–934 applicability requires exact variant table; code not listed on reviewed first page of GA 20 Apr 2004.",
           "meaning": "SCR module CAN high line. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Save the full report; check other modules, supply and ground. Inspect CAN using the chassis-specific diagram; do not bridge lines.",
+          "location": "CAN-H communication between MR and chassis SCR module on applicable Euro IV/V equipment. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0204 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Confirm SCR fitment and exact ECU table: code is not on reviewed first page of GA dated 20 Apr 2004. Compare SCR reachability, supply and MR reports. With isolation check identified CAN-H using diagram; dosing failure is not established. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-can-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -180,22 +180,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0308",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик коленвала: КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Датчик положения коленвала и задающий элемент коленвала/маховика по исполнению двигателя. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0308 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При отключённом питании и штатном разъединении проверить непредусмотренную связь идентифицированной цепи с массой, особенно у креплений и разъёма. Разделить жгут и датчик; тип датчика подтвердить до измерений. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Crankshaft position sensor: short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Crankshaft position sensor and crankshaft/flywheel target per engine variant. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0308 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. With power isolated and connectors disconnected per procedure check unintended ground contact on identified circuit, especially at mounts and connector. Distinguish harness from sensor; establish sensor type before measurements. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -213,22 +213,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0309",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик коленвала: обрыв. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Датчик положения коленвала, разъём и моторный жгут к MR. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0309 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При отключённом питании проверить целостность идентифицированных проводников и фиксацию контактов. Сопротивление датчика измерять только для подтверждённого типа по его OEM-допуску. Отделить обрыв датчика от жгута. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Crankshaft position sensor: open circuit. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Crankshaft position sensor, connector and engine harness to MR. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0309 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. With power isolated check identified conductor continuity and terminal retention. Measure sensor resistance only for confirmed type using its OEM specification. Separate sensor open from harness fault. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -246,22 +246,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0310",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик коленвала: слабый сигнал. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Канал сигнала коленвала, датчик, посадка и задающий элемент. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0310 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить осциллограмму или запись слабого сигнала, если имеется. Проверить состояние контактов, крепление, зазор и задающий элемент по инструкции двигателя; учитывать условия пуска и частоту вращения. Не применять универсальную амплитуду; динамический тест только по OEM на защищённом посту. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Crankshaft position sensor: weak signal. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Crankshaft signal channel, sensor, seating and target. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0310 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save any recorded weak waveform or signal. Inspect contacts, seating, gap and target per engine instructions; account for starting conditions and speed. No universal amplitude; dynamic test only per OEM at protected workshop. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -279,22 +279,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0311",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчики коленвала и распредвала: нарушение синхронизации. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Два канала положения — коленвала и распредвала; механическая синхронизация двигателя. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0311 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить ошибки 0308–0313 и 0408/0409/0412/0413 и записи обоих сигналов. Сначала исключить электрические дефекты, неправильную полярность, посадку и задающие элементы; затем сравнить фазовое соотношение с эталоном конкретного двигателя. Проверить историю ремонта ГРМ. Не считать перескок механизма доказанным только по 0311; механическую проверку выполнять по OEM при исключённом пуске. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Crankshaft and camshaft sensors: synchronization fault. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Two position channels — crankshaft and camshaft — and engine mechanical timing. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0311 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save 0308–0313 and 0408/0409/0412/0413 and both recorded signals. First exclude electrical faults, polarity, seating and target issues; then compare phase relationship with engine-specific reference. Review timing repair history. 0311 alone does not prove mechanical timing shift; mechanical inspection per OEM with starting prevented. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -312,22 +312,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0312",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик коленвала: нет сигнала. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Канал датчика положения коленвала, его питание при наличии и сигнальный путь. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0312 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить условия отсутствия сигнала; проверить питание при соответствующем типе, целостность цепи, посадку и задающий элемент. Сопоставить 0309/0310/0313. Не путать отсутствие сигнала с доказанным обрывом; исключить неисправность питания MR. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Crankshaft position sensor: no signal. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Crankshaft position sensor channel, its supply if applicable and signal path. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0312 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save missing-signal conditions; verify supply if applicable, circuit continuity, seating and target. Compare 0309/0310/0313. Missing signal does not prove an open; exclude MR supply faults. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -345,22 +345,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0313",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик коленвала: полярность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Полярность канала датчика коленвала по конкретной схеме и типу датчика. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0313 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Проверить историю замены и ремонта разъёма, маркировку проводников и соответствие штатной схеме; оценить записанную форму и фазу сигнала относительно эталона. Не менять провода местами наугад и не подавать внешнее питание. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Crankshaft position sensor: polarity fault. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Crankshaft sensor channel polarity per exact diagram and sensor type. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0313 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Review replacement/connector repair history, conductor identification and conformity to diagram; compare recorded waveform and phase with reference. Do not swap wires by trial or apply external power. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -378,22 +378,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0408",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик распредвала: КЗ на массу. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Датчик положения распредвала и его сигнальная цепь; монтаж зависит от двигателя. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0408 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При отключённом питании проверить непредусмотренную связь идентифицированного проводника с массой, состояние изоляции и разъёма. Отличить штатный возврат от КЗ, жгут от датчика. Сопоставить 0311. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Camshaft position sensor: short to ground. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Camshaft position sensor and signal circuit; mounting depends on engine. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0408 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. With power isolated check unintended ground contact on identified conductor, insulation and connector. Distinguish intended return from short and harness from sensor. Compare 0311. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -411,22 +411,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0409",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик распредвала: обрыв. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Датчик положения распредвала, разъём и ветвь жгута к MR. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0409 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Проверить целостность цепи и контакты при отключённом питании по схеме. Проверка самого датчика зависит от его типа. Сопоставить 0412/0413 и 0311; не менять датчик до локализации обрыва. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Camshaft position sensor: open circuit. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Camshaft position sensor, connector and harness branch to MR. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0409 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Check circuit continuity and contacts with power isolated using diagram. Sensor test depends on type. Compare 0412/0413 and 0311; do not replace sensor before locating open. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -444,22 +444,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0412",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик распредвала: нет сигнала. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Обратная связь положения распредвала, датчик и соответствующий задающий элемент. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0412 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить условия отсутствия сигнала и записанные обороты коленвала. Проверить предусмотренное питание, соединения, посадку и задающий элемент; сравнить 0409/0413/0311. Отсутствие сигнала не доказывает механическую поломку. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Camshaft position sensor: no signal. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Camshaft position feedback, sensor and corresponding target. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0412 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save missing-signal conditions and recorded crankshaft speed. Check specified supply, connections, seating and target; compare 0409/0413/0311. Missing signal does not prove mechanical failure. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -477,22 +477,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0413",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Датчик распредвала: полярность. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить обороты и статус синхронизации при пуске. При неподвижном двигателе проверить разъёмы, жгут, крепление и задающие элементы; форму сигнала оценивать по руководству установленного двигателя.",
+          "location": "Полярность канала распредвала, соответствующий датчик и соединения. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0413 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сверить маркировку датчика, историю ремонта жгута и штатное подключение. Сравнить сохранённую фазу и форму сигнала с эталоном двигателя, сопоставить 0313/0311. Не переставлять контакты методом проб. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Camshaft position sensor: polarity fault. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare engine speed and synchronization during cranking. With engine stopped inspect connectors, harness, mounting and trigger elements; assess waveforms using the actual engine manual.",
+          "location": "Camshaft channel polarity, corresponding sensor and connections. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0413 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Check sensor ID, harness repair history and correct connections. Compare saved phase and waveform with engine reference and 0313/0311. Do not swap terminals by trial. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-sync-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -510,22 +510,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0530",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Сверено с WIS AD00.19-N-9019GA от 20.04.2004, BM930/932/933/934, стр. 1 (PDF 25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Совпадение кода не доказывает применимость по VIN.",
           "meaning": "Обороты двигателя: превышение. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "При реальном неконтролируемом росте оборотов действовать по аварийной процедуре изготовителя. Не запускать повторно до проверки причины.",
+          "location": "Контроль оборотов двигателя в MR, источник данных коленвала и фактический режим работы. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0530 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. При фактическом неконтролируемом росте оборотов обеспечить безопасную остановку по инструкции и не запускать двигатель повторно до оценки специалистом. Сохранить записанные обороты, режим и коды 03xx; различить действительное превышение и ошибочное измерение. Не воспроизводить превышение оборотов для проверки. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-speed-fan-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Cross-checked against WIS AD00.19-N-9019GA dated 20 Apr 2004, BM930/932/933/934, p1 (PDF p25): https://asesor.kaufmann.cl/uploads/multimedium/name/14683/Codigos_de_fallas_MP_II.pdf#page=25 . Code match does not establish VIN applicability.",
           "meaning": "Engine speed: excessive. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "For actual uncontrolled overspeed follow the manufacturer emergency procedure. Do not restart until investigated.",
+          "location": "MR engine-speed monitoring, crankshaft data source and actual operating condition. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0530 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. If actual uncontrolled overspeed occurs, ensure safe shutdown per instructions and do not restart until assessed. Save recorded speed, operating mode and 03xx codes; distinguish actual overspeed from invalid measurement. Do not reproduce overspeed as a test. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-speed-fan-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -543,22 +543,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0612",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Архивная сверка: https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; применимость к BM930–934 требует таблицы соответствующего исполнения, в просмотренной первой странице GA 20.04.2004 код не указан.",
           "meaning": "Датчик оборотов вентилятора: нет сигнала. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить заданные и фактические обороты вентилятора. Проверять разъёмы только при остановленном двигателе и исключённом запуске вентилятора.",
+          "location": "Канал обратной связи оборотов вентилятора, если датчик предусмотрен исполнением. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0612 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Подтвердить тип вентилятора и таблицу MR: код отсутствует на просмотренной первой странице GA 20.04.2004. Сохранить команду и фактические обороты, проверить питание, разъём и цепь датчика при остановленном двигателе. Исключить автоматический пуск вентилятора. Отсутствие сигнала не доказывает отказ муфты. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-speed-fan-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Legacy comparison: https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; BM930–934 applicability requires exact variant table; code not listed on reviewed first page of GA 20 Apr 2004.",
           "meaning": "Fan speed sensor: no signal. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare commanded and actual fan speed. Inspect connectors only with engine stopped and fan restart prevented.",
+          "location": "Fan speed feedback channel if sensor is fitted. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0612 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Confirm fan type and MR table: code is absent from reviewed first page of GA dated 20 Apr 2004. Save command and actual speed, inspect sensor supply, connector and circuit with engine stopped. Prevent automatic fan start. Missing signal does not prove clutch failure. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-speed-fan-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
@@ -576,22 +576,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_MR / 0631",
         "ru": {
-          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3.",
+          "scope": "Mercedes-Benz MR, архивный справочник MB_LEGACY_MR. Точная аппаратная и программная версия, модель и год автомобиля не подтверждены. Не применять как универсальную таблицу Actros MP2/MP3. Архивная сверка: https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; применимость к BM930–934 требует таблицы соответствующего исполнения, в просмотренной первой странице GA 20.04.2004 код не указан.",
           "meaning": "Вентилятор: низкие обороты. Это значение накопленной справочной записи, а не доказанная причина неисправности.",
-          "location": null,
-          "checks": "Сопоставить заданные и фактические обороты вентилятора. Проверять разъёмы только при остановленном двигателе и исключённом запуске вентилятора.",
+          "location": "Привод вентилятора и его обратная связь; тип муфты или управления зависит от двигателя. Функциональный ориентир; точная геометрия, контакты и цвета жил не подтверждены.",
+          "checks": "Сохранить полный отчёт MR, статус 0631 и условия события. Зафиксировать автомобиль, исключить непреднамеренный запуск и безопасно изолировать энергию перед работами по OEM. Сохранить температуру, запрос и фактические обороты, сопоставить 0612. Подтвердить тип привода и точную таблицу. Проверить сигнал, затем механический привод и систему охлаждения по OEM с исключённым пуском; при перегреве прекратить эксплуатацию. Не подносить руки к вентилятору при возможности запуска. После устранения подтверждённой причины повторно считать ошибки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-speed-fan-diagnostic.svg — функциональная карта, не монтажная схема и не распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table.",
+          "scope": "Mercedes-Benz MR, legacy MB_LEGACY_MR reference. Exact hardware/software version, vehicle model and year are not confirmed. Not a universal Actros MP2/MP3 table. Legacy comparison: https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/; BM930–934 applicability requires exact variant table; code not listed on reviewed first page of GA 20 Apr 2004.",
           "meaning": "Fan: low speed. This is the existing reference meaning, not a proven root cause.",
-          "location": null,
-          "checks": "Compare commanded and actual fan speed. Inspect connectors only with engine stopped and fan restart prevented.",
+          "location": "Fan drive and feedback; clutch/control type depends on engine. Functional guide only; exact mounting, terminals and wire colors unconfirmed.",
+          "checks": "Save full MR scan, 0631 status and event conditions. Secure vehicle, prevent unintended starting and safely isolate energy before work per OEM. Save temperature, request and actual speed; compare 0612. Confirm drive type and exact code table. Check signal then mechanical drive and cooling system per OEM with starting prevented; stop operation if overheating. Keep clear of fan whenever starting is possible. Rescan after confirmed repair.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-mr-speed-fan-diagnostic.svg — conceptual map, not installation drawing or pinout."
         }
       }
     },
