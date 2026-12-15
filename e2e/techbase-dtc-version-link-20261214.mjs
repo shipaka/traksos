@@ -21,7 +21,7 @@ const pilot={id,title:'Учебный материал · связь двух у
 const association={id:'qa-exact-binding',vehicle_kind:'truck',vehicle_make:'QA Truck',vehicle_model:'QA Series',
  generation:'',year_from:2011,year_to:2011,component_variant:'QA-E1',system_name:'Учебная система',evidence_url:'https://example.invalid/evidence'};
 const code={protocol:'OBD2',make:'QA',ecu:'QA-ECU1',code:'QA1610',title_en:'Synthetic sample',title_ru:'Стендовая ошибка',
- detail_en:null,detail_ru:null,source_url:'https://example.invalid/manual',source_license:'Synthetic fixture',review_state:'approved',applicability:[association]};
+ detail_en:null,detail_ru:'Сверьте маркировку ЭБУ. [Порядок проверки](https://example.invalid/in-notes) https://example.invalid/raw',source_url:'https://example.invalid/manual',source_license:'Synthetic fixture',review_state:'approved',applicability:[association]};
 const wrongEcu={...code,ecu:'QA-ECU2',title_ru:'Стендовая ошибка другого ЭБУ',
  applicability:[{...association,id:'qa-other-binding',component_variant:'QA-E2'}]};
 pilot.illustratedMaterial.relatedDtc=[{recordId:dtcIdentity(code),recordRevision:dtcRevision(code),applicabilityId:association.id}];
@@ -138,6 +138,13 @@ try{
    const count=reads.filter(r=>r===path).length;
    await dtc.getByRole('button',{name:'Найти расшифровку',exact:true}).click();
    const related=dtc.getByRole('link',{name:'Связанная схема: '+pilot.title,exact:true});
+   await related.waitFor();
+   assert.ok(await dtc.getByText('Описание и проверки',{exact:true}).isVisible());
+   assert.ok(await dtc.getByText(/Сверьте маркировку ЭБУ\. Порядок проверки/).isVisible());
+   assert.equal(await dtc.locator('a[href^="http"], a[href^="//"]').count(),0);
+   assert.ok(!(await dtc.innerText()).includes('example.invalid'));
+   assert.ok(await dtc.getByRole('region',{name:'Связанные узлы и схемы ТехБазы'}).isVisible());
+
    await related.waitFor();
    assert.equal(await related.getAttribute('href'),route);
    assert.equal(reads.filter(r=>r===path).length,count,'code results do not fetch figure');

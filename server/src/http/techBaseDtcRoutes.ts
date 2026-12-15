@@ -1,8 +1,12 @@
 import type { Queryable } from '../db/index.ts';
 import { techBaseAudience, techBaseDtcLinkCandidates, techBaseIllustratedVersionForRoles, techBaseModelReferencesForOrder } from '../domain/techbase.ts';
-import { readPublishedDtc, matchesDtcSearchAssociation, matchesVehicle, type DtcSearchScope, type DtcKey } from '../domain/sharedDtcCatalog.ts';
+import { readPublishedDtc, matchesDtcSearchAssociation, matchesVehicle, type DtcSearchScope, type DtcKey, type PublishedDtc } from '../domain/sharedDtcCatalog.ts';
 import { bad, conflict, forbidden, notFound, Raw, type Router, type AuthedCtx } from './router.ts';
 import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
+import { matchPublishedDtcDiscussion } from '../domain/techBaseDtcDiscussionScope.ts';
+
+type DiscussionScope=Parameters<typeof matchPublishedDtcDiscussion>[1];
+type DiscussionFixture={accountId:string};
 function value(q:URLSearchParams,k:string,max:number):string {
   const values=q.getAll(k);
   if(values.length>1)throw bad('validation','Повтор параметра '+k);
@@ -30,7 +34,7 @@ export function parseDtcSearch(q:URLSearchParams,roles:string[]) {
   const group=value(q,'group',2000);
   return {scope,page,group};
 }
-export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchParams){
+export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchParams,discussionFixture?:DiscussionFixture){
   const {scope,page,group}=parseDtcSearch(q,roles);
   const rows=await readPublishedDtc(db,roles,scope);
   const matches=rows.filter(r=>r.audience===scope.audience &&
@@ -60,7 +64,7 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
     return relatedMaterials.length?{...record,relatedMaterials}:record;
   });
   return {page,pageSize:size,total:filtered.length,unfilteredTotal:matches.length,groups,
-    hasMore:page*size<filtered.length,records};
+    hasMore:page*size<filtered.length,records:discussionFixture?await attachDiscussion(db,roles,scope,records,discussionFixture):records};
 }
 const eqField=(a:string,b:string)=>a.trim().toLowerCase()===b.trim().toLowerCase();
 function materialDtcKey(id:string):DtcKey|null{
@@ -190,7 +194,25 @@ async function listOrderTechBaseGaps(db:Queryable,q:URLSearchParams){
   return {items:items.slice(0,500),nextOffset:items.length>500?offset+500:null};
 }
 
-export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
+async function attachDiscussion(db:Queryable,roles:string[],search:DtcSearchScope,records:PublishedDtc[],fixture:DiscussionFixture){
+  const v=search.vehicle;
+  if(!search.code||!v||typeof v.year!=='number'||!v.variant)return records;
+  const vehicle={...v,year:v.year,variant:v.variant};
+  const scopes=new Map<string,DiscussionScope>();
+  for(const row of records){
+    const choices=row.applicability.filter(a=>matchesVehicle(a,vehicle));
+    if(choices.length!==1)continue;
+    const q={audience:row.audience,recordId:row.id,revision:row.revision,code:row.code,
+      associationId:choices[0].id,vehicle:{...vehicle,system:choices[0].system_name}};
+    if(matchPublishedDtcDiscussion(records,q))scopes.set(row.id,q);
+  }
+  if(!scopes.size)return records;
+  const write=roles.some(r=>r==='master'||r==='service')?await db.one<{approved:boolean}>(
+    "select true as approved from users u join performer_profiles p on p.user_id=u.id where u.id=$1 and u.status='active' and u.deleted_at is null and p.verification='approved' and ('master'=any(u.roles) or 'service'=any(u.roles))",
+    [fixture.accountId]):null;
+  return records.map(row=>{const scope=scopes.get(row.id);return scope?{...row,discussion:{scope,canSubmit:write?.approved===true,canReport:true}}:row;});
+}
+export function registerTechBaseDtcRoutes(r:Router,db:Queryable,discussionFixture=false){
   r.post('/api/techbase/orders/:id/material-gap',['master'],(c:AuthedCtx)=>reportOrderTechBaseGap(db,c.user.id,c.params.id));
   r.get('/api/admin/techbase/material-gaps',['admin'],(c:AuthedCtx)=>listOrderTechBaseGaps(db,c.query));
   r.get('/api/admin/techbase/material-gaps/export',['admin'],async (c:AuthedCtx)=>{
@@ -201,7 +223,7 @@ export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
     });
   });
   r.get('/api/techbase/orders/:id/materials',['master'],(c:AuthedCtx)=>readOrderTechBase(db,c.user.id,c.params.id));
-  r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query));
+  r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query,discussionFixture?{accountId:c.user.id}:undefined));
   r.get('/api/techbase/materials/:id/:version/codes',true,(c:AuthedCtx)=>
     readTechMaterialDtc(db,c.user.roles,c.params.id,c.params.version,c.query));
 }
