@@ -7,6 +7,9 @@ on:
       - 'web/src/screens/techBaseNavigator20261215.tsx'
       - 'e2e/techbase-navigation-20261215.mjs'
       - 'e2e/techbase-year-system-20261215.mjs'
+      - 'e2e/techbase-maz-5440s-config-20261215.mjs'
+      - 'server/src/domain/techbaseMaz5440SConfig.ts'
+      - 'web/src/screens/maz5440SConfigSketch.tsx'
       - 'web/src/screens/techbase.tsx'
       - 'web/src/screens/techMaterial*.tsx'
 permissions:
@@ -44,6 +47,7 @@ jobs:
           mkdir -p "$QA_SHOTS"
           node --import tsx e2e/techbase-navigation-20261215.mjs
           node --import tsx e2e/techbase-year-system-20261215.mjs
+          node --import tsx e2e/techbase-maz-5440s-config-20261215.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
