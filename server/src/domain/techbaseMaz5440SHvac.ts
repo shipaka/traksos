@@ -27,16 +27,23 @@ const params={
  recirculation:[{label:'Рециркуляция при притоке ниже',value:'30',unit:'%',condition:'Заданная доля свежего воздуха на пульте 041000100; не измерение фактического расхода.'}],
  reheat:[{label:'Продолжительность Reheat',value:'15',unit:'мин',condition:'Штатный режим пульта 041000100, работающий двигатель и установленный кондиционер.'}],
 } as const;
+const searchAliases={
+ controller:['СУМ','панель СУМ','пульт СУМ','041000100','рисунок 041000100'],
+ recirculation:['рециркуляция','заслонка рециркуляции'],
+ 'liquid-heater':['НЖП','корпус подогревателя'],
+} as const;
 const groups={airflow:'Воздухораспределение',sum:'Система управления микроклиматом',vent:'Дефлекторы',hatch:'Вентиляция крыши',heater:'Независимый жидкостный подогреватель'} as const;
 export const MAZ_5440_S_HVAC:readonly TechDocument[]=entries.map(([key,group,title,spot,purpose,placement,checks])=>{
  const id='maz-5440-s-hvac-'+key as Maz5440SHvacSketchKey;
  const rows=key in params?params[key as keyof typeof params]:undefined;
- const conditions=group==='sum'?'Сверьте пульт 041000100 и оснащение. Пины, артикул и аналоги не подтверждены.':group==='heater'?'Только с независимым жидкостным подогревателем показанного типа. Модель сверяют по табличке оборудования; артикулы и аналоги не подтверждены.':'Сверьте форму, расположение и комплектность. Артикулы и аналоги не подтверждены.';
+ const aliases=Object.hasOwn(searchAliases,key)?searchAliases[key as keyof typeof searchAliases]:undefined;
+ const conditions=group==='sum'?'Сверьте пульт и оснащение по рисунку 041000100. Это номер рисунка РЭ, не артикул. Пины, артикул и аналоги не подтверждены.':group==='heater'?'Только с независимым жидкостным подогревателем показанного типа. Модель сверяют по табличке оборудования; артикулы и аналоги не подтверждены.':'Сверьте форму, расположение и комплектность. Артикулы и аналоги не подтверждены.';
  return {id,title:'МАЗ-5440С5/С9 · '+title,kind:'truck',audience:'master',vehicleMake:'МАЗ',models,componentMake:null,
   system:'Отопление и вентиляция кабины',type:group==='heater'?'maintenance':'operation',language:'RU',access:'open',applicability:'model',source:'Документация производителя',reviewedOn:'2026-12-16',
   warning:'Применять только к совместимой комплектации МАЗ-5440С5/С9 из РЭ 5440С9-3902002. '+conditions,
   materialStructure:{version:'r1',block:{id:'maz-5440-s-hvac-'+group,label:groups[group]},component:{id,label:title},
    coverage:{location:group==='heater'&&key!=='heater-tank'?'unconfirmed':'confirmed',diagram:'functional',parameters:rows?'confirmed':'unconfirmed'}},
+  ...(aliases?{catalogSearchAliases:aliases}:{}),
   ...(rows?{materialParameters:{version:'r1',rows}}:{}),
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:id,caption:'Оригинальная схема ориентиров TrakSOS. Не монтажная схема и не распиновка.',
    path:[groups[group],spot,'Сверьте фактическую комплектацию'],notes:{purpose,placement,signal:conditions,checks}},

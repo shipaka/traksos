@@ -48,6 +48,7 @@ export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
  materialDiagnosticKey?:MaterialDiagnosticKey;
  catalogDesignation?:{keys:readonly string[]};
+ catalogSearchAliases?:readonly string[];
 }):boolean{
  // Keep a Ford maintenance position separate from a free-text DTC or a prefix.
  const exact=/^(?:(?<qualifier>(?:ford(?:[\s-]+trucks)?|форд(?:[\s-]+тракс)?)(?:[\s-]+f\s*-?\s*line)?|f\s*-?\s*line)[\s:·/]+)?([frj])\s*-?\s*([0-9]{1,3})$/i
@@ -71,6 +72,8 @@ export function materialSearchMatches(query:string,material:{
   const key=material.materialDiagnosticKey;
   return selectors.every(alias=>alias===ecu)&&key?.ecu===ecu&&key.code===codes[0].toUpperCase();
  }
+ // Checked per-card labels only; never index all notes or infer component compatibility.
+ if(normalized&&material.catalogSearchAliases?.some(alias=>normalize(alias)===normalized))return true;
  return normalize([material.title,material.system,material.source,...material.models,material.vehicleMake,material.componentMake].filter(Boolean).join(' ')).includes(normalized);
 }
 

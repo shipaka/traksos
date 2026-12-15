@@ -63,6 +63,36 @@ try{
      assert.equal(await p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true,includeHidden:true}).count(),0);
     }
     await form.getByLabel('Модель',{exact:true}).fill(w===390?'5440С5-8580-031':'5440С9-570-031');
+    if(c===selected[0]){
+     const q=form.getByLabel('Название, модель или система');
+     const model=form.getByLabel('Модель',{exact:true});
+     const hvac=p.locator('a[href*="/material/maz-5440-s-hvac-"]');
+     for(const [alias,id] of [
+      ['СУМ','controller'],['пульт СУМ','controller'],['НЖП','liquid-heater'],
+      ['корпус подогревателя','liquid-heater'],['рециркуляция','recirculation'],['041000100','controller'],
+     ]){
+      await q.fill(alias);
+      const group=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:'Отопление и вентиляция кабины'})});
+      await group.waitFor({state:'visible'});
+      if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');
+      const match=p.locator('a[href*="/material/maz-5440-s-hvac-'+id+'/r1"]');await match.waitFor({state:'visible'});
+      assert.equal(await hvac.count(),1,alias);
+      await match.press('Enter');
+      await p.getByRole('figure').locator('svg[data-maz-s-hvac="maz-5440-s-hvac-'+id+'"]').waitFor();
+      await p.goBack({waitUntil:'domcontentloaded'});await match.waitFor({state:'visible'});
+      assert.equal(await q.inputValue(),alias);assert.ok(await match.evaluate(e=>document.activeElement===e));
+     }
+     await model.fill('5440В9');
+     await p.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+     assert.equal(await hvac.count(),0);
+     await model.fill(w===390?'5440С5-8580-031':'5440С9-570-031');
+     for(const absent of ['04100010','артикул 041000100','СУМ Er07']){
+      await q.fill(absent);await p.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+      assert.equal(await hvac.count(),0,absent);
+     }
+     await q.clear();
+     console.log(`PASS 6 verified HVAC aliases, filter and keyboard return: ${w}×${h}`);
+    }
     const section=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:c.system})});
     await section.waitFor({state:'visible'});
     if(await section.getAttribute('open')===null)await section.locator(':scope > summary').press('Enter');
