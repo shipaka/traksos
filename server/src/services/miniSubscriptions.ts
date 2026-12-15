@@ -5,6 +5,7 @@ import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
 import { techBaseAudience, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
+import {readMiniTechBaseIllustration} from '../domain/miniSharedTechBaseIllustration.ts';
 import {resolveMiniSharedFault} from '../domain/miniSharedTechBase.ts';
 import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
@@ -194,6 +195,15 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     if(!material||material.illustratedMaterial.status!=='approved'||!material.illustratedMaterial.notes)
       throw notFound('Материал этой версии недоступен');
     return {accountId:sub.account_id,material};
+  }));
+  r.get('/api/mini/techbase/materials/:id/:version/illustration',false,async(c:Ctx)=>withTechBaseMaster(c,async(roles,sub)=>{
+    if(!miniSharedTechBaseEnabled())throw notFound('Иллюстрация недоступна');
+    const material=techBaseIllustratedVersionForRoles(roles,'master',c.params.id,c.params.version);
+    const figure=material?.illustratedMaterial;
+    if(!material||figure?.status!=='approved'||!figure.placementSketch||!figure.notes)throw notFound('Иллюстрация этой версии недоступна');
+    const svg=await readMiniTechBaseIllustration(figure.placementSketch,material.version);
+    if(!svg)throw notFound('Иллюстрация этой версии недоступна');
+    return {accountId:sub.account_id,id:material.id,version:material.version,format:'svg-panels-v1',svg};
   }));
   r.get('/api/mini/techbase/fault',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
     if(!miniSharedTechBaseEnabled())throw notFound('Поиск подробностей ещё недоступен');

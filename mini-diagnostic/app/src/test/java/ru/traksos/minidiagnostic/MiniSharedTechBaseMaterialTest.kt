@@ -1,0 +1,21 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniSharedTechBaseMaterialTest {
+    private val svg="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\"><path d=\"M1 1h2\"/></svg>"
+    @Test fun onlyLocalVectorMarkup() {
+        assertTrue(MiniSharedTechBaseMaterialRules.validVector(svg))
+        assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("</svg>","<image href=\"https://example.test/a\"/></svg>")))
+        assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("</svg>","<foreignObject/></svg>")))
+        assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("<svg ","<svg onload=\"run()\" ")))
+    }
+    @Test fun invalidGraphicDoesNotBecomeARealCard() {
+        val copy=MiniSharedTechBaseMaterial("actros-door-dtc-a16-40f0e3","r1","A16","Scope","Caption",
+            listOf("A16","M3","Short"),listOf("Purpose","Location","Signal","Check"),listOf(svg))
+        assertEquals(1,copy.svg.size)
+        assertThrows(IllegalArgumentException::class.java){copy.copy(version="r2")}
+        assertThrows(IllegalArgumentException::class.java){copy.copy(svg=listOf("https://example.test/a.svg"))}
+    }
+}

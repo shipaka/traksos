@@ -1,0 +1,34 @@
+name: Mini — общие серверные иллюстрации ТехБазы
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mini-shared-techbase-illustrations.yml'
+      - 'Dockerfile'
+      - 'web/build*.mjs'
+      - 'web/src/ops/exportMiniTechBaseIllustrations.tsx'
+      - 'web/src/screens/actros963715Sketch.tsx'
+      - 'web/src/screens/actrosDoorDtcSketch.tsx'
+      - 'server/src/domain/miniSharedTechBase*.ts'
+      - 'server/src/services/miniSubscriptions.ts'
+      - 'server/test/miniSharedTechBase*.test.ts'
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: test -s server/generated/mini-techbase-illustrations.json && test ! -f web/dist/mini-techbase-illustrations.json
+      - run: npm -w server run typecheck
+      - name: Проверить точную ревизию, права и реальные SVG
+        env:
+          QA_REQUIRE_MINI_FIGURES: '1'
+        run: node --import tsx --test server/test/miniSharedTechBaseIllustration20261215.test.ts server/test/miniSharedTechBase20261215.test.ts server/test/miniTechbaseMaterialPilot20261214.test.ts

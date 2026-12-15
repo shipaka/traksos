@@ -25,6 +25,7 @@ COPY server/src server/src
 COPY server/migrations server/migrations
 COPY server/tsconfig.json server/tsconfig.json
 COPY --from=build /app/web/dist web/dist
+COPY --from=build /app/server/generated/mini-techbase-illustrations.json server/generated/mini-techbase-illustrations.json
 RUN chown -R node:node /app/server /app/web \
     && chmod -R u+rwX /app/server /app/web
 USER node
