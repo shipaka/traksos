@@ -89,6 +89,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosScaFrontNodes material={d}/>
         <ActrosDoorGatewayCode material={d}/>
         <ActrosDoorDtcNode material={d} onOpen={onRelatedMaterialOpen}/>
+        <MazHvacDisplayReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosHvacY40References material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosClimateLocationReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosHvacPowerReferences material={d} onOpen={onRelatedMaterialOpen}/>
@@ -971,4 +972,27 @@ function ActrosTcmSensorReferences({material,onOpen}:{material:Material;onOpen?:
  </ul></details>;
  const related=material.id.startsWith(tcmSensorStem)&&matches.find(([,codes])=>codes.includes(material.id.slice(tcmSensorStem.length)));
  return related?<section aria-label="Связанный датчик PowerShift"><a href={techMaterialPath('master',shiftNodePrefix+related[0],'r1')} onClick={onOpen}>Открыть карточку датчика {related[0].toUpperCase()}</a></section>:null;
+}
+
+function MazHvacDisplayReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const id=material.id;
+ const controller=id==='maz-5440-s-hvac-controller', heater=id==='maz-5440-s-hvac-liquid-heater';
+ if(controller||heater){
+  const cards:readonly (readonly [string,string])[]=controller?
+   [['er01','Er01 · вентилятор'],['er02','Er02 · клапан'],['er03','Er03 · электромуфта'],['er04','Er04 · обдув стекла'],
+    ['er05','Er05 · обдув ног'],['er06','Er06 · рециркуляция'],['er07','Er07 · датчик температуры'],['offline','==== · нет связи']]:
+   [['timer-a','Таймер A'],['regulator-b','Регулятор B']];
+  return <details className="stack"><summary>{controller?'Показания дисплея СУМ':'Органы управления подогревателем'}</summary>
+   <ul aria-label="Связанные карточки МАЗ">{cards.map(([key,title])=><li key={key}>
+    <a href={techMaterialPath('master','maz-5440-s-panel-'+key,'r1')} onClick={onOpen}>{title}</a>
+   </li>)}</ul></details>;
+ }
+ if(!/^maz-5440-s-panel-(?:er0[1-7]|offline|timer-a|regulator-b)$/.test(id))return null;
+ const suffix=id.slice('maz-5440-s-panel-'.length),roof=suffix==='timer-a'||suffix==='regulator-b';
+ const target=roof?['liquid-heater','Независимый жидкостный подогреватель']:['controller','Пульт системы управления микроклиматом'];
+ const node=suffix==='er04'?['windscreen','Обдув ветрового стекла']:suffix==='er05'?['foot-air','Воздуховоды к ногам']:suffix==='er06'?['recirculation','Заслонка свежего воздуха и режим рециркуляции']:null;
+ return <section aria-label="Связанные материалы МАЗ" className="stack">
+  {[target,...(node?[node]:[])].map(([key,title])=><a key={key} href={techMaterialPath('master','maz-5440-s-hvac-'+key,'r1')} onClick={onOpen}>{title}</a>)}
+ </section>;
 }
