@@ -12,6 +12,12 @@ const root=resolve(process.env.QA_WEB_DIST??'web/dist');
 const assets=resolve(process.env.QA_WEB_PUBLIC??'web/public');
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
 const base='http://actros-a26-sketch-stand.invalid',dir='/api/techbase';
+const sketchBySuffix={
+ 'a26-clcs':'actros-9634-a26',
+ 'b19-front-pressure':'actros-body-air-front',
+ 'b20-b21-drive-pressure':'actros-body-air-bellows',
+ 'b24-b25-drive-height':'actros-body-air-level',
+};
 const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
@@ -26,7 +32,9 @@ try{
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
   const exact=await t.api('GET',dir+'/materials/'+c.id+'/r1?audience=master',undefined,master.token);
   assert.equal(exact.status,200);
-  assert.equal(exact.body.illustratedMaterial.placementSketch,c.id.endsWith('-a26-clcs')?'actros-9634-a26':undefined);
+  const expectedSketch=Object.entries(sketchBySuffix).find(([suffix])=>c.id.endsWith('-'+suffix))?.[1];
+  assert.ok(expectedSketch,'each enrolled card has an explicit mapping');
+  assert.equal(exact.body.illustratedMaterial.placementSketch,expectedSketch);
   assert.equal((await t.api('GET',dir+'/materials/'+c.id+'/r2?audience=master',undefined,master.token)).status,404);
  }
  assert.equal((await t.api('GET',dir+'/materials/mercedes-actros-mp4-air-suspension-a26-clcs/r1?audience=master',undefined,client.token)).status,403);
@@ -109,11 +117,14 @@ try{
       assert.ok(await sketch.getByText(/A26 CLCS: в центре трубчатой поперечины/).isVisible());
       assert.ok(await sketch.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'both projections must fit');
       if(process.env.QA_SHOTS&&(w===390||w===1440))await sketch.screenshot({path:resolve(process.env.QA_SHOTS,'a26-'+w+'.png')});
-    }else assert.equal(await sketch.count(),0,'optional sketch must not be rendered on a sibling');
+    }else{
+      assert.equal(await sketch.count(),0,'A26 geometry must not be rendered on the B19 sibling');
+      await figure.locator('svg[data-body-sketch="actros-body-air-front"]').waitFor();
+    }
 
    }
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${w}×${h}: exact Actros A26 dual orientation + scope legend, B19 retains fallback`);
+   console.log(`PASS ${w}×${h}: exact Actros A26 dual orientation + scope legend, B19 gets its own sketch`);
   }finally{await context.close();}
  }
 }finally{await browser?.close();await t.close();}

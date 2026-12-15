@@ -1,3 +1,4 @@
+import {systemChoice} from './techbase-system-choice-20261215.mjs';
 import assert from 'node:assert/strict';
 import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
@@ -21,9 +22,9 @@ const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,10);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,12);
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,10);
+ assert.equal(found.length,12);
  for(const c of found){
   assert.equal(c.url,undefined);
 
@@ -92,7 +93,7 @@ try{
     if(c===selected[0]){
       await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
       const options=p.locator('.techbase-tree-options');
-      await options.getByRole('button',{name:c.system,exact:true}).click();
+      await (await systemChoice(p,c.system)).click();
       await options.getByRole('button',{name:'Диагностика',exact:true}).click();
       await options.getByRole('button',{name:c.title+' Применимость к 2013 году не подтверждена',exact:true}).click();
       const reader=p.getByRole('region',{name:'Чтение выбранного материала'});

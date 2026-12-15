@@ -1,3 +1,6 @@
+import { ACTROS_MP4_EXTERIOR_LIGHTING } from './techbaseActrosMp4ExteriorLighting.ts';
+import { ACTROS_MP4_HVAC } from './techbaseActrosMp4Hvac.ts';
+import { ACTROS_MP4_B3H } from './techbaseActrosMp4B3h.ts';
 import { ACTROS_963_GM } from './techbaseActros963Gm.ts';
 import { ACTROS_963_OM471,type Om471SketchCode } from './techbaseActros963Om471.ts';
 import { ACTROS_MP4_CABIN_INTERFACE } from './techbaseActrosMp4CabinInterface.ts';
@@ -49,7 +52,8 @@ export type TechDocument = {
     status: 'approved'; caption: string; path: [string, string, string];
     placementSketch?: 'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
       |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'
-      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|`om471-${Lowercase<Om471SketchCode>}`;
+      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|`om471-${Lowercase<Om471SketchCode>}`
+      |`actros-body-${'cab-center'|'cab-roof'|'climate-panel'|'climate-evap'|'light-head'|'light-fog'|'light-rear'|'light-side'|'air-front'|'air-bellows'|'air-level'|'retarder'}`;
     gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
     version?: string;
     // Explicit editor opt-in for order browsing by model without a confirmed
@@ -65,6 +69,9 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_GM,
   ...ACTROS_963_OM471,
   ...ACTROS_MP4_CABIN_INTERFACE,
+  ...ACTROS_MP4_EXTERIOR_LIGHTING,
+  ...ACTROS_MP4_HVAC,
+  ...ACTROS_MP4_B3H,
   ...ACTROS_MP4_CAB_FRAME,
   ...ACTROS_MP4_AIR_SUSPENSION,
   ...ACTROS_MP4_EAPU,
