@@ -1,0 +1,12 @@
+.tech-figure-zoom{min-width:0}
+.tech-figure-zoom>button{margin:.5rem 0;min-height:44px}
+.tech-figure-zoom-dialog{box-sizing:border-box;width:min(52rem,calc(100% - 1rem));max-width:calc(100% - 1rem);max-height:calc(100% - 1rem);max-height:calc(100dvh - 1rem);padding:.75rem;border:1px solid #6f8dab;border-radius:.85rem;color:#eff7ff;background:#12243a;overflow:auto;overscroll-behavior:contain}
+.tech-figure-zoom-dialog::backdrop{background:#07101bd9}
+.tech-figure-zoom-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.tech-figure-zoom-toolbar button{min-height:44px}
+.tech-figure-zoom-dialog p{margin:.35rem 0 .65rem}
+.tech-figure-zoom-dialog .note{color:#c9d9e8}
+.tech-figure-zoom-scroll{overflow:auto;max-width:100%;max-height:50vh;max-height:50dvh;overscroll-behavior:contain;border:1px solid #6889a6;border-radius:.45rem}
+.tech-figure-zoom-scroll:focus-visible{outline:2px solid #ffc861;outline-offset:-2px}
+.tech-figure-zoom-canvas{box-sizing:border-box;min-width:640px;padding:.5rem}
+.tech-figure-zoom-canvas svg{width:100%;height:auto;max-width:none!important}

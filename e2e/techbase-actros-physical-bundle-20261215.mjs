@@ -116,6 +116,19 @@ try{
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(c.illustratedMaterial.placementSketch,'each enrolled card has a physical sketch');
     assert.ok((await figure.locator('svg[role=img]').count())>=1,'real original graphic, not labels');
+    if(c===selected[0]){
+      const zoom=figure.getByRole('button',{name:'Увеличить схему',exact:true});
+      await zoom.click();
+      const popup=p.getByRole('dialog',{name:'Увеличенная схема'});
+      await popup.waitFor();
+      assert.ok(await popup.locator('svg[role=img]').first().evaluate(x=>x.getBoundingClientRect().width)>=600);
+      const scroll=popup.getByRole('region',{name:'Область прокрутки схемы'});
+      if(w<=390)assert.ok(await scroll.evaluate(x=>x.scrollWidth>x.clientWidth));
+      await p.keyboard.press('Escape');
+      await popup.waitFor({state:'hidden'});
+      await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    }
+
     const material=(await t.api('GET',dir+'/materials/'+c.id+'/r1?audience=master',undefined,master.token)).body;
     assert.equal(material.illustratedMaterial.placementSketch,c.illustratedMaterial.placementSketch);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));

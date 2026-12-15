@@ -38,6 +38,7 @@ try{
     const card=p.getByRole('article',{name:/Isuzu N-Series.*NOx/});
     await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
     assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
+    assert.equal(await card.getByRole('button',{name:'Увеличить схему'}).count(),0);
     assert.equal(await card.getByRole('link').count(),0);
     const heading=card.getByRole('heading',{name:/Isuzu N-Series.*NOx/});
     await heading.scrollIntoViewIfNeeded();
@@ -161,6 +162,31 @@ try{
     const card=p.getByRole('article',{name:label});
     const diagram=card.locator('[data-public-placement="'+graphic+'"]');
     await diagram.locator('svg[role=img]').first().waitFor();
+    if(graphic==='actros-963-ebs-front-modulator'){
+      const launch=card.getByRole('button',{name:'Увеличить схему',exact:true});
+      const original=await diagram.locator('svg[role=img]').first().evaluate(x=>x.getBoundingClientRect().width);
+      await launch.click();
+      const popup=p.getByRole('dialog',{name:'Увеличенная схема'});
+      await popup.waitFor();
+      const back=popup.getByRole('button',{name:'Назад к схеме'});
+      assert.ok(await back.evaluate(x=>x===document.activeElement));
+      const plot=popup.locator('svg[role=img]').first();
+      assert.ok(await plot.evaluate(x=>x.getBoundingClientRect().width)>=600);
+      const expanded=await plot.evaluate(x=>x.getBoundingClientRect().width);
+      assert.ok(expanded>original);
+      const scroll=popup.getByRole('region',{name:'Область прокрутки схемы'});
+      if(width<=390){
+        assert.ok(await scroll.evaluate(x=>x.scrollWidth>x.clientWidth));
+        assert.ok(await scroll.evaluate(x=>{x.scrollLeft=150;return x.scrollLeft>0;}));
+      }
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+      if(width===390)await popup.screenshot({path:shots+'/390-actros-zoom.png'});
+      if(surface==='mobile')await back.click();else await p.keyboard.press('Escape');
+      await popup.waitFor({state:'hidden'});
+      await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+      await diagram.locator('svg[role=img]').first().waitFor();
+    }
+
     assert.equal(await card.getByRole('link').count(),0);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     if(width===390||width===1440)await diagram.screenshot({path:shots+'/'+width+'-'+graphic+'.png'});

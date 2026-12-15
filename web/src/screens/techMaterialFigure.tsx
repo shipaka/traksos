@@ -1,3 +1,4 @@
+import {TechFigureZoom} from './techFigureZoom.tsx';
 import { useState } from 'react';
 import { Actros9634A26Sketch } from './actros9634A26Sketch.tsx';
 import { Actros963EbsWheelSketch } from './actros963EbsWheelSketch.tsx';
@@ -34,12 +35,14 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
   <summary>Иллюстрация и артикул</summary>
   <figure>
    <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':material.placementSketch==='actros-early-963-icuc'?'Ориентиры панели':material.placementSketch?'Карта расположения':'Схема связи'}</strong></div>
+   {material.placementSketch&&<TechFigureZoom>
    {material.placementSketch==='actros-9634-a26'&&<Actros9634A26Sketch/>}
    {material.placementSketch==='actros-963-ebs-front'&&<Actros963EbsWheelSketch axle="front"/>}
    {material.placementSketch==='actros-963-ebs-rear'&&<Actros963EbsWheelSketch axle="rear"/>}
    {material.placementSketch==='actros-early-963-icuc'&&<ActrosEarly963IcucSketch/>}
    {isActros963715Sketch(material.placementSketch)&&<Actros963715Sketch kind={material.placementSketch}/>}
    {isActrosFrameSketch(material.placementSketch)&&<Actros963FrameEquipmentSketch kind={material.placementSketch}/>}
+   </TechFigureZoom>}
    <ol aria-label={material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
    <figcaption>{material.caption}</figcaption>
   </figure>
