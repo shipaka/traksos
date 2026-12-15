@@ -29,6 +29,9 @@ test('client, fleet owner and live driver retain active orders outside the archi
           '2026-10-02T11:00:00Z'::timestamptz+n*interval '1 minute'
         from generate_series(1,103) s(n) returning id`,[payer.id,creator.id,vehicleId,worker.id]);
       assert.equal(old.length,103);
+      // A much older order finally finished later; it stays inside the
+      // hundred terminal rows without evicting any active appointment.
+      await t.db.query("update orders set created_at='2026-09-01T10:00:00Z',completed_at='2026-10-12T10:00:00Z' where id=$1",[old[0].id]);
       fixtures.push({current:current.id,history:old.map(x=>x.id)});
     }
     const waiting = await t.db.one<{id:string}>(`
@@ -51,6 +54,7 @@ test('client, fleet owner and live driver retain active orders outside the archi
         const completed=rows.filter((o:any)=>o.status==='completed');
         assert.equal(completed.length,100);
         assert.ok(completed.every((o:any)=>fixture.history.includes(o.id)));
+        assert.ok(completed.some((o:any)=>o.id===fixture.history[0]));
         assert.deepEqual(new Set(active.map((o:any)=>o.id)),new Set([fixture.current,...extras]));
         assert.ok(rows.every((o:any)=>o.money && !('commission_pct_override' in o)));
       }

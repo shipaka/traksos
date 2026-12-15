@@ -94,8 +94,8 @@ async function run([width,height],role){
    await policyRow.press('Enter');await page.waitForURL(base+'/#/insurance/request/'+insuranceId);
    const download=button('Скачать PDF-полис');await download.waitFor();assert.ok(await download.isEnabled());
    assert.equal(pdf.length,0);
-   const request=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/insurance/requests/'+insuranceId+'/policy');
-   await download.click();await request;
+   const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/insurance/requests/'+insuranceId+'/policy');
+   await download.click();assert.equal((await response).status(),200);
    assert.deepEqual(pdf,[insuranceId]);
    const link=page.getByRole('link',{name:/К уведомлениям/});await link.press('Enter');
    await page.waitForURL(base+'/#/notifications');await waitExactFocus(policyRow);
