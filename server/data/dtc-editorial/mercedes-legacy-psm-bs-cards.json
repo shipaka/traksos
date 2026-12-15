@@ -1832,20 +1832,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан ASR: обрыв",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Функциональная зона управления противобуксовочной системой ASR, соответствующий клапан и его электрическая ветвь. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2003 и сопряжённые 2003/2004/2005, если есть. Идентифицировать именно клапан ASR по исполнению. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи; осмотреть контакт и жгут. Сопротивление катушки измерять только по процедуре и допуску установленного компонента. Отделить обрыв жгута от катушки. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "ASR valve: open circuit",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "ASR traction-control functional area, corresponding valve and electrical branch. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2003 status and accompanying 2003/2004/2005 if present. Identify the specific ASR valve by variant. With power isolated and connectors disconnected per procedure, check continuity of identified circuit; inspect contacts and harness. Measure coil resistance only per specified procedure and limits of fitted component. Separate harness open from coil failure. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -1865,20 +1865,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан ASR: КЗ на массу",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Функциональная зона управления противобуксовочной системой ASR, соответствующий клапан и его электрическая ветвь. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2004 и сопряжённые 2003/2004/2005, если есть. Идентифицировать именно клапан ASR по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь идентифицированного проводника с массой, особенно в местах крепления и перетирания. Не считать штатный возврат замыканием; отделить жгут от клапана. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "ASR valve: short to ground",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "ASR traction-control functional area, corresponding valve and electrical branch. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2004 status and accompanying 2003/2004/2005 if present. Identify the specific ASR valve by variant. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor, especially at mounting/chafe points. Do not mistake intended return for short; distinguish harness from valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -1898,20 +1898,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан ASR: КЗ на плюс",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Функциональная зона управления противобуксовочной системой ASR, соответствующий клапан и его электрическая ветвь. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2005 и сопряжённые 2003/2004/2005, если есть. Идентифицировать именно клапан ASR по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь с питающей цепью, осмотреть разъёмы и изоляцию в местах совместной прокладки. Не подавать внешний плюс на клапан. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "ASR valve: short to positive",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "ASR traction-control functional area, corresponding valve and electrical branch. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2005 status and accompanying 2003/2004/2005 if present. Identify the specific ASR valve by variant. With power isolated and connectors disconnected per procedure, check unintended connection to supply, inspect connectors and insulation along shared routing. Do not apply external positive voltage to valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -1931,20 +1931,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан избыточного давления: обрыв",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Узел, обозначенный в архиве как клапан избыточного давления; его фактическую функцию и принадлежность к пневматическому контуру установить по документации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2203 и сопряжённые 2203/2204/2205, если есть. Идентифицировать именно клапан избыточного давления по исполнению. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи; осмотреть контакт и жгут. Сопротивление катушки измерять только по процедуре и допуску установленного компонента. Отделить обрыв жгута от катушки. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Overpressure valve: open circuit",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Assembly labeled excess-pressure valve in archive; identify actual function and pneumatic circuit from documentation. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2203 status and accompanying 2203/2204/2205 if present. Identify the specific excess-pressure valve by variant. With power isolated and connectors disconnected per procedure, check continuity of identified circuit; inspect contacts and harness. Measure coil resistance only per specified procedure and limits of fitted component. Separate harness open from coil failure. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -1964,20 +1964,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан избыточного давления: КЗ на массу",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Узел, обозначенный в архиве как клапан избыточного давления; его фактическую функцию и принадлежность к пневматическому контуру установить по документации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2204 и сопряжённые 2203/2204/2205, если есть. Идентифицировать именно клапан избыточного давления по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь идентифицированного проводника с массой, особенно в местах крепления и перетирания. Не считать штатный возврат замыканием; отделить жгут от клапана. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Overpressure valve: short to ground",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Assembly labeled excess-pressure valve in archive; identify actual function and pneumatic circuit from documentation. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2204 status and accompanying 2203/2204/2205 if present. Identify the specific excess-pressure valve by variant. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor, especially at mounting/chafe points. Do not mistake intended return for short; distinguish harness from valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -1997,20 +1997,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан избыточного давления: КЗ на плюс",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Узел, обозначенный в архиве как клапан избыточного давления; его фактическую функцию и принадлежность к пневматическому контуру установить по документации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2205 и сопряжённые 2203/2204/2205, если есть. Идентифицировать именно клапан избыточного давления по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь с питающей цепью, осмотреть разъёмы и изоляцию в местах совместной прокладки. Не подавать внешний плюс на клапан. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Overpressure valve: short to positive",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Assembly labeled excess-pressure valve in archive; identify actual function and pneumatic circuit from documentation. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2205 status and accompanying 2203/2204/2205 if present. Identify the specific excess-pressure valve by variant. With power isolated and connectors disconnected per procedure, check unintended connection to supply, inspect connectors and insulation along shared routing. Do not apply external positive voltage to valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2030,20 +2030,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Резервный клапан: давление не удерживается Архив называет резервный клапан, внешний перечень — клапан избыточного давления; точный узел не установлен.",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Архив обозначает резервный клапан, внешний перечень — клапан избыточного давления. Определить фактический узел и контур по версии BS и документации; точное место не установлено. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2291, зарегистрированное давление и условия его изменения, сопряжённые 220x/230x при наличии. Не назначать замену конкретного клапана до устранения расхождения источников. Специалисту проверить герметичность и удержание давления по заводской процедуре, отдельно исключить неверное показание датчика и электрические дефекты. Не вскрывать систему под давлением, не перекрывать контуры для пробы. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Reserve valve (archived wording): pressure not maintained Archive calls it reserve valve, secondary list calls it overpressure valve; exact component unconfirmed.",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Archive identifies a backup valve while external list says excess-pressure valve. Identify actual component and circuit from BS version and documentation; exact mounting unconfirmed. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2291 status, recorded pressure and conditions of pressure change, any 220x/230x faults. Do not prescribe replacement until source discrepancy resolved. A qualified technician should assess leakage and pressure retention per OEM, separately excluding invalid sensor readings and electrical faults. Do not open pressurized system or block circuits for testing. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2063,20 +2063,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан ограничения давления: обрыв",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Узел ограничения давления по архивной номенклатуре, соответствующая электрическая ветвь; не отождествлять автоматически с клапаном 220x. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2303 и сопряжённые 2303/2304/2305, если есть. Идентифицировать именно клапан ограничения давления по исполнению. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи; осмотреть контакт и жгут. Сопротивление катушки измерять только по процедуре и допуску установленного компонента. Отделить обрыв жгута от катушки. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Pressure limiting valve: open circuit",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pressure-limiting assembly per archive nomenclature and its electrical branch; do not assume it is the 220x valve. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2303 status and accompanying 2303/2304/2305 if present. Identify the specific pressure-limiting valve by variant. With power isolated and connectors disconnected per procedure, check continuity of identified circuit; inspect contacts and harness. Measure coil resistance only per specified procedure and limits of fitted component. Separate harness open from coil failure. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2096,20 +2096,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан ограничения давления: КЗ на массу",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять повреждение изоляции в сторону массы по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Узел ограничения давления по архивной номенклатуре, соответствующая электрическая ветвь; не отождествлять автоматически с клапаном 220x. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2304 и сопряжённые 2303/2304/2305, если есть. Идентифицировать именно клапан ограничения давления по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь идентифицированного проводника с массой, особенно в местах крепления и перетирания. Не считать штатный возврат замыканием; отделить жгут от клапана. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Pressure limiting valve: short to ground",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for insulation damage toward ground using the OEM procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pressure-limiting assembly per archive nomenclature and its electrical branch; do not assume it is the 220x valve. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2304 status and accompanying 2303/2304/2305 if present. Identify the specific pressure-limiting valve by variant. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor, especially at mounting/chafe points. Do not mistake intended return for short; distinguish harness from valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2129,20 +2129,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Клапан ограничения давления: КЗ на плюс",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Узел ограничения давления по архивной номенклатуре, соответствующая электрическая ветвь; не отождествлять автоматически с клапаном 220x. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2305 и сопряжённые 2303/2304/2305, если есть. Идентифицировать именно клапан ограничения давления по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь с питающей цепью, осмотреть разъёмы и изоляцию в местах совместной прокладки. Не подавать внешний плюс на клапан. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Pressure limiting valve: short to positive",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pressure-limiting assembly per archive nomenclature and its electrical branch; do not assume it is the 220x valve. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2305 status and accompanying 2303/2304/2305 if present. Identify the specific pressure-limiting valve by variant. With power isolated and connectors disconnected per procedure, check unintended connection to supply, inspect connectors and insulation along shared routing. Do not apply external positive voltage to valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2888,20 +2888,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Пропорциональный релейный клапан: неисправность",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Функциональная группа пропорционального релейного клапана тормозной системы, его управление и обратная связь; точное исполнение и монтаж определить по шасси. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сопоставить 7096, 7242/7243, сохранённые запрос и фактическое давление. Проверить доступные соединения и питание по схеме, исключить дефекты обратной связи. Проверку пневматической функции, герметичности и реакции на команды проводить специалистом по OEM; общий код не устанавливает неисправность клапана. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Proportional relay valve: fault",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake proportional relay-valve functional group, control and feedback; identify exact variant and mounting by chassis. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Compare 7096, 7242/7243, recorded requested and actual pressure. Inspect accessible connections and supply per drawing, exclude feedback faults. Qualified technician to assess pneumatic function, leakage and response to commands per OEM; generic code does not establish valve failure. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2921,20 +2921,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Пропорциональный релейный клапан: недостоверное давление",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Канал контроля давления пропорционального релейного клапана; источник измерения и контур уточнить по исполнению. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить заданное и фактическое давление с единицами и условиями события, сопоставить 7000/7242/7243. Проверить достоверность входа и его цепи, затем сравнить с контрольным измерением только по штатной процедуре специалистом. Недостоверное показание не подтверждает утечку, а нормальное показание сканера не доказывает исправность пневматики. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Proportional relay valve: implausible pressure",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Proportional relay-valve pressure feedback; identify sensor source and circuit by variant. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save target and actual pressure with units and event conditions; compare 7000/7242/7243. Assess input plausibility and circuit, then compare with independent measurement only via approved workshop procedure. Implausible reading does not prove a leak; normal scan value does not prove pneumatic integrity. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2954,20 +2954,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик давления релейного клапана: КЗ на плюс",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Канал датчика давления пропорционального релейного клапана и его жгут; тип датчика и выводы определить по схеме. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить показания и 7000/7096/7243. При отключённом питании и штатном разъединении проверить идентифицированную цепь на непредусмотренный контакт с питающей ветвью; осмотреть разъём, влагу и изоляцию. Не подавать внешний плюс на датчик; электрическую неисправность отделить от реального давления. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Relay valve pressure sensor: short to positive",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Proportional relay-valve pressure sensor channel and harness; identify sensor type and terminals from drawing. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save readings and 7000/7096/7243. With power isolated and connectors disconnected per procedure, check identified circuit for unintended supply contact; inspect connector, moisture and insulation. Do not apply external positive voltage; distinguish electrical failure from actual pressure. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -2987,20 +2987,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Датчик давления релейного клапана: нет сигнала или КЗ",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Канал обратной связи давления релейного клапана; точный датчик и интерфейс по комплектации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сопоставить 7242/7096, записанные сигнал и давление. Проверить доступный разъём и питание по штатной процедуре; при отключённом питании разделить отсутствие сигнала, нарушение целостности и непредусмотренные соединения по схеме. Архив не уточняет вид КЗ; не назначать датчик по одному коду. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Relay valve pressure sensor: no signal or short circuit",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Relay-valve pressure feedback channel; identify exact sensor and interface from build. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Compare 7242/7096 and recorded signal and pressure. Check accessible connector and supply per approved procedure; with power isolated distinguish absent signal, continuity loss and unintended connections using drawing. Archive does not specify short type; do not prescribe sensor from one code. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-relay-pressure-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -3020,20 +3020,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Осевой модулятор: неисправность",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Функциональная группа осевого модулятора тормозов; конкретная ось, исполнение и расположение из кода не следуют. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить полный отчёт, определить какой модулятор установлен и какой узел не отвечает. Сопоставить 7313/7314/7364/7365, ошибки питания и связи. Проверить внешние цепи и подтверждённые соединения; функциональную и пневматическую проверку модулятора поручить специалисту по OEM до вывода о замене. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Axle modulator: fault",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Axle brake modulator functional group; code alone does not identify axle, variant or mounting. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save full scan, identify fitted modulator and unreachable node. Compare 7313/7314/7364/7365 and supply/network faults. Verify external circuits and confirmed connections; refer functional and pneumatic assessment to qualified technician per OEM before replacement decision. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -3053,20 +3053,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Осевой модулятор: неверный тип",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Идентификация осевого модулятора и параметры BS; конкретную ось установить по комплектации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Записать номер, аппаратную/программную версию модулятора, идентификатор BS и историю замены. Сопоставить с заводской комплектацией и допустимой конфигурацией. Не менять параметры по совпадению разъёмов или модели; штатное согласование только после подтверждения типа. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Axle modulator: incorrect type",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Axle modulator identification and BS parameters; establish axle from vehicle build. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Record modulator part, hardware/software version, BS ID and replacement history. Compare factory build and supported configuration. Do not change parameters based on matching connectors or model; approved commissioning only after type verified. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -3086,20 +3086,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Осевой модулятор: недостоверные данные",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Данные осевого модулятора, передаваемые в BS; конкретный сигнал и ось не установлены. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить доступные данные модулятора, время сбоя и 7300/7313/7364/7365. Сравнить с состоянием сети и питания, проверить соответствие установленного типа и параметров. Определить недостоверный параметр по OEM до механической диагностики; код не доказывает неисправность модулятора. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Axle modulator: implausible data",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Axle modulator data delivered to BS; exact signal and axle not established. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save available modulator data, event time and 7300/7313/7364/7365. Compare network and supply condition and verify installed type and parameters. Identify implausible parameter per OEM before mechanical diagnosis; code does not prove modulator failure. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -3119,20 +3119,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "CAN тормозной системы: сбой",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Участок CAN тормозной системы, связанный с осевым модулятором; фактическая топология уточняется по шасси. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сопоставить 0300/0360/0363 и ошибки питания, доступность BS и отдельных модуляторов. При отключённом питании и штатном разъединении проверить целостность и непредусмотренные связи идентифицированных проводников по схеме. Не устанавливать произвольные терминаторы; код не устанавливает отказ конкретного модулятора. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Brake system CAN: fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake CAN section associated with axle modulator; actual topology depends on chassis. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Compare 0300/0360/0363, supply faults and BS/modulator reachability. With power isolated and connectors disconnected, assess continuity and unintended connections of identified conductors per drawing. Do not add arbitrary terminators; code does not establish a specific modulator failure. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
@@ -3152,20 +3152,20 @@
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
           "meaning": "Связь модулятора и FDR: сбой",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Функциональный путь обмена модулятора и FDR при соответствующей комплектации; прямую физическую связь не считать подтверждённой. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
+          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Уточнить наличие FDR и исполнение системы. Сохранить отчёты доступных узлов, сопоставить время события с 7364 и сетевыми ошибками FDR. Проверить питание и соединения недоступного узла, затем документированный путь обмена. Не менять FDR или модулятор только по записи о связи. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
           "meaning": "Modulator to FDR communication: fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Functional communication path between modulator and FDR where fitted; direct physical link is not established. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
+          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Confirm FDR fitment and system variant. Save available node reports, correlate event time with 7364 and FDR network faults. Check power and connectors of unreachable node, then documented communication path. Do not replace FDR or modulator solely from communication entry. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-axle-modulator-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
         }
       }
     },
