@@ -19,3 +19,23 @@ test('code association distinguishes model, system, unknown scope and unfiltered
  assert.equal(dtcAssociationPrefix(false,true,'Двигатель',false,undefined),'');
  assert.equal(dtcAssociationPrefix(false,true,'Двигатель',true,'Двигатель'),'Выбранная система: ');
 });
+
+test('door DTC qualification preserves the logging ECU, including reversed words',()=>{
+ const make=(ecu:'A16'|'A17')=>({
+  title:`Actros · ${ecu} 40F0E3`,system:'Двери · A16 и A17',source:'OEM',models:['Actros MP4'],
+  materialDiagnosticKey:{ecu,code:'40F0E3'}
+ });
+ const left=make('A16'),right=make('A17');
+ const prose={...left,materialDiagnosticKey:undefined};
+ for(const q of ['A16 40F0E3','40F0E3 / A16','a16:40f0e3']){
+  assert.equal(materialSearchMatches(q,left),true,q);
+  assert.equal(materialSearchMatches(q,right)||materialSearchMatches(q,prose),false,q);
+ }
+ for(const q of ['A17 40F0E3','40F0E3 / A17','40f0e3-A17']){
+  assert.equal(materialSearchMatches(q,right),true,q);
+  assert.equal(materialSearchMatches(q,left),false,q);
+ }
+ for(const q of ['40F0E3','Actros MP4']){
+  assert.equal(materialSearchMatches(q,left)&&materialSearchMatches(q,right),true,q);
+ }
+});

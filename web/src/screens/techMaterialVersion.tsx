@@ -1,3 +1,4 @@
+import {actrosDoorDtcTarget,actrosDoorDtcCodesForNode} from './actrosDoorDtcSketch.tsx';
 import {actrosScaFrontReference} from './actrosScaFrontSketch.tsx';
 import {actrosCgwRelated,isActrosCgwNetworkSketch} from './actrosCgwNetworkSketch.tsx';
 import {actrosClcsValveTargets,actrosClcsValveCodes} from './actrosClcsValveReferences.ts';
@@ -75,6 +76,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosAdasRadarCode material={d}/>
         <ActrosScaFrontNodes material={d}/>
         <ActrosDoorGatewayCode material={d}/>
+        <ActrosDoorDtcNode material={d} onOpen={onRelatedMaterialOpen}/>
       </article>
     :<section className="card stack">
       <Title>Иллюстрация ТехБазы</Title>
@@ -221,6 +223,16 @@ function ActrosDoorGatewayCode({material}:{material:Material}){
  </section>;
 }
 
+function ActrosDoorDtcNode({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const ref=actrosDoorDtcTarget(material.id);
+ if(!ref)return null;
+ return <section className="stack" aria-label="Связанный дверной узел">
+  <a href={techMaterialPath('master','actros-cab-door-'+ref[0],'r1')!} onClick={onOpen}>{ref[1]} · применимая карта дверного узла</a>
+  <p className="note">Карта показывает назначение и зону узла, не место повреждения.</p>
+ </section>;
+}
+
 function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
   if(!rows.length)return null;
   return <section className="stack" aria-label="Подтверждённые характеристики">
@@ -303,6 +315,8 @@ function RelatedCodes({material}:{material:Material}){
 function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
   const {id,version,audience}=material;
   const exactLinks=actrosClcsValveCodes(material);
+  const doorLinks=audience==='master'&&version==='r1'?actrosDoorDtcCodesForNode(id):[];
+  const hasExactLinks=exactLinks.length+doorLinks.length>0;
   const heading=useRef<HTMLHeadingElement>(null),retryFocus=useRef(false);
   const read=usePrivateRead(async()=>{
     try{
@@ -325,11 +339,16 @@ function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEven
   return <div className="stack">
     <h2 tabIndex={-1} ref={heading}>Коды для этой версии схемы</h2>
     {exactLinks.length>0&&<ActrosClcsExactCodes links={exactLinks} onOpen={onOpen}/>}
-    {read.loading?<p role="status">{exactLinks.length?'Проверяем дополнительные расшифровки…':'Проверяем связи этой версии…'}</p>
-      :read.error?<><p role="status">{exactLinks.length?'Не удалось загрузить дополнительные расшифровки.':'Не удалось загрузить связанные коды.'}</p>
+    {doorLinks.length>0&&<ul aria-label="Точные дверные коды A16 и A17">
+      {doorLinks.map(row=><li key={row.id}><a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>
+       {row.ecu} {row.code} · {row.target} · {row.event}
+      </a></li>)}
+    </ul>}
+    {read.loading?<p role="status">{hasExactLinks?'Проверяем дополнительные расшифровки…':'Проверяем связи этой версии…'}</p>
+      :read.error?<><p role="status">{hasExactLinks?'Не удалось загрузить дополнительные расшифровки.':'Не удалось загрузить связанные коды.'}</p>
         <button type="button" className="btn ghost small" onClick={()=>{retryFocus.current=true;void read.reload();}}>Повторить чтение кодов</button></>
-      :read.data?.unavailable?<p role="status">{exactLinks.length?'Дополнительные расшифровки этой версии недоступны.':'Связи этой версии недоступны. Другую версию не подставляем.'}</p>
-      :!read.data?.codes.length?(exactLinks.length?null:<p role="status">Для этой версии нет подтверждённых связанных кодов.</p>)
+      :read.data?.unavailable?<p role="status">{hasExactLinks?'Дополнительные расшифровки этой версии недоступны.':'Связи этой версии недоступны. Другую версию не подставляем.'}</p>
+      :!read.data?.codes.length?(hasExactLinks?null:<p role="status">Для этой версии нет подтверждённых связанных кодов.</p>)
       :[...read.data.codes].sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true})||a.ecu.localeCompare(b.ecu,'ru',{numeric:true})).map(c=><details key={c.key} className="card">
         <summary>{c.code} · {c.ecu} · {c.title}</summary>
         <p className="note">{[c.make,c.model,c.from===c.to?String(c.from):c.from+'–'+c.to,c.system,c.generation,c.variant,c.protocol].filter(Boolean).join(' · ')}</p>
