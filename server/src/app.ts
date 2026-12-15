@@ -28,6 +28,7 @@ import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sa
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from './domain/techbase.ts';
+import { registerPublicTechBaseRoutes } from './http/publicTechBaseRoutes.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { registerMiniRepairReviewRoutes } from './http/miniRepairReviewRoutes.ts';
 import { registerMiniRepairDownloadRoutes } from './http/miniRepairDownloadRoutes.ts';
@@ -278,6 +279,7 @@ export function createApp(d: Deps) {
     if(!material)throw notFound('Материал этой версии недоступен');
     return material;
   });
+  registerPublicTechBaseRoutes(r);
   registerTechBaseDtcRoutes(r,d.db);
   registerMiniRepairReviewRoutes(r);
   registerMiniRepairDownloadRoutes(r,process.env,()=>config.sandboxInstance);

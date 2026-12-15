@@ -44,9 +44,9 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    '.public-guest-sos[href="#/explore/sos"]','.public-track-techbase[href="#/explore/tech"]','.public-track-parts[href="#/explore/parts"]',
  ];
  for(const [i,selector] of sourceSelector.entries()){
-  const source=p.locator('#public-home '+selector);await source.waitFor();await source.press('Enter');await dialog.waitFor();
-  if(i===1){await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
-  else {await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
+  const source=p.locator('#public-home '+selector);await source.waitFor();await source.press('Enter');
+  if(i===1){await p.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();await p.goBack();await source.waitFor();await visibleFocus(source);}
+  else {await dialog.waitFor();await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
   if(i===0){await p.goForward();await dialog.waitFor();await p.goBack();await dialog.waitFor({state:'hidden'});await visibleFocus(source);}
  }
  console.log('PASS home SOS, TechBase and Parts restore source after Back or Escape',width,height);
