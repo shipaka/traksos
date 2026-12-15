@@ -22,8 +22,8 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
  return '';
 }
 
-export type MaterialDiagnosticKey={ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17';code:string};
-const materialEcuAliases={a12b:'A12b',hvac:'A12b',a14:'A14',iac:'A14',a13:'A13',ith:'A13',a5:'A5',tcm:'A5',a11:'A11',rcm:'A11',a16:'A16',a17:'A17'} as const;
+export type MaterialDiagnosticKey={ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17'|'A3';code:string};
+const materialEcuAliases={a3:'A3',cpc:'A3',a12b:'A12b',hvac:'A12b',a14:'A14',iac:'A14',a13:'A13',ith:'A13',a5:'A5',tcm:'A5',a11:'A11',rcm:'A11',a16:'A16',a17:'A17'} as const;
 
 export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;

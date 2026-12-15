@@ -41,6 +41,9 @@ on:
       - 'web/src/screens/actrosVisibilitySketch.tsx'
       - 'web/src/screens/actrosControlDtcSketch.tsx'
       - 'web/src/screens/actrosClcsPartSketch.tsx'
+      - 'e2e/techbase-actros-cpc-pedal-20261215.mjs'
+      - 'server/src/domain/techbaseActros963CpcPedal.ts'
+      - 'web/src/screens/actrosCpcPedalSketch.tsx'
   workflow_dispatch:
 permissions:
   contents: read
@@ -228,3 +231,8 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
         timeout-minutes: 9
         run: node --import tsx e2e/techbase-related-return-focus-20261215.mjs
+
+      - name: A3 CPC · B44, цепочки сигналов и зона педали
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cpc-pedal-20261215.mjs

@@ -77,6 +77,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosY900AirReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmSingleValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosCpcPedalReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosEapuFunctionReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosRollReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosEspReferences material={d} onOpen={onRelatedMaterialOpen}/>
@@ -940,4 +941,14 @@ function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEven
         {c.detail&&<p>{c.detail}</p>}
       </details>)}
   </div>;
+}
+
+const cpcPedalBase='actros-963-cpc-b44-';
+const cpcPedalCodes='0bf0e3 0bf0e4 0df0e3 0df0e4 2e0207 3f0a08 5b0002 5b0007 5b0008 5b000c 5b000d afffec b0ffee'.split(' ');
+function ActrosCpcPedalReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(cpcPedalBase))return null;
+ const suffix=material.id.slice(cpcPedalBase.length);
+ if(suffix==='node')return <details className="stack"><summary>Коды A3 CPC, связанные с B44</summary><ul>{cpcPedalCodes.map(code=><li key={code}><a href={techMaterialPath('master',cpcPedalBase+code,'r1')} onClick={onOpen}>{code.toUpperCase()}</a></li>)}</ul></details>;
+ if(!cpcPedalCodes.includes(suffix))return null;
+ return <section aria-label="Связанный узел B44"><a href={techMaterialPath('master',cpcPedalBase+'node','r1')} onClick={onOpen}>B44 · педаль акселератора</a></section>;
 }
