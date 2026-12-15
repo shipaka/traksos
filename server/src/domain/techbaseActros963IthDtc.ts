@@ -23,11 +23,41 @@ const singles=[
  ['2CF0E7','A901 M1','Вентилятор вращается с трудом','Вентилятор воздуха сгорания A901 M1, не вентилятор кабины M13.','Не пытайтесь запускать снова при постороннем шуме. Сохраните данные о фазе работы и передайте отопитель на проверку.','combustion'],
  ['2DF0E7','A901 M1','Сработала защита от блокировки','Активирована защита двигателя вентилятора A901 M1, не подтверждён обрыв цепи.','Не обходите защиту и не удерживайте вентилятор включённым. Сохраните сопутствующие события для сервисной проверки.','combustion'],
 ] as const satisfies readonly (readonly [string,string,string,string,string,ActrosWaterHeaterKey])[];
+const a13Place='A13 находится снаружи на корпусе A901. Код не локализует неисправность внутри блока или цепи.';
+const heatPlace='A901 расположен за левым входом кабины. По коду точный узел, вызвавший отказ запуска, не определён.';
+const keep='Сохраните код и сопутствующие события, проверьте доступность A13. Не сбрасывайте настройки по одной записи.';
+const startup='Сохраните код и зарегистрированную фазу запуска. Не повторяйте попытки многократно и не используйте внешнее питание.';
+const canPlace='Код хранит A13 на A901; он относится к принимаемому сообщению CAN, а не к доказанному обрыву провода.';
+const canCheck='Сравните сообщения A13 с диагностикой блока-источника и другими сетевыми кодами. По одному коду не меняйте блок или датчик.';
+const rest=[
+ ['01F0ED','A13','Внутренняя ошибка блока',a13Place,keep,'a13'],
+ ['02F0ED','A13','Зафиксирован внутренний сброс',a13Place,keep,'a13'],
+ ['03F0ED','A13','Внутренняя ошибка блока',a13Place,keep,'a13'],
+ ['04F0ED','A13','Нет правильной кодировки',a13Place,'Сверьте исполнение отопителя и отчёт A13 с данными машины. Не переносите кодировку другого блока и не изменяйте настройки по этой карточке.','a13'],
+ ['05F0ED','A13','Зафиксирован внутренний сброс',a13Place,keep,'a13'],
+ ['06F0E7','A901','Температура выхлопа слишком высокая','A901 B1 находится у выхода выхлопа. Эта запись относится к температуре, а не к подтверждённому обрыву B1.','Остановите отопитель, дайте остыть. Сохраните параметры и сопутствующие события для сервисной проверки. Порог для этого кода не указан.','a901b1'],
+ ['07F0E7','A901','Отопитель не запускается',heatPlace,startup,'a901'],
+ ['08F0E7','A901','После повтора нет пламени',heatPlace,'Сохраните фазу, порядок событий и сопутствующие коды A13. Не запускайте снова после повторной неудачной попытки.','combustion'],
+ ['09F0E7','A901 E','Признак пламени до нагрева','Запись относится к A901 E в горелке, до режима нагрева. Это диагностический признак, а не независимое подтверждение пламени.','Остановите отопитель. Сохраните исходный код и фазу, передайте проверку сервису. Не включайте свечу отдельно.','a901e'],
+ ['0BF0E7','A13','Активирована блокировка',a13Place,'Отопитель оставьте выключенным; выяснить первопричину по сохранённым ошибкам и обратиться в сервис. Не отключать и не обходить защиту.','a13'],
+ ['0CF0E7','A901','Отопитель не запускается',heatPlace,startup,'a901'],
+ ['0DF0E7','A901','Отопитель не запускается',heatPlace,startup,'a901'],
+ ['0EF0ED','A13','Зафиксирован внутренний сброс',a13Place,keep,'a13'],
+ ['2EF0E7','A901','Нарушение работы цепи розжига','Код указывает на цепь розжига. Точный контакт и причина, включая состояние свечи, из него не следуют.','Прекратите повторные запуски. Сохраните фазу и данные A13 и передайте на проверку по штатной процедуре.','combustion'],
+] as const satisfies readonly (readonly [string,string,string,string,string,ActrosWaterHeaterKey])[];
+const canRows=[
+ ['30F0E2','A12b','Запрос включения'],
+ ['31F0E2','A12b','Заданная температура салона'],
+ ['32F0E2','A12b','Текущая температура салона'],
+ ['33F0E2','A2','Текущая наружная температура'],
+ ['34F0E2','A2','Состояние клеммы D+ генератора G2'],
+ ['35F0E2','A12b','Сигнал насоса охлаждающей жидкости'],
+] as const;
 const dedicatedSketch={
  'A901 M2':'actros-climate-aux-a901m2','A901 M1':'actros-climate-aux-a901m1',
  'A901 B2':'actros-climate-aux-a901b2','A901 B3':'actros-climate-aux-a901b3',
 } as const;
-function document(code:string,node:string,event:string,placement:string,checks:string,sketch:ActrosWaterHeaterKey,label=node):TechDocument{
+function document(code:string,node:string,event:string,placement:string,checks:string,sketch:ActrosWaterHeaterKey,label=node,purpose?:string):TechDocument{
  const id='actros-963-ith-dtc-'+code.toLowerCase();
  return {id,title:`Actros 963 · ITH ${code}: ${node} · ${event}`,
   kind:'truck',audience:'master',vehicleMake:'Mercedes-Benz',models:['Actros MP4'],modelYearFrom:2011,componentMake:null,
@@ -35,11 +65,11 @@ function document(code:string,node:string,event:string,placement:string,checks:s
   access:'open',applicability:'model',reviewedOn:'2026-12-15',materialDiagnosticKey:{ecu:'A13',code},
   warning:'Ранний Actros BM963 с водяным отопителем D6M или D6N и блоком A13 ITH. Не переносить на A14, A12b, MP3 или BM964.',
   materialStructure:{version:'r1',block:{id:'actros-ith-dtc',label:'A13 · ITH'},component:{id,label:code+' · '+node},
-   coverage:{location:code==='1CF0E0'||code==='1DF0E1'?'unconfirmed':'confirmed',diagram:'functional',parameters:'unconfirmed'}},
+   coverage:{location:code==='1CF0E0'||code==='1DF0E1'||Boolean(purpose)?'unconfirmed':'confirmed',diagram:'functional',parameters:'unconfirmed'}},
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:dedicatedSketch[(code==='0AF0E7'?'A901 B3':node) as keyof typeof dedicatedSketch]??`actros-water-heater-${sketch}`,
    caption:'Ориентир связанного узла. Это не точка повреждения и не монтажная схема.',
    path:['A13 · ITH',label,event],
-   notes:{purpose:node+': '+event+'. Код не заменяет проверку по схеме исполнения.',placement,checks,
+   notes:{purpose:purpose??(node+': '+event+'. Код не заменяет проверку по схеме исполнения.'),placement,checks,
     signal:'Номиналы, номера контактов и артикул по одному коду не подтверждены.'}},
  };
 }
@@ -48,5 +78,7 @@ export const ACTROS_963_ITH_DTC:readonly TechDocument[]=[
    document(bank+'F0E6',node,'КЗ на массу',placement,checks,sketch,label),
    document((parseInt(bank,16)+1).toString(16).toUpperCase()+'F0E5',node,'Обрыв',placement,checks,sketch,label),
  ]),
- ...singles.map(([code,node,event,placement,checks,sketch])=>document(code,node,event,placement,checks,sketch)),
+ ...[...singles,...rest].map(([code,node,event,placement,checks,sketch])=>document(code,node,event,placement,checks,sketch)),
+ ...canRows.map(([code,source,signal])=>document(code,source,'Сигнал CAN отсутствует или неверен',canPlace,canCheck,
+   'a13',signal,source+' → A13: '+signal.toLowerCase()+'. В памяти A13 сигнал отсутствует или недостоверен. Это не доказательство неисправности источника.')), 
 ].sort((a,b)=>a.id.localeCompare(b.id));

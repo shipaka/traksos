@@ -72,6 +72,16 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosBodyReferenceLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmNode material={d}/>
+        <ActrosTcmSharedSensorLinks material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosShiftNodeReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosY900AirReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosTcmSingleValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosTcmValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosEapuFunctionReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosRollReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosEspReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosB3hNodeReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosB3hRcmReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosCgwNetworkNodes material={d}/>
         <ActrosAdasRadarCode material={d}/>
         <ActrosScaFrontNodes material={d}/>
@@ -188,6 +198,48 @@ function ActrosTcmNode({material}:{material:Material}){
   <a href={techMaterialPath('master','mercedes-actros-mp4-powershift-'+ref,'r1')!}>{title}</a>
   <p className="note">Это карта узла или блока, записавшего код, не место повреждения цепи.</p>
  </section>;
+}
+
+const tcmReferenceStem='actros-963-tcm-dtc-';
+const tcmShiftPlus='КЗ на плюс',tcmShiftGround='КЗ на массу';
+const tcmPartPrefix='actros-963-shift-node-';
+const tcmPowerShiftPrefix='mercedes-actros-mp4-powershift-';
+const tcmSharedGroups=[
+ {keys:[['01f5e3',tcmShiftPlus],['01f5e4',tcmShiftGround]],
+  targets:[
+   [tcmPartPrefix+'y900-b1','Y900 b1 · ход делителя'],
+   [tcmPartPrefix+'y900-b2','Y900 b2 · включение передачи'],
+   [tcmPartPrefix+'y900-b3','Y900 b3 · выбор ряда'],
+  ],
+  overview:tcmPowerShiftPrefix+'y900-positioner',
+  note:'Общее питание трёх датчиков Y900. Код не выбирает b1, b2 или b3.'},
+ {keys:[['02f5e3',tcmShiftPlus],['02f5e4',tcmShiftGround]],
+  targets:[[tcmPartPrefix+'b503','B503 · ход выжимного механизма']],
+  overview:null,
+  note:'Питание обоих каналов B503. Код не выбирает канал и не доказывает механическую поломку сцепления.'},
+] as const;
+const tcmOtherCodes=[
+ [tcmPowerShiftPrefix+'b505-oil-temperature',[
+  ['09f5e3','Обрыв или КЗ на плюс'],['09f5e4',tcmShiftGround],['09f5eb','Недостоверный сигнал'],['09f5f2','Низкое напряжение сигнала']]],
+ [tcmPowerShiftPrefix+'a5-tcm',[
+  ['09f2e5','Обрыв 30A'],['0af2e5','Обрыв 30B'],['0bf2e5','Обрыв 31A'],['0cf2e5','Обрыв 31B'],
+  ['0df2e3','Повышенное напряжение 30'],['0df2e4','Пониженное напряжение 30'],['0ef2e3','Повышенное напряжение 15'],['0ef2e4','Пониженное напряжение 15']]],
+] as const;
+function ActrosTcmSharedSensorLinks({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(tcmReferenceStem))return null;
+ const suffix=material.id.slice(tcmReferenceStem.length);
+ const group=tcmSharedGroups.find(g=>g.keys.some(([key])=>key===suffix));
+ if(!group)return null;
+ return <section aria-label="Датчики общей цепи TCM" className="stack">
+  <p className="note">{group.note}</p>
+  {group.targets.map(([id,label])=><a key={id} href={techMaterialPath('master',id,'r1')!} onClick={onOpen}>{label}</a>)}
+ </section>;
+}
+function exactTcmLinks(material:Material){
+ if(material.version!=='r1'||material.audience!=='master')return [];
+ const group=tcmSharedGroups.find(g=>g.overview===material.id||g.targets.some(([id])=>id===material.id));
+ const matches=group?.keys??tcmOtherCodes.find(([id])=>id===material.id)?.[1]??[];
+ return matches.map(([key,event])=>({id:tcmReferenceStem+key,code:key.toUpperCase(),event,note:group?.note}));
 }
 
 function ActrosCgwNetworkNodes({material}:{material:Material}){
@@ -357,6 +409,270 @@ function ActrosClimateAuxiliaryReferences({material,onOpen}:{material:Material;o
  </section>:null;
 }
 
+const shiftNodePrefix='actros-963-shift-node-';
+const shiftTargets={
+ b18:[shiftNodePrefix+'b18','B18 · скорость выходного вала'],
+ b503:[shiftNodePrefix+'b503','B503 · ход выжимного механизма'],
+ b504:[shiftNodePrefix+'b504','B504 · ход группы диапазонов'],
+ bearing:[shiftNodePrefix+'bearing','Центральный пневматический выжимной'],
+ range:[shiftNodePrefix+'range-module','Модуль диапазонов 715.352'],
+ positioner:['mercedes-actros-mp4-powershift-y900-positioner','Y900 · общий вид позиционера'],
+ tcm:['mercedes-actros-mp4-powershift-a5-tcm','A5 · блок TCM'],
+ oil:['mercedes-actros-mp4-powershift-b505-oil-temperature','B505 · температура масла'],
+ b1:[shiftNodePrefix+'y900-b1','Y900 b1 · ход делителя'],
+ b2:[shiftNodePrefix+'y900-b2','Y900 b2 · ход передачи'],
+ b3:[shiftNodePrefix+'y900-b3','Y900 b3 · ход ряда'],
+} as const;
+const shiftRelations={
+ b18:['range'],
+ b501:['tcm','oil'],
+ b502:['tcm'],
+ b503:['bearing','tcm'],
+ b504:['range','tcm'],
+ bearing:['b503','positioner'],
+ 'range-module':['b504','b18','positioner'],
+ 'y900-b1':['positioner','b2','b3'],
+ 'y900-b2':['positioner','b1','b3'],
+ 'y900-b3':['positioner','b1','b2'],
+} satisfies Record<string,readonly (keyof typeof shiftTargets)[]>;
+function ActrosShiftNodeReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(shiftNodePrefix))return null;
+ const suffix=material.id.slice(shiftNodePrefix.length);
+ if(!Object.prototype.hasOwnProperty.call(shiftRelations,suffix))return null;
+ return <section aria-label="Связанные узлы PowerShift 3" className="stack">
+  {shiftRelations[suffix as keyof typeof shiftRelations].map(key=>{
+   const [id,label]=shiftTargets[key],href=techMaterialPath('master',id,'r1');
+   return href?<a key={id} href={href} onClick={onOpen}>{label}</a>:null;
+  })}
+ </section>;
+}
+
+const y900AirPrefix='actros-963-y900-air-';
+const y900AirTargets={
+ pos:['mercedes-actros-mp4-powershift-y900-positioner','Y900 · общий вид позиционера'],
+ bearing:[shiftNodePrefix+'bearing','Центральный пневматический выжимной'],
+ b503:[shiftNodePrefix+'b503','B503 · ход выжимного'],
+ b1:[shiftNodePrefix+'y900-b1','Y900 b1 · ход делителя'],
+ b2:[shiftNodePrefix+'y900-b2','Y900 b2 · включение передачи'],
+ b3:[shiftNodePrefix+'y900-b3','Y900 b3 · выбор ряда'],
+ b501:[shiftNodePrefix+'b501','B501 · главный вал'],
+ b502:[shiftNodePrefix+'b502','B502 · промежуточный вал'],
+ b504:[shiftNodePrefix+'b504','B504 · ход группы диапазонов'],
+ range:[shiftNodePrefix+'range-module','Модуль диапазонов именно 715.352'],
+ y5:[y900AirPrefix+'y5','Y900 y5 · управление тормозом'],
+ brake:[y900AirPrefix+'shaft-brake','Тормоз вала · поршень и пластины'],
+} as const;
+const y900AirLinks={
+ slow:['pos','bearing','b503'],fast:['pos','bearing','b503'],
+ splitter:['pos','b1'],gear:['pos','b2'],gate:['pos','b3'],range:['b504','range'],
+ y5:['brake','b501','b502'],'shaft-brake':['y5','b501','b502'],sieve:['pos'],protection:['pos','bearing'],
+} satisfies Record<string,readonly (keyof typeof y900AirTargets)[]>;
+function ActrosY900AirReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(y900AirPrefix))return null;
+ const suffix=material.id.slice(y900AirPrefix.length);
+ if(!Object.prototype.hasOwnProperty.call(y900AirLinks,suffix))return null;
+ return <section aria-label="Связанные ветви Y900" className="stack">
+  {y900AirLinks[suffix as keyof typeof y900AirLinks].map(key=>{
+   const [id,label]=y900AirTargets[key],href=techMaterialPath('master',id,'r1');
+   return href?<a key={id} href={href} onClick={onOpen}>{label}</a>:null;
+  })}
+ </section>;
+}
+
+const tcmValvePrefix='actros-963-tcm-valve-';
+const tcmValveBranches=[
+ ['00',[['gear','y8 · выдвижение цилиндра передачи']]],
+ ['01',[['splitter','y7 · делитель'],['gear','y8 · передача'],['gate','y10 · выбор ряда'],['range','y13 · диапазоны']]],
+ ['02',[['splitter','y6 · делитель'],['gear','y9 · передача'],['range','y12 · диапазоны']]],
+ ['03',[['y5','y5 · тормоз вала'],['gate','y11 · сверить исполнение и название цилиндра']]],
+ ['04',[['slow','y1 и y2 · медленное сцепление']]],
+ ['05',[['fast','y3 и y4 · быстрое сцепление']]],
+] as const;
+const tcmValveEvents=[['3','КЗ на плюс'],['4','КЗ на массу'],['5','Обрыв']] as const;
+function ActrosTcmValveReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const shape=/^actros-963-tcm-valve-(0[0-5])f6e[345]$/.exec(material.id);
+ const match=shape&&tcmValveBranches.find(([stem])=>stem===shape[1]);
+ if(!match)return null;
+ return <section aria-label="Ветви клапанов Y900" className="stack">
+  {shape[1]!=='00'&&<p className="note">Общая ветвь; код не выбирает один клапан.</p>}
+  {shape[1]==='03'&&<p className="note">Для y11 документы расходятся в названии цилиндра. Переход указан по обозначению y11, не по предполагаемому назначению.</p>}
+  {match[1].map(([key,label])=><a key={key} href={techMaterialPath('master',y900AirPrefix+key,'r1')!} onClick={onOpen}>{label}</a>)}
+ </section>;
+}
+function exactTcmValveCodes(material:Material){
+ if(material.version!=='r1'||material.audience!=='master')return [];
+ return tcmValveBranches.filter(([,nodes])=>nodes.some(([key])=>material.id===y900AirPrefix+key))
+  .flatMap(([stem])=>tcmValveEvents.map(([tail,event])=>{
+   const code=stem+'F6E'+tail;
+   return {id:tcmValvePrefix+code.toLowerCase(),code,event,shared:stem!=='00'};
+  }));
+}
+
+const singleTcmValves=[
+ ['08','slow','y2'],['09','fast','y4'],['0A','slow','y1'],
+ ['0B','fast','y3'],['0C','range','y13'],['0D','range','y12'],
+ ['0E','splitter','y6'],['0F','splitter','y7'],['10','y5','y5'],
+ ['11','gear','y8'],['12','gear','y9'],['13','gate','y10'],
+ ['14','gate','y11','345'],['15','gear','y9','345'],['17','gate','y11','35'],['18','gate','y10','35'],
+] as const;
+function ActrosTcmSingleValveReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const shape=/^actros-963-tcm-valve-(0[89a-f]|1[0-578])f6e([345])$/.exec(material.id);
+ const match=shape&&singleTcmValves.find(([stem,,,allowed])=>stem===shape[1].toUpperCase()&&(!allowed||allowed.includes(shape[2])));
+ if(!match)return null;
+ const [,family,valve]=match;
+ const id=y900AirPrefix+family;
+ const label={slow:'Y900 y1/y2 · плавное сцепление',fast:'Y900 y3/y4 · быстрое сцепление',range:'Y900 y12/y13 · группа диапазонов',
+  splitter:'Y900 y6/y7 · делитель',y5:'Y900 y5 · тормоз вала',gear:'Y900 y8/y9 · цилиндр передачи',gate:'Y900 y10/y11 · выбор ряда'}[family];
+ return <section aria-label="Связанный узел отдельного клапана Y900" className="stack">
+  <p className="note">Код относится к {valve}, а не ко всей ветви.</p>
+  <a href={techMaterialPath('master',id,'r1')!} onClick={onOpen}>{label}</a>
+ </section>;
+}
+function exactTcmSingleValveCodes(material:Material){
+ if(material.version!=='r1'||material.audience!=='master')return [];
+ return singleTcmValves.filter(([,family])=>material.id===y900AirPrefix+family)
+  .flatMap(([stem,,valve,allowed])=>tcmValveEvents.filter(([tail])=>!allowed||allowed.includes(tail)).map(([tail,event])=>{
+   const code=stem+'F6E'+tail;
+   return {id:tcmValvePrefix+code.toLowerCase(),code,event,valve};
+  }));
+}
+
+const airFunctionPrefix='actros-963-air-';
+const airFunctionTargets={
+ b26:[airFunctionPrefix+'b26','B26 · датчик конденсата'],b97:[airFunctionPrefix+'b97','B97 · температурный сигнал'],
+ v6:[airFunctionPrefix+'v6','V6 · запас для КПП'],lin10:[airFunctionPrefix+'lin10','LIN 10 · резервная связь'],
+ diagnostics:[airFunctionPrefix+'diagnostics','A18 · штатная диагностика'],condensation:[airFunctionPrefix+'condensation','B4A · сообщение о конденсате'],
+ regeneration:[airFunctionPrefix+'regeneration','Регенерация картриджа'],deceleration:[airFunctionPrefix+'deceleration','Фаза замедления'],
+ fallback:[airFunctionPrefix+'fallback','Механический резерв'],isolation:[airFunctionPrefix+'isolation','Защита исправных контуров'],
+ icuc:['mercedes-actros-mp4-cabin-interface-a1-icuc','A1 ICUC · приборка'],
+ eapu:['mercedes-actros-mp4-eapu-variants','A18 · различие B1C/B1D/B1E'],
+ y2:['mb-963-eapu-a18-y2','A18 y2 · карта только Haldex'],
+ clutch:['actros-963-y900-air-slow','Y900 · пневматический контур сцепления'],
+} as const;
+const airFunctionLinks={
+ b26:['condensation','diagnostics'],b97:['diagnostics','eapu'],v6:['clutch','isolation'],
+ lin10:['icuc','diagnostics'],diagnostics:['eapu','lin10','b97'],
+ condensation:['b26','icuc'],regeneration:['y2','isolation'],deceleration:['diagnostics','regeneration'],
+ fallback:['lin10','isolation'],isolation:['regeneration','fallback'],
+} satisfies Record<string,readonly (keyof typeof airFunctionTargets)[]>;
+function ActrosEapuFunctionReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(airFunctionPrefix))return null;
+ const suffix=material.id.slice(airFunctionPrefix.length);
+ if(!Object.hasOwn(airFunctionLinks,suffix))return null;
+ return <section aria-label="Связанные материалы EAPU" className="stack">
+  {airFunctionLinks[suffix as keyof typeof airFunctionLinks].map(key=>{
+   const [id,label]=airFunctionTargets[key];
+   const href=techMaterialPath('master',id,'r1');
+   return href?<a key={id} href={href} onClick={onOpen}>{label}</a>:null;
+  })}
+ </section>;
+}
+
+const rollBase='actros-963-roll-';
+const rollPartBase='actros-963-clcs-part-';
+function ActrosRollReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const valve=/^actros-963-clcs-part-y1[2-9]$/.test(material.id);
+ const refs:readonly (readonly [string,string])[]=valve?
+  [[rollBase+'inputs','A26 · сигналы для демпфирования'],[rollBase+'fallback','S1F · резервный режим']]:
+  material.id===rollBase+'inputs'?
+  [[rollPartBase+'b27','B27 · высота передней оси'],[rollPartBase+'y12','Y12 · пример клапана передней оси'],[rollBase+'fallback','S1F · резервный режим']]:
+  material.id===rollBase+'fallback'?
+  [[rollBase+'inputs','A26 · сигналы для демпфирования'],[rollPartBase+'y16','Y16 · пример клапана задней оси']]:[];
+ if(!refs.length)return null;
+ return <section aria-label="Связанные материалы S1F" className="stack">
+  {refs.map(([id,text])=>{const href=techMaterialPath('master',id,'r1');return href?<a key={id} href={href} onClick={onOpen}>{text}</a>:null;})}
+ </section>;
+}
+
+const espPrefix='actros-963-esp-';
+const espRefs={
+ wabco:[['esp-can','Отдельная связь CAN 6d'],['course','Сопоставление курса в EBS']],
+ knorr:[['esp-can','Отдельная связь CAN 6d'],['course','Сопоставление курса в EBS']],
+ sas:[['sas-variants','Исполнения B66'],['course','Использование угла в EBS']],
+ 'sas-variants':[['sas','Расположение B66']],
+ 'esp-can':[['wabco','Модуль Wabco A25'],['knorr','Модуль Knorr A25a'],['sas','B66 на отдельной CAN 3']],
+ indicators:[['rollover','Логика снижения скорости'],['course','Сопоставление курса в EBS']],
+ course:[['sas','Датчик угла B66'],['understeer','Пример: недоворот'],['oversteer','Пример: занос']],
+ understeer:[['course','Исходные сигналы для EBS'],['indicators','Индикация на A1']],
+ oversteer:[['course','Исходные сигналы для EBS'],['indicators','Индикация на A1']],
+ rollover:[['esp-can','Связь ESP с EBS'],['indicators','Индикация на A1']],
+} as const;
+function ActrosEspReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(espPrefix))return null;
+ const suffix=material.id.slice(espPrefix.length);
+ if(!Object.prototype.hasOwnProperty.call(espRefs,suffix))return null;
+ return <section aria-label="Связанные материалы ESP" className="stack">
+  {espRefs[suffix as keyof typeof espRefs].map(([key,label])=>{
+   const href=techMaterialPath('master',espPrefix+key,'r1');
+   return href?<a key={key} href={href} onClick={onOpen}>{label}</a>:null;
+  })}
+ </section>;
+}
+
+const b3hNodePrefix='actros-963-b3h-node-';
+const b3hTargets={
+ a11:['mercedes-actros-mp4-b3h-a11-rcm','A11 · управление ретардером'],
+ body:[b3hNodePrefix+'body','B3H · у выходного фланца'],
+ manifolds:[b3hNodePrefix+'manifolds','Коллекторы подачи и возврата'],
+ relief:[b3hNodePrefix+'relief','Клапан 4 · управление насосом'],
+ 'valve-block':[b3hNodePrefix+'valve-block','Блок клапанов 5'],
+ actuator:[b3hNodePrefix+'actuator','Привод 6'],
+ pump:[b3hNodePrefix+'pump','Насос возврата 11'],
+ seal:[b3hNodePrefix+'seal','Уплотнение 14'],
+ tray:[b3hNodePrefix+'tray','Лоток испарения 21'],
+ shaft:[b3hNodePrefix+'shaft','Вал 15'],
+ chamber:[b3hNodePrefix+'chamber','Рабочая камера 17/18'],
+} as const;
+const b3hLinks={
+ body:['a11','manifolds','shaft'],manifolds:['body','seal'],relief:['pump','a11'],
+ 'valve-block':['actuator','chamber'],actuator:['valve-block','a11'],pump:['relief','shaft'],
+ seal:['tray','manifolds'],tray:['seal','body'],shaft:['chamber','pump'],chamber:['shaft','valve-block'],
+} satisfies Record<string,readonly (keyof typeof b3hTargets)[]>;
+function ActrosB3hNodeReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(b3hNodePrefix))return null;
+ const suffix=material.id.slice(b3hNodePrefix.length);
+ if(!Object.prototype.hasOwnProperty.call(b3hLinks,suffix))return null;
+ return <section aria-label="Связанные узлы ретардера B3H" className="stack">
+  {b3hLinks[suffix as keyof typeof b3hLinks].map(key=>{
+   const [id,label]=b3hTargets[key],href=techMaterialPath('master',id,'r1');
+   return href?<a key={id} href={href} onClick={onOpen}>{label}</a>:null;
+  })}
+ </section>;
+}
+
+const b3hRcmPrefix='actros-963-b3h-rcm-';
+const b3hRcmCodes=['410401','7F020A','B90B02','B90B04','B90B05','BB0B0C','BB0B0E',
+  'C60B02','C60B03','C60B04','C60B0C','C70B0A','E90204','E90205','EC0B02','ED0B0A'] as const;
+const b3hRcmAirId=b3hNodePrefix+'actuator';
+const b3hRcmCpcId='mercedes-actros-mp4-powertrain-a3-cpc';
+function ActrosB3hRcmReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(b3hRcmPrefix))return null;
+ const code=material.id.slice(b3hRcmPrefix.length).toUpperCase();
+ if(!b3hRcmCodes.some(x=>x===code))return null;
+ const a11=techMaterialPath('master',b3hTargets.a11[0],'r1');
+ const secondary=code==='410401'?[b3hRcmAirId,'Привод 6 · ориентир пневматической части']:
+   code==='EC0B02'?[b3hRcmCpcId,'A3 CPC · источник сообщения']:null;
+ const href=secondary&&techMaterialPath('master',secondary[0],'r1');
+ return <section aria-label="Подтверждённые ориентиры RCM" className="stack">
+  {a11&&<a href={a11} onClick={onOpen}>A11 · блок, зарегистрировавший код</a>}
+  {secondary&&href&&<a href={href} onClick={onOpen}>{secondary[1]}</a>}
+  {code.startsWith('B90')&&<p className="note">B907 указан в WIS; отождествление с B933 не подтверждено.</p>}
+  {code.startsWith('E90')&&<p className="note">Точный внешний клапан по этому описанию не локализован. Не подставляем внутреннюю деталь №7.</p>}
+ </section>;
+}
+function exactRcmCodes(material:Material){
+ if(material.version!=='r1'||material.audience!=='master')return [];
+ if(material.id===b3hRcmAirId)return [{id:b3hRcmPrefix+'410401',code:'410401'}];
+ if(material.id===b3hRcmCpcId)return [{id:b3hRcmPrefix+'ec0b02',code:'EC0B02'}];
+ if(material.id!==b3hTargets.a11[0])return [];
+ return [...b3hRcmCodes.map(code=>({id:b3hRcmPrefix+code.toLowerCase(),code})),
+  ...['A80000','A80001','BF000A','EC0B0A','EE0B0A'].map(code=>({id:'actros-963-control-dtc-rcm-'+code.toLowerCase(),code}))]
+  .sort((a,b)=>a.code.localeCompare(b.code));
+}
+
 const waterHeaterPrefix='actros-963-water-heater-';
 const waterHeaterTargets={
  a901:[waterHeaterPrefix+'a901','A901 · расположение отопителя'],
@@ -402,14 +718,20 @@ function ActrosWaterHeaterReferences({material,onOpen}:{material:Material;onOpen
 
 const ithDtcPrefix='actros-963-ith-dtc-';
 const ithTargets=[
- ['a13',['1CF0E0','1DF0E1']],
+ ['a13',['01F0ED','02F0ED','03F0ED','04F0ED','05F0ED','0BF0E7','0EF0ED','1CF0E0','1DF0E1','30F0E2','31F0E2','32F0E2','33F0E2','34F0E2','35F0E2']],
+ ['a901',['07F0E7','0CF0E7','0DF0E7']],
+ ['combustion',['08F0E7','2EF0E7']],
  ['pump',['1EF0E6','1FF0E5']],
  ['fuel-m2',['20F0E6','21F0E5']],
  ['fan',['22F0E6','23F0E5','2CF0E7','2DF0E7']],
- ['a901e',['24F0E6','25F0E5']],
- ['a901b1',['26F0E6','27F0E5']],
+ ['a901e',['09F0E7','24F0E6','25F0E5']],
+ ['a901b1',['06F0E7','26F0E6','27F0E5']],
  ['b2',['28F0E6','29F0E5']],
  ['b3',['0AF0E7','2AF0E6']],
+] as const;
+const ithCanSources=[
+ ['mercedes-actros-mp4-hvac-a12b-panel','A12b · источник сообщения HVAC',['30F0E2','31F0E2','32F0E2','35F0E2']],
+ ['mercedes-actros-mp4-cab-frame-a2-cgw','A2 · источник сообщения CGW',['33F0E2','34F0E2']],
 ] as const;
 function ActrosIthNodeReference({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
  if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(ithDtcPrefix))return null;
@@ -417,15 +739,19 @@ function ActrosIthNodeReference({material,onOpen}:{material:Material;onOpen?:Mou
  const node=ithTargets.find(([,codes])=>codes.some(c=>c===code))?.[0];
  if(!node)return null;
  const [id,label]=waterHeaterTargets[node],href=techMaterialPath('master',id,'r1');
+ const source=ithCanSources.find(([, ,codes])=>codes.some(c=>c===code));
+ const sourceHref=source&&techMaterialPath('master',source[0],'r1');
  return href?<section aria-label="Узел ошибки ITH" className="stack">
   <a href={href} onClick={onOpen}>{label}</a>
+  {source&&sourceHref&&<a href={sourceHref} onClick={onOpen}>{source[1]}</a>}
   {code==='0AF0E7'&&<p className="note">B3 — один из двух вариантов этой ошибки, не подтверждение поломки.</p>}
  </section>:null;
 }
 function exactIthCodes(material:Material){
  if(material.version!=='r1'||material.audience!=='master')return [];
- return ithTargets.filter(([node])=>waterHeaterTargets[node][0]===material.id)
-  .flatMap(([,codes])=>codes.map(code=>({code,id:ithDtcPrefix+code.toLowerCase()})));
+ const primary=ithTargets.filter(([node])=>waterHeaterTargets[node][0]===material.id).flatMap(([,codes])=>codes);
+ const secondary=ithCanSources.filter(([id])=>id===material.id).flatMap(([, ,codes])=>codes);
+ return [...new Set([...primary,...secondary])].sort().map(code=>({code,id:ithDtcPrefix+code.toLowerCase()}));
 }
 
 const iacNodeRows=[
@@ -544,8 +870,12 @@ function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEven
   const hvacLinks=exactHvacLinksFor(material);
   const iacLinks=exactIacCodes(material);
   const ithLinks=exactIthCodes(material);
+  const tcmLinks=exactTcmLinks(material);
+  const tcmValveLinks=exactTcmValveCodes(material);
+  const rcmLinks=exactRcmCodes(material);
   const doorLinks=audience==='master'&&version==='r1'?actrosDoorDtcCodesForNode(id):[];
-  const hasExactLinks=exactLinks.length+hvacLinks.length+iacLinks.length+ithLinks.length+doorLinks.length>0;
+  const tcmSingleLinks=exactTcmSingleValveCodes(material);
+  const hasExactLinks=exactLinks.length+hvacLinks.length+iacLinks.length+ithLinks.length+tcmLinks.length+tcmValveLinks.length+tcmSingleLinks.length+rcmLinks.length+doorLinks.length>0;
   const heading=useRef<HTMLHeadingElement>(null),retryFocus=useRef(false);
   const read=usePrivateRead(async()=>{
     try{
@@ -577,6 +907,23 @@ function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEven
     {ithLinks.length>0&&<ul aria-label="Точные коды ITH A13">{ithLinks.map(row=><li key={row.id}>
       <a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>ITH {row.code}</a>
     </li>)}</ul>}
+    {tcmLinks.length>0&&<section aria-label="Точные коды TCM A5">
+      {tcmLinks[0].note&&<p className="note">{tcmLinks[0].note}</p>}
+      <ul>{tcmLinks.map(row=><li key={row.id}><a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>TCM {row.code} · {row.event}</a></li>)}</ul>
+    </section>}
+    {tcmValveLinks.length>0&&<ul aria-label="Коды клапанов TCM Y900">
+      {tcmValveLinks.map(row=><li key={row.id}><a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>
+       TCM {row.code} · {row.event}{row.shared?' · общая ветвь':''}
+      </a></li>)}
+    </ul>}
+    {tcmSingleLinks.length>0&&<ul aria-label="Коды отдельных клапанов Y900">
+      {tcmSingleLinks.map(row=><li key={row.id}><a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>
+       TCM {row.code} · {row.valve} · {row.event}
+      </a></li>)}
+    </ul>}
+    {rcmLinks.length>0&&<ul aria-label="Точные коды RCM A11">
+      {rcmLinks.map(row=><li key={row.id}><a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>RCM {row.code}</a></li>)}
+    </ul>}
     {doorLinks.length>0&&<ul aria-label="Точные дверные коды A16 и A17">
       {doorLinks.map(row=><li key={row.id}><a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>
        {row.ecu} {row.code} · {row.target} · {row.event}

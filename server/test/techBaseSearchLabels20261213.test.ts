@@ -41,6 +41,25 @@ test('qualified climate DTC queries use the exact controller key rather than cro
  assert.equal(materialSearchMatches('Actros MP4',hvac),true);
 });
 
+test('Actros exact A5 and A11 codes distinguish logging blocks from related modules',()=>{
+ const card=(title:string,ecu:MaterialDiagnosticKey['ecu'],code:string)=>({title,system:'Actros',source:'OEM',models:['Actros MP4'],materialDiagnosticKey:{ecu,code}});
+ const tcm=card('TCM 00F6E3', 'A5','00F6E3');
+ const tcmOld=card('TCM 15F4E3', 'A5','15F4E3');
+ const rcm=card('RCM BF000A: Нет сообщения A5 TCM', 'A11','BF000A');
+ const wrong=card('Несовместимый блок и ссылка на A5 00F6E3', 'A13','00F6E3');
+ for(const q of ['A5 00F6E3','00F6E3 / A5','tcm:00f6e3','00F6E3','A5 — 00F6E3']) {
+  assert.equal(materialSearchMatches(q,tcm),true,q);
+  if(q!=='00F6E3') assert.equal(materialSearchMatches(q,wrong),false,q);
+ }
+ for(const q of ['A11 BF000A','BF000A / A11','RCM BF000A','BF000A'])assert.equal(materialSearchMatches(q,rcm),true,q);
+ for(const q of ['A5 BF000A','TCM BF000A','A13 BF000A','A11 00F6E3','RCM 00F6E3','A5 00F6E4']) {
+  assert.equal(materialSearchMatches(q,tcm)||materialSearchMatches(q,rcm),false,q);
+ }
+ assert.equal(materialSearchMatches('a5 15f4e3',tcmOld),true);
+ assert.equal(materialSearchMatches('a11 15f4e3',tcmOld),false);
+ assert.equal(materialSearchMatches('Actros MP4',rcm),true);
+});
+
 test('door DTC qualification preserves the logging ECU, including reversed words',()=>{
  const make=(ecu:'A16'|'A17')=>({
   title:`Actros · ${ecu} 40F0E3`,system:'Двери · A16 и A17',source:'OEM',models:['Actros MP4'],
