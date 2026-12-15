@@ -1,3 +1,4 @@
+import { ACTROS_MP4_CABIN_INTERFACE } from './techbaseActrosMp4CabinInterface.ts';
 import { ACTROS_MP4_POWERSHIFT } from './techbaseActrosMp4Powershift.ts';
 import { ACTROS_MP4_EBS_LOCATION } from './techbaseActrosMp4EbsLocation.ts';
 import { ACTROS_MP4_POWERTRAIN } from './techbaseActrosMp4Powertrain.ts';
@@ -44,6 +45,7 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...ACTROS_MP4_CABIN_INTERFACE,
   ...ACTROS_MP4_POWERSHIFT,
   ...ACTROS_MP4_EBS_LOCATION,
   ...ACTROS_MP4_POWERTRAIN,
