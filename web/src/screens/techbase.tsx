@@ -17,6 +17,7 @@ type TechDoc = {
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
+  catalogSearchAliases?:readonly string[];
   catalogDesignation?:{block:'small'|'main';label:string;keys:readonly string[]};
   materialStructure?:TechMaterialStructure;
   materialDiagnosticKey?:MaterialDiagnosticKey;

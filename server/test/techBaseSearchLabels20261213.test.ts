@@ -1,3 +1,5 @@
+import {MAZ_5440_S_HVAC} from '../src/domain/techbaseMaz5440SHvac.ts';
+import {techBaseDirectoryForRoles,techBaseIllustratedVersionForRoles} from '../src/domain/techbase.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogModelMatches,materialSearchMatches,dtcAssociationPrefix,exactSpnFmi,type MaterialDiagnosticKey} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
@@ -125,4 +127,31 @@ test('MAZ 5440 model aliases preserve the exact series, trim and brand',()=>{
  assert.equal(materialSearchMatches('МАЗ-5440C5-8580-031',material),true);
  assert.equal(materialSearchMatches('5440C5-8580-030',material),false);
  assert.equal(materialSearchMatches('питание',material),true);
+});
+
+test('MAZ HVAC aliases index an exact approved card, not an article, DTC or partial match',()=>{
+ for(const [text,slug] of [
+  [' сум ','controller'],['Пульт СУМ','controller'],['панель  СУМ','controller'],
+  ['041000100','controller'],['рисунок 041000100','controller'],
+  ['рециркуляция','recirculation'],['заслонка рециркуляции','recirculation'],
+  ['НЖП','liquid-heater'],['корпус подогревателя','liquid-heater'],
+ ]){
+  assert.deepEqual(MAZ_5440_S_HVAC.filter(doc=>materialSearchMatches(text,doc)).map(doc=>doc.id),['maz-5440-s-hvac-'+slug],text);
+ }
+ for(const doc of MAZ_5440_S_HVAC){
+  assert.equal(materialSearchMatches('СУ',doc),materialSearchMatches('СУ',{...doc,catalogSearchAliases:undefined}));
+ }
+ for(const text of ['НЖ','04100010','артикул 041000100','A12b 041000100','A12b 21F0E3','Er01','Er07','СУМ Er07']){
+  assert.ok(MAZ_5440_S_HVAC.every(doc=>!materialSearchMatches(text,doc)),text);
+ }
+ const id='maz-5440-s-hvac-controller';
+ const summary=techBaseDirectoryForRoles(['master'],'master').find(doc=>doc.id===id);
+ assert.ok(summary?.catalogSearchAliases?.includes('СУМ'));
+ assert.equal(techBaseDirectoryForRoles(['client'],'master').some(doc=>doc.id===id),false);
+ assert.equal(techBaseDirectoryForRoles([],undefined).some(doc=>doc.id===id),false);
+ const r1=techBaseIllustratedVersionForRoles(['master'],'master',id,'r1');
+ assert.ok(r1);
+ assert.equal(Object.hasOwn(r1,'catalogSearchAliases'),false);
+ assert.match(r1.warning,/номер рисунка РЭ, не артикул/);
+ assert.equal(techBaseIllustratedVersionForRoles(['master'],'master',id,'r2'),null);
 });
