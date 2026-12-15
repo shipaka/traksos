@@ -62,6 +62,9 @@ try{
      assert.equal(await p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true,includeHidden:true}).count(),0);
     }
     await form.getByLabel('Модель',{exact:true}).fill('5440В9');
+    const section=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:/^Электрика двигателя · панель ЭСУ и БДИ/})});
+    await section.waitFor({state:'visible'});
+    if(await section.getAttribute('open')===null)await section.locator(':scope > summary').press('Enter');
     const link=p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true});
     assert.equal(await link.locator('xpath=ancestor::article').locator('a[href^=http]').count(),0);
     await link.press('Enter');
