@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RCM",
+      "variant": "MB_WIS_RCM_BM963_964",
+      "code": "A80000",
+      "expectedDescription": "Клемма 30: перенапряжение",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=87",
+      "titleRu": "Питание RCM: повышенное напряжение клеммы 30",
+      "titleEn": "RCM terminal 30 overvoltage",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 87 / A80000",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (22.09.2012), PDF стр. 87. Год и наличие ретардера сами по себе не подтверждают ревизию блока.",
+          "meaning": "RCM зарегистрировал превышение допустимого напряжения на цепи постоянного питания (клемма 30). Это не диагноз аккумулятора или блока RCM.",
+          "checks": "Сохранить полный отчёт: статус кода, идентификатор RCM, время события и сопутствующие ошибки. Сверить комплектацию и сопоставить события других блоков, прежде чем подбирать документацию или детали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (2012-09-22), PDF p. 87.",
+          "meaning": "RCM detected excessive voltage on its permanent supply. This does not identify a failed part.",
+          "checks": "Record the full scan, status, RCM identity and related events. Confirm the vehicle build before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RCM",
+      "variant": "MB_WIS_RCM_BM963_964",
+      "code": "A80001",
+      "expectedDescription": "Клемма 30: низкое напряжение",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=87",
+      "titleRu": "Питание RCM: пониженное напряжение клеммы 30",
+      "titleEn": "RCM terminal 30 undervoltage",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 87 / A80001",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (22.09.2012), PDF стр. 87. Год и наличие ретардера сами по себе не подтверждают ревизию блока.",
+          "meaning": "RCM зарегистрировал снижение допустимого напряжения на цепи постоянного питания (клемма 30). Это не диагноз аккумулятора или блока RCM.",
+          "checks": "Сохранить полный отчёт: статус кода, идентификатор RCM, время события и сопутствующие ошибки. Сверить комплектацию и сопоставить события других блоков, прежде чем подбирать документацию или детали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (2012-09-22), PDF p. 87.",
+          "meaning": "RCM detected insufficient voltage on its permanent supply. This does not identify a failed part.",
+          "checks": "Record the full scan, status, RCM identity and related events. Confirm the vehicle build before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RCM",
+      "variant": "MB_WIS_RCM_BM963_964",
+      "code": "BF000A",
+      "expectedDescription": "CAN: нет сообщения TCM A5",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=87",
+      "titleRu": "Нет сообщения CAN от A5 TCM",
+      "titleEn": "Missing CAN message from A5 TCM",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 87 / BF000A",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (22.09.2012), PDF стр. 87. Год и наличие ретардера сами по себе не подтверждают ревизию блока.",
+          "meaning": "RCM не получил сообщение от A5 TCM. Код не доказывает неисправность этого ЭБУ, обрыв линии или полную потерю связи.",
+          "checks": "Сохранить полный отчёт: статус кода, идентификатор RCM, время события и сопутствующие ошибки. Сверить комплектацию и сопоставить события других блоков, прежде чем подбирать документацию или детали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (2012-09-22), PDF p. 87.",
+          "meaning": "RCM did not receive a CAN message from A5 TCM; this does not establish a failed ECU or bus wire.",
+          "checks": "Record the full scan, status, RCM identity and related events. Confirm the vehicle build before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RCM",
+      "variant": "MB_WIS_RCM_BM963_964",
+      "code": "EC0B0A",
+      "expectedDescription": "CAN: нет сообщения CPC A3",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=87",
+      "titleRu": "Нет сообщения CAN от A3 CPC",
+      "titleEn": "Missing CAN message from A3 CPC",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 87 / EC0B0A",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (22.09.2012), PDF стр. 87. Год и наличие ретардера сами по себе не подтверждают ревизию блока.",
+          "meaning": "RCM не получил сообщение от A3 CPC. Код не доказывает неисправность этого ЭБУ, обрыв линии или полную потерю связи.",
+          "checks": "Сохранить полный отчёт: статус кода, идентификатор RCM, время события и сопутствующие ошибки. Сверить комплектацию и сопоставить события других блоков, прежде чем подбирать документацию или детали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (2012-09-22), PDF p. 87.",
+          "meaning": "RCM did not receive a CAN message from A3 CPC; this does not establish a failed ECU or bus wire.",
+          "checks": "Record the full scan, status, RCM identity and related events. Confirm the vehicle build before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "RCM",
+      "variant": "MB_WIS_RCM_BM963_964",
+      "code": "EE0B0A",
+      "expectedDescription": "CAN: нет сообщения MCM A4",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=87",
+      "titleRu": "Нет сообщения CAN от A4 MCM",
+      "titleEn": "Missing CAN message from A4 MCM",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 87 / EE0B0A",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (22.09.2012), PDF стр. 87. Год и наличие ретардера сами по себе не подтверждают ревизию блока.",
+          "meaning": "RCM не получил сообщение от A4 MCM. Код не доказывает неисправность этого ЭБУ, обрыв линии или полную потерю связи.",
+          "checks": "Сохранить полный отчёт: статус кода, идентификатор RCM, время события и сопутствующие ошибки. Сверить комплектацию и сопоставить события других блоков, прежде чем подбирать документацию или детали.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A11/RCM. Daimler WIS AD00.19-W-5003-27H rev0100 (2012-09-22), PDF p. 87.",
+          "meaning": "RCM did not receive a CAN message from A4 MCM; this does not establish a failed ECU or bus wire.",
+          "checks": "Record the full scan, status, RCM identity and related events. Confirm the vehicle build before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
