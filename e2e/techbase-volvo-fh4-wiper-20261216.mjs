@@ -22,6 +22,7 @@ try{
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
  assert.equal(found.length,12);
  for(const c of found){
+  assert.equal(c.catalogLiteralCode,c.id.split('-').at(-1).toUpperCase());
   assert.equal(c.url,undefined);
   assert.equal(c.source,'Документация производителя');
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
@@ -56,6 +57,24 @@ try{
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
    const selected=w===390?cards:cards.filter(c=>/-(f51|m01|f71|a162|b243)$/.test(c.id));
    assert.equal(selected.length,w===390?12:5);
+   await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
+   const search=p.getByRole('region',{name:'Поиск технических материалов'});
+   await search.getByLabel('Марка техники').fill('Volvo');
+   await search.getByLabel('Модель',{exact:true}).fill('FH (4)');
+   await p.getByRole('heading',{name:'Материалы',exact:true}).waitFor();
+   const q=search.getByLabel('Название, модель или система');
+   const links=p.locator('a[href*="/material/volvo-fh4-wiper-"]');
+   await q.fill('FH4');
+   await links.first().waitFor({state:'attached'});
+   assert.equal(await links.count(),12,'model-only query keeps all FH4 cards');
+   for(const [terms,id] of [
+    ['F5',null],['F7',null],['K0',null],['M0',null],['Volvo FH3 F51',null],['A12b 21F0E3',null],
+    ['Volvo FH4 F51','f51'],['Volvo FH4 F71','f71'],['F 51','f51'],['FH (4) XC 213','xc213'],['Вольво FH4 A 162','a162'],
+   ]){
+    await q.fill(terms);
+    if(id)await p.locator('a[href*="/material/volvo-fh4-wiper-'+id+'/r1"]').waitFor({state:'attached'});
+    assert.equal(await links.count(),id?1:0,terms);
+   }
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});

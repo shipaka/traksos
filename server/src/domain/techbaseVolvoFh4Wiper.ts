@@ -69,7 +69,7 @@ const params:Partial<Record<Key,readonly {label:string;value:string;unit:string;
 export const VOLVO_FH4_WIPER:readonly TechDocument[]=rows.map(([key,group,title,spot,purpose,placement,checks])=>{
  const id='volvo-fh4-wiper-'+key as VolvoFh4WiperSketchKey;
  const known=params[key];
- return {id,title:'Volvo FH4 · '+title,kind:'truck',audience:'master',vehicleMake:'Volvo',
+ return {id,catalogLiteralCode:key.toUpperCase(),title:'Volvo FH4 · '+title,kind:'truck',audience:'master',vehicleMake:'Volvo',
   models:['FH4','FH (4)','Volvo FH4'],componentMake:null,system:'Очистка и омывание ветрового стекла',
   type:'wiring',language:'RU',access:'open',applicability:'model',source:'Документация производителя',reviewedOn:'2026-12-16',
   warning:scope+(group==='head'?' Только комплектация с омывателем фар.':group==='rain'?' Только установленный датчик дождя.':''),

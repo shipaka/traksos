@@ -126,3 +126,16 @@ test('MAZ 5440 model aliases preserve the exact series, trim and brand',()=>{
  assert.equal(materialSearchMatches('5440C5-8580-030',material),false);
  assert.equal(materialSearchMatches('питание',material),true);
 });
+
+test('Volvo FH4 printed positions match a complete label, not a component-code prefix',()=>{
+ const base={title:'Volvo FH4 · F51 · Очиститель',system:'Очистка и омывание ветрового стекла',source:'Документация производителя',models:['FH (4)'],vehicleMake:'Volvo',catalogLiteralCode:'F51'};
+ for(const q of ['F51','F 51','Volvo FH4 F51','Вольво FH4 F 51','FH ( 4 ) F51','ветрового стекла','Volvo FH4','FH4','FH (4)']){
+  assert.equal(materialSearchMatches(q,base),true,q);
+ }
+ for(const q of ['F5','F7','F71','F 051','Volvo FH3 F51','A12b 21F0E3']){
+  assert.equal(materialSearchMatches(q,base),false,q);
+ }
+ assert.equal(materialSearchMatches('Volvo FH4 F51',{...base,models:['FH3']}),false);
+ assert.equal(materialSearchMatches('FH4 F51',{...base,vehicleMake:'Ford Trucks'}),false);
+ assert.equal(materialSearchMatches('F5',{...base,catalogLiteralCode:undefined}),true,'legacy title search is unchanged');
+});

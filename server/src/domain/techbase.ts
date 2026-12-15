@@ -89,6 +89,7 @@ export type TechDocument = {
   applicability: 'brand' | 'model' | 'component' | 'vin';
   warning: string;
   reviewedOn: string;
+  catalogLiteralCode?: string;
   catalogDesignation?: {block:'small'|'main'; label:string; keys:readonly string[]};
   // Explicit catalogue lookup, never derived from notes, linked targets or loose code text.
   materialDiagnosticKey?: {ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17'|'A3';code:string};

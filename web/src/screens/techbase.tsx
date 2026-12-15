@@ -17,6 +17,7 @@ type TechDoc = {
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
+  catalogLiteralCode?:string;
   catalogDesignation?:{block:'small'|'main';label:string;keys:readonly string[]};
   materialStructure?:TechMaterialStructure;
   materialDiagnosticKey?:MaterialDiagnosticKey;
@@ -171,6 +172,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
             !['brand','model','component','vin'].includes(d.applicability) ||
             [d.modelYearFrom,d.modelYearTo].some(v=>v!==undefined&&(!Number.isInteger(v)||v<1900||v>2100)) ||
             (d.modelYearFrom!==undefined&&d.modelYearTo!==undefined&&d.modelYearFrom>d.modelYearTo)) return false;
+          if(d.catalogLiteralCode!==undefined&&(typeof d.catalogLiteralCode!=='string'||!/^([A-Z]{1,2})[0-9]{1,3}$/.test(d.catalogLiteralCode)))return false;
           const designation=d.catalogDesignation;
           if(designation!==undefined&&(!designation||!['small','main'].includes(designation.block)||
             typeof designation.label!=='string'||!designation.label.trim()||designation.label.length>72||
