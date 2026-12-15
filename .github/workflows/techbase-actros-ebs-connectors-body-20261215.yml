@@ -33,7 +33,7 @@ jobs:
   exact-readback:
     name: EBS / разъёмы / кузов / видимость / CLCS / навигация
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     services:
       postgres:
         image: postgres:16
@@ -89,3 +89,15 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
         timeout-minutes: 9
         run: node --import tsx e2e/techbase-actros-clcs-parts-20261215.mjs
+      - name: Коды клапанов CLCS и карты узлов
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-clcs-valve-dtc-20261215.mjs
+      - name: Коды A5 TCM и карты узлов
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-dtc-20261215.mjs
+      - name: Давление в шинах и сигналы пробега
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-driving-signals-20261215.mjs
