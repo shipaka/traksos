@@ -34,6 +34,10 @@ test('three PowerShift and exact A16/A17 graphics require a valid master session
   const hit=r.match('GET','/api/mini/techbase/materials/'+id+'/'+version+'/illustration')!;
   return hit.route.handler({params:hit.params,headers:{'x-mini-subscription-key':key},query:new URLSearchParams()} as unknown as Ctx);
  };
+ const readCard=async(id:string,version='r1')=>{
+  const hit=r.match('GET','/api/mini/techbase/materials/'+id+'/'+version)!;
+  return hit.route.handler({params:hit.params,headers:{'x-mini-subscription-key':key},query:new URLSearchParams()} as unknown as Ctx);
+ };
  const a16='actros-door-dtc-a16-40f0e3',a17='actros-door-dtc-a17-40f0e3';
  const series=[
   ['mercedes-actros-mp4-powershift-a5-tcm','actros-963-715-a5',2],
@@ -47,6 +51,19 @@ test('three PowerShift and exact A16/A17 graphics require a valid master session
    assert.equal(svg?.length,count);
    assert.deepEqual(await read(id),{accountId:account,id,version:'r1',format:'svg-panels-v1',svg});
   }
+  for(const [idx,[id]] of series.slice(0,3).entries()){
+   const response=await readCard(id) as {accountId:string;material:{id:string;models:string[];materialParameters?:{version:string;rows:{value:string;unit:string;condition:string}[]}}};
+   assert.equal(response.accountId,account);
+   assert.equal(response.material.id,id);
+   assert.deepEqual(response.material.models,['Actros MP4']);
+   if(idx===2){
+    assert.equal(response.material.materialParameters?.version,'r1');
+    assert.equal(response.material.materialParameters?.rows[0].value,'3');
+    assert.equal(response.material.materialParameters?.rows[0].unit,'конт.');
+    assert.match(response.material.materialParameters?.rows[0].condition??'',/назначение контактов не подтверждено/);
+   }else assert.equal(response.material.materialParameters,undefined);
+  }
+  await assert.rejects(readCard(series[2][0],'r2'),{status:404});
   assert.notDeepEqual(await readMiniTechBaseIllustration(series[3][1],'r1'),await readMiniTechBaseIllustration(series[4][1],'r1'));
   await assert.rejects(read(a16,'r2'),{status:404});
   await assert.rejects(read('maz-dch8167-1-can-reference'),{status:404});

@@ -4,19 +4,40 @@ internal object MiniSharedTechBaseMaterialRules {
     val id=Regex("[a-z0-9][a-z0-9-]{0,95}")
     val ecu=Regex("[A-Za-z0-9]{1,12}")
     val code=Regex("[A-Za-z0-9]{4,12}")
+    fun capturedCode(raw:String):String?=raw.trim().takeIf{code.matches(it)&&it.any(Char::isDigit)}
     private val unsafe=Regex("""<(?:script|foreignObject|iframe|style|a)\b|(?:href|src)\s*=|\bon\w+\s*=|url\s*\(""",RegexOption.IGNORE_CASE)
     fun validVector(svg:String)=svg.length in 45..18000&&
         svg.startsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" ")&&svg.endsWith("</svg>")&&!unsafe.containsMatchIn(svg)
 }
+// Locators only. Titles, diagrams, values and checks come from the server.
+internal enum class MiniSharedPowerShiftNode(val label:String,private val key:String){
+    A5("A5 · управление КПП","a5-tcm"),
+    Y900("Y900 · исполнительный узел","y900-positioner"),
+    B505("B505 · температура масла","b505-oil-temperature");
+    val materialId get()="mercedes-actros-mp4-powershift-"+key
+    companion object {
+        const val MAKE="Mercedes-Benz"
+        const val MODEL="Actros MP4"
+    }
+}
+
+internal data class MiniSharedMaterialParameter(val label:String,val value:String,val unit:String,val condition:String){
+    init {
+        fun valid(value:String,max:Int)=value.isNotBlank()&&value.length<=max&&value.none{it.isISOControl()}
+        require(valid(label,100)&&valid(value,60)&&valid(unit,32)&&valid(condition,300))
+    }
+}
 internal data class MiniSharedTechBaseMaterial(
     val id:String,val version:String,val title:String,val warning:String,val caption:String,
     val labels:List<String>,val notes:List<String>,val svg:List<String>,
+    val parameters:List<MiniSharedMaterialParameter> = emptyList(),
 ){
     init {
         require(MiniSharedTechBaseMaterialRules.id.matches(id)&&version=="r1")
         fun valid(value:String,max:Int)=value.isNotBlank()&&value.length<=max&&value.none{it.isISOControl()}
         require(valid(title,250)&&valid(warning,1200)&&valid(caption,250))
         require(labels.size==3&&labels.all{valid(it,38)}&&notes.size==4&&notes.all{valid(it,350)})
+        require(parameters.size<=24)
         require(svg.size<=4&&svg.all(MiniSharedTechBaseMaterialRules::validVector))
     }
 }

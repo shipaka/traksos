@@ -6,6 +6,7 @@ import android.webkit.WebView
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -13,12 +14,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.*
 
 @Composable
-internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,onBack:()->Unit){
+internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialCode:String?=null,onBack:()->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
+    var exactMake by remember{mutableStateOf(maker)}
     var model by remember{mutableStateOf(selectedModel)}
     var ecu by remember{mutableStateOf("")}
-    var code by remember{mutableStateOf("")}
+    var code by remember(initialCode){mutableStateOf(initialCode?.let(MiniSharedTechBaseMaterialRules::capturedCode).orEmpty())}
+    var confirmed715 by remember{mutableStateOf(false)}
     var result by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
     var pending by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf("")}
@@ -41,28 +44,47 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,onBack:(
     }
     MiniReferenceScreen("Код в общей ТехБазе",onBack){
         Text(maker,style=MaterialTheme.typography.titleLarge)
+        OutlinedTextField(exactMake,{invalidate();exactMake=it.take(64)},label={Text("Марка из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth())
         Text("Требуются точная модель из каталога, обозначение ЭБУ и исходный код. Без сети воспользуйтесь кратким офлайн-справочником.")
         OutlinedTextField(model,{invalidate();model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth())
         OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth())
         OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth())
         val active=MiniPrivateHistory.linked(context)&&MiniPrivateHistory.expiry(context)>System.currentTimeMillis()
         if(!active)Text("Для подробностей нужна действующая подписка мастера.")
-        Button(enabled=active&&!pending&&model.isNotBlank()&&MiniSharedTechBaseMaterialRules.ecu.matches(ecu.trim())&&MiniSharedTechBaseMaterialRules.code.matches(code.trim()),
+        fun load(read:()->MiniSharedTechBaseMaterial){
+            invalidate();pending=true
+            val ticket=generation
+            job=scope.launch{
+                try{
+                    val item=withContext(Dispatchers.IO){read()}
+                    if(ticket==generation)result=item
+                }catch(e:CancellationException){throw e}
+                catch(_:Exception){if(ticket==generation)error="Подробности не получены. Сверьте исполнение, проверьте сеть и подписку."}
+                finally{if(ticket==generation)pending=false}
+            }
+        }
+        if(initialCode!=null)Text("Код взят из выбранной записи. Сверьте точную модель и введите обозначение ЭБУ: оно не определяется по коду.")
+        Button(enabled=active&&!pending&&exactMake.isNotBlank()&&model.isNotBlank()&&MiniSharedTechBaseMaterialRules.ecu.matches(ecu.trim())&&MiniSharedTechBaseMaterialRules.code.matches(code.trim()),
             onClick={
-                invalidate();pending=true
-                val ticket=generation
+                val make=exactMake.trim()
                 val vehicle=model.trim()
                 val block=ecu.trim()
                 val dtc=code.trim()
-                job=scope.launch{
-                    try{
-                        val item=withContext(Dispatchers.IO){MiniPrivateHistory.sharedTechBaseFault(context,maker,vehicle,block,dtc)}
-                        if(ticket==generation)result=item
-                    }catch(e:CancellationException){throw e}
-                    catch(_:Exception){if(ticket==generation)error="Подробности не получены. Сверьте модель, ЭБУ и код, проверьте сеть и подписку."}
-                    finally{if(ticket==generation)pending=false}
-                }
+                load{MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc)}
             },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Загрузить из ТехБазы")}
+        if(maker.equals(MiniSharedPowerShiftNode.MAKE,ignoreCase=true)&&
+            selectedModel.startsWith("Actros",ignoreCase=true)){
+            HorizontalDivider()
+            Text("Узлы PowerShift 3 без кода",style=MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Checkbox(confirmed715,{invalidate();confirmed715=it})
+                Text("Сверены Actros 963 (MP4) и коробка 715")
+            }
+            if(confirmed715)MiniSharedPowerShiftNode.entries.forEach{node->
+                OutlinedButton(enabled=active&&!pending,onClick={load{MiniPrivateHistory.sharedPowerShiftNode(context,node)}},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(node.label)}
+            }
+        }
         if(pending)LinearProgressIndicator(Modifier.fillMaxWidth())
         if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
         result?.let{item->
@@ -73,6 +95,13 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,onBack:(
             else item.svg.forEachIndexed{index,vector->key(item.id,index){SharedServerVector(vector)}}
             item.labels.forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
             Text(item.caption,style=MaterialTheme.typography.bodySmall)
+            if(item.parameters.isNotEmpty()){
+                Text("Подтверждённые характеристики",style=MaterialTheme.typography.titleMedium)
+                item.parameters.forEach{p->
+                    Text(p.label+": "+p.value+" "+p.unit)
+                    Text(p.condition,style=MaterialTheme.typography.bodySmall)
+                }
+            }
             listOf("Назначение","Где искать","Сигналы","Что проверить").zip(item.notes).forEach{(label,value)->
                 Text(label,style=MaterialTheme.typography.titleMedium)
                 Text(value)

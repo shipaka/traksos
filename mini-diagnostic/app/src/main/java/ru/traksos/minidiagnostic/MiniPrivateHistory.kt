@@ -115,9 +115,18 @@ object MiniPrivateHistory {
         return material
     }
     internal fun sharedTechBaseFault(c:Context,maker:String,model:String,ecu:String,code:String):MiniSharedTechBaseMaterial{
-        require(BuildConfig.MINI_PILOT_BUILD && BuildConfig.MINI_API_URL.startsWith("https://"))
         require(maker.length in 1..64 && model.length in 1..64)
         require(MiniSharedTechBaseMaterialRules.ecu.matches(ecu)&&MiniSharedTechBaseMaterialRules.code.matches(code))
+        val query=android.net.Uri.Builder().appendQueryParameter("make",maker).appendQueryParameter("model",model)
+            .appendQueryParameter("ecu",ecu).appendQueryParameter("code",code).appendQueryParameter("version","r1").build().encodedQuery
+        return sharedTechBaseRead(c,maker,model,"/api/mini/techbase/fault?"+query)
+    }
+    internal fun sharedPowerShiftNode(c:Context,node:MiniSharedPowerShiftNode):MiniSharedTechBaseMaterial =
+        sharedTechBaseRead(c,MiniSharedPowerShiftNode.MAKE,MiniSharedPowerShiftNode.MODEL,
+            "/api/mini/techbase/materials/"+node.materialId+"/r1",node.materialId)
+
+    private fun sharedTechBaseRead(c:Context,maker:String,model:String,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
+        require(BuildConfig.MINI_PILOT_BUILD && BuildConfig.MINI_API_URL.startsWith("https://"))
         val credential=synchronized(lock){
             require(expiry(c)>System.currentTimeMillis())
             prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()
@@ -125,12 +134,11 @@ object MiniPrivateHistory {
         require(credential.first.matches(Regex("[0-9a-f]{64}"))&&credential.second.isNotEmpty())
         fun current()=synchronized(lock){require(expiry(c)>System.currentTimeMillis()&&
             prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)}
-        val query=android.net.Uri.Builder().appendQueryParameter("make",maker).appendQueryParameter("model",model)
-            .appendQueryParameter("ecu",ecu).appendQueryParameter("code",code).appendQueryParameter("version","r1").build().encodedQuery
-        val response=request("/api/mini/techbase/fault?"+query,credential.first,maxResponse=16384)
+        val response=request(resource,credential.first,maxResponse=16384)
         require(response.getString("accountId")==credential.second)
         val m=response.getJSONObject("material")
         val id=m.getString("id")
+        require(expectedId==null||expectedId==id)
         require(MiniSharedTechBaseMaterialRules.id.matches(id)&&m.getString("audience")=="master"&&m.getString("version")=="r1")
         require(m.getString("vehicleMake").equals(maker,ignoreCase=true))
         val models=m.getJSONArray("models")
@@ -140,6 +148,7 @@ object MiniPrivateHistory {
         val path=figure.getJSONArray("path")
         require(path.length()==3)
         val notes=figure.getJSONObject("notes")
+        val parameters=miniSharedParameters(m)
         current()
         val svg=if(!figure.isNull("placementSketch")&&figure.optString("placementSketch").isNotBlank()){
             try{
@@ -153,7 +162,7 @@ object MiniPrivateHistory {
         }else emptyList()
         current()
         return MiniSharedTechBaseMaterial(id,"r1",m.getString("title"),m.getString("warning"),figure.getString("caption"),
-            (0 until 3).map{path.getString(it)},listOf("purpose","placement","signal","checks").map{notes.getString(it)},svg)
+            (0 until 3).map{path.getString(it)},listOf("purpose","placement","signal","checks").map{notes.getString(it)},svg,parameters)
     }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false

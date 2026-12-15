@@ -21,6 +21,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var showParameters by remember{mutableStateOf(false)}
     var showMazServerMaterial by remember(kind,maker,model){mutableStateOf(false)}
     var showSharedTechBase by remember(kind,maker,model){mutableStateOf(false)}
+    var sharedCode by remember(kind,maker,model){mutableStateOf<String?>(null)}
     var showModelSources by remember(kind,maker,model){mutableStateOf(false)}
     var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
     var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
@@ -49,7 +50,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     fun resetFamily(){chosen=null;selected=null;technicalSection=null;codeQuery="";page=0;familyPage=0}
     fun backToFamilies(){chosen=null;selected=null;technicalSection=null;codeQuery="";page=0}
     if(showSharedTechBase && kind==VehicleKind.TRUCK && maker!=null && model!=null){
-        MiniSharedTechBaseScreen(maker,model){showSharedTechBase=false}
+        MiniSharedTechBaseScreen(maker,model,sharedCode){showSharedTechBase=false;sharedCode=null}
         return
     }
     if(showMazServerMaterial){
@@ -169,6 +170,12 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             OutlinedButton(onClick={importParameters=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
         }else if(currentRow!=null){
             Text(currentRow.code,style=MaterialTheme.typography.titleLarge)
+            if(modelBrowsing&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")){
+                MiniSharedTechBaseMaterialRules.capturedCode(currentRow.code)?.let{raw->
+                    OutlinedButton(onClick={sharedCode=raw;showSharedTechBase=true},
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подробности этого кода из ТехБазы")}
+                }
+            }
             Text(currentRow.description)
             Text(currentRow.scope)
             Text("Формат: "+currentRow.format)

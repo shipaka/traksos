@@ -11,6 +11,17 @@ class MiniSharedTechBaseMaterialTest {
         assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("</svg>","<foreignObject/></svg>")))
         assertFalse(MiniSharedTechBaseMaterialRules.validVector(svg.replace("<svg ","<svg onload=\"run()\" ")))
     }
+    @Test fun capturedCodeIsASelectorHintNotADecode() {
+        assertEquals("40F0E3",MiniSharedTechBaseMaterialRules.capturedCode(" 40F0E3 "))
+        assertNull(MiniSharedTechBaseMaterialRules.capturedCode("FAULT"))
+        assertNull(MiniSharedTechBaseMaterialRules.capturedCode("SPN 101 FMI 3"))
+        assertEquals(3,MiniSharedPowerShiftNode.entries.map{it.materialId}.distinct().size)
+        assertEquals("mercedes-actros-mp4-powershift-b505-oil-temperature",MiniSharedPowerShiftNode.B505.materialId)
+    }
+    @Test fun parametersRequireConditions() {
+        assertEquals("3",MiniSharedMaterialParameter("Разъём","3","конт.","Без распиновки").value)
+        assertThrows(IllegalArgumentException::class.java){MiniSharedMaterialParameter("Разъём","3","конт.","")}
+    }
     @Test fun invalidGraphicDoesNotBecomeARealCard() {
         val copy=MiniSharedTechBaseMaterial("actros-door-dtc-a16-40f0e3","r1","A16","Scope","Caption",
             listOf("A16","M3","Short"),listOf("Purpose","Location","Signal","Check"),listOf(svg))
