@@ -14,6 +14,7 @@ export function ActrosCgwNetworkSketch({kind}:{kind:ActrosCgwNetworkSketchKey}){
  const group=mode==='multi',wait=mode==='wait';
  const connection=mode==='bus'||mode==='timeout'||group||wait, stop=mode==='bus',power=mode==='high'||mode==='low';
  const ink='#c0d8e9', amber='#ffce79';
+ const targetLines=target.length>18&&target.includes(' · ')?target.split(' · '):null;
  return <svg viewBox="0 0 640 330" role="img" aria-label={code+' · '+title} data-actros-cgw-network={kind}>
   <rect x="1" y="1" width="638" height="328" rx="15" fill="#102337" stroke="#7193ac"/>
   <g fontFamily="system-ui,sans-serif" textAnchor="middle" fill="#edf6fe">
@@ -26,8 +27,10 @@ export function ActrosCgwNetworkSketch({kind}:{kind:ActrosCgwNetworkSketchKey}){
    {connection&&<>
     <path d={stop?'M198 134h99m46 0h91 M198 161h99m46 0h91':'M198 134h46m8 0h31m8 0h31m8 0h31m8 0h31m8 0h26 M198 161h46m8 0h31m8 0h31m8 0h31m8 0h31m8 0h26'} fill="none" stroke={ink} strokeWidth="3"/>
     <rect x="434" y="92" width="167" height="111" rx="11" fill="#243f55" stroke={ink} strokeWidth="2"/>
-    <text x="518" y="136" fontSize={target.length>18?14:17} data-cgw-target-label>{target}</text>
-    <text x="518" y="167" fontSize="15" fill={ink}>{stop?'Сегмент CAN':group?'Один из вариантов':'Ожидаемый адресат'}</text>
+    <text x="518" y={targetLines?122:136} fontSize={targetLines?16:17} data-cgw-target-label aria-label={target}>
+     {targetLines?<><tspan x="518" y="122">{targetLines[0]}</tspan><tspan x="518" y="145">{targetLines.slice(1).join(' · ')}</tspan></>:target}
+    </text>
+    <text x="518" y={targetLines?178:167} fontSize="15" fill={ink}>{stop?'Сегмент CAN':group?'Один из вариантов':'Ожидаемый адресат'}</text>
     {stop?<g stroke={amber} strokeWidth="4"><circle cx="320" cy="148" r="15" fill="#102337"/><path d="M310 158l20-20"/></g>:
      <g fill={amber} fontSize="25"><text x="320" y="119">{group?'?':wait?'◷':'…'}</text><text x="320" y="193">{group?'Сбой обмена':wait?'Тайм-аут':'Нет обмена'}</text></g>}
    </>}
