@@ -33,7 +33,7 @@ jobs:
   exact-readback:
     name: EBS / кузов / CLCS / TCM / TPM / CGW / ASA
     runs-on: ubuntu-latest
-    timeout-minutes: 95
+    timeout-minutes: 105
     services:
       postgres:
         image: postgres:16
@@ -125,3 +125,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
         timeout-minutes: 9
         run: node --import tsx e2e/techbase-actros-door-electronics-20261215.mjs
+      - name: A16/A17 — дверные коды и применимые узлы
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-door-dtc-20261215.mjs

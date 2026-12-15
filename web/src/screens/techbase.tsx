@@ -4,7 +4,7 @@ import { useMe } from '../ui.tsx';
 import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } from './techMaterialFigure.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
 import { techMaterialPath } from './techMaterialVersion.tsx';
-import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {catalogYearGroup,materialSearchMatches,type TechScope,type MaterialDiagnosticKey} from './techBaseSearchPresentation20261209.ts';
 import type {TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {hasExactTechMaterial,TechBaseNavigator,type TechReaderPosition} from './techBaseNavigator20261215.tsx';
 import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
@@ -17,6 +17,7 @@ type TechDoc = {
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
+  materialDiagnosticKey?:MaterialDiagnosticKey;
   materialStructure?:TechMaterialStructure;
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
