@@ -36,7 +36,8 @@ export type TechDocument = {
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
-    placementSketch?: 'actros-9634-a26';
+    placementSketch?: 'actros-9634-a26'
+      | 'actros-963-715-a5' | 'actros-963-715-y900' | 'actros-963-715-b505';
     version?: string;
     // Explicit editor opt-in for order browsing by model without a confirmed
     // ECU or VIN. Never use for variant-specific wiring or pinouts.
