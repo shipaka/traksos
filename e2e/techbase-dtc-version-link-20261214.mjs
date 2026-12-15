@@ -21,7 +21,7 @@ const pilot={id,title:'Учебный материал · связь двух у
 const association={id:'qa-exact-binding',vehicle_kind:'truck',vehicle_make:'QA Truck',vehicle_model:'QA Series',
  generation:'',year_from:2011,year_to:2011,component_variant:'QA-E1',system_name:'Учебная система',evidence_url:'https://example.invalid/evidence'};
 const code={protocol:'OBD2',make:'QA',ecu:'QA-ECU1',code:'QA1610',title_en:'Synthetic sample',title_ru:'Стендовая ошибка',
- detail_en:null,detail_ru:null,source_url:'https://example.invalid/manual',source_license:'Synthetic fixture',review_state:'approved',applicability:[association]};
+ detail_en:null,detail_ru:'Сверьте маркировку ЭБУ. [Порядок проверки](https://example.invalid/in-notes) https://example.invalid/raw',source_url:'https://example.invalid/manual',source_license:'Synthetic fixture',review_state:'approved',applicability:[association]};
 const wrongEcu={...code,ecu:'QA-ECU2',title_ru:'Стендовая ошибка другого ЭБУ',
  applicability:[{...association,id:'qa-other-binding',component_variant:'QA-E2'}]};
 pilot.illustratedMaterial.relatedDtc=[{recordId:dtcIdentity(code),recordRevision:dtcRevision(code),applicabilityId:association.id}];
@@ -61,7 +61,18 @@ try{
  assert.equal(held.illustratedRef,undefined);assert.equal(held.illustratedMaterial,undefined);
  pilot.illustratedMaterial.status='approved';
  const read=async q=>(await t.api('GET',dir+'/dtc'+q,undefined,master.token)).body.records;
- assert.deepEqual((await read(exactQuery))[0].relatedMaterials,[{id,version,label:pilot.title}]);
+ const exact=(await read(exactQuery))[0];
+ assert.deepEqual(exact.relatedMaterials,[{id,version,label:pilot.title}]);
+ assert.equal(exact.detail_ru,'Сверьте маркировку ЭБУ. Порядок проверки');
+ assert.equal(exact.discussion,undefined,'ordinary lookup must not advertise discussion');
+ assert.equal(Object.hasOwn(exact,'source_url'),false);
+ assert.equal(Object.hasOwn(exact,'source_license'),false);
+ assert.ok(exact.applicability.every(a=>!Object.hasOwn(a,'evidence_url')));
+ assert.ok(!JSON.stringify(exact).includes('example.invalid'));
+ const linked=await t.api('GET',path+'/codes?audience=master',undefined,master.token);
+ assert.equal(linked.status,200);
+ assert.equal(linked.body.codes[0]?.detail,'Сверьте маркировку ЭБУ. Порядок проверки');
+ assert.ok(!JSON.stringify(linked.body).includes('example.invalid'));
  for(const q of ['?audience=master&code=QA1610',scoped+'&year=2011',scoped+'&year=2012&variant=QA-E1',scoped+'&year=2011&variant=QA-E2',scoped+'&variant=QA-E1']){
   assert.ok((await read(q)).every(record=>!record.relatedMaterials),'loose or different ECU lookup cannot link a diagram');
  }
@@ -138,6 +149,13 @@ try{
    const count=reads.filter(r=>r===path).length;
    await dtc.getByRole('button',{name:'Найти расшифровку',exact:true}).click();
    const related=dtc.getByRole('link',{name:'Связанная схема: '+pilot.title,exact:true});
+   await related.waitFor();
+   assert.ok(await dtc.getByText('Описание и проверки',{exact:true}).isVisible());
+   assert.ok(await dtc.getByText(/Сверьте маркировку ЭБУ\. Порядок проверки/).isVisible());
+   assert.equal(await dtc.locator('a[href^="http"], a[href^="//"]').count(),0);
+   assert.ok(!(await dtc.innerText()).includes('example.invalid'));
+   assert.ok(await dtc.getByRole('region',{name:'Связанные узлы и схемы ТехБазы'}).isVisible());
+
    await related.waitFor();
    assert.equal(await related.getAttribute('href'),route);
    assert.equal(reads.filter(r=>r===path).length,count,'code results do not fetch figure');
