@@ -22,8 +22,8 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
  return '';
 }
 
-export type MaterialDiagnosticKey={ecu:'A16'|'A17';code:string};
-const materialEcuAliases={a16:'A16',a17:'A17'} as const;
+export type MaterialDiagnosticKey={ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17'|'A3';code:string};
+const materialEcuAliases={a3:'A3',cpc:'A3',a12b:'A12b',hvac:'A12b',a14:'A14',iac:'A14',a13:'A13',ith:'A13',a5:'A5',tcm:'A5',a11:'A11',rcm:'A11',a16:'A16',a17:'A17'} as const;
 
 export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
@@ -32,17 +32,14 @@ export function materialSearchMatches(query:string,material:{
  const normalize=(text:string)=>text.trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ');
  const normalized=normalize(query);
  const tokens=normalized.split(/[ :/·-]+/);
- if(tokens.length===2){
-  const [first,second]=tokens;
-  const readEcu=(token:string)=>Object.prototype.hasOwnProperty.call(materialEcuAliases,token)?materialEcuAliases[token as keyof typeof materialEcuAliases]:null;
-  const firstEcu=readEcu(first);
-  const ecu=firstEcu??readEcu(second);
-  const code=firstEcu?second:first;
-  if(ecu&&/^[0-9a-f]{6}$/.test(code)){
-   // Qualified DTC lookup requires the exact source ECU, never a mention in text.
-   const key=material.materialDiagnosticKey;
-   return key?.ecu===ecu&&key.code===code.toUpperCase();
-  }
+ const readEcu=(token:string)=>Object.prototype.hasOwnProperty.call(materialEcuAliases,token)?materialEcuAliases[token as keyof typeof materialEcuAliases]:null;
+ const codes=tokens.filter(token=>/^[0-9a-f]{6}$/.test(token));
+ const selectors=tokens.filter(token=>!/^[0-9a-f]{6}$/.test(token)).map(readEcu);
+ if(codes.length===1&&selectors.length>0&&selectors.every(ecu=>ecu!==null)){
+  // A5/TCM is one controller. A5/A11 is ambiguous, not a match in prose.
+  const ecu=selectors[0];
+  const key=material.materialDiagnosticKey;
+  return selectors.every(alias=>alias===ecu)&&key?.ecu===ecu&&key.code===codes[0].toUpperCase();
  }
  return normalize([material.title,material.system,material.source,...material.models,material.vehicleMake,material.componentMake].filter(Boolean).join(' ')).includes(normalized);
 }

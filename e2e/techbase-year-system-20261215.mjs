@@ -1,4 +1,4 @@
-import {systemChoice} from './techbase-system-choice-20261215.mjs';
+import {systemChoice,legacyDiagnosticChoice} from './techbase-system-choice-20261215.mjs';
 import assert from 'node:assert/strict';
 import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
@@ -79,7 +79,7 @@ try{
    await systemChoice(p,transmission);
    await systemChoice(p,brakes);
    await (await systemChoice(p,transmission)).click();
-   await menu.getByRole('button',{name:'Диагностика',exact:true}).click();
+   await legacyDiagnosticChoice(p);
    const selected=menu.getByRole('button',{name:expected.title+' Применимость к 2013 году не подтверждена',exact:true});
    await selected.click();
    const reader=p.getByRole('region',{name:'Чтение выбранного материала'});

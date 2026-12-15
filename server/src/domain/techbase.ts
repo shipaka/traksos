@@ -1,3 +1,22 @@
+import {ACTROS_963_TCM_SENSOR_DTC} from './techbaseActros963TcmSensorDtc.ts';
+import {ACTROS_963_CPC_PEDAL,type ActrosCpcPedalMode} from './techbaseActros963CpcPedal.ts';
+import {ACTROS_963_ROLL_CONTROL,type ActrosRollControlKey} from './techbaseActros963RollControl.ts';
+import {ACTROS_963_EAPU_FUNCTIONS,type ActrosEapuFunctionKey} from './techbaseActros963EapuFunctions.ts';
+import {ACTROS_963_TCM_SINGLE_VALVES,ACTROS_963_TCM_SHIFT_VALVES,ACTROS_963_TCM_LAST_VALVES,type ActrosTcmSingleValveGroup} from './techbaseActros963TcmSingleValves.ts';
+import {ACTROS_963_ESP,type ActrosEspKey} from './techbaseActros963Esp.ts';
+import {ACTROS_963_RETARDER_DTC,type ActrosRetarderDtcMode} from './techbaseActros963RetarderDtc.ts';
+import {ACTROS_963_RETARDER_NODES,type ActrosRetarderNodeKey} from './techbaseActros963RetarderNodes.ts';
+import {ACTROS_963_TCM_VALVES,type ActrosTcmValveGroup} from './techbaseActros963TcmValves.ts';
+import {ACTROS_963_Y900_AIR,type ActrosY900AirKey} from './techbaseActros963Y900Air.ts';
+import {ACTROS_963_SHIFT_NODES,type ActrosShiftNodeKey} from './techbaseActros963ShiftNodes.ts';
+import {ACTROS_963_ITH_DTC} from './techbaseActros963IthDtc.ts';
+import {ACTROS_963_WATER_HEATER,type ActrosWaterHeaterKey} from './techbaseActros963WaterHeater.ts';
+import {ACTROS_963_IAC_DTC,type ActrosIacDtcKey} from './techbaseActros963IacDtc.ts';
+import {ACTROS_963_CLIMATE_AUXILIARY,type ActrosClimateAuxiliaryKey} from './techbaseActros963ClimateAuxiliary.ts';
+import {ACTROS_963_HVAC_REMAINING,type ActrosHvacRemainingKey} from './techbaseActros963HvacRemaining.ts';
+import {ACTROS_963_CLIMATE_LOCATIONS,type ActrosClimateLocationKey} from './techbaseActros963ClimateLocations.ts';
+import {ACTROS_963_HVAC_DTC,type ActrosHvacDtcKey} from './techbaseActros963HvacDtc.ts';
+import {ACTROS_963_HVAC_PARTS,type ActrosHvacPartKey} from './techbaseActros963HvacComponents.ts';
 import {ACTROS_963_DOOR_DTC,type ActrosDoorDtcKey} from './techbaseActros963DoorDtc.ts';
 import {ACTROS_963_CAB_DOORS,type ActrosDoorKey} from './techbaseActros963CabDoors.ts';
 import {ACTROS_963_SCA_FRONT_DTC,type ActrosScaFrontDtcKey} from './techbaseActros963ScaFrontDtc.ts';
@@ -61,7 +80,8 @@ export type TechDocument = {
   applicability: 'brand' | 'model' | 'component' | 'vin';
   warning: string;
   reviewedOn: string;
-  materialDiagnosticKey?: {ecu:'A16'|'A17';code:string};
+  // Explicit catalogue lookup, never derived from notes, linked targets or loose code text.
+  materialDiagnosticKey?: {ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17'|'A3';code:string};
   materialStructure?: {
     version: string;
     block: {id:string;label:string};
@@ -75,8 +95,8 @@ export type TechDocument = {
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
     placementSketch?: 'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
-      |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'
-      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-visibility-${ActrosCabVisibilityKey}`|`actros-control-dtc-${ActrosControlDtcKey}`|`actros-driving-signal-${ActrosDrivingSignalKey}`|`actros-cgw-network-dtc-${ActrosCgwNetworkDtcKey|ActrosCgwTargetDtcKey}`|`actros-asa-location-${ActrosAsaKey}`|`actros-adas-reference-${ActrosAdasKey}`|`actros-sca-front-dtc-${ActrosScaFrontDtcKey}`|`actros-cab-door-${ActrosDoorKey}`|`actros-door-dtc-${ActrosDoorDtcKey}`|`actros-clcs-part-${ActrosClcsPartKey}`|`actros-clcs-valve-dtc-${ActrosClcsValveDtcKey}`|`actros-tcm-dtc-${ActrosTcmDtcKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`
+      |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'|`actros-963-shift-node-${ActrosShiftNodeKey}`|`actros-963-y900-air-${ActrosY900AirKey}`|`actros-963-tcm-valve-branch-${ActrosTcmValveGroup|ActrosTcmSingleValveGroup}`|`actros-eapu-fn-${ActrosEapuFunctionKey}`|`actros-roll-control-${ActrosRollControlKey}`|`actros-esp-${ActrosEspKey}`|`actros-963-b3h-node-${ActrosRetarderNodeKey}`|`actros-963-rcm-dtc-${ActrosRetarderDtcMode}`|`actros-963-cpc-pedal-${ActrosCpcPedalMode}`
+      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-visibility-${ActrosCabVisibilityKey}`|`actros-control-dtc-${ActrosControlDtcKey}`|`actros-driving-signal-${ActrosDrivingSignalKey}`|`actros-cgw-network-dtc-${ActrosCgwNetworkDtcKey|ActrosCgwTargetDtcKey}`|`actros-asa-location-${ActrosAsaKey}`|`actros-adas-reference-${ActrosAdasKey}`|`actros-sca-front-dtc-${ActrosScaFrontDtcKey}`|`actros-cab-door-${ActrosDoorKey}`|`actros-door-dtc-${ActrosDoorDtcKey}`|`actros-clcs-part-${ActrosClcsPartKey}`|`actros-clcs-valve-dtc-${ActrosClcsValveDtcKey}`|`actros-tcm-dtc-${ActrosTcmDtcKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`|`actros-hvac-part-${ActrosHvacPartKey}`|`actros-hvac-dtc-${ActrosHvacDtcKey}`|`actros-hvac-remaining-${ActrosHvacRemainingKey}`|`actros-climate-node-${ActrosClimateLocationKey}`|`actros-climate-aux-${ActrosClimateAuxiliaryKey}`|`actros-iac-dtc-${ActrosIacDtcKey}`|`actros-water-heater-${ActrosWaterHeaterKey}`
       |`actros-body-${'cab-center'|'cab-roof'|'climate-panel'|'climate-evap'|'light-head'|'light-fog'|'light-rear'|'light-side'|'air-front'|'air-bellows'|'air-level'|'retarder'}`;
     relayAssignments?:readonly string[];
     gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
@@ -99,6 +119,7 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_OM471_EATU,
   ...ACTROS_963_OM471_THERMAL,
   ...ACTROS_963_START_CHARGE,
+  ...ACTROS_963_CPC_PEDAL,
   ...ACTROS_963_CAB_DTC,
   ...ACTROS_963_EBS_COMPONENTS,
   ...ACTROS_963_CONNECTION_MAPS,
@@ -107,6 +128,11 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_CLCS_PARTS,
   ...ACTROS_963_CLCS_VALVE_DTC,
   ...ACTROS_963_TCM_DTC,
+  ...ACTROS_963_TCM_VALVES,
+  ...ACTROS_963_TCM_SINGLE_VALVES,
+  ...ACTROS_963_TCM_SHIFT_VALVES,
+  ...ACTROS_963_TCM_LAST_VALVES,
+  ...ACTROS_963_TCM_SENSOR_DTC,
   ...ACTROS_963_DRIVING_SIGNALS,
   ...ACTROS_963_CGW_NETWORK_DTC,
   ...ACTROS_963_CGW_TARGET_DTC,
@@ -115,15 +141,30 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_SCA_FRONT_DTC,
   ...ACTROS_963_CAB_DOORS,
   ...ACTROS_963_DOOR_DTC,
+  ...ACTROS_963_HVAC_PARTS,
+  ...ACTROS_963_HVAC_DTC,
+  ...ACTROS_963_CLIMATE_LOCATIONS,
+  ...ACTROS_963_HVAC_REMAINING,
+  ...ACTROS_963_CLIMATE_AUXILIARY,
+  ...ACTROS_963_WATER_HEATER,
+  ...ACTROS_963_ITH_DTC,
+  ...ACTROS_963_IAC_DTC,
   ...ACTROS_963_BODY_DTC,
   ...ACTROS_MP4_CABIN_INTERFACE,
   ...ACTROS_MP4_EXTERIOR_LIGHTING,
   ...ACTROS_MP4_HVAC,
   ...ACTROS_MP4_B3H,
+  ...ACTROS_963_ESP,
+  ...ACTROS_963_ROLL_CONTROL,
+  ...ACTROS_963_EAPU_FUNCTIONS,
+  ...ACTROS_963_RETARDER_NODES,
+  ...ACTROS_963_RETARDER_DTC,
   ...ACTROS_MP4_CAB_FRAME,
   ...ACTROS_MP4_AIR_SUSPENSION,
   ...ACTROS_MP4_EAPU,
   ...ACTROS_MP4_POWERSHIFT,
+  ...ACTROS_963_SHIFT_NODES,
+  ...ACTROS_963_Y900_AIR,
   ...ACTROS_MP4_EBS_LOCATION,
   ...ACTROS_MP4_POWERTRAIN,
   ...FORD_FMAX_ELECTRICAL,

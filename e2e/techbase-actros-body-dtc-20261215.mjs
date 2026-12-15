@@ -116,10 +116,13 @@ try{
       await link.press('Enter');
       await response;
       await p.getByRole('heading',{name:detail.body.title,exact:true}).waitFor();
-      const reverse=p.getByRole('list',{name:'Точные коды этой карты'});
+      const sch=c.id.includes('-sch-');
+      const reverse=p.getByRole('list',{name:sch?'Точные коды этой карты':'Точные коды HVAC A12b'});
       assert.equal(await reverse.isVisible(),false);
-      const size=c.id.includes('-sch-')?6:2;
-      await p.getByText('Связанные ошибки ('+size+')',{exact:true}).press('Enter');
+      const size=sch?6:2;
+      if(sch)await p.getByText('Связанные ошибки ('+size+')',{exact:true}).press('Enter');
+      else await p.getByRole('button',{name:'Показать связанные коды',exact:true}).press('Enter');
+      await reverse.waitFor();
       const links=reverse.getByRole('link');
       assert.equal(await links.count(),size);
       assert.equal(await reverse.isVisible(),true);

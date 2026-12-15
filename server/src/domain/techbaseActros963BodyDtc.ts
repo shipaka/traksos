@@ -22,6 +22,7 @@ export const ACTROS_963_BODY_DTC:readonly TechDocument[]=rows.map<TechDocument>(
   vehicleMake:'Mercedes-Benz',models:['Actros MP4'],modelYearFrom:2011,componentMake:null,
   system:r.specialty,type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',
   reviewedOn:'2026-12-15',warning:r.warning,
+  ...(r.ecu==='HVAC'?{materialDiagnosticKey:{ecu:'A12b',code:r.code}}:{}),
   materialStructure:{version:'r1',block:{id:'actros-body-dtc-'+r.ecu.toLowerCase(),label:r.block},component:{id,label:r.code+' · '+r.target},
    coverage:{location:r.ecu==='SCH'?'confirmed':'unconfirmed',diagram:'functional',parameters:'unconfirmed'}},
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:`actros-body-dtc-${r.key}`,

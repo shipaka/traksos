@@ -17,8 +17,8 @@ type TechDoc = {
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
-  materialDiagnosticKey?:MaterialDiagnosticKey;
   materialStructure?:TechMaterialStructure;
+  materialDiagnosticKey?:MaterialDiagnosticKey;
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };

@@ -1,0 +1,379 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-963-WIPER-SENSORS-20261215",
+  "status": "editorial_review",
+  "cards": [
+    {
+      "id": "mb-963-wiper-manual",
+      "revision": 1,
+      "title": "Ручной режим стеклоочистителей",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Электрика кабины",
+      "component": "A7 SCA / S20 / M15",
+      "applicability": "963, отдельный SCA, без F8X",
+      "summary": "Ручные команды подрулевого рычага обрабатывает SCA, управляющий мотором.",
+      "symptoms": [
+        "Дворники не реагируют или пропала одна скорость."
+      ],
+      "diagnostic_check": "Считать DTC SCA; сопоставить положение рычага в текущих данных с запросом мотора; осмотреть разъёмы при выключенном питании. Не подавать питание на неизвестные контакты.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "wiper-manual.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF82.30-W-0001H",
+        "printed_pages": [
+          268
+        ],
+        "reference_pages": [
+          271
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-271.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-wiper-auto",
+      "revision": 1,
+      "title": "Автоматический режим стеклоочистителей",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Электрика кабины",
+      "component": "A7 SCA / B81 / M15",
+      "applicability": "963, отдельный SCA, F8X",
+      "summary": "В комплектации F8X обработка влажности участвует в управлении дворниками.",
+      "symptoms": [
+        "Ручное управление работает, автоматическое — нет."
+      ],
+      "diagnostic_check": "Уточнить F8X; проверить чистоту и состояние стекла в зоне датчика, текущие данные влажности и DTC SCA. Не считать исправность ручного режима доказательством отказа B81.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "wiper-auto.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF82.30-W-0001HH",
+        "printed_pages": [
+          270
+        ],
+        "reference_pages": [
+          273
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-273.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-wiper-network",
+      "revision": 1,
+      "title": "Связь рычага и датчика с системой дворников",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Электрика кабины",
+      "component": "S20 / A43 / A7 / B81",
+      "applicability": "963, отдельный SCA; B81 только F8X",
+      "summary": "В функциональной схеме отдельно обозначены внутренний CAN и две LIN-сети.",
+      "symptoms": [
+        "Периодически исчезают команды рычага или данные датчика."
+      ],
+      "diagnostic_check": "Сначала установить, какие блоки доступны сканеру; сравнить ошибки связи и команды. Для измерений использовать схему именно установленного варианта; карта не является электрической схемой.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "wiper-network.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF82.30-W-0001-01H",
+        "printed_pages": [
+          272
+        ],
+        "reference_pages": [
+          275
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-275.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-b81",
+      "revision": 1,
+      "title": "B81 — датчик дождя и света",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Электрика кабины",
+      "component": "B81 RLS",
+      "applicability": "963, при наличии F8X",
+      "summary": "Ориентир — нижняя центральная зона ветрового стекла из салона.",
+      "symptoms": [
+        "Автосвет или автоматические дворники работают неправильно."
+      ],
+      "diagnostic_check": "Осмотреть стекло и оптическое прилегание, проверить текущие данные и ошибки связи. При замене стекла уточнить совместимость и процедуру по VIN.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "b81.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF54.21-W-6002H",
+        "printed_pages": [
+          428
+        ],
+        "reference_pages": [
+          431
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-431.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-b44",
+      "revision": 1,
+      "title": "B44 — датчик педали акселератора",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Управление движением",
+      "component": "B44",
+      "applicability": "963, конфигурация из документа 09/2011",
+      "summary": "Датчик установлен у педали; фиксирует её положение, имеются два противонаправленных сигнала.",
+      "symptoms": [
+        "Нет реакции или ограничена реакция на педаль."
+      ],
+      "diagnostic_check": "На неподвижной машине сравнить оба сигнала по сканеру и плавность изменения; проверить DTC и состояние разъёма. Не устанавливать перемычки и не имитировать сигнал.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "b44.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF30.20-W-2012H",
+        "printed_pages": [
+          420
+        ],
+        "reference_pages": [
+          423
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-423.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-b49",
+      "revision": 1,
+      "title": "B49 — наружная температура",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Климат",
+      "component": "B49 / A12b",
+      "applicability": "963, при наличии описанного датчика",
+      "summary": "Датчик ориентирован вниз за передней противотуманной фарой; передаёт сведения климатической системе.",
+      "symptoms": [
+        "Нереальное показание наружной температуры."
+      ],
+      "diagnostic_check": "Сопоставить показание после температурной стабилизации с независимым термометром; осмотреть крепление и загрязнение. Не выбирать сторону фары по этой справке.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "b49.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF83.70-W-4043H",
+        "printed_pages": [
+          421
+        ],
+        "reference_pages": [
+          424
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-424.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-b601",
+      "revision": 1,
+      "title": "B601 — положение распредвала",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Двигатель",
+      "component": "B601 / OM471.9",
+      "applicability": "963 с OM471.9",
+      "summary": "Ориентир — у шестого цилиндра рядом с топливной рампой.",
+      "symptoms": [
+        "Трудный пуск или ошибка синхронизации."
+      ],
+      "diagnostic_check": "Проверить связанные DTC и данные синхронизации, состояние разъёма при остановленном моторе. Не вскрывать топливную систему высокого давления; код сам по себе не доказывает неисправность датчика.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "b601.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF05.20-W-4105H",
+        "printed_pages": [
+          437
+        ],
+        "reference_pages": [
+          440
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-440.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-b605",
+      "revision": 1,
+      "title": "B605 — уровень и температура масла",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Двигатель",
+      "component": "B605 / A4 MCM",
+      "applicability": "963 с OM471.9",
+      "summary": "Датчик установлен сверху в поддон с правой стороны; измеряет уровень и температуру масла.",
+      "symptoms": [
+        "Ошибочное показание уровня или температуры масла."
+      ],
+      "diagnostic_check": "Сверить условия измерения с руководством автомобиля; при подозрении на низкий уровень или давление остановить двигатель и проверить по инструкции. Осмотреть проводку без разборки горячего двигателя.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "b605.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF18.40-W-4117H",
+        "printed_pages": [
+          438
+        ],
+        "reference_pages": [
+          441
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-441.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-b928",
+      "revision": 1,
+      "title": "B928 — датчик качества воздуха",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Климат",
+      "component": "B928",
+      "applicability": "963 с D6G",
+      "summary": "Датчик размещён в зоне забора наружного воздуха, контролирует его качество.",
+      "symptoms": [
+        "Автоматическая рециркуляция не реагирует ожидаемым образом."
+      ],
+      "diagnostic_check": "Проверить наличие D6G, загрязнение воздухозаборника, показания HVAC и ошибки. Не проверять воздействием выхлопных газов.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "b928.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF83.10-W-2194H",
+        "printed_pages": [
+          441
+        ],
+        "reference_pages": [
+          444
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-444.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-b908-b909",
+      "revision": 1,
+      "title": "B908 / B909 — температуры стояночного кондиционера",
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Климат",
+      "component": "B908 / B909",
+      "applicability": "963 с D6H",
+      "summary": "Оба датчика относятся к задней панели кабины: B908 во входном, B909 в выходном воздуховоде.",
+      "symptoms": [
+        "Стояночный кондиционер показывает неверные температуры."
+      ],
+      "diagnostic_check": "Сопоставить оба канала при одинаковых условиях, осмотреть воздуховоды; не путать со штатным HVAC. Не вскрывать холодильный контур.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Не установлены по данному источнику; подбор по VIN и установленному агрегату."
+      },
+      "illustration": "b908-b909.svg",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF83.30-W-2136H / GF83.30-W-2137H",
+        "printed_pages": [
+          439,
+          440
+        ],
+        "reference_pages": [
+          442,
+          443
+        ],
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-442.html",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}

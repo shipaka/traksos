@@ -1,0 +1,356 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-963-ADAS-20261215",
+  "cards": [
+    {
+      "id": "mb-963-adas-a53",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A53",
+      "title": "A53 — блок VRDU",
+      "applicability": "При наличии ранней системы VRDU",
+      "summary": "Блок объединяет данные радара, камеры и других систем. Находится в отсеке электроники со стороны переднего пассажира.",
+      "symptoms": [
+        "Несколько ассистентов одновременно недоступны."
+      ],
+      "diagnostic_check": "Сохранить полный опрос блоков; сравнить доступность A53, входных данных и смежных ЭБУ. Осматривать отсек по инструкции, не отсоединять под напряжением.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a53.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF30.30-W-3112H",
+        "printed_page": 378,
+        "indexed_page": 381,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-381.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-a15",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A15",
+      "title": "A15 — передний радар RDF",
+      "applicability": "При наличии радара RDF описанной версии",
+      "summary": "Радар находится в центре переднего бампера за пластиковой крышкой. Измеряет расстояние и относительную скорость.",
+      "symptoms": [
+        "Сообщение об ограничении радарного ассистента."
+      ],
+      "diagnostic_check": "На стоянке проверить загрязнение крышки, следы удара и крепление визуально; считать DTC. Не изменять положение датчика и не регулировать на глаз.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a15.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF30.30-W-3111H",
+        "printed_page": 348,
+        "indexed_page": 351,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-351.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-radar-can12",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A15 / A53",
+      "title": "CAN 12 — связь радара с VRDU",
+      "applicability": "При наличии A15 и A53 с радарной сетью",
+      "summary": "Радар передаёт измерения в VRDU по отдельной сети CAN 12.",
+      "symptoms": [
+        "Радарный блок не доступен или отсутствуют данные о дистанции."
+      ],
+      "diagnostic_check": "Сопоставить ошибки связи с обеих сторон и состояние питания по точной схеме; не применять универсальную распиновку или произвольные нормы сопротивления.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "radar-can12.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF30.30-W-3111H",
+        "printed_page": 348,
+        "indexed_page": 351,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-351.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-a72",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A72 / A53",
+      "title": "A72 — камера контроля полосы",
+      "applicability": "При наличии Lane Keeping Assist с A72",
+      "summary": "Изображение от камеры A72 поступает в VRDU. Точная точка крепления не подтверждена использованным фрагментом.",
+      "symptoms": [
+        "Нет распознавания разметки или предупреждений."
+      ],
+      "diagnostic_check": "Проверить сообщения системы и условия видимости, состояние оптической зоны по руководству; при работах со стеклом уточнить необходимость калибровки. Не снимать камеру для пробного ремонта.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "a72.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF30.30-W-3112H",
+        "printed_page": 378,
+        "indexed_page": 381,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-381.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-camera-link",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A72 / A53",
+      "title": "Канал изображения A72 → A53",
+      "applicability": "При наличии ранней камеры A72",
+      "summary": "Канал передачи изображения использует низковольтный дифференциальный сигнал; его нельзя отождествлять с радарной CAN 12.",
+      "symptoms": [
+        "A53 доступен, но изображение камеры недоступно."
+      ],
+      "diagnostic_check": "Проверить доступные диагностические статусы и соответствующую цепь по WIS. Не прозванивать электронные модули подключёнными и не подавать тестовое напряжение.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "camera-link.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF30.30-W-3112H",
+        "printed_page": 378,
+        "indexed_page": 381,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-381.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-lane",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A72 / A53 / A1",
+      "title": "Lane Keeping Assist — контроль полосы",
+      "applicability": "Только с установленной системой ранней редакции",
+      "summary": "Распознавание границ полосы зависит от условий видимости и корректной параметризации камеры. В редакции 2011 условие работы — скорость выше 60 км/ч; это не норма калибровки.",
+      "symptoms": [
+        "Нет предупреждения о выходе из полосы."
+      ],
+      "diagnostic_check": "На стоянке изучить ошибки A53 и статус параметризации. Не устраивать преднамеренный выезд из полосы для проверки. При необходимости сервисная проверка в контролируемых условиях.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": "Условие функции: скорость выше 60 км/ч, редакция 09/2011; не универсальная норма."
+      },
+      "illustration": "lane.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF54.71-W-0005H (раздел Lane Keeping Assist)",
+        "printed_page": 155,
+        "indexed_page": 158,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-158.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-s925",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "S925 / A53",
+      "title": "S925 — состояние выключателя контроля полосы",
+      "applicability": "При наличии соответствующей кнопки Lane Assist",
+      "summary": "A53 учитывает состояние S925; выключение функции сопровождается изменением индикации.",
+      "symptoms": [
+        "Ассистент отключён или индикация не соответствует состоянию."
+      ],
+      "diagnostic_check": "На стоянке сопоставить штатную индикацию и диагностические статусы; не отключать систему для обхода неисправности. Точное положение кнопки и контакты не установлены.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "s925.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF54.71-W-0005H (раздел Lane Keeping Assist)",
+        "printed_page": 155,
+        "indexed_page": 158,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-158.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-proximity",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A15 / A53",
+      "title": "Proximity Control Assist — адаптивная дистанция",
+      "applicability": "При наличии соответствующей функции раннего поколения",
+      "summary": "Функция использует сведения радара для регулирования скорости и дистанции до впереди идущего транспорта.",
+      "symptoms": [
+        "Обычный круиз работает, адаптивная дистанция недоступна."
+      ],
+      "diagnostic_check": "Проверить комплектацию, ошибки VRDU и радара, сообщения о недоступности. Не проверять сближением с другим транспортом.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "proximity.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF54.00-W-0002H",
+        "printed_page": 139,
+        "indexed_page": 142,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-142.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-aba2",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Ассистенты водителя",
+      "component": "A53 / A15 / EBS",
+      "title": "Active Brake Assist 2 — экстренное торможение",
+      "applicability": "963 с S1C, ABA второго поколения",
+      "summary": "ABA2 использует радарные данные и EBS для предупреждения и тормозного вмешательства; реакция на неподвижные и движущиеся цели различается.",
+      "symptoms": [
+        "Предупреждение ABA2 о неисправности."
+      ],
+      "diagnostic_check": "Зафиксировать текст сообщения; считать ошибки VRDU, радара и EBS. Не проверять системой на препятствии, не отключать защиту; при тормозном предупреждении следовать руководству и обратиться в сервис.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "aba2.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF54.00-W-0002H",
+        "printed_page": 139,
+        "indexed_page": 142,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-142.html",
+        "additional_url": null,
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-adas-b18",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "Скорость / КПП",
+      "component": "B18 / P1",
+      "title": "B18 — датчик скорости движения",
+      "applicability": "963 с КПП 715 и G5G PowerShift 3",
+      "summary": "Находится в верхней части задней крышки КПП. Формирует информацию о скорости для тахографа; статус также используется VRDU (стр. 381).",
+      "symptoms": [
+        "Некорректная скорость или связанные сообщения ассистентов."
+      ],
+      "diagnostic_check": "Сопоставить показания доступных систем и DTC; работы с тахографом и согласованием B18 передать уполномоченному сервису. Не нарушать пломбы, не имитировать сигнал.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "illustration": "b18.svg",
+      "illustration_type": "original_functional_or_location_map",
+      "source": {
+        "title": "Daimler AG, Electronic systems, Actros, model 963, 09/2011",
+        "locator": "GF26.19-W-3002H",
+        "printed_page": 408,
+        "indexed_page": 411,
+        "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-411.html",
+        "additional_url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-381.html",
+        "evidence": "indexed HTML text; full original page not independently opened",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}
