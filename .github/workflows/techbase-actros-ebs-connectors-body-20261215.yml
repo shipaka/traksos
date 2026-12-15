@@ -33,7 +33,7 @@ jobs:
   exact-readback:
     name: EBS / кузов / CLCS / TCM / TPM / CGW / ASA
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 95
     services:
       postgres:
         image: postgres:16
@@ -113,3 +113,15 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
         timeout-minutes: 9
         run: node --import tsx e2e/techbase-actros-cgw-targets-20261215.mjs
+      - name: Камера и радары раннего Actros
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-adas-20261215.mjs
+      - name: Коды переднего освещения A7 SCA
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-sca-front-dtc-20261215.mjs
+      - name: Дверная электроника и точные связи CGW
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-door-electronics-20261215.mjs

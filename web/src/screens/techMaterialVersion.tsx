@@ -1,3 +1,4 @@
+import {actrosScaFrontReference} from './actrosScaFrontSketch.tsx';
 import {actrosCgwRelated,isActrosCgwNetworkSketch} from './actrosCgwNetworkSketch.tsx';
 import {actrosClcsValveTargets,actrosClcsValveCodes} from './actrosClcsValveReferences.ts';
 import {actrosTcmNodeKey} from './actrosTcmDtcSketch.tsx';
@@ -71,6 +72,9 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmNode material={d}/>
         <ActrosCgwNetworkNodes material={d}/>
+        <ActrosAdasRadarCode material={d}/>
+        <ActrosScaFrontNodes material={d}/>
+        <ActrosDoorGatewayCode material={d}/>
       </article>
     :<section className="card stack">
       <Title>Иллюстрация ТехБазы</Title>
@@ -183,6 +187,37 @@ function ActrosCgwNetworkNodes({material}:{material:Material}){
   <a href={techMaterialPath('master','mercedes-actros-mp4-cab-frame-a2-cgw','r1')!}>A2 · центральный шлюз</a>
   {ref&&<a href={techMaterialPath('master',ref[0],'r1')!}>{ref[1]} · карта применимого исполнения</a>}
   <p className="note">Карты дают ориентиры, но не указывают место повреждения. Применимость адресата сверяйте отдельно.</p>
+ </section>;
+}
+
+function ActrosAdasRadarCode({material}:{material:Material}){
+ if(material.audience!=='master'||material.version!=='r1'||material.id!=='actros-adas-reference-a15')return null;
+ return <section className="stack" aria-label="Связанный код шлюза">
+  <a href={techMaterialPath('master','actros-cgw-network-dtc-0affff','r1')!}>0AFFFF · CGW не получил обмен с A15</a>
+  <p className="note">Это код A2 CGW, не результат самодиагностики радара.</p>
+ </section>;
+}
+
+function ActrosScaFrontNodes({material}:{material:Material}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const refs=actrosScaFrontReference(material.id);
+ if(!refs)return null;
+ return <section className="stack" aria-label="Связанные карты переднего света">
+  {refs.map(ref=><a key={ref} href={techMaterialPath('master','mercedes-actros-mp4-exterior-lighting-'+ref,'r1')!}>
+    {ref==='headlamps'?'E5/E6 · основные фары':'E50/E51 · противотуманные фары и ДХО'}
+  </a>)}
+  <p className="note">Ориентиры сборок. Вариант ДХО определяется по исполнению, не по одному коду.</p>
+ </section>;
+}
+
+function ActrosDoorGatewayCode({material}:{material:Material}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const code=material.id==='actros-cab-door-a16'?'CCFFFF':material.id==='actros-cab-door-a17'?'CDFFFF':null;
+ const href=code?techMaterialPath('master','actros-cgw-network-dtc-'+code.toLowerCase(),'r1'):null;
+ if(!href)return null;
+ return <section className="stack" aria-label="Связанный код шлюза">
+  <a href={href}>{code} · нарушение связи с этим модулем</a>
+  <p className="note">Код блока A2 CGW, не самодиагностика двери.</p>
  </section>;
 }
 
