@@ -90,6 +90,16 @@ try{
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
+    if(c.id.endsWith('-wheel-speed')){
+      const front=c.id.includes('-front-');
+      const map=figure.getByRole('img',{name:front?/Передняя ось: B13 слева, B14 справа/:/Задняя ось: B15 слева, B16 справа/});
+      await map.waitFor({state:'visible'});
+      assert.equal(await map.locator('circle').count(),2);
+      const box=await map.boundingBox();
+      assert.ok(box.width<=w&&box.width>120,'phone map must fit and be readable');
+    }else{
+      assert.equal(await figure.getByRole('img').count(),0,'no sketch for unillustrated modulators');
+    }
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.equal(await p.locator('main article a[href^=http]').count(),0);
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
