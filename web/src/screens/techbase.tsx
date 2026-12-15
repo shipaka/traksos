@@ -19,6 +19,7 @@ type TechDoc = {
   relatedTruckMakes?:readonly string[];
   materialDiagnosticKey?:MaterialDiagnosticKey;
   materialStructure?:TechMaterialStructure;
+  materialDiagnosticKey?:MaterialDiagnosticKey;
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };

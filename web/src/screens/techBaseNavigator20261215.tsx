@@ -10,7 +10,7 @@ type Entry={
 };
 type Node={index:number;key:string;label:string};
 type MaterialRef={id:string;version:string};
-export type TechReaderPosition={trail:Node[];page:number;material:MaterialRef;section:TechMaterialSection};
+export type TechReaderPosition={trail:Node[];page:number;material:MaterialRef;section:TechMaterialSection;relatedMaterial?:MaterialRef};
 type Leaf={id:string;version:string;title:string;nodes:Node[];structured:boolean;yearUnconfirmed:boolean};
 function node(index:number,label:string,key=label):Node{return {index,label,key};}
 const order=new Intl.Collator('ru',{numeric:true,sensitivity:'base'});
@@ -61,6 +61,7 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
   const title=useRef<HTMLHeadingElement>(null),restore=useRef(false);
   const returnRow=useRef<HTMLButtonElement>(null),returnKey=useRef(returnPosition?returnPosition.material.id+'/'+returnPosition.material.version:''),nextFocus=useRef(false);
   const fullPageLink=useRef<HTMLAnchorElement>(null),focusReturnedLink=useRef(!!returnPosition);
+  const reader=useRef<HTMLElement>(null),returnRelated=useRef(returnPosition?.relatedMaterial);
   const leaves=useMemo(()=>index(entries,audience,year),[entries,audience,year]);
   const matches=leaves.filter(leaf=>trail.every(n=>n.key===leaf.nodes[n.index].key));
   const last=trail[trail.length-1];
@@ -75,7 +76,11 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
   const current=selected?matches.find(l=>l.id===selected.id&&l.version===selected.version)??null:null;
   function openFullPage(e:MouseEvent<HTMLAnchorElement>){
     if(!current||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-    onOpenFullPage?.({trail,page:activePage,material:{id:current.id,version:current.version},section});
+    const href=e.currentTarget.getAttribute('href');
+    const exactLink=href?.match(/^#\/techbase\/(driver|master)\/material\/([a-z0-9][a-z0-9-]{0,95})\/(r[1-9][0-9]{0,5})$/);
+    const relatedMaterial=e.currentTarget!==fullPageLink.current&&exactLink?.[1]===audience
+      ?{id:exactLink[2],version:exactLink[3]}:undefined;
+    onOpenFullPage?.({trail,page:activePage,material:{id:current.id,version:current.version},section,relatedMaterial});
   }
   function move(labels:Node[]){
     nextFocus.current=true;setTrail(labels);setSelected(null);setSection('overview');setPage(0);
@@ -86,11 +91,42 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
       const link=fullPageLink.current;
       link?.focus({preventScroll:true});
       link?.scrollIntoView({block:'center',behavior:'instant'});
-      return;
+      const related=returnRelated.current,root=reader.current;
+      returnRelated.current=undefined;
+      const href=related?techMaterialPath(audience,related.id,related.version):null;
+      if(!root||!link||!href)return;
+      // The exact card is fetched after the reader opens. Never take focus back
+      // if the reader has moved on while it loads.
+      const stop=()=>{
+        observer.disconnect();
+        document.removeEventListener('keydown',stop,true);
+        document.removeEventListener('pointerdown',stop,true);
+        document.removeEventListener('focusin',stop,true);
+      };
+      const restoreRelated=()=>{
+        if(document.activeElement!==link){stop();return;}
+        const article=root.querySelector('.techbase-document');
+        if(!article)return;
+        const target=[...article.querySelectorAll<HTMLAnchorElement>('a[href]')].find(a=>
+          a.getAttribute('href')===href&&a.getAttribute('aria-disabled')!=='true'
+          &&!a.closest('[hidden],[inert]')&&a.getClientRects().length>0);
+        stop();
+        if(target){
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:'center',behavior:'instant'});
+        }
+      };
+      const observer=new MutationObserver(restoreRelated);
+      observer.observe(root,{childList:true,subtree:true});
+      document.addEventListener('keydown',stop,true);
+      document.addEventListener('pointerdown',stop,true);
+      document.addEventListener('focusin',stop,true);
+      restoreRelated();
+      return stop;
     }
     if(restore.current){restore.current=false;returnRow.current?.focus();return;}
     if(nextFocus.current){nextFocus.current=false;title.current?.focus();}
-  },[trail,current]);
+  },[audience,trail,current]);
   return <section className="card stack techbase-tree" aria-labelledby="techbase-tree-title">
     <style>{`
       .techbase-tree { min-width:0 }
@@ -129,7 +165,7 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
           <button type="button" className="btn ghost small" disabled={activePage===maxPage} onClick={()=>setPage(activePage+1)}>Следующая</button>
         </div>}
       </div>
-      {current&&<section className="stack techbase-tree-reading" aria-label="Чтение выбранного материала">
+      {current&&<section ref={reader} className="stack techbase-tree-reading" aria-label="Чтение выбранного материала">
         <div className="techbase-tree-path">
           <button type="button" className="btn ghost small" onClick={()=>{restore.current=true;setSelected(null);setSection('overview');}}>К списку раздела</button>
           <a ref={fullPageLink} className="btn ghost small" href={techMaterialPath(audience,current.id,current.version)!}

@@ -69,7 +69,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
             <MaterialPneumaticPorts rows={readMaterialPneumaticPorts(d.materialPneumaticPorts,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
         <ActrosCabDtcNode material={d}/>
-        <ActrosBodyReferenceLinks material={d}/>
+        <ActrosBodyReferenceLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmNode material={d}/>
         <ActrosCgwNetworkNodes material={d}/>
@@ -77,6 +77,13 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosScaFrontNodes material={d}/>
         <ActrosDoorGatewayCode material={d}/>
         <ActrosDoorDtcNode material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosHvacY40References material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosClimateLocationReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosHvacPowerReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosClimateAuxiliaryReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosIacReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosWaterHeaterReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosIthNodeReference material={d} onOpen={onRelatedMaterialOpen}/>
       </article>
     :<section className="card stack">
       <Title>Иллюстрация ТехБазы</Title>
@@ -122,7 +129,7 @@ const bodyReferenceLinks=[
  ['hvac-00f0e4',evaporatorMap,'B929 · обрыв или КЗ на плюс'],
 ] as const;
 const actrosBodyCodeId=(key:string)=>'actros-963-body-dtc-'+key;
-function ActrosBodyReferenceLinks({material}:{material:Material}){
+function ActrosBodyReferenceLinks({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
  if(material.audience!=='master'||material.version!=='r1')return null;
  const forward=bodyReferenceLinks.find(([key])=>actrosBodyCodeId(key)===material.id);
  if(forward){
@@ -130,10 +137,11 @@ function ActrosBodyReferenceLinks({material}:{material:Material}){
    const href=techMaterialPath('master',target,'r1');
    const label=target===rearLampMap?'E3/E4 · карта задних фонарей тягача':'B929 · карта датчика испарителя';
    return href?<section aria-label="Связанный узел" className="stack">
-    <a href={href}>{label}</a>
+    <a href={href} onClick={target===evaporatorMap?onOpen:undefined}>{label}</a>
     <p className="note">Карта применимого узла, не место повреждения цепи.</p>
    </section>:null;
  }
+ if(material.id===evaporatorMap)return null;
  const reverse=bodyReferenceLinks.filter(([,target])=>target===material.id);
  if(!reverse.length)return null;
  return <details className="card">
@@ -233,6 +241,224 @@ function ActrosDoorDtcNode({material,onOpen}:{material:Material;onOpen?:MouseEve
  </section>;
 }
 
+const hvacY40Node='actros-963-hvac-part-y40';
+const hvacCodeId=(code:string)=>'actros-963-hvac-dtc-'+code;
+const hvacY40Codes=[['21f0e3','КЗ сигнала на массу'],['21f0e4','Обрыв или КЗ сигнала на плюс']] as const;
+
+function ActrosHvacY40References({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ if(hvacY40Codes.some(([code])=>material.id===hvacCodeId(code))){
+   const href=techMaterialPath('master',hvacY40Node,'r1');
+   return href?<section aria-label="Связанный узел климата" className="stack">
+    <a href={href} onClick={onOpen}>Y40 · муфта компрессора</a>
+    <p className="note">Ориентир применимого узла D6G/D6H, не место повреждения.</p>
+   </section>:null;
+ }
+ return null;
+}
+
+const climateNodeCodes=[
+ ['b32','B32 · температура салона','01','sensor'],
+ ['b930','B930 · температура воздуха у ног','02','sensor'],
+ ['b931','B931 · двухканальный датчик солнца','03','sensor'],
+ ['b931','B931 · двухканальный датчик солнца','04','sensor'],
+ ['b49','B49 · наружная температура','05','sensor'],
+ ['m902','M902 · привод обдува стекла','10','motor'],
+ ['m900','M900 · привод рециркуляции','11','motor'],
+ ['m905','M905 · привод распределения воздуха','13','motor'],
+ ['m901','M901 · привод температуры','12','legacy'],
+] as const;
+const climateLocations=climateNodeCodes.flatMap(([node,title,stem,kind])=>{
+ const motor=kind!=='sensor',ends=motor?['2','3']:['3','4'];
+ const events=motor?['Обрыв или КЗ на массу','КЗ на плюс']:['КЗ на массу','Обрыв или КЗ на плюс'];
+ return ends.map((end,i)=>{
+  const code=stem+'f0e'+end;
+  return {node:'actros-963-climate-node-'+node,title,code,event:events[i],
+    id:(kind==='legacy'?'actros-963-body-dtc-hvac-':'actros-963-hvac-dtc-')+code};
+ });
+});
+function ActrosClimateLocationReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const forward=climateLocations.find(x=>x.id===material.id);
+ if(forward){
+   const href=techMaterialPath('master',forward.node,'r1');
+   return href?<section aria-label="Расположение узла климата" className="stack">
+    <a href={href} onClick={onOpen}>{forward.title}</a>
+    <p className="note">Ориентир установленного узла, не точка повреждения.</p>
+   </section>:null;
+ }
+ return null;
+}
+
+const hvacPowerReferences=[
+ ['22f0e3','КЗ сигнала на массу',['m20']],['22f0e4','Обрыв или КЗ сигнала на плюс',['m20']],
+ ['24f0e3','КЗ питания на массу',['b33','b928']],['24f0e4','КЗ питания на плюс',['b33','b928']],
+ ['25f0e3','Обрыв или КЗ линии на массу',['y49']],['25f0e4','КЗ линии на плюс',['y49']],
+ ['30f0e3','Перенапряжение клеммы 30',['a12b']],['30f0e4','Пониженное напряжение клеммы 30',['a12b']],
+ ['31f0e2','Неисправность B928 по A12b',['b928']],['31f0e4','Обрыв или КЗ сигнала на плюс',['b928']],
+] as const;
+const hvacPowerNodes={
+ m20:['actros-963-climate-node-m20','M20 · насос остаточного тепла (D6I)'],
+ b33:['actros-963-hvac-part-receiver','B33 · датчик на ресивере (D6G/D6H)'],
+ b928:['actros-963-climate-node-b928','B928 · датчик качества воздуха (D6G)'],
+ y49:['actros-963-climate-node-y49','Y49 · клапан отопителя'],
+ a12b:['mercedes-actros-mp4-hvac-a12b-panel','A12b · блок управления климатом'],
+} as const;
+function ActrosHvacPowerReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const forward=hvacPowerReferences.find(([code])=>hvacCodeId(code)===material.id);
+ if(forward)return <section aria-label="Узлы питания и сигналов климата" className="stack">
+   <p className="note">{forward[2].length>1?'Код питания не выбирает B33 или B928. Сверьте установленные узлы.':'Ориентир применимого узла, не точка повреждения.'}</p>
+   {forward[2].map(key=>{const [id,label]=hvacPowerNodes[key];return <a key={id} onClick={onOpen} href={techMaterialPath('master',id,'r1')!}>{label}</a>;})}
+ </section>;
+ return null;
+}
+
+type ExactHvacLink={id:string;code:string;label:string};
+function exactHvacLinksFor(material:Material):ExactHvacLink[]{
+ if(material.version!=='r1'||material.audience!=='master')return [];
+ const rows:ExactHvacLink[]=[];
+ if(material.id===hvacY40Node){
+   for(const [code,label] of hvacY40Codes)rows.push({id:hvacCodeId(code),code,label});
+ }
+ if(material.id===evaporatorMap){
+   for(const [key,target,label] of bodyReferenceLinks)if(target===evaporatorMap)
+     rows.push({id:actrosBodyCodeId(key),code:key.slice(5),label});
+ }
+ for(const row of climateLocations)if(row.node===material.id){
+   const side=row.code.startsWith('03')?'Левый канал · ':row.code.startsWith('04')?'Правый канал · ':'';
+   rows.push({id:row.id,code:row.code,label:side+row.event});
+ }
+ for(const [code,label,keys] of hvacPowerReferences)if(keys.some(key=>hvacPowerNodes[key][0]===material.id))
+   rows.push({id:hvacCodeId(code),code,label:label+(keys.length>1?' (B33 или B928)':'')});
+ return [...new Map(rows.map(row=>[row.id,row])).values()].sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true}));
+}
+
+const auxClimateTargets={
+ a41:['actros-963-climate-node-a41','A41 · накопитель холода D6H'],
+ d6h:['actros-963-hvac-part-d6h-exchanger','Теплообменник D6H'],
+ heat:['actros-963-hvac-part-aux-exchanger','Теплообменник D6M/D6N'],
+ burner:['actros-963-hvac-part-aux-burner','Горелка и жаровая труба D6M/D6N'],
+} as const;
+const auxClimateLinks=[
+ ['a14','a41'],['a41b1','a41'],['a41m1','a41'],['a41y1','a41'],
+ ['b908','d6h'],['b909','d6h'],['m904','d6h'],
+ ['a901b2','heat'],['a901b3','heat'],['a901m1','burner'],['a901m2','heat'],
+] as const;
+function ActrosClimateAuxiliaryReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const mapping=auxClimateLinks.find(([id])=>material.id==='actros-963-climate-aux-'+id);
+ if(!mapping)return null;
+ const [id,label]=auxClimateTargets[mapping[1]];
+ const href=techMaterialPath('master',id,'r1');
+ return href?<section aria-label="Связанный контур климата" className="stack">
+   <a href={href} onClick={onOpen}>{label}</a>
+   <p className="note">Отдельная карта узла. Сверьте исполнение, не считайте её схемой разборки.</p>
+ </section>:null;
+}
+
+const waterHeaterPrefix='actros-963-water-heater-';
+const waterHeaterTargets={
+ a901:[waterHeaterPrefix+'a901','A901 · расположение отопителя'],
+ a13:[waterHeaterPrefix+'a13','A13 · блок ITH'],
+ a901b1:[waterHeaterPrefix+'a901b1','A901 B1 · датчик выхлопа'],
+ a901e:[waterHeaterPrefix+'a901e','A901 E · свеча накаливания'],
+ 'fuel-m2':[waterHeaterPrefix+'fuel-m2','M2 · дозирующий насос топлива'],
+ combustion:[waterHeaterPrefix+'combustion','A901 · воздух, топливо и выхлоп'],
+ coolant:[waterHeaterPrefix+'coolant','A901 · вход и выход жидкости'],
+ circulation:[waterHeaterPrefix+'circulation','A901 · циркуляция кабины D6G'],
+ pump:['actros-963-climate-aux-a901m2','A901 M2 · насос жидкости'],
+ fan:['actros-963-climate-aux-a901m1','A901 M1 · воздух сгорания'],
+ b2:['actros-963-climate-aux-a901b2','A901 B2 · температура жидкости'],
+ b3:['actros-963-climate-aux-a901b3','A901 B3 · защита от перегрева'],
+ burner:['actros-963-hvac-part-aux-burner','Горелка и жаровая труба'],
+ exchanger:['actros-963-hvac-part-aux-exchanger','Теплообменник A901'],
+ y49:['actros-963-climate-node-y49','Y49 · клапан отопителя'],
+} as const;
+const waterHeaterLinks={
+ a901:['a13','combustion','coolant'],
+ a13:['a901','a901b1','a901e','b2','b3'],
+ a901b1:['a13','combustion'],
+ a901e:['a13','burner'],
+ 'fuel-m2':['combustion','pump'],
+ combustion:['a901','a901b1','fuel-m2','fan'],
+ coolant:['a901','circulation','b2'],
+ circulation:['coolant','pump','y49','exchanger'],
+ s914:['a13'],
+ s915:['a13'],
+} satisfies Record<string,readonly (keyof typeof waterHeaterTargets)[]>;
+function ActrosWaterHeaterReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(waterHeaterPrefix))return null;
+ const suffix=material.id.slice(waterHeaterPrefix.length);
+ if(!Object.prototype.hasOwnProperty.call(waterHeaterLinks,suffix))return null;
+ return <section aria-label="Связанные узлы отопителя" className="stack">
+  {waterHeaterLinks[suffix as keyof typeof waterHeaterLinks].map(key=>{
+   const [id,label]=waterHeaterTargets[key];
+   const href=techMaterialPath('master',id,'r1');
+   return href?<a key={id} href={href} onClick={onOpen}>{label}</a>:null;
+  })}
+ </section>;
+}
+
+const ithDtcPrefix='actros-963-ith-dtc-';
+const ithTargets=[
+ ['a13',['1CF0E0','1DF0E1']],
+ ['pump',['1EF0E6','1FF0E5']],
+ ['fuel-m2',['20F0E6','21F0E5']],
+ ['fan',['22F0E6','23F0E5','2CF0E7','2DF0E7']],
+ ['a901e',['24F0E6','25F0E5']],
+ ['a901b1',['26F0E6','27F0E5']],
+ ['b2',['28F0E6','29F0E5']],
+ ['b3',['0AF0E7','2AF0E6']],
+] as const;
+function ActrosIthNodeReference({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master'||!material.id.startsWith(ithDtcPrefix))return null;
+ const code=material.id.slice(ithDtcPrefix.length).toUpperCase();
+ const node=ithTargets.find(([,codes])=>codes.some(c=>c===code))?.[0];
+ if(!node)return null;
+ const [id,label]=waterHeaterTargets[node],href=techMaterialPath('master',id,'r1');
+ return href?<section aria-label="Узел ошибки ITH" className="stack">
+  <a href={href} onClick={onOpen}>{label}</a>
+  {code==='0AF0E7'&&<p className="note">B3 — один из двух вариантов этой ошибки, не подтверждение поломки.</p>}
+ </section>:null;
+}
+function exactIthCodes(material:Material){
+ if(material.version!=='r1'||material.audience!=='master')return [];
+ return ithTargets.filter(([node])=>waterHeaterTargets[node][0]===material.id)
+  .flatMap(([,codes])=>codes.map(code=>({code,id:ithDtcPrefix+code.toLowerCase()})));
+}
+
+const iacNodeRows=[
+ ['00','actros-963-climate-aux-a41b1','A41 b1 · температура теплоносителя'],
+ ['01','actros-963-climate-aux-b908','B908 · вход воздуха'],
+ ['02','actros-963-climate-aux-b909','B909 · выход воздуха'],
+ ['20','actros-963-climate-aux-a41y1','A41 y1 · клапан хладагента'],
+ ['21','actros-963-hvac-part-d6h-y27','Y27 · переключающий клапан D6H'],
+ ['22','actros-963-climate-aux-a41m1','A41 m1 · насос смеси'],
+ ['23','actros-963-climate-aux-m904','M904 · вентилятор D6H'],
+ ['30','actros-963-climate-aux-a14','A14 · блок IAC, не точка замера'],
+] as const;
+function exactIacCodes(material:Material){
+ if(material.version!=='r1'||material.audience!=='master')return [];
+ return iacNodeRows.filter(([,id])=>id===material.id).flatMap(([stem])=>['3','4'].map(tail=>{
+  const code=stem+'F0E'+tail;
+  const label=stem==='30'?(tail==='3'?'Перенапряжение':'Пониженное напряжение'):
+   stem==='23'?(tail==='3'?'Обрыв или КЗ на массу':'КЗ на плюс'):(tail==='3'?'КЗ на массу':'Обрыв или КЗ на плюс');
+  return {id:'actros-963-iac-dtc-'+code.toLowerCase(),code:code.toUpperCase(),label};
+ }));
+}
+function ActrosIacReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const match=/^actros-963-iac-dtc-(\d{2})f0e[34]$/.exec(material.id);
+ const row=match&&iacNodeRows.find(([stem])=>stem===match[1]);
+ if(!row)return null;
+ const href=techMaterialPath('master',row[1],'r1');
+ return href?<section aria-label="Связанный узел D6H" className="stack">
+  <a href={href} onClick={onOpen}>{row[2]}</a>
+  <p className="note">Только D6H с A14 IAC. Это не место неисправности.</p>
+ </section>:null;
+}
+
 function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
   if(!rows.length)return null;
   return <section className="stack" aria-label="Подтверждённые характеристики">
@@ -315,8 +541,11 @@ function RelatedCodes({material}:{material:Material}){
 function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
   const {id,version,audience}=material;
   const exactLinks=actrosClcsValveCodes(material);
+  const hvacLinks=exactHvacLinksFor(material);
+  const iacLinks=exactIacCodes(material);
+  const ithLinks=exactIthCodes(material);
   const doorLinks=audience==='master'&&version==='r1'?actrosDoorDtcCodesForNode(id):[];
-  const hasExactLinks=exactLinks.length+doorLinks.length>0;
+  const hasExactLinks=exactLinks.length+hvacLinks.length+iacLinks.length+ithLinks.length+doorLinks.length>0;
   const heading=useRef<HTMLHeadingElement>(null),retryFocus=useRef(false);
   const read=usePrivateRead(async()=>{
     try{
@@ -339,6 +568,15 @@ function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEven
   return <div className="stack">
     <h2 tabIndex={-1} ref={heading}>Коды для этой версии схемы</h2>
     {exactLinks.length>0&&<ActrosClcsExactCodes links={exactLinks} onOpen={onOpen}/>}
+    {hvacLinks.length>0&&<ul aria-label="Точные коды HVAC A12b">{hvacLinks.map(row=><li key={row.id}>
+      <a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>HVAC {row.code.toUpperCase()} · {row.label}</a>
+    </li>)}</ul>}
+    {iacLinks.length>0&&<ul aria-label="Точные коды IAC A14">{iacLinks.map(row=><li key={row.id}>
+      <a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>IAC {row.code} · {row.label}</a>
+    </li>)}</ul>}
+    {ithLinks.length>0&&<ul aria-label="Точные коды ITH A13">{ithLinks.map(row=><li key={row.id}>
+      <a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>ITH {row.code}</a>
+    </li>)}</ul>}
     {doorLinks.length>0&&<ul aria-label="Точные дверные коды A16 и A17">
       {doorLinks.map(row=><li key={row.id}><a href={techMaterialPath('master',row.id,'r1')!} onClick={onOpen}>
        {row.ecu} {row.code} · {row.target} · {row.event}
