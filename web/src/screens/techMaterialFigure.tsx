@@ -1,3 +1,6 @@
+import {ActrosDrivingSignalSketch,isActrosDrivingSignalSketch,isActrosDrivingSignalFunctional,type ActrosDrivingSignalSketchKey} from './actrosDrivingSignalSketch.tsx';
+import {ActrosTcmDtcSketch,isActrosTcmDtcSketch,type ActrosTcmDtcSketchKey} from './actrosTcmDtcSketch.tsx';
+import {ActrosClcsValveDtcSketch,isActrosClcsValveDtcSketch,type ActrosClcsValveDtcSketchKey} from './actrosClcsValveDtcSketch.tsx';
 import {ActrosClcsPartSketch,isActrosClcsPartSketch,type ActrosClcsPartSketchKey} from './actrosClcsPartSketch.tsx';
 import {ActrosControlDtcSketch,isActrosControlDtcSketch,type ActrosControlDtcSketchKey} from './actrosControlDtcSketch.tsx';
 import {ActrosVisibilitySketch,isActrosVisibilityFunctional,isActrosVisibilitySketch,type ActrosVisibilitySketchKey} from './actrosVisibilitySketch.tsx';
@@ -23,7 +26,7 @@ const relayZones={'actros-963-relay-gm':'GM','actros-963-relay-a31':'A31','actro
 function isRelaySketch(x:unknown):x is keyof typeof relayZones{return typeof x==='string'&&Object.prototype.hasOwnProperty.call(relayZones,x);}
 export type IllustratedMaterial={
   status:'approved'|'demo'|'review'; caption:string;
-  placementSketch?:'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'|Actros963715SketchKind|FrameSketch|'actros-963-gm-carrier'|'actros-963-aux-carrier'|Om471Sketch|ActrosBodySketch|HaldexSketch|EatuSketch|Om471ThermalSketch|StartChargeSketch|ActrosCabDtcSketch|ActrosEbsComponentSketch|ActrosConnectionSketch|ActrosVisibilitySketchKey|ActrosControlDtcSketchKey|ActrosClcsPartSketchKey|ActrosBodyDtcSketch|keyof typeof relayZones;
+  placementSketch?:'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'|Actros963715SketchKind|FrameSketch|'actros-963-gm-carrier'|'actros-963-aux-carrier'|Om471Sketch|ActrosBodySketch|HaldexSketch|EatuSketch|Om471ThermalSketch|StartChargeSketch|ActrosCabDtcSketch|ActrosEbsComponentSketch|ActrosConnectionSketch|ActrosVisibilitySketchKey|ActrosControlDtcSketchKey|ActrosClcsPartSketchKey|ActrosClcsValveDtcSketchKey|ActrosTcmDtcSketchKey|ActrosDrivingSignalSketchKey|ActrosBodyDtcSketch|keyof typeof relayZones;
   relayAssignments?:readonly string[];
   gmFuses?:readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
   notes?:{purpose:string;placement:string;signal:string;checks:string};
@@ -36,7 +39,7 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
  const label=(x:unknown,max:number)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
  return (a.status==='approved'||a.status==='demo'||a.status==='review')&&label(a.caption,250)&&Array.isArray(a.path)&&a.path.length===3&&a.path.every(x=>label(x,38))&&
   (a.notes===undefined||!!a.notes&&[a.notes.purpose,a.notes.placement,a.notes.signal,a.notes.checks].every(x=>label(x,350)))&&
-  (a.placementSketch===undefined||a.status==='approved'&&(['actros-9634-a26','actros-963-ebs-front','actros-963-ebs-rear','actros-early-963-icuc'].includes(a.placementSketch)||isActros963715Sketch(a.placementSketch)||isActrosFrameSketch(a.placementSketch)||isOm471Sketch(a.placementSketch)||isEatuSketch(a.placementSketch)||isOm471ThermalSketch(a.placementSketch)||isActrosBodyDtcSketch(a.placementSketch)||isActrosClcsPartSketch(a.placementSketch)||isActrosControlDtcSketch(a.placementSketch)||isActrosVisibilitySketch(a.placementSketch)||isActrosConnectionSketch(a.placementSketch)||isActrosEbsComponentSketch(a.placementSketch)||isActrosCabDtcSketch(a.placementSketch)||isStartChargeSketch(a.placementSketch)||isHaldexEapuSketch(a.placementSketch)||isActrosBodySketch(a.placementSketch)||(a.placementSketch==='actros-963-gm-carrier'||a.placementSketch==='actros-963-aux-carrier')||isRelaySketch(a.placementSketch)))&&
+  (a.placementSketch===undefined||a.status==='approved'&&(['actros-9634-a26','actros-963-ebs-front','actros-963-ebs-rear','actros-early-963-icuc'].includes(a.placementSketch)||isActros963715Sketch(a.placementSketch)||isActrosFrameSketch(a.placementSketch)||isOm471Sketch(a.placementSketch)||isEatuSketch(a.placementSketch)||isOm471ThermalSketch(a.placementSketch)||isActrosBodyDtcSketch(a.placementSketch)||isActrosDrivingSignalSketch(a.placementSketch)||isActrosTcmDtcSketch(a.placementSketch)||isActrosClcsValveDtcSketch(a.placementSketch)||isActrosClcsPartSketch(a.placementSketch)||isActrosControlDtcSketch(a.placementSketch)||isActrosVisibilitySketch(a.placementSketch)||isActrosConnectionSketch(a.placementSketch)||isActrosEbsComponentSketch(a.placementSketch)||isActrosCabDtcSketch(a.placementSketch)||isStartChargeSketch(a.placementSketch)||isHaldexEapuSketch(a.placementSketch)||isActrosBodySketch(a.placementSketch)||(a.placementSketch==='actros-963-gm-carrier'||a.placementSketch==='actros-963-aux-carrier')||isRelaySketch(a.placementSketch)))&&
   (a.placementSketch==='actros-963-gm-carrier' ? a.status==='approved'&&Array.isArray(a.gmFuses)&&a.gmFuses.length===2&&
     a.gmFuses.every((r,i)=>r&&r.architecture===(i===0?'SCA':'single SAM')&&typeof r.position==='string'&&
       /^F[1-9][0-9]?$/.test(r.position)&&[5,10,15,20,25].includes(r.ratingA)&&
@@ -61,7 +64,7 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
  return <details className="tech-material" open>
   <summary>Иллюстрация и артикул</summary>
   <figure>
-   <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':material.placementSketch==='actros-early-963-icuc'?'Ориентиры панели':material.placementSketch&&!isHaldexEapuSketch(material.placementSketch)&&!isEatuSketch(material.placementSketch)&&!isStartChargeFunctional(material.placementSketch)&&!isActrosCabDtcSketch(material.placementSketch)&&!isActrosConnectionFunctional(material.placementSketch)&&!isActrosBodyDtcSketch(material.placementSketch)&&!isActrosVisibilityFunctional(material.placementSketch)&&!isActrosControlDtcSketch(material.placementSketch)?'Карта расположения':'Схема связи'}</strong></div>
+   <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':material.placementSketch==='actros-early-963-icuc'?'Ориентиры панели':material.placementSketch&&!isHaldexEapuSketch(material.placementSketch)&&!isEatuSketch(material.placementSketch)&&!isStartChargeFunctional(material.placementSketch)&&!isActrosCabDtcSketch(material.placementSketch)&&!isActrosConnectionFunctional(material.placementSketch)&&!isActrosBodyDtcSketch(material.placementSketch)&&!isActrosVisibilityFunctional(material.placementSketch)&&!isActrosControlDtcSketch(material.placementSketch)&&!isActrosClcsValveDtcSketch(material.placementSketch)&&!isActrosTcmDtcSketch(material.placementSketch)&&!isActrosDrivingSignalFunctional(material.placementSketch)?'Карта расположения':'Схема связи'}</strong></div>
    {material.placementSketch&&<TechFigureZoom>
    {material.placementSketch==='actros-9634-a26'&&<Actros9634A26Sketch/>}
    {material.placementSketch==='actros-963-ebs-front'&&<Actros963EbsWheelSketch axle="front"/>}
@@ -85,6 +88,9 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
    {isActrosVisibilitySketch(material.placementSketch)&&<ActrosVisibilitySketch kind={material.placementSketch}/>}
    {isActrosControlDtcSketch(material.placementSketch)&&<ActrosControlDtcSketch kind={material.placementSketch}/>}
    {isActrosClcsPartSketch(material.placementSketch)&&<ActrosClcsPartSketch kind={material.placementSketch}/>}
+   {isActrosClcsValveDtcSketch(material.placementSketch)&&<ActrosClcsValveDtcSketch kind={material.placementSketch}/>}
+   {isActrosTcmDtcSketch(material.placementSketch)&&<ActrosTcmDtcSketch kind={material.placementSketch}/>}
+   {isActrosDrivingSignalSketch(material.placementSketch)&&<ActrosDrivingSignalSketch kind={material.placementSketch}/>}
    </TechFigureZoom>}
    {material.gmFuses&&<div className="stack" aria-label="Номиналы по исполнению">
      <strong>Два исполнения — сверьте своё</strong>

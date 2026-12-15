@@ -137,7 +137,7 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
         </div>
         {current.yearUnconfirmed&&<p className="note" data-year-applicability="unconfirmed"><strong>Применимость к {year} году не подтверждена.</strong> Сверьте маркировку и комплектацию.</p>}
         <TechMaterialVersion key={current.id+'/'+current.version} audience={audience}
-          id={current.id} version={current.version} embedded section={section} onSectionChange={setSection}/>
+          id={current.id} version={current.version} embedded section={section} onSectionChange={setSection} onRelatedMaterialOpen={openFullPage}/>
       </section>}
     </div>
     {!count&&<p role="status" className="note">В этом разделе пока нет подтверждённых материалов.</p>}

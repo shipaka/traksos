@@ -1,4 +1,6 @@
-import {useEffect,useId,useRef,useState} from 'react';
+import {actrosClcsValveTargets,actrosClcsValveCodes} from './actrosClcsValveReferences.ts';
+import {actrosTcmNodeKey} from './actrosTcmDtcSketch.tsx';
+import {useEffect,useId,useRef,useState,type MouseEventHandler} from 'react';
 import {ApiError,get} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
@@ -15,9 +17,10 @@ export function techMaterialPath(audience:Audience,id:string,version:string){
   return exact(id,version)?'#/techbase/'+audience+'/material/'+id+'/'+version:null;
 }
 export type TechMaterialSection='overview'|'location'|'diagram'|'parameters'|'codes';
-export function TechMaterialVersion({id,version,audience,embedded=false,section='overview',onSectionChange}:{
+export function TechMaterialVersion({id,version,audience,embedded=false,section='overview',onSectionChange,onRelatedMaterialOpen}:{
   id?:string;version?:string;audience:Audience;embedded?:boolean;section?:TechMaterialSection;
   onSectionChange?:(section:TechMaterialSection)=>void;
+  onRelatedMaterialOpen?:MouseEventHandler<HTMLAnchorElement>;
 }){
   const {me}=useMe();
   const valid=exact(id,version);
@@ -56,7 +59,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <Title ref={title} tabIndex={-1}>{d.title}</Title>
         <p className="note">{[d.vehicleMake||d.componentMake,...d.models,d.system].filter(Boolean).join(' · ')}</p>
         <p className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · Версия {d.version}</p>
-        {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial} requested={section} onSectionChange={onSectionChange}/>:
+        {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial} requested={section} onSectionChange={onSectionChange} onRelatedMaterialOpen={onRelatedMaterialOpen}/>:
           <><p>{d.warning}</p>
             <TechMaterialFigure material={d.illustratedMaterial}/>
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
@@ -64,6 +67,8 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
         <ActrosCabDtcNode material={d}/>
         <ActrosBodyReferenceLinks material={d}/>
+        <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
+        <ActrosTcmNode material={d}/>
       </article>
     :<section className="card stack">
       <Title>Иллюстрация ТехБазы</Title>
@@ -133,6 +138,42 @@ function ActrosBodyReferenceLinks({material}:{material:Material}){
  </details>;
 }
 
+function ActrosClcsValveReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ const targets=actrosClcsValveTargets(material);
+ if(!targets.length)return null;
+ return <section aria-label="Связанные клапанные блоки" className="stack">
+  <p className="note">{targets.length===2?'Оба блока возможны: выберите по маркировке и компоновке, не по коду.':'Карта блока не определяет место электрической неисправности.'}</p>
+  {targets.map(t=><a key={t.id} onClick={onOpen} href={techMaterialPath('master',t.id,'r1')!}>{t.label}</a>)}
+ </section>;
+}
+
+function ActrosClcsExactCodes({links,onOpen}:{links:ReturnType<typeof actrosClcsValveCodes>;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ const groups=new Map<string,typeof links>();
+ for(const link of links)groups.set(link.group,[...(groups.get(link.group)??[]),link]);
+ return <section className="stack" aria-label="Коды клапана A26">
+   <p className="note">Код относится к электрической цепи; он не доказывает неисправность клапана.</p>
+   {[...groups].map(([group,rows])=><details key={group} className="card">
+     <summary>{group} ({rows.length})</summary>
+     <p className="note">{rows[0].scope}</p>
+     <ul aria-label={group}>
+       {rows.map(row=><li key={row.id}><a onClick={onOpen} href={techMaterialPath('master',row.id,'r1')!}>{row.code} · {row.event}</a></li>)}
+     </ul>
+   </details>)}
+ </section>;
+}
+
+function ActrosTcmNode({material}:{material:Material}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const match=/^actros-963-tcm-dtc-([0-9a-f]{6})$/.exec(material.id);
+ const ref=match&&actrosTcmNodeKey(match[1]);
+ if(!ref)return null;
+ const title=ref==='y900-positioner'?'Y900 · позиционер коробки':ref==='b505-oil-temperature'?'B505 · датчик температуры масла':'A5 · блок коробки и разъёмы';
+ return <section aria-label="Связанный узел коробки" className="stack">
+  <a href={techMaterialPath('master','mercedes-actros-mp4-powershift-'+ref,'r1')!}>{title}</a>
+  <p className="note">Это карта узла или блока, записавшего код, не место повреждения цепи.</p>
+ </section>;
+}
+
 function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
   if(!rows.length)return null;
   return <section className="stack" aria-label="Подтверждённые характеристики">
@@ -153,9 +194,10 @@ function MaterialPneumaticPorts({rows}:{rows:readonly MaterialPneumaticPort[]}){
   </section>;
 }
 
-function MaterialSections({material,figure,requested,onSectionChange}:{
+function MaterialSections({material,figure,requested,onSectionChange,onRelatedMaterialOpen}:{
   material:Material;figure:Parameters<typeof TechMaterialFigure>[0]['material'];requested:TechMaterialSection;
   onSectionChange?:(section:TechMaterialSection)=>void;
+  onRelatedMaterialOpen?:MouseEventHandler<HTMLAnchorElement>;
 }){
   const structure=readMaterialStructure(material.materialStructure,material.version);
   const rows=readMaterialParameters(material.materialParameters,material.version);
@@ -191,7 +233,7 @@ function MaterialSections({material,figure,requested,onSectionChange}:{
     {section==='diagram'&&<>{structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
       <TechMaterialFigure material={figure}/></>}
     {section==='parameters'&&<><MaterialParameters rows={rows}/><MaterialPneumaticPorts rows={ports}/></>}
-    {section==='codes'&&<ReadRelatedCodes material={material}/>}
+    {section==='codes'&&<ReadRelatedCodes material={material} onOpen={onRelatedMaterialOpen}/>}
   </div>;
 }
 
@@ -211,8 +253,9 @@ function RelatedCodes({material}:{material:Material}){
     <div id={region} hidden={!open}>{open&&<ReadRelatedCodes material={material}/>}</div>
   </section>;
 }
-function ReadRelatedCodes({material}:{material:Material}){
+function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
   const {id,version,audience}=material;
+  const exactLinks=actrosClcsValveCodes(material);
   const heading=useRef<HTMLHeadingElement>(null),retryFocus=useRef(false);
   const read=usePrivateRead(async()=>{
     try{
@@ -234,11 +277,12 @@ function ReadRelatedCodes({material}:{material:Material}){
   },[read.data]);
   return <div className="stack">
     <h2 tabIndex={-1} ref={heading}>Коды для этой версии схемы</h2>
-    {read.loading?<p role="status">Проверяем связи этой версии…</p>
-      :read.error?<><p role="status">Не удалось загрузить связанные коды.</p>
+    {exactLinks.length>0&&<ActrosClcsExactCodes links={exactLinks} onOpen={onOpen}/>}
+    {read.loading?<p role="status">{exactLinks.length?'Проверяем дополнительные расшифровки…':'Проверяем связи этой версии…'}</p>
+      :read.error?<><p role="status">{exactLinks.length?'Не удалось загрузить дополнительные расшифровки.':'Не удалось загрузить связанные коды.'}</p>
         <button type="button" className="btn ghost small" onClick={()=>{retryFocus.current=true;void read.reload();}}>Повторить чтение кодов</button></>
-      :read.data?.unavailable?<p role="status">Связи этой версии недоступны. Другую версию не подставляем.</p>
-      :!read.data?.codes.length?<p role="status">Для этой версии нет подтверждённых связанных кодов.</p>
+      :read.data?.unavailable?<p role="status">{exactLinks.length?'Дополнительные расшифровки этой версии недоступны.':'Связи этой версии недоступны. Другую версию не подставляем.'}</p>
+      :!read.data?.codes.length?(exactLinks.length?null:<p role="status">Для этой версии нет подтверждённых связанных кодов.</p>)
       :[...read.data.codes].sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true})||a.ecu.localeCompare(b.ecu,'ru',{numeric:true})).map(c=><details key={c.key} className="card">
         <summary>{c.code} · {c.ecu} · {c.title}</summary>
         <p className="note">{[c.make,c.model,c.from===c.to?String(c.from):c.from+'–'+c.to,c.system,c.generation,c.variant,c.protocol].filter(Boolean).join(' · ')}</p>
