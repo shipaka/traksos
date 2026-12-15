@@ -77,7 +77,12 @@ try{
       await year.fill('2013');
     }
     const lookup=form.getByLabel('Название, модель или система');
-    await lookup.fill(c.id.split('-').at(-1).toUpperCase());
+    const code=c.id.split('-').at(-1).toUpperCase();
+    if(i===0){
+     await lookup.fill('A5/A11 '+code);
+     assert.equal(await p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true,includeHidden:true}).count(),0);
+    }
+    await lookup.fill(i%2===0?'A5/TCM '+code:code+' / TCM/A5');
     const group=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:c.system})});
     await group.waitFor();
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');

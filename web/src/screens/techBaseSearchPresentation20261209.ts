@@ -32,17 +32,14 @@ export function materialSearchMatches(query:string,material:{
  const normalize=(text:string)=>text.trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ');
  const normalized=normalize(query);
  const tokens=normalized.split(/[ :/·-]+/);
- if(tokens.length===2){
-  const [first,second]=tokens;
-  const readEcu=(token:string)=>Object.prototype.hasOwnProperty.call(materialEcuAliases,token)?materialEcuAliases[token as keyof typeof materialEcuAliases]:null;
-  const firstEcu=readEcu(first);
-  const ecu=firstEcu??readEcu(second);
-  const code=firstEcu?second:first;
-  if(ecu&&/^[0-9a-f]{6}$/.test(code)){
-   // In a qualified DTC lookup, words in prose and linked other modules are not evidence.
-   const key=material.materialDiagnosticKey;
-   return key?.ecu===ecu&&key.code===code.toUpperCase();
-  }
+ const readEcu=(token:string)=>Object.prototype.hasOwnProperty.call(materialEcuAliases,token)?materialEcuAliases[token as keyof typeof materialEcuAliases]:null;
+ const codes=tokens.filter(token=>/^[0-9a-f]{6}$/.test(token));
+ const selectors=tokens.filter(token=>!/^[0-9a-f]{6}$/.test(token)).map(readEcu);
+ if(codes.length===1&&selectors.length>0&&selectors.every(ecu=>ecu!==null)){
+  // A5/TCM is one controller. A5/A11 is ambiguous, not a match in prose.
+  const ecu=selectors[0];
+  const key=material.materialDiagnosticKey;
+  return selectors.every(alias=>alias===ecu)&&key?.ecu===ecu&&key.code===codes[0].toUpperCase();
  }
  return normalize([material.title,material.system,material.source,...material.models,material.vehicleMake,material.componentMake].filter(Boolean).join(' ')).includes(normalized);
 }

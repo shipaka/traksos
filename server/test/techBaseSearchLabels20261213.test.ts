@@ -79,3 +79,24 @@ test('door DTC qualification preserves the logging ECU, including reversed words
   assert.equal(materialSearchMatches(q,left)&&materialSearchMatches(q,right),true,q);
  }
 });
+
+test('printed Actros controller labels accept equivalent aliases, not conflicting ECUs',()=>{
+ const entries=[
+  ['A5','TCM','08F6E3'],['A11','RCM','BF000A'],['A12b','HVAC','21F0E3'],
+  ['A14','IAC','21F0E3'],['A13','ITH','21F0E3']
+ ] as const;
+ for(const [ecu,alias,code] of entries){
+  const conflicting=ecu==='A5'?'A11':'A5';
+  const base={system:'Actros 963',source:'OEM',models:['Actros MP4']};
+  const reference={...base,title:`Справка ${ecu}/${alias} ${code}`};
+  const card={...base,title:`${alias} ${code}`,materialDiagnosticKey:{ecu,code}};
+  const other={...reference,materialDiagnosticKey:{ecu:conflicting as 'A5'|'A11',code}};
+  for(const q of [`${ecu}/${alias} ${code}`,`${code} · ${ecu}/${alias}`,`${alias}/${ecu}: ${code.toLowerCase()}`]){
+   assert.equal(materialSearchMatches(q,card),true,q);
+   assert.equal(materialSearchMatches(q,reference)||materialSearchMatches(q,other),false,q);
+  }
+  const both=`${ecu}/${conflicting} ${code}`;
+  assert.equal(materialSearchMatches(both,{...card,title:both}),false,both);
+  assert.equal(materialSearchMatches(code,card),true);
+ }
+});
