@@ -1,0 +1,426 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-OM471-SENSORS-20261215",
+  "cards": [
+    {
+      "id": "mb-963-om471-b600",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Синхронизация",
+      "component": "B600",
+      "title": "B600 — Датчик коленвала",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Обороты и угловое положение. Картер ГРМ.",
+      "symptoms": [
+        "При пуске отсутствуют обороты в MCM либо есть ошибка синхронизации."
+      ],
+      "diagnostic_check": "Сохранить DTC и стоп-кадр; сравнить обороты и статус синхронизации B600/B601 при штатном пуске. Осмотреть разъём и жгут при выключенном зажигании. Сторону монтажа уточнить по WIS: текст и описание изображения расходятся.",
+      "characteristics": {
+        "principle": "Индуктивный",
+        "reference_values": "Индуктивный принцип; зазор и сопротивление не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b600.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 145,
+        "pdf_page": 148,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=148",
+        "locator": "GF03.20-W-4100H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b602",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "component": "B602",
+      "title": "B602 — Температура топлива",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Температура топлива. Слева у топливного фильтра.",
+      "symptoms": [
+        "Показание температуры неправдоподобно."
+      ],
+      "diagnostic_check": "На остывшем двигателе оценить правдоподобие температуры относительно окружающей среды и других датчиков. При изменении температуры следить за плавностью показаний; осмотреть разъём.",
+      "characteristics": {
+        "principle": "NTC",
+        "reference_values": "NTC: сопротивление уменьшается при нагреве; таблица Ом/°C не установлена.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b602.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 147,
+        "pdf_page": 150,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=150",
+        "locator": "GF47.50-W-4100H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b604",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Смазка",
+      "component": "B604",
+      "title": "B604 — Давление масла",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Давление масла. Картер под насосом ОЖ.",
+      "symptoms": [
+        "Предупреждение о давлении масла либо неправдоподобный сигнал."
+      ],
+      "diagnostic_check": "При предупреждении о низком давлении безопасно остановить двигатель; не запускать для пробного теста. Проверить уровень по руководству. Независимое измерение давления — специалистом по WIS; только затем оценивать датчик и цепь.",
+      "characteristics": {
+        "principle": "Мембранный",
+        "reference_values": "Питание электроники 5 В DC; контакты и пороги не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b604.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 148,
+        "pdf_page": 151,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=151",
+        "locator": "GF18.40-W-2010H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b606",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Охлаждение",
+      "component": "B606",
+      "title": "B606 — Температура ОЖ на выходе",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Температура на выходе. Правый коллектор ОЖ, спереди.",
+      "symptoms": [
+        "Неверное показание или перегрев."
+      ],
+      "diagnostic_check": "При перегреве остановиться по руководству. После полного остывания сравнить B606 и B607 с окружающей температурой, проверить плавность данных и разъём. Не открывать горячую систему.",
+      "characteristics": {
+        "principle": "NTC",
+        "reference_values": "NTC; численная характеристика не установлена.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b606.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 150,
+        "pdf_page": 153,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=153",
+        "locator": "GF20.00-W-4100H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b607",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Охлаждение",
+      "component": "B607",
+      "title": "B607 — Температура ОЖ на входе",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Температура на входе. Модуль масло/ОЖ под насосом.",
+      "symptoms": [
+        "Несогласованные температуры охлаждения."
+      ],
+      "diagnostic_check": "На холодном моторе сравнить B607/B606; далее только штатный контролируемый прогрев при отсутствии признаков перегрева. Не считать разницу температур самостоятельным доказательством отказа.",
+      "characteristics": {
+        "principle": "NTC",
+        "reference_values": "Кривая сопротивления и допустимый перепад не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b607.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 151,
+        "pdf_page": 154,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=154",
+        "locator": "GF20.00-W-4110H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b608",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Впуск",
+      "component": "B608",
+      "title": "B608 — Давление и температура наддува",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Два параметра воздуха. Трубопровод наддува.",
+      "symptoms": [
+        "Ограничение мощности или неправдоподобный наддув."
+      ],
+      "diagnostic_check": "Сопоставить давление при остановленном моторе с атмосферным параметром сканера; убедиться, что сравниваются абсолютные величины. Осмотреть доступный впуск при остывшем моторе; проверить оба канала отдельно.",
+      "characteristics": {
+        "principle": "Давление + NTC",
+        "reference_values": "Питание электроники давления 5 В DC; не является распиновкой.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b608.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 152,
+        "pdf_page": 155,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=155",
+        "locator": "Описание компонента, стр. 152",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b610",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Впуск",
+      "component": "B610",
+      "title": "B610 — Обороты турбокомпрессора",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011, M5Z Euro VI",
+      "summary": "Скорость ротора. Центральная часть турбины.",
+      "symptoms": [
+        "Ошибка скорости турбины или ограничение мощности."
+      ],
+      "diagnostic_check": "Сверить M5Z и комплектацию, сохранить ошибки и условия появления. Осмотреть проводку на остывшем двигателе. Не пытаться раскрутить турбину для проверки и не снимать датчик на работающем моторе.",
+      "characteristics": {
+        "principle": "Индуктивный",
+        "reference_values": "Индуктивный; только M5Z Euro VI; пороги скорости не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b610.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 153,
+        "pdf_page": 156,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=156",
+        "locator": "GF09.40-W-4050H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b611",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Впуск",
+      "component": "B611",
+      "title": "B611 — Температура воздуха после фильтра",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011, M5Z Euro VI",
+      "summary": "Температура до компрессора. Между фильтром и турбиной.",
+      "symptoms": [
+        "Неправдоподобная температура впуска."
+      ],
+      "diagnostic_check": "После остывания сопоставить с окружающей температурой, проверить изменения показаний, осмотреть воздуховод и разъём. Не подменять B611 датчиком наддува B608.",
+      "characteristics": {
+        "principle": "NTC",
+        "reference_values": "NTC; только M5Z Euro VI.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b611.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 154,
+        "pdf_page": 157,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=157",
+        "locator": "GF09.20-W-4010H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b617",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Впуск / EGR",
+      "component": "B617",
+      "title": "B617 — Температура воздуха в коллекторе",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Температура перед цилиндрами. Корпус наддувочного воздуха.",
+      "symptoms": [
+        "Несогласованность температуры и расчёта EGR."
+      ],
+      "diagnostic_check": "Сохранить данные B617, B608 и B621; оценивать их в одинаковых условиях, не требовать равенства при работающем моторе. Осмотреть разъём и проверить точную цепь по WIS.",
+      "characteristics": {
+        "principle": "NTC",
+        "reference_values": "NTC; численные нормы не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b617.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 155,
+        "pdf_page": 158,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=158",
+        "locator": "GF09.41-W-4125H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b621",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EGR",
+      "component": "B621",
+      "title": "B621 — Перепад давления EGR",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Расчёт расхода EGR. Труба EGR спереди двигателя.",
+      "symptoms": [
+        "Ограничение мощности или ошибка рециркуляции."
+      ],
+      "diagnostic_check": "Сравнить статус B621 с B608/B617 и запросом EGR. На холодном моторе визуально проверить доступные соединения. Не путать с датчиком перепада DPF и не отключать EGR.",
+      "characteristics": {
+        "principle": "Дифференциальный",
+        "reference_values": "Два канала давления; передаточная характеристика не установлена.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b621.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 156,
+        "pdf_page": 159,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=159",
+        "locator": "GF14.20-W-1004H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b622",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "component": "B622",
+      "title": "B622 — Давление в топливной рампе",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Фактическое давление рампы. Передний конец рампы.",
+      "symptoms": [
+        "Трудный пуск, расхождение заданного и измеренного давления."
+      ],
+      "diagnostic_check": "Сохранить DTC, сравнить запрос и факт штатным сканером; оценить наличие ошибок низкого контура B638. Не ослаблять трубки Common Rail и не проверять утечку рукой. Высокое давление — только сервис по WIS.",
+      "characteristics": {
+        "principle": "Мембранный",
+        "reference_values": "Питание электроники 5 В DC; пины и пороги не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b622.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 157,
+        "pdf_page": 160,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=160",
+        "locator": "GF07.04-W-6253H",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-b638",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "component": "B638",
+      "title": "B638 — Давление в модуле фильтра",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011",
+      "summary": "Контроль состояния фильтра. Модуль фильтра слева.",
+      "symptoms": [
+        "Жалоба на подачу топлива или ограничение мощности."
+      ],
+      "diagnostic_check": "Проверить историю обслуживания и данные B638 вместе с B602/B622; наличие кода не доказывает засорение. Осмотр соединений только по процедуре на остановленном моторе.",
+      "characteristics": {
+        "principle": "Датчик давления",
+        "reference_values": "Порог замены и электрические значения не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "illustration": "b638.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 159,
+        "pdf_page": 162,
+        "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Mercedes-Benz-Engine-OM-471-PDF-manual.pdf#page=162",
+        "locator": "Описание компонента, стр. 159",
+        "evidence": "extracted OEM text; page image unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}

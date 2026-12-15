@@ -1,0 +1,487 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-OM471-THERMAL-20261215",
+  "cards": [
+    {
+      "id": "mb-963-om471-thermal-coolant-pump",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Охлаждение",
+      "title": "Регулируемая помпа охлаждения M7T",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; только M7T",
+      "location": "Передняя левая часть двигателя",
+      "summary": "MCM изменяет производительность через управляемую вязкостную муфту.",
+      "symptoms": [
+        "Перегрев либо несогласованные обороты помпы."
+      ],
+      "diagnostic_check": "При перегреве остановить двигатель. На холодном моторе проверить уровень, следы утечки и состояние привода; сопоставить запрос помпы с B640. Не приближаться к вращающемуся приводу.",
+      "characteristics": {
+        "reference_values": "M7T; численные нормы оборотов не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b606",
+        "mb-963-om471-b607"
+      ],
+      "illustration": "coolant-pump.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 160,
+        "indexed_page": 163,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=163",
+        "additional_url": null,
+        "locator": "GF20.00-W-4000H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-b640",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Охлаждение",
+      "title": "B640 — датчик оборотов помпы",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; только M7T",
+      "location": "В составе регулируемой помпы",
+      "summary": "Обратная связь о скорости вращения по сигнальному кольцу.",
+      "symptoms": [
+        "Нет достоверного значения скорости помпы."
+      ],
+      "diagnostic_check": "Сохранить DTC MCM и сопоставить фактическую скорость с командой, если параметр доступен. Проверить разъём на остановленном моторе; не применять неподтверждённую распиновку.",
+      "characteristics": {
+        "reference_values": "M7T; форма сигнала и зазор неизвестны.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "b640.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 160,
+        "indexed_page": 163,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=163",
+        "additional_url": null,
+        "locator": "GF20.00-W-4000H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-y631",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Охлаждение",
+      "title": "Y631 — управление помпой ОЖ",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; только M7T",
+      "location": "В узле регулируемой помпы",
+      "summary": "Соленоид управляет вязкостной муфтой помпы по запросу MCM.",
+      "symptoms": [
+        "Команда изменяется, а скорость помпы не соответствует запросу."
+      ],
+      "diagnostic_check": "Проверить связанные DTC и параметры B640; исключить неисправность обратной связи и привода. Не подавать напряжение напрямую.",
+      "characteristics": {
+        "reference_values": "M7T; управление PWM описано на стр. 87 (HTML 90); частота и пины не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "y631.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 160,
+        "indexed_page": 163,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=163",
+        "additional_url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=90",
+        "locator": "GF20.00-W-4000H; функция стр. 87",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-fan-clutch",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Охлаждение",
+      "title": "Электромагнитная муфта вентилятора",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "Между двигателем и крыльчаткой вентилятора",
+      "summary": "Меняет скорость вентилятора по запросу управления двигателем.",
+      "symptoms": [
+        "Вентилятор постоянно шумит либо охлаждения недостаточно."
+      ],
+      "diagnostic_check": "Сравнить запрос охлаждения и диагностические параметры. Проверить загрязнение радиатора и внешний разъём только при безопасно остановленном двигателе. Не останавливать крыльчатку вручную.",
+      "characteristics": {
+        "reference_values": "Исполнение муфты уточнить по VIN; нормы оборотов не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "fan-clutch.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 174,
+        "indexed_page": 177,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=177",
+        "additional_url": null,
+        "locator": "GF20.40-W-2002H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-y621",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "EGR",
+      "title": "Y621 — исполнительный механизм EGR",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "В узле регулирования рециркуляции выхлопа",
+      "summary": "Изменяет положение заслонки, регулируя долю выхлопа в контуре EGR.",
+      "symptoms": [
+        "Ошибка положения EGR или ограничение мощности."
+      ],
+      "diagnostic_check": "Сопоставить заданное и фактическое положение с B621 и условиями работы. Осмотр доступных соединений после остывания; не блокировать EGR.",
+      "characteristics": {
+        "reference_values": "Ход, пины и адаптация требуют точного WIS.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b621"
+      ],
+      "illustration": "y621.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 176,
+        "indexed_page": 179,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=179",
+        "additional_url": null,
+        "locator": "GF14.20-W-4007H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-oil-separator",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Смазка",
+      "title": "Маслоотделитель вентиляции картера",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "Справа на двигателе, под турбиной",
+      "summary": "Центробежное отделение масла от картерных газов с возвратом масла в поддон.",
+      "symptoms": [
+        "Повышенный расход масла или подозрение на нарушение вентиляции."
+      ],
+      "diagnostic_check": "Проверить уровень, внешние утечки и состояние доступных шлангов на холодном моторе. Измерять давление картера только по процедуре изготовителя. Не перекрывать вентиляцию.",
+      "characteristics": {
+        "reference_values": "В описанной конструкции центрифуга приводится маслом; до 8000 об/мин — конструктивная характеристика, не тестовый допуск.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "oil-separator.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 183,
+        "indexed_page": 186,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=186",
+        "additional_url": null,
+        "locator": "GF01.20-W-2010H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-oil-pump",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Смазка",
+      "title": "Масляный насос",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "В поддоне у выходной стороны двигателя",
+      "summary": "Подаёт масло к точкам смазки, в насосе предусмотрено регулирование давления.",
+      "symptoms": [
+        "Предупреждение о низком давлении масла."
+      ],
+      "diagnostic_check": "Безопасно остановить двигатель. Проверить уровень по руководству; при необходимости независимая проверка давления специалистом. Не заменять насос до исключения датчика, утечек и других причин.",
+      "characteristics": {
+        "reference_values": "Точные нормы давления и зазоры не установлены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b604"
+      ],
+      "illustration": "oil-pump.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 189,
+        "indexed_page": 192,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=192",
+        "additional_url": null,
+        "locator": "GF18.10-W-4000H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-oil-coolant-module",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Смазка / охлаждение",
+      "title": "Модуль масло/охлаждающая жидкость",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "Левая сторона двигателя",
+      "summary": "Объединяет узлы фильтрации, теплообмена, регулирования температур и помпу.",
+      "symptoms": [
+        "Утечка в зоне модуля или температурные жалобы."
+      ],
+      "diagnostic_check": "На холодном моторе определить источник утечки и проверить состояние жидкостей. Не считать смешивание жидкостей доказательством отказа теплообменника без проверки иных причин.",
+      "characteristics": {
+        "reference_values": "Артикул модуля зависит от исполнения.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "oil-coolant-module.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 191,
+        "indexed_page": 194,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=194",
+        "additional_url": null,
+        "locator": "GF18.20-W-4100H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-oil-thermostat",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Смазка",
+      "title": "Масляный термостат",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "Внутри модуля масло/ОЖ слева",
+      "summary": "Переключает поток масла с обхода на теплообменник при нагреве.",
+      "symptoms": [
+        "Нестабильная температура масла."
+      ],
+      "diagnostic_check": "Сопоставить данные температуры масла и ОЖ при штатных условиях, осмотреть модуль. Не разбирать горячую систему; сверить точный термостат по VIN.",
+      "characteristics": {
+        "reference_values": "115 °C — описанная в редакции 2011 точка закрытия обхода; не универсальная норма диагностики.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "oil-thermostat.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 193,
+        "indexed_page": 196,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=196",
+        "additional_url": null,
+        "locator": "GF18.30-W-2020H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-heat-exchanger",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Смазка / охлаждение",
+      "title": "Масляно-водяной теплообменник",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "В модуле масло/ОЖ на левой стороне",
+      "summary": "Передаёт тепло от масла охлаждающей жидкости.",
+      "symptoms": [
+        "Масло перегревается или есть признаки смешивания жидкостей."
+      ],
+      "diagnostic_check": "Проверить уровни и внешний вид жидкостей после остывания; при загрязнении провести дифференциальную диагностику, испытания герметичности по WIS. Не продолжать работу с критическим предупреждением.",
+      "characteristics": {
+        "reference_values": "Давления испытания и артикул не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "heat-exchanger.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 194,
+        "indexed_page": 197,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=197",
+        "additional_url": null,
+        "locator": "GF20.00-W-4003H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-coolant-thermostat",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Охлаждение",
+      "title": "Термостат охлаждающей жидкости",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "Слева на модуле масло/ОЖ",
+      "summary": "Регулирует поток через радиатор и обходной контур.",
+      "symptoms": [
+        "Длительный прогрев либо перегрев."
+      ],
+      "diagnostic_check": "Сравнить B606/B607 при нормальных условиях прогрева, проверить уровень на холодном моторе. Не открывать горячую систему и не диагностировать термостат по одному показанию.",
+      "characteristics": {
+        "reference_values": "Около 87–95 °C — диапазон регулирования температуры ОЖ на входе для описанного исполнения; не порог аварии.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b606",
+        "mb-963-om471-b607"
+      ],
+      "illustration": "coolant-thermostat.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 195,
+        "indexed_page": 198,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=198",
+        "additional_url": null,
+        "locator": "GF20.10-W-3162H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-turbo",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Наддув",
+      "title": "Турбокомпрессор",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; показано исполнение M5Z",
+      "location": "Справа под охладителем EGR (показан M5Z)",
+      "summary": "Турбина приводит компрессор через общий вал, подшипники смазываются моторным маслом.",
+      "symptoms": [
+        "Недостаточный наддув, шум или расход масла."
+      ],
+      "diagnostic_check": "Сохранить DTC и заданный/фактический наддув; проверить доступный впуск на остывшем моторе, исключить утечки и ошибки датчиков. Не вращать турбину сжатым воздухом и не касаться ротора при работающем двигателе.",
+      "characteristics": {
+        "reference_values": "Изображён M5Z; не переносить конструкцию на поздние OM471. Нормы скорости и люфта не подтверждены.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b608",
+        "mb-963-om471-b610"
+      ],
+      "illustration": "turbo.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 186,
+        "indexed_page": 189,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=189",
+        "additional_url": null,
+        "locator": "GF09.40-W-4010H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-thermal-engine-brake",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Моторный тормоз",
+      "title": "Y624/Y625 — клапаны моторного тормоза",
+      "applicability": "Actros 963, OM471.9, редакция 09/2011; подтверждать установленный вариант по VIN",
+      "location": "Передняя и задняя опоры коромысел в корпусе распредвалов",
+      "summary": "Управляют подачей масла к гидроэлементам моторного тормоза двух ступеней.",
+      "symptoms": [
+        "Не включается одна ступень торможения двигателем."
+      ],
+      "diagnostic_check": "Сохранить DTC и сравнить статусы ступеней, запросы и условия блокировки. Не устраивать дорожные эксперименты; активные проверки и механическая диагностика по WIS.",
+      "characteristics": {
+        "reference_values": "Y624: цилиндры 1 и 3; Y625: 4–6 по указанной редакции. Вариант моторного тормоза проверять отдельно.",
+        "part_number": null,
+        "pinout": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "engine-brake.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 178,
+        "indexed_page": 181,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=181",
+        "additional_url": null,
+        "locator": "GF14.15-W-3000H",
+        "evidence": "OEM text via HTML page or table of contents; image not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}

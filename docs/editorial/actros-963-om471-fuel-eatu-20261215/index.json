@@ -1,0 +1,449 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-OM471-FUEL-EATU-20261215",
+  "cards": [
+    {
+      "id": "mb-963-om471-fuel-eatu-injectors",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "title": "Y608–Y613 — форсунки X-Pulse",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; ранняя топливная система, не переносить автоматически на последующие поколения",
+      "location": "ГБЦ, между клапанами соответствующего цилиндра",
+      "summary": "MCM управляет впрыском; Y608 соответствует цилиндру 1, Y613 — цилиндру 6. В форсунке есть усилитель давления.",
+      "symptoms": [
+        "Неровная работа, пропуски или ошибки управления впрыском."
+      ],
+      "diagnostic_check": "Сохранить DTC и параметры коррекции по цилиндрам; сопоставить с компрессией и питанием по штатной диагностике. Код не доказывает механический отказ. Не разъединять трубки высокого давления.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": "В документе для описанной версии указано до 2100 бар впрыска (стр.100, не давление рампы и не критерий теста)."
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b622"
+      ],
+      "illustration": "injectors.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 170,
+        "indexed_page": 173,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=173",
+        "locator": "GF07.03-W-6120H",
+        "additional_url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=103",
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-y642",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "title": "Y642 — клапан дозирования подачи ТНВД",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; ранняя топливная система, не переносить автоматически на последующие поколения",
+      "location": "Входной тракт насоса высокого давления",
+      "summary": "Регулирует объём топлива, поступающего в ТНВД, по командам MCM.",
+      "symptoms": [
+        "Фактическое давление не следует за заданным."
+      ],
+      "diagnostic_check": "Сравнить запрос давления, измерение B622 и данные низкого контура B638. Проверить ошибки цепи Y642. Не подавать питание напрямую и не менять клапан только по отклонению давления.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b622",
+        "mb-963-om471-b638"
+      ],
+      "illustration": "y642.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 100,
+        "indexed_page": 103,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=103",
+        "locator": "GF47.00-W-3013H",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-hp-pump",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "title": "ТНВД Common Rail",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; ранняя топливная система, не переносить автоматически на последующие поколения",
+      "location": "Между дозированием Y642 и рампой; физическое место уточнить",
+      "summary": "Сжимает топливо и подаёт его в аккумулятор высокого давления по двум трубкам в описанном варианте.",
+      "symptoms": [
+        "Долгий запуск или недостаточное давление под нагрузкой."
+      ],
+      "diagnostic_check": "Сначала исключить проблемы подачи, питания и неверный сигнал B622. Испытания производительности только по заводской процедуре в оборудованном сервисе. Не ослаблять трубки при работающем двигателе.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b622"
+      ],
+      "illustration": "hp-pump.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 100,
+        "indexed_page": 103,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=103",
+        "locator": "GF47.00-W-3013H",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-rail",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "title": "Топливная рампа Common Rail",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; ранняя топливная система, не переносить автоматически на последующие поколения",
+      "location": "Между ТНВД и форсунками",
+      "summary": "Аккумулирует топливо под высоким давлением; давление контролирует B622.",
+      "symptoms": [
+        "Нестабильное давление в системе или затруднённый запуск."
+      ],
+      "diagnostic_check": "Сохранить измерение B622 и запрос MCM в условиях жалобы; проверить другие ошибки подачи. Не проверять утечку рукой и не открывать контур самостоятельно.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": "В источнике описано около 900 бар в рампе; это иллюстрация работы системы, не целевое давление при запуске или диагностический допуск."
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b622"
+      ],
+      "illustration": "rail.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 100,
+        "indexed_page": 103,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=103",
+        "locator": "GF47.00-W-3013H",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-rail-limiter",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Топливная система",
+      "title": "Механический ограничитель давления рампы",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; ранняя топливная система, не переносить автоматически на последующие поколения",
+      "location": "На стороне рампы с возвратом в низкий контур",
+      "summary": "Сбрасывает избыток топлива в обратный контур при превышении допустимого давления.",
+      "symptoms": [
+        "Недостаточное давление, подозрение на сброс в обратку."
+      ],
+      "diagnostic_check": "Проверить историю событий высокого давления и показания B622. Различать неисправность клапана, насоса и форсунок с помощью предусмотренных производителем испытаний. Не заглушать возврат.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [
+        "mb-963-om471-b622"
+      ],
+      "illustration": "rail-limiter.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 100,
+        "indexed_page": 103,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=103",
+        "locator": "GF47.00-W-3013H",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-dpf-fuel-meter",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Очистка выхлопа",
+      "title": "Y628/Y629 — дозатор дизтоплива регенерации DPF",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; только описанная архитектура M5Z Euro VI",
+      "location": "Отдельный контур подачи дизтоплива к форсунке регенерации",
+      "summary": "Y628 дозирует дизельное топливо, Y629 отвечает за отсечение; расчёт учитывает данные давления.",
+      "symptoms": [
+        "Регенерация не завершается или есть ошибки подачи топлива регенерации."
+      ],
+      "diagnostic_check": "Проверить DTC и статусы запроса регенерации, давления B625/B626 и температур. Не включать принудительную регенерацию при утечке, неизвестном состоянии DPF или рядом с горючими материалами.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "dpf-fuel-meter.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 158,
+        "indexed_page": 161,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=161",
+        "locator": "Diesel fuel metering device",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-adblue-module",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Очистка выхлопа",
+      "title": "A58 — насосный модуль AdBlue / SCR",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; только описанная архитектура M5Z Euro VI",
+      "location": "Модуль между баком и A67; место на раме зависит от исполнения",
+      "summary": "A58 рассчитывает дозирование; модуль фильтрует и подаёт реагент к A67.",
+      "symptoms": [
+        "Недоступно дозирование или ошибки модуля SCR."
+      ],
+      "diagnostic_check": "Проверить доступность A58/ACM, уровень реагента, сообщения о замерзании и историю обслуживания фильтра. Осмотреть доступные соединения после остывания.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "adblue-module.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 115,
+        "indexed_page": 118,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=118",
+        "locator": "Pump module, component description",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-m25",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Очистка выхлопа",
+      "title": "M25 — насос подачи SCR",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; только описанная архитектура M5Z Euro VI",
+      "location": "В насосном модуле SCR",
+      "summary": "Создаёт подачу реагента к дозатору. Отдельно от насоса дизельного топлива.",
+      "symptoms": [
+        "Ошибка создания давления AdBlue."
+      ],
+      "diagnostic_check": "Сопоставить команду и фактическое давление в диагностике, условия температуры и уровень реагента. Проверить связанные DTC; не подавать питание напрямую.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "m25.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 115,
+        "indexed_page": 118,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=118",
+        "locator": "Pump module, component description",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-a67",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Очистка выхлопа",
+      "title": "A67 — дозатор AdBlue",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; только описанная архитектура M5Z Euro VI",
+      "location": "На блоке очистки выхлопа в показанном исполнении",
+      "summary": "Вводит реагент в выпускной тракт перед каталитической нейтрализацией; имеет подачу и возврат.",
+      "symptoms": [
+        "Ошибка дозирования или недостаточная эффективность SCR."
+      ],
+      "diagnostic_check": "Проверить ошибки A58/ACM, давление подачи и доступные статусы дозирования. На холодной системе осмотреть внешние следы кристаллизации. Не выполнять распыление вне штатного тестового оборудования.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "a67.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 121,
+        "indexed_page": 124,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=124",
+        "locator": "AdBlue metering device, component description",
+        "additional_url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-engine-om-471/repair-manual-pdf-english/page-124.html",
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-a70",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Очистка выхлопа",
+      "title": "A70 / A70 b1 — NOx на входе EATU",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; только описанная архитектура M5Z Euro VI",
+      "location": "На входной стороне блока очистки; положение контроллера уточнить",
+      "summary": "Измеряет содержание NOx до очистки; A70 b1 — измерительный элемент входного датчика.",
+      "symptoms": [
+        "Некорректные данные NOx или ошибки связи."
+      ],
+      "diagnostic_check": "Проверить статус готовности и DTC, сравнить с выходным измерением при условиях, допускающих оценку SCR. Не считать разницу доказательством отказа без проверки дозирования и температуры.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "a70.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 123,
+        "indexed_page": 126,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=126",
+        "locator": "EATU input NOx sensor, component description",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-doc",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Очистка выхлопа",
+      "title": "DOC — окислительный катализатор",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; только описанная архитектура M5Z Euro VI",
+      "location": "В составе EATU перед DPF в описанном M5Z",
+      "summary": "Окисляет углеводороды и CO; участвует в тепловом процессе регенерации.",
+      "symptoms": [
+        "Не достигаются условия регенерации или ошибки температур."
+      ],
+      "diagnostic_check": "Проверить данные температуры, давление выпуска и подачу топлива регенерации по штатному сканеру. Не разбирать горячий блок и не заменять DOC только по жалобе на DPF.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "doc.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 208,
+        "indexed_page": 211,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=211",
+        "locator": "GF49.10-W-3006H",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-om471-fuel-eatu-dpf",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "engine": "OM471.9",
+      "system": "Очистка выхлопа",
+      "title": "DPF — сажевый фильтр",
+      "applicability": "Actros 963, OM471.9, конфигурация руководства 09/2011; только описанная архитектура M5Z Euro VI",
+      "location": "В составе EATU после DOC в описанном M5Z",
+      "summary": "Улавливает частицы; сажа уменьшается регенерацией, накопление золы требует отдельного обслуживания.",
+      "symptoms": [
+        "Сообщение о заполнении фильтра или ограничение мощности."
+      ],
+      "diagnostic_check": "Сохранить расчётную загрузку, температурные параметры, данные давления и причины запрета регенерации. Не считать любое повышение давления засорением и не запускать регенерацию без проверки условий безопасности.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null
+      },
+      "related_editorial_ids": [],
+      "illustration": "dpf.svg",
+      "source": {
+        "title": "Daimler AG, Introduction of engine OM 471 and exhaust aftertreatment, 09/2011",
+        "printed_page": 208,
+        "indexed_page": 211,
+        "url": "https://www.manualslib.com/manual/1540844/Mercedes-Benz-Om-471.html?page=211",
+        "locator": "GF49.10-W-3006H (контекст DOC/DPF)",
+        "additional_url": null,
+        "evidence": "OEM text via HTML index; PDF screenshot unavailable",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}

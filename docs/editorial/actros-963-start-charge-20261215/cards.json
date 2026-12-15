@@ -1,0 +1,556 @@
+[
+  {
+    "id": "actros-963-start-charge-g1",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Ранний Actros BM963 по описанию 09/2011, только совпадающая архитектура и опции; не переносить автоматически на Single SAM/MP5."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "G1 — подбор комплекта АКБ",
+    "summary": "Недостаточная пусковая ёмкость или неправильный подбор батарей.",
+    "checks": "Сверить маркировку обеих батарей и код опции. Проверять каждую отдельно по методике производителя; не суммировать А·ч последовательной пары. Размещение батарей уже описано в #1772/#1773.",
+    "parameters": [
+      {
+        "label": "Напряжение одной батареи",
+        "value": 12,
+        "unit": "В",
+        "condition": "Ранняя стандартная и E1C"
+      },
+      {
+        "label": "Ёмкость одной батареи",
+        "value": 170,
+        "unit": "А·ч",
+        "condition": "Стандартная комплектация 09/2011"
+      },
+      {
+        "label": "Ёмкость одной батареи",
+        "value": 220,
+        "unit": "А·ч",
+        "condition": "Опция E1C"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "battery.svg",
+      "kind": "functional",
+      "oem_photo_reviewed": false,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "Daimler Introduction of the New Truck Generation, Actros 963, 09/2011",
+        "locator": "103–104",
+        "url": "https://pdfcoffee.com/actros-model-963-pdf-free.html",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-ibs-lin",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Ранний Actros BM963 по описанию 09/2011, только совпадающая архитектура и опции; не переносить автоматически на Single SAM/MP5. Раздельный SCA A7."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "G1a — передача данных заряда по LIN 2",
+    "summary": "На дисплее отсутствует или неверно отображается заряд.",
+    "checks": "Сопоставить ошибки связи G1a/A7 и измеренные данные АКБ. Датчик на отрицательной клемме измеряет напряжение, температуру и ток; проверить настройки ёмкости A1/A7. Не замыкать LIN и не подменять датчик перемычкой.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "lin.svg",
+      "kind": "functional",
+      "oem_photo_reviewed": false,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "Daimler Electronic systems 09/2011",
+        "locator": "GF54.10-W-0007-01H, GF54.10-W-2100H; 158–159, 447",
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "editorial_only": true
+      },
+      {
+        "document": "Daimler Introduction of the New Truck Generation, Actros 963, 09/2011",
+        "locator": "103–104",
+        "url": "https://pdfcoffee.com/actros-model-963-pdf-free.html",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-load-shed",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Ранний Actros BM963 по описанию 09/2011, только совпадающая архитектура и опции; не переносить автоматически на Single SAM/MP5. SCA A7."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "Энергоменеджмент — отключение потребителей",
+    "summary": "Самопроизвольно отключаются радио и вентилятор кабины.",
+    "checks": "Проверить заряд, зарядку и сообщения панели; отключение комфортных нагрузок может быть штатным, а не отказом потребителя. Не обходить защиту. Порог зависит от параметрирования.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "shed.svg",
+      "kind": "functional",
+      "oem_photo_reviewed": false,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "Daimler Introduction of the New Truck Generation, Actros 963, 09/2011",
+        "locator": "103–104",
+        "url": "https://pdfcoffee.com/actros-model-963-pdf-free.html",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-beso",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Ранний Actros BM963 по описанию 09/2011, только совпадающая архитектура и опции; не переносить автоматически на Single SAM/MP5. Только подтверждённое оснащение E5T/E5U/E5V/E5X/E5Z/E9D/E9E; C7T разделяет компоновки."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "A33 BESO — варианты расположения",
+    "summary": "После отключения сети часть цепей обесточена.",
+    "checks": "Сверить комплектацию ADR и состояние отключения. На стандартной корме искать ниже АКБ перед ресиверами; при C7T — внутри левого лонжерона над задней осью. Не обходить аварийное отключение; отдельное питание тахографа не означает, что вся сеть обесточена.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "beso.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": false,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "Daimler Electronic systems 09/2011",
+        "locator": "GF54.25-W-6000H, 362–363",
+        "url": "https://device.report/m/86d4f8b260540b0f2ba008a7fb06888c930b41cac8d709826d271a0523d21a15",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-s600",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9; сверить двигатель, оборудование и редакцию WIS по VIN. Не переносить на OM936/460. Фото источника: OM471.9 M5Z."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "S600 — сервисная кнопка двигателя",
+    "summary": "Не разрешён пуск с сервисной кнопки.",
+    "checks": "Ориентир — слева по ходу движения рядом с топливным фильтром на корпусе наддувочного воздуха. Проверить состояние разрешений CPC/MCM и ошибки; пуск блокируется при включённой передаче. Не использовать кнопку для обхода блокировок и не запускать двигатель рядом с работающим человеком.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "s600.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": true,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS GF07.00-W-4010H, 24.01.2019",
+        "locator": "W07.16-1070-82",
+        "url": "https://emdi.app/en-us/documents/gf0700w4010h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-m1",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9; сверить двигатель, оборудование и редакцию WIS по VIN. Не переносить на OM936/460."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "M1 — стартер и его крепление",
+    "summary": "Стартер не проворачивает двигатель или шумит.",
+    "checks": "При выключенном двигателе и безопасно изолированной сети проверить доступные кабели и крепление. M1 находится на картере привода ГРМ; детали доступа зависят от исполнения. Износ шестерни и венца проверять по заводской процедуре.",
+    "parameters": [
+      {
+        "label": "Гайка крепления стартера",
+        "value": 60,
+        "unit": "Н·м",
+        "condition": "BA15.30-N-1001-01Q; точное соединение"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "starter.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": true,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS AR15.30-W-7100H, 14.12.2018",
+        "locator": "W15.30-1081-08; BA15.30-N-1001/1002/1003/1004-01Q",
+        "url": "https://emdi.app/en/documents/ar1530w7100h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-m1-30",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9; сверить двигатель, оборудование и редакцию WIS по VIN. Не переносить на OM936/460."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "M1 — силовые выводы клеммы 30",
+    "summary": "Нагрев или плохой контакт силового соединения стартера.",
+    "checks": "Клемма 30 относится к силовым кабелям тягового реле. Перед касанием изолировать питание по WIS; не проверять искрой. Различать резьбы M10 и M12, не использовать один момент для обеих.",
+    "parameters": [
+      {
+        "label": "Гайка клеммы 30, M12",
+        "value": 30,
+        "unit": "Н·м",
+        "condition": "BA15.30-N-1002-01Q"
+      },
+      {
+        "label": "Гайка клеммы 30, M10",
+        "value": 18,
+        "unit": "Н·м",
+        "condition": "BA15.30-N-1002-01Q"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "starter.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": true,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS AR15.30-W-7100H, 14.12.2018",
+        "locator": "W15.30-1081-08; BA15.30-N-1001/1002/1003/1004-01Q",
+        "url": "https://emdi.app/en/documents/ar1530w7100h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-m1-50",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9; сверить двигатель, оборудование и редакцию WIS по VIN. Не переносить на OM936/460."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "M1 — цепь 50 переднего реле стартера",
+    "summary": "Нет команды на включение стартера.",
+    "checks": "Проверить ошибки и разрешение пуска, затем состояние соединения 50 по схеме VIN. Не подавать питание на вывод 50 напрямую и не замыкать силовые контакты.",
+    "parameters": [
+      {
+        "label": "Гайка линии 50",
+        "value": 4,
+        "unit": "Н·м",
+        "condition": "BA15.30-N-1003-01Q; переднее реле стартера"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "starter.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": true,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS AR15.30-W-7100H, 14.12.2018",
+        "locator": "W15.30-1081-08; BA15.30-N-1001/1002/1003/1004-01Q",
+        "url": "https://emdi.app/en/documents/ar1530w7100h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-m1-31",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9; сверить двигатель, оборудование и редакцию WIS по VIN. Не переносить на OM936/460."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "M1 — соединение массы 31 на картере",
+    "summary": "Слабая прокрутка и нагрев массовой цепи.",
+    "checks": "Проверить состояние массового провода, соединение на картере и падение напряжения по методике производителя. Не использовать момент для других точек массы автомобиля.",
+    "parameters": [
+      {
+        "label": "Гайка массового провода M12",
+        "value": 30,
+        "unit": "Н·м",
+        "condition": "BA15.30-N-1004-01Q; картер/корпус ГРМ"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "starter.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": true,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS AR15.30-W-7100H, 14.12.2018",
+        "locator": "W15.30-1081-08; BA15.30-N-1001/1002/1003/1004-01Q",
+        "url": "https://emdi.app/en/documents/ar1530w7100h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-g2",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9; сверить двигатель, оборудование и редакцию WIS по VIN. Не переносить на OM936/460. E1N/E1M сверить по шильдику; фото Remy, другие формы не переносить."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "G2 — генератор и варианты мощности",
+    "summary": "Недостаточная зарядка или неправильный генератор после замены.",
+    "checks": "Ориентиры: приводной ремень, кронштейн и шкив под зоной патрубка наддувочного воздуха. Осмотреть ремень на остановленном моторе, крепления и маркировку; номинальный ток не является ожидаемым током на холостом ходу.",
+    "parameters": [
+      {
+        "label": "Номинал E1N",
+        "value": 28,
+        "unit": "В",
+        "condition": "100 А; AR15.40-W-0010H"
+      },
+      {
+        "label": "Номинальный ток E1N",
+        "value": 100,
+        "unit": "А",
+        "condition": "Генератор 28 В"
+      },
+      {
+        "label": "Номинал E1M",
+        "value": 28,
+        "unit": "В",
+        "condition": "150 А; AR15.40-W-0010H"
+      },
+      {
+        "label": "Номинальный ток E1M",
+        "value": 150,
+        "unit": "А",
+        "condition": "Генератор 28 В"
+      },
+      {
+        "label": "Болт генератора к кронштейну",
+        "value": 40,
+        "unit": "Н·м",
+        "condition": "BA15.40-N-1001-01T; OM470.9/471.9/473.9"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "alternator.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": true,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS AR15.40-W-5032H, 26.06.2020",
+        "locator": "W15.40-1129-09, W15.40-1099-12; BA15.40-N-1001/1004/1005-01T",
+        "url": "https://emdi.app/en/documents/ar1540w5032h",
+        "editorial_only": true
+      },
+      {
+        "document": "WIS AR15.40-W-0010H, 17.01.2019",
+        "locator": "BE15.40-N-1001-01C",
+        "url": "https://emdi.app/en/documents/ar1540w0010h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-regulator",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9/936.9, E1N или E1M; только условия AR15.40-W-0010H."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "G2 — контроль напряжения регулятора",
+    "summary": "Зарядка нестабильна или напряжение ниже ожидаемого.",
+    "checks": "Сначала проверить АКБ, соединения и ремень. Измерение выполнить по заводской методике с подходящим тестовым кабелем; мотор и кабина в безопасном положении. Не применять значение без нагрузки как норматив при любой нагрузке. Неопознанные символы сравнения в остальных строках таблицы не перенесены.",
+    "parameters": [
+      {
+        "label": "Напряжение регулятора",
+        "value": "28,0–28,6",
+        "unit": "В",
+        "condition": "1500 об/мин двигателя, потребители выключены, BE15.40-N-1001-01C"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "regulator.svg",
+      "kind": "functional",
+      "oem_photo_reviewed": false,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS AR15.40-W-0010H, 17.01.2019",
+        "locator": "BE15.40-N-1001-01C",
+        "url": "https://emdi.app/en/documents/ar1540w0010h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "actros-963-start-charge-g2-power",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "BM963, OM470.9/471.9/473.9; сверить двигатель, оборудование и редакцию WIS по VIN. Не переносить на OM936/460."
+    },
+    "system": "Электрооборудование / пуск и зарядка",
+    "title": "G2 — B+ и масса генератора",
+    "summary": "Нагрев вывода B+, нестабильная зарядка.",
+    "checks": "На обесточенной системе идентифицировать силовую клемму B+ и отдельный провод массы; не путать с управляющим разъёмом. Осмотреть соединения и выполнить проверку падения напряжения по VIN. Не отсоединять батарею при работающем двигателе.",
+    "parameters": [
+      {
+        "label": "Гайка B+ M8",
+        "value": 15,
+        "unit": "Н·м",
+        "condition": "BA15.40-N-1004-01T"
+      },
+      {
+        "label": "Болт массы M6",
+        "value": 6,
+        "unit": "Н·м",
+        "condition": "BA15.40-N-1005-01T"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "alternator.svg",
+      "kind": "orientation",
+      "oem_photo_reviewed": true,
+      "physical_geometry_verified": false
+    },
+    "sources": [
+      {
+        "document": "WIS AR15.40-W-5032H, 26.06.2020",
+        "locator": "W15.40-1129-09, W15.40-1099-12; BA15.40-N-1001/1004/1005-01T",
+        "url": "https://emdi.app/en/documents/ar1540w5032h",
+        "editorial_only": true
+      },
+      {
+        "document": "WIS AR15.40-W-0010H, 17.01.2019",
+        "locator": "BE15.40-N-1001-01C",
+        "url": "https://emdi.app/en/documents/ar1540w0010h",
+        "editorial_only": true
+      }
+    ],
+    "code": null
+  }
+]

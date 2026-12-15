@@ -1,0 +1,569 @@
+[
+  {
+    "id": "actros-963-relay-2014-gm-15",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "GM — питание усилителя, клемма 15",
+    "module": "GM",
+    "assignments": [
+      "SCA: K1, K3, K5",
+      "Single SAM: K4, K5, K7"
+    ],
+    "symptom": "Не работает усилитель при включенном зажигании.",
+    "checks": "Проверить наличие соответствующей комплектации, питание и ошибки; по схеме VIN установить конкретную ветвь из нескольких реле. Номер одного реле по симптому не определять.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-15.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-gm-dplus",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "GM — питание усилителя, D+",
+    "module": "GM",
+    "assignments": [
+      "SCA: K2",
+      "Single SAM: K2"
+    ],
+    "symptom": "Нет питания зависимого от D+ потребителя.",
+    "checks": "Проверить состояние зарядки и наличие управляющего сигнала согласно схеме; не подавать напряжение на линию D+ принудительно.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-dplus.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-gm-transmission",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "GM — охлаждение масла КПП",
+    "module": "GM",
+    "assignments": [
+      "SCA: K4",
+      "Single SAM: K3"
+    ],
+    "symptom": "Нарушена работа охлаждения КПП.",
+    "checks": "Считать ошибки КПП, проверить температуру и наличие соответствующей системы охлаждения. При перегреве прекратить нагрузку; проверить реле и цепь по VIN.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-transmission.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-gm-trailer-stop",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "GM — стоп-сигналы прицепа",
+    "module": "GM",
+    "assignments": [
+      "SCA: K6",
+      "Single SAM: K6"
+    ],
+    "symptom": "Не работают стоп-сигналы прицепа.",
+    "checks": "Проверить стоп-сигналы тягача и прицепа на стоянке; проверить защиту соответствующего исполнения (ссылка на предыдущую карточку). Не выезжать до восстановления сигналов.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-trailer-stop.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-gm-bistable",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "GM — бистабильные реле",
+    "module": "GM",
+    "assignments": [
+      "SCA: K7, K8",
+      "Single SAM: K8, K9"
+    ],
+    "symptom": "Неисправность коммутируемой цепи; конкретная нагрузка в таблице не названа.",
+    "checks": "Уточнить назначение каждого реле по электросхеме VIN. Не считать реле обычным моностабильным и не перемыкать контакты.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-bistable.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a32-screen",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A32 — обогрев ветрового стекла",
+    "module": "A32",
+    "assignments": [
+      "K1, K2"
+    ],
+    "symptom": "Не включается обогрев стекла или работает частично.",
+    "checks": "При наличии штатного обогрева проверить защиту A1 F7/F8 по 25 А, отдельно каждую документированную позицию; соответствие конкретной половине стекла не установлено.",
+    "parameters": [
+      {
+        "label": "Предохранители A1 F7 и F8",
+        "value": 25,
+        "unit": "А каждый",
+        "condition": "Только при документированной комплектации обогрева ветрового стекла; не номинал контактов реле."
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a32-screen.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387–388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a32-headlamp",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A32 — дополнительные фары, 56a",
+    "module": "A32",
+    "assignments": [
+      "K3"
+    ],
+    "symptom": "Не включается дополнительный дальний свет.",
+    "checks": "Проверить штатную комплектацию и условия включения дальнего света; проверить цепь по VIN. Не смешивать с реле A31 K8 для клеммы 58.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a32-headlamp.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-work",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — рабочее освещение / сменная платформа",
+    "module": "A31",
+    "assignments": [
+      "K1"
+    ],
+    "symptom": "Не включается рабочее освещение при соответствующей комплектации.",
+    "checks": "Проверить установленные потребители и выключатели, наличие питания по схеме; не считать реле отдельным для каждой нагрузки.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-work.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-transfer",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — охлаждение масла раздаточной коробки",
+    "module": "A31",
+    "assignments": [
+      "K2"
+    ],
+    "symptom": "Не работает охлаждение раздаточной коробки.",
+    "checks": "Уточнить наличие раздаточной коробки и системы охлаждения; при перегреве прекратить нагрузку. Проверить защиту и цепь конкретного исполнения.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-transfer.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-fuel",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — подогрев топливного предфильтра с водоотделителем",
+    "module": "A31",
+    "assignments": [
+      "K3"
+    ],
+    "symptom": "Не работает подогрев предфильтра.",
+    "checks": "Проверить наличие подогреваемого предфильтра и условия включения; проверить питание по VIN, не нагревать топливную систему открытым огнем.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-fuel.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-tailgate",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — грузовой гидроборт",
+    "module": "A31",
+    "assignments": [
+      "K4, K5"
+    ],
+    "symptom": "Гидроборт не отвечает на команды.",
+    "checks": "Обеспечить неподвижность груза и исключить нахождение людей в зоне движения платформы. Проверить разрешения, защиту и управление по документации кузовного оборудования; не перемыкать реле.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-tailgate.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-radio58",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — радио 12 В, клемма 58",
+    "module": "A31",
+    "assignments": [
+      "K6"
+    ],
+    "symptom": "Нет функции радиоприемника, связанной с клеммой 58.",
+    "checks": "Проверить цепь 58 и штатный преобразователь, не подавать 24 В на 12-вольтовое оборудование.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-radio58.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-radio15r",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — радио 12 В, клемма 15R",
+    "module": "A31",
+    "assignments": [
+      "K7"
+    ],
+    "symptom": "Радиоприемник не включается в предусмотренном режиме.",
+    "checks": "Проверить штатное положение замка и питание через преобразователь; не смешивать клеммы 15R и 58.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-radio15r.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-headlamp58",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — дополнительные фары, клемма 58",
+    "module": "A31",
+    "assignments": [
+      "K8"
+    ],
+    "symptom": "Не работает цепь дополнительного освещения 58.",
+    "checks": "Проверить режим освещения и оснащение. Не переносить назначение A32 K3 (56a) на эту позицию.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-headlamp58.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-relay-2014-a31-lowroof",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Actros BM963, при совпадении комплектации и таблицы электрооборудования BA 04/2014; год выпуска сам по себе недостаточен. Перед снятием выключить потребители и зажигание, сверить маркировку модуля и схему по VIN. Не перемыкать реле, не подбирать замену только по форме корпуса."
+    },
+    "system": "Электрооборудование / реле",
+    "title": "A31 — внутреннее освещение низкой крыши",
+    "module": "A31",
+    "assignments": [
+      "K9, K10"
+    ],
+    "symptom": "Не работает внутреннее освещение кабины с низкой крышей.",
+    "checks": "Уточнить тип кабины, проверить выключатели и питание. Распределение двух реле по отдельным светильникам не подтверждено.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a31-lowroof.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "orientation": "carrier-zones.svg",
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384",
+      "editorial_only": true
+    },
+    "code": null
+  }
+]

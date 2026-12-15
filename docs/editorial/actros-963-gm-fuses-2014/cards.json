@@ -1,0 +1,566 @@
+[
+  {
+    "id": "actros-963-gm-2014-diagnostics",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Диагностический разъём",
+    "symptom": "Не включается диагностический прибор",
+    "checks": "Сверить питание диагностического разъёма и массу по схеме конкретного VIN; не подавать питание извне на неизвестные контакты.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F9",
+        "rating_A": 10,
+        "terminal": "30"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F2",
+        "rating_A": 10,
+        "terminal": "не указана"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "diagnostics.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384–385",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-brake-1",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Тормозная система — питание 30.1",
+    "symptom": "Не выходит на связь тормозной блок",
+    "checks": "При красном предупреждении не продолжать движение. Проверить обе документированные ветви питания и массу, не заменять блок по одному отсутствию связи.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F1",
+        "rating_A": 20,
+        "terminal": "30.1"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F1",
+        "rating_A": 20,
+        "terminal": "30.1"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "brake-1.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384–385",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-brake-2",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Тормозная система — питание 30.2",
+    "symptom": "Ошибка питания тормозного блока",
+    "checks": "Проверить номинал и наличие питания в соответствии с заводской процедурой; не перемыкать защиту и не выполнять дорожные испытания с неисправными тормозами.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F30",
+        "rating_A": 20,
+        "terminal": "30.2"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F37",
+        "rating_A": 20,
+        "terminal": "30.2"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "brake-2.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-transmission-1",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Управление КПП — питание 30.1",
+    "symptom": "КПП не отвечает на диагностику",
+    "checks": "Зафиксировать коды и напряжение системы, проверить обе ветви питания КПП по VIN; номер предохранителя не является номером контакта блока.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F29",
+        "rating_A": 15,
+        "terminal": "30.1"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F15",
+        "rating_A": 15,
+        "terminal": "30.1"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "transmission-1.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-transmission-2",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Управление КПП — питание 30.2",
+    "symptom": "КПП периодически теряет связь",
+    "checks": "Проверить предохранитель, посадку и следы перегрева в держателе; дальнейшие измерения только по электросхеме конкретного автомобиля.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F37",
+        "rating_A": 15,
+        "terminal": "30.2"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F39",
+        "rating_A": 15,
+        "terminal": "30.2"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "transmission-2.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-eapu-30",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "EAPU — постоянное питание",
+    "symptom": "Электронная подготовка воздуха не отвечает",
+    "checks": "Не эксплуатировать автомобиль при недостаточном давлении. Проверить питание и ошибки EAPU; электрическая исправность не подтверждает пневматическую.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F36",
+        "rating_A": 20,
+        "terminal": "30"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F7",
+        "rating_A": 20,
+        "terminal": "30"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "eapu-30.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-eapu-15",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "EAPU — питание от зажигания",
+    "symptom": "EAPU не активируется при включении зажигания",
+    "checks": "Ветвь общая с ретардером; у SCA также с гидродинамическим сцеплением при наличии. Проверить цепь по VIN, не считать предохранитель выделенным только EAPU.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F28",
+        "rating_A": 10,
+        "terminal": "15"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F41",
+        "rating_A": 10,
+        "terminal": "15"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "eapu-15.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-drive-30",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Управление движением и спидометр",
+    "symptom": "Потеря питания системы управления движением",
+    "checks": "Проверить обе указанные заводом нагрузки и смежные ошибки, исключить дефект держателя; не подменять код ошибки номером предохранителя.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F4",
+        "rating_A": 20,
+        "terminal": "30"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F12",
+        "rating_A": 20,
+        "terminal": "30"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "drive-30.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-trailer-30",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Питание прицепа — клемма 30",
+    "symptom": "Нет питания прицепа",
+    "checks": "Отличать эту цепь от питания ABS прицепа. Сверить точное подключение и схему розетки; не мостить выводы.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F15",
+        "rating_A": 20,
+        "terminal": "30"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F26",
+        "rating_A": 20,
+        "terminal": "30"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "trailer-30.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-trailer-abs-30",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "ABS прицепа — постоянное питание",
+    "symptom": "Нет питания ABS прицепа",
+    "checks": "Не спутать single SAM F16, относящийся к клемме 15 и номиналу 10 А. Проверить маркировку и схему; при неисправности тормозов не выезжать.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F16",
+        "rating_A": 20,
+        "terminal": "30"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F25",
+        "rating_A": 20,
+        "terminal": "30"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "trailer-abs-30.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-trailer-stop",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Стоп-сигналы прицепа",
+    "symptom": "Не работают стоп-сигналы прицепа",
+    "checks": "В single SAM в строке также стоп-сигналы надстройки. Не переносить 20 А на SCA; проверить штатную таблицу, не увеличивать номинал.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F31",
+        "rating_A": 15,
+        "terminal": "не указана"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F10",
+        "rating_A": 20,
+        "terminal": "не указана"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "trailer-stop.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-gm-2014-blower",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Применимость: только Actros BM963 при совпадении схемы GM с таблицей BA 04/2014; по году одному не выбирать, сверить VIN, комплектацию и таблицу на внутренней стороне крышки. Выключить потребители и зажигание перед снятием. Использовать защиту того же типа и указанного номинала. Повторное перегорание — остановить проверку заменой и искать причину, не ставить больший номинал."
+    },
+    "system": "Электрооборудование / GM",
+    "title": "Вентилятор кабины",
+    "symptom": "Нет обдува кабины",
+    "checks": "В SCA строка также включает дополнительный кондиционер. Проверить питание и наличие перегрева держателя; дальнейшая проверка вентилятора по исполнению.",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "module": "GM",
+        "position": "F6",
+        "rating_A": 25,
+        "terminal": "не указана"
+      },
+      {
+        "architecture": "single SAM",
+        "module": "GM",
+        "position": "F35",
+        "rating_A": 25,
+        "terminal": "не указана"
+      }
+    ],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "blower.svg",
+      "kind": "functional_comparison",
+      "physical_position_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "384–386",
+      "editorial_only": true
+    },
+    "code": null
+  }
+]
