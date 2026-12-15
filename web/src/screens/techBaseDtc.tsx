@@ -7,7 +7,7 @@ import {clearTechScope,exactSpnFmi,techSearchHint,dtcAssociationPrefix,type Tech
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
-type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]; discussion?:unknown; relatedMaterials?:{id:string;version:string;label:string}[]};
+type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;applicability:Association[]; discussion?:unknown; relatedMaterials?:{id:string;version:string;label:string}[]};
 type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
 // Provenance remains in the catalogue for review, not as the reader's answer.

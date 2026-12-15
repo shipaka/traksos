@@ -61,7 +61,18 @@ try{
  assert.equal(held.illustratedRef,undefined);assert.equal(held.illustratedMaterial,undefined);
  pilot.illustratedMaterial.status='approved';
  const read=async q=>(await t.api('GET',dir+'/dtc'+q,undefined,master.token)).body.records;
- assert.deepEqual((await read(exactQuery))[0].relatedMaterials,[{id,version,label:pilot.title}]);
+ const exact=(await read(exactQuery))[0];
+ assert.deepEqual(exact.relatedMaterials,[{id,version,label:pilot.title}]);
+ assert.equal(exact.detail_ru,'Сверьте маркировку ЭБУ. Порядок проверки');
+ assert.equal(exact.discussion,undefined,'ordinary lookup must not advertise discussion');
+ assert.equal(Object.hasOwn(exact,'source_url'),false);
+ assert.equal(Object.hasOwn(exact,'source_license'),false);
+ assert.ok(exact.applicability.every(a=>!Object.hasOwn(a,'evidence_url')));
+ assert.ok(!JSON.stringify(exact).includes('example.invalid'));
+ const linked=await t.api('GET',path+'/codes?audience=master',undefined,master.token);
+ assert.equal(linked.status,200);
+ assert.equal(linked.body.codes[0]?.detail,'Сверьте маркировку ЭБУ. Порядок проверки');
+ assert.ok(!JSON.stringify(linked.body).includes('example.invalid'));
  for(const q of ['?audience=master&code=QA1610',scoped+'&year=2011',scoped+'&year=2012&variant=QA-E1',scoped+'&year=2011&variant=QA-E2',scoped+'&variant=QA-E1']){
   assert.ok((await read(q)).every(record=>!record.relatedMaterials),'loose or different ECU lookup cannot link a diagram');
  }

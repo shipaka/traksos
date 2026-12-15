@@ -34,6 +34,17 @@ export function parseDtcSearch(q:URLSearchParams,roles:string[]) {
   const group=value(q,'group',2000);
   return {scope,page,group};
 }
+// Raw sources stay in the editorial catalogue and are used above the DTO boundary.
+const readerText=(value:string|null|undefined)=>(value??'')
+  .replace(/\[([^\]\n]+)\]\((?:https?:)?\/\/[^)\s]+\)/gi,'$1')
+  .replace(/(?:https?:\/\/|(?<!\S)\/\/|\bwww\.)[^\s<>]+/gi,'')
+  .replace(/[ \t]+$/gm,'').trim();
+function dtcForReader<T extends PublishedDtc>(row:T){
+  const {source_url: _source, source_license: _license, applicability, ...record}=row;
+  return {...record,title_en:readerText(row.title_en),title_ru:readerText(row.title_ru)||null,
+    detail_en:readerText(row.detail_en)||null,detail_ru:readerText(row.detail_ru)||null,
+    applicability:applicability.map(({evidence_url: _evidence,...a})=>a)};
+}
 export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchParams,discussionFixture?:DiscussionFixture){
   const {scope,page,group}=parseDtcSearch(q,roles);
   const rows=await readPublishedDtc(db,roles,scope);
@@ -63,8 +74,9 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
     });
     return relatedMaterials.length?{...record,relatedMaterials}:record;
   });
+  const visible=discussionFixture?await attachDiscussion(db,roles,scope,records,discussionFixture):records;
   return {page,pageSize:size,total:filtered.length,unfilteredTotal:matches.length,groups,
-    hasMore:page*size<filtered.length,records:discussionFixture?await attachDiscussion(db,roles,scope,records,discussionFixture):records};
+    hasMore:page*size<filtered.length,records:visible.map(dtcForReader)};
 }
 const eqField=(a:string,b:string)=>a.trim().toLowerCase()===b.trim().toLowerCase();
 function materialDtcKey(id:string):DtcKey|null{
@@ -107,8 +119,8 @@ export async function readTechMaterialDtc(db:Queryable,roles:string[],id:string,
     const key=JSON.stringify([row.id,scope.id]);
     if(seen.has(key))return [];
     seen.add(key);
-    return [{key,code:row.code,ecu:row.ecu,protocol:row.protocol,title:row.title_ru||row.title_en,
-      detail:row.title_ru?row.detail_ru:(row.detail_en??row.detail_ru),make:scope.vehicle_make,model:scope.vehicle_model,
+    return [{key,code:row.code,ecu:row.ecu,protocol:row.protocol,title:readerText(row.title_ru)||readerText(row.title_en),
+      detail:(row.title_ru?readerText(row.detail_ru):(readerText(row.detail_en)||readerText(row.detail_ru)))||null,make:scope.vehicle_make,model:scope.vehicle_model,
       system:scope.system_name,generation:scope.generation,variant:scope.component_variant,from,to}];
   });
   return {id,version,audience,codes};
