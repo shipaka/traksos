@@ -2,13 +2,20 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'r
 import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import { ApiError, get } from '../api.ts';
 import { techMaterialPath } from './techMaterialVersion.tsx';
+import { Discussion, discussionForCard } from './techDtcDiscussion.tsx';
 import {clearTechScope,exactSpnFmi,techSearchHint,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
-type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]; relatedMaterials?:{id:string;version:string;label:string}[]};
+type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;applicability:Association[]; discussion?:unknown; relatedMaterials?:{id:string;version:string;label:string}[]};
 type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
+// Provenance remains in the catalogue for review, not as the reader's answer.
+const readerText=(value:string|null|undefined)=>(value??'')
+  .replace(/\[([^\]\n]+)\]\(https?:\/\/[^)\s]+\)/gi,'$1')
+  .replace(/(?:https?:\/\/|\bwww\.)[^\s<>]+/gi,'')
+  .replace(/[ \t]+$/gm,'').trim();
+
 export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,scopeRequest=0,onScopeChange,optionsFor,canonicalMake,garageContextLabel}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;scopeRequest?:number;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string;garageContextLabel?:string}){
   const [code,setCode]=useState('');
   const [codeMode,setCodeMode]=useState<'exact'|'spn'>('exact'),[spn,setSpn]=useState(''),[fmi,setFmi]=useState('');
@@ -232,20 +239,30 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       {pageOutOfRange?<div className="banner warn stack" role="status">Эта страница больше недоступна: выдача изменилась.
         <button type="button" className="btn ghost small" onClick={()=>page(1)}>Вернуться на первую страницу</button>
       </div>:!data.records.length&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
-      {data.records.map(r=><article key={r.id} className="card stack techbase-document">
-        <h3>{r.code} — {r.title_ru||r.title_en}</h3>
+      {data.records.map(r=>{
+        const title=readerText(r.title_ru)||readerText(r.title_en)||'Описание не добавлено';
+        const detail=readerText(r.detail_ru)||readerText(r.detail_en);
+        const links=new Map<string,string>();
+        for(const ref of Array.isArray(r.relatedMaterials)?r.relatedMaterials:[]){
+          if(!ref||typeof ref.label!=='string'||ref.label.length>250)continue;
+          const href=techMaterialPath(audience,ref.id,ref.version),label=readerText(ref.label);
+          if(href&&label&&!links.has(href))links.set(href,label);
+        }
+        return <article key={r.id} className="card stack techbase-document">
+        <h3>{r.code} — {title}</h3>
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
-        {(r.detail_ru||r.detail_en)&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.detail_ru||r.detail_en}</p>}
+        {detail?<div className="stack"><b>Описание и проверки</b><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail}</p></div>:<p className="note">Для этого кода пока нет проверенных шагов диагностики.</p>}
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
           {r.applicability.map(a=><p key={a.id}>{dtcAssociationPrefix(filterVehicle,associationMatches(a),a.system_name,!!search?.group,selectedSystem)}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
-        {Array.isArray(r.relatedMaterials)&&r.relatedMaterials.map(ref=>{
-          if(!ref||typeof ref.label!=='string'||!ref.label.trim()||ref.label.length>250)return null;
-          const href=techMaterialPath(audience,ref.id,ref.version);
-          return href?<a key={href} className="btn ghost small" href={href} aria-label={'Связанная схема: '+ref.label}>Открыть связанную схему</a>:null;
-        })}
-        <span className="note">Источник: {r.source_url}</span>
-      </article>)}
+        {links.size>0?<section className="stack" aria-label="Связанные узлы и схемы ТехБазы">
+          <b>Связанные узлы и схемы</b>
+          {[...links].map(([href,label])=><a key={href} className="btn ghost small" href={href} aria-label={'Связанная схема: '+label}>{label}</a>)}
+        </section>:<p className="note">Связанные узлы и схемы пока не добавлены.</p>}
+        {(()=>{const enabled=discussionForCard(r.discussion,{audience,recordId:r.id,revision:r.revision,code:r.code,associationIds:r.applicability.map(a=>a.id)});return enabled?
+          <Discussion key={JSON.stringify(enabled.scope)} offer={enabled}/> : null;})()}
+      </article>;
+      })}
     </div>}
     {pagination&&<nav aria-label="Страницы кодов неисправностей" className="techbase-code-pagination">
       <button type="button" className="btn ghost small" disabled={pagination.page<=1&&!pageCarry} aria-disabled={!!pageCarry||undefined}
