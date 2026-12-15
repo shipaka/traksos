@@ -31,3 +31,17 @@ export function readMaterialParameters(value:unknown,version:string):readonly Ma
     &&text(r.unit,32)&&text(r.condition,300)))return [];
   return group.rows;
 }
+
+export type MaterialPneumaticPort={port:string;purpose:string};
+export function readMaterialPneumaticPorts(value:unknown,version:string):readonly MaterialPneumaticPort[]{
+  if(!value||typeof value!=='object'||!versionPattern.test(version))return [];
+  const group=value as {version?:unknown;rows?:unknown};
+  if(group.version!==version||!Array.isArray(group.rows)||!group.rows.length||group.rows.length>24)return [];
+  const used=new Set<string>();
+  for(const row of group.rows){
+    if(!row||typeof row!=='object'||typeof row.port!=='string'||!/^\d{1,3}$/.test(row.port)||used.has(row.port)||
+      typeof row.purpose!=='string'||!row.purpose.trim()||row.purpose.length>160||/[\x00-\x1f\x7f]/.test(row.purpose))return [];
+    used.add(row.port);
+  }
+  return group.rows;
+}

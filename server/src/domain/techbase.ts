@@ -1,3 +1,6 @@
+import {ACTROS_963_CLCS_PARTS,type ActrosClcsPartKey} from './techbaseActros963ClcsParts.ts';
+import {ACTROS_963_CONTROL_DTC,type ActrosControlDtcKey} from './techbaseActros963ControlDtc.ts';
+import {ACTROS_963_CAB_VISIBILITY,type ActrosCabVisibilityKey} from './techbaseActros963CabVisibility.ts';
 import {ACTROS_963_BODY_DTC,type ActrosBodyDtcKey} from './techbaseActros963BodyDtc.ts';
 import {ACTROS_963_CONNECTION_MAPS,type ActrosConnectionKey} from './techbaseActros963ConnectionMaps.ts';
 import {ACTROS_963_EBS_COMPONENTS,type ActrosEbsComponentCode} from './techbaseActros963EbsComponents.ts';
@@ -57,12 +60,13 @@ export type TechDocument = {
   };
   // Confirmed values are explicit and belong to one approved revision only.
   materialParameters?: {version:string; rows:readonly {label:string; value:string; unit:string; condition:string}[]};
+  materialPneumaticPorts?: {version:string; rows:readonly {port:string; purpose:string}[]};
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
     placementSketch?: 'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
       |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'
-      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`
+      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-visibility-${ActrosCabVisibilityKey}`|`actros-control-dtc-${ActrosControlDtcKey}`|`actros-clcs-part-${ActrosClcsPartKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`
       |`actros-body-${'cab-center'|'cab-roof'|'climate-panel'|'climate-evap'|'light-head'|'light-fog'|'light-rear'|'light-side'|'air-front'|'air-bellows'|'air-level'|'retarder'}`;
     relayAssignments?:readonly string[];
     gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
@@ -88,6 +92,9 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...ACTROS_963_CAB_DTC,
   ...ACTROS_963_EBS_COMPONENTS,
   ...ACTROS_963_CONNECTION_MAPS,
+  ...ACTROS_963_CAB_VISIBILITY,
+  ...ACTROS_963_CONTROL_DTC,
+  ...ACTROS_963_CLCS_PARTS,
   ...ACTROS_963_BODY_DTC,
   ...ACTROS_MP4_CABIN_INTERFACE,
   ...ACTROS_MP4_EXTERIOR_LIGHTING,
@@ -258,7 +265,7 @@ export function techBaseDirectoryForRoles(roles: readonly string[], requested?: 
   return techBaseForRoles(roles,requested).map(doc=>{
     const makes=doc.kind==='component'&&doc.vehicleMake===null?relatedTruckMakesByComponent.get(doc.id):undefined;
     const directoryDoc=makes?{...doc,relatedTruckMakes:makes}:doc;
-    const {materialStructure,materialParameters:_,...directory}=directoryDoc;
+    const {materialStructure,materialParameters:_,materialPneumaticPorts:__,...directory}=directoryDoc;
     if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return directory;
     const {illustratedMaterial,...summary}=directory;
     return hasIllustratedVersion(doc)
@@ -272,12 +279,15 @@ export function techBaseIllustratedVersionForRoles(roles: readonly string[], aud
   const doc = techBaseForRoles(roles,audience).find(d=>d.id===id);
   if(!doc||!hasIllustratedVersion(doc)||doc.illustratedMaterial?.version!==version)return null;
   // Never guess a nearby revision or a version for a different audience.
-  const {title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial,materialStructure,materialParameters}=doc;
+  const {title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial,materialStructure,materialParameters,materialPneumaticPorts}=doc;
   const {relatedDtc:_,orderReferenceServices:__,...material}=illustratedMaterial;
   return {id,version,audience,title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial:material,
     ...(materialStructure?.version===version?{materialStructure}:{}),
     ...(materialParameters?.version===version&&materialParameters.rows.length>0?{
       materialParameters:{version,rows:materialParameters.rows.map(({label,value,unit,condition})=>({label,value,unit,condition}))},
+    }:{}),
+    ...(materialPneumaticPorts?.version===version&&materialPneumaticPorts.rows.length>0?{
+      materialPneumaticPorts:{version,rows:materialPneumaticPorts.rows.map(({port,purpose})=>({port,purpose}))},
     }:{})};
 }
 

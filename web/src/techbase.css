@@ -95,3 +95,14 @@
     border: 2px solid Highlight;
   }
 }
+
+.tech-material-port-list{margin:0}
+.tech-material-port-list>div{
+  display:grid;
+  grid-template-columns:4.5rem minmax(0,1fr);
+  gap:.625rem;
+  padding:.4375rem 0;
+  border-block-end:1px solid rgba(128,128,128,.25);
+}
+.tech-material-port-list dt{font-weight:600}
+.tech-material-port-list dd{margin:0;overflow-wrap:anywhere}

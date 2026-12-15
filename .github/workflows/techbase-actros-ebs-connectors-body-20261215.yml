@@ -1,4 +1,4 @@
-name: ТехБаза — EBS, разъёмы и кузовные коды Actros 963
+name: ТехБаза — системы и навигация Actros 963
 on:
   pull_request:
     paths:
@@ -17,14 +17,23 @@ on:
       - 'web/src/screens/techMaterial*.tsx'
       - 'web/src/screens/techbase.tsx'
       - 'web/src/screens/techBaseNavigator20261215.tsx'
+      - 'e2e/techbase-actros-cab-visibility-20261215.mjs'
+      - 'e2e/techbase-actros-control-dtc-20261215.mjs'
+      - 'e2e/techbase-actros-clcs-parts-20261215.mjs'
+      - 'server/src/domain/techbaseActros963CabVisibility.ts'
+      - 'server/src/domain/techbaseActros963ControlDtc.ts'
+      - 'server/src/domain/techbaseActros963ClcsParts.ts'
+      - 'web/src/screens/actrosVisibilitySketch.tsx'
+      - 'web/src/screens/actrosControlDtcSketch.tsx'
+      - 'web/src/screens/actrosClcsPartSketch.tsx'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   exact-readback:
-    name: EBS / разъёмы / SCH и HVAC
+    name: EBS / разъёмы / кузов / видимость / CLCS / навигация
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:16
@@ -68,3 +77,15 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
         timeout-minutes: 9
         run: node --import tsx e2e/techbase-catalog-return-20261215.mjs
+      - name: Обзорность, стеклоочистители и сигналы
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cab-visibility-20261215.mjs
+      - name: Коды CLCS и RCM
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-control-dtc-20261215.mjs
+      - name: Узлы CLCS и применимые параметры
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-clcs-parts-20261215.mjs

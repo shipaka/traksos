@@ -2,13 +2,13 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {ApiError,get} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
-import {readMaterialParameters,readMaterialStructure,type MaterialParameter,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
+import {readMaterialParameters,readMaterialPneumaticPorts,readMaterialStructure,type MaterialParameter,type MaterialPneumaticPort,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {TechMaterialFigure,validIllustratedMaterial} from './techMaterialFigure.tsx';
 
 type Audience='driver'|'master';
 type Material={id:string;version:string;audience:Audience;title:string;system:string;warning:string;
   vehicleMake:string|null;componentMake:string|null;models:string[];
-  modelYearFrom?:number;modelYearTo?:number;materialStructure?:TechMaterialStructure;materialParameters?:unknown;illustratedMaterial:unknown};
+  modelYearFrom?:number;modelYearTo?:number;materialStructure?:TechMaterialStructure;materialParameters?:unknown;materialPneumaticPorts?:unknown;illustratedMaterial:unknown};
 const exact=(id:unknown,version:unknown)=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{0,95}$/.test(id)
   &&typeof version==='string'&&/^r[1-9][0-9]{0,5}$/.test(version);
 export function techMaterialPath(audience:Audience,id:string,version:string){
@@ -60,6 +60,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
           <><p>{d.warning}</p>
             <TechMaterialFigure material={d.illustratedMaterial}/>
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
+            <MaterialPneumaticPorts rows={readMaterialPneumaticPorts(d.materialPneumaticPorts,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
         <ActrosCabDtcNode material={d}/>
         <ActrosBodyReferenceLinks material={d}/>
@@ -81,7 +82,13 @@ function ActrosCabDtcNode({material}:{material:Material}){
   ?{id:'mercedes-actros-mp4-cabin-interface-a1-icuc',label:'A1 ICUC — ориентиры ранней панели',scope:'Карта узла раннего исполнения, не расположение повреждения.'}
   :material.id==='actros-963-cab-dtc-cgw-0fffff'
    ?{id:'mercedes-actros-mp4-air-suspension-a26-clcs',label:'A26 CLCS — карта блока',scope:'Расположение проверено только для указанной в карте компоновки.'}
-   :null;
+   :material.id==='actros-963-control-dtc-clcs-13f7e9'
+    ?{id:'mercedes-actros-mp4-air-suspension-b24-b25-drive-height',label:'B24 и B25 — ориентиры пары',scope:'Код не выбирает сторону; карта расположения ограничена указанным исполнением.'}
+    :material.id.startsWith('actros-963-control-dtc-clcs-')
+     ?{id:'mercedes-actros-mp4-air-suspension-a26-clcs',label:'A26 CLCS — карта блока',scope:'Расположение A26 проверено только на указанной на карте компоновке.'}
+     :material.id.startsWith('actros-963-control-dtc-rcm-')
+      ?{id:'mercedes-actros-mp4-b3h-a11-rcm',label:'A11 RCM — карта B3H',scope:'Только вторичный водяной B3H. Карта блока не показывает место повреждения.'}
+      :null;
  const href=target&&techMaterialPath('master',target.id,'r1');
  if(!target||!href)return null;
  return <section aria-label="Связанный узел" className="stack">
@@ -135,18 +142,31 @@ function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
   </section>;
 }
 
+function MaterialPneumaticPorts({rows}:{rows:readonly MaterialPneumaticPort[]}){
+  if(!rows.length)return null;
+  return <section className="stack" aria-label="Пневмоподключения">
+    <strong>Пневмоподключения</strong>
+    <p className="note">Назначение портов только для указанного исполнения. Не нормы давления и не монтажная схема.</p>
+    <dl className="tech-material-port-list">{rows.map(({port,purpose})=><div key={port}>
+      <dt>Порт {port}</dt><dd>{purpose}</dd>
+    </div>)}</dl>
+  </section>;
+}
+
 function MaterialSections({material,figure,requested,onSectionChange}:{
   material:Material;figure:Parameters<typeof TechMaterialFigure>[0]['material'];requested:TechMaterialSection;
   onSectionChange?:(section:TechMaterialSection)=>void;
 }){
   const structure=readMaterialStructure(material.materialStructure,material.version);
   const rows=readMaterialParameters(material.materialParameters,material.version);
+  const ports=readMaterialPneumaticPorts(material.materialPneumaticPorts,material.version);
+  const parametersAvailable=rows.length>0||ports.length>0;
   const locationAvailable=!!figure.notes?.placement&&structure?.coverage.location!=='unconfirmed';
   const choices=[
     ['overview','Обзор',true],
     ['location','Расположение',locationAvailable],
     ['diagram','Схема',true],
-    ['parameters','Параметры',rows.length>0],
+    ['parameters','Параметры',parametersAvailable],
     ['codes','Коды',true],
   ] as const;
   const section=choices.some(([key,,available])=>key===requested&&available)?requested:'overview';
@@ -156,7 +176,7 @@ function MaterialSections({material,figure,requested,onSectionChange}:{
   },[section,requested,onSectionChange]);
   const absent=choices.filter(x=>!x[2]).map(x=>x[1].toLowerCase()).join(', ');
   return <div className="stack" data-location-coverage={structure?.coverage.location}
-    data-diagram-coverage={structure?.coverage.diagram} data-parameters-coverage={rows.length?'confirmed':'unconfirmed'}>
+    data-diagram-coverage={structure?.coverage.diagram} data-parameters-coverage={parametersAvailable?'confirmed':'unconfirmed'}>
     <div role="group" aria-label="Разделы карточки" className="techbase-tree-path tech-material-section-tabs">
       {choices.map(([key,label,available])=><button type="button" key={key} className="btn small ghost tech-material-section-tab"
         aria-pressed={section===key} disabled={!available}
@@ -170,7 +190,7 @@ function MaterialSections({material,figure,requested,onSectionChange}:{
     {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
     {section==='diagram'&&<>{structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
       <TechMaterialFigure material={figure}/></>}
-    {section==='parameters'&&<MaterialParameters rows={rows}/>}
+    {section==='parameters'&&<><MaterialParameters rows={rows}/><MaterialPneumaticPorts rows={ports}/></>}
     {section==='codes'&&<ReadRelatedCodes material={material}/>}
   </div>;
 }
