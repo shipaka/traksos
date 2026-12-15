@@ -1,3 +1,6 @@
+import { ACTROS_963_GM } from './techbaseActros963Gm.ts';
+import { ACTROS_963_OM471,type Om471SketchCode } from './techbaseActros963Om471.ts';
+import { ACTROS_MP4_CABIN_INTERFACE } from './techbaseActrosMp4CabinInterface.ts';
 import { ACTROS_MP4_CAB_FRAME } from './techbaseActrosMp4CabFrame.ts';
 import { ACTROS_MP4_AIR_SUSPENSION } from './techbaseActrosMp4AirSuspension.ts';
 import { ACTROS_MP4_EAPU } from './techbaseActrosMp4Eapu.ts';
@@ -44,7 +47,10 @@ export type TechDocument = {
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
-    placementSketch?: 'actros-9634-a26';
+    placementSketch?: 'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
+      |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'
+      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|`om471-${Lowercase<Om471SketchCode>}`;
+    gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
     version?: string;
     // Explicit editor opt-in for order browsing by model without a confirmed
     // ECU or VIN. Never use for variant-specific wiring or pinouts.
@@ -56,6 +62,9 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...ACTROS_963_GM,
+  ...ACTROS_963_OM471,
+  ...ACTROS_MP4_CABIN_INTERFACE,
   ...ACTROS_MP4_CAB_FRAME,
   ...ACTROS_MP4_AIR_SUSPENSION,
   ...ACTROS_MP4_EAPU,

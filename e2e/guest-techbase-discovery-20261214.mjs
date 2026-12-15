@@ -38,6 +38,7 @@ try{
     const card=p.getByRole('article',{name:/Isuzu N-Series.*NOx/});
     await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
     assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
+    assert.equal(await card.getByRole('button',{name:'Увеличить схему'}).count(),0);
     assert.equal(await card.getByRole('link').count(),0);
     const heading=card.getByRole('heading',{name:/Isuzu N-Series.*NOx/});
     await heading.scrollIntoViewIfNeeded();
@@ -141,6 +142,57 @@ try{
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     assert.equal(await status(apiPath+'/r2'),404);
     if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-'+slug+'.png',fullPage:true});
+   }
+   // The guest role sees real drawings for seven already allowed cards, not
+   // just the three text boxes. Other versions and protected cards stay absent.
+   for(const [section,label,graphic] of [
+     ['КПП 715 · PowerShift 3',/A5 TCM/,'actros-963-715-a5'],
+     ['КПП 715 · PowerShift 3',/Y900/,'actros-963-715-y900'],
+     ['КПП 715 · PowerShift 3',/B505/,'actros-963-715-b505'],
+     ['Тормозная система · ABS/EBS',/B13\/B14/,'actros-963-ebs-front'],
+     ['Тормозная система · ABS/EBS',/B15\/B16/,'actros-963-ebs-rear'],
+     ['Тормозная система · ABS/EBS',/A20\/A20a/,'actros-963-ebs-front-modulator'],
+     ['Тормозная система · ABS/EBS',/A21\/A21a/,'actros-963-ebs-rear-modulator'],
+   ]){
+    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2013');
+    await p.getByRole('button',{name:'Найти',exact:true}).click();
+    await p.getByRole('heading',{name:'Найдено материалов: 11',exact:true}).waitFor();
+    await vehicle.selectOption({label:'Mercedes-Benz · Actros MP4'});await system.selectOption({label:section});
+    const result=p.getByRole('button',{name:label});await result.click();
+    const card=p.getByRole('article',{name:label});
+    const diagram=card.locator('[data-public-placement="'+graphic+'"]');
+    await diagram.locator('svg[role=img]').first().waitFor();
+    if(graphic==='actros-963-ebs-front-modulator'){
+      const launch=card.getByRole('button',{name:'Увеличить схему',exact:true});
+      const original=await diagram.locator('svg[role=img]').first().evaluate(x=>x.getBoundingClientRect().width);
+      await launch.click();
+      const popup=p.getByRole('dialog',{name:'Увеличенная схема'});
+      await popup.waitFor();
+      const back=popup.getByRole('button',{name:'Назад к схеме'});
+      assert.ok(await back.evaluate(x=>x===document.activeElement));
+      const plot=popup.locator('svg[role=img]').first();
+      assert.ok(await plot.evaluate(x=>x.getBoundingClientRect().width)>=600);
+      const expanded=await plot.evaluate(x=>x.getBoundingClientRect().width);
+      assert.ok(expanded>original);
+      const scroll=popup.getByRole('region',{name:'Область прокрутки схемы'});
+      if(width<=390){
+        assert.ok(await scroll.evaluate(x=>x.scrollWidth>x.clientWidth));
+        assert.ok(await scroll.evaluate(x=>{x.scrollLeft=150;return x.scrollLeft>0;}));
+      }
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+      if(width===390)await popup.screenshot({path:shots+'/390-actros-zoom.png'});
+      if(surface==='mobile')await back.click();else await p.keyboard.press('Escape');
+      await popup.waitFor({state:'hidden'});
+      await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+      await diagram.locator('svg[role=img]').first().waitFor();
+    }
+
+    assert.equal(await card.getByRole('link').count(),0);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    if(width===390||width===1440)await diagram.screenshot({path:shots+'/'+width+'-'+graphic+'.png'});
+    await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
+    await p.waitForFunction(()=>document.activeElement?.matches('button[aria-expanded="false"]')===true);
+    assert.equal(await system.inputValue(),section);
    }
    await p.goBack();
    await p.getByRole('heading',{name:'Компания TrakSOS',exact:true}).waitFor();

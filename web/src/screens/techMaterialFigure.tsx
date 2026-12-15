@@ -1,8 +1,16 @@
+import {Actros963GmCarrierSketch} from './actros963GmCarrierSketch.tsx';
+import {ActrosOm471SensorSketch,isOm471Sketch,type Om471Sketch} from './actrosOm471SensorSketch.tsx';
+import {TechFigureZoom} from './techFigureZoom.tsx';
 import { useState } from 'react';
 import { Actros9634A26Sketch } from './actros9634A26Sketch.tsx';
+import { Actros963EbsWheelSketch } from './actros963EbsWheelSketch.tsx';
+import { Actros963715Sketch,isActros963715Sketch,type Actros963715SketchKind } from './actros963715Sketch.tsx';
+import { ActrosEarly963IcucSketch } from './actrosEarly963IcucSketch.tsx';
+import { Actros963FrameEquipmentSketch,isActrosFrameSketch,type FrameSketch } from './actros963FrameEquipmentSketch.tsx';
 export type IllustratedMaterial={
   status:'approved'|'demo'|'review'; caption:string;
-  placementSketch?:'actros-9634-a26';
+  placementSketch?:'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'|Actros963715SketchKind|FrameSketch|'actros-963-gm-carrier'|Om471Sketch;
+  gmFuses?:readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
   notes?:{purpose:string;placement:string;signal:string;checks:string};
   path:[string,string,string];
   part?:{manufacturer:string;article:string;fit:'confirmed'|'unverified'};
@@ -13,7 +21,11 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
  const label=(x:unknown,max:number)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
  return (a.status==='approved'||a.status==='demo'||a.status==='review')&&label(a.caption,250)&&Array.isArray(a.path)&&a.path.length===3&&a.path.every(x=>label(x,38))&&
   (a.notes===undefined||!!a.notes&&[a.notes.purpose,a.notes.placement,a.notes.signal,a.notes.checks].every(x=>label(x,350)))&&
-  (a.placementSketch===undefined||a.status==='approved'&&a.placementSketch==='actros-9634-a26')&&
+  (a.placementSketch===undefined||a.status==='approved'&&(['actros-9634-a26','actros-963-ebs-front','actros-963-ebs-rear','actros-early-963-icuc'].includes(a.placementSketch)||isActros963715Sketch(a.placementSketch)||isActrosFrameSketch(a.placementSketch)||isOm471Sketch(a.placementSketch)||a.placementSketch==='actros-963-gm-carrier'))&&
+  (a.placementSketch==='actros-963-gm-carrier' ? a.status==='approved'&&Array.isArray(a.gmFuses)&&a.gmFuses.length===2&&
+    a.gmFuses.every((r,i)=>r&&r.architecture===(i===0?'SCA':'single SAM')&&typeof r.position==='string'&&
+      /^F[1-9][0-9]?$/.test(r.position)&&[5,10,15,20,25].includes(r.ratingA)&&
+      (r.terminal===null||['15','30','30.1','30.2'].includes(r.terminal))) : a.gmFuses===undefined)&&
   (a.part===undefined||!!a.part&&label(a.part.manufacturer,72)&&typeof a.part.article==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(a.part.article)&&['confirmed','unverified'].includes(a.part.fit));
 }
 export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
@@ -29,8 +41,26 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
  return <details className="tech-material" open>
   <summary>Иллюстрация и артикул</summary>
   <figure>
-   <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':material.placementSketch?'Карта расположения':'Схема связи'}</strong></div>
+   <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':material.placementSketch==='actros-early-963-icuc'?'Ориентиры панели':material.placementSketch?'Карта расположения':'Схема связи'}</strong></div>
+   {material.placementSketch&&<TechFigureZoom>
    {material.placementSketch==='actros-9634-a26'&&<Actros9634A26Sketch/>}
+   {material.placementSketch==='actros-963-ebs-front'&&<Actros963EbsWheelSketch axle="front"/>}
+   {material.placementSketch==='actros-963-ebs-rear'&&<Actros963EbsWheelSketch axle="rear"/>}
+   {material.placementSketch==='actros-early-963-icuc'&&<ActrosEarly963IcucSketch/>}
+   {isActros963715Sketch(material.placementSketch)&&<Actros963715Sketch kind={material.placementSketch}/>}
+   {isActrosFrameSketch(material.placementSketch)&&<Actros963FrameEquipmentSketch kind={material.placementSketch}/>}
+   {material.placementSketch==='actros-963-gm-carrier'&&<Actros963GmCarrierSketch/>}
+   {isOm471Sketch(material.placementSketch)&&<ActrosOm471SensorSketch kind={material.placementSketch}/>}
+   </TechFigureZoom>}
+   {material.gmFuses&&<div className="stack" aria-label="Номиналы по исполнению">
+     <strong>Два исполнения — сверьте своё</strong>
+     {material.gmFuses.map(row=><div key={row.architecture} data-gm-architecture={row.architecture}
+       style={{display:'flex',flexWrap:'wrap',gap:'.45rem',alignItems:'baseline'}}>
+       <b>{row.architecture}:</b> <span>{row.position} · {row.ratingA} А</span>
+       <small className="note">{row.terminal?'Клемма '+row.terminal:'Клемма не указана в таблице'}</small>
+     </div>)}
+     <small className="note">Артикул и заменители не подтверждены. Сверьте тип и маркировку по крышке.</small>
+   </div>}
    <ol aria-label={material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
    <figcaption>{material.caption}</figcaption>
   </figure>
