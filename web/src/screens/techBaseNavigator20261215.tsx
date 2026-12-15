@@ -1,5 +1,5 @@
 import { useLayoutEffect,useMemo,useRef,useState,type MouseEvent } from 'react';
-import {catalogYearGroup} from './techBaseSearchPresentation20261209.ts';
+import {catalogYearGroup,catalogModelMatches} from './techBaseSearchPresentation20261209.ts';
 import {readMaterialStructure,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import { TechMaterialVersion,techMaterialPath,type TechMaterialSection } from './techMaterialVersion.tsx';
 
@@ -49,9 +49,8 @@ export function TechBaseNavigator({entries,audience,year=null,startMake='',start
     if(!startMake||!entries.some(e=>(e.vehicleMake||e.componentMake)===startMake))return [];
     const initial=[node(0,startMake)];
     if(startModel){
-      const normalized=(v:string)=>v.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
       const original=entries.filter(e=>(e.vehicleMake||e.componentMake)===startMake).flatMap(e=>e.models)
-        .find(m=>normalized(m)===normalized(startModel));
+        .find(m=>catalogModelMatches(startMake,m,startModel));
       if(original)initial.push(node(1,original));
     }
     return initial;

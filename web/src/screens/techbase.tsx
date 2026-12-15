@@ -4,7 +4,7 @@ import { useMe } from '../ui.tsx';
 import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } from './techMaterialFigure.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
 import { techMaterialPath } from './techMaterialVersion.tsx';
-import {catalogYearGroup,materialSearchMatches,type TechScope,type MaterialDiagnosticKey} from './techBaseSearchPresentation20261209.ts';
+import {catalogYearGroup,catalogModelMatches,materialSearchMatches,type TechScope,type MaterialDiagnosticKey} from './techBaseSearchPresentation20261209.ts';
 import type {TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {hasExactTechMaterial,TechBaseNavigator,type TechReaderPosition} from './techBaseNavigator20261215.tsx';
 import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
@@ -246,7 +246,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     // Never treat a component reference as validated for the selected truck.
     if (selectedMake && d.kind === 'component' && kind !== 'component') return false;
     if (selectedMake && makeKey(d.vehicleMake||d.componentMake||'') !== makeKey(selectedMake)) return false;
-    if (selectedModel && d.models.length && !d.models.some(m=>normalize(m)===normalize(selectedModel))) return false;
+    if (selectedModel && d.models.length && !d.models.some(m=>catalogModelMatches(d.vehicleMake,m,selectedModel))) return false;
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
     if (!materialSearchMatches(query,d)) return false;

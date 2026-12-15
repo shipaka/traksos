@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {materialSearchMatches,dtcAssociationPrefix,exactSpnFmi,type MaterialDiagnosticKey} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
+import {catalogModelMatches,materialSearchMatches,dtcAssociationPrefix,exactSpnFmi,type MaterialDiagnosticKey} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
 
 test('material query includes both visible equipment makers without changing exact DTC parsing',()=>{
  const material={title:'Canter TF — руководство',system:'Двигатель',source:'Руководство',models:['Canter TF'],vehicleMake:'Mitsubishi Fuso',componentMake:'Denso'};
@@ -110,4 +110,19 @@ test('Ford maintenance search finds a verified code, not a prefix or a cross-bra
   assert.equal(materialSearchMatches(value,record),false,value);
  assert.equal(materialSearchMatches('F-LINE F19',{...record,vehicleMake:'Other'}),false);
  assert.equal(materialSearchMatches('F19',{...record,title:'Напоминание F19',catalogDesignation:{keys:['F199']}}),false);
+});
+
+test('MAZ 5440 model aliases preserve the exact series, trim and brand',()=>{
+ const listed='5440С5-8580-031';
+ for(const text of ['5440C5-8580-031','5440С5-8580-031','МАЗ-5440C5—8580‑031','MAZ 5440C5 - 8580 - 031'])
+  assert.equal(catalogModelMatches('МАЗ',listed,text),true,text);
+ for(const text of ['5440C5','5440C9-8580-031','5440B5-8580-031','5440C5-8580-030','5440C5-85-80-031'])
+  assert.equal(catalogModelMatches('МАЗ',listed,text),false,text);
+ assert.equal(catalogModelMatches('МАЗ','5440В9','5440B9'),true);
+ assert.equal(catalogModelMatches('МАЗ','5440В9','5440V9'),false);
+ assert.equal(catalogModelMatches('Ford Trucks',listed,'5440C5-8580-031'),false);
+ const material={title:'Питание кабинного блока',source:'OEM',models:[listed],system:'Питание',vehicleMake:'МАЗ'};
+ assert.equal(materialSearchMatches('МАЗ-5440C5-8580-031',material),true);
+ assert.equal(materialSearchMatches('5440C5-8580-030',material),false);
+ assert.equal(materialSearchMatches('питание',material),true);
 });

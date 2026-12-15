@@ -62,7 +62,42 @@ try{
      await p.getByRole('heading',{name:'Материалы',exact:true}).waitFor();
      assert.equal(await p.getByRole('link',{name:'Открыть иллюстрацию: '+c.title,exact:true,includeHidden:true}).count(),0);
     }
-    await form.getByLabel('Модель',{exact:true}).fill(w===390?'5440С5-8580-031':'5440С9-570-031');
+    const logical=w<=390?'5440С5-8580-031':'5440С9-570-031';
+    const latin=logical.replace('С','C');
+    const model=form.getByLabel('Модель',{exact:true});
+    await model.fill(latin);
+    if(c===selected[0]){
+     const configId=w<=390?'maz-5440-c5-8580-031-configuration':'maz-5440-c9-570-031-configuration';
+     const correct=p.locator('a[data-list-material="'+configId+'"]');
+     const wrong=p.locator('a[data-list-material="'+configId.replace('-031-','-030-')+'"]');
+     const query=form.getByLabel('Название, модель или система');
+     const configGroup=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:/^Идентификация шасси и агрегатов/})});
+     await configGroup.waitFor({state:'visible'});
+     if(await configGroup.getAttribute('open')===null)await configGroup.locator(':scope > summary').press('Enter');
+     await correct.waitFor();
+     assert.equal(await wrong.count(),0,'adjacent full trim must not be substituted');
+     await model.fill(logical);
+     await correct.waitFor();assert.equal(await wrong.count(),0);
+     await model.clear();await query.fill('МАЗ-'+latin);
+     await configGroup.waitFor({state:'visible'});
+     if(await configGroup.getAttribute('open')===null)await configGroup.locator(':scope > summary').press('Enter');
+     await correct.waitFor();assert.equal(await wrong.count(),0);
+     await query.clear();await model.fill(latin);
+     const openTree=p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true});
+     await openTree.click();
+     const path=p.getByRole('navigation',{name:'Путь по каталогу',exact:true});
+     assert.equal(await path.getByRole('button',{name:logical,exact:true}).getAttribute('aria-current'),'location');
+     await p.getByRole('button',{name:'Показать список результатов',exact:true}).click();
+     const card=p.locator('a[data-list-material="'+c.id+'"]');
+     const cardGroup=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:c.system})});
+     await cardGroup.waitFor({state:'visible'});
+     if(await cardGroup.getAttribute('open')===null)await cardGroup.locator(':scope > summary').press('Enter');
+     await card.press('Enter');await p.getByRole('figure').waitFor();
+     await p.goBack({waitUntil:'domcontentloaded'});await card.waitFor();
+     assert.equal(await model.inputValue(),latin);
+     await p.waitForFunction(id=>document.activeElement?.getAttribute('data-list-material')===id,c.id);
+     console.log('PASS MAZ Latin/Cyrillic, exact trim, scoped tree, and browser back',w,h);
+    }
     const section=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:c.system})});
     await section.waitFor({state:'visible'});
     if(await section.getAttribute('open')===null)await section.locator(':scope > summary').press('Enter');
