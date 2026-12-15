@@ -1,0 +1,54 @@
+[
+  {
+    "targetPr": 1775,
+    "targetEditorialId": "TB-963-ELEC-X601.14",
+    "component": "X601.14",
+    "kind": "applicability_extension_candidate_not_new_component",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "location": "Левая сторона моторного отсека, два соединения на верхней боковой части двигателя; на фотографии WIS X601.14 слева от X602.14 в плоскости снимка, не направление по ходу движения.",
+    "illustration": "mcm.svg",
+    "source": {
+      "document": "GF00.19-W-1004-01FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100401fa",
+      "figure": "W54.18-A040-06",
+      "imageUrl": "https://emdi.app/pictures/w5418a04006",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "status": "editorial_review_not_importable",
+    "limitations": "Не распространять на все двигатели; проверить VIN. Не утверждать положение контактов и назначение пинов."
+  },
+  {
+    "targetPr": 1775,
+    "targetEditorialId": "TB-963-ELEC-X602.14",
+    "component": "X602.14",
+    "kind": "applicability_extension_candidate_not_new_component",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "location": "Левая сторона моторного отсека, два соединения на верхней боковой части двигателя; на фотографии WIS X601.14 слева от X602.14 в плоскости снимка, не направление по ходу движения.",
+    "illustration": "mcm.svg",
+    "source": {
+      "document": "GF00.19-W-1004-01FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100401fa",
+      "figure": "W54.18-A040-06",
+      "imageUrl": "https://emdi.app/pictures/w5418a04006",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "status": "editorial_review_not_importable",
+    "limitations": "Не распространять на все двигатели; проверить VIN. Не утверждать положение контактов и назначение пинов."
+  }
+]
