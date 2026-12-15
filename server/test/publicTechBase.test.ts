@@ -20,7 +20,7 @@ function guestGet<T = unknown>(url: string): T {
 }
 
 type PublicList = { cards: { id: string }[] };
-type PublicCard = { applicability: string; description: string; diagram: string[] };
+type PublicCard = { applicability: string; description: string; diagram: string[]; placementSketch?: string };
 
 test('guest search finds the reviewed Isuzu code and does not index master catalogue', () => {
   for (const q of ['Isuzu 2011', 'U029D', 'исузу']) {
@@ -107,4 +107,27 @@ test('year detection preserves fault codes and model numbers as query text', () 
     { terms: ['actros','u','2013'], year: 2013, ambiguous: false });
   assert.deepEqual(parsePublicTechBaseSearch('Actros 963 (2013) CPC', vehicle, []),
     { terms: ['actros','963','cpc'], year: 2013, ambiguous: false });
+});
+
+test('seven existing guest Actros cards opt in the exact safe physical graphic only on r1', () => {
+  const visual = ['powershift-a5-tcm','powershift-y900-positioner','powershift-b505-oil-temperature',
+    'ebs-front-wheel-speed','ebs-rear-wheel-speed','ebs-front-axle-modulator','ebs-rear-axle-modulator'];
+  const expected = ['actros-963-715-a5','actros-963-715-y900','actros-963-715-b505',
+    'actros-963-ebs-front','actros-963-ebs-rear','actros-963-ebs-front-modulator','actros-963-ebs-rear-modulator'];
+  const ids = visual.map(s => 'mercedes-actros-mp4-' + s);
+  const publicIndex = guestGet<PublicList>(root + '?q=Actros+2013').cards;
+  assert.equal(publicIndex.length, 11);
+  assert.ok(publicIndex.every(card => !Object.hasOwn(card,'placementSketch')));
+  for (const [i,id] of ids.entries()) {
+    const card = guestGet<PublicCard>(path + id + '/r1');
+    assert.equal(card.placementSketch,expected[i]);
+    assert.doesNotMatch(JSON.stringify(card),/https?:|source_url|relatedDtc|permission_basis|article/);
+    assert.throws(() => guestGet(path + id + '/r2'), {status:404});
+  }
+  for(const entry of publicIndex.filter(entry=>!ids.includes(entry.id))) {
+    assert.equal(guestGet<PublicCard>(path+entry.id+'/r1').placementSketch,undefined);
+  }
+  for(const id of ['mercedes-actros-mp4-eapu-b1d-knorr-location','mercedes-actros-mp4-air-suspension-a26-clcs','mercedes-actros-mp4-cabin-interface-a1-icuc']) {
+    assert.throws(() => guestGet(path + id + '/r1'), {status:404});
+  }
 });

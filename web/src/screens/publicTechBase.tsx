@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../api.ts';
 import './publicTechBase.css';
+import { renderPublicActrosPlacement } from './publicActrosPlacement.tsx';
 
 type Summary = { id: string; version: string; title: string; make: string | null; models: string[]; system: string; codes: string[] };
 type Card = Summary & {
   applicability: string; description: string; location: string; firstChecks: string;
-  diagram: string[]; illustrationLabel: string;
+  diagram: string[]; illustrationLabel: string; placementSketch?: unknown;
 };
 
 type SystemSection = { label: string; items: Summary[] };
@@ -48,6 +49,7 @@ export function PublicTechBase() {
   const [selected, setSelected] = useState<Summary | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [cardError, setCardError] = useState(false);
+  const placementGraphic = renderPublicActrosPlacement(card?.placementSketch);
   const [vehicleKey, setVehicleKey] = useState('');
   const [systemLabel, setSystemLabel] = useState('');
   const detailTitle = useRef<HTMLHeadingElement>(null);
@@ -74,7 +76,11 @@ export function PublicTechBase() {
     const abort = new AbortController();
     const path = '/api/public/techbase/materials/' + encodeURIComponent(selected.id) + '/' + encodeURIComponent(selected.version);
     void readPublic<Card>(path, abort.signal)
-      .then(result => { if (!abort.signal.aborted) setCard(result); })
+      .then(result => {
+        if (abort.signal.aborted) return;
+        if (!result || result.id !== selected.id || result.version !== selected.version) throw new Error('Public material revision mismatch');
+        setCard(result);
+      })
       .catch(() => { if (!abort.signal.aborted) setCardError(true); });
     return () => abort.abort();
   }, [selected]);
@@ -159,7 +165,8 @@ export function PublicTechBase() {
         <section><h3>Где находится</h3><p>{card.location}</p></section>
         <section><h3>Что проверить сначала</h3><p>{card.firstChecks}</p></section>
         <figure className="public-techbase-flow">
-          <figcaption><strong>TrakSOS · карта связи</strong><span>{card.illustrationLabel}</span></figcaption>
+          <figcaption><strong>{placementGraphic ? 'TrakSOS · ориентиры расположения' : 'TrakSOS · карта связи'}</strong><span>{card.illustrationLabel}</span></figcaption>
+          {placementGraphic && <div className="public-techbase-placement" data-public-placement={typeof card.placementSketch==='string'?card.placementSketch:undefined}>{placementGraphic}</div>}
           <ol>{card.diagram.map(step => <li key={step}>{step}</li>)}</ol>
         </figure>
       </article>)}

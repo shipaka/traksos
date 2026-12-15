@@ -52,3 +52,6 @@
   /* Keep the fixed helper in its own space on desktop, not over the reading area. */
   .public-techbase {width:min(54rem,calc(100% - 15.5rem));margin-inline-start:max(1rem,calc((100% - 54rem)/2 - 5rem))}
 }
+
+.public-techbase-placement {margin-top:.75rem;max-width:37.5rem;min-width:0}
+.public-techbase-placement svg {display:block;max-width:100%;height:auto}
