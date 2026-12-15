@@ -57,15 +57,66 @@ def wait_for(*expected, timeout=35):
         time.sleep(0.7)
     raise RuntimeError(f"Missing screen labels {expected!r}; observed {last[:1500]!r}")
 
-def point(node):
-    bounds = node.get("bounds", "")
-    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+def bounds(node):
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
     if not match:
         return None
     x1, y1, x2, y2 = map(int, match.groups())
-    if x2 <= x1 or y2 <= y1:
+    return (x1, y1, x2, y2) if x2 > x1 and y2 > y1 else None
+
+
+def point(node):
+    box = bounds(node)
+    if not box:
         return None
+    x1, y1, x2, y2 = box
     return ((x1+x2)//2, (y1+y2)//2)
+
+
+def narrow_tile_action(root, label):
+    # UIAutomator clips text bounds at the ScrollView boundary. A clipped
+    # semantic label is not a readable tile, even if it is in the XML.
+    scrolls = [(node, bounds(node)) for node in root.iter("node")
+               if node.get("scrollable") == "true" and node.get("package") == PACKAGE]
+    scrolls = [(node, box) for node, box in scrolls if box]
+    if not scrolls:
+        return None
+    viewport, (left, top, right, bottom) = max(
+        scrolls, key=lambda entry: (entry[1][2]-entry[1][0])*(entry[1][3]-entry[1][1]))
+    span = bottom-top
+    inset = max(4, span//30)
+    step = span*45//100
+    reverse = False
+    for node in viewport.iter("node"):
+        if label not in (node.get("text"), node.get("content-desc")):
+            continue
+        box = bounds(node)
+        if not box:
+            continue
+        if box[1] >= top+inset and box[3] <= bottom-inset:
+            return ("ready",)
+        # A partial hit calls for a small correction. If clipped at the top
+        # of the viewport, move back rather than skipping the tile again.
+        step = span//5
+        reverse = box[1] < top+inset
+    x = (left+right)//2
+    center = (top+bottom)//2
+    start, end = center+step//2, center-step//2
+    return ("swipe", x, end if reverse else start, start if reverse else end)
+
+
+def reveal_narrow_tile(label):
+    for attempt in range(10):
+        root, _ = hierarchy()
+        action = narrow_tile_action(root, label)
+        if action and action[0] == "ready":
+            return
+        if action and attempt < 9:
+            _, x, start, end = action
+            adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "650")
+        time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal a completely visible narrow tile {label!r}")
+
 
 def reveal(label):
     # Search within the currently visible scroll viewport, not a hidden
@@ -211,9 +262,9 @@ def main():
         completed.append(save(output, "12-home-narrow-large-font", "Подключение",
                               "Bluetooth", "Адаптер", "Блок машины", "Связь не подтверждена",
                               "Главная", "Диагностика", "История", "Настройки"))
-        reveal("База ошибок")
+        reveal_narrow_tile("База ошибок")
         completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))
-        reveal("Справочники")
+        reveal_narrow_tile("Справочники")
         completed.append(save(output, "12c-narrow-reference-tile", "Справочники"))
         # UIAutomator exposes semantic text even when visually clipped. These
         # labels are additionally checked by human review of the saved PNG.
