@@ -23,6 +23,7 @@ import './mobileBrowser.css';
 import './androidApproved20261119.css';
 import './trakbotDock.css';
 import './techbase.css';
+import './screens/techFigureZoom.css';
 import './trainingPractice.css';
 import './scenarioCourses.css';
 // Approved public design is loaded last: previous role/guest CSS may not overwrite it.

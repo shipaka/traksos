@@ -1,5 +1,4 @@
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
-import './techFigureZoom.css';
 
 export function TechFigureZoom({children}:{children:ReactNode}){
  const [active,setActive]=useState(false);
