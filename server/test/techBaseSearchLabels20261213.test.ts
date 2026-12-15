@@ -126,3 +126,11 @@ test('MAZ 5440 model aliases preserve the exact series, trim and brand',()=>{
  assert.equal(materialSearchMatches('5440C5-8580-030',material),false);
  assert.equal(materialSearchMatches('питание',material),true);
 });
+
+test('exact verified lamp designations do not turn part prefixes or DTCs into matches',()=>{
+ const card={title:'МАЗ-5440С5/С9 · Боковой габаритный фонарь',system:'Наружное освещение',source:'Документация производителя',
+  models:['5440С5'],vehicleMake:'МАЗ',catalogSearchAliases:['4462.3431-05','А 24-21']};
+ for(const value of ['4462.3431-05','4462.3431‑05',' а   24–21 '])assert.equal(materialSearchMatches(value,card),true,value);
+ for(const value of ['4462.3431','4462.3431-0','А 24-2','A16 40F0E3','F19'])assert.equal(materialSearchMatches(value,card),false,value);
+ assert.equal(materialSearchMatches('боковой габаритный',card),true);
+});

@@ -68,6 +68,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
             <MaterialPneumaticPorts rows={readMaterialPneumaticPorts(d.materialPneumaticPorts,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
+        <MazLampProtectionLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosCabDtcNode material={d}/>
         <ActrosBodyReferenceLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
@@ -141,6 +142,25 @@ const bodyReferenceLinks=[
  ['hvac-00f0e4',evaporatorMap,'B929 · обрыв или КЗ на плюс'],
 ] as const;
 const actrosBodyCodeId=(key:string)=>'actros-963-body-dtc-'+key;
+const mazLampProtection=[
+ ['low','Ближний свет','f19','F19 · ближний слева'],['low','Ближний свет','f20','F20 · ближний справа'],
+ ['high','Дальний свет','f21','F21 · дальний слева'],['high','Дальний свет','f25','F25 · дальний справа'],
+ ['front-marker','Передний габарит','f26','F26 · габариты слева'],['front-marker','Передний габарит','f28','F28 · габариты справа'],
+ ['front-fog','Передние ПТФ','f7','F7 · передние противотуманные фары'],
+ ['reverse','Задний ход','f9','F9 · свет заднего хода'],['stop','Стоп-сигнал тягача','f29','F29 · стоп-сигнал тягача'],
+ ['rear-fog','Задняя ПТФ','f8','F8 · задние противотуманные фонари'],
+] as const;
+function MazLampProtectionLinks({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const lamp='maz-5440-s-lamp-',fuse='maz-5440-s-lower-';
+ const links=mazLampProtection.flatMap<{id:string;label:string}>(([node,nodeLabel,key,keyLabel])=>material.id===lamp+node
+  ? [{id:fuse+key,label:keyLabel}]:material.id===fuse+key?[{id:lamp+node,label:nodeLabel}]:[]);
+ if(!links.length)return null;
+ return <section aria-label="Лампа и защита тягача" className="stack">
+  {links.map(({id,label})=><a key={id} href={techMaterialPath('master',id,'r1')??undefined} onClick={onOpen}>{label}</a>)}
+  <p className="note">Связь по назначению в этом исполнении; не трасса проводки и не место повреждения.</p>
+ </section>;
+}
 function ActrosBodyReferenceLinks({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
  if(material.audience!=='master'||material.version!=='r1')return null;
  const forward=bodyReferenceLinks.find(([key])=>actrosBodyCodeId(key)===material.id);

@@ -17,6 +17,7 @@ type TechDoc = {
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
+  catalogSearchAliases?:readonly string[];
   catalogDesignation?:{block:'small'|'main';label:string;keys:readonly string[]};
   materialStructure?:TechMaterialStructure;
   materialDiagnosticKey?:MaterialDiagnosticKey;
@@ -171,6 +172,9 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
             !['brand','model','component','vin'].includes(d.applicability) ||
             [d.modelYearFrom,d.modelYearTo].some(v=>v!==undefined&&(!Number.isInteger(v)||v<1900||v>2100)) ||
             (d.modelYearFrom!==undefined&&d.modelYearTo!==undefined&&d.modelYearFrom>d.modelYearTo)) return false;
+          const aliases=d.catalogSearchAliases;
+          if(aliases!==undefined&&(!Array.isArray(aliases)||aliases.length>16||
+            aliases.some(alias=>typeof alias!=='string'||!alias.trim()||alias.length>96)))return false;
           const designation=d.catalogDesignation;
           if(designation!==undefined&&(!designation||!['small','main'].includes(designation.block)||
             typeof designation.label!=='string'||!designation.label.trim()||designation.label.length>72||
@@ -429,7 +433,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         </label>
         <label className="stack"><b id="techbase-material-search-label">Название, модель или система</b>
           <input className="field" value={query} placeholder="Например, Scania, BPW или EBS" aria-labelledby="techbase-material-search-label" aria-describedby="techbase-material-search-hint" onChange={e=>setQuery(e.target.value)} />
-          <small id="techbase-material-search-hint" className="note">Можно ввести марку техники, производителя агрегата или точное обозначение, например Ford F-LINE F19.</small>
+          <small id="techbase-material-search-hint" className="note">Можно ввести марку техники, производителя агрегата или точное обозначение, например Ford F-LINE F19 или маркировку фонаря 4462.3431-05.</small>
         </label>
       </div>
       <p ref={materialRecoveryStatus} id="techbase-material-recovery" role="status" aria-atomic="true" tabIndex={-1} className="note" style={materialRecoveryText?undefined:{position:'absolute'}}>{materialRecoveryText}</p>
