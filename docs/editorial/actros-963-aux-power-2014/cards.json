@@ -1,0 +1,808 @@
+[
+  {
+    "id": "actros-963-aux-power-2014-a1-f1",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Электрический насос при наличии"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Насос подъёма кабины",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F1",
+        "rating_A": 25,
+        "terminal": null
+      }
+    ],
+    "summary": "Кабина не поднимается",
+    "checks": "Перед работой обеспечить безопасное положение кабины, не находиться под ней без штатной фиксации. Проверить наличие электрического насоса и его питание, не обходить блокировки.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f1.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f2",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Штатная цепь защиты A1"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Гидроборт",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F2",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Гидроборт не реагирует",
+    "checks": "Проверить защиту и разрешения оборудования на стоянке; не смешивать с реле A31 K4/K5 или отдельной силовой защитой гидроборта.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f2.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f3",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "При соответствующем оснащении"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Проблесковый маяк",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F3",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Маяк не включается",
+    "checks": "Проверить выключатель и наличие штатного маяка, осмотреть проводку на доступных участках; не считать предохранитель причиной без проверки.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f3.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f4",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Общая строка таблицы; по оснащению"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Рабочая фара / сменный кузов",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F4",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Не работает рабочее освещение",
+    "checks": "Сверить установленный кузов, рабочую фару и цепь A31 K1, если применима; определить потребитель по VIN.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f4.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "387",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f5",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "При наличии соответствующей опции"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Подсветка звезды / переносная лампа",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F5",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Не работает подсветка или розетка лампы",
+    "checks": "Разделить проверки нагрузок; проверить штатную розетку и лампу, не подавать внешнее питание на неизвестные выводы.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f5.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f6",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Вариант кузовного оборудования"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Электрика сторонней надстройки",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F6",
+        "rating_A": 15,
+        "terminal": null
+      }
+    ],
+    "summary": "Нет питания надстройки",
+    "checks": "Сверить документы изготовителя кузова и защиту. Не использовать номинал как допустимый суммарный ток всего кузова.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f6.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f9",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Только при наличии соответствующего оборудования"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Охлаждение раздаточной коробки / HAD",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F9",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Ошибки охлаждения или HAD",
+    "checks": "Уточнить конфигурацию раздаточной коробки и дополнительного гидропривода, при перегреве прекратить нагрузку; проверить защиту отдельно от силовой части.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f9.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f10",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Предфильтр с водоотделителем и подогревом"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Подогрев топливного предфильтра",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F10",
+        "rating_A": 15,
+        "terminal": null
+      }
+    ],
+    "summary": "Не работает подогрев",
+    "checks": "Проверить исполнение и условия включения, сопоставить GM F21/F22 и A31 K3 по фактической схеме; не считать их автоматически последовательными.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f10.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f11",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Только Single SAM по таблице"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Дополнительный кондиционер",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "Single SAM",
+        "position": "F11",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Дополнительный кондиционер не включается",
+    "checks": "Сверить наличие дополнительного климатического оборудования и архитектуру SAM, проверить питание по схеме, без вмешательства в контур хладагента.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f11.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a1-f12",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Гидравлический дополнительный привод установлен"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Вентилятор HAD",
+    "module": "A1",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F12",
+        "rating_A": 15,
+        "terminal": null
+      }
+    ],
+    "summary": "Не работает вентилятор HAD",
+    "checks": "Уточнить наличие HAD; проверить ошибки и температуру, не выполнять принудительный пуск вентилятора рядом с подвижными частями.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a1-f12.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a2-f1",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Соответствующая надстройка MEILLER"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Базовая проводка MEILLER",
+    "module": "A2",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F1",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Не работает оборудование надстройки",
+    "checks": "Проверить модель надстройки и ее собственную документацию; предохранитель не идентифицирует конкретную исполнительную цепь.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a2-f1.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a2-f2",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "По исполнению кузова и оси"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Электрика надстройки 2/3 / выключатель дополнительной оси",
+    "module": "A2",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F2",
+        "rating_A": 20,
+        "terminal": null
+      }
+    ],
+    "summary": "Нет питания функций надстройки",
+    "checks": "Проверить конкретную опцию и документацию кузовщика; не принуждать ось к движению перемычками.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a2-f2.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a2-f3",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "При наличии такой оси"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Управляемая дополнительная ось",
+    "module": "A2",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F3",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Неисправность управления дополнительной осью",
+    "checks": "Зафиксировать автомобиль, считать ошибки, проверить соответствующую защиту. Не эксплуатировать автомобиль при опасном нарушении управляемости.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a2-f3.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a2-f4",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "При наличии штатной опции"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Дополнительные фары",
+    "module": "A2",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F4",
+        "rating_A": 15,
+        "terminal": null
+      }
+    ],
+    "summary": "Дополнительные фары не работают",
+    "checks": "Проверить режим освещения и оснащение. Различать A32 K3 (56a) и A31 K8 (58); связь с конкретным реле подтвердить схемой VIN.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a2-f4.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a2-f5",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Точное исполнение по VIN; не приравнивать к EAPU"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Система регулирования воздуха",
+    "module": "A2",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F5",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Не работает функция регулирования воздуха",
+    "checks": "Установить конкретную систему по документации. Не менять давление или настройки тормозов; при недостаточном давлении не выезжать.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a2-f5.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a2-f6",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "При наличии штатной аудиосистемы"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Сабвуфер",
+    "module": "A2",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F6",
+        "rating_A": 10,
+        "terminal": null
+      }
+    ],
+    "summary": "Нет низких частот",
+    "checks": "Проверить питание аудиосистемы и соответствующую опцию; не подавать питание на сигнальные цепи.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a2-f6.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-a2-f8",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Кабина с низкой крышей, по оснащению"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Внутреннее освещение низкой крыши",
+    "module": "A2",
+    "variants": [
+      {
+        "architecture": "По комплектации",
+        "position": "F8",
+        "rating_A": 5,
+        "terminal": null
+      }
+    ],
+    "summary": "Не работает освещение салона",
+    "checks": "Проверить выключатели и защиту A2 F8; A31 K9/K10 — отдельная справка, точные связи подтверждать по схеме.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "a2-f8.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "388",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-gm-f21",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "SCA и Single SAM; подогрев с водоотделителем по оснащению"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Распределение D+ / подогрев предфильтра",
+    "module": "GM",
+    "variants": [
+      {
+        "architecture": "SCA / Single SAM",
+        "position": "F21",
+        "rating_A": 15,
+        "terminal": "D+"
+      }
+    ],
+    "summary": "Нет питания нагрузки D+",
+    "checks": "Проверить состояние зарядки и условия активации цепи, сопоставить F22 и A1 F10. D+ не использовать как произвольный источник питания.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-f21.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-gm-f22",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "SCA и Single SAM; по исполнению"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "D+ надстройки / подогрев предфильтра",
+    "module": "GM",
+    "variants": [
+      {
+        "architecture": "SCA / Single SAM",
+        "position": "F22",
+        "rating_A": 10,
+        "terminal": "D+"
+      }
+    ],
+    "summary": "Нет сигнала или питания D+ надстройки",
+    "checks": "Проверить предохранитель и заводскую схему; не считать цепь тождественной F21. Не подавать напряжение на управляющую линию.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-f22.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-aux-power-2014-gm-15",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "SCA F24; Single SAM F36, оба 5 А; состав нагрузок различается"
+    },
+    "system": "Электрооборудование / распределение питания",
+    "title": "Общее распределение клеммы 15",
+    "module": "GM",
+    "variants": [
+      {
+        "architecture": "SCA",
+        "position": "F24",
+        "rating_A": 5,
+        "terminal": "15"
+      },
+      {
+        "architecture": "Single SAM",
+        "position": "F36",
+        "rating_A": 5,
+        "terminal": "15"
+      }
+    ],
+    "summary": "Несколько блоков не активируются при включении зажигания",
+    "checks": "Считать ошибки всех доступных блоков. Проверить общий предохранитель и соответствующую схему питания, не считать клемму 15 единственной цепью питания ЭБУ.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "gm-15.svg",
+      "kind": "functional_identification",
+      "physical_socket_verified": false
+    },
+    "source": {
+      "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "385–386",
+      "editorial_only": true
+    },
+    "code": null
+  }
+]

@@ -1,0 +1,434 @@
+[
+  {
+    "id": "actros-start-control-early-cpc",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963, ранняя архитектура CPC A3/MCM A4 по 09/2011; точное исполнение по VIN.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "Ранний Actros — штатное управление пуском",
+    "symptom": "Не реагирует на штатную команду пуска.",
+    "checks": "Сохранить ошибки и состояние питания, проверить, доступны ли CPC и MCM в штатной диагностике. Отсутствие связи не доказывает неисправность блока.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "early-cpc.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF80.57-W-0006H",
+        "edition": "09/2011",
+        "url": "https://pdfcoffee.com/mercedes-benz-actros-electronic-systems-model-963-2-pdf-free.html",
+        "evidence": "индексированный текст; оригинальная страница не просмотрена",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-mp5-cpc",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F, OM470.9/471.9/473.9; сверить VIN и редакцию WIS. Не переносить на ранние поколения и OM936.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — CPC5 и MCM при отсутствии запуска",
+    "symptom": "Нет прокрутки либо отказ запуска.",
+    "checks": "Проверить состояние батарей, диагностическую доступность CPC5 и MCM, сообщения панели. При отсутствии связи проверить питание и сетевые ошибки по конкретному VIN; не заменять ЭБУ по одному симптому.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "mp5-cpc.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF80.57-W-0006F",
+        "edition": "12.04.2019",
+        "url": "https://emdi.app/en/documents/gf8057w0006f",
+        "evidence": "HTML, перечни компонентов J6A/J6B/J6C",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-classic",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F; исполнение панели сверить по коду опции. Не переносить на ранний S1. J6A.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — индикация запуска, Classic Cockpit",
+    "symptom": "Сообщение о невозможности запуска.",
+    "checks": "Записать точный текст предупреждения и коды; проверить доступность приборной панели A1 ICUC штатным сканером. При сообщении о ключе обратиться в авторизованный сервис с подтверждением владения.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "classic.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF80.57-W-0006F",
+        "edition": "12.04.2019",
+        "url": "https://emdi.app/en/documents/gf8057w0006f",
+        "evidence": "HTML, перечни компонентов J6A/J6B/J6C",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-multimedia",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F; исполнение панели сверить по коду опции. Не переносить на ранний S1. J6B/J6C.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — индикация запуска, Multimedia Cockpit",
+    "symptom": "Не отображается состояние запуска на дисплее.",
+    "checks": "Отдельно зафиксировать, работает ли приборная панель и отображаются ли другие сообщения. A151, A153 и A154 различаются по назначению; диагностировать точное исполнение.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "multimedia.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF80.57-W-0006F",
+        "edition": "12.04.2019",
+        "url": "https://emdi.app/en/documents/gf8057w0006f",
+        "evidence": "HTML, перечни компонентов J6A/J6B/J6C",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-no-crank",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F, OM470.9/471.9/473.9; сверить VIN и редакцию WIS. Не переносить на ранние поколения и OM936.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — нет прокрутки стартера",
+    "symptom": "Двигатель не вращается при штатном запуске.",
+    "checks": "Проверить батареи, предупреждения и наличие записанных ошибок по штатной диагностике. Отличить отсутствие команды от низкой мощности стартера только по заводской методике. Не перемыкать реле, контакты и блокировки.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "no-crank.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.00-W-2001HF",
+        "edition": "29.10.2019",
+        "url": "https://emdi.app/en-us/documents/gf0700w2001hf",
+        "evidence": "HTML полного текста",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-crank-no-start",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F, OM470.9/471.9/473.9; сверить VIN и редакцию WIS. Не переносить на ранние поколения и OM936.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — стартер вращает, двигатель не запускается",
+    "symptom": "Прокрутка есть, устойчивого запуска нет.",
+    "checks": "Сохранить DTC и стоп-кадр; проверить наличие топлива, историю ремонта, достоверность оборотов и показаний температуры. Давление Common Rail анализировать через штатную диагностику, без вскрытия магистралей.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "crank-no-start.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.00-W-2001HF",
+        "edition": "29.10.2019",
+        "url": "https://emdi.app/en-us/documents/gf0700w2001hf",
+        "evidence": "HTML полного текста",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-sync",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F, OM470.9/471.9/473.9; сверить VIN и редакцию WIS. Не переносить на ранние поколения и OM936.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — достоверность сигналов синхронизации при пуске",
+    "symptom": "Длительный запуск и ошибки синхронизации.",
+    "checks": "Сопоставить ошибки B600/B601 с показаниями при штатной диагностике. Проверить видимые разъёмы при выключенном зажигании; не считать датчик неисправным только по коду. Характеристики и расположение узлов в отдельных карточках.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "sync.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.00-W-2001HF",
+        "edition": "29.10.2019",
+        "url": "https://emdi.app/en-us/documents/gf0700w2001hf",
+        "evidence": "HTML полного текста",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-coolant-start",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F, OM470.9/471.9/473.9; сверить VIN и редакцию WIS. Не переносить на ранние поколения и OM936.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — влияние температуры ОЖ на запуск",
+    "symptom": "Холодный или горячий двигатель запускается хуже.",
+    "checks": "До пуска оценить правдоподобие показаний B606 относительно состояния двигателя. Проверить историю температур и DTC; не имитировать сигнал датчика. Норму сопротивления не назначать без версии датчика.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "coolant-start.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.00-W-2001HF",
+        "edition": "29.10.2019",
+        "url": "https://emdi.app/en-us/documents/gf0700w2001hf",
+        "evidence": "HTML полного текста",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-starter-protect",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F, OM470.9/471.9/473.9; сверить VIN и редакцию WIS. Не переносить на ранние поколения и OM936.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — ограничение времени работы стартера",
+    "symptom": "Стартер перестаёт вращать при неудачном запуске.",
+    "checks": "Не повторять непрерывно попытки. Считать ошибки, проверить батареи и состояние пусковой системы; длительность и паузы — по руководству конкретного автомобиля. Защитное отключение не означает дефект реле.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "starter-protect.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.00-W-2001HF",
+        "edition": "29.10.2019",
+        "url": "https://emdi.app/en-us/documents/gf0700w2001hf",
+        "evidence": "HTML полного текста",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-torque",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2B/V2F, OM470.9/471.9/473.9; сверить VIN и редакцию WIS. Не переносить на ранние поколения и OM936.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "MP5 — взаимодействие CPC5 и MCM при работе",
+    "symptom": "Двигатель запустился, но плохо реагирует на запрос тяги.",
+    "checks": "Сопоставить в штатной диагностике запрос и фактические данные момента, проверить зарегистрированные ограничения. Не изменять калибровки и не отключать защиту для проверки.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "torque.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.16-W-2023HF",
+        "edition": "29.10.2019",
+        "url": "https://emdi.app/en-us/documents/gf0716w2023hf",
+        "evidence": "HTML полного текста",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-om936",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2A, OM936.9; исключены V2B/V2F. Не распространять параметры тяжёлых OM470/471/473.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "Ранний Actros OM936 — управление двигателем",
+    "symptom": "Нестабильная работа после запуска.",
+    "checks": "Сопоставить показания двигателя, запрос момента и ошибки MCM/CPC. Использовать отдельную документацию OM936; не переносить параметры форсунок или давления OM471.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "om936.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.16-W-0003MD",
+        "edition": "11.06.2019",
+        "url": "https://emdi.app/en-us/documents/gf0716w0003md",
+        "evidence": "HTML, область применимости и описание",
+        "editorial_only": true
+      }
+    ]
+  },
+  {
+    "id": "actros-start-control-legacy-can",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "applicability": "BM963 V2A, OM470.9/471.9/473.9; исключены V2B/V2F.",
+      "year_from": null,
+      "year_to": null
+    },
+    "system": "Электрооборудование / штатный запуск и управление двигателем",
+    "title": "Ранний Actros — ошибка связи силовой линии",
+    "symptom": "Ограничение мощности и сетевые ошибки после запуска.",
+    "checks": "Сохранить DTC всех доступных блоков; проверить питание и состояние сети по WIS. Аварийный режим не подтверждает отказ MCM; дальнейшая эксплуатация только при допустимых предупреждениях и указаниях производителя.",
+    "parameters": [],
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "code": null,
+    "illustration": {
+      "file": "legacy-can.svg",
+      "kind": "functional_identification",
+      "physical_location_verified": false
+    },
+    "sources": [
+      {
+        "id": "GF07.16-W-0003H",
+        "edition": "03.05.2019",
+        "url": "https://emdi.app/en-us/documents/gf0716w0003h",
+        "evidence": "индексированный текст",
+        "editorial_only": true
+      }
+    ]
+  }
+]
