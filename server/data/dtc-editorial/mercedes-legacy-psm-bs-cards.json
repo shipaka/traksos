@@ -1467,22 +1467,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 1010",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Внутренний сбой BS",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "ЭБУ BS, внешние цепи питания и связи. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить идентификаторы, условия и сопутствующие ошибки питания и CAN; сверить повторяемость после устранения подтверждённых внешних дефектов. В GA описан внутренний сбой, в AA — неисправность ЭБУ без локализации. Не определять внутренний элемент и не заменять блок по одному коду. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-controller-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "BS internal fault",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "BS controller and external supply/communication circuits. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save identifiers, conditions and accompanying supply/CAN faults; assess recurrence after correcting confirmed external defects. GA identifies an internal fault; AA is less specific. Do not infer failed internal part or replace controller from one code. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-controller-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1500,22 +1500,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 1011",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Внутренний сбой BS",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "ЭБУ BS и его память; физический участок не локализован. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить отчёт, номер ПО и историю программирования, проверить питание и связь. GA конкретизирует ошибку EEPROM, AA не уточняет её. Не стирать память и не перепрошивать для пробы; передать устойчивый сбой профильному специалисту. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-controller-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "BS internal fault",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "BS controller and memory; physical fault not localized. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save scan, software ID and programming history; check supply and communication. GA specifies EEPROM error; AA does not. Do not erase memory or reflash as a trial; refer persistent fault to specialist. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-controller-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1533,22 +1533,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 1012",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Параметризация BS: ошибка",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Конфигурация ЭБУ BS относительно фактического оснащения шасси. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить параметры только для чтения, VIN, номера BS и связанных модулей, историю замен. Сравнить с заводской комплектацией и разрешёнными вариантами; не копировать кодировку с другой машины. Согласование только по OEM после подтверждения несовпадения. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-controller-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "BS parameterization: error",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "BS controller configuration versus installed chassis equipment. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save parameters read-only, VIN, BS and associated module IDs and replacement history. Compare factory build and supported variants; do not copy coding from another vehicle. Commission only per OEM after mismatch is confirmed. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-controller-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1566,22 +1566,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 1094",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Шины: разные размеры",
-          "location": null,
-          "checks": "Сверить маркировку шин и допустимые сочетания по данным шасси и оси; не делать вывод о датчике ABS только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Шины управляемых и ведущих осей; определить фактическую конфигурацию колёс. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сверить маркировку, разрешённые сочетания размеров, давление и фактический износ по данным шасси. Сопоставить записанные скорости колёс и 4049/4149/4249/4349. Не считать разные размеры передней и задней оси автоматически дефектом: проверять заводскую комплектацию. Не менять параметр окружности для сокрытия причины. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-tyres-heat-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Tyres: different sizes",
-          "location": null,
-          "checks": "Compare tyre markings and approved combinations against chassis and axle data; do not infer an ABS sensor fault from this code alone. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Tyres on steering and driven axles; identify actual wheel configuration. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Compare tyre markings, approved size combinations, pressure and actual wear using chassis data. Compare saved wheel speeds and 4049/4149/4249/4349. Different front/rear sizes are not automatically a fault; check factory build. Do not change circumference coding to hide cause. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-tyres-heat-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -1930,18 +1930,18 @@
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 2203",
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
-          "meaning": "Клапан избыточного давления: обрыв",
-          "location": "Узел, обозначенный в архиве как клапан избыточного давления; его фактическую функцию и принадлежность к пневматическому контуру установить по документации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
-          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2203 и сопряжённые 2203/2204/2205, если есть. Идентифицировать именно клапан избыточного давления по исполнению. При отключённом питании и штатном разъединении проверить целостность идентифицированной цепи; осмотреть контакт и жгут. Сопротивление катушки измерять только по процедуре и допуску установленного компонента. Отделить обрыв жгута от катушки. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
+          "meaning": "Клапан избыточного давления: обрыв ВНИМАНИЕ: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Редакционное расхождение, не публиковать до уточнения.",
+          "location": "Не установлен однозначно: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Сверить комплектацию и применимую редакцию WIS. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Сохранить код, идентификатор ЭБУ и условия события; сначала разрешить расхождение источников: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Не выбирать клапан, ось, проводник или направление КЗ по архивному заголовку. Проверки только по схеме конкретного исполнения квалифицированным специалистом при безопасной изоляции. Не эксплуатировать автомобиль при неисправности тормозов до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
-          "meaning": "Overpressure valve: open circuit",
-          "location": "Assembly labeled excess-pressure valve in archive; identify actual function and pneumatic circuit from documentation. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
-          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2203 status and accompanying 2203/2204/2205 if present. Identify the specific excess-pressure valve by variant. With power isolated and connectors disconnected per procedure, check continuity of identified circuit; inspect contacts and harness. Measure coil resistance only per specified procedure and limits of fitted component. Separate harness open from coil failure. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
+          "meaning": "Overpressure valve: open circuit WARNING: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Editorial discrepancy; do not publish until resolved.",
+          "location": "Not uniquely established: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Confirm build and applicable WIS edition. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Save code, ECU identity and event conditions; resolve source conflict first: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Do not select valve, axle, conductor or short polarity from archive title. Test only using exact variant drawing by qualified technician with safe isolation. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
@@ -1963,18 +1963,18 @@
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 2204",
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
-          "meaning": "Клапан избыточного давления: КЗ на массу",
-          "location": "Узел, обозначенный в архиве как клапан избыточного давления; его фактическую функцию и принадлежность к пневматическому контуру установить по документации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
-          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2204 и сопряжённые 2203/2204/2205, если есть. Идентифицировать именно клапан избыточного давления по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь идентифицированного проводника с массой, особенно в местах крепления и перетирания. Не считать штатный возврат замыканием; отделить жгут от клапана. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
+          "meaning": "Клапан избыточного давления: КЗ на массу ВНИМАНИЕ: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Редакционное расхождение, не публиковать до уточнения.",
+          "location": "Не установлен однозначно: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Сверить комплектацию и применимую редакцию WIS. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Сохранить код, идентификатор ЭБУ и условия события; сначала разрешить расхождение источников: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Не выбирать клапан, ось, проводник или направление КЗ по архивному заголовку. Проверки только по схеме конкретного исполнения квалифицированным специалистом при безопасной изоляции. Не эксплуатировать автомобиль при неисправности тормозов до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
-          "meaning": "Overpressure valve: short to ground",
-          "location": "Assembly labeled excess-pressure valve in archive; identify actual function and pneumatic circuit from documentation. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
-          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2204 status and accompanying 2203/2204/2205 if present. Identify the specific excess-pressure valve by variant. With power isolated and connectors disconnected per procedure, check unintended ground contact on identified conductor, especially at mounting/chafe points. Do not mistake intended return for short; distinguish harness from valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
+          "meaning": "Overpressure valve: short to ground WARNING: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Editorial discrepancy; do not publish until resolved.",
+          "location": "Not uniquely established: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Confirm build and applicable WIS edition. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Save code, ECU identity and event conditions; resolve source conflict first: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Do not select valve, axle, conductor or short polarity from archive title. Test only using exact variant drawing by qualified technician with safe isolation. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
@@ -1996,18 +1996,18 @@
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 2205",
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
-          "meaning": "Клапан избыточного давления: КЗ на плюс",
-          "location": "Узел, обозначенный в архиве как клапан избыточного давления; его фактическую функцию и принадлежность к пневматическому контуру установить по документации. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
-          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2205 и сопряжённые 2203/2204/2205, если есть. Идентифицировать именно клапан избыточного давления по исполнению. При отключённом питании и штатном разъединении проверить непредусмотренную связь с питающей цепью, осмотреть разъёмы и изоляцию в местах совместной прокладки. Не подавать внешний плюс на клапан. Электрический код не доказывает механическую или пневматическую неисправность; функциональная проверка только по OEM специалистом. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
+          "meaning": "Клапан избыточного давления: КЗ на плюс ВНИМАНИЕ: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Редакционное расхождение, не публиковать до уточнения.",
+          "location": "Не установлен однозначно: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Сверить комплектацию и применимую редакцию WIS. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Сохранить код, идентификатор ЭБУ и условия события; сначала разрешить расхождение источников: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Не выбирать клапан, ось, проводник или направление КЗ по архивному заголовку. Проверки только по схеме конкретного исполнения квалифицированным специалистом при безопасной изоляции. Не эксплуатировать автомобиль при неисправности тормозов до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
-          "meaning": "Overpressure valve: short to positive",
-          "location": "Assembly labeled excess-pressure valve in archive; identify actual function and pneumatic circuit from documentation. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
-          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2205 status and accompanying 2203/2204/2205 if present. Identify the specific excess-pressure valve by variant. With power isolated and connectors disconnected per procedure, check unintended connection to supply, inspect connectors and insulation along shared routing. Do not apply external positive voltage to valve. Electrical code does not establish mechanical or pneumatic failure; functional testing only by qualified technician per OEM. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
+          "meaning": "Overpressure valve: short to positive WARNING: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Editorial discrepancy; do not publish until resolved.",
+          "location": "Not uniquely established: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Confirm build and applicable WIS edition. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Save code, ECU identity and event conditions; resolve source conflict first: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Do not select valve, axle, conductor or short polarity from archive title. Test only using exact variant drawing by qualified technician with safe isolation. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
@@ -2029,18 +2029,18 @@
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 2291",
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
-          "meaning": "Резервный клапан: давление не удерживается Архив называет резервный клапан, внешний перечень — клапан избыточного давления; точный узел не установлен.",
-          "location": "Архив обозначает резервный клапан, внешний перечень — клапан избыточного давления. Определить фактический узел и контур по версии BS и документации; точное место не установлено. Функциональный ориентир; точные контакты, геометрия монтажа и проводники не подтверждены.",
-          "checks": "Сохранить полный отчёт ЭБУ и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать электрическую и пневматическую энергию по OEM перед работами. Сохранить статус 2291, зарегистрированное давление и условия его изменения, сопряжённые 220x/230x при наличии. Не назначать замену конкретного клапана до устранения расхождения источников. Специалисту проверить герметичность и удержание давления по заводской процедуре, отдельно исключить неверное показание датчика и электрические дефекты. Не вскрывать систему под давлением, не перекрывать контуры для пробы. После устранения подтверждённой причины повторно считать ошибки. Без принудительной активации, перемычек и разборки под давлением; при неисправности тормозов не эксплуатировать автомобиль до квалифицированной оценки.",
+          "meaning": "Резервный клапан: давление не удерживается Архив называет резервный клапан, внешний перечень — клапан избыточного давления; точный узел не установлен. ВНИМАНИЕ: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Редакционное расхождение, не публиковать до уточнения.",
+          "location": "Не установлен однозначно: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Сверить комплектацию и применимую редакцию WIS. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Сохранить код, идентификатор ЭБУ и условия события; сначала разрешить расхождение источников: GA для BM930–934 указывает резервный клапан задней оси, AA — резервный клапан; архивное название не подтверждено. Не выбирать клапан, ось, проводник или направление КЗ по архивному заголовку. Проверки только по схеме конкретного исполнения квалифицированным специалистом при безопасной изоляции. Не эксплуатировать автомобиль при неисправности тормозов до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная, пневматическая схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
-          "meaning": "Reserve valve (archived wording): pressure not maintained Archive calls it reserve valve, secondary list calls it overpressure valve; exact component unconfirmed.",
-          "location": "Archive identifies a backup valve while external list says excess-pressure valve. Identify actual component and circuit from BS version and documentation; exact mounting unconfirmed. Functional guide only; exact terminals, mounting geometry and conductors unconfirmed.",
-          "checks": "Save full ECU scan and event conditions. Secure vehicle, prevent movement and safely isolate electrical and pneumatic energy per OEM before work. Save 2291 status, recorded pressure and conditions of pressure change, any 220x/230x faults. Do not prescribe replacement until source discrepancy resolved. A qualified technician should assess leakage and pressure retention per OEM, separately excluding invalid sensor readings and electrical faults. Do not open pressurized system or block circuits for testing. Rescan after confirmed repair. No forced actuation, jumpers or disassembly under pressure; do not operate with brake fault until qualified assessment.",
+          "meaning": "Reserve valve (archived wording): pressure not maintained Archive calls it reserve valve, secondary list calls it overpressure valve; exact component unconfirmed. WARNING: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Editorial discrepancy; do not publish until resolved.",
+          "location": "Not uniquely established: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Confirm build and applicable WIS edition. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Save code, ECU identity and event conditions; resolve source conflict first: GA for BM930–934 identifies rear axle redundancy valve; AA identifies redundancy valve; archived name unconfirmed. Do not select valve, axle, conductor or short polarity from archive title. Test only using exact variant drawing by qualified technician with safe isolation. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-valves-diagnostic.svg — conceptual BS diagnostic grouping, not installation, pneumatic or pinout drawing."
@@ -2491,18 +2491,18 @@
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 5504",
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
-          "meaning": "Питание датчиков износа задней оси: КЗ на массу",
-          "location": "Общая питающая ветвь датчиков износа задней оси по архивной номенклатуре; фактическое разветвление и источник питания установить по схеме. Точное крепление, контакты и цвета проводов не подтверждены.",
-          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить значения обоих каналов, сопоставить 5342/5343/5442/5443. Идентифицировать общий участок, разъёмы и ответвления. При отключённом питании и штатном разъединении проверить непредусмотренную связь с массой; не принимать штатный возврат за КЗ. Разделить дефект общего участка, отдельной ветви и датчика по схеме. Проверить фактический износ обеих сторон по инструкции тормоза. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
+          "meaning": "Питание датчиков износа задней оси: КЗ на массу ВНИМАНИЕ: AA указывает переднюю ось; EA допускает переднюю или заднюю, GA не содержит этой строки. Ось не установлена. Редакционное расхождение, не публиковать до уточнения.",
+          "location": "Не установлен однозначно: AA указывает переднюю ось; EA допускает переднюю или заднюю, GA не содержит этой строки. Ось не установлена. Сверить комплектацию и применимую редакцию WIS. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Сохранить код, идентификатор ЭБУ и условия события; сначала разрешить расхождение источников: AA указывает переднюю ось; EA допускает переднюю или заднюю, GA не содержит этой строки. Ось не установлена. Не выбирать клапан, ось, проводник или направление КЗ по архивному заголовку. Проверки только по схеме конкретного исполнения квалифицированным специалистом при безопасной изоляции. Не эксплуатировать автомобиль при неисправности тормозов до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
-          "meaning": "Rear axle wear sensor supply: short to ground",
-          "location": "Common supply branch of rear axle pad wear sensors per archive nomenclature; identify actual branches and supply source using diagram. Exact mounting, terminals and wire colors unconfirmed.",
-          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save both channel readings and compare 5342/5343/5442/5443. Identify common section, connectors and branches. With power isolated and connectors disconnected per procedure check unintended ground contact; do not mistake intended return for a short. Distinguish common section, individual branch and sensor faults using drawing. Check actual wear on both sides per brake instructions. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
+          "meaning": "Rear axle wear sensor supply: short to ground WARNING: AA specifies front axle; EA allows front or rear, GA does not list this entry. Axle unconfirmed. Editorial discrepancy; do not publish until resolved.",
+          "location": "Not uniquely established: AA specifies front axle; EA allows front or rear, GA does not list this entry. Axle unconfirmed. Confirm build and applicable WIS edition. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Save code, ECU identity and event conditions; resolve source conflict first: AA specifies front axle; EA allows front or rear, GA does not list this entry. Axle unconfirmed. Do not select valve, axle, conductor or short polarity from archive title. Test only using exact variant drawing by qualified technician with safe isolation. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
@@ -2524,18 +2524,18 @@
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 5506",
         "ru": {
           "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
-          "meaning": "Питание датчиков износа задней оси: КЗ на плюс",
-          "location": "Общая питающая ветвь датчиков износа задней оси по архивной номенклатуре; фактическое разветвление и источник питания установить по схеме. Точное крепление, контакты и цвета проводов не подтверждены.",
-          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию по OEM перед работами. Сохранить значения обоих каналов, сопоставить 5342/5343/5442/5443. Идентифицировать общий участок, разъёмы и ответвления. При отключённом питании и штатном разъединении проверить непредусмотренную связь с соседней питающей цепью; не подавать внешнее напряжение. Разделить дефект общего участка, отдельной ветви и датчика по схеме. Проверить фактический износ обеих сторон по инструкции тормоза. После устранения подтверждённой причины повторно считать ошибки; квалифицированная проверка тормозной системы обязательна до эксплуатации при неисправности. Не разбирать узлы под давлением.",
+          "meaning": "Питание датчиков износа задней оси: КЗ на плюс ВНИМАНИЕ: AA/EA указывают КЗ или замыкание на массу питания задних датчиков, а не КЗ на плюс; GA не содержит этого кода. Не применять архивную полярность. Редакционное расхождение, не публиковать до уточнения.",
+          "location": "Не установлен однозначно: AA/EA указывают КЗ или замыкание на массу питания задних датчиков, а не КЗ на плюс; GA не содержит этого кода. Не применять архивную полярность. Сверить комплектацию и применимую редакцию WIS. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Сохранить код, идентификатор ЭБУ и условия события; сначала разрешить расхождение источников: AA/EA указывают КЗ или замыкание на массу питания задних датчиков, а не КЗ на плюс; GA не содержит этого кода. Не применять архивную полярность. Не выбирать клапан, ось, проводник или направление КЗ по архивному заголовку. Проверки только по схеме конкретного исполнения квалифицированным специалистом при безопасной изоляции. Не эксплуатировать автомобиль при неисправности тормозов до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
           "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
-          "meaning": "Rear axle wear sensor supply: short to positive",
-          "location": "Common supply branch of rear axle pad wear sensors per archive nomenclature; identify actual branches and supply source using diagram. Exact mounting, terminals and wire colors unconfirmed.",
-          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy per OEM before work. Save both channel readings and compare 5342/5343/5442/5443. Identify common section, connectors and branches. With power isolated and connectors disconnected per procedure check unintended connection to adjacent supply; do not apply external voltage. Distinguish common section, individual branch and sensor faults using drawing. Check actual wear on both sides per brake instructions. Rescan after confirmed repair; qualified brake system assessment is required before operation with a fault. Do not disassemble pressurized assemblies.",
+          "meaning": "Rear axle wear sensor supply: short to positive WARNING: AA/EA describe a short or short to ground of rear wear sensor supply, not short to positive; GA does not list this code. Do not use archive polarity. Editorial discrepancy; do not publish until resolved.",
+          "location": "Not uniquely established: AA/EA describe a short or short to ground of rear wear sensor supply, not short to positive; GA does not list this code. Do not use archive polarity. Confirm build and applicable WIS edition. https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea",
+          "checks": "Save code, ECU identity and event conditions; resolve source conflict first: AA/EA describe a short or short to ground of rear wear sensor supply, not short to positive; GA does not list this code. Do not use archive polarity. Do not select valve, axle, conductor or short polarity from archive title. Test only using exact variant drawing by qualified technician with safe isolation. Do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
           "illustrations": "illustrations/mercedes-legacy-bs-wear-rear-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
@@ -3183,22 +3183,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 7500",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Клапан управления прицепом: неисправность",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Клапан управления тормозами прицепа на тягаче, его питание и обратная связь; точное место по шасси. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сопоставить 7512/7596/7606/7742/7743, сохранённый запрос и давление. Проверить предусмотренное питание, соединения и достоверность обратной связи; пневматическую функцию и герметичность оценивать специалистом по OEM. Не путать этот клапан с EBS-модулятором прицепа. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Trailer control valve: fault",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Tractor-side trailer brake control valve, supply and feedback; exact mounting by chassis. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Compare 7512/7596/7606/7742/7743 and recorded request/pressure. Check specified supply, connections and feedback plausibility; qualified technician to assess pneumatic function and leakage per OEM. Distinguish tractor valve from trailer EBS modulator. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3216,22 +3216,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 7512",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Клапан управления прицепом: параметризация",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Конфигурация клапана управления прицепом в BS и идентификация установленного клапана. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Записать номера клапана и BS, версию ПО, VIN и историю замен. Сравнить с заводской комплектацией и совместимостью. Не менять кодирование наугад и не запускать обучение до подтверждения типа; штатное согласование и контроль тормозов специалистом. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Trailer control valve: parameterization fault",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Trailer control valve configuration in BS and fitted valve identification. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Record valve/BS IDs, software, VIN and replacement history. Compare factory build and compatibility. Do not guess coding or start teach-in before confirming type; approved commissioning and brake verification by qualified technician. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3249,22 +3249,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 7596",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Клапан управления прицепом: недостоверное давление",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Канал обратной связи давления клапана управления прицепом на тягаче. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить заданное и фактическое давление, единицы и условия события; сопоставить 7500/7742/7743. Отделить ошибку сигнала от фактического давления. Независимое измерение и оценка герметичности только специалистом по процедуре установленного узла. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Trailer control valve: implausible pressure",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Pressure feedback channel of tractor-side trailer control valve. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save requested/actual pressure, units and event conditions; compare 7500/7742/7743. Distinguish signal fault from actual pressure. Independent measurement and leakage assessment only by qualified technician per fitted assembly procedure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3282,22 +3282,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 7606",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Питание клапана управления прицепом: обрыв",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. Отдельно искать нарушение целостности цепи при обесточивании по OEM. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Питающая ветвь клапана управления прицепом по архиву; применимость к конкретному BS подтвердить. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Код присутствует в AA/EA, но не найден в проверенной редакции GA. Сначала подтвердить таблицу для конкретного ЭБУ. Сопоставить 7500 и сетевые ошибки; проверить идентифицированные защиту, разъёмы и целостность ветви при отключённом питании по схеме. Не перемыкать выводы и не увеличивать номинал защиты. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Trailer control valve supply: open circuit",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. Distinguish loss of continuity using the OEM de-energized procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Trailer control valve supply branch per archive; confirm applicability to fitted BS. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Code appears in AA/EA but was not found in reviewed GA edition. First confirm correct ECU table. Compare 7500 and network faults; inspect identified protection, connectors and continuity with power isolated using drawing. Do not bridge terminals or increase protection rating. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3315,22 +3315,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 7742",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Датчик давления клапана прицепа: КЗ на плюс",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. Отдельно проверять связь цепи с питанием по OEM, не подавать напряжение. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Цепь датчика давления клапана управления прицепом; тип и контакты по исполнению. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сопоставить 7596/7743 и записанные показания. При обесточивании и штатном разъединении проверить непредусмотренную связь идентифицированной цепи с питанием, состояние разъёма и изоляции. Не подавать внешний плюс. Не считать давление реально высоким только по электрическому коду. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Trailer valve pressure sensor: short to positive",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. Check for unintended connection to supply using the OEM procedure; do not apply voltage. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Trailer valve pressure sensor circuit; type and terminals depend on variant. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Compare 7596/7743 and recorded readings. With power isolated and connectors disconnected per procedure check unintended connection to supply and connector/insulation condition. Do not apply external positive voltage. Electrical code does not establish actual high pressure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3348,22 +3348,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 7743",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Датчик давления клапана прицепа: обрыв, нет сигнала или КЗ",
-          "location": null,
-          "checks": "Зафиксировать автомобиль, сохранить код и состояние давления; осмотреть доступные жгуты и разъёмы указанного узла. Проверку пневматики и исполнительных механизмов выполнять только по OEM-процедуре специалистом; не подавать питание на клапан. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Канал давления клапана управления прицепом и соответствующий разъём. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сопоставить 7596/7742. Проверить предусмотренное питание, доступный разъём и целостность идентифицированной цепи при обесточивании. Отделить отсутствие питания, отсутствие выходного сигнала, обрыв и КЗ. Метод проверки зависит от типа датчика; вид КЗ в этом коде не определён. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Trailer valve pressure sensor: open circuit, absent signal or short circuit",
-          "location": null,
-          "checks": "Secure the vehicle, record the code and pressure state; inspect accessible harnesses and connectors of the named unit. Pneumatic or actuator tests require a qualified technician and OEM procedure; do not energize the valve. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Trailer control valve pressure feedback channel and connector. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Compare 7596/7742. Check specified supply, accessible connector and circuit continuity with power isolated where required. Distinguish loss of supply/output, open and short. Test method depends on sensor type; short type is not established by code. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-trailer-valve-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3381,22 +3381,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 8193",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Колёсные тормоза: перегрев",
-          "location": null,
-          "checks": "Безопасно прекратить движение, не продолжать эксплуатацию при признаках перегрева; не касаться горячих деталей. После остывания квалифицированно проверить тормоза и причину нагрева. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Колёсные тормозные механизмы; конкретное колесо из кода не определяется. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Безопасно прекратить движение, не касаться горячих деталей и не охлаждать их резко. При дыме или пожаре удалиться в безопасное место и вызвать экстренную помощь. После безопасного остывания специалисту определить затронутый тормоз, проверить свободный ход и отсутствие подклинивания, износ, пневматические команды и условия нагрузки по OEM. Не продолжать движение до оценки причины. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-tyres-heat-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Wheel brakes: overheating",
-          "location": null,
-          "checks": "Stop safely; do not continue operating with signs of overheating or touch hot components. After cooling, have the brakes and cause of heating checked by a qualified technician. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Wheel brake assemblies; code does not identify a specific wheel. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Stop safely, do not touch hot parts or cool abruptly. If smoke/fire, move to safety and call emergency services. Once safely cooled, qualified technician to identify affected brake and assess drag, wear, pneumatic commands and load conditions per OEM. Do not continue until cause assessed. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-tyres-heat-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3414,22 +3414,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9002",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "FDR: низкое напряжение, X2.15/15 по общему перечню BS Архивная ссылка X2.15/15 не является подтверждённой распиновкой.",
-          "location": null,
-          "checks": "Проверить состояние аккумуляторов, питание и массу блока по схеме конкретного шасси; сравнить показания при штатном включении. Не подавать внешнее напряжение на контакты ЭБУ. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Питание электроники стабилизации FDR и обратная цепь; архивная ссылка X2.15/15 требует схемы конкретного шасси. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить события просадки и ошибки BS, сравнить напряжение источника и питающей ветви при штатных условиях по OEM. Проверить соединения, падение напряжения и обратную цепь. GA/AA упоминают X2 15/15, EA допускает также иной вариант; не считать это универсальной распиновкой. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "FDR: low voltage (archived connector reference unverified) Archived X2.15/15 reference is not a verified pinout.",
-          "location": null,
-          "checks": "Check battery condition, ECU supply and ground using the chassis diagram; compare readings during normal power-up. Do not apply external voltage to ECU pins. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "FDR stability electronics supply and return; archived X2.15/15 reference requires exact chassis diagram. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save undervoltage events and BS faults; compare source and branch voltage under approved OEM conditions. Check connections, voltage drop and return. GA/AA cite X2 15/15, EA includes an alternative; not a universal pinout. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3447,22 +3447,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9010",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "FDR: неисправность",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Электроника FDR и внешние цепи; внутренний участок не локализован. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить идентификаторы и сопутствующие 9002/9064/9065, проверить внешние питание и связь. GA описывает внутреннюю ошибку FDR. Повторяемый внутренний сбой оценивать профильным специалистом; не считать замену блока установленной. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "FDR: fault",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "FDR electronics and external circuits; internal location not established. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save identifiers and any 9002/9064/9065; check external supply and communications. GA describes internal FDR error. Refer recurring internal fault for specialist assessment; replacement not established. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3480,22 +3480,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9011",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "FDR: неисправность",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Электроника FDR, включая память по редакции GA; точное аппаратное место неизвестно. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить ПО, идентификаторы, историю замен и программирования; сопоставить 9002/9010. GA указывает ошибку EEPROM, AA даёт общий отказ. Исключить подтверждённые внешние дефекты. Не перепрошивать и не стирать память для проверки. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "FDR: fault",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "FDR electronics including memory in GA edition; exact hardware location unknown. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save software, IDs and replacement/programming history; compare 9002/9010. GA identifies EEPROM error, AA gives generic fault. Exclude confirmed external defects. Do not reflash or erase memory as a test. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3513,22 +3513,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9012",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "FDR: параметризация",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Параметры FDR в системе BS и заводская комплектация. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить текущие параметры, идентификаторы и историю замен. Сравнить с разрешённым сочетанием модулей и комплектацией по VIN. Не копировать кодировку; согласование только по OEM и с контрольной проверкой тормозов. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "FDR: parameterization fault",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "FDR configuration in BS system and factory build. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save current settings, IDs and replacement history. Compare supported module combination and VIN build. Do not copy coding; commission only per OEM with brake verification. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3546,22 +3546,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9013",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "FDR: неверный тип",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Маркировка и идентификация фактически установленной электроники FDR. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сопоставить аппаратный номер, версию и допустимую замену по комплектации; проверить историю ремонта и 9012/9052. Совпадение разъёма не доказывает совместимость. Не пытаться адаптировать неподтверждённый тип. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "FDR: incorrect type",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Fitted FDR electronics label and identification. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Compare hardware ID, revision and approved replacement by build; check repair history and 9012/9052. Matching connector does not establish compatibility. Do not attempt adaptation of unverified type. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3579,22 +3579,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9051",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "FDR: неверное расположение",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Место, ориентация и крепление электроники FDR по заводскому исполнению; точная геометрия не установлена. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить историю снятия или ремонта, сверить установленный узел, крепёж и ориентацию с OEM. Не поворачивать блок для подбора положения и не калибровать до устранения подтверждённого монтажного несоответствия. Проверку стабилизации выполнять по штатной процедуре. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "FDR: incorrect location",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "FDR installation position, orientation and mounting per factory build; exact geometry unconfirmed. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save removal/repair history; compare fitted unit, mount and orientation with OEM. Do not rotate module to guess orientation or calibrate before correcting verified installation mismatch. Verify stability system by approved procedure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3612,22 +3612,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9052",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "FDR: согласование не завершено",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Статус обучения электроники FDR, идентификация и параметры BS. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить отчёт незавершённого обучения, сопутствующие ошибки, идентификаторы и историю ремонта. Сначала проверить правильность типа, монтажа, питания и связи, устранить подтверждённые ошибки. Повтор обучения только по OEM специалистом, без дорожной пробы на неисправной системе. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "FDR: matching incomplete",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "FDR learning status, identification and BS parameters. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save incomplete learning report, related faults, IDs and repair history. First verify correct type, installation, power and communication and correct confirmed faults. Repeat teach-in only per OEM by qualified technician; no road test with faulty system. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3645,22 +3645,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9064",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "CAN тормозной системы: нарушение обмена",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Сеть CAN тормозной системы и доступность её модулей; конкретный узел по коду не установлен. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сопоставить 9065/7364/7365 и события других модулей. Проверить питание и общий участок сети по схеме, затем ветвь недоступного блока при обесточивании. Не устанавливать дополнительные терминаторы наугад. Не считать 9064 и 9065 взаимозаменяемыми. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Brake system CAN: communication fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake CAN and module reachability; code does not identify specific node. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Compare 9065/7364/7365 and other module events. Check supply and common network segment using drawing, then unreachable node branch with power isolated. Do not add arbitrary terminators. Do not assume 9064 and 9065 are interchangeable. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3678,22 +3678,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9065",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "CAN тормозной системы: нарушение обмена",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Сеть CAN тормозной системы и обмен её модулей; точное сообщение не установлено. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить все сетевые DTC и время события; сравнить 9064 и доступность узлов. Проверить питание, подтверждённые соединения и проводники по схеме при штатной изоляции. Не заменять FDR или модулятор только по записи о связи. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Brake system CAN: communication fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Brake CAN and module communication; exact message unknown. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save all network DTCs and event times; compare 9064 and node reachability. Verify supply, confirmed connections and conductors using drawing under approved isolation. Do not replace FDR or modulator solely from a communication record. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-fdr-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3711,22 +3711,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9563",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "CAN тормозной системы: нарушение обмена",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Обмен датчика угла руля и модулей тормозной сети; конкретная топология по шасси. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. GA указывает сетевую ошибку, зарегистрированную датчиком угла; AA даёт общую ошибку обмена. Сопоставить 9502/9543/9064/9065, доступность датчика и питание; проверить документированный путь CAN и соединения при обесточивании. Не считать это доказанным отказом датчика. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Brake system CAN: communication fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Steering angle sensor and brake network module communications; topology depends on chassis. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. GA points to a communication error detected by steering angle sensor; AA gives general network fault. Compare 9502/9543/9064/9065, sensor reachability and supply; check documented CAN path and connectors with power isolated. Does not prove sensor failure. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3744,22 +3744,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9565",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
-          "meaning": "CAN тормозной системы: нарушение обмена",
-          "location": null,
-          "checks": "Сохранить полный отчёт всех ЭБУ; сопоставить время появления и доступность указанного блока. Проверить его питание и видимые повреждения сети по схеме конкретного шасси, не перемыкать CAN. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
+          "meaning": "CAN тормозной системы: нарушение обмена ВНИМАНИЕ: в GA (BM930–934) код относится к обнаруженному BS отказу датчика угла руля; AA описывает сетевой сбой. Не публиковать без выбора редакции.",
+          "location": "Датчик угла руля, BS и тормозная сеть; трактовка зависит от редакции. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. GA описывает обнаруженный BS отказ датчика угла, AA — нарушение обмена; EA допускает оба варианта. Сначала подтвердить таблицу по VIN/ЭБУ. Сохранить доступность датчика, значения и 9502/9510/9543/9563; проверить питание, сигнал и связь. Не подменять код общей ошибкой CAN без проверки. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
-          "meaning": "Brake system CAN: communication fault",
-          "location": null,
-          "checks": "Save the full all-ECU report; correlate timestamps and reachability of the named controller. Check its supply and visible network damage against the chassis diagram; do not bridge CAN. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
+          "meaning": "Brake system CAN: communication fault WARNING: GA (BM930–934) refers to steering angle sensor failure detected by BS; AA describes network fault. Do not publish without edition selection.",
+          "location": "Steering angle sensor, BS and brake network; meaning depends on edition. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. GA describes steering angle sensor failure detected by BS, AA a communication fault; EA allows both. Confirm correct table by VIN/ECU first. Save sensor reachability, values and any 9502/9510/9543/9563; check supply, signal and communication. Do not reduce to generic CAN fault without verification. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3777,22 +3777,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9502",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Датчик угла руля: низкое напряжение",
-          "location": null,
-          "checks": "Сохранить идентификаторы блока и показания угла в неподвижном состоянии, осмотреть жгут и разъём. Не выполнять установку нуля или движение до подтверждения комплектации и процедуры. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Питающая ветвь датчика угла руля и обратная цепь; место и контакты по оснащению. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сопоставить 9002/9543/9563, события включения и низкого напряжения других блоков. Проверить предусмотренный источник и падение напряжения по схеме; не подавать внешний плюс. Сначала восстановить подтверждённое питание, затем оценить сигнал. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Steering angle sensor: low voltage",
-          "location": null,
-          "checks": "Record ECU identifiers and stationary angle readings, inspect harness and connector. Do not zero or drive before confirming configuration and procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Steering angle sensor supply and return; mounting and terminals depend on build. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Compare 9002/9543/9563 and power-up/low-voltage events elsewhere. Check specified supply and voltage drop using drawing; no external positive voltage. Restore confirmed supply fault before assessing signal. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3810,22 +3810,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9510",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Датчик угла руля: неисправность",
-          "location": null,
-          "checks": "Сохранить идентификаторы блока и показания угла в неподвижном состоянии, осмотреть жгут и разъём. Не выполнять установку нуля или движение до подтверждения комплектации и процедуры. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Датчик угла руля и его функциональная связь с BS/FDR; точный монтаж по исполнению. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить угол, единицы, идентификаторы, статус и сопряжённые 9502/9512/9543/9550. Проверить питание, разъём и документированный обмен. Не делать вывод о датчике до исключения внешних причин; проверка и калибровка только по OEM. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Steering angle sensor: fault",
-          "location": null,
-          "checks": "Record ECU identifiers and stationary angle readings, inspect harness and connector. Do not zero or drive before confirming configuration and procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Steering angle sensor and functional link to BS/FDR; exact mounting by variant. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save angle, units, IDs, status and any 9502/9512/9543/9550. Check power, connector and documented communication. Exclude external causes before condemning sensor; testing and calibration only per OEM. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3843,22 +3843,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9512",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Датчик угла руля: параметризация",
-          "location": null,
-          "checks": "Сохранить отчёт и идентификаторы ЭБУ, сопоставить аппаратный номер, ПО и конфигурацию с данными шасси. Не перепрограммировать и не заменять блок только по этому коду. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Конфигурация датчика угла руля в BS и идентификация фактического датчика. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить параметры и номера датчика/BS, VIN и историю работ по рулевому управлению. Сверить допустимый тип и конфигурацию; не задавать произвольный ноль и не выполнять калибровку при несоответствии оборудования. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Steering angle sensor: parameterization fault",
-          "location": null,
-          "checks": "Save the report and ECU identifiers; compare hardware, software and configuration with chassis data. Do not reprogram or replace the unit solely because of this code. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Steering angle sensor configuration in BS and fitted sensor identification. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save settings, sensor/BS IDs, VIN and steering repair history. Verify supported type/configuration; do not guess zero or calibrate with equipment mismatch. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": null
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3876,22 +3876,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9543",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Датчик угла руля: нет данных",
-          "location": null,
-          "checks": "Сохранить идентификаторы блока и показания угла в неподвижном состоянии, осмотреть жгут и разъём. Не выполнять установку нуля или движение до подтверждения комплектации и процедуры. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Измерительное значение угла руля и путь его доставки в BS. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить факт отсутствия значения и 9502/9563/9565. Разделить недоступность блока, отсутствие измерения при доступном блоке и отсутствие обмена. Проверить питание и соединения, затем документированную связь и сигнал. Не имитировать значение. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Steering angle sensor: no data",
-          "location": null,
-          "checks": "Record ECU identifiers and stationary angle readings, inspect harness and connector. Do not zero or drive before confirming configuration and procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Steering angle measured value and its path to BS. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save missing-value status and any 9502/9563/9565. Distinguish unreachable module, absent measurement from reachable module and communication failure. Check supply/connections then documented communication and signal. Do not simulate value. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
@@ -3909,22 +3909,22 @@
       "editorial": {
         "sourceLocator": "MercedesLegacyReference.kt / MB_LEGACY_BS / 9550",
         "ru": {
-          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены.",
+          "scope": "Mercedes-Benz BS, архив MB_LEGACY_BS. Точное шасси, год, версия ЭБУ и OEM-редакция не подтверждены. Сверка редакций WIS GA (BM930/932/933/934), AA и EA (другие модельные семейства); https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Не переносить вариант без идентификации ЭБУ.",
           "meaning": "Датчик угла руля: недостоверность",
-          "location": null,
-          "checks": "Сохранить идентификаторы блока и показания угла в неподвижном состоянии, осмотреть жгут и разъём. Не выполнять установку нуля или движение до подтверждения комплектации и процедуры. При предупреждении о неисправности тормозов не продолжать эксплуатацию до квалифицированной оценки.",
+          "location": "Данные угла руля относительно фактического положения рулевого механизма. Функциональный ориентир; точные контакты и геометрия не подтверждены.",
+          "checks": "Сохранить полный отчёт BS и условия события. Зафиксировать автомобиль, исключить движение и безопасно изолировать энергию перед работами по OEM. Сохранить записанные значения, единицы и условия, историю рулевого ремонта, 9512/9543. Сверить механическое положение и установку датчика по OEM, отдельно исключить сбой сигнала/параметров. Не вводить нулевое значение наугад; контроль только специалистом. После устранения подтверждённой причины повторно считать ошибки; эксплуатация при неисправности тормозов недопустима до квалифицированной оценки.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — условная диагностическая группировка, не монтажная или пневматическая схема."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — функциональная карта групп диагностики BS, не монтажная схема или распиновка."
         },
         "en": {
-          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed.",
+          "scope": "Mercedes-Benz BS, archive MB_LEGACY_BS. Exact chassis, year, ECU revision and OEM edition unconfirmed. WIS GA (BM930/932/933/934), AA and EA (other model families) compared: https://emdi.app/da/documents/ad0019n9005ga ; https://emdi.app/de/documents/ad0019n9005aa ; https://emdi.app/zh-tw/documents/ad0019n9005ea . Do not transfer a variant without ECU identification.",
           "meaning": "Steering angle sensor: implausibility",
-          "location": null,
-          "checks": "Record ECU identifiers and stationary angle readings, inspect harness and connector. Do not zero or drive before confirming configuration and procedure. If a brake system warning is present, do not continue operation until assessed by a qualified technician.",
+          "location": "Steering angle data relative to actual steering position. Functional guide only; exact terminals and geometry unconfirmed.",
+          "checks": "Save full BS scan and event conditions. Secure vehicle, prevent movement and safely isolate energy before work per OEM. Save recorded values, units, conditions, steering repair history and 9512/9543. Compare actual steering position and sensor installation per OEM; separately exclude signal/configuration fault. Do not guess zero; qualified verification only. Rescan after confirmed repair; do not operate with brake fault until qualified assessment.",
           "measurements": null,
           "wiring": null,
-          "illustrations": "illustrations/mercedes-legacy-bs-brake.svg — conceptual diagnostic grouping, not a physical wiring or pneumatic diagram."
+          "illustrations": "illustrations/mercedes-legacy-bs-steering-angle-diagnostic.svg — conceptual BS diagnostic grouping, not installation drawing or pinout."
         }
       }
     },
