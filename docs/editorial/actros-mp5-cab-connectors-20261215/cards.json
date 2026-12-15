@@ -1,0 +1,674 @@
+[
+  {
+    "id": "TB-963-MP5-CAB-X127.16",
+    "component": "X127.16",
+    "title": "Подготовка системы дорожных сборов",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя консоль, группа соединений за оборудованием.",
+    "summary": "Электрическое соединение: подготовка системы дорожных сборов.",
+    "checks": [
+      "При отказе установленного устройства определить его комплектацию и фактическую ветвь; проверить соединение по схеме и сохранить сообщение устройства. Не подключать самодельные переходники.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-center.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X128.8",
+      "TB-963-MP5-CAB-X151.6",
+      "TB-963-MP5-CAB-X167.12",
+      "TB-963-MP5-CAB-X409.2",
+      "TB-963-MP5-CAB-X410.2",
+      "TB-963-MP5-CAB-X411.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X128.8",
+    "component": "X128.8",
+    "title": "Второй разъём подготовки системы дорожных сборов",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя консоль, рядом с группой подготовки оборудования.",
+    "summary": "Электрическое соединение: второй разъём подготовки системы дорожных сборов.",
+    "checks": [
+      "Сверить маркировку X128.8, не заменять X127.16 по внешнему сходству; проверить установленный комплект и доступные разъёмы по документации.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-center.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X127.16",
+      "TB-963-MP5-CAB-X151.6",
+      "TB-963-MP5-CAB-X167.12",
+      "TB-963-MP5-CAB-X409.2",
+      "TB-963-MP5-CAB-X410.2",
+      "TB-963-MP5-CAB-X411.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X132.6",
+    "component": "X132.6",
+    "title": "Соединение держателя телефона",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя часть кабины, ниша с монтажным отверстием для держателя.",
+    "summary": "Электрическое соединение: соединение держателя телефона.",
+    "checks": [
+      "Проверить наличие заводской подготовки, состояние держателя, кабеля и фиксирующего соединения. Напряжение и ток определять только по схеме данной комплектации.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "phone.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": []
+  },
+  {
+    "id": "TB-963-MP5-CAB-X151.6",
+    "component": "X151.6",
+    "title": "Электродвигатель левой солнцезащитной шторки",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя консоль, зона левой шторки.",
+    "summary": "Электрическое соединение: электродвигатель левой солнцезащитной шторки.",
+    "checks": [
+      "При отсутствии движения проверить механическое препятствие без принудительного перемещения, подтвердить питание и команду по штатной диагностике. Не считать отказ мотора доказанным.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-center.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X127.16",
+      "TB-963-MP5-CAB-X128.8",
+      "TB-963-MP5-CAB-X167.12",
+      "TB-963-MP5-CAB-X409.2",
+      "TB-963-MP5-CAB-X410.2",
+      "TB-963-MP5-CAB-X411.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X167.12",
+    "component": "X167.12",
+    "title": "Разъём системы управления автопарком",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя консоль, группа соединений дополнительного оборудования.",
+    "summary": "Электрическое соединение: разъём системы управления автопарком.",
+    "checks": [
+      "Сверить наличие телематического оборудования, его код комплектации и диагностику. Проверить доступный разъём и штатное питание по точной схеме; не вмешиваться в данные или настройки учёта.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-center.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X127.16",
+      "TB-963-MP5-CAB-X128.8",
+      "TB-963-MP5-CAB-X151.6",
+      "TB-963-MP5-CAB-X409.2",
+      "TB-963-MP5-CAB-X410.2",
+      "TB-963-MP5-CAB-X411.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X173.6",
+    "component": "X173.6",
+    "title": "Электродвигатель правой солнцезащитной шторки",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя часть кабины, зона правой шторки.",
+    "summary": "Электрическое соединение: электродвигатель правой солнцезащитной шторки.",
+    "checks": [
+      "При отказе только одной шторки проверить препятствия и соответствующую цепь по VIN, отличать правую ветвь от X151.6. Не подавать внешнее питание на неизвестные контакты.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-right.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X179.6"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X179.6",
+    "component": "X179.6",
+    "title": "Подготовка дополнительных фар",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя область кабины, в зоне потолочной облицовки.",
+    "summary": "Электрическое соединение: подготовка дополнительных фар.",
+    "checks": [
+      "При отказе штатных дополнительных фар подтвердить их наличие и разрешённое подключение. Проверить доступный жгут, фиксацию и штатную цепь защиты по схеме. Не подключать нагрузку неизвестной мощности.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-right.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X173.6"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X409.2",
+    "component": "X409.2",
+    "title": "Антенный разъём CB-радиостанции",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя консоль, группа радиосвязи и дополнительного оборудования.",
+    "summary": "Электрическое соединение: антенный разъём cb-радиостанции.",
+    "checks": [
+      "При плохом приёме сверить тип антенны и кабеля, проверить механическое состояние разъёма без повреждения центральной жилы. Нормы ВЧ-параметров искать по установленной аппаратуре.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-center.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X127.16",
+      "TB-963-MP5-CAB-X128.8",
+      "TB-963-MP5-CAB-X151.6",
+      "TB-963-MP5-CAB-X167.12",
+      "TB-963-MP5-CAB-X410.2",
+      "TB-963-MP5-CAB-X411.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X410.2",
+    "component": "X410.2",
+    "title": "Соединение системы дорожных сборов X410.2",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя консоль, группа оборудования дорожных сборов.",
+    "summary": "Электрическое соединение: соединение системы дорожных сборов x410.2.",
+    "checks": [
+      "Идентифицировать установленное устройство и его кабель по документации. Зафиксировать ошибку; проверять только штатные соединения без изменения работы системы учёта.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-center.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X127.16",
+      "TB-963-MP5-CAB-X128.8",
+      "TB-963-MP5-CAB-X151.6",
+      "TB-963-MP5-CAB-X167.12",
+      "TB-963-MP5-CAB-X409.2",
+      "TB-963-MP5-CAB-X411.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X411.2",
+    "component": "X411.2",
+    "title": "Соединение системы дорожных сборов X411.2",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / крыша",
+    "location": "Верхняя передняя консоль, рядом с соединениями оборудования дорожных сборов.",
+    "summary": "Электрическое соединение: соединение системы дорожных сборов x411.2.",
+    "checks": [
+      "Отличать маркировку от X410.2. При сбое проверить целостность доступного кабеля и передать код неисправности в профильное обслуживание; не изменять работу системы учёта.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "roof-center.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-12FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A037-09",
+      "url": "https://emdi.app/en/documents/gf0019w100412fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03709",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X127.16",
+      "TB-963-MP5-CAB-X128.8",
+      "TB-963-MP5-CAB-X151.6",
+      "TB-963-MP5-CAB-X167.12",
+      "TB-963-MP5-CAB-X409.2",
+      "TB-963-MP5-CAB-X410.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X116.9",
+    "component": "X116.9",
+    "title": "Разъём подвесного сиденья водителя",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / сиденья",
+    "location": "У основания сиденья водителя, под сиденьем рядом с металлической рамой и жгутом.",
+    "summary": "Электрическое соединение: разъём подвесного сиденья водителя.",
+    "checks": [
+      "Проверить комплектацию кресла, внешние повреждения и натяжение жгута при регулировке. Работы по отключению выполнять по руководству; при наличии SRS не использовать универсальную процедуру.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "driver-seat.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-17FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A042-06",
+      "url": "https://emdi.app/en/documents/gf0019w100417fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a04206",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X176.2"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X176.2",
+    "component": "X176.2",
+    "title": "Разъём аварийного натяжителя ремня",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / сиденья",
+    "location": "Зона основания сиденья водителя, жгут у боковой части основания.",
+    "summary": "Электрическое соединение: разъём аварийного натяжителя ремня.",
+    "checks": [
+      "При предупреждении SRS сохранить DTC и обратиться к обученному специалисту. Не прозванивать пиропатрон, не подавать питание, не разъединять цепь и не использовать имитаторы. Карта только для идентификации.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "driver-seat.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-17FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A042-06",
+      "url": "https://emdi.app/en/documents/gf0019w100417fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a04206",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": [
+      "TB-963-MP5-CAB-X116.9"
+    ]
+  },
+  {
+    "id": "TB-963-MP5-CAB-X117.9",
+    "component": "X117.9",
+    "title": "Разъём подвесного сиденья пассажира",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / сиденья",
+    "location": "У основания пассажирского сиденья, возле жгута на полу кабины.",
+    "summary": "Электрическое соединение: разъём подвесного сиденья пассажира.",
+    "checks": [
+      "Проверить соответствие кресла комплектации, доступные повреждения жгута и закрепление. Не применять распиновку водительского кресла; при связанных предупреждениях SRS — специализированная диагностика.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "passenger-seat.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-18FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A043-06",
+      "url": "https://emdi.app/en/documents/gf0019w100418fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a04306",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": []
+  },
+  {
+    "id": "TB-963-MP5-CAB-X122.6",
+    "component": "X122.6",
+    "title": "Разъём контактной спирали многофункционального руля",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / приборная панель",
+    "location": "В области рулевой колонки, непосредственно под рулевым колесом у контактной спирали.",
+    "summary": "Электрическое соединение: разъём контактной спирали многофункционального руля.",
+    "checks": [
+      "При отказе кнопок или предупреждении SRS сначала считать коды соответствующих блоков и проверить применимость. Не разбирать руль, не измерять пиротехнические цепи и не подавать пробное питание; работы SRS только по процедуре.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "steering.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-08FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A034-09",
+      "url": "https://emdi.app/en/documents/gf0019w100408fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03409",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": []
+  },
+  {
+    "id": "TB-963-MP5-CAB-X129.8",
+    "component": "X129.8",
+    "title": "Подготовка системы дорожных сборов у панели",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "С 01.06.2019, коды V2B или V2F; только при наличии соответствующего оборудования. BM964 и MP4 не включены, дата окончания не установлена."
+    },
+    "system": "Электрика кабины / приборная панель",
+    "location": "Передняя часть приборной панели, под верхней облицовкой в зоне отверстия доступа.",
+    "summary": "Электрическое соединение: подготовка системы дорожных сборов у панели.",
+    "checks": [
+      "Сверить фактическую комплектацию, маркировку и документацию установленного оборудования. Проверить только доступный участок штатной проводки; не переносить назначение пинов с потолочных соединений.",
+      "После квалифицированного устранения дефекта повторить штатную диагностику, записать результат. Не стирать исходные коды до фиксации."
+    ],
+    "illustration": "dashboard.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "source": {
+      "document": "GF00.19-W-1004-08FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "figure": "W54.18-A034-09",
+      "url": "https://emdi.app/en/documents/gf0019w100408fa",
+      "imageUrl": "https://emdi.app/pictures/w5418a03409",
+      "editorialOnly": true,
+      "photoInspected": true
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "physicalZoneEvidence": "photo_inspected; original illustration not yet independently reviewed",
+    "related": []
+  }
+]
