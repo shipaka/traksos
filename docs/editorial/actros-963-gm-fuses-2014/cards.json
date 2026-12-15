@@ -37,7 +37,12 @@
     "illustration": {
       "file": "diagnostics.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -84,7 +89,12 @@
     "illustration": {
       "file": "brake-1.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -131,7 +141,12 @@
     "illustration": {
       "file": "brake-2.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -178,7 +193,12 @@
     "illustration": {
       "file": "transmission-1.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -225,7 +245,12 @@
     "illustration": {
       "file": "transmission-2.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -272,7 +297,12 @@
     "illustration": {
       "file": "eapu-30.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -319,7 +349,12 @@
     "illustration": {
       "file": "eapu-15.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -366,7 +401,12 @@
     "illustration": {
       "file": "drive-30.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -413,7 +453,12 @@
     "illustration": {
       "file": "trailer-30.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -460,7 +505,12 @@
     "illustration": {
       "file": "trailer-abs-30.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -507,7 +557,12 @@
     "illustration": {
       "file": "trailer-stop.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
@@ -554,7 +609,12 @@
     "illustration": {
       "file": "blower.svg",
       "kind": "functional_comparison",
-      "physical_position_verified": false
+      "physical_position_verified": false,
+      "shared_zone": {
+        "file": "gm-zone.svg",
+        "kind": "physical_zone",
+        "scope": "Главный держатель из BA 04/2014, печ. стр. 384; зона GM между A32 и A31. Не гнездо Fxx, не сторона кабины и не масштаб."
+      }
     },
     "source": {
       "document": "Daimler Truck BA Actros/Antos/Arocs 963/964, 04/2014, en-GB",
