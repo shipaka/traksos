@@ -31,9 +31,9 @@ permissions:
   contents: read
 jobs:
   exact-readback:
-    name: EBS / разъёмы / кузов / видимость / CLCS / навигация
+    name: EBS / кузов / CLCS / TCM / TPM / CGW / ASA
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 80
     services:
       postgres:
         image: postgres:16
@@ -101,3 +101,15 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
         timeout-minutes: 9
         run: node --import tsx e2e/techbase-actros-driving-signals-20261215.mjs
+      - name: Коды сети и питания CGW
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cgw-network-dtc-20261215.mjs
+      - name: Рулевое управление и ASA
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-asa-20261215.mjs
+      - name: Связанные блоки CGW и разграничение вариантов
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cgw-targets-20261215.mjs
