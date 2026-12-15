@@ -1,3 +1,5 @@
+import {MAZ_5440V9_PANEL,type MazV9PanelKey} from './techbaseMaz5440V9Panel.ts';
+import {MAZ_5440V9_ENGINE,type MazV9EngineSketchKey} from './techbaseMaz5440V9Engine.ts';
 import {ACTROS_963_TCM_SENSOR_DTC} from './techbaseActros963TcmSensorDtc.ts';
 import {ACTROS_963_CPC_PEDAL,type ActrosCpcPedalMode} from './techbaseActros963CpcPedal.ts';
 import {ACTROS_963_ROLL_CONTROL,type ActrosRollControlKey} from './techbaseActros963RollControl.ts';
@@ -86,7 +88,7 @@ export type TechDocument = {
     version: string;
     block: {id:string;label:string};
     component: {id:string;label:string};
-    coverage: {location:'confirmed'|'unconfirmed';diagram:'functional'|'physical';parameters:'unconfirmed'};
+    coverage: {location:'confirmed'|'unconfirmed';diagram:'functional'|'physical';parameters:'confirmed'|'unconfirmed'};
   };
   // Confirmed values are explicit and belong to one approved revision only.
   materialParameters?: {version:string; rows:readonly {label:string; value:string; unit:string; condition:string}[]};
@@ -94,7 +96,7 @@ export type TechDocument = {
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
-    placementSketch?: 'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
+    placementSketch?: 'ford-fline-fuse-small'|'ford-fline-fuse-large'|`maz-v9-engine-${MazV9EngineSketchKey}`|`maz-v9-panel-${MazV9PanelKey}`|`ford-fmax-${'cab'|'chassis'|'roof'|'fms'|'trailer'}`|'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
       |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'|`actros-963-shift-node-${ActrosShiftNodeKey}`|`actros-963-y900-air-${ActrosY900AirKey}`|`actros-963-tcm-valve-branch-${ActrosTcmValveGroup|ActrosTcmSingleValveGroup}`|`actros-eapu-fn-${ActrosEapuFunctionKey}`|`actros-roll-control-${ActrosRollControlKey}`|`actros-esp-${ActrosEspKey}`|`actros-963-b3h-node-${ActrosRetarderNodeKey}`|`actros-963-rcm-dtc-${ActrosRetarderDtcMode}`|`actros-963-cpc-pedal-${ActrosCpcPedalMode}`
       |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-visibility-${ActrosCabVisibilityKey}`|`actros-control-dtc-${ActrosControlDtcKey}`|`actros-driving-signal-${ActrosDrivingSignalKey}`|`actros-cgw-network-dtc-${ActrosCgwNetworkDtcKey|ActrosCgwTargetDtcKey}`|`actros-asa-location-${ActrosAsaKey}`|`actros-adas-reference-${ActrosAdasKey}`|`actros-sca-front-dtc-${ActrosScaFrontDtcKey}`|`actros-cab-door-${ActrosDoorKey}`|`actros-door-dtc-${ActrosDoorDtcKey}`|`actros-clcs-part-${ActrosClcsPartKey}`|`actros-clcs-valve-dtc-${ActrosClcsValveDtcKey}`|`actros-tcm-dtc-${ActrosTcmDtcKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`|`actros-hvac-part-${ActrosHvacPartKey}`|`actros-hvac-dtc-${ActrosHvacDtcKey}`|`actros-hvac-remaining-${ActrosHvacRemainingKey}`|`actros-climate-node-${ActrosClimateLocationKey}`|`actros-climate-aux-${ActrosClimateAuxiliaryKey}`|`actros-iac-dtc-${ActrosIacDtcKey}`|`actros-water-heater-${ActrosWaterHeaterKey}`
       |`actros-body-${'cab-center'|'cab-roof'|'climate-panel'|'climate-evap'|'light-head'|'light-fog'|'light-rear'|'light-side'|'air-front'|'air-bellows'|'air-level'|'retarder'}`;
@@ -111,6 +113,8 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...MAZ_5440V9_PANEL,
+  ...MAZ_5440V9_ENGINE,
   ...ACTROS_963_GM,
   ...ACTROS_963_HALDEX,
   ...ACTROS_963_AUX_FUSES,

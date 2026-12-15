@@ -2,7 +2,7 @@ export type TechMaterialStructure={
   version:string;
   block:{id:string;label:string};
   component:{id:string;label:string};
-  coverage:{location:'confirmed'|'unconfirmed';diagram:'functional'|'physical';parameters:'unconfirmed'};
+  coverage:{location:'confirmed'|'unconfirmed';diagram:'functional'|'physical';parameters:'confirmed'|'unconfirmed'};
 };
 const idPattern=/^[a-z0-9][a-z0-9-]{0,80}$/;
 const versionPattern=/^r[1-9][0-9]{0,5}$/;
@@ -17,7 +17,7 @@ export function readMaterialStructure(value:unknown,version:unknown):TechMateria
   const s=value as TechMaterialStructure;
   return s.version===version&&validNode(s.block)&&validNode(s.component)&&
     (s.coverage?.location==='confirmed'||s.coverage?.location==='unconfirmed')&&
-    (s.coverage.diagram==='functional'||s.coverage.diagram==='physical')&&s.coverage.parameters==='unconfirmed'?s:null;
+    (s.coverage.diagram==='functional'||s.coverage.diagram==='physical')&&(s.coverage.parameters==='unconfirmed'||s.coverage.parameters==='confirmed')?s:null;
 }
 
 export type MaterialParameter={label:string;value:string;unit:string;condition:string};

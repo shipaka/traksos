@@ -61,12 +61,46 @@ try{
     assert.equal(await link.locator('xpath=ancestor::article').locator('a[href^=http]').count(),0);
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
+    const diagram=figure.locator('svg[data-ford-fmax-circuit="'+c.illustratedMaterial.placementSketch+'"]');await diagram.waitFor();
+    assert.deepEqual(await diagram.evaluate(svg=>Array.from(svg.querySelectorAll('text')).filter(n=>{const b=n.getBBox();return b.x<5||b.x+b.width>635||b.y<0||b.y+b.height>420;}).map(n=>n.textContent)),[]);
+    if(c.id.endsWith('-fms-can')){
+     assert.equal(await diagram.getByText('I-CAN High · контакт 6',{exact:true}).count(),1);
+     assert.equal(await diagram.getByText('I-CAN Low · контакт 9',{exact:true}).count(),1);
+    }
+    if(c===selected[0]){
+     await figure.getByRole('button',{name:'Увеличить схему'}).click();
+     const zoom=p.getByRole('dialog',{name:'Увеличенная схема'});
+     await zoom.locator('svg[data-ford-fmax-circuit]').waitFor();
+     await zoom.getByRole('button',{name:'Назад к схеме'}).click();
+     await zoom.waitFor({state:'hidden'});
+    }
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
     if(process.env.QA_SHOTS&&w===390)await figure.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'.png')});
    }
+   await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
+   const form=p.getByRole('region',{name:'Поиск технических материалов'});
+   await form.getByLabel('Марка техники').fill('Ford Trucks');
+   await form.getByLabel('Модель',{exact:true}).fill('F-MAX');
+   await p.getByRole('button',{name:'Открыть отфильтрованный каталог по разделам',exact:true}).click();
+   const menu=p.locator('.techbase-tree-options');
+   await menu.getByRole('button',{name:'Электрика надстройки и прицепа',exact:true}).click();
+   for(const zone of ['Кабина','Шасси','Крыша кабины','Телематика FMS','Прицеп'])await menu.getByRole('button',{name:zone,exact:true}).waitFor();
+   await menu.getByRole('button',{name:'Кабина',exact:true}).click();
+   await menu.getByRole('button',{name:'Постоянное питание надстройки',exact:true}).click();
+   await menu.getByRole('button',{name:'Схемы',exact:true}).click();
+   const chosen=cards.find(c=>c.id.endsWith('-cab-kl30'));
+   const button=menu.getByRole('button',{name:chosen.title,exact:true});
+   await button.click();
+   const reader=p.getByRole('region',{name:'Чтение выбранного материала'});
+   await reader.getByRole('heading',{name:chosen.title,exact:true}).waitFor();
+   await reader.getByRole('button',{name:'Схема',exact:true}).click();
+   await reader.locator('svg[data-ford-fmax-circuit="ford-fmax-cab"]').waitFor();
+   await reader.getByRole('button',{name:'К списку раздела'}).click();
+   await button.waitFor();
+   assert.ok(await button.evaluate(e=>document.activeElement===e));
    assert.deepEqual(errors,[]);
    console.log(`PASS ${selected.length} real Ford F-MAX cards: ${w}×${h}, exact maps through search and authenticated API`);
   }finally{await context.close();}
