@@ -19,3 +19,15 @@ export function readMaterialStructure(value:unknown,version:unknown):TechMateria
     (s.coverage?.location==='confirmed'||s.coverage?.location==='unconfirmed')&&
     (s.coverage.diagram==='functional'||s.coverage.diagram==='physical')&&s.coverage.parameters==='unconfirmed'?s:null;
 }
+
+export type MaterialParameter={label:string;value:string;unit:string;condition:string};
+export function readMaterialParameters(value:unknown,version:string):readonly MaterialParameter[]{
+  if(!value||typeof value!=='object'||!versionPattern.test(version))return [];
+  const group=value as {version?:unknown;rows?:unknown};
+  if(group.version!==version||!Array.isArray(group.rows)||!group.rows.length||group.rows.length>24)return [];
+  const text=(x:unknown,max:number):x is string=>typeof x==='string'&&x.trim().length>0
+    &&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
+  if(!group.rows.every(r=>r&&typeof r==='object'&&text(r.label,100)&&text(r.value,60)
+    &&text(r.unit,32)&&text(r.condition,300)))return [];
+  return group.rows;
+}

@@ -2,13 +2,13 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {ApiError,get} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
-import {readMaterialStructure,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
+import {readMaterialParameters,readMaterialStructure,type MaterialParameter,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {TechMaterialFigure,validIllustratedMaterial} from './techMaterialFigure.tsx';
 
 type Audience='driver'|'master';
 type Material={id:string;version:string;audience:Audience;title:string;system:string;warning:string;
   vehicleMake:string|null;componentMake:string|null;models:string[];
-  modelYearFrom?:number;modelYearTo?:number;materialStructure?:TechMaterialStructure;illustratedMaterial:unknown};
+  modelYearFrom?:number;modelYearTo?:number;materialStructure?:TechMaterialStructure;materialParameters?:unknown;illustratedMaterial:unknown};
 const exact=(id:unknown,version:unknown)=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{0,95}$/.test(id)
   &&typeof version==='string'&&/^r[1-9][0-9]{0,5}$/.test(version);
 export function techMaterialPath(audience:Audience,id:string,version:string){
@@ -55,6 +55,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:st
         {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial}/>:
           <><p>{d.warning}</p>
             <TechMaterialFigure material={d.illustratedMaterial}/>
+            <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
       </article>
     :<section className="card stack">
@@ -68,24 +69,34 @@ export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:st
   </Container>;
 }
 
+function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
+  if(!rows.length)return null;
+  return <section className="stack" aria-label="Подтверждённые характеристики">
+    <dl>{rows.map(({label,value,unit,condition},i)=><div key={i}>
+      <dt>{label}</dt><dd><strong>{value} {unit}</strong><p className="note">{condition}</p></dd>
+    </div>)}</dl>
+  </section>;
+}
+
 function MaterialSections({material,figure}:{material:Material;figure:Parameters<typeof TechMaterialFigure>[0]['material']}){
-  const [section,setSection]=useState<'overview'|'location'|'diagram'|'codes'>('overview');
+  const [section,setSection]=useState<'overview'|'location'|'diagram'|'parameters'|'codes'>('overview');
   const structure=readMaterialStructure(material.materialStructure,material.version);
+  const rows=readMaterialParameters(material.materialParameters,material.version);
   const locationAvailable=!!figure.notes?.placement&&structure?.coverage.location!=='unconfirmed';
   const choices=[
     ['overview','Обзор',true],
     ['location','Расположение',locationAvailable],
     ['diagram','Схема',true],
-    ['parameters','Параметры',false],
+    ['parameters','Параметры',rows.length>0],
     ['codes','Коды',true],
   ] as const;
   const absent=choices.filter(x=>!x[2]).map(x=>x[1].toLowerCase()).join(', ');
   return <div className="stack" data-location-coverage={structure?.coverage.location}
-    data-diagram-coverage={structure?.coverage.diagram} data-parameters-coverage={structure?.coverage.parameters}>
+    data-diagram-coverage={structure?.coverage.diagram} data-parameters-coverage={rows.length?'confirmed':'unconfirmed'}>
     <div role="group" aria-label="Разделы карточки" className="techbase-tree-path">
       {choices.map(([key,label,available])=><button type="button" key={key} className={'btn small '+(section===key?'primary':'ghost')}
         aria-pressed={section===key} disabled={!available}
-        onClick={()=>{if(key!=='parameters')setSection(key);}}>{label}</button>)}
+        onClick={()=>setSection(key)}>{label}</button>)}
     </div>
     {absent&&<p className="note">Подтверждённых данных пока нет: {absent}.</p>}
     {section==='overview'&&<section aria-label="Обзор материала" className="stack">
@@ -95,6 +106,7 @@ function MaterialSections({material,figure}:{material:Material;figure:Parameters
     {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
     {section==='diagram'&&<>{structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
       <TechMaterialFigure material={figure}/></>}
+    {section==='parameters'&&<MaterialParameters rows={rows}/>}
     {section==='codes'&&<ReadRelatedCodes material={material}/>}
   </div>;
 }
