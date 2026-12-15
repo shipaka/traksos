@@ -1,0 +1,102 @@
+{
+  "status": "editorial_review_not_importable",
+  "runtimeBase": "ecfee99a23ae4748f44514925af3267dadb762b3",
+  "sourcePr": 1773,
+  "comparisonPr": 1772,
+  "comparisonHead": "e3a5048e01498037f73bc3733cbd7f2d66dad2ab",
+  "comparisonPath": "docs/editorial/actros-963-service-20261215-b/cards.json",
+  "scope": "Семантическая ручная сверка 10 записей #1773 с #1772 и 20 компонентными картами Actros MP4 в шести модулях main; не полная проверка DB/Mini/DTC. Не публиковать, не создавать runtime ID из локальных.",
+  "rows": [
+    {
+      "sourceId": "TB-963-MAINT-01",
+      "proposedEditorialTarget": "actros-963-service-coolant",
+      "action": "retain_existing_candidate",
+      "delta": "Сравнить контроль уровня при 0–25 °C и порог открытия ниже 50 °C; условия уже совпадают. Сверить альтернативные зоны бачка.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-02",
+      "proposedEditorialTarget": "actros-963-service-coolant",
+      "action": "distinct_subtopic_review",
+      "delta": "Регуляция давления только в описанном варианте с ретардером; рассмотреть отдельный узел, пока не назначать новый ID runtime.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-03",
+      "proposedEditorialTarget": "actros-963-service-clutch",
+      "action": "retain_existing_candidate",
+      "delta": "MB 345.0 и MIN–MAX совпадают. Дополнить проверку утечки; не переносить на PowerShift автоматически.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-04",
+      "proposedEditorialTarget": "actros-963-service-oil-filler",
+      "action": "retain_existing_candidate",
+      "delta": "Сохранить паузу из #1772 лишь после проверки условий электронного измерения и точного двигателя; дополнить проверку аномальной потери.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-05",
+      "proposedEditorialTarget": "actros-963-service-cyclone",
+      "action": "retain_existing_candidate",
+      "delta": "Сохранить интервал при запылённости и осмотр клапана; не дублировать условные рисунки.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-06",
+      "proposedEditorialTarget": "actros-963-service-hvac-filter",
+      "action": "retain_existing_candidate",
+      "delta": "B/C/P и 20 см совпадают. Не переносить на другие фильтры.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-07",
+      "proposedEditorialTarget": "actros-963-service-battery-layout",
+      "action": "retain_existing_candidate",
+      "delta": "Добавочный 7 Н·м относится только к минусовой клемме с датчиком в описанном варианте; сверить точный источник до принятия.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-08",
+      "proposedEditorialTarget": "actros-963-service-fuel-prefilter",
+      "action": "retain_existing_candidate",
+      "delta": "Разделить процедуры OM936 и OM470/471/473 по комплектации; не добавлять работы высокого давления.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-09",
+      "proposedEditorialTarget": null,
+      "action": "distinct_subtopic_review",
+      "delta": "Жалюзи радиатора; отдельный компонент-кандидат только при подтверждённой опции и после полной дедупликации.",
+      "ready": false
+    },
+    {
+      "sourceId": "TB-963-MAINT-10",
+      "proposedEditorialTarget": "actros-963-service-flap",
+      "action": "retain_existing_candidate",
+      "delta": "Сверить состав резервуаров и фиксаторы; существующий ID кандидата сохраняется.",
+      "ready": false
+    }
+  ],
+  "relatedDraftLinks": [
+    {
+      "source": "TB-963-MAINT-01",
+      "target": "mb-actros-bm963-sym-coolant-overheat",
+      "pr": 1770,
+      "kind": "related_symptom_not_duplicate"
+    },
+    {
+      "source": "TB-963-MAINT-07",
+      "target": "mb-actros-bm963-sym-battery-low",
+      "pr": 1770,
+      "kind": "related_symptom_not_duplicate"
+    },
+    {
+      "source": "TB-963-MAINT-04",
+      "target": "mb-963-b605",
+      "pr": 1771,
+      "kind": "related_component_not_duplicate"
+    }
+  ],
+  "runtimeGate": "TechDocument.illustratedMaterial.status only approved, exact version; no unreviewed content or physical drawing claims; parameters coverage currently unconfirmed. Verify VIN, source, rights, actual rendering, ACL, Mini readback and CI before publication."
+}
