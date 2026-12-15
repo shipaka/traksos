@@ -1,0 +1,79 @@
+name: ТехБаза — пилот общей сборки Ford
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-shared-ford-pilot.yml'
+permissions:
+  contents: read
+concurrency:
+  group: techbase-shared-ford-pilot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  shared-browser-readback:
+    name: Одна сборка / Ford F-MAX и Isuzu / Ford F-LINE
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      fmax-db:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      fline-db:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Два независимых пакета, три прежних сценария
+        env:
+          NODE_ENV: test
+          QA_BUILD_REV: ${{ github.sha }}
+        run: |
+          mkdir -p e2e/shots/ford-fmax e2e/shots/ford-fline
+          (
+            export TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand
+            export QA_SHOTS=e2e/shots/ford-fmax
+            node --import tsx e2e/techbase-fmax-electrical-20261214.mjs &&
+            node --import tsx e2e/techbase-exact-material-version-20261214.mjs
+          ) > e2e/shots/ford-fmax/readback.log 2>&1 &
+          fmax=$!
+          (
+            export TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5433/traksos_techbase_version_stand
+            export QA_SHOTS=e2e/shots/ford-fline
+            node --import tsx e2e/techbase-fline-electrical-20261214.mjs
+          ) > e2e/shots/ford-fline/readback.log 2>&1 &
+          fline=$!
+          a=0
+          b=0
+          wait "$fmax" || a=$?
+          wait "$fline" || b=$?
+          printf 'Ford F-MAX и Isuzu: %s\nFord F-LINE: %s\n' "$a" "$b" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat e2e/shots/ford-fmax/readback.log e2e/shots/ford-fline/readback.log
+          test "$a" -eq 0 && test "$b" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-ford-pilot
+          path: |
+            e2e/shots/ford-fmax/
+            e2e/shots/ford-fline/
+          if-no-files-found: ignore
