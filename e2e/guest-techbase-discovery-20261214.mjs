@@ -175,6 +175,22 @@ try{
       const expanded=await plot.evaluate(x=>x.getBoundingClientRect().width);
       assert.ok(expanded>original);
       const scroll=popup.getByRole('region',{name:'Область прокрутки схемы'});
+      if (height===320) {
+        const metrics=await scroll.evaluate(el=>{
+          const dlg=el.closest('dialog'), rect=dlg.getBoundingClientRect();
+          return {height:el.clientHeight,outerScroll:dlg.scrollHeight-dlg.clientHeight,top:rect.top,bottom:rect.bottom,screen:innerHeight};
+        });
+        assert.ok(metrics.height>=205,JSON.stringify(metrics));
+        assert.ok(metrics.outerScroll<=1,JSON.stringify(metrics));
+        assert.ok(metrics.top>=0&&metrics.bottom<=metrics.screen+1,JSON.stringify(metrics));
+        assert.ok(await scroll.evaluate(el=>{
+          el.scrollTop=100;el.scrollLeft=100;const moved=el.scrollTop>0&&el.scrollLeft>0;
+          el.scrollTop=0;el.scrollLeft=0;return moved;
+        }),'the landscape diagram must pan in both directions inside the dialog');
+        if(shots)await popup.screenshot({path:shots+'/568-guest-zoom.png'});
+        console.log('Landscape guest zoom: '+JSON.stringify(metrics));
+      }
+
       if(width<=390){
         assert.ok(await scroll.evaluate(x=>x.scrollWidth>x.clientWidth));
         assert.ok(await scroll.evaluate(x=>{x.scrollLeft=150;return x.scrollLeft>0;}));

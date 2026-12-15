@@ -57,6 +57,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:st
             <TechMaterialFigure material={d.illustratedMaterial}/>
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
+        <ActrosCabDtcNode material={d}/>
       </article>
     :<section className="card stack">
       <Title>Иллюстрация ТехБазы</Title>
@@ -67,6 +68,20 @@ export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:st
         :<p role="status">Схема этой версии недоступна. Другую версию не подставляем.</p>}
     </section>}
   </Container>;
+}
+
+function ActrosCabDtcNode({material}:{material:Material}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const target=material.id.startsWith('actros-963-cab-dtc-icuc-')
+  ?{id:'mercedes-actros-mp4-cabin-interface-a1-icuc',label:'A1 ICUC — ориентиры ранней панели',scope:'Карта узла раннего исполнения, не расположение повреждения.'}
+  :material.id==='actros-963-cab-dtc-cgw-0fffff'
+   ?{id:'mercedes-actros-mp4-air-suspension-a26-clcs',label:'A26 CLCS — карта блока',scope:'Расположение проверено только для указанной в карте компоновки.'}
+   :null;
+ const href=target&&techMaterialPath('master',target.id,'r1');
+ if(!target||!href)return null;
+ return <section aria-label="Связанный узел" className="stack">
+  <a href={href}>{target.label}</a><p className="note">{target.scope}</p>
+ </section>;
 }
 
 function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
@@ -93,8 +108,8 @@ function MaterialSections({material,figure}:{material:Material;figure:Parameters
   const absent=choices.filter(x=>!x[2]).map(x=>x[1].toLowerCase()).join(', ');
   return <div className="stack" data-location-coverage={structure?.coverage.location}
     data-diagram-coverage={structure?.coverage.diagram} data-parameters-coverage={rows.length?'confirmed':'unconfirmed'}>
-    <div role="group" aria-label="Разделы карточки" className="techbase-tree-path">
-      {choices.map(([key,label,available])=><button type="button" key={key} className={'btn small '+(section===key?'primary':'ghost')}
+    <div role="group" aria-label="Разделы карточки" className="techbase-tree-path tech-material-section-tabs">
+      {choices.map(([key,label,available])=><button type="button" key={key} className="btn small ghost tech-material-section-tab"
         aria-pressed={section===key} disabled={!available}
         onClick={()=>setSection(key)}>{label}</button>)}
     </div>

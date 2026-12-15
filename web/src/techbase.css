@@ -75,3 +75,23 @@
 .tech-material-part [role=status]{display:block;margin-top:3px}
 
 .tech-material-node{flex:0 0 32px;min-width:32px;display:grid;place-items:center}.tech-material-notes details{border-top:1px solid #9a763b55;padding:2px 0}.tech-material-notes p{margin:0 0 9px;overflow-wrap:anywhere}.tech-material-notes{margin-bottom:14px}
+
+/* These are view switches, not global primary actions. Keep the brand amber scoped to the reader. */
+.app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab {
+  min-height: 44px;
+}
+.app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab[aria-pressed="true"] {
+  background: #62431d;
+  border-color: #ffce75;
+  color: #fff3d4;
+  box-shadow: inset 0 -2px 0 #ffce75;
+}
+.app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab:focus-visible {
+  outline: 2px solid #fff3d4;
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}

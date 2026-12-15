@@ -21,13 +21,15 @@ export const ACTROS_963_OM471_EATU:readonly TechDocument[]=rows.map<TechDocument
   models:['Actros MP4'],modelYearFrom:2011,componentMake:null,system:fluid?'Двигатель OM471.9 · AdBlue':'Двигатель OM471.9 · датчики EATU',
   type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',reviewedOn:'2026-12-15',
   warning:'Только ранний Actros BM963 с OM471.9 и опцией M5Z Euro VI в редакции 09/2011. Сверьте исполнение и маркировку. Не переносить на Euro V или по одному году.',
-  materialStructure:{version:'r1',block:fluid?{id:'om471-m5z-adblue',label:'Контур AdBlue'}:{id:'om471-m5z-eatu',label:'Блок EATU'},component:{id,label:title},coverage:{location:'confirmed',diagram:fluid&&code!=='b74'&&code!=='y627'?'functional':'physical',parameters:'unconfirmed'}},
+  materialStructure:{version:'r1',block:fluid?{id:'om471-m5z-adblue',label:'Контур AdBlue'}:{id:'om471-m5z-eatu',label:'Блок EATU'},component:{id,label:title},coverage:{location:code==='b38'?'unconfirmed':'confirmed',diagram:code==='b38'||(fluid&&code!=='b74'&&code!=='y627')?'functional':'physical',parameters:'unconfirmed'}},
   ...(code==='y627'?{materialParameters:{version:'r1',rows:[
    {label:'Температура реагента для включения жидкостного подогрева',value:'около 8',unit:'°C',condition:'Издание 09/2011 для раннего M5Z. ОЖ уже должна быть нагрета; это условие алгоритма, не диагностический допуск.'},
    {label:'Температура ОЖ в описанном алгоритме',value:'65',unit:'°C',condition:'Второе условие алгоритма Y627, а не сервисная уставка или температура аварии.'}
   ]}}:{}),
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:`om471-eatu-${code}` as const,
-   caption:'Авторский ориентир участка системы M5Z. Не монтаж, номера контактов или трасса по шасси.',
+   caption:code==='b38'
+    ?'Показана точка отбора давления за DPF. Место корпуса датчика не подтверждено. Не монтаж, номера контактов или трасса по шасси.'
+    :'Авторский ориентир участка системы M5Z. Не монтаж, номера контактов или трасса по шасси.',
    path:['OM471.9 · M5Z Euro VI',fluid?'Подогрев и подача AdBlue':'Блок послеочистки выхлопа',zone],
    notes:{purpose:summary,placement:location+'. '+(code==='b38'?'Показана точка отбора, не точное место корпуса датчика.':'Не считать рисунок точной трассой, кронштейном или контактом.'),
     signal:'Номиналы цепей, распиновка, артикул и аналоги не подтверждены.',checks}

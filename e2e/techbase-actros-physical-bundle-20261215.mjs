@@ -124,6 +124,22 @@ try{
       await popup.waitFor();
       assert.ok(await popup.locator('svg[role=img]').first().evaluate(x=>x.getBoundingClientRect().width)>=600);
       const scroll=popup.getByRole('region',{name:'Область прокрутки схемы'});
+      if (h===320) {
+        const metrics=await scroll.evaluate(el=>{
+          const dlg=el.closest('dialog'), rect=dlg.getBoundingClientRect();
+          return {height:el.clientHeight,outerScroll:dlg.scrollHeight-dlg.clientHeight,top:rect.top,bottom:rect.bottom,screen:innerHeight};
+        });
+        assert.ok(metrics.height>=205,JSON.stringify(metrics));
+        assert.ok(metrics.outerScroll<=1,JSON.stringify(metrics));
+        assert.ok(metrics.top>=0&&metrics.bottom<=metrics.screen+1,JSON.stringify(metrics));
+        assert.ok(await scroll.evaluate(el=>{
+          el.scrollTop=100;el.scrollLeft=100;const moved=el.scrollTop>0&&el.scrollLeft>0;
+          el.scrollTop=0;el.scrollLeft=0;return moved;
+        }),'the landscape diagram must pan in both directions inside the dialog');
+        if(process.env.QA_SHOTS)await popup.screenshot({path:process.env.QA_SHOTS+'/568-master-zoom.png'});
+        console.log('Landscape master zoom: '+JSON.stringify(metrics));
+      }
+
       if(w<=390)assert.ok(await scroll.evaluate(x=>x.scrollWidth>x.clientWidth));
       await p.keyboard.press('Escape');
       await popup.waitFor({state:'hidden'});

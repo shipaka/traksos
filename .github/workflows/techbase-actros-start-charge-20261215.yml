@@ -1,0 +1,41 @@
+name: ТехБаза — пуск и зарядка Actros 963
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-actros-start-charge-20261215.yml'
+      - 'e2e/techbase-actros-start-charge-20261215.mjs'
+      - 'server/src/domain/techbaseActros963StartCharge.ts'
+      - 'server/src/domain/techbase.ts'
+      - 'web/src/screens/actrosStartChargeSketch.tsx'
+      - 'web/src/screens/techMaterial*.tsx'
+permissions:
+  contents: read
+jobs:
+  exact-readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Карточки, схемы, характеристики, роли и версии
+        env:
+          NODE_ENV: test
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand
+          QA_BUILD_REV: ${{ github.sha }}
+        run: node --import tsx e2e/techbase-actros-start-charge-20261215.mjs
