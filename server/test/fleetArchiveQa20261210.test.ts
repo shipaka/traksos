@@ -34,3 +34,17 @@ test('legacy consult linkage is preserved and distinct cases do not merge',()=>{
   const r=groupClosedCases([{id:'c',created_at:'2026-12-01'},{id:'d',consult_of:'c',created_at:'2026-12-02'},{id:'e',created_at:'2026-12-03'}],[]);
   assert.equal(r.list.length,2);assert.deepEqual(r.list[1].orders.map(x=>x.id),['c','d']);
 });
+
+test('archive uses the stored end date for closed cases without changing step chronology',()=>{
+ const r=groupClosedCases([
+  {id:'old',status:'cancelled',created_at:'2026-11-02T00:00:00Z',cancelled_at:'2026-12-13T00:00:00Z'},
+  {id:'new',status:'completed',created_at:'2026-12-09T00:00:00Z',completed_at:'2026-12-11T00:00:00Z'},
+  {id:'child',case_root_id:'old',status:'completed',created_at:'2026-12-01T00:00:00Z',completed_at:'2026-12-02T00:00:00Z'},
+ ],[
+  {id:'tied',fromOrderId:'new',status:'closed',closedAt:'2026-12-12T00:00:00Z'},
+  {id:'looseOld',status:'closed',closedAt:'2026-12-04T00:00:00Z'},
+  {id:'looseNew',status:'closed',closedAt:'2026-12-08T00:00:00Z'},
+ ]);
+ assert.deepEqual(r.list.map(g=>g.orders.map(o=>o.id)),[['old','child'],['new']]);
+ assert.deepEqual(r.loose.map(b=>b.id),['looseNew','looseOld']);
+});
