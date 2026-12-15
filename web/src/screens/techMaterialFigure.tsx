@@ -8,9 +8,12 @@ import { Actros963EbsWheelSketch } from './actros963EbsWheelSketch.tsx';
 import { Actros963715Sketch,isActros963715Sketch,type Actros963715SketchKind } from './actros963715Sketch.tsx';
 import { ActrosEarly963IcucSketch } from './actrosEarly963IcucSketch.tsx';
 import { Actros963FrameEquipmentSketch,isActrosFrameSketch,type FrameSketch } from './actros963FrameEquipmentSketch.tsx';
+const relayZones={'actros-963-relay-gm':'GM','actros-963-relay-a31':'A31','actros-963-relay-a32':'A32'} as const;
+function isRelaySketch(x:unknown):x is keyof typeof relayZones{return typeof x==='string'&&Object.prototype.hasOwnProperty.call(relayZones,x);}
 export type IllustratedMaterial={
   status:'approved'|'demo'|'review'; caption:string;
-  placementSketch?:'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'|Actros963715SketchKind|FrameSketch|'actros-963-gm-carrier'|Om471Sketch|ActrosBodySketch;
+  placementSketch?:'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'|Actros963715SketchKind|FrameSketch|'actros-963-gm-carrier'|'actros-963-aux-carrier'|Om471Sketch|ActrosBodySketch|keyof typeof relayZones;
+  relayAssignments?:readonly string[];
   gmFuses?:readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
   notes?:{purpose:string;placement:string;signal:string;checks:string};
   path:[string,string,string];
@@ -22,11 +25,16 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
  const label=(x:unknown,max:number)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
  return (a.status==='approved'||a.status==='demo'||a.status==='review')&&label(a.caption,250)&&Array.isArray(a.path)&&a.path.length===3&&a.path.every(x=>label(x,38))&&
   (a.notes===undefined||!!a.notes&&[a.notes.purpose,a.notes.placement,a.notes.signal,a.notes.checks].every(x=>label(x,350)))&&
-  (a.placementSketch===undefined||a.status==='approved'&&(['actros-9634-a26','actros-963-ebs-front','actros-963-ebs-rear','actros-early-963-icuc'].includes(a.placementSketch)||isActros963715Sketch(a.placementSketch)||isActrosFrameSketch(a.placementSketch)||isOm471Sketch(a.placementSketch)||isActrosBodySketch(a.placementSketch)||a.placementSketch==='actros-963-gm-carrier'))&&
+  (a.placementSketch===undefined||a.status==='approved'&&(['actros-9634-a26','actros-963-ebs-front','actros-963-ebs-rear','actros-early-963-icuc'].includes(a.placementSketch)||isActros963715Sketch(a.placementSketch)||isActrosFrameSketch(a.placementSketch)||isOm471Sketch(a.placementSketch)||isActrosBodySketch(a.placementSketch)||(a.placementSketch==='actros-963-gm-carrier'||a.placementSketch==='actros-963-aux-carrier')||isRelaySketch(a.placementSketch)))&&
   (a.placementSketch==='actros-963-gm-carrier' ? a.status==='approved'&&Array.isArray(a.gmFuses)&&a.gmFuses.length===2&&
     a.gmFuses.every((r,i)=>r&&r.architecture===(i===0?'SCA':'single SAM')&&typeof r.position==='string'&&
       /^F[1-9][0-9]?$/.test(r.position)&&[5,10,15,20,25].includes(r.ratingA)&&
       (r.terminal===null||['15','30','30.1','30.2'].includes(r.terminal))) : a.gmFuses===undefined)&&
+  (isRelaySketch(a.placementSketch) ? a.status==='approved'&&Array.isArray(a.relayAssignments)&&
+    a.relayAssignments.length===(relayZones[a.placementSketch]==='GM'?2:1)&&a.relayAssignments.every((row,i)=>{
+      const prefix=relayZones[a.placementSketch as keyof typeof relayZones]==='GM'?(i===0?'SCA: ':'Single SAM: '):'';
+      return typeof row==='string'&&row.startsWith(prefix)&&/^K(?:[1-9]|10)(?:, K(?:[1-9]|10)){0,2}$/.test(row.slice(prefix.length));
+    }) : a.relayAssignments===undefined)&&
   (a.part===undefined||!!a.part&&label(a.part.manufacturer,72)&&typeof a.part.article==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(a.part.article)&&['confirmed','unverified'].includes(a.part.fit));
 }
 export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
@@ -51,6 +59,8 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
    {isActros963715Sketch(material.placementSketch)&&<Actros963715Sketch kind={material.placementSketch}/>}
    {isActrosFrameSketch(material.placementSketch)&&<Actros963FrameEquipmentSketch kind={material.placementSketch}/>}
    {material.placementSketch==='actros-963-gm-carrier'&&<Actros963GmCarrierSketch/>}
+   {material.placementSketch==='actros-963-aux-carrier'&&<Actros963GmCarrierSketch zone="A1/A2"/>}
+   {isRelaySketch(material.placementSketch)&&<Actros963GmCarrierSketch zone={relayZones[material.placementSketch]}/>}
    {isOm471Sketch(material.placementSketch)&&<ActrosOm471SensorSketch kind={material.placementSketch}/>}
    {isActrosBodySketch(material.placementSketch)&&<Actros963BodySketch kind={material.placementSketch}/>}
    </TechFigureZoom>}
@@ -63,6 +73,11 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
      </div>)}
      <small className="note">Артикул и заменители не подтверждены. Сверьте тип и маркировку по крышке.</small>
    </div>}
+   {material.relayAssignments&&<section className="stack" aria-label="Обозначения реле по исполнению">
+     <strong>Обозначения по заводской таблице</strong>
+     {material.relayAssignments.map(row=><b key={row}>{row}</b>)}
+     <small className="note">Артикул и заменители не подтверждены. Обозначение относится только к указанному блоку.</small>
+   </section>}
    <ol aria-label={material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
    <figcaption>{material.caption}</figcaption>
   </figure>
