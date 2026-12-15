@@ -1027,6 +1027,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             }
+            // Preserve the first viewport for connection and both offline references.
+            MiniPublicTechBaseEntry(enabled=!busy&&!parameterRecording)
         }
         if(tab==MiniMobileTab.DIAGNOSTICS)MiniStepHeader(step)
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
