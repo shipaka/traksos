@@ -25,6 +25,25 @@ export function techSearchHint(filter:boolean,make:string,model:string,validYear
 export type MaterialDiagnosticKey={ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17'|'A3';code:string};
 const materialEcuAliases={a3:'A3',cpc:'A3',a12b:'A12b',hvac:'A12b',a14:'A14',iac:'A14',a13:'A13',ith:'A13',a5:'A5',tcm:'A5',a11:'A11',rcm:'A11',a16:'A16',a17:'A17'} as const;
 
+const stripCatalogModel=(value:string)=>value.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
+const isMazCatalogMake=(make:string|null|undefined)=>['маз','maz'].includes(stripCatalogModel(make??''));
+function maz5440Index(value:string):string|null{
+ // Only known visually equivalent letters in this manufacturer's 5440 index.
+ // Retain every suffix group; a partial index is never implicit compatibility.
+ const normalized=value.normalize('NFKC').trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-');
+ const match=/^(?:(?:маз|maz)[\s-]+)?(5440)\s*([bcвс])\s*(\d)((?:\s*-\s*\d{3,4}){0,2})$/.exec(normalized);
+ if(!match)return null;
+ const series=match[2]==='c'||match[2]==='с'?'с':'в';
+ return match[1]+series+match[3]+match[4].replace(/\s/g,'');
+}
+export function catalogModelMatches(make:string|null|undefined,listed:string,entered:string):boolean{
+ if(isMazCatalogMake(make)){
+  const a=maz5440Index(listed),b=maz5440Index(entered);
+  if(a||b)return a!==null&&a===b;
+ }
+ return stripCatalogModel(listed)===stripCatalogModel(entered);
+}
+
 export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
  materialDiagnosticKey?:MaterialDiagnosticKey;
@@ -36,6 +55,9 @@ export function materialSearchMatches(query:string,material:{
  if(exact&&material.catalogDesignation){
   if(exact.groups?.qualifier&&(!/^ford trucks$/i.test(material.vehicleMake??'')||!material.models.some(m=>/^f-line$/i.test(m))))return false;
   return material.catalogDesignation.keys.includes(exact[2].toUpperCase()+exact[3]);
+ }
+ if(isMazCatalogMake(material.vehicleMake)&&maz5440Index(query)){
+  return material.models.some(model=>catalogModelMatches(material.vehicleMake,model,query));
  }
  const normalize=(text:string)=>text.trim().toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ');
  const normalized=normalize(query);
