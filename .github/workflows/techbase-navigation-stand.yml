@@ -10,6 +10,9 @@ on:
       - 'e2e/techbase-maz-v9-engine-20261215.mjs'
       - 'e2e/techbase-renault-t-options-20261215.mjs'
       - 'e2e/techbase-maz-5440s-config-20261215.mjs'
+      - 'e2e/techbase-maz-5440s-brake-cab-20261215.mjs'
+      - 'server/src/domain/techbaseMaz5440SBrakeCab.ts'
+      - 'web/src/screens/maz5440SBrakeCabSketch.tsx'
       - 'server/src/domain/techbaseRenault*.ts'
       - 'server/src/domain/techbaseMaz5440SConfig.ts'
       - 'web/src/screens/maz5440SConfigSketch.tsx'
@@ -56,6 +59,7 @@ jobs:
           node --import tsx e2e/techbase-maz-v9-engine-20261215.mjs
           node --import tsx e2e/techbase-renault-t-options-20261215.mjs
           node --import tsx e2e/techbase-maz-5440s-config-20261215.mjs
+          node --import tsx e2e/techbase-maz-5440s-brake-cab-20261215.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
