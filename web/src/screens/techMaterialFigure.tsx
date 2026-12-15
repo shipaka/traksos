@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Actros9634A26Sketch } from './actros9634A26Sketch.tsx';
+import { ActrosOm471SensorSketch,isOm471Sketch,type Om471Sketch } from './actrosOm471SensorSketch.tsx';
 export type IllustratedMaterial={
   status:'approved'|'demo'|'review'; caption:string;
-  placementSketch?:'actros-9634-a26';
+  placementSketch?:'actros-9634-a26'|Om471Sketch;
   notes?:{purpose:string;placement:string;signal:string;checks:string};
   path:[string,string,string];
   part?:{manufacturer:string;article:string;fit:'confirmed'|'unverified'};
@@ -13,7 +14,7 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
  const label=(x:unknown,max:number)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u001f]/.test(x);
  return (a.status==='approved'||a.status==='demo'||a.status==='review')&&label(a.caption,250)&&Array.isArray(a.path)&&a.path.length===3&&a.path.every(x=>label(x,38))&&
   (a.notes===undefined||!!a.notes&&[a.notes.purpose,a.notes.placement,a.notes.signal,a.notes.checks].every(x=>label(x,350)))&&
-  (a.placementSketch===undefined||a.status==='approved'&&a.placementSketch==='actros-9634-a26')&&
+  (a.placementSketch===undefined||a.status==='approved'&&(a.placementSketch==='actros-9634-a26'||isOm471Sketch(a.placementSketch)))&&
   (a.part===undefined||!!a.part&&label(a.part.manufacturer,72)&&typeof a.part.article==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(a.part.article)&&['confirmed','unverified'].includes(a.part.fit));
 }
 export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
@@ -31,6 +32,7 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
   <figure>
    <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':material.placementSketch?'Карта расположения':'Схема связи'}</strong></div>
    {material.placementSketch==='actros-9634-a26'&&<Actros9634A26Sketch/>}
+   {isOm471Sketch(material.placementSketch)&&<ActrosOm471SensorSketch kind={material.placementSketch}/>}
    <ol aria-label={material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
    <figcaption>{material.caption}</figcaption>
   </figure>
