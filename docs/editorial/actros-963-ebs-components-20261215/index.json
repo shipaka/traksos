@@ -1,0 +1,476 @@
+{
+  "schema": "editorial-candidate-v1",
+  "batch": "TB-ACTROS-963-EBS-COMPONENTS-20261215",
+  "cards": [
+    {
+      "id": "mb-963-ebs-a10b",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "A10b — блок EBS WABCO",
+      "applicability": "Actros 963 V2A, Z1H WABCO; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Отсек электроники со стороны пассажира.",
+      "summary": "Центральный блок оценивает запрос торможения и данные датчиков, управляет исполнительными устройствами и диагностикой.",
+      "symptoms": [
+        "Несколько ошибок тормозной системы одновременно или блок не отвечает."
+      ],
+      "diagnostic_check": "Сохранить полный опрос блоков и предупреждения; проверить наличие связи A10b и сопутствующие ошибки питания. Сверить номер и версию установленного ЭБУ перед дальнейшей диагностикой.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "a10b.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-3135H, 2019; GF42.25-W-9998H",
+        "url": "https://emdi.app/en-us/documents/gf4225w3135h",
+        "additional_urls": [
+          "https://emdi.app/en/documents/gf4225w9998h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-a10c",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "A10c — блок EBS Knorr-Bremse",
+      "applicability": "Actros 963 V2A, Z1G Knorr; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Отсек электроники со стороны пассажира.",
+      "summary": "Координирует электронное управление тормозами, контроль обратной связи и регистрацию неисправностей.",
+      "symptoms": [
+        "Недоступен блок либо появляются ошибки нескольких исполнительных компонентов."
+      ],
+      "diagnostic_check": "Зафиксировать ошибки всех систем и наличие связи A10c. Не переносить распиновку, конфигурацию или расшифровки A10b на Knorr.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "a10c.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-3135H, 2019; GF42.25-W-9998H",
+        "url": "https://emdi.app/en-us/documents/gf4225w3135h",
+        "additional_urls": [
+          "https://emdi.app/en/documents/gf4225w9998h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-b17",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "B17 — датчик запроса торможения WABCO",
+      "applicability": "Actros 963 V2A, Z1H WABCO; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Узел тормозного крана; точная монтажная точка не сверена.",
+      "summary": "Передаёт электрическую информацию о запросе торможения водителя в EBS.",
+      "symptoms": [
+        "Ошибки правдоподобия запроса торможения или отсутствующий сигнал."
+      ],
+      "diagnostic_check": "На безопасно зафиксированном автомобиле сохранить DTC и доступные диагностические параметры запроса. Для активных испытаний обратиться в сервис. Не имитировать сигнал и не переставлять датчик Knorr.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "b17.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; GF42.25-W-3135H; профильный GF42.25-W-3134H недоступен",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-b17a",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "B17a — датчик запроса торможения Knorr",
+      "applicability": "Actros 963 V2A, Z1G Knorr; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Узел тормозного крана; точная монтажная точка не сверена.",
+      "summary": "Передаёт в A10c запрос водителя на торможение.",
+      "symptoms": [
+        "Ошибки запроса торможения или отсутствие достоверного сигнала."
+      ],
+      "diagnostic_check": "Сохранить DTC и идентификатор Knorr, сопоставить зарегистрированный запрос и ошибки других компонентов без активного воздействия. Не подменять B17a узлом WABCO.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "b17a.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; GF42.25-W-3135H; профильный GF42.25-W-3134H недоступен",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-b1",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "B1 — датчик износа передних левых колодок",
+      "applicability": "Actros 963 V2A, Z1G/Z1H, при наличии B1; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Первая передняя ось, слева по ходу движения; точная посадка не проверена.",
+      "summary": "Контроль износа на конкретной стороне передней оси.",
+      "symptoms": [
+        "Предупреждение об износе слева спереди либо неправдоподобное значение."
+      ],
+      "diagnostic_check": "Сверить канал B1 и DTC с фактическим износом при осмотре в сервисе. Не считать показание датчика заменой механической проверки толщины.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "b1.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; профильный GF42.25-W-3137H недоступен",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-b2",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "B2 — датчик износа передних правых колодок",
+      "applicability": "Actros 963 V2A, Z1G/Z1H, при наличии B2; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Первая передняя ось, справа по ходу движения; точная посадка не проверена.",
+      "summary": "Контроль износа переднего правого тормозного механизма.",
+      "symptoms": [
+        "Предупреждение или неверное показание справа спереди."
+      ],
+      "diagnostic_check": "Сверить именно B2, проверить сохранённые ошибки, сравнить с результатом осмотра правого тормозного механизма. Не сбрасывать предупреждение без выяснения причины.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "b2.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; профильный GF42.25-W-3137H недоступен",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-b7",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "B7 — датчик износа задних левых колодок",
+      "applicability": "Actros 963 V2A, Z1G/Z1H, при наличии B7; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Первая задняя ось, слева по ходу движения; точная посадка не проверена.",
+      "summary": "Контролирует износ заднего левого тормозного механизма.",
+      "symptoms": [
+        "Предупреждение по левому заднему колесу."
+      ],
+      "diagnostic_check": "Сопоставить B7 с фактическим состоянием колодок в сервисе. Проверить, что диагностический канал соответствует первой задней оси, а не дополнительной оси.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "b7.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; профильный GF42.25-W-3137H недоступен",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-b8",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "B8 — датчик износа задних правых колодок",
+      "applicability": "Actros 963 V2A, Z1G/Z1H, при наличии B8; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Первая задняя ось, справа по ходу движения; точная посадка не проверена.",
+      "summary": "Контроль износа заднего правого тормозного механизма.",
+      "symptoms": [
+        "Неверное показание износа справа сзади."
+      ],
+      "diagnostic_check": "Сохранить ошибки B8 и сверить с результатом физического осмотра колодок и состояния проводки. Исключить ошибку выбора оси или стороны.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "b8.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; профильный GF42.25-W-3137H недоступен",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-y1",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "Y1 — клапан ABS передней левой стороны",
+      "applicability": "Actros 963 V2A, Z1G/Z1H, при наличии Y1; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Снаружи левого лонжерона в зоне над передней осью.",
+      "summary": "Участвует в регулировании тормозного давления левого переднего колеса при работе ABS.",
+      "symptoms": [
+        "Ошибка электрического управления Y1 или ABS."
+      ],
+      "diagnostic_check": "Сохранить код и условия его появления. В сервисе сверить сторону, внешний разъём и цепь по WIS. Не подавать питание на клапан и не разъединять пневматические линии.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "y1.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-3138H, 2012",
+        "url": "https://emdi.app/en/documents/gf4225w3138h",
+        "additional_urls": [
+          "https://emdi.app/en/documents/gf4225w9998h",
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-y2",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "Y2 — клапан ABS передней правой стороны",
+      "applicability": "Actros 963 V2A, Z1G/Z1H, при наличии Y2; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Снаружи правого лонжерона в зоне над передней осью.",
+      "summary": "Участвует в регулировании тормозного давления правого переднего колеса.",
+      "symptoms": [
+        "Ошибка Y2, предупреждение ABS."
+      ],
+      "diagnostic_check": "Сверить DTC и фактическую сторону установки, состояние внешнего разъёма при отключённом питании. Активные проверки только в оборудованном сервисе.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "y2.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-3138H, 2012",
+        "url": "https://emdi.app/en/documents/gf4225w3138h",
+        "additional_urls": [
+          "https://emdi.app/en/documents/gf4225w9998h",
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-y6",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "Y6 — клапан управления прицепом WABCO",
+      "applicability": "Actros 963 V2A, Z1H WABCO, при наличии Y6; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "На тягаче; точный кронштейн и его исполнение не подтверждены.",
+      "summary": "Исполнительный узел управления торможением прицепа по командам EBS тягача.",
+      "symptoms": [
+        "Предупреждение о тормозах прицепа или неисправности Y6."
+      ],
+      "diagnostic_check": "Разделить ошибки EBS тягача и прицепа, зафиксировать данные связи и идентификаторы блоков. Проверку давления и исполнительного узла передать сервису; не обходить клапан.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "y6.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; GF42.25-W-3135H; профильный GF42.25-W-3124H не сверён",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-y6a",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "Y6a — клапан управления прицепом Knorr",
+      "applicability": "Actros 963 V2A, Z1G Knorr, при наличии Y6a; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "На тягаче; точная монтажная точка не сверена.",
+      "summary": "Исполнительный компонент системы управления тормозами прицепа.",
+      "symptoms": [
+        "Ошибка Y6a или предупреждение тормозной системы прицепа."
+      ],
+      "diagnostic_check": "Проверить идентификацию Knorr, зарегистрированные ошибки A10c и прицепа. Не использовать клапан другой системы и не проводить пробное торможение на дороге.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "y6a.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; GF42.25-W-3135H; профильный GF42.25-W-3124H не сверён",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    },
+    {
+      "id": "mb-963-ebs-b30",
+      "revision": 1,
+      "brand": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "system": "EBS / ABS",
+      "title": "B30 — выключатель давления стояночного тормоза",
+      "applicability": "Actros 963 V2A, Z1G/Z1H, при наличии B30; не переносить автоматически на V2B/V2F, MP3 или 964; подтвердить по VIN и установленным узлам",
+      "location": "Точный монтажный узел не подтверждён; указан в обзоре тормозной системы.",
+      "summary": "Сообщает о состоянии давления в цепи стояночного тормоза; не измеритель непрерывного давления.",
+      "symptoms": [
+        "Индикация стояночного тормоза не соответствует состоянию системы."
+      ],
+      "diagnostic_check": "Зафиксировать машину штатным способом и противооткатными средствами в сервисе; сохранить DTC и диагностический статус. Не считать электрическую индикацию доказательством удержания автомобиля, не перемыкать датчик.",
+      "safety": "При предупреждении о неисправности тормозов следовать руководству; при нарушении торможения или красном предупреждении безопасно остановиться и не продолжать движение. Не вскрывать контуры под давлением; никакого обхода защит.",
+      "characteristics": {
+        "part_number": null,
+        "pinout": null,
+        "reference_values": null,
+        "note": "Артикул, контакты, нормы сопротивления/давления и допуска износа требуют точного варианта и профильной документации."
+      },
+      "illustration": "b30.svg",
+      "source": {
+        "title": "Mercedes-Benz WIS, GF42.25-W-9998H; профильный GF42.20-W-3002H недоступен",
+        "url": "https://emdi.app/en/documents/gf4225w9998h",
+        "additional_urls": [
+          "https://emdi.app/en-us/documents/gf4225w3135h",
+          "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french/page-92.html"
+        ],
+        "evidence": "WIS overview and accessible component descriptions verified; some dedicated pages not accessible; original figure not checked",
+        "rights": "public release not approved"
+      },
+      "status": "editorial_review",
+      "publication": false
+    }
+  ]
+}

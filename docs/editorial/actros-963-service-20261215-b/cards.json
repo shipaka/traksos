@@ -1,0 +1,312 @@
+[
+  {
+    "id": "actros-963-service-flap",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "При соответствующем исполнении; состав точек зависит от комплектации."
+    },
+    "system": "Кабина / сервисный люк",
+    "title": "Сервисный люк передней части кабины",
+    "summary": "Определить доступные точки обслуживания до заказа деталей.",
+    "checks": "Сверить исполнение по VIN; осмотреть фиксаторы, отсутствие повреждений и закрытие люка. Не путать две чёрные крышки.",
+    "parameters": null,
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "front.svg",
+      "kind": "location"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "349",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-coolant",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Вариант спереди либо за кабиной; регулирование давления только при соответствующем оснащении."
+    },
+    "system": "Двигатель / охлаждение",
+    "title": "Расширительный бачок",
+    "summary": "Контроль уровня и внешней герметичности.",
+    "checks": "На остывшем двигателе проверить уровень, видимые следы утечки, соответствие фактического места установки. Горячую систему не открывать.",
+    "parameters": "Точный контроль уровня при 0–25 °C; открывать только при температуре ниже 50 °C по руководству данной редакции.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "coolant.svg",
+      "kind": "location"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "349–351",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-clutch",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Только при наличии гидропривода; не переносить на PowerShift автоматически."
+    },
+    "system": "Трансмиссия / гидропривод",
+    "title": "Бачок гидропривода сцепления",
+    "summary": "Контроль запаса жидкости в бачке.",
+    "checks": "На стоящем автомобиле проверить уровень по отметкам; при снижении исключить утечку в сервисе. Не доливать тормозную жидкость по аналогии.",
+    "parameters": "Допуск MB 345.0; уровень MIN–MAX.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "front.svg",
+      "kind": "location"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "351",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-washer",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Исполнение по VIN; наличие омывателя фар опционально."
+    },
+    "system": "Кабина / стеклоочиститель",
+    "title": "Бачок омывателя",
+    "summary": "Определить бачок и подходящую жидкость.",
+    "checks": "Проверить количество жидкости и видимые утечки; учесть температуру воздуха и не допускать попадания концентрата на горячие детали.",
+    "parameters": "Ориентировочная вместимость 10 либо 15 л; MB 371.0 в данной редакции.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "front.svg",
+      "kind": "location"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "351–352",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-oil-filler",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Исполнение с точкой доливки под передним люком."
+    },
+    "system": "Двигатель / смазка",
+    "title": "Горловина доливки моторного масла",
+    "summary": "Различать горловину масла и бачок омывателя.",
+    "checks": "Проверить показание уровня на ровной площадке при остановленном моторе, использовать масло соответствующего допуска. При аномальном снижении искать утечку; не переливать.",
+    "parameters": "Пауза перед электронной проверкой уровня не менее 5 мин (стр. 159).",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "front.svg",
+      "kind": "location"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "159, 349, 354",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-cyclone",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Только если установлен циклонный элемент во впуске."
+    },
+    "system": "Двигатель / впуск",
+    "title": "Циклонный предочиститель",
+    "summary": "Отделение пыли до основной фильтрации.",
+    "checks": "Осмотреть пылеотводы, наличие трещин и отложений; при повреждении подобрать замену по комплектации. Не считать предочиститель датчиком или основным фильтром.",
+    "parameters": "В пыльной среде контроль не реже раза в неделю, при высокой запылённости ежедневно.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "cyclone.svg",
+      "kind": "functional"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "352",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-hvac-filter",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "При фильтрующем элементе с документированной маркировкой; не путать с электродвигателем HVAC."
+    },
+    "system": "Кабина / климат",
+    "title": "Фильтр приточного воздуха B/C/P",
+    "summary": "Различить обслуживаемый грубый элемент и сменные фильтры.",
+    "checks": "Проверить маркировку, посадку и загрязнение. B допускает очистку по инструкции; C/P заменять. Проверить направление стрелки перед установкой.",
+    "parameters": "Для B при продувке минимальное расстояние 20 см; C/P не продувать.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "filter.svg",
+      "kind": "functional"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "352–353",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-wiper",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Только изображённый вариант с форсункой/шлангом на щётке."
+    },
+    "system": "Кабина / стеклоочиститель",
+    "title": "Щётка со встроенным подводом омывателя",
+    "summary": "Различить рычаг, щётку и подвод жидкости.",
+    "checks": "Обесточить стеклоочиститель выключением зажигания, обеспечить безопасный доступ. Осмотреть резинку, соединение шланга и форсунку; подбирать щётку в сборе по VIN.",
+    "parameters": "Плановый ориентир замены 1 год по руководству; при повреждении раньше.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "wiper.svg",
+      "kind": "component"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "353–354",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-battery-layout",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Только документированные варианты; фактическое исполнение по VIN."
+    },
+    "system": "Электрика / питание",
+    "title": "Варианты размещения АКБ",
+    "summary": "Найти батарейный отсек без предположения о стороне установки.",
+    "checks": "Осмотреть доступную крышку, крепёж и признаки повреждения. Не отсоединять батареи под нагрузкой, не замыкать выводы; при работе использовать процедуру точного исполнения.",
+    "parameters": "Номинал ёмкости и ток пуска — по шильдику; не выведены из модели.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "battery.svg",
+      "kind": "location"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "356–357",
+      "editorial_only": true
+    },
+    "code": null
+  },
+  {
+    "id": "actros-963-service-fuel-prefilter",
+    "revision": 1,
+    "status": "editorial_review",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "series": "963",
+      "year_from": null,
+      "year_to": null,
+      "applicability": "Только при наличии рамного предфильтра; не путать с вариантом OM936 без него."
+    },
+    "system": "Двигатель / топливная система",
+    "title": "Рамный топливный предфильтр",
+    "summary": "Идентификация корпуса, отстойника, ручного насоса и сервисных элементов.",
+    "checks": "Осмотреть доступные места на подтёки и загрязнения; до работ проверить двигатель и вариант предфильтра. Не вскрывать контур высокого давления; работы по низкому давлению выполнять по заводской процедуре.",
+    "parameters": "Артикул и интервал замены по VIN/табличке элемента, не подтверждены.",
+    "part_number": null,
+    "analogues": [],
+    "pinout": null,
+    "illustration": {
+      "file": "fuel.svg",
+      "kind": "component"
+    },
+    "source": {
+      "document": "Daimler Truck Operating Instructions Actros/Antos/Arocs 963/964, 04/2014, en-GB",
+      "printed_pages": "374",
+      "editorial_only": true
+    },
+    "code": null
+  }
+]
