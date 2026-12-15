@@ -17,7 +17,20 @@ try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
  const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,32);
- const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
+ const materials = new Map();
+ for (const card of cards) {
+  const result=await t.api('GET',dir+'/materials/'+card.id+'/r1?audience=master',undefined,master.token);
+  assert.equal(result.status,200);
+  assert.deepEqual(result.body.materialParameters,card.materialParameters);
+  assert.equal(result.body.illustratedMaterial.placementSketch,card.illustratedMaterial.placementSketch);
+  materials.set(card.id,result.body);
+ }
+ const rows=id=>materials.get('ford-fline-electrical-'+id).materialParameters.rows.map(({label,value})=>[label,value]);
+ assert.deepEqual(rows('wiper-motor'),[['F19','20']]);
+ assert.deepEqual(rows('air-conditioner-control'),[['F19','5']]);
+ assert.deepEqual(rows('power-windows'),[['F75','5'],['F76','20']]);
+ assert.deepEqual(rows('roof-triple-marker-relay'),[['R22','20']]);
+ let found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
  assert.equal(found.length,32);
  for(const c of found){
   assert.equal(c.url,undefined);
@@ -70,11 +83,29 @@ try{
     assert.equal(await link.locator('xpath=ancestor::article').locator('a[href^=http]').count(),0);
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
+    const board=figure.locator('svg[data-fline-board]');
+    const variants={'ford-fline-fuse-small':'small','ford-fline-fuse-large':'large'};
+    assert.equal(await board.getAttribute('data-fline-board'),variants[c.illustratedMaterial.placementSketch]);
+    const highlights=await board.locator('[data-fline-slot]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-fline-slot')));
+    assert.deepEqual(highlights,c.materialParameters.rows.map(row=>row.label));
+    for (const node of await board.locator('[data-fline-slot]').all()) {
+     const [x,y]=(await node.getAttribute('data-fline-position')).split(',').map(Number);
+     assert.ok(x>=50&&x<538&&y>=92&&y<325);
+    }
+    const zoom=figure.getByRole('button',{name:'Увеличить схему'});
+    if (c===selected[0]) {
+     await zoom.click();
+     const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
+     assert.equal(await dialog.locator('svg[data-fline-board]').count(),1);
+     await dialog.getByRole('button',{name:'Назад к схеме'}).click();
+     await dialog.waitFor({state:'hidden'});
+     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    }
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
-    if(process.env.QA_SHOTS&&w===390)await figure.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'.png')});
+    if(process.env.QA_SHOTS&&w===390&&/(wiper-motor|air-conditioner-control|roof-triple-marker-relay)$/.test(c.id))await figure.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'.png')});
    }
    assert.deepEqual(errors,[]);
    console.log(`PASS ${selected.length} real Ford F-LINE cards: ${w}×${h}, exact maps through search and authenticated API`);
