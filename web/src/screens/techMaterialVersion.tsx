@@ -1,3 +1,4 @@
+import {actrosCgwRelated,isActrosCgwNetworkSketch} from './actrosCgwNetworkSketch.tsx';
 import {actrosClcsValveTargets,actrosClcsValveCodes} from './actrosClcsValveReferences.ts';
 import {actrosTcmNodeKey} from './actrosTcmDtcSketch.tsx';
 import {useEffect,useId,useRef,useState,type MouseEventHandler} from 'react';
@@ -69,6 +70,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosBodyReferenceLinks material={d}/>
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosTcmNode material={d}/>
+        <ActrosCgwNetworkNodes material={d}/>
       </article>
     :<section className="card stack">
       <Title>Иллюстрация ТехБазы</Title>
@@ -171,6 +173,16 @@ function ActrosTcmNode({material}:{material:Material}){
  return <section aria-label="Связанный узел коробки" className="stack">
   <a href={techMaterialPath('master','mercedes-actros-mp4-powershift-'+ref,'r1')!}>{title}</a>
   <p className="note">Это карта узла или блока, записавшего код, не место повреждения цепи.</p>
+ </section>;
+}
+
+function ActrosCgwNetworkNodes({material}:{material:Material}){
+ if(material.audience!=='master'||material.version!=='r1'||!isActrosCgwNetworkSketch(material.illustratedMaterial?.placementSketch))return null;
+ const ref=actrosCgwRelated(material.id);
+ return <section className="stack" aria-label="Связанные карты CGW">
+  <a href={techMaterialPath('master','mercedes-actros-mp4-cab-frame-a2-cgw','r1')!}>A2 · центральный шлюз</a>
+  {ref&&<a href={techMaterialPath('master',ref[0],'r1')!}>{ref[1]} · карта применимого исполнения</a>}
+  <p className="note">Карты дают ориентиры, но не указывают место повреждения. Применимость адресата сверяйте отдельно.</p>
  </section>;
 }
 
