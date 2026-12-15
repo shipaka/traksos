@@ -43,7 +43,7 @@ try{
   try{
    await context.addInitScript(()=>{localStorage.setItem('traksos.token','qa-session');localStorage.setItem('traksos.mode','master');localStorage.setItem('traksos.cookie','1');});
    await context.routeWebSocket('**/ws?*',()=>{});
-   const reads=[],errors=[];
+   const reads=[],errors=[];let parametersUnavailable=false;
    await context.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),a=u.pathname;
     if(u.origin!==base)return r.abort();
@@ -53,7 +53,9 @@ try{
     if(a==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:process.env.QA_BUILD_REV}});
     if(a===dir||a.startsWith(dir+'/materials/')){
      reads.push(a);const res=await t.api('GET',a+u.search,undefined,master.token);
-     return r.fulfill({status:res.status,json:res.body});
+     const payload=parametersUnavailable&&a.startsWith(dir+'/materials/')&&res.status===200
+       ?{...res.body,materialParameters:undefined}:res.body;
+     return r.fulfill({status:res.status,json:payload});
     }
     if(a.startsWith('/api/'))return r.fulfill({json:[]});
     for(const dir of [root,assets]){
@@ -107,6 +109,19 @@ try{
     await reader.getByText('Применимость к 2013 году не подтверждена.',{exact:true}).waitFor();
     assert.equal(await reader.getByRole('region',{name:'Подтверждённые характеристики'}).count(),0);
     const open=reader.getByRole('link',{name:'Открыть отдельной страницей'});
+    const tabs=reader.getByRole('group',{name:'Разделы карточки'});
+    const selectedSection=w===390||w===568?'Параметры':'Схема';
+    const sectionButton=tabs.getByRole('button',{name:selectedSection,exact:true});
+    await sectionButton.click();
+    assert.equal(await sectionButton.getAttribute('aria-pressed'),'true');
+    if(selectedSection==='Схема'){
+     const zoom=reader.getByRole('button',{name:'Увеличить схему'});
+     await zoom.press('Enter');
+     await p.getByRole('dialog',{name:'Увеличенная схема'}).waitFor();
+     await p.keyboard.press('Escape');
+     await p.getByRole('dialog',{name:'Увеличенная схема'}).waitFor({state:'hidden'});
+     assert.ok(await zoom.evaluate(el=>document.activeElement===el));
+    }
     await open.press('Enter');
     await p.waitForURL(u=>u.hash.includes('/material/'));
     await reader.waitFor({state:'hidden'});
@@ -119,12 +134,27 @@ try{
     assert.equal(await form.getByLabel('Модель',{exact:true}).inputValue(),'Actros MP4');
     await reader.getByText('Применимость к 2013 году не подтверждена.',{exact:true}).waitFor();
     assert.ok(await open.evaluate(el=>document.activeElement===el));
+    assert.equal(await sectionButton.getAttribute('aria-pressed'),'true');
+    assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(history.state)),/parameters|diagram|A1 F1/);
+    if(w===390){
+     await open.press('Enter');
+     await p.waitForURL(u=>u.hash.includes('/material/'));
+     await p.getByRole('heading',{name:c.title,exact:true}).waitFor();
+     parametersUnavailable=true;
+     await p.goBack();
+     await reader.getByRole('heading',{name:c.title,exact:true}).waitFor();
+     assert.equal(await sectionButton.isDisabled(),true);
+     assert.equal(await tabs.getByRole('button',{name:'Обзор',exact:true}).getAttribute('aria-pressed'),'true');
+     parametersUnavailable=false;
+    }
     await reader.getByRole('button',{name:'К списку раздела',exact:true}).press('Enter');
     await reader.waitFor({state:'hidden'});
     const row=options.getByRole('button',{name:c.title+' Применимость к 2013 году не подтверждена',exact:true});
     await row.waitFor();
     assert.ok(await row.evaluate(el=>document.activeElement===el));
     await row.press('Enter');
+    await reader.getByRole('heading',{name:c.title,exact:true}).waitFor();
+    assert.equal(await tabs.getByRole('button',{name:'Обзор',exact:true}).getAttribute('aria-pressed'),'true');
     await open.press('Enter');
     await p.waitForURL(u=>u.hash.includes('/material/'));
     await reader.waitFor({state:'hidden'});
@@ -137,7 +167,7 @@ try{
     assert.equal(await form.getByLabel('Год выпуска',{exact:true}).inputValue(),'');
     assert.equal(await form.getByLabel('Модель',{exact:true}).inputValue(),'');
     assert.equal(await reader.count(),0);
-    console.log('PASS exact catalog reader and focus restored; session reset drops state at '+w+'×'+h);
+    console.log('PASS exact catalog reader, selected tab and focus restored; unavailable tab or new session falls back safely at '+w+'×'+h);
     break;
    }
   }finally{await context.close();}

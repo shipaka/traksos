@@ -1,0 +1,70 @@
+name: ТехБаза — EBS, разъёмы и кузовные коды Actros 963
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-actros-ebs-connectors-body-20261215.yml'
+      - 'e2e/techbase-actros-ebs-components-20261215.mjs'
+      - 'e2e/techbase-actros-connectors-20261215.mjs'
+      - 'e2e/techbase-actros-body-dtc-20261215.mjs'
+      - 'e2e/techbase-catalog-return-20261215.mjs'
+      - 'server/src/domain/techbaseActros963EbsComponents.ts'
+      - 'server/src/domain/techbaseActros963ConnectionMaps.ts'
+      - 'server/src/domain/techbaseActros963BodyDtc.ts'
+      - 'server/src/domain/techbase.ts'
+      - 'web/src/screens/actrosEbsComponentSketch.tsx'
+      - 'web/src/screens/actrosConnectionSketch.tsx'
+      - 'web/src/screens/actrosBodyDtcSketch.tsx'
+      - 'web/src/screens/techMaterial*.tsx'
+      - 'web/src/screens/techbase.tsx'
+      - 'web/src/screens/techBaseNavigator20261215.tsx'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-readback:
+    name: EBS / разъёмы / SCH и HVAC
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand
+      QA_BUILD_REV: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+        id: build
+      - run: npx playwright install --with-deps chromium
+        id: chrome
+      - name: Компоненты, схемы, роли и версии
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-ebs-components-20261215.mjs
+      - name: Разъёмы, ориентиры, роли и версии
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-connectors-20261215.mjs
+      - name: Коды, схемы, роли и версии
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-body-dtc-20261215.mjs
+      - name: Возврат к выбранной вкладке и сброс сеанса
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-catalog-return-20261215.mjs

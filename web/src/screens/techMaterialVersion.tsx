@@ -14,7 +14,11 @@ const exact=(id:unknown,version:unknown)=>typeof id==='string'&&/^[a-z0-9][a-z0-
 export function techMaterialPath(audience:Audience,id:string,version:string){
   return exact(id,version)?'#/techbase/'+audience+'/material/'+id+'/'+version:null;
 }
-export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:string;version?:string;audience:Audience;embedded?:boolean}){
+export type TechMaterialSection='overview'|'location'|'diagram'|'parameters'|'codes';
+export function TechMaterialVersion({id,version,audience,embedded=false,section='overview',onSectionChange}:{
+  id?:string;version?:string;audience:Audience;embedded?:boolean;section?:TechMaterialSection;
+  onSectionChange?:(section:TechMaterialSection)=>void;
+}){
   const {me}=useMe();
   const valid=exact(id,version);
   const title=useRef<HTMLHeadingElement>(null);
@@ -52,12 +56,13 @@ export function TechMaterialVersion({id,version,audience,embedded=false}:{id?:st
         <Title ref={title} tabIndex={-1}>{d.title}</Title>
         <p className="note">{[d.vehicleMake||d.componentMake,...d.models,d.system].filter(Boolean).join(' · ')}</p>
         <p className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · Версия {d.version}</p>
-        {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial}/>:
+        {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial} requested={section} onSectionChange={onSectionChange}/>:
           <><p>{d.warning}</p>
             <TechMaterialFigure material={d.illustratedMaterial}/>
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
         <ActrosCabDtcNode material={d}/>
+        <ActrosBodyReferenceLinks material={d}/>
       </article>
     :<section className="card stack">
       <Title>Иллюстрация ТехБазы</Title>
@@ -84,6 +89,43 @@ function ActrosCabDtcNode({material}:{material:Material}){
  </section>;
 }
 
+const rearLampMap='mercedes-actros-mp4-exterior-lighting-rear-lamp-units';
+const evaporatorMap='mercedes-actros-mp4-hvac-b929-evaporator';
+const bodyReferenceLinks=[
+ ['sch-02f2e3',rearLampMap,'E3e5 слева · КЗ на плюс'],
+ ['sch-02f2e4',rearLampMap,'E3e5 слева · КЗ на массу'],
+ ['sch-02f2e5',rearLampMap,'E3e5 слева · обрыв'],
+ ['sch-05f2e3',rearLampMap,'E4e5 справа · КЗ на плюс'],
+ ['sch-05f2e4',rearLampMap,'E4e5 справа · КЗ на массу'],
+ ['sch-05f2e5',rearLampMap,'E4e5 справа · обрыв'],
+ ['hvac-00f0e3',evaporatorMap,'B929 · КЗ на массу'],
+ ['hvac-00f0e4',evaporatorMap,'B929 · обрыв или КЗ на плюс'],
+] as const;
+const actrosBodyCodeId=(key:string)=>'actros-963-body-dtc-'+key;
+function ActrosBodyReferenceLinks({material}:{material:Material}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const forward=bodyReferenceLinks.find(([key])=>actrosBodyCodeId(key)===material.id);
+ if(forward){
+   const target=forward[1];
+   const href=techMaterialPath('master',target,'r1');
+   const label=target===rearLampMap?'E3/E4 · карта задних фонарей тягача':'B929 · карта датчика испарителя';
+   return href?<section aria-label="Связанный узел" className="stack">
+    <a href={href}>{label}</a>
+    <p className="note">Карта применимого узла, не место повреждения цепи.</p>
+   </section>:null;
+ }
+ const reverse=bodyReferenceLinks.filter(([,target])=>target===material.id);
+ if(!reverse.length)return null;
+ return <details className="card">
+   <summary>Связанные ошибки ({reverse.length})</summary>
+   <ul aria-label="Точные коды этой карты">{reverse.map(([key,,label])=>{
+     const [block,code]=key.split('-');
+     const href=techMaterialPath('master',actrosBodyCodeId(key),'r1');
+     return href?<li key={key}><a href={href}>{block.toUpperCase()} {code.toUpperCase()} · {label}</a></li>:null;
+   })}</ul>
+ </details>;
+}
+
 function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
   if(!rows.length)return null;
   return <section className="stack" aria-label="Подтверждённые характеристики">
@@ -93,8 +135,10 @@ function MaterialParameters({rows}:{rows:readonly MaterialParameter[]}){
   </section>;
 }
 
-function MaterialSections({material,figure}:{material:Material;figure:Parameters<typeof TechMaterialFigure>[0]['material']}){
-  const [section,setSection]=useState<'overview'|'location'|'diagram'|'parameters'|'codes'>('overview');
+function MaterialSections({material,figure,requested,onSectionChange}:{
+  material:Material;figure:Parameters<typeof TechMaterialFigure>[0]['material'];requested:TechMaterialSection;
+  onSectionChange?:(section:TechMaterialSection)=>void;
+}){
   const structure=readMaterialStructure(material.materialStructure,material.version);
   const rows=readMaterialParameters(material.materialParameters,material.version);
   const locationAvailable=!!figure.notes?.placement&&structure?.coverage.location!=='unconfirmed';
@@ -105,13 +149,18 @@ function MaterialSections({material,figure}:{material:Material;figure:Parameters
     ['parameters','Параметры',rows.length>0],
     ['codes','Коды',true],
   ] as const;
+  const section=choices.some(([key,,available])=>key===requested&&available)?requested:'overview';
+  useEffect(()=>{
+    // Revalidate against the actual r1 response, not the snapshot taken before navigation.
+    if(section!==requested)onSectionChange?.(section);
+  },[section,requested,onSectionChange]);
   const absent=choices.filter(x=>!x[2]).map(x=>x[1].toLowerCase()).join(', ');
   return <div className="stack" data-location-coverage={structure?.coverage.location}
     data-diagram-coverage={structure?.coverage.diagram} data-parameters-coverage={rows.length?'confirmed':'unconfirmed'}>
     <div role="group" aria-label="Разделы карточки" className="techbase-tree-path tech-material-section-tabs">
       {choices.map(([key,label,available])=><button type="button" key={key} className="btn small ghost tech-material-section-tab"
         aria-pressed={section===key} disabled={!available}
-        onClick={()=>setSection(key)}>{label}</button>)}
+        onClick={()=>onSectionChange?.(key)}>{label}</button>)}
     </div>
     {absent&&<p className="note">Подтверждённых данных пока нет: {absent}.</p>}
     {section==='overview'&&<section aria-label="Обзор материала" className="stack">
