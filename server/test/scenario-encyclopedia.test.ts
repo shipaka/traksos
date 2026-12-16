@@ -531,3 +531,20 @@ test('station catalogue training separates verified place, ranking and booking f
   }
   assert.equal(allowedScenario('master',id),null);
 });
+
+test('STO verification notice training stays in the service cabinet and never guesses older results',()=>{
+  const item=allowedScenario('service','station-verification-notice');
+  assert.ok(item);
+  assert.deepEqual(item.roles,['service']);
+  assert.ok(scenariosForRole('service','результат проверки').includes(item));
+  for(const role of roles.filter(role=>role!=='service'))assert.equal(allowedScenario(role,item.id),null);
+  const fragments=[/только при действующем доступе к кабинету СТО/,/карточку СТО или документы мастера/,/не подтверждает адрес и не публикует точку автоматически/];
+  for(const [stage,pattern] of fragments.entries()){
+    const step=item.steps[stage];
+    const good=step.choices.findIndex(choice=>choice.recommended);
+    assert.equal(chooseScenarioOption(item,stage,good).finished,stage===fragments.length-1);
+    assert.match(chooseScenarioOption(item,stage,good).feedback,pattern);
+    for(const [index,choice] of step.choices.entries())
+      if(!choice.recommended)assert.equal(chooseScenarioOption(item,stage,index).nextStage,stage);
+  }
+});
