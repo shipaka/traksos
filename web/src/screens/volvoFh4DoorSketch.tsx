@@ -278,7 +278,7 @@ export function VolvoFh4DoorSketch({kind}:{kind:VolvoFh4DoorSketchKey}){
      <rect x="34" y={y-13} width="170" height="28" rx="8" fill="#223b50" stroke={colour}/>
      <text x="119" y={y+4} fill="#fff" fontSize="12">{source}</text>
      <text x="299" y={y-3} fill="#b9cede" fontSize="11">{link}</text>
-     <path d={`M215 ${y+7}h167m-5-5 5 5-5 5`} fill="none" stroke={colour} strokeWidth="2"/>
+     <path d={link==="Возврат"?`M382 ${y+7}h-167m5-5-5 5 5 5`:`M215 ${y+7}h167m-5-5 5 5-5 5`} fill="none" stroke={colour} strokeWidth="2"/>
      <rect x="393" y={y-13} width="206" height="28" rx="8" fill="#494026" stroke={colour}/>
      <text x="496" y={y+4} fill="#fff" fontSize="12">{target}</text>
     </g>;
