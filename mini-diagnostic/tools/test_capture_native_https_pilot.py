@@ -450,3 +450,30 @@ class NativePilotOffline(unittest.TestCase):
             self.assertFalse((Path(temp)/"offline-network-probe.json").exists())
             reveal.assert_not_called()
             self.assertEqual(adb.call_args.args[-1],"disable")
+
+class NativePilotCatalogEditors(unittest.TestCase):
+    def tree(self, *, heading=pilot.DTC_SCREEN, enabled="true", duplicate=False, part="[30,160][700,230]"):
+        t=ET.fromstring(
+            f'<hierarchy><node package="{pilot.PACKAGE}" text="{heading}" bounds="[20,20][800,100]"/>'
+            f'<node package="{pilot.PACKAGE}" resource-id="traksos_mini_dtc_catalog" bounds="[10,120][1000,2200]"/>'
+            '</hierarchy>')
+        port=list(t.iter("node"))[-1]
+        for _ in range(2 if duplicate else 1):
+            ET.SubElement(port,"node",{"package":pilot.PACKAGE,"resource-id":"traksos_mini_dtc_fmi",
+                                      "class":"android.widget.EditText","bounds":part,"enabled":enabled})
+        return t
+
+    def test_only_exact_visible_unique_editable_in_own_catalog(self):
+        tag="traksos_mini_dtc_fmi"
+        self.assertIsNotNone(pilot.catalog_editor(self.tree(),tag))
+        for t in (self.tree(heading=pilot.READER),self.tree(enabled="false"),
+                  self.tree(duplicate=True),self.tree(part="[30,100][700,160]")):
+            self.assertIsNone(pilot.catalog_editor(t,tag))
+        self.assertIsNone(pilot.catalog_editor(self.tree(),"traksos_mini_dtc_query"))
+
+    def test_only_digits_can_reach_device_from_test_input(self):
+        with patch.object(pilot,"adb") as adb:
+            for bad in ("", "12a", "1234567", "1 7"):
+                with self.assertRaises(RuntimeError):
+                    pilot.catalog_digits("traksos_mini_dtc_fmi",bad)
+            adb.assert_not_called()

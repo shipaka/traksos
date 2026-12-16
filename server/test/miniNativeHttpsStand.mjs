@@ -12,6 +12,7 @@ assert.equal(db.pathname,'/traksos_mini_native_stand'); // helpers reset the sch
 const work=process.env.QA_MINI_NATIVE_DIR;
 assert.ok(work);
 const {setup}=await import('./helpers.ts');
+const {dtcRevision}=await import('../src/domain/sharedDtcCatalog.ts');
 const t=await setup();
 let server;
 try{
@@ -45,16 +46,41 @@ try{
  assert.equal((await get('/api/mini/subscription',driver)).status,200);
  assert.equal((await get(full+ids[0]+'/r1',driver)).status,403);
  assert.equal((await get(full+ids[0]+'/r2',master)).status,404);
+ const structure='/api/mini/techbase/structure';
+ const dtc='/api/mini/techbase/dtc';
+ const pair='spn=524286&fmi=17';
+ // Unique synthetic interpretations only in the disposable database. Identical
+ // OEM text must not enter the typed J1939 result.
+ for(const protocol of ['J1939','OEM']){
+  const make='NATIVE-QA',ecu=protocol==='J1939'?'TESTPAIR':'TESTOEM',code='524286:17';
+  const d={protocol,make,ecu,code,title_en:'Synthetic exact catalog code',title_ru:'Учебный код '+ecu,detail_en:null,detail_ru:null,
+   source_url:'https://example.invalid/fixture-only',source_license:'Synthetic fixture',review_state:'approved',applicability:[]};
+  const key=[protocol,make,ecu,code];
+  await t.db.query(`insert into diagnostic_codes(protocol,make,ecu,code,title_en,title_ru,source_url,source_license,review_state)
+    values($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[...key,d.title_en,d.title_ru,d.source_url,d.source_license,d.review_state]);
+  await t.db.query(`insert into diagnostic_code_publication(protocol,make,ecu,code,content_sha256,audience,permission_basis)
+    values($1,$2,$3,$4,$5,'master','test')`,[...key,dtcRevision(d)]);
+ }
+ const structureCheck=await get(structure,master);assert.equal(structureCheck.status,200);
+ const catalog=await structureCheck.json();
+ const door=catalog.placements.find(p=>p.ref.id==='actros-door-dtc-a16-40f0e3'&&p.ref.version==='r1');
+ assert.ok(door?.title.includes('40F0E3'));
+ await writeFile(work+'/scene.json',JSON.stringify({doorTitle:door.title}),{mode:0o600,flag:'wx'});
+ assert.equal((await get(structure,driver)).status,403);
+ const typed=await get(dtc+'?'+pair,master);assert.equal(typed.status,200);
+ assert.deepEqual((await typed.json()).records.map(row=>row.ecu),['TESTPAIR']);
+ assert.equal((await get(dtc+'?'+pair,driver)).status,403);
  const logs=[];
  server=https.createServer({key:await readFile(work+'/leaf.key'),cert:await readFile(work+'/leaf.crt')},async(req,res)=>{
   const url=new URL(req.url??'/','https://127.0.0.1');
   const route=url.pathname;
-  if(req.method!=='GET'||(!['/api/mini/subscription','/api/mini/techbase/fault','/api/mini/techbase/orientations'].includes(route)&&
+  if(req.method!=='GET'||(!['/api/mini/subscription','/api/mini/techbase/fault','/api/mini/techbase/orientations',structure,dtc].includes(route)&&
    !/^\/api\/mini\/techbase\/materials\/[a-z\d-]+\/r[1-9]\d*(?:\/illustration)?$/.test(route))){res.writeHead(404).end();return}
   try{
    const key=req.headers['x-mini-subscription-key']??'';
    const next=await get(route+url.search,key);
-   logs.push({route,status:next.status,role:key===master?'master':key===driver?'driver':'other'});
+   logs.push({route,status:next.status,role:key===master?'master':key===driver?'driver':'other',
+    ...(route===dtc?{exactSyntheticPair:url.searchParams.get('spn')==='524286'&&url.searchParams.get('fmi')==='17'}:{})});
    await writeFile(work+'/requests.json',JSON.stringify(logs));
    res.writeHead(next.status,{'content-type':next.headers.get('content-type')??'application/json','cache-control':'no-store'});
    res.end(Buffer.from(await next.arrayBuffer()));
