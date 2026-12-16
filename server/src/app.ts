@@ -139,7 +139,7 @@ export interface Deps {
   fleetStaffPilotEnabled?: boolean;
   /** Explicit isolated staff pilot, never enabled by production entrypoint. */
   platformStaffPilotEnabled?: boolean;
-  /** PG-only planned visit negotiation pilot; disabled unless explicitly enabled. */
+  /** PG-only negotiation pilot; the isolated sandbox already opts in. */
   plannedVisitPilotEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
@@ -240,8 +240,8 @@ export function createApp(d: Deps) {
   // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
   const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
   if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);
-  const plannedVisitPilotEnabled=registerPlannedVisitIntentRoutes(r,d.db,d.plannedVisitPilotEnabled===true,now);
-  registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now,settings,offers);
+  const plannedVisitPilotEnabled=registerPlannedVisitIntentRoutes(r,d.db,config.sandboxInstance||d.plannedVisitPilotEnabled===true,now);
+  registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now,settings,offers,config.sandboxInstance);
   const plannedVisitMaintenance=createPlannedVisitMaintenance(d.db,notifier,now,plannedVisitPilotEnabled);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,ok} from './helpers.ts';
 import {ReservationAgreement} from '../src/services/reservationAgreement.ts';
+import {Router,type AuthedCtx} from '../src/http/router.ts';
+import {registerPlannedVisitNegotiationRoutes} from '../src/http/plannedVisitNegotiationRoutes.ts';
 import type {Queryable} from '../src/db/index.ts';
 const root='/api/planned-visits/negotiations';
 const intents='/api/planned-visits/intents';
@@ -12,7 +14,7 @@ test('negotiations are absent by default',async()=>{
     assert.equal((await t.api('GET',root,undefined,owner.token)).status,404);
   }finally{await t.close();}
 });
-test('pilot negotiates exact revisions without booking, charging or exposing other participants',async()=>{
+test('pilot keeps negotiation separate and the sandbox confirms exactly one slot without charging',async()=>{
   const t=await setup({plannedVisitPilotEnabled:true});
   try{
     const owner=await t.login('+79997812102'),driver=await t.login('+79997812103'),
@@ -329,5 +331,42 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     }
     assert.deepEqual(await counts(),baseline);
     assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1",[proposed.id]))!.n,7);
+
+    // Real PG confirmation via the same router shape used only on the sandbox.
+    const sandboxRouter=new Router();
+    registerPlannedVisitNegotiationRoutes(sandboxRouter,t.db,t.app.orders,true,t.clock.now,t.app.settings,t.app.offers,true);
+    const windows={startsAt:iso(48),endsAt:iso(51)};
+    const third=ok(await t.api('POST',intents,{vehicleId:car,service:'electric',requestKey:'planned_neg_intent_003',...windows},driver.token));
+    ok(await t.api('POST',intents+'/'+third.id+'/decision',{version:third.version,allow:true},owner.token));
+    const r=ok(await t.api('POST',root,{...body,intentId:third.id,requestKey:'planned_neg_request_003'},owner.token));
+    const base=root+'/'+r.id, rev={version:2};
+    ok(await t.api('POST',base+'/select',{version:1,...windows},master.token));
+    const q=ok(await t.api('POST',base+'/estimate',{...rev,site},owner.token));
+    ok(await t.api('POST',base+'/estimate/acknowledge',{...rev,quoteId:q.quoteId},owner.token));
+    const sc=ok(await t.api('POST',base+'/scope',{...rev,quoteId:q.quoteId,description:share.description},owner.token));
+    ok(await t.api('POST',base+'/scope/decision',{...rev,scopeId:sc.scopeId,accept:true},master.token));
+    const pr=ok(await t.api('POST',base+'/price',{...rev,scopeId:sc.scopeId,callOut:price.proposal.amount.callOut,buffers:{prepMinutes:price.proposal.interval.prepMinutes,travelMinutes:price.proposal.interval.travelMinutes,afterMinutes:price.proposal.interval.afterMinutes}},master.token));
+    ok(await t.api('POST',base+'/price/review',{...rev,priceId:pr.priceId},owner.token));
+    const lab=(path:string,payload:unknown)=>sandboxRouter.match('POST',base+path)!.route.handler({user:owner,params:{id:r.id},body:payload} as AuthedCtx) as Promise<any>;
+    const open=await lab('/sandbox-checkout-draft',{...rev,priceId:pr.priceId,requestKey:'sandbox_checkout_003'});
+    const confirm={...rev,draftId:open.draftId};
+    assert.equal((await t.api('POST',base+'/sandbox-confirm',confirm,owner.token)).status,404);
+    await assert.rejects(svc.confirmPlannedSandbox(other,r.id,2,open.draftId,t.app.settings,t.app.offers,t.app.orders),{status:403});
+    const oldDraft=await lab('/sandbox-checkout-draft',{...rev,priceId:pr.priceId,requestKey:'sandbox_checkout_004'});
+    const occupied=await t.db.one<{id:string}>(`insert into performer_time_reservations
+      (performer_id,client_id,starts_at,ends_at,status,decided_by,decision_at)
+      values($1,$2,$3,$4,'confirmed',$2,$5) returning id`,[master.id,owner.id,pr.proposal.interval.startsAt,pr.proposal.interval.endsAt,t.clock.now()]);
+    await assert.rejects(lab('/sandbox-confirm',confirm),{status:409});
+    assert.deepEqual(await counts(),baseline);
+    await t.db.query("update performer_time_reservations set status='cancelled',cancelled_at=$2,cancellation_reason='Тест: освободить время' where id=$1",[occupied!.id,t.clock.now()]);
+    const [one,two]=await Promise.all([lab('/sandbox-confirm',confirm),lab('/sandbox-confirm',confirm)]);
+    assert.deepEqual(one,two);
+    assert.deepEqual(one,{kind:'sandbox_planned_booking',orderId:one.orderId,reservationId:r.id,version:3,
+      ...windows,bookingConfirmed:true,orderCreated:true,sandbox:true,paymentCreated:false,dispatchStarted:false});
+    await assert.rejects(lab('/sandbox-confirm',{...rev,draftId:oldDraft.draftId}),{status:409});
+    assert.deepEqual(await counts(),[baseline[0]+1,baseline[1],baseline[2]]);
+    assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),true);
+    assert.equal((await t.db.one<{status:string}>('select status from orders where id=$1',[one.orderId]))!.status,'scheduled');
+    assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1 and event_type='planned_sandbox_confirmed'",[r.id]))!.n,1);
   }finally{await t.close();}
 });

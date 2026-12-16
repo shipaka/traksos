@@ -19,6 +19,8 @@ const minute=z.number().int().min(0).max(1440);
 const proposePrice=z.object({version,scopeId:id,callOut:z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   buffers:z.object({prepMinutes:minute,travelMinutes:minute.min(1),afterMinutes:minute.min(1)}).strict()}).strict();
 const reviewPrice=z.object({version,priceId:id}).strict();
+const sandboxPreparation=z.object({version,priceId:id,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/)}).strict();
+const sandboxConfirmation=z.object({version,draftId:id}).strict();
 const cancellation=z.object({version,reason:z.string().trim().min(5).max(300)}).strict();
 type Row={id:string;performer_id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
 function receipt(row:Row){
@@ -28,7 +30,7 @@ function receipt(row:Row){
     bookingConfirmed:false,orderCreated:false};
 }
 /** Explicit PG pilot only; no generic reservation endpoint or confirmation route. */
-export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick<OrdersService,'busyWith'|'fleetGate'>,enabled:boolean,now:()=>Date,settings:Pick<SettingsService,'all'|'plannedCheckoutSnapshot'>,offers:Pick<OffersService,'plannedCheckoutTerms'>){
+export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick<OrdersService,'busyWith'|'fleetGate'>,enabled:boolean,now:()=>Date,settings:Pick<SettingsService,'all'|'plannedCheckoutSnapshot'>,offers:Pick<OffersService,'plannedCheckoutTerms'|'current'>,sandboxBooking=false){
   if(!enabled||db.driver!=='pg')return false;
   const svc=new ReservationAgreement(db,orders,now);
   const parties=['client','master','tow'];
@@ -131,6 +133,16 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
       throw bad('bad_planned_query','Укажите точную версию и предложение цены');
     return svc.plannedCheckoutReadiness(c.user,parse(id,c.params.id),parse(version,Number(revisions[0])),parse(id,prices[0]),settings,offers,orders);
   });
+  if(sandboxBooking){
+    r.post(root+'/:id/sandbox-checkout-draft',['client'],(c:AuthedCtx)=>{
+      const b=parse(sandboxPreparation,c.body);
+      return svc.preparePlannedCheckoutDraft(c.user,parse(id,c.params.id),b.version,b.priceId,b.requestKey,settings,offers,orders);
+    });
+    r.post(root+'/:id/sandbox-confirm',['client'],(c:AuthedCtx)=>{
+      const b=parse(sandboxConfirmation,c.body);
+      return svc.confirmPlannedSandbox(c.user,parse(id,c.params.id),b.version,b.draftId,settings,offers,orders);
+    });
+  }
   r.post(root+'/:id/cancel',parties,async(c:AuthedCtx)=>{
     const b=parse(cancellation,c.body);
     return receipt(await svc.cancel(c.user,parse(id,c.params.id),b.version,b.reason,true));
