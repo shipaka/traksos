@@ -29,6 +29,7 @@ async function run(role,width,height){
    const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort(); const ok=json=>r.fulfill({json});
    if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return ok({ticket:'fixture-only'});
    if(q.method()!=='GET'){writes.push(q.method()+' '+a);return r.abort();}
+   if(a==='/api/support/topics')return ok(['Проблема с доставкой']);
    if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
    if(a==='/api/me')return ok({id,name:'Учебный пользователь',phone:'+79000000011',roles:[roleKey],owner_id:role==='driver'?'test-owner':null,
     ...(role==='master'||role==='tow'?{performer:{kind:role,availability:'offline'}}:{})});
@@ -53,6 +54,7 @@ async function run(role,width,height){
     const current=track.locator('[aria-current=step]');
     await current.waitFor();
     assert.equal(await current.count(),1);
+    assert.equal(await pane.getByText('Не удалось забрать отправление',{exact:true}).count(),key==='assigned'?1:0);
     assert.equal((await current.locator('small').innerText()).trim(),label);
     const rows=track.locator(':scope > li');
     assert.equal(await rows.count(),key==='cancelled'?1:6);
@@ -71,6 +73,27 @@ async function run(role,width,height){
      await page.screenshot({path:process.env.QA_SHOTS+'/'+width+'-assigned.png'});
     }
   }
+  stage='assigned';
+  const restoredRead=page.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/courier/jobs/'+id&&r.ok());
+  await page.reload();
+  assert.equal((await (await restoredRead).json()).status,'assigned','fresh fixture read must restore the assigned stage');
+  await pane.getByRole('heading',{name:'Доставка №48',exact:true}).waitFor();
+  await track.locator('[aria-current=step]').getByText('Назначен',{exact:true}).waitFor();
+  await pane.getByText('Не удалось забрать отправление',{exact:true}).click();
+  await pane.getByRole('link',{name:'Товара нет на складе',exact:true}).click();
+  const description=page.getByRole('textbox',{name:'Описание проблемы'});
+  await page.getByText('Обращение по доставке №48',{exact:true}).waitFor();
+  const value=await description.inputValue();
+  assert.equal(value,'Не удалось забрать отправление: товара нет на складе.');
+  await description.fill(value+' Уточните повторный забор.');
+  assert.deepEqual(writes,[],'opening a pickup issue and editing the draft do not write');
+  await page.getByRole('link',{name:'← Вернуться к доставке',exact:true}).click();
+  await pane.getByRole('heading',{name:'Доставка №48',exact:true}).waitFor();
+  stage='picked_up';
+  await page.goto(base+'/#/support/new?delivery='+id+'&pickupIssue=missing');
+  await page.getByText('Этап доставки изменился.',{exact:false}).waitFor();
+  assert.ok(await description.isDisabled());
+  assert.equal(await description.inputValue(),'');
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log(width,height,'all seven delivery states: readable single current stage, no writes');
  }catch(e){console.error(String(e),(await page.locator('body').innerText()).slice(0,2000));throw e;}

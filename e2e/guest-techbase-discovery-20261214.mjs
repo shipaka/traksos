@@ -34,7 +34,7 @@ try{
     assert.equal(await p.getByRole('textbox',{name:'Телефон',exact:false}).count(),0);
     await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('U029D');
     await p.getByRole('button',{name:'Найти',exact:true}).click();
-    await p.getByRole('button',{name:/Isuzu N-Series.*NOx/}).click();
+    await p.locator('.public-techbase-index').getByRole('button',{name:/Isuzu N-Series.*NOx/}).click();
     const card=p.getByRole('article',{name:/Isuzu N-Series.*NOx/});
     await card.getByRole('heading',{name:'Что проверить сначала'}).waitFor();
     assert.equal(await card.getByRole('figure').getByRole('listitem').count(),3);
@@ -106,7 +106,7 @@ try{
    await p.locator('summary').filter({hasText:'Тормозная система · ABS/EBS'}).waitFor();
    await system.selectOption({label:'КПП 715 · PowerShift 3'});
    await p.getByRole('heading',{name:'Найдено материалов: 3',exact:true}).waitFor();
-   const gearbox=p.getByRole('button',{name:/Actros MP4.*A5 TCM/});
+   const gearbox=p.locator('.public-techbase-index').getByRole('button',{name:/Actros MP4.*A5 TCM/});
    await gearbox.click();
    await p.getByRole('article',{name:/Actros MP4.*A5 TCM/}).waitFor();
    await p.getByRole('button',{name:'К списку материалов',exact:true}).click();
@@ -115,7 +115,7 @@ try{
    await system.selectOption({label:'Тормозная система · ABS/EBS'});
    await p.getByRole('heading',{name:'Найдено материалов: 4',exact:true}).waitFor();
    assert.equal(await gearbox.count(),0);
-   const ebs=p.getByRole('button',{name:/Actros MP4.*A20\/A20a/});
+   const ebs=p.locator('.public-techbase-index').getByRole('button',{name:/Actros MP4.*A20\/A20a/});
    await ebs.click();
    await p.getByRole('article',{name:/Actros MP4.*A20\/A20a/}).waitFor();
    assert.equal(new URL(p.url()).hash,'#/explore/tech');
@@ -132,7 +132,7 @@ try{
     await p.getByRole('button',{name:'Найти',exact:true}).click();
     const apiPath='/api/public/techbase/materials/mercedes-actros-mp4-'+slug;
     const response=p.waitForResponse(r=>new URL(r.url()).pathname===apiPath+'/r1');
-    await p.getByRole('button',{name:match}).click();
+    await p.locator('.public-techbase-index').getByRole('button',{name:match}).click();
     assert.equal((await response).status(),200);
     const card=p.getByRole('article',{name:match});
     await card.getByText(warning).waitFor();
@@ -163,7 +163,7 @@ try{
     await p.getByRole('button',{name:'Найти',exact:true}).click();
     await p.getByRole('heading',{name:'Найдено материалов: 16',exact:true}).waitFor();
     await vehicle.selectOption({label:'Mercedes-Benz · Actros MP4'});await system.selectOption({label:section});
-    const result=p.getByRole('button',{name:label});await result.click();
+    const result=p.locator('.public-techbase-index').getByRole('button',{name:label});await result.click();
     const card=p.getByRole('article',{name:label});
     const diagram=card.locator('[data-public-placement="'+graphic+'"]');
     await diagram.locator('svg[role=img]').first().waitFor();
