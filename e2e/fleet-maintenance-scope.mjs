@@ -22,6 +22,7 @@ const browser=await chromium.launch();
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.clock.setFixedTime(new Date('2029-12-30T21:00:00Z'));
  await page.setContent('<div id="root"></div>');await page.addScriptTag({content:bundle.outputFiles[0].text});
  const a='/api/vehicles/A/maintenance-dates',b='/api/vehicles/B/maintenance-dates',r='/api/fleet/maintenance-reminders';
  const wait=(method,path,n)=>page.waitForFunction(({method,path,n})=>window.calls.filter(c=>c.method===method&&c.path===path).length>=n,{method,path,n});
@@ -36,6 +37,15 @@ try{
  await settle('GET',a,0,dates('1','2030-01-01'));await settle('GET',r,0,{leadDays:[30,7]});
  await date.waitFor();await reminder.waitFor();
  assert.equal(await date.inputValue(),'2030-01-01');
+ await page.getByText('До срока: 1 дн. (МСК).',{exact:false}).waitFor();
+ await page.getByText('Источник: подтверждено владельцем.',{exact:false}).waitFor();
+ await page.getByText('Срок неизвестен.',{exact:false}).waitFor();
+ await page.clock.setFixedTime(new Date('2029-12-31T21:00:00Z'));
+ await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await page.getByText('Срок сегодня (МСК).',{exact:false}).waitFor();
+ await page.clock.setFixedTime(new Date('2030-01-01T21:00:00Z'));
+ await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await page.getByText('Просрочено на 1 дн. (МСК).',{exact:false}).waitFor();
  // A keyboard/programmatic form submit must not bypass the disabled button.
  await date.evaluate(node=>node.form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
  await tick();assert.equal(await count('PUT',a),0,'Unchanged date generated an unnecessary revision');
@@ -81,6 +91,27 @@ try{
  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));await tick();
  await settle('PUT',b,2,{ok:true});await tick();
  assert.equal(await count('GET',b),4);assert.equal(await date.count(),0);assert.equal(await reminder.count(),0);
- assert.equal(await aborted('PUT',b,2),true);assert.deepEqual(errors,[]);
+ assert.equal(await aborted('PUT',b,2),true);
+ // A fresh session with concurrent settings changes: preserve draft, block stale
+ // submission, require explicit rebase, then confirm by read-back.
+ await page.evaluate(()=>window.setOwner('owner-C'));await wait('GET',b,5);await wait('GET',r,3);
+ await settle('GET',b,4,dates('5',null));await settle('GET',r,2,{leadDays:[30,7]});
+ await reminder.waitFor();await reminder.fill('14, 0');
+ await page.getByRole('button',{name:'Обновить интервалы напоминаний'}).click();await wait('GET',r,4);
+ await settle('GET',r,3,{leadDays:[21,3]});await reminder.waitFor();
+ assert.equal(await reminder.inputValue(),'14, 0');
+ await page.getByText('Интервалы на сервере изменились',{exact:false}).waitFor();
+ assert.equal(await saveSettings.isDisabled(),true);
+ await reminder.evaluate(node=>node.form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ await tick();assert.equal(await count('PUT',r),1,'Stale draft must not submit');
+ await page.getByRole('button',{name:'Применить черновик к новым интервалам'}).click();
+ assert.equal(await saveSettings.isEnabled(),true);
+ await saveSettings.click();await wait('PUT',r,2);
+ assert.deepEqual(await page.evaluate(p=>window.calls.filter(c=>c.method==='PUT'&&c.path===p)[1].body,r),{leadDays:[14,0]});
+ await settle('PUT',r,1,{leadDays:[14,0]});await wait('GET',r,5);
+ await settle('GET',r,4,{leadDays:[14,0]});await reminder.waitFor();
+ await page.getByText('Настройка сохранена и проверена.',{exact:true}).waitFor();
+ assert.equal(await saveSettings.isDisabled(),true);
+ assert.deepEqual(errors,[]);
  console.log('PASS: maintenance scope, revision, uncertain write, no-op settings and auth fencing');
 }finally{await browser.close();}

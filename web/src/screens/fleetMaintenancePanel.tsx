@@ -147,13 +147,13 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
   </div>;
 }
 
-function ReminderEditor({days,input,setInput,onSave}:{days:number[];input:string;setInput:(v:string)=>void;onSave:(body:unknown)=>void}){
+function ReminderEditor({days,input,setInput,onSave,needsRebase,onRebase}:{days:number[];input:string;setInput:(v:string)=>void;onSave:(body:unknown)=>void;needsRebase:boolean;onRebase:()=>void}){
   const preview=reminderPreview(input);
   const unchanged=!!preview.days&&JSON.stringify(preview.days)===JSON.stringify(days);
   const format=(values:number[])=>values.length?values.map(n=>n===0?'в день срока':'за '+n+' дн.').join(', '):'Напоминания выключены';
   return <form className="stack" onSubmit={e=>{
     e.preventDefault();
-    if(unchanged||!preview.days)return;
+    if(unchanged||!preview.days||needsRebase)return;
     onSave({leadDays:preview.days});
   }}>
     <p className="note">На сервере: {format(days)}.</p>
@@ -163,8 +163,11 @@ function ReminderEditor({days,input,setInput,onSave}:{days:number[];input:string
     <span id="fleet-reminder-hint" className={preview.error?'err':'note'}>{preview.error||'До 12 целых чисел, каждое от 0 до 366.'}</span>
     <div className="row" style={{flexWrap:'wrap'}}>{[14,7,0].map(n=><button type="button" key={n} className="btn ghost small" disabled={!preview.days||preview.days.includes(n)||preview.days.length>=12} onClick={()=>setInput([...preview.days!,n].sort((a,b)=>b-a).join(', '))}>{n===0?'В день срока':'За '+n+' дней'}</button>)}</div>
     {preview.days&&<p className="note" role="status">Будет сохранено: {format(preview.days)}. Повторы объединяются, интервалы сортируются.</p>}
+    {needsRebase&&<div className="banner warn" role="status">Интервалы на сервере изменились после начала редактирования. Сравните текущие настройки с черновиком.
+      <button type="button" className="btn ghost small" onClick={onRebase}>Применить черновик к новым интервалам</button>
+    </div>}
     {!unchanged&&<button type="button" className="btn ghost small" onClick={()=>setInput(days.join(', '))}>Отменить изменение</button>}
-    <button className="btn ghost small" type="submit" disabled={unchanged||!preview.days}>Сохранить настройки</button>
+    <button className="btn ghost small" type="submit" disabled={unchanged||!preview.days||needsRebase}>Сохранить настройки</button>
   </form>;
 }
 
@@ -175,13 +178,22 @@ export function FleetMaintenanceReminderPanel(){
 }
 function ScopedMaintenanceReminders(){
   const state=useOwnerResource('/api/fleet/maintenance-reminders',decodeReminderDays,reminderReceiptMatches);
-  const [draft,setDraft]=useState<string|null>(null);
-  useEffect(()=>{if(state.sessionEnded){setDraft(null);return;}if(state.data)setDraft(old=>old!==null&&JSON.stringify(reminderPreview(old).days)===JSON.stringify(state.data)?null:old);},[state.data,state.sessionEnded]);
+  const [draft,setDraft]=useState<{input:string;baseDays:number[]}|null>(null);
+  const same=(a:number[]|null,b:number[])=>a!==null&&JSON.stringify(a)===JSON.stringify(b);
+  useEffect(()=>{
+    if(state.sessionEnded){setDraft(null);return;}
+    if(state.data){const days=state.data;setDraft(old=>old&&same(reminderPreview(old.input).days,days)?null:old);}
+  },[state.data,state.sessionEnded]);
   return <div className="card stack">
     <b>Настройка сроков напоминаний</b>
     <p className="note">Сохраняются выбранные интервалы для ТО и техосмотра. Доставка уведомлений требует работающего фонового сервиса; сохранение настройки её не подтверждает.</p>
     {state.message&&<p role="status">{state.message}</p>}
-    {state.busy?<span role="status">Обновление данных…</span>:state.data?<ReminderEditor days={state.data} input={draft??state.data.join(', ')} setInput={setDraft} onSave={state.save}/>
-      :!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить данные</button>}
+    {state.busy?<span role="status">Обновление данных…</span>:state.data?<>
+      <button type="button" className="btn ghost small" onClick={state.reload}>Обновить интервалы напоминаний</button>
+      <ReminderEditor days={state.data} input={draft?.input??state.data.join(', ')}
+        setInput={input=>{const days=state.data!;setDraft(old=>input===days.join(', ')?null:{input,baseDays:old?.baseDays??days});}}
+        needsRebase={!!draft&&!same(draft.baseDays,state.data)&&!same(reminderPreview(draft.input).days,state.data)}
+        onRebase={()=>{const days=state.data!;setDraft(old=>old?{...old,baseDays:days}:null);}} onSave={state.save}/>
+    </>:!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить данные</button>}
   </div>;
 }
