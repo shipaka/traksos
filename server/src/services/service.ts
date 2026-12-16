@@ -13,7 +13,8 @@ import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/route
 
 export const NEEDS: Record<string, string> = {
   electric: 'Электрика', air: 'Пневматика', engine: 'Двигатель', gearbox: 'КПП', brakes: 'Тормоза',
-  chassis: 'Ходовая', tires: 'Шины', hydraulics: 'Гидравлика', ecu: 'Блоки управления', heater: 'Автономка', other: 'Другое',
+  chassis: 'Ходовая', tires: 'Шины', hydraulics: 'Гидравлика', ecu: 'Блоки управления', heater: 'Автономка',
+  refrigeration: 'Рефрижераторы и холодильные установки', truck_wash: 'Грузовая автомойка', other: 'Другое',
 };
 export const REPAIR_STATUSES = ['arrived', 'diagnostics', 'in_work', 'waiting_part', 'agreeing'] as const;
 export const STATUS_NAME: Record<string, string> = {
@@ -29,7 +30,7 @@ const publicHandoff = (text:string) => maskPhones(text
  .replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,'[VIN скрыт]')
  .replace(/[АВЕКМНОРСТУХABEKMHOPCTYX]\s?\d{3}\s?[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\s?\d{2,3}/gi,'[госномер скрыт]')
 ).text.trim();
-export const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров'];
+export const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров', 'Рефрижераторы и холодильные установки', 'Грузовая автомойка'];
 export const DECLINE = ['Нет такого специалиста', 'Нет мест', 'Не работаем с этой маркой'];
 
 export function validBookingClock(value:unknown):value is string {
@@ -665,6 +666,11 @@ export class ServiceCenters {
     if (!c) throw notFound('Сервис не найден');
     if (c.owner_id === user.id) throw bad('self', 'Это ваш сервис');
     if (!Object.hasOwn(NEEDS, p.need)) throw bad('bad_need', 'Выберите существующую работу');
+    // These independent specialties must be explicitly offered by the selected
+    // station. A wash or refrigeration facility is not automatically a repair shop.
+    if ((p.need==='refrigeration'||p.need==='truck_wash') &&
+        c.staff?.[p.need]!=='own' && c.staff?.[p.need]!=='invite')
+      throw bad('need_unavailable','СТО не заявила эту услугу');
     // Route-level YYYY-MM-DD shape is not enough: 2026-02-31 is not a day.
     const parsedDay=new Date(p.day+'T00:00:00Z');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(p.day) ||
