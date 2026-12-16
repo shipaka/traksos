@@ -259,8 +259,11 @@ def ime_is_visible(tree, input_method_dump=""):
         return True
     return bool(re.search(r"\b(?:mInputShown|mIsInputViewShown)=true\b",input_method_dump))
 
-def guarded_reader_edit(expected=None,timeout=18):
-    """Wait for a focused edit node in this reader, never in the IME/account."""
+READER_FIELDS={"Модель из ТехБазы":"model","ЭБУ, например A16":"ecu","Точный код":"code"}
+
+
+def guarded_reader_edit(label,expected=None,timeout=18):
+    """Use a named, focused editor in the current Mini reader, never the IME."""
     deadline=time.monotonic()+timeout
     while time.monotonic()<deadline:
         try:
@@ -268,14 +271,47 @@ def guarded_reader_edit(expected=None,timeout=18):
         except (subprocess.SubprocessError,ET.ParseError):
             time.sleep(.4)
             continue
-        if owns_reader(tree) and any(n.get("package")==PACKAGE and n.get("class")=="android.widget.EditText"
-                and n.get("focused")=="true" and point(n) and
-                (expected is None or n.get("text")==expected) for n in tree.iter("node")):
+        editor=visible_editor_node(tree,label)
+        if editor is not None and editor.get("focused")=="true" and (
+                expected is None or editor.get("text")==expected):
             return tree
         time.sleep(.4)
-    raise RuntimeError("The Mini reader did not confirm the focused diagnostic field and its exact value")
+    raise RuntimeError("The Mini reader did not confirm the requested editor focus and exact value")
+
+
+def focus_snapshot(tree,label,stage):
+    """Allowlisted structure only; deliberately no input values or raw dumps."""
+    owner=owns_reader(tree)
+    fields={}
+    for key,name in READER_FIELDS.items():
+        editor=visible_editor_node(tree,key)
+        fields[name]={"visible":editor is not None,"focused":editor is not None and editor.get("focused")=="true",
+                      "bounds":list(bounds(editor)) if editor is not None else None}
+    return {"field":READER_FIELDS[label],"stage":stage,"readerVisible":owner,
+            "keyboardInUiTree":ime_is_visible(tree),"editors":fields,
+            "focusedMiniEditCount":sum(n.get("package")==PACKAGE and n.get("class")=="android.widget.EditText"
+                    and n.get("focused")=="true" for n in tree.iter("node"))}
+
+
+def record_focus(evidence,label,stage,tree=None):
+    if evidence is None:
+        return
+    try:
+        if tree is None:
+            tree,_=hierarchy()
+        row=focus_snapshot(tree,label,stage)
+    except (subprocess.SubprocessError,ET.ParseError):
+        row={"field":READER_FIELDS[label],"stage":stage,"hierarchyAvailable":False}
+    with (evidence/"reader-focus.jsonl").open("a",encoding="utf-8") as fp:
+        fp.write(json.dumps(row,ensure_ascii=False)+"\n")
+
 
 def visible_editor_target(tree,label):
+    n=visible_editor_node(tree,label)
+    return point(n) if n is not None else None
+
+
+def visible_editor_node(tree,label):
     """Pick a unique real editor, not the floating label on its outline."""
     if not owns_reader(tree):
         return None
@@ -305,7 +341,7 @@ def visible_editor_target(tree,label):
         # centre must belong to that same editor. Keep the tap inside the
         # visible scroll viewport, not under a fixed header or keyboard.
         if nl<=x<=nr and nt<=y<=nb and l+4<=tx<=r-4 and t+8<=ty<=b-8:
-            candidates.append((tx,ty))
+            candidates.append(n)
     return candidates[0] if len(candidates)==1 else None
 
 def locate(value, check=False, reader_only=False, top_first=False, editable=False):
@@ -360,13 +396,46 @@ def locate(value, check=False, reader_only=False, top_first=False, editable=Fals
 def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
-def field(text,label):
+def field(text,label,evidence=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
+    record_focus(evidence,label,"before-tap")
     adb("shell","input","tap",*map(str,pos))
-    guarded_reader_edit()
+    try:
+        tree=guarded_reader_edit(label,timeout=6)
+        record_focus(evidence,label,"tap-focused",tree)
+    except RuntimeError as err:
+        # One bounded recovery, only inside the same visible reader. If the
+        # old model (or ECU) still has focus, use the normal next-field action.
+        try:
+            current,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            record_focus(evidence,label,"tap-unconfirmed")
+            raise err from None
+        record_focus(evidence,label,"tap-unconfirmed",current)
+        target=visible_editor_target(current,label)
+        if target is None:
+            raise err
+        order=list(READER_FIELDS)
+        index=order.index(label)
+        prior=visible_editor_node(current,order[index-1]) if index else None
+        if prior is not None and prior.get("focused")=="true":
+            adb("shell","input","keyevent","KEYCODE_TAB")
+        else:
+            adb("shell","input","tap",*map(str,target))
+        try:
+            tree=guarded_reader_edit(label)
+        except RuntimeError:
+            record_focus(evidence,label,"recovery-unconfirmed")
+            raise
+        record_focus(evidence,label,"recovery-focused",tree)
     adb("shell","input","keycombination","113","29")
     adb("shell","input","text",text.replace(" ","%s"))
-    tree=guarded_reader_edit(text)
+    try:
+        tree=guarded_reader_edit(label,text)
+    except RuntimeError:
+        record_focus(evidence,label,"value-unconfirmed")
+        raise
+    record_focus(evidence,label,"value-confirmed",tree)
     try:
         # Keep only presence bits; never export the input-method service dump.
         ime_dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
@@ -377,6 +446,7 @@ def field(text,label):
     tree,_=wait_for(READER)
     if not owns_reader(tree):
         raise RuntimeError("Mini left the material reader after diagnostic input")
+
 
 def account(key,evidence):
     startup(evidence)
@@ -429,12 +499,12 @@ def main():
         adb("shell","settings","put","system","font_scale","1.0")
         account(keys["master"],evidence)
         reader()
-        field("Actros MP4","Модель из ТехБазы")
-        field("A16","ЭБУ, например A16")
-        field("40F0E3","Точный код")
+        field("Actros MP4","Модель из ТехБазы",evidence)
+        field("A16","ЭБУ, например A16",evidence)
+        field("40F0E3","Точный код",evidence)
         tap("Загрузить из ТехБазы")
         save_loaded(evidence,"master-fault-exact",DOOR_VECTOR)
-        field("A99","ЭБУ, например A16")
+        field("A99","ЭБУ, например A16",evidence)
         tap("Загрузить из ТехБазы")
         wait_for("Для выбранного запроса подробная карточка недоступна")
         save(evidence,"master-fault-wrong-ecu","Для выбранного запроса подробная карточка недоступна",forbidden=("Иллюстрация из ТехБазы",))

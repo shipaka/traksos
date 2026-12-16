@@ -1,3 +1,4 @@
+import json
 """Device-free checks for the native pilot startup guard."""
 import tempfile
 from pathlib import Path
@@ -143,29 +144,68 @@ class NativePilotEvidence(unittest.TestCase):
                  patch.object(pilot,"adb",return_value=dump.encode()) as adb, \
                  patch.object(pilot,"wait_for",return_value=(t,b"")),patch.object(pilot,"back") as back:
                 pilot.field("Actros MP4","Модель из ТехБазы")
-                self.assertEqual(edit.call_args.args,("Actros MP4",))
+                self.assertEqual(edit.call_args.args,("Модель из ТехБазы","Actros MP4"))
                 self.assertIn(("shell","input","text","Actros%sMP4"),[c.args for c in adb.call_args_list])
                 self.assertEqual(back.call_count,int(on))
 
     def test_field_refuses_foreign_screen_instead_of_typing(self):
         with patch.object(pilot,"locate",return_value=(3,5)), \
              patch.object(pilot,"guarded_reader_edit",side_effect=RuntimeError), \
+             patch.object(pilot,"hierarchy",return_value=(root("other.app",pilot.READER),b"")), \
              patch.object(pilot,"adb") as adb,patch.object(pilot,"back") as back:
             with self.assertRaises(RuntimeError):
                 pilot.field("A16","ЭБУ, например A16")
             adb.assert_called_once_with("shell","input","tap","3","5")
             back.assert_not_called()
 
-    def test_guard_requires_exact_text_of_a_focused_mini_field(self):
-        trees=[]
-        for value in ("A99","A16"):
-            t=root(pilot.PACKAGE,pilot.READER)
-            ET.SubElement(t,"node",{"package":pilot.PACKAGE,"class":"android.widget.EditText",
-                "text":value,"focused":"true","bounds":"[20,30][80,90]"})
-            trees.append(t)
-        with patch.object(pilot,"hierarchy",side_effect=[(t,b"") for t in trees]),patch.object(pilot.time,"sleep") as pause:
-            self.assertIs(pilot.guarded_reader_edit("A16"),trees[1])
+    def form(self, focus):
+        t=root(pilot.PACKAGE,pilot.READER)
+        t.set("bounds","[0,0][1080,1800]")
+        port=ET.SubElement(t,"node",{"package":pilot.PACKAGE,"class":"android.widget.ScrollView",
+            "scrollable":"true","bounds":"[0,120][1080,1780]"})
+        values={"model":"private-test-value","ecu":"A16","code":"40F0E3"}
+        for i,(label,key) in enumerate(pilot.READER_FIELDS.items()):
+            y=200+200*i
+            node=ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.EditText",
+                "enabled":"true","clickable":"true","focusable":"true","focused":str(focus==key).lower(),
+                "text":values[key],"bounds":f"[30,{y}][1020,{y+120}]"})
+            ET.SubElement(node,"node",{"package":pilot.PACKAGE,"class":"android.widget.TextView",
+                "text":label,"bounds":f"[40,{y+4}][600,{y+50}]"})
+        return t
+
+    def test_guard_demands_focused_requested_editor_not_another_edit_with_matching_value(self):
+        t1=self.form("model")
+        pilot.visible_editor_node(t1,"Модель из ТехБазы").set("text","A16")
+        t2=self.form("ecu")
+        with patch.object(pilot,"hierarchy",side_effect=[(t1,b""),(t2,b"")]),patch.object(pilot.time,"sleep") as pause:
+            self.assertIs(pilot.guarded_reader_edit("ЭБУ, например A16","A16"),t2)
             pause.assert_called_once()
+
+    def test_focus_snapshot_does_not_export_values_or_raw_xml(self):
+        t=self.form("ecu")
+        with tempfile.TemporaryDirectory() as work:
+            pilot.record_focus(Path(work),"ЭБУ, например A16","tap-focused",t)
+            trace=(Path(work)/"reader-focus.jsonl").read_text()
+            self.assertNotIn("private-test-value",trace)
+            self.assertNotIn("40F0E3",trace)
+            self.assertNotIn("A16",trace)
+            row=json.loads(trace)
+            self.assertEqual(row["field"],"ecu")
+            self.assertTrue(row["editors"]["ecu"]["focused"])
+            self.assertFalse(row["editors"]["model"]["focused"])
+
+    def test_recovery_uses_one_tab_and_checks_focus_before_typing(self):
+        source=self.form("model"); target=self.form("ecu")
+        with (patch.object(pilot,"locate",return_value=(35,46)),
+              patch.object(pilot,"guarded_reader_edit",side_effect=[RuntimeError,target,target]) as guard,
+              patch.object(pilot,"hierarchy",return_value=(source,b"")),
+              patch.object(pilot,"adb",return_value=b"mInputShown=false") as adb,
+              patch.object(pilot,"wait_for",return_value=(target,b""))):
+            pilot.field("A16","ЭБУ, например A16")
+            calls=[r.args for r in adb.call_args_list]
+            self.assertEqual(calls.count(("shell","input","keyevent","KEYCODE_TAB")),1)
+            self.assertLess(calls.index(("shell","input","keyevent","KEYCODE_TAB")),calls.index(("shell","input","text","A16")))
+            self.assertEqual(guard.call_count,3)
 
     def test_airplane_mode_requires_disabled_server_action_and_restores_network(self):
         for enabled in ("false","true"):
