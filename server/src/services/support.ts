@@ -87,8 +87,9 @@ export class SupportService {
     // The stored body and notification preview share one redacted version.
     const safeText = maskPhones(text).text;
     if(p.createKey!==undefined){
-      if(p.orderId!==undefined||p.ledgerEntryId!==undefined||p.deliveryId!==undefined)
-        throw bad('unsupported_support_create_context','Ключ создания пока доступен только для общего обращения');
+      if(p.orderId!==undefined||p.ledgerEntryId!==undefined)
+        throw bad('unsupported_support_create_context','Ключ создания пока доступен для общего обращения или доставки');
+      if(p.deliveryId!==undefined)return this.openDeliveryKeyed(user,p.deliveryId,p.topic,safeText,p.createKey);
       return this.openStandaloneKeyed(user,p.topic,safeText,p.createKey);
     }
     if (p.deliveryId && (p.orderId || p.ledgerEntryId !== undefined)) throw bad('context', 'Выберите один контекст обращения');
@@ -207,6 +208,49 @@ export class SupportService {
       const ids=[...new Set(await this.intakeStaffIds(q))];
       const notice={kind:'normal' as const,title:maskPhones(`Обращение №${ticket.number}: ${storedTopic}`).text,
         body:maskPhones(`${user.name??user.phone}: ${safeText.slice(0,100)}`).text,data:{ticketId:ticket.id}};
+      for(const id of ids)await q.query(`insert into notifications(user_id,kind,title,body,data)
+        values ($1,'support',$2,$3,$4)`,[id,notice.title,notice.body,notice.data]);
+      return {id:ticket.id,replayed:false as const,ids,notice};
+    });
+    if(!result.replayed){
+      try{await this.notifier.deliverStored(result.ids,{type:'support',ticketId:result.id},result.notice);}catch{}
+    }
+    const thread=await this.thread(user,result.id);
+    return {...thread,createReceipt:{ticketId:result.id,createKey},replayed:result.replayed};
+  }
+
+  private async openDeliveryKeyed(user:AuthUser,deliveryId:string,topic:string,safeText:string,key:string){
+    if(this.db.driver!=='pg')throw bad('support_create_key_unavailable','Безопасное создание недоступно');
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key))
+      throw bad('invalid_support_create_key');
+    const createKey=key.toLowerCase(),storedTopic=topic.slice(0,80),contextId=deliveryId.toLowerCase();
+    const result=await this.db.tx(async q=>{
+      await q.query('select pg_advisory_xact_lock(hashtext($1))',['support:delivery:'+user.id+':'+createKey]);
+      const actor=await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share",[user.id]);
+      if(!actor)throw forbidden();
+      // Historical replay discloses only the actor's own existing ticket.
+      // No new message or delivery mutation after reassignment.
+      const existing=await q.one<{id:string;delivery_id:string;topic:string;body:string|null}>(`select t.id,t.delivery_id,t.topic,
+        (select m.body from support_messages m where m.ticket_id=t.id order by m.id limit 1) as body
+        from support_tickets t where t.user_id=$1 and t.delivery_create_key=$2::uuid for update`,[user.id,createKey]);
+      if(existing){
+        if(existing.delivery_id!==contextId||existing.topic!==storedTopic||existing.body!==safeText)
+          throw conflict('support_create_key_conflict','Ключ уже использован для другого обращения');
+        return {id:existing.id,replayed:true as const};
+      }
+      const delivery=await q.one<{number:number}>(`select o.number from shop_courier_deliveries d join shop_orders o on o.id=d.shop_order_id
+        where d.id=$1 and d.courier_id=$2 and exists(select 1 from users u where u.id=$2 and 'courier'=any(u.roles))
+        for update of d`,[contextId,user.id]);
+      if(!user.roles.includes('courier')||!delivery)throw notFound('Доставка не назначена этому курьеру');
+      const ticket=await q.one<{id:string;number:number}>(`insert into support_tickets
+        (user_id,delivery_id,delivery_number,topic,delivery_create_key,sla_deadline_at)
+        values ($1,$2,$3,$4,$5::uuid,$6) returning id,number`,
+        [user.id,contextId,delivery.number,storedTopic,createKey,new Date(this.now().getTime()+3600000)]);
+      if(!ticket)throw Error('support_ticket_not_created');
+      await q.query('insert into support_messages(ticket_id,sender_id,body) values ($1,$2,$3)',[ticket.id,user.id,safeText]);
+      const ids=[...new Set(await this.intakeStaffIds(q))];
+      const notice={kind:'normal' as const,title:maskPhones(`Обращение №${ticket.number}: ${storedTopic}`).text,
+        body:safeText.slice(0,100),data:{ticketId:ticket.id}};
       for(const id of ids)await q.query(`insert into notifications(user_id,kind,title,body,data)
         values ($1,'support',$2,$3,$4)`,[id,notice.title,notice.body,notice.data]);
       return {id:ticket.id,replayed:false as const,ids,notice};
