@@ -259,7 +259,8 @@ export class SupportService {
     // The inbox is durable even when an optional live delivery fails.
     if(delivery)await this.notifier.deliverStored(delivery.ids, { type: 'support', ticketId }, delivery.msg)
       .catch(() => {});
-    return this.thread(user, ticketId);
+    const thread=await this.thread(user,ticketId);
+    return requestKey===undefined?thread:{...thread,messageReceipt:{requestKey:requestKey.toLowerCase(),ticketId}};
   }
 
   async close(user: AuthUser, ticketId: string) {
@@ -383,6 +384,7 @@ export class SupportService {
         diagnosticCapability = { read: true, attach: t.user_id === user.id && t.status === 'open' };
     }
     return { id: t.id, number: t.number, topic: t.topic, status: t.status,
+      messageRequestKeys: true,
       ...(diagnosticCapability ? { diagnosticCapability } : {}),
       createdAt: t.created_at, slaDeadlineAt: t.sla_deadline_at,
       firstStaffReplyAt: t.first_staff_reply_at, slaOverdueAt: t.sla_overdue_at,
