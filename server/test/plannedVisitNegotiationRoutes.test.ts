@@ -356,6 +356,7 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     const laterWindow={startsAt:iso(55),endsAt:iso(57)};
     const laterBooking=await negotiate('004',laterWindow);
     assert.equal((await t.api('GET',base+'/sandbox-booking',undefined,owner.token)).status,404);
+    assert.equal((await t.api('GET',root+'/sandbox-bookings?side=owner&page=1',undefined,owner.token)).status,404);
     assert.equal((await t.api('POST',base+'/sandbox-confirm',{...rev,draftId:r.id},owner.token)).status,404);
     assert.equal((await t.api('POST',base+'/sandbox-cancel',{orderId:r.id,reason:'Выезд не требуется'},owner.token)).status,404);
     config.sandboxInstance=true;
@@ -406,6 +407,16 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
       booking:{orderId:one.orderId,status:'scheduled',...windows}});
     assert.deepEqual(ok(await readBooking(master.token)),committed);
     assert.equal((await readBooking(other.token)).status,404);
+    const savedVisits=(side:string,token=owner.token,page='1')=>labApi('GET','?side='+side+'&page='+page,token,undefined,false,root+'/sandbox-bookings');
+    const firstItem={reservationId:r.id,...committed.booking};
+    assert.deepEqual(ok(await savedVisits('owner')),{kind:'sandbox_planned_bookings',page:1,hasMore:false,items:[firstItem]});
+    assert.deepEqual(ok(await savedVisits('performer',master.token)).items,[firstItem]);
+    assert.deepEqual(ok(await savedVisits('owner',other.token)).items,[]);
+    assert.deepEqual(ok(await savedVisits('owner',master.token)).items,[]);
+    assert.deepEqual(ok(await savedVisits('performer',owner.token)).items,[]);
+    assert.equal((await savedVisits('owner',driver.token)).status,403);
+    assert.equal((await savedVisits('owner',owner.token,'1&page=2')).status,400);
+    assert.deepEqual(ok(await savedVisits('owner',owner.token,'2')).items,[]);
     assert.deepEqual(one,{kind:'sandbox_planned_booking',orderId:one.orderId,reservationId:r.id,version:3,
       ...windows,bookingConfirmed:true,orderCreated:true,sandbox:true,paymentCreated:false,dispatchStarted:false});
     assert.equal((await labApi('POST','/sandbox-confirm',owner.token,{...rev,draftId:oldDraft.draftId})).status,409);
@@ -472,6 +483,12 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     assert.deepEqual(await labApp.plannedSandboxStart!.tick(),{started:0});
     assert.deepEqual(ok(await readBooking()),{...committed,booking:{...committed.booking,status:'accepted'}});
     assert.deepEqual(ok(await readBooking(master.token)),ok(await readBooking()));
+    const finalItems=[
+      {reservationId:laterBooking.r.id,...recoveredCancellation},
+      {...firstItem,status:'accepted'}
+    ];
+    assert.deepEqual(ok(await savedVisits('owner')).items,finalItems);
+    assert.deepEqual(ok(await savedVisits('performer',master.token)).items,finalItems);
     assert.equal((await labApi('POST','/sandbox-cancel',owner.token,{...cancelSandbox,orderId:one.orderId})).status,409);
     assert.deepEqual(await counts(),[baseline[0]+2,baseline[1],baseline[2]]);
     assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from order_events where order_id=$1 and type='planned_sandbox_started'",[one.orderId]))!.n,1);

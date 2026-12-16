@@ -135,6 +135,16 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
     return svc.plannedCheckoutReadiness(c.user,parse(id,c.params.id),parse(version,Number(revisions[0])),parse(id,prices[0]),settings,offers,orders);
   });
   if(sandboxBooking){
+    r.get(root+'/sandbox-bookings',parties,async(c:AuthedCtx)=>{
+      const raw=c.query.get('page')??'1', seen=new Set<string>();
+      for(const [key] of c.query){
+        if(!['page','side'].includes(key)||seen.has(key))throw bad('bad_planned_query','Проверьте параметры списка записей');
+        seen.add(key);
+      }
+      if(!/^[1-9][0-9]{0,4}$/.test(raw)||Number(raw)>10000)throw bad('bad_planned_page','Выберите страницу');
+      const page=Number(raw),side=parse(z.enum(['owner','performer']),c.query.get('side'));
+      return svc.listPlannedSandboxBookings(c.user,page,side);
+    });
     r.get(root+'/:id/sandbox-booking',parties,(c:AuthedCtx)=>{
       if(Array.from(c.query.keys()).length)throw bad('bad_planned_query','Запись определяется по её номеру');
       return svc.readPlannedSandboxBooking(c.user,parse(id,c.params.id));

@@ -4,7 +4,7 @@ import {chromium,devices} from 'playwright';
 const source=`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {isPlannedVisitSandbox,PlannedVisitSandboxBooking} from './web/src/screens/plannedVisitSandboxBooking.tsx';
+import {isPlannedVisitSandbox,PlannedVisitSandboxBooking,PlannedVisitSandboxList} from './web/src/screens/plannedVisitSandboxBooking.tsx';
 const u=n=>'00000000-0000-4000-8000-00000000000'+n;
 const id=u(1),orderId=u(2),priceId=u(3),draftId=u(4);
 const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
@@ -13,6 +13,9 @@ let booking=null,calls=[],written=0,reads=0,failedRead=false,voided=0;
 window.__stand={
  get epoch(){return 0},get written(){return written},get reads(){return reads},get voided(){return voided},calls,
  get(path){
+  if(path.startsWith('/api/planned-visits/negotiations/sandbox-bookings?')){
+    return {kind:'sandbox_planned_bookings',page:1,hasMore:false,items:booking?[{...booking,reservationId:id}]:[]};
+  }
   if(path!=='/api/planned-visits/negotiations/'+id+'/sandbox-booking')throw Error('wrong read');
   reads++;
   if(booking&& !failedRead){failedRead=true;throw Error('Нет связи');}
@@ -29,12 +32,16 @@ window.__stand={
  }
 };
 const root=createRoot(document.getElementById('root'));
+window.__openSaved=side=>{
+  booking={orderId,status:'scheduled',startsAt,endsAt};
+  root.render(<PlannedVisitSandboxList key={side} side={side} userId="fixture-account"/>);
+};
 root.render(isPlannedVisitSandbox()?<PlannedVisitSandboxBooking row={row} price={price} disabled={false}/>:<p>Обычный кабинет</p>);
 `;
 const bundle=await build({stdin:{sourcefile:'planned-sandbox-entry.tsx',loader:'tsx',resolveDir:process.cwd(),contents:source},
   bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'planned-sandbox-transport',setup(b){
   b.onResolve({filter:/^\.\.\/api\.ts$/},()=>({path:'test-transport',namespace:'planned-test'}));
-  b.onLoad({filter:/.*/,namespace:'planned-test'},()=>({contents:'export const get=p=>Promise.resolve().then(()=>window.__stand.get(p)); export const post=(p,x)=>Promise.resolve().then(()=>window.__stand.post(p,x)); export const getSessionEpoch=()=>window.__stand.epoch;'}));
+  b.onLoad({filter:/.*/,namespace:'planned-test'},()=>({contents:'export const get=p=>Promise.resolve().then(()=>window.__stand.get(p)); export const post=(p,x)=>Promise.resolve().then(()=>window.__stand.post(p,x)); export const getSessionEpoch=()=>window.__stand.epoch; export const onEvent=()=>()=>{};'}));
 }}]});
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 try{
@@ -72,6 +79,19 @@ try{
     assert.equal(await cancel.count(),0);
     assert.equal(await panel.getByRole('link',{name:'Открыть подтверждённую заявку'}).getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
     assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,1,4]);
+    // Returning after a reload/screen switch must not depend on negotiating
+    // again or replaying the previous confirmation.
+    for(const side of ['owner','performer']){
+      await p.evaluate(side=>window.__openSaved(side),side);
+      const saved=p.getByRole('region',{name:'Записи на плановые выезды'});
+      await saved.getByRole('status').getByText(/Запланирован/).waitFor();
+      assert.equal(await saved.getByRole('link',{name:'Открыть подтверждённую заявку'}).getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
+      assert.equal(await saved.getByRole('button',{name:'Отменить тестовый выезд'}).count(),Number(side==='owner'));
+      assert.equal(await saved.getByRole('button',{name:'Подготовить тестовый выезд'}).count(),0);
+    }
+    await p.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
+    await p.getByRole('region',{name:'Записи на плановые выезды'}).waitFor({state:'detached'});
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided]),[1,1]);
    }
    assert.deepEqual(errors,[]);
    console.log('PASS planned visit booking UI',width,height,sandbox?'sandbox':'not exposed');

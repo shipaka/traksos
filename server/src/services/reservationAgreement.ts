@@ -600,6 +600,30 @@ export class ReservationAgreement {
     return {kind:'sandbox_planned_booking_readback' as const,reservationId:id,booking};
   }
 
+  /** Restore confirmed visits on a later sign-in without reopening negotiations. */
+  async listPlannedSandboxBookings(actor:Actor,page:number,side:'owner'|'performer'){
+    identifier(actor.id);
+    const rows=await this.db.query<{reservation_id:string;order_id:string;status:string;work_starts_at:Date|string;work_ends_at:Date|string}>(`
+      select r.id as reservation_id,o.id as order_id,o.status,s.work_starts_at,s.work_ends_at
+      from planned_order_schedules s
+      join performer_time_reservations r on r.id=s.reservation_id and r.order_id=s.order_id
+      join planned_order_intents i on i.id=r.planned_intent_id and i.owner_id=r.client_id
+      join vehicles v on v.id=i.vehicle_id and v.owner_id=r.client_id
+      join orders o on o.id=s.order_id and o.client_id=r.client_id and o.performer_id=r.performer_id
+        and o.vehicle_id=i.vehicle_id and not o.is_sos
+      join users a on a.id=$1 and a.status='active' and a.deleted_at is null
+      where (($2='owner' and r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles)))
+        or ($2='performer' and r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
+          and p.kind in ('master','tow') and p.kind=any(a.roles))))
+        and exists(select 1 from performer_time_reservation_events e where e.reservation_id=r.id
+          and e.actor_id=r.client_id and e.event_type='planned_sandbox_confirmed' and e.details->>'orderId'=o.id::text)
+      order by s.work_starts_at desc,s.order_id desc limit 31 offset $3`,[actor.id,side,(page-1)*30]);
+    return {kind:'sandbox_planned_bookings' as const,page,hasMore:rows.length>30,items:rows.slice(0,30).map(row=>({
+      reservationId:row.reservation_id,orderId:row.order_id,status:row.status,
+      startsAt:new Date(row.work_starts_at).toISOString(),endsAt:new Date(row.work_ends_at).toISOString()
+    }))};
+  }
+
   /** Creates a real scheduled row only on the isolated sandbox route.
    * Payment mode is required by the existing DB contract, but no payment
    * object, provider call, offer broadcast or dispatch is created. */
