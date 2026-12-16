@@ -15,6 +15,13 @@ test('generated graphic parser restricts exact revision, format and vectors',()=
  }
 });
 
+test('manifest accepts the supported 100 keyed illustrations and rejects overflow',()=>{
+ const entries=Object.fromEntries(Array.from({length:100},(_,i)=>['r1:figure-'+i,[sample]]));
+ assert.equal(Object.keys(parseMiniTechBaseIllustrations(JSON.stringify(entries))).length,100);
+ assert.throws(()=>parseMiniTechBaseIllustrations(JSON.stringify({...entries,'r1:overflow':[sample]})),/Invalid illustration manifest/);
+ assert.throws(()=>parseMiniTechBaseIllustrations(' '.repeat(1_500_001)),/Illustration manifest exceeds limit/);
+});
+
 test('three PowerShift and exact A16/A17 graphics require a valid master session and exact revision',
  {skip:process.env.QA_REQUIRE_MINI_FIGURES!=='1'},async()=>{
  const flags=['MINI_SUBSCRIPTIONS_ENABLED','MINI_TECHBASE_MATERIAL_PILOT_ENABLED','MINI_TECHBASE_SHARED_ENABLED'] as const;
