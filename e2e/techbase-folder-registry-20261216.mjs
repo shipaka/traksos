@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
 import {setup} from '../server/test/helpers.ts';
+import {dtcRevision} from '../server/src/domain/sharedDtcCatalog.ts';
 
 const database=new URL(process.env.TEST_DATABASE_URL||'postgres://invalid/');
 assert.equal(process.env.NODE_ENV,'test');
@@ -12,6 +13,19 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 const t=await setup();let browser;
 try{
  const master=await t.login('+79997623388','master');
+ for(const [protocol,ecu,code,year] of [['J1939','QA-A','84:2',2023],['J1939','QA-B','84:9',2024],['OEM','QA-C','84:2',2023],['J1939','QA-D','840:2',2023]]){
+  const a={id:ecu+'-test',vehicle_kind:'truck',vehicle_make:'Ford Trucks',vehicle_model:'F-LINE',generation:'',
+    year_from:year,year_to:year,component_variant:'',system_name:'QA EBS',evidence_url:'https://example.invalid/test-evidence'};
+  const d={protocol,make:'QA-FORD',ecu,code,title_en:'QA '+ecu,title_ru:null,detail_en:null,detail_ru:null,
+   source_url:'https://example.invalid/testing',source_license:'test',review_state:'approved',applicability:[a]};
+  const key=[protocol,d.make,ecu,code];
+  await t.db.query(`insert into diagnostic_codes(protocol,make,ecu,code,title_en,source_url,source_license,review_state)
+    values($1,$2,$3,$4,$5,$6,$7,$8)`,[...key,d.title_en,d.source_url,d.source_license,d.review_state]);
+  await t.db.query(`insert into diagnostic_code_applicability(id,protocol,make,ecu,code,vehicle_kind,vehicle_make,vehicle_model,year_from,year_to,system_name,evidence_url)
+    values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,[a.id,...key,a.vehicle_kind,a.vehicle_make,a.vehicle_model,year,year,a.system_name,a.evidence_url]);
+  await t.db.query(`insert into diagnostic_code_publication(protocol,make,ecu,code,content_sha256,audience,permission_basis)
+    values($1,$2,$3,$4,$5,'master','test')`,[...key,dtcRevision(d)]);
+ }
  browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
  for(const [width,height] of [[1440,900],[390,844],[320,568]]){
   const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
@@ -28,7 +42,7 @@ try{
     if(a==='/api/me')return r.fulfill({json:{id:'qa-master',name:'Учебный мастер',roles:['master']}});
     if(a==='/api/health')return r.fulfill({json:{ok:true,sandbox:true}});
     if(a==='/api/techbase'||a.startsWith('/api/techbase/')){
-     const res=await t.api('GET',a+u.search,undefined,master.token);reads.push([a,res.status]);
+     const res=await t.api('GET',a+u.search,undefined,master.token);reads.push([a,res.status,u.searchParams]);
      return r.fulfill({status:res.status,json:res.body});
     }
     if(a.startsWith('/api/'))return r.fulfill({json:[]});
@@ -69,10 +83,65 @@ try{
    await tree.getByRole('figure').waitFor();
    assert.ok(reads.some(([a,s])=>a==='/api/techbase/materials/actros-door-dtc-a16-40f0e3/r1'&&s===200));
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+   await p.getByRole('navigation',{name:'Разделы ТехБазы'}).getByRole('button',{name:'Коды',exact:true}).click();
+   const dtc=p.getByRole('region',{name:'Коды неисправностей'});
+   const lastSearch=()=>reads.filter(([a])=>a==='/api/techbase/dtc').at(-1)?.[2];
+   const record=code=>dtc.getByRole('heading',{name:new RegExp('^'+code+' —')});
+   const find=dtc.getByRole('button',{name:'Найти расшифровку',exact:true});
+   const mode=dtc.getByRole('combobox',{name:'Формат поиска кода'});
+   const spn=dtc.getByRole('textbox',{name:'SPN',exact:true});
+   const fmi=dtc.getByRole('textbox',{name:/^FMI/});
+   await mode.selectOption('spn');
+   await spn.fill('000084');
+   assert.equal(lastSearch(),undefined);
+   // Desktop keyboard and actual pointer on the compact layouts.
+   if(width===1440)await spn.press('Enter');else await find.click();
+   await dtc.getByRole('heading',{name:'Найдено: 2',exact:true}).waitFor();
+   assert.equal(lastSearch().get('spn'),'84');
+   assert.equal(lastSearch().has('fmi'),false);
+   assert.equal(lastSearch().has('code'),false);
+   assert.equal(await record('84:2').count(),1);
+   assert.equal(await record('84:9').count(),1);
+   assert.equal(await record('840:2').count(),0);
+   assert.equal(await dtc.getByText('OEM · QA-FORD · QA-C',{exact:true}).count(),0);
+   const blocks=dtc.getByRole('combobox',{name:'Система / электронный блок'});
+   const aGroup=await blocks.locator('option').filter({hasText:'QA-A'}).getAttribute('value');
+   await blocks.selectOption(aGroup);
+   await dtc.getByRole('heading',{name:'Найдено: 1',exact:true}).waitFor();
+   assert.equal(lastSearch().get('group'),aGroup);
+   assert.equal(lastSearch().get('spn'),'84');
+   await fmi.fill('32');
+   assert.ok(await find.isDisabled());
+   assert.equal(await record('84:2').count(),0);
+   await fmi.fill('02');
+   await find.click();
+   await dtc.getByRole('heading',{name:'Найдено: 1',exact:true}).waitFor();
+   assert.equal(lastSearch().get('fmi'),'2');
+   assert.equal(lastSearch().has('group'),false);
+   await dtc.getByRole('checkbox',{name:'Поиск по модели техники'}).check();
+   await dtc.getByRole('combobox',{name:'Марка',exact:true}).fill('Ford Trucks');
+   await dtc.getByRole('combobox',{name:'Модель',exact:true}).fill('F-LINE');
+   await dtc.getByRole('textbox',{name:'Год выпуска',exact:true}).fill('2024');
+   await find.click();
+   await dtc.getByRole('heading',{name:'Найдено: 0',exact:true}).waitFor();
+   await dtc.getByRole('textbox',{name:'Год выпуска',exact:true}).fill('2023');
+   await find.click();
+   await dtc.getByRole('heading',{name:'Найдено: 1',exact:true}).waitFor();
+   assert.equal(lastSearch().get('year'),'2023');
+   await mode.selectOption('exact');
+   await dtc.getByRole('textbox',{name:'Код ошибки',exact:true}).fill('84:2');
+   await dtc.getByRole('checkbox',{name:'Поиск по модели техники'}).uncheck();
+   await find.click();
+   await dtc.getByRole('heading',{name:'Найдено: 2',exact:true}).waitFor();
+   assert.equal(lastSearch().get('code'),'84:2');
+   assert.equal(lastSearch().has('spn'),false);
+   assert.equal(await dtc.getByText('OEM · QA-FORD · QA-C',{exact:true}).count(),1);
+   assert.equal(await dtc.locator('a[href^="https://example.invalid"]').count(),0);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
    await p.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
    await tree.waitFor({state:'detached'});
    assert.deepEqual(errors,[]);
-   console.log('PASS',width,'Scania empty structure; exact MAZ and Actros folders, year, route and session');
+   console.log('PASS',width,'Scania, MAZ and Actros folders; real Ford fixture SPN/FMI, group, year, exact protocol separation and session');
   }finally{await c.close();}
  }
 }finally{await browser?.close();await t.close();}

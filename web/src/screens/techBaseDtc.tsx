@@ -4,7 +4,7 @@ import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import { ApiError, get } from '../api.ts';
 import { techMaterialPath } from './techMaterialVersion.tsx';
 import { Discussion, discussionForCard } from './techDtcDiscussion.tsx';
-import {clearTechScope,exactSpnFmi,techSearchHint,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import {clearTechScope,exactSpnFmi,validTechSpn,validTechFmi,techSearchHint,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
@@ -38,9 +38,13 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     else if(scopeNotice)setScopeNotice(scopeNotice);
   };
   const options=optionsFor?.(kind,make)??{makes:[],models:[]};
-  const exactCode=codeMode==='spn'?exactSpnFmi(spn,fmi):code.trim();
-  const pairStarted=codeMode==='spn'&&(spn!==''||fmi!=='');
-  const malformedPair=pairStarted&&!exactCode;
+  const isSpn=codeMode==='spn';
+  const exactPair=isSpn?exactSpnFmi(spn,fmi):'';
+  const pairStarted=isSpn&&(spn!==''||fmi!=='');
+  const validSpn=validTechSpn(spn),validFmi=validTechFmi(fmi);
+  const malformedPair=pairStarted&&(!validSpn||(fmi!==''&&!validFmi)||(fixedOrderVehicle&&!validFmi));
+  const hasCode=isSpn?!malformedPair&&validSpn:!!code.trim();
+  const codeCriterion=isSpn?(hasCode?(exactPair||String(Number(spn))):''):code.trim();
 
   const [filterVehicle,setFilterVehicle]=useState(!!initialMake);
   useEffect(()=>{if(make.trim())setFilterVehicle(true);},[kind,make,model,year]);
@@ -103,7 +107,10 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   },[search]);
   function queryParams(){
     const p=new URLSearchParams({audience});
-    if(exactCode)p.set('code',exactCode);
+    if(hasCode){
+      if(isSpn){p.set('spn',String(Number(spn)));if(validFmi)p.set('fmi',String(Number(fmi)));}
+      else p.set('code',code.trim());
+    }
     if(fixedOrderVehicle||filterVehicle){
       p.set('kind',kind);p.set('make',(canonicalMake?.(make)??make).trim());p.set('model',model.trim());
       if(year.trim())p.set('year',year.trim());
@@ -206,12 +213,14 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   const pagination=!dirty?(data??pageCarry):null;
 
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
-  const hint=fixedOrderVehicle&&!exactCode?'Введите полный код с экрана диагностики.':techSearchHint(fixedOrderVehicle||filterVehicle,make,model,validYear,exactCode);
+  const hint=malformedPair?'':fixedOrderVehicle&&!hasCode?'Введите полный код с экрана диагностики.':
+    !fixedOrderVehicle&&!filterVehicle&&!hasCode&&isSpn?'Введите SPN. FMI можно оставить пустым.':
+    techSearchHint(fixedOrderVehicle||filterVehicle,make,model,validYear,codeCriterion);
   const valid=!hint&&!malformedPair;
-  const submitLabel=!fixedOrderVehicle&&filterVehicle&&!exactCode&&!pairStarted?'Показать коды модели':'Найти расшифровку';
+  const submitLabel=!fixedOrderVehicle&&filterVehicle&&!hasCode&&!pairStarted?'Показать коды модели':'Найти расшифровку';
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
-    <p className="note">{fixedOrderVehicle?'Ищем по машине из заявки: '+[make,model,year].join(' · ')+'. Сверьте блок в результате.':'Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.'}</p>
+    <p className="note">{fixedOrderVehicle?'Ищем по машине из заявки: '+[make,model,year].join(' · ')+'. Сверьте блок в результате.':'Единая ТехБаза. Поиск по точному коду, SPN/FMI или модели. Для совместимости проверьте установленный ЭБУ.'}</p>
     <form className="stack" onSubmit={e=>{
       e.preventDefault();
       const pointer=submitByPointer.current;submitByPointer.current=false;
@@ -219,12 +228,14 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       const origin=document.activeElement;
       submit(!pointer&&origin instanceof HTMLElement&&e.currentTarget.contains(origin)?origin:null);
     }}>
-      <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN:FMI — два поля</option></select></label>
-      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" ref={queryFocus} maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" ref={queryFocus} inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi(spn,"0")} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi("0",fmi)} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
-        {malformedPair?'SPN: до 6 цифр (0–524287); FMI: до 2 (0–31). Запрос не отправлен.'
-          :exactCode?'Точный код: '+exactCode+'. Проверьте протокол в результате.'
-          :filterVehicle&&!fixedOrderVehicle?'Оставьте оба поля пустыми для поиска по модели или введите SPN и FMI.'
-          :'Для точного поиска введите SPN (0–524287) и FMI (0–31).'}
+      <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN/FMI · J1939</option></select></label>
+      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" ref={queryFocus} maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" ref={queryFocus} inputMode="numeric" aria-invalid={pairStarted&&!validSpn} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>{fixedOrderVehicle?'FMI':'FMI (необязательно)'}</b><input className="field" inputMode="numeric" aria-invalid={pairStarted&&(fixedOrderVehicle||fmi!=='')&&!validFmi} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
+        {malformedPair?'SPN: 0–524287; FMI: 0–31'+(fixedOrderVehicle?' (обязателен для заявки)':' (если указан)')+'. Запрос не отправлен.'
+          :exactPair?'Ищем J1939: '+exactPair+'.'
+          :hasCode?'Ищем варианты J1939 с этим SPN. Чтобы сузить список, укажите FMI.'
+          :fixedOrderVehicle?'Для поиска по заявке введите SPN и FMI.'
+          :filterVehicle?'Введите SPN или оставьте оба поля пустыми для списка кодов модели.'
+          :'Введите SPN. FMI можно оставить пустым.'}
       </p></div>}
       {!fixedOrderVehicle&&<label><input type="checkbox" checked={filterVehicle} onChange={e=>setFilterVehicle(e.target.checked)}/> Поиск по модели техники</label>}
       {(fixedOrderVehicle||filterVehicle)&&<div className="grid2">
@@ -239,7 +250,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <p className="note">{fixedOrderVehicle?'Марка, модель и год зафиксированы по заявке. Если поколение или ЭБУ неизвестны, найденные записи остаются вариантами для сверки.':'При изменении года введённые поколение и вариант ЭБУ сохраняются; проверьте, относятся ли они к новому году. При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.'}</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
-      {!fixedOrderVehicle&&filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
+      {!fixedOrderVehicle&&filterVehicle&&hasCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
       <button type="submit" className="btn techbase-search-submit" disabled={!valid} aria-disabled={loading&&!dirty||undefined}
         onClick={e=>{submitByPointer.current=e.detail>0;}}>{submitLabel}</button>
     </form>
