@@ -122,6 +122,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   },[expandedCluster]);
   const modal=useRef<HTMLElement|null>(null);
   const surface=useRef<HTMLDivElement|null>(null);
+  const attribution=useRef<HTMLDivElement|null>(null);
+  // The actual warning footer can wrap to several lines on a narrow phone.
+  // Reserve its measured height, not a viewport-specific pixel estimate.
+  useLayoutEffect(()=>{
+    const area=surface.current,footer=attribution.current;
+    if(!area||!footer)return;
+    const update=()=>area.style.setProperty('--tr-network-footer-height',Math.ceil(footer.getBoundingClientRect().height)+'px');
+    update();
+    const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(update);
+    observer?.observe(footer);
+    window.addEventListener('resize',update);
+    return ()=>{observer?.disconnect();window.removeEventListener('resize',update);};
+  },[]);
+  useLayoutEffect(()=>{
+    if(surface.current&&attribution.current)surface.current.style.setProperty('--tr-network-footer-height',Math.ceil(attribution.current.getBoundingClientRect().height)+'px');
+  });
   const closeRef=useRef<HTMLButtonElement|null>(null);
   useLayoutEffect(()=>{
     if(!partialFeed&&restoreAfterPartial.current){
@@ -605,7 +621,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         {state==='ready'&&points.length===0&&<div className="tr-network-notice" role="status">
           {need?'Нет подтверждённых СТО с выбранной специализацией на публичной карте. Выберите другую специализацию или все услуги.':'Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте. Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.'}
         </div>}
-        <div className="tr-network-attribution">
+        <div ref={attribution} className="tr-network-attribution">
           {clusterMoved&&state==='ready'&&<span className="tr-network-tile-status" role="status">Расположение партнёров изменилось. Актуальные точки доступны на карте и в списке СТО.</span>}
           {partialFeed&&state==='ready'&&<div className="tr-network-feed-partial">
             <span role="status">Данные сети получены частично. Показаны только корректные точки.</span>

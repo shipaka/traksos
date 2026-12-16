@@ -204,9 +204,17 @@
 .tr-network-basemap-retry button[aria-disabled="true"]{opacity:.68;cursor:progress}
 @media(max-height:420px) and (min-width:440px){
   .tr-network-basemap-retry button{order:-1}
-  .tr-network-viewport[data-basemap-warning="true"] .tr-network-partner{max-height:calc(100% - 108px)}
+  /* Footer space is measured below, including wrapped retry messages. */
 }
 
 /* Public specialty selector: compact and reachable even on narrow viewports. */
 .tr-network-specialty{box-sizing:border-box;min-height:44px;width:100%;max-width:340px;min-width:0;padding:5px 8px;color:#fff;background:#143344;border:1px solid #8e9f9d;border-radius:8px;font-size:12px;cursor:pointer}
 .tr-network-specialty:focus-visible{outline:2px solid #ffbd6e;outline-offset:1px}
+
+/* Keep the selected card scrollable above the actual retry footer; both
+   touch and keyboard users retain access to recovery without closing it. */
+.tr-network-viewport[data-basemap-warning="true"] .tr-network-partner{
+  max-height:max(44px,calc(100% - var(--tr-network-footer-height,108px) - 23px));
+  touch-action:pan-y;
+}
+.tr-network-attribution:has(.tr-network-feed-partial){z-index:7}
