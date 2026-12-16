@@ -142,17 +142,32 @@ try{
      assert.ok(x>=50&&x<538&&y>=92&&y<325);
     }
     const zoom=figure.getByRole('button',{name:'Увеличить схему'});
-    if (c===selected[0]) {
-     await zoom.click();
-     const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
-     assert.equal(await dialog.locator('svg[data-fline-board]').count(),1);
-     assert.equal(await dialog.locator('[data-tech-zoom-target="true"]').count(),0);
-     assert.deepEqual(await dialog.getByRole('region',{name:'Область прокрутки схемы'})
-      .evaluate(e=>[e.scrollLeft,e.scrollTop]),[0,0],'unmarked drawings keep their original framing');
-     await dialog.getByRole('button',{name:'Назад к схеме'}).click();
-     await dialog.waitFor({state:'hidden'});
-     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    await zoom.click();
+    const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('svg[data-fline-board]').count(),1);
+    const marked=dialog.locator('[data-tech-zoom-target="true"]');
+    const port=dialog.getByRole('region',{name:'Область прокрутки схемы'});
+    assert.equal(await marked.count(),highlights.length===1?1:0,c.id+' exact first-frame policy');
+    if(highlights.length===1){
+     assert.equal(await marked.getAttribute('data-fline-slot'),highlights[0]);
+     const visible=await port.evaluate(el=>{
+      const target=el.querySelector('[data-tech-zoom-target="true"]');
+      const marker=target.getBoundingClientRect(),label=target.querySelector('text').getBoundingClientRect();
+      const bounds=el.getBoundingClientRect(),x=bounds.left+el.clientLeft,y=bounds.top+el.clientTop;
+      return [marker,label].every(a=>a.left>=x-1&&a.right<=x+el.clientWidth+1&&a.top>=y-1&&a.bottom<=y+el.clientHeight+1);
+     });
+     assert.ok(visible,c.id+' first frame must show the exact marker and label at '+w+'×'+h);
+    }else{
+     assert.deepEqual(await port.evaluate(e=>[e.scrollLeft,e.scrollTop]),[0,0],'multi-position maps keep their original framing');
     }
+    if(process.env.QA_SHOTS&&(w===320||w===568)&&/(roof-triple-marker-relay|wiper-motor|air-conditioner-control)$/.test(c.id)){
+     await dialog.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'-first-frame-'+w+'.png')});
+    }
+    if(w>=900)await p.keyboard.press('Escape');
+    else await dialog.getByRole('button',{name:'Назад к схеме'}).click();
+    await dialog.waitFor({state:'hidden'});
+    await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());

@@ -22,6 +22,7 @@ export function validFlinePositions(kind:FordFlineFuseSketchKey,label:string){
 
 export function FordFlineFuseSketch({kind,label}:{kind:FordFlineFuseSketchKey;label:string}){
  const small=kind==='ford-fline-fuse-small';
+ const highlighted=flinePositions(label);
  const title=useId(),desc=useId();
  return <svg role="img" aria-labelledby={title} aria-describedby={desc} data-fline-board={small?'small':'large'}
    viewBox="0 0 570 386" width="100%" style={{display:'block',maxWidth:'720px',height:'auto',marginInline:'auto',borderRadius:12}}>
@@ -54,11 +55,12 @@ export function FordFlineFuseSketch({kind,label}:{kind:FordFlineFuseSketchKey;la
       <text x="405" y="331" fontSize="11" fill="#a9c5d5">F73–F82</text>
       <text x="512" y="306" textAnchor="middle" fontSize="11" fill="#a9c5d5">Реле</text>
     </g>}
-    {flinePositions(label).map(id=>{
+    {highlighted.map(id=>{
       const location=slot(kind,id);
       if(!location)return null;
       const [x,y]=location, cx=id==='R22'?512:small?124:x+6;
-      return <g key={id} data-fline-slot={id} data-fline-position={`${cx},${y}`}>
+      return <g key={id} data-fline-slot={id} data-fline-position={`${cx},${y}`}
+        data-tech-zoom-target={highlighted.length===1||undefined}>
         <rect x={cx-21} y={y-10} width="42" height="20" rx="4" fill="#ffca70" stroke="#fff1cd"/>
         <text x={cx} y={y+4} textAnchor="middle" fontSize="13" fontWeight="800" fill="#132030">{id}</text>
       </g>;
