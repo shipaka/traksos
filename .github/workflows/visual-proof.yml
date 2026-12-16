@@ -36,17 +36,8 @@ jobs:
   screenshots:
     needs: scope
     if: needs.scope.outputs.mini_only != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-          POSTGRES_DB: traksos
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres -d traksos" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos
       ADMIN_PHONES: '+79990000348'
@@ -56,6 +47,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Start isolated preinstalled PostgreSQL 16
+        run: bash scripts/ci-start-postgres.sh traksos
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -40,28 +40,21 @@ jobs:
   platform-server-tests:
     needs: scope
     if: needs.scope.outputs.mini_only != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3]
     # Separate hosted runner and disposable database per shard; serial tests within each.
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-          POSTGRES_DB: traksos_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres -d traksos_test" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_test
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Start isolated preinstalled PostgreSQL 16
+        run: bash scripts/ci-start-postgres.sh traksos_test
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -88,23 +81,16 @@ jobs:
   platform-full:
     needs: scope
     if: needs.scope.outputs.mini_only != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 50
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-          POSTGRES_DB: traksos_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres -d traksos_test" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_test
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # knowledge gate checks the whole PR against the target branch
+      - name: Start isolated preinstalled PostgreSQL 16
+        run: bash scripts/ci-start-postgres.sh traksos_test
       - uses: actions/setup-node@v4
         with:
           node-version: 22
