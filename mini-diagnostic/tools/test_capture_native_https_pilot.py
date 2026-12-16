@@ -54,6 +54,27 @@ def reader_tree(package=pilot.PACKAGE,label=pilot.FIGURE,box="[30,400][900,1050]
         '</node></hierarchy>')
 
 class NativePilotEvidence(unittest.TestCase):
+    def test_orientation_tap_requires_stable_enabled_tag_not_label(self):
+        tree=reader_tree(label="Найти схемы по модели")
+        port=list(tree.iter("node"))[1]
+        port.attrib.update({"resource-id":"traksos_mini_shared_reader","class":"android.widget.ScrollView"})
+        tag="traksos_mini_orientation_list"
+        label=list(port)[0];label.set("text","Найти схемы по модели")
+        button=ET.SubElement(port,"node",{"resource-id":tag,"package":pilot.PACKAGE,
+             "bounds":"[20,1200][980,1300]","clickable":"true","enabled":"true"})
+        self.assertEqual(pilot.orientation_target(tree,tag),(500,1250))
+        button.set("bounds","[20,1830][980,2220]")
+        self.assertIsNone(pilot.orientation_target(tree,tag))
+        button.set("bounds","[20,1200][980,1300]")
+        button.set("enabled","false")
+        self.assertIsNone(pilot.orientation_target(tree,tag))
+        button.set("enabled","true")
+        with patch.object(pilot,"reveal_reader"),patch.object(pilot,"hierarchy",return_value=(tree,b"")) as read, \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.tap_orientation(tag,"Найти схемы по модели")
+        self.assertEqual(read.call_count,2)
+        adb.assert_called_once_with("shell","input","tap","500","1250")
+
     def test_exact_status_at_bottom_does_not_require_a_tile_margin(self):
         for label in (pilot.ORIENTATIONS_EMPTY,pilot.ORIENTATIONS_DENIED):
             with self.subTest(label=label):

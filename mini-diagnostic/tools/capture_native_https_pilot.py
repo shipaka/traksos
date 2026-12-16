@@ -468,6 +468,44 @@ def locate(value, check=False, reader_only=False, top_first=False, editable=Fals
 def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
+def orientation_target(tree, tag):
+    """Tap only the enabled tagged button within the native reader viewport."""
+    if not owns_reader(tree):
+        return None
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_shared_reader" and n.get("class")=="android.widget.ScrollView" and bounds(n)]
+    if len(ports)!=1:
+        return None
+    port=ports[0];left,top,right,bottom=bounds(port)
+    buttons=[n for n in port.iter("node") if n.get("package")==PACKAGE and n.get("resource-id")==tag and bounds(n)]
+    if len(buttons)!=1:
+        return None
+    n=buttons[0]
+    x1,y1,x2,y2=bounds(n)
+    if n.get("enabled")=="true" and n.get("clickable")=="true" and left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
+        return point(n)
+    return None
+
+def tap_orientation(tag,label):
+    # Scroll to the exact label; then wait for its parent control to settle
+    # and become enabled (not the paint-only TextView during reconnect).
+    reveal_reader(label)
+    last=None
+    for _ in range(8):
+        try:
+            tree,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            last=None
+            time.sleep(.4)
+            continue
+        target=orientation_target(tree,tag)
+        if target and target==last:
+            adb("shell","input","tap",*map(str,target))
+            return
+        last=target
+        time.sleep(.4)
+    raise RuntimeError(f"Exact enabled Mini orientation control not visible: {label}")
+
 def field(text,label,evidence=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
     record_focus(evidence,label,"before-tap")
@@ -623,14 +661,14 @@ def main():
         prove_offline(evidence)
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         chosen="Eurocargo Euro VI · 61071 · основной разъём надстройщика"
-        tap(chosen)
+        tap_orientation("traksos_mini_orientation_iveco-eurocargo-euro6-61071",chosen)
         save_loaded(evidence,"master-iveco-61071-no-code",IVECO_VECTOR)
         tap("К списку схем")
         reveal_reader(chosen,top_first=True)
         field("Eurocargo 2008","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         no_schema=ORIENTATIONS_EMPTY
         reveal_reader(no_schema)
         save(evidence,"master-iveco-other-model",no_schema,forbidden=(FIGURE,chosen))
@@ -644,7 +682,7 @@ def main():
         save(evidence,"driver-refused","Проверьте доступ мастера и действующую подписку",forbidden=("Иллюстрация из ТехБазы",))
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         denied=ORIENTATIONS_DENIED
         reveal_reader(denied)
         save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода"))
