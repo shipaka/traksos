@@ -6,7 +6,9 @@ import {chromium} from 'playwright';
 const apiStub=`
   export class ApiError extends Error {}
   export function getSessionEpoch(){return 0;}
-  export function onEvent() { return () => {}; }
+  const listeners=new Set();
+  window.__emitCourierFixture=(event)=>listeners.forEach(listener=>listener(event));
+  export function onEvent(listener) { listeners.add(listener);return () => listeners.delete(listener); }
   export function get(path){
     const mock=window.__courierMock;
     return new Promise((resolve,reject)=>{
@@ -241,6 +243,30 @@ try{
     throw Error('Failed dashboard read exposes stale totals');
   if(await page.getByText('Тестовый адрес preview-0',{exact:true}).count())
     throw Error('Failed dashboard read exposes former courier address');
+  // The socket's initial open can arrive during an explicit recovery read.
+  // An actual reconnection must still verify the delivery after that first open.
+  const isolated='/api/courier/jobs/FIRST-WS';
+  await change('delivery','FIRST-WS','courier-four');
+  await pending(isolated,1);
+  await respond(isolated,0,'offline',true);
+  const retry=page.getByRole('button',{name:'Повторить загрузку',exact:true});
+  await retry.press('Enter');
+  await pending(isolated,2);
+  await page.evaluate(()=>{
+    window.__emitCourierFixture({type:'connection_restored',reconnected:false});
+    window.dispatchEvent(new CustomEvent('traksos-connection',{detail:{online:false}}));
+    window.dispatchEvent(new CustomEvent('traksos-connection',{detail:{online:true}}));
+  });
+  await respond(isolated,1,'held retry got an ordinary HTTP failure',true);
+  await retry.and(page.locator('[aria-disabled="false"]')).waitFor();
+  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('traksos-connection',{detail:{online:true}})));
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  if((await page.evaluate(p=>window.__courierMock.requests.filter(v=>v===p).length,isolated))!==2)
+    throw Error('Initial WebSocket open duplicates the held delivery read');
+  await page.evaluate(()=>window.__emitCourierFixture({type:'connection_restored',reconnected:true}));
+  await pending(isolated,3);
+  await respond(isolated,2,makeJob('FIRST-WS',4242));
+  console.log('PASS first socket open does not duplicate held read; real reconnect still verifies delivery');
   if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
   if((await page.evaluate(()=>window.__courierMock.posts.length))!==0)
     throw Error('Read-only test unexpectedly wrote delivery status or code');

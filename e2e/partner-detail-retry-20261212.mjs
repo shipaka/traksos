@@ -62,13 +62,24 @@ try {
    const back=p.locator('main').getByRole('link',{name:f.back});
    const open=()=>p.goto(base+'/'+f.page,{waitUntil:'domcontentloaded'});
    const startHeld=async()=>{
-    await retry.focus();
+    const ready=retry.and(p.locator('[aria-disabled="false"]'));
+    const pending=retry.and(p.locator('[aria-disabled="true"]'));
+    await ready.waitFor({state:'visible'});
+    await ready.focus();
+    assert.ok(await ready.evaluate(e=>document.activeElement===e),'retry owns focus before the keyboard action');
     let release;gate=new Promise(r=>{release=r;});
     const before=reads;
-    await p.keyboard.press('Enter');
-    await p.waitForFunction(()=>document.querySelector('main button[aria-disabled=true]')?.textContent?.trim()==='Повторить загрузку');
-    assert.ok(await retry.evaluate(e=>document.activeElement===e),'pending retry keeps focus');
-    await p.keyboard.press('Enter');
+    try{
+      // Watch the endpoint before sending Enter; a different disabled control
+      // or a focus change cannot satisfy the held-read assertion.
+      await Promise.all([p.waitForRequest(r=>r.method()==='GET'&&new URL(r.url()).pathname===f.endpoint),
+        p.keyboard.press('Enter')]);
+      await pending.waitFor({state:'visible'});
+      assert.ok(await pending.evaluate(e=>document.activeElement===e),'pending retry keeps focus');
+      await p.keyboard.press('Enter');
+      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.equal(reads,before+1,'second Enter must not send another direct read');
+    }catch(error){release();gate=null;throw error;}
     return async()=>{release();gate=null;
       assert.equal(reads,before+1,'second Enter must not send another direct read');};
    };
@@ -90,8 +101,10 @@ try {
      assert.equal(reads,before+1);
      assert.ok(await retry.evaluate(focusVisible),'transport recovery keeps the retry button visibly focused');
    }
-   status=200;
-   await retry.press('Enter');await title.waitFor();
+   // Only the explicit retry should receive the fresh card. A background
+   // verification must not consume the scripted 200 before the keyboard action.
+   const finishSuccess=await startHeld();
+   status=200;await finishSuccess();await title.waitFor();
    assert.ok(await title.evaluate(focusVisible),'success focuses the visible card title');
    if(f.mode==='courier'){
      await p.keyboard.press('Tab');
