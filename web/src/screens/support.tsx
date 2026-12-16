@@ -1,4 +1,5 @@
 import {canReportCourierPickupIssue,readCourierPickupReason} from './courierPickupSupport20261216.ts';
+import {beginSupportMessage,confirmsSupportMessage,type PendingSupportMessage} from './supportMessageReceipt20261216.ts';
 import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
@@ -150,7 +151,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
 export function SupportThread({ id }: { id: string }) {
   const { me, mode } = useMe();
   // Old GET/POST and sensitive drafts remain in an unmounted session only.
-  return <SupportThreadSession key={(me?.id ?? 'guest') + ':' + mode + ':' + id} id={id} />;
+  return <SupportThreadSession key={(me?.id ?? 'guest') + ':' + mode + ':' + id+':'+getSessionEpoch()} id={id} />;
 }
 
 function SupportThreadSession({ id }: { id: string }) {
@@ -172,6 +173,9 @@ function SupportThreadSession({ id }: { id: string }) {
   const { busy, run } = useAction();
   const [text, setText] = useState('');
   const sendingRef = useRef(false);
+  const pendingRef=useRef<PendingSupportMessage|null>(null);
+  const [pendingMessage,setPendingMessage]=useState<PendingSupportMessage|null>(null);
+  const [messageNote,setMessageNote]=useState('');
   const closingRef = useRef(false);
   const closedRef = useRef(false);
   const [closedConfirmed, setClosedConfirmed] = useState(false);
@@ -223,7 +227,7 @@ function SupportThreadSession({ id }: { id: string }) {
     }
   },[th.data,closePhase]);
   async function closeTicket(event:MouseEvent<HTMLButtonElement>){
-    if(closingRef.current||sendingRef.current||closedRef.current||!current()||busy||th.error||text.trim()||closeBlocked)return;
+    if(closingRef.current||sendingRef.current||closedRef.current||!current()||busy||th.error||text.trim()||pendingRef.current||closeBlocked)return;
     rememberCloseFocus(event);
     closingRef.current=true;setClosePhase('posting');setCloseNote('');
     try{
@@ -287,6 +291,35 @@ function SupportThreadSession({ id }: { id: string }) {
   </div></main>;
   const t = th.data;
   const isOpen = t.status === 'open' && !closedConfirmed;
+  async function sendMessage(retry=false){
+    if(sendingRef.current||closingRef.current||!current()||busy||closeBlocked)return;
+    let pending=pendingRef.current;
+    if(retry){
+      if(!pending||t.messageRequestKeys!==true)return;
+    }else{
+      if(pending||!isOpen||closedRef.current||!text.trim()||text.length>2000)return;
+      if(t.messageRequestKeys===true){
+        try{pending=beginSupportMessage(text,()=>crypto.randomUUID());}
+        catch{setMessageNote('Не удалось создать защищённый ключ отправки. Сообщение не отправлено.');return;}
+        pendingRef.current=pending;setPendingMessage(pending);
+      }
+    }
+    const submitted=pending?.body??text;
+    sendingRef.current=true;setMessageNote('');
+    try{
+      const posted=await run(()=>post('/api/support/'+encodeURIComponent(id)+'/messages',pending??{body:submitted}),null);
+      if(!current())return;
+      if(pending&&!confirmsSupportMessage(posted,id,pending)){
+        setMessageNote('Отправка не подтверждена. Повторите проверку тем же ключом; новое сообщение не создаётся при подтверждённом повторе.');
+        void th.reload();return;
+      }
+      if(posted){
+        pendingRef.current=null;setPendingMessage(null);
+        setText(draft=>draft===submitted?'':draft);
+        followLatest.current=true;void th.reload();
+      }
+    }finally{sendingRef.current=false;}
+  }
   const courierDelivery=t.delivery?.id&&mode==='courier'&&me?.roles.includes('courier')&&!staff?t.delivery.id:null;
   return (
     <main className="support-thread">
@@ -330,29 +363,16 @@ function SupportThreadSession({ id }: { id: string }) {
         </div>
         {unreadBelow && <button type="button" className="btn ghost small" onClick={scrollLatest}>Новые сообщения — к последнему</button>}
         {isOpen && (
-          <form className="compose" onSubmit={async (e) => {
-            e.preventDefault();
-            if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || closeBlocked || !text.trim() || text.length > 2000) return;
-            sendingRef.current = true;
-            const submitted = text;
-            try {
-              const posted = await run(() => post(`/api/support/${id}/messages`, { body: submitted }), null);
-              if (posted && current()) {
-                setText(draft => draft === submitted ? '' : draft);
-                followLatest.current = true;
-                void th.reload();
-              }
-              // On an uncertain timeout the original draft remains visible;
-              // never auto-POST the same message a second time.
-            } finally { sendingRef.current = false; }
-          }}>
-            <input className="field" aria-label="Сообщение поддержке" aria-describedby="support-message-limit" placeholder="Сообщение" maxLength={2000} disabled={closeBlocked} value={text} onChange={(e) => setText(e.target.value)} />
-            <button type="submit" className="btn small" aria-label="Отправить сообщение" disabled={busy || closeBlocked || !text.trim() || text.length > 2000}>➤</button>
+          <form className="compose" onSubmit={e=>{e.preventDefault();void sendMessage();}}>
+            <input className="field" aria-label="Сообщение поддержке" aria-describedby="support-message-limit" placeholder="Сообщение" maxLength={2000} disabled={closeBlocked||!!pendingMessage} value={text} onChange={(e) => setText(e.target.value)} />
+            <button type="submit" className="btn small" aria-label="Отправить сообщение" disabled={busy || closeBlocked || !!pendingMessage || !text.trim() || text.length > 2000}>➤</button>
           </form>
         )}
         {isOpen && <span id="support-message-limit" className="note">{text.length} / 2000 символов</span>}
         {busy && sendingRef.current && <span role="status" className="note">Отправляем сообщение…</span>}
-        {!isOpen && text && <div className="stack"><p role="status">Обращение закрыто. Неотправленный текст можно скопировать для нового обращения.</p><textarea className="field" aria-label="Неотправленный черновик" readOnly value={text}/></div>}
+        {messageNote&&<p role="status" className="note">{messageNote}</p>}
+        {pendingMessage&&!busy&&<button type="button" className="btn ghost small" disabled={closeBlocked||t.messageRequestKeys!==true} onClick={()=>void sendMessage(true)}>Повторить проверку отправки</button>}
+        {!isOpen && text && <div className="stack"><p role="status">{pendingMessage?'Обращение закрыто. Результат отправки ещё не подтверждён.':'Обращение закрыто. Неотправленный текст можно скопировать для нового обращения.'}</p><textarea className="field" aria-label="Неотправленный черновик" readOnly value={text}/></div>}
       </div>
       {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
         <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && isOpen && !closeBlocked}/>}
@@ -363,7 +383,7 @@ function SupportThreadSession({ id }: { id: string }) {
         aria-disabled={closePhase==='checking'||undefined} onClick={e=>void verifyClose(e)}>Проверить состояние обращения</button>}
       {closePhase==='checking'&&<p role="status">Проверяем состояние обращения…</p>}
       {isOpen && <button type="button" ref={closeTrigger} className="btn ghost"
-        aria-disabled={closePhase==='posting'||undefined} disabled={closePhase==='verify'||closePhase==='checking'||busy||!!th.error||!!text.trim()}
+        aria-disabled={closePhase==='posting'||undefined} disabled={closePhase==='verify'||closePhase==='checking'||busy||!!th.error||!!text.trim()||!!pendingMessage}
         onClick={e=>void closeTicket(e)}>
         {closePhase==='posting'?'Закрываем…':staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}
       </button>}
