@@ -735,7 +735,7 @@ export function createApp(d: Deps) {
       return support.openTechnicalReport(c.user,c.body);
     });
   }
-  r.get('/api/support/create-capability', true, () => ({standaloneCreateKeys:d.db.driver==='pg'}));
+  r.get('/api/support/create-capability', true, () => ({standaloneCreateKeys:d.db.driver==='pg',deliveryCreateKeys:d.db.driver==='pg'}));
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
