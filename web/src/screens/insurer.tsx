@@ -557,7 +557,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
           <button type="button" className="btn ghost small" onClick={inspections.reload}>Обновить</button>
         </div>
         {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
-        <ServiceQueueSearch key={accessScope+':inspection-search:'+inspectionSearchReset} partnerFocus label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
+        <ServiceQueueSearch key={accessScope+':inspection-search:'+inspectionSearchReset} partnerFocus normalizeInspectionPlate label="Найти техосмотр" value={currentDraft?inspectionSearch:''}
           onSearch={value=>{setInspectionSearch(value);setInspectionPage(1);}}/>
         <PartnerQueueNavigation label="Страницы техосмотров" page={inspectionPage} pages={inspectionQueue?inspectionPages:null}
           total={inspectionQueue?inspectionCount:null} status={inspectionPageFocus.status}
