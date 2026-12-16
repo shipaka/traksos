@@ -31,20 +31,27 @@ async function checkCabinetMenu(page, expectedLinks, { shopTab = true } = {}) {
     throw Error('Android bottom tabs must not be overloaded by the closed parts catalog');
 }
 async function assertDashboardTheme(page, role) {
-  const result = await page.evaluate(() => {
+  const result = await page.evaluate(role => {
     const app = document.querySelector('.app');
-    const card = document.querySelector('.and19-panel') ?? document.querySelector('.and19-cover') ?? document.querySelector('.card') ?? document.querySelector('.client-dashboard .desktop-hero');
-    if (!app || !card) return null;
+    const client = role === 'client' ? app?.querySelector('.and19-workspace.and19-client') : null;
+    // The client workspace is usable while orders load or await owner approval.
+    // These states have no order panel, and its approved heading has no background.
+    const card = role === 'client' ? client?.querySelector('.and19-services > a[href="#/sos"]')
+      : document.querySelector('.and19-panel') ?? document.querySelector('.and19-cover') ?? document.querySelector('.card');
+    const heading = client?.querySelector(':scope > .and19-cover');
+    if (!app || !card || (role === 'client' && !heading)) return null;
     const css = getComputedStyle(app);
     return {
       theme: css.getPropertyValue('--accent').trim(),
       gradient: getComputedStyle(card).backgroundImage,
+      heading: heading ? getComputedStyle(heading).backgroundImage : null,
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
       widths: [document.documentElement.clientWidth, document.documentElement.scrollWidth],
       offenders: [...document.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > innerWidth + 2).slice(0, 6).map(e => [e.tagName, e.className, Math.round(e.getBoundingClientRect().right)]),
     };
-  });
-  if (!result || result.theme.toLowerCase() !== '#ff7627' || !result.gradient.includes('gradient') || result.overflow)
+  }, role);
+  if (!result || result.theme.toLowerCase() !== '#ff7627' || !result.gradient.includes('gradient') || result.overflow ||
+      (role === 'client' && result.heading !== 'none'))
     throw new Error('Dashboard theme regression (' + role + '): ' + JSON.stringify(result));
 }
 
