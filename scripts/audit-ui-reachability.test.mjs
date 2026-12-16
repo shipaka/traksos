@@ -50,3 +50,26 @@ test('inactive CSS must be explicitly pinned and cannot hide a reachable or chan
    write('web/src/candidate.css',css);write('web/src/main.tsx',"import './candidate.css';\n");check(1,/now reachable/);
  }finally{rmSync(root,{recursive:true,force:true});}
 });
+
+test('active shop import accepts only the approved existing dependency-free shared leaf',()=>{
+ const root=mkdtempSync(join(tmpdir(),'traksos-ui-shared-shop-'));
+ try{
+   mkdirSync(join(root,'web/src'),{recursive:true});
+   mkdirSync(join(root,'server/src/domain'),{recursive:true});
+   const write=(p,s)=>writeFileSync(join(root,p),s);
+   const name='server/src/domain/shopSearchTerms.ts';
+   const entry='web/src/main.tsx';
+   const main=(p)=>write(entry,`import { candidate } from '../../${p}';\nexport { candidate };\n`);
+   const check=(expected)=>{const r=spawnSync(process.execPath,[script,'--strict'],{cwd:root,encoding:'utf8'});assert.equal(r.status,expected,r.stdout+r.stderr);};
+   main(name);
+   check(1);
+   write(name,body);
+   check(0);
+   write(name,"export { candidate } from './other.ts';\n");
+   check(1);
+   const other='server/src/domain/other.ts';
+   write(other,body);
+   main(other);
+   check(1);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});

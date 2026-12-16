@@ -5,6 +5,9 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const src = resolve('web/src');
+// Reviewed leaf shared by the server catalog and the offline browser indexes.
+// No other server module is an approved frontend entry.
+const sharedLeaves = new Set([resolve('server/src/domain/shopSearchTerms.ts')]);
 const extensions = new Set(['.ts', '.tsx', '.css']);
 async function filesUnder(dir) {
   const children = await readdir(dir, { withFileTypes: true });
@@ -35,7 +38,14 @@ while (pending.length) {
       join(target, 'index.ts'), join(target, 'index.tsx')];
     const found = choices.find(candidate => all.has(candidate));
     if (found) pending.push(found);
-    else if (/\.(ts|tsx|css)$/.test(name)) missing.push(relative(src, path) + ' -> ' + name);
+    else if (/\.(ts|tsx|css)$/.test(name)) {
+      if (sharedLeaves.has(target)) {
+        const shared = await readFile(target, 'utf8').catch(() => null);
+        // Keep this an actual dependency-free leaf, not a way to hide server imports.
+        if (shared?.trim() && !/\bimport\s*(?:\(|['"])|\brequire\s*\(|\bfrom\s*['"]/.test(shared)) continue;
+      }
+      missing.push(relative(src, path) + ' -> ' + name);
+    }
   }
 }
 const unused = [...all].filter(path => !seen.has(path))
