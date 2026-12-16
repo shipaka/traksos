@@ -176,3 +176,19 @@ test('exact verified lamp designations do not turn part prefixes or DTCs into ma
  for(const value of ['4462.3431','4462.3431-0','А 24-2','A16 40F0E3','F19'])assert.equal(materialSearchMatches(value,card),false,value);
  assert.equal(materialSearchMatches('боковой габаритный',card),true);
 });
+
+test('MAZ lower BKA printed fuse, relay and stud labels are exact in either script',()=>{
+ const make=(key:string,label=key)=>({title:'МАЗ-5440С5/С9 · '+label+' · назначение',
+  system:'Электрооборудование кабины',source:'Документация производителя',
+  models:['5440С5'],vehicleMake:'МАЗ',catalogLiteralCode:key});
+ const rows=[make('K1','К1'),make('K11','К11'),make('K12','К12'),make('F11'),make('F12'),make('F19'),make('X19')];
+ const cases:readonly (readonly [string,string|null])[]=[
+  ['К1','K1'],['K1','K1'],['К 11','K11'],['K12','K12'],['Х19','X19'],['X 19','X19'],
+  ['F11','F11'],['F 12','F12'],['F1',null],['X1',null],['K01',null],['A16 40F0E3',null],
+ ];
+ for(const [terms,match] of cases){
+  assert.deepEqual(rows.filter(card=>materialSearchMatches(terms,card)).map(card=>card.catalogLiteralCode),match?[match]:[],terms);
+ }
+ assert.equal(materialSearchMatches('назначение',rows[0]),true);
+ assert.equal(materialSearchMatches('К1',{...rows[1],catalogLiteralCode:undefined}),true,'legacy title search is unchanged');
+});

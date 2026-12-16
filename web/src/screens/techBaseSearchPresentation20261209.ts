@@ -75,7 +75,14 @@ export function materialSearchMatches(query:string,material:{
  }
  // Printed codes are exact on catalog rows that explicitly declare one.
  // Do not change text search for legacy documents or diagnostic code matching.
- if(material.catalogLiteralCode){
+ if(material.catalogLiteralCode&&isMazCatalogMake(material.vehicleMake)){
+  const position=/^([fkкxх])\s*-?\s*([0-9]{1,3})$/.exec(normalized);
+  if(position){
+   const letter=position[1]==='к'?'K':position[1]==='х'?'X':position[1].toUpperCase();
+   return material.catalogLiteralCode===letter+position[2];
+  }
+ }
+ if(material.catalogLiteralCode&&!isMazCatalogMake(material.vehicleMake)){
   const literal=/^(?:(?<qualifier>(?:(?:volvo|вольво)\s+)?fh\s*(?:4|\(\s*4\s*\)))\s+)?([a-z]{1,2})\s*([0-9]{1,3})$/.exec(normalized);
   if(literal&&(literal.groups?.qualifier||literal[2]!=='fh')){
    if(literal.groups?.qualifier&&(!/^volvo$/i.test(material.vehicleMake??'')||

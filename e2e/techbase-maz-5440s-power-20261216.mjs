@@ -21,6 +21,7 @@ try{
  assert.equal(cards.filter(c=>c.materialParameters).length,6);
  assert.equal((await t.api('GET','/api/public/techbase/materials/maz-5440-s-power-x19/r1')).status,404);
  for(const c of found){
+  assert.equal(c.catalogLiteralCode,c.id.split('-').at(-1).toUpperCase());
   assert.equal(c.url,undefined);
   assert.equal(c.source,'Документация производителя');
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
@@ -55,6 +56,32 @@ try{
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
    const selected=w===390?cards:cards.filter(c=>/-(x19|x24|x23|k2|f12)$/.test(c.id));
    assert.equal(selected.length,w===390?12:5);
+   await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
+   const search=p.getByRole('region',{name:'Поиск технических материалов'});
+   await search.getByLabel('Марка техники').fill('МАЗ');
+   const model=search.getByLabel('Модель',{exact:true});
+   const q=search.getByLabel('Название, модель или система');
+   const positions=p.locator('a[href*="/material/maz-5440-s-power-"],a[href*="/material/maz-5440-s-lower-"]');
+   await model.fill(w===390?'5440С5-8580-031':'5440С9-570-031');
+   await p.getByRole('heading',{name:'Материалы',exact:true}).waitFor();
+   for(const [terms,id] of [
+    ['К1','power-k1'],['K1','power-k1'],['K 8','power-k8'],['к8','power-k8'],
+    ['К11','lower-k11'],['K11','lower-k11'],['К12','lower-k12'],
+    ['X19','power-x19'],['Х19','power-x19'],['Х 24','power-x24'],
+    ['F11','power-f11'],['F12','power-f12'],['F19','lower-f19'],
+    ['F1',null],['Х1',null],['K01',null],['A16 40F0E3',null],
+   ]){
+    await q.fill(terms);
+    if(id)await positions.first().waitFor({state:'attached'});
+    const found=await positions.evaluateAll(links=>links.map(a=>a.href.match(/maz-5440-s-([a-z0-9-]+)\/r1$/)?.[1]));
+    assert.deepEqual(found,id?[id]:[],terms);
+   }
+   await q.fill('X19');
+   await positions.first().waitFor({state:'attached'});
+   await model.fill('5440В9');
+   await p.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
+   assert.equal(await positions.count(),0,'wrong chassis does not inherit the same marking');
+   await q.clear();
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});

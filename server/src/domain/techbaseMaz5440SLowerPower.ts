@@ -22,6 +22,7 @@ export const MAZ_5440_S_LOWER_POWER:readonly TechDocument[]=points.map(([code,po
  return {id,title:'МАЗ-5440С5/С9 · '+shown+' · '+title,kind:'truck',audience:'master',vehicleMake:'МАЗ',models,componentMake:null,
   system:'Электрооборудование кабины',type:'wiring',language:'RU',access:'open',applicability:'model',source:'Документация производителя',reviewedOn:'2026-12-16',
   warning:'Только нижний БКА, совпадающий с рисунком 070500100 и маркировкой крышки. Не применять к верхнему БКА, В9 или К06. Перед осмотром соединений обесточьте машину по руководству.',
+  catalogLiteralCode:code,
   materialStructure:{version:'r1',block:{id:'maz-5440-s-lower-carrier',label:'Нижний БКА электрических систем'},
    component:{id,label:shown+' · '+title},coverage:{location:'confirmed',diagram:'physical',parameters:terminal?'confirmed':'unconfirmed'}},
   ...(terminal?{materialParameters:{version:'r1',rows:[{label:'Обозначение цепи по РЭ',value:terminal,unit:'клемма',
