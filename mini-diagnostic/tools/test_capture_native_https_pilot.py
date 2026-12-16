@@ -210,7 +210,8 @@ class NativePilotEvidence(unittest.TestCase):
 
     def test_field_does_not_send_back_when_ime_is_closed(self):
         for on in (False,True):
-            t=root(pilot.PACKAGE,pilot.READER)
+            t=self.form("model")
+            pilot.visible_editor_node(t,"Модель из ТехБазы").set("text","")
             dump="mInputShown=true" if on else "mInputShown=false mShowRequested=true"
             with self.subTest(on=on),patch.object(pilot,"locate",return_value=(35,46)), \
                  patch.object(pilot,"guarded_reader_edit",return_value=t) as edit, \
@@ -318,8 +319,34 @@ class NativePilotEvidence(unittest.TestCase):
             self.assertTrue(row["editors"]["ecu"]["focused"])
             self.assertFalse(row["editors"]["model"]["focused"])
 
+    def test_repeated_edit_clears_previous_ecu_before_typing(self):
+        label="ЭБУ, например A16"
+        before=self.form("ecu"); empty=self.form("ecu"); after=self.form("ecu")
+        pilot.visible_editor_node(empty,label).set("text","")
+        pilot.visible_editor_node(after,label).set("text","A99")
+        with (patch.object(pilot,"locate",return_value=(35,46)),
+              patch.object(pilot,"guarded_reader_edit",side_effect=[before,empty,after]) as guard,
+              patch.object(pilot,"adb",return_value=b"mInputShown=false") as adb,
+              patch.object(pilot,"wait_for",return_value=(after,b""))):
+            pilot.field("A99",label)
+            self.assertEqual([x.args for x in adb.call_args_list][:4],[
+                ("shell","input","tap","35","46"),("shell","input","keyevent","KEYCODE_MOVE_END"),
+                ("shell","input","keyevent","KEYCODE_DEL","KEYCODE_DEL","KEYCODE_DEL"),
+                ("shell","input","text","A99")])
+            self.assertEqual([x.args for x in guard.call_args_list],[(label,),(label,""),(label,"A99")])
+
+    def test_unconfirmed_clear_never_types_into_existing_or_wrong_editor(self):
+        label="ЭБУ, например A16"
+        with (patch.object(pilot,"locate",return_value=(35,46)),
+              patch.object(pilot,"guarded_reader_edit",side_effect=[self.form("ecu"),RuntimeError]),
+              patch.object(pilot,"adb") as adb):
+            with self.assertRaises(RuntimeError):
+                pilot.field("A99",label)
+            self.assertFalse(any("text" in x.args for x in adb.call_args_list))
+
     def test_recovery_uses_one_tab_and_checks_focus_before_typing(self):
         source=self.form("model"); target=self.form("ecu")
+        pilot.visible_editor_node(target,"ЭБУ, например A16").set("text","")
         with (patch.object(pilot,"locate",return_value=(35,46)),
               patch.object(pilot,"guarded_reader_edit",side_effect=[RuntimeError,target,target]) as guard,
               patch.object(pilot,"hierarchy",return_value=(source,b"")),
@@ -450,3 +477,34 @@ class NativePilotOffline(unittest.TestCase):
             self.assertFalse((Path(temp)/"offline-network-probe.json").exists())
             reveal.assert_not_called()
             self.assertEqual(adb.call_args.args[-1],"disable")
+
+
+class NativeFaultAction(unittest.TestCase):
+    def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true",cls="android.widget.Button"):
+        return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'
+            f'<node package="{pilot.PACKAGE}" class="{cls}" enabled="{enabled}" clickable="{clickable}" bounds="[48,1305][960,1450]">'
+            f'<node package="{pilot.PACKAGE}" class="android.widget.TextView" enabled="true" bounds="[318,1347][762,1407]" text="Загрузить из ТехБазы"/>'
+            '</node></node></hierarchy>')
+
+    def test_exact_cta_rejects_live_label_on_disabled_or_foreign_button(self):
+        for tree in (self.tree(clickable="false"),self.tree(enabled="false"),self.tree(tag="other")):
+            self.assertIsNone(pilot.live_fault_action(tree))
+        self.assertEqual(pilot.live_fault_action(self.tree()),(504,1377))
+
+    def test_compose_generic_clickable_view_is_valid_but_text_or_switch_is_not(self):
+        self.assertEqual(pilot.live_fault_action(self.tree(cls="android.view.View")),(504,1377))
+        self.assertIsNone(pilot.live_fault_action(self.tree(cls="android.view.View",clickable="false")))
+        self.assertIsNone(pilot.live_fault_action(self.tree(cls="android.widget.Switch")))
+
+    def test_waits_until_two_stable_enabled_hierarchies_before_one_tap(self):
+        off=self.tree(clickable="false")
+        on=self.tree()
+        with patch.object(pilot,"reveal_reader"), patch.object(pilot,"hierarchy",side_effect=[(off,b""),(on,b""),ET.ParseError(),(on,b""),(on,b"")]),              patch.object(pilot.time,"sleep"), patch.object(pilot,"adb") as adb:
+            pilot.tap_live_fault_action()
+        adb.assert_called_once_with("shell","input","tap","504","1377")
+
+    def test_never_taps_when_android_keeps_the_action_offline(self):
+        with patch.object(pilot,"reveal_reader"), patch.object(pilot,"hierarchy",return_value=(self.tree(clickable="false"),b"")),              patch.object(pilot.time,"sleep"), patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"no material request"):
+                pilot.tap_live_fault_action(attempts=3)
+        adb.assert_not_called()

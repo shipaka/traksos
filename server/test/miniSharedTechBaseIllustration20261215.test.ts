@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Router,type Ctx} from '../src/http/router.ts';
 import {registerMiniSubscriptions} from '../src/services/miniSubscriptions.ts';
-import {parseMiniTechBaseIllustrations,readMiniTechBaseIllustration} from '../src/domain/miniSharedTechBaseIllustration.ts';
+import {parseMiniTechBaseIllustrations,readMiniTechBaseIllustration,MINI_ILLUSTRATION_MAX_KEYS,MINI_ILLUSTRATION_MAX_BYTES} from '../src/domain/miniSharedTechBaseIllustration.ts';
 import type {Db} from '../src/db/index.ts';
 
 const sample='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330"><path d="M1 1h2"/></svg>';
@@ -15,11 +15,12 @@ test('generated graphic parser restricts exact revision, format and vectors',()=
  }
 });
 
-test('manifest accepts the supported 100 keyed illustrations and rejects overflow',()=>{
- const entries=Object.fromEntries(Array.from({length:100},(_,i)=>['r1:figure-'+i,[sample]]));
- assert.equal(Object.keys(parseMiniTechBaseIllustrations(JSON.stringify(entries))).length,100);
+test('manifest bounds exact keyed illustrations and actual UTF-8 bytes',()=>{
+ const entries=Object.fromEntries(Array.from({length:MINI_ILLUSTRATION_MAX_KEYS},(_,i)=>['r1:figure-'+i,[sample]]));
+ assert.equal(Object.keys(parseMiniTechBaseIllustrations(JSON.stringify(entries))).length,MINI_ILLUSTRATION_MAX_KEYS);
  assert.throws(()=>parseMiniTechBaseIllustrations(JSON.stringify({...entries,'r1:overflow':[sample]})),/Invalid illustration manifest/);
- assert.throws(()=>parseMiniTechBaseIllustrations(' '.repeat(1_500_001)),/Illustration manifest exceeds limit/);
+ assert.throws(()=>parseMiniTechBaseIllustrations(' '.repeat(MINI_ILLUSTRATION_MAX_BYTES+1)),/Illustration manifest exceeds limit/);
+ assert.throws(()=>parseMiniTechBaseIllustrations('я'.repeat(MINI_ILLUSTRATION_MAX_BYTES/2+1)),/Illustration manifest exceeds limit/);
 });
 
 test('three PowerShift and exact A16/A17 graphics require a valid master session and exact revision',
