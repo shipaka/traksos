@@ -5,6 +5,7 @@ import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '.
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
+import { canOpenHistoryAnalog, isHistoryAnalogOpen, toggleHistoryAnalog, type HistoryAnalogSelection } from '../shopHistoryAnalogSelection.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
@@ -412,7 +413,8 @@ function CustomerCourierReceipt({orderId,reload}:{orderId:string;reload:()=>void
 
 function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () => void; canOrder: boolean }) {
   const [cart, setCart] = useCart();
-  const [openAnalog, setOpenAnalog] = useState<string | null>(null);
+  const [openAnalog, setOpenAnalog] = useState<HistoryAnalogSelection>(null);
+  useEffect(() => { if (!canOrder) setOpenAnalog(null); }, [canOrder]);
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
   return (
     <div className="stack">
@@ -425,11 +427,11 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
           {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
           {o.items.map((i: any) => <div key={i.productId} className="stack" style={{ gap: 6 }}>
             <span className="note">{i.name}{i.article ? ` · ${i.article}` : ''} × {i.qty}</span>
-            {canOrder && o.status !== 'cancelled' && <div className="row" style={{ gap: 6 }}>
+            {canOpenHistoryAnalog(canOrder, o.status) && <div className="row" style={{ gap: 6 }}>
               <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'); }}>Повторить</button>
-              <button className="btn ghost small" aria-expanded={openAnalog === i.productId} onClick={() => setOpenAnalog(openAnalog === i.productId ? null : i.productId)}>Найти аналоги</button>
+              <button className="btn ghost small" aria-expanded={isHistoryAnalogOpen(openAnalog, o.id, i.productId)} onClick={() => setOpenAnalog(previous => toggleHistoryAnalog(previous, o.id, i.productId))}>Найти аналоги</button>
             </div>}
-            {openAnalog === i.productId && <HistoryAnalogs productId={i.productId} add={addItem} />}
+            {canOpenHistoryAnalog(canOrder, o.status) && isHistoryAnalogOpen(openAnalog, o.id, i.productId) && <HistoryAnalogs productId={i.productId} add={addItem} />}
           </div>)}
           {o.adminNote && <span>{o.adminNote}</span>}
           {o.delivery==='delivery' && o.canConfirmCourierReceipt &&
@@ -510,7 +512,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
         Повторить загрузку истории</button>}
     </div> : <>
       {history.data.items.length === 0 ? <div className="empty">{page>0?'На этой странице покупок больше нет. Вернитесь назад.':vehicleId ? 'Покупок по выбранной технике пока нет' : 'Покупок пока нет'}</div> :
-        <MyShopOrders orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
+        <MyShopOrders key={JSON.stringify([me?.id, vehicleId, page])} orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
       {(page > 0 || history.data.hasMore) && <div className="between">
         <button className="btn ghost small" disabled={page === 0} onClick={() => changePage(page-1)}>Назад</button>
         <span className="note">Страница {page + 1}</span>
@@ -528,7 +530,7 @@ export function ShopNoticeOrder({orderId}:{orderId:string}){
     <Back to="shop/history" label="История покупок"/>
     <h1>Заказ запчастей из уведомления</h1>
     {!order.data?<><Loading error={order.error}/>{order.error&&<button type="button" className="btn ghost small" onClick={order.reload}>Повторить загрузку заказа</button>}</>:
-      <MyShopOrders orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
+      <MyShopOrders key={orderId} orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
   </main>;
 }
 
