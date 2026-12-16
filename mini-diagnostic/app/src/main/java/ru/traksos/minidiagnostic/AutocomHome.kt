@@ -605,11 +605,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     LaunchedEffect(adapterKind) {
         if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
     }
-    fun cancelProbe(preserveRetry:Boolean=false) {
-        if(!preserveRetry)reconnect=MiniReconnectPolicy()
+    fun cancelProbe(reason:String="CANCELLED") {
+        reconnect=MiniReconnectPolicy()
         sppOpened=false
-        val saved=if(lastMode=="link")MiniSppSessionOwner.stop(context,"CANCELLED") else probe.stop(); journalRevision++; journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
-        lastReport = status + "\nПроверка отменена. Сокет закрыт."
+        val diagnostic=lastMode in listOf("j1939bench","j1939pilot")
+        val detail=if(diagnostic)"Диагностическая проверка прервана; завершение сеанса ЭБУ не подтверждено. Автоматического повтора нет." else "Проверка прервана."
+        val saved=if(lastMode=="link")MiniSppSessionOwner.stop(context,reason) else probe.stop(reason,detail)
+        journalRevision++; journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
+        lastReport = status + "\n"+detail+" Сокет закрыт."+(if(diagnostic)" На неподвижном автомобиле отсоедините адаптер." else "")
         status = lastReport
     }
     fun disconnectLink(reason: String = "USER_DISCONNECTED") {
@@ -622,14 +625,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         status="Bluetooth отключён"
         lastReport=status
     }
-    fun runProbe(mode: String, isRetry:Boolean=false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false) {
+    fun runProbe(mode: String, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen) return
+        val ownerPhase=MiniSppSessionOwner.state.value.phase
+        if(ownerPhase==MiniSppPhase.CONNECTING){status="Дождитесь переподключения Bluetooth или отмените его.";return}
+        if(ownerPhase==MiniSppPhase.CONNECTED&&!sppOpened){status="Связь с адаптером уже удерживается службой. Отключите её перед новой проверкой.";return}
         if (mode in listOf("j1939bench","j1939pilot") && (sppOpened || MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))) { status="Сначала отключите существующий Bluetooth-сеанс."; return }
         if (sppOpened && mode=="link") return
         if (sppOpened) disconnectLink("REPLACED")
         val device = selected ?: run { status = "Выберите сопряжённый Autocom."; return }
         if (!allowed()) { status = "Разрешите доступ к Bluetooth."; return }
-        if(!isRetry)reconnect=MiniReconnectPolicy()
+        reconnect=MiniReconnectPolicy()
         lastMode = mode
         lastReport = ""
         journalMessage = ""
@@ -638,7 +644,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         status = "Подключаемся к адаптеру…"
         benchState = benchState.begin()
         if(mode=="link"){
-            MiniSppSessionOwner.connect(context,device,reconnect.attempt)
+            MiniSppSessionOwner.connect(context,device)
             return
         }
         val token = benchState.epoch
@@ -668,6 +674,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             MiniSppPhase.CONNECTING -> {
                 savedAdapter=MiniAdapterKind.AUTOCOM
                 selected=s.device;busy=true;sppOpened=false;status=s.message
+                reconnect=MiniReconnectPolicy(s.retryAttempt,s.retryDueMs)
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
             }
             MiniSppPhase.CONNECTED -> {
@@ -684,8 +691,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
                 benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,s.message))
                 journalRevision++
-                reconnect=if(!s.message.startsWith("Не удалось начать локальный журнал"))
-                    MiniReconnectPolicy(attempt=s.retryAttempt).afterFailure(SystemClock.elapsedRealtime()) else MiniReconnectPolicy()
+                reconnect=MiniReconnectPolicy()
             }
             MiniSppPhase.IDLE -> if(s.generation>0L){
                 busy=false;sppOpened=false;reconnect=MiniReconnectPolicy()
@@ -700,11 +706,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             // The foreground service monitors the actual retained link, including
             // while this Activity is stopped. Only isolated probes are screen-owned.
             if(busy && lastMode!="link" && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN))cancelProbe()
-            if(benchState.adapter==MiniAdapterKind.AUTOCOM && !journalExporting && !journalClearConfirm && !manualPicker && !adapterPicker && !usbProbeOpen &&
-                reconnect.ready(SystemClock.elapsedRealtime(),bluetoothHealth,foreground,busy,selected!=null)){
-                reconnect=reconnect.begin()
-                runProbe("link",isRetry=true)
-            }
+            // The retained foreground service owns all no-command reconnect attempts.
+            // There is no second retry loop in the Activity.
             delay(1000)
         }
     }
@@ -732,8 +735,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(event==Lifecycle.Event.ON_STOP){
                 foreground=false
                 if(lastMode!="link"&&busy){
-                    cancelProbe()
-                    status="Проверка остановлена: приложение свёрнуто."
+                    cancelProbe("APP_BACKGROUND")
+                    status=if(lastMode in listOf("j1939bench","j1939pilot"))
+                        "Диагностический сеанс прерван при сворачивании. Сокет закрыт, завершение сеанса ЭБУ не подтверждено. На неподвижном автомобиле отсоедините адаптер; автоматического повтора не будет."
+                    else "Проверка остановлена: приложение свёрнуто. Повторите вручную."
                     lastReport=status
                 }
             }
@@ -838,7 +843,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             MiniConnectionBanner(connectionUi.clientView())
-            Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Bluetooth остаётся открытым при выборе автомобиля и переключении приложений. Отключите адаптер вручную, когда закончите.")
+            Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Связь с адаптером сохраняется при переключении приложений. При обрыве служба выполняет до трёх повторов Bluetooth без команд ЭБУ. Активная диагностика автоматически не возобновляется. Отключите адаптер вручную, когда закончите.")
             Text("Технические данные сохраняются в журнале и доступны для экспорта в истории.")
             if(adapterKind==MiniAdapterKind.AUTOCOM && selected!=null){
                 Text("Bluetooth-соединение не зависит от выбора автомобиля. Команды ЭБУ не отправляются.")

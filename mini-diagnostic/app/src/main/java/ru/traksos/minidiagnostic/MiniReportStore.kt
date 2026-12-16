@@ -7,10 +7,11 @@ import org.json.JSONObject
 // Only summaries of manual imports, not raw capture files or physical-device identifiers.
 class MiniReportStore(context:Context) {
     private val prefs=context.applicationContext.getSharedPreferences("mini_common_import_history_v1",Context.MODE_PRIVATE)
-    fun read():List<MiniRecordedReport> = runCatching{readStrict()}.getOrDefault(emptyList())
+    // Failure is not an empty history. Keep old bytes intact and expose an explicit recovery state.
+    fun read():Result<List<MiniRecordedReport>> = synchronized(lock){runCatching{readStrict()}}
     private fun readStrict():List<MiniRecordedReport> {
         val raw=prefs.getString("rows","[]").orEmpty()
-        require(raw.length<=1500000)
+        require(raw.length<=MAX_CHARS)
         return run {
             val a=JSONArray(raw)
             require(a.length()<=MiniReportHistory.LIMIT)
@@ -38,9 +39,12 @@ class MiniReportStore(context:Context) {
                 .put("outcome",r.outcome.name).put("details",d).put("truncated",r.truncated))
         }
         val raw=a.toString()
-        if(raw.length>1500000)return@synchronized false
+        if(raw.length>MAX_CHARS)return@synchronized false
         prefs.edit().putString("rows",raw).commit()
     }
-    fun clear(){synchronized(lock){prefs.edit().remove("rows").commit()}}
-    companion object{private val lock=Any()}
+    fun clear():Boolean=synchronized(lock){prefs.edit().remove("rows").commit()}
+    companion object{
+        private val lock=Any()
+        private const val MAX_CHARS=4_000_000
+    }
 }
