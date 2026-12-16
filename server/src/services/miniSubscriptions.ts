@@ -214,7 +214,7 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     return {accountId:sub.account_id,page:payload.page,hasMore:payload.hasMore,total:payload.total,
       records:payload.records.map(record=>({
         protocol:record.protocol,make:record.make,ecu:record.ecu,code:record.code,
-        title:record.title_ru??record.title_en,
+        title:(record.title_ru??record.title_en).replace(/\s+/gu,' ').trim().slice(0,500),
         materials:(record.relatedMaterials??[]).filter(m=>m.version==='r1'),
       }))};
   }));

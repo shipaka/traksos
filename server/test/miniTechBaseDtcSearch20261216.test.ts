@@ -41,6 +41,7 @@ test('real Mini and web routes share published PostgreSQL codes without protocol
   await put('J1939','A','84:2',2023);
   await put('J1939','B','84:9',2024);
   await put('OEM','C','84:2',2023);
+  await put('OBD2','','P0299',2023);
   await put('J1939','D','840:2',2023);
   await put('J1939','E','84:3',2023,'driver');
   await put('J1939','F','84:4',2023,'master',false);
@@ -55,6 +56,7 @@ test('real Mini and web routes share published PostgreSQL codes without protocol
   assert.equal(web.status,200);assert.deepEqual(J(web.body),J(spn.body));
   assert.deepEqual(J((await mini('spn=84&fmi=02')).body),['A']);
   assert.deepEqual(J((await mini('code=84:2')).body),['A','C']);
+  assert.deepEqual(J((await mini('code=P0299')).body),['']);
   assert.deepEqual(J((await mini('spn=84&'+qScope)).body),['A']);
   assert.deepEqual(J((await mini('spn=84&'+qScope.replace('2023','2022'))).body),[]);
   assert.doesNotMatch(JSON.stringify(spn.body),/https?:|permission_basis|private-source|candidate payload|source_license/);

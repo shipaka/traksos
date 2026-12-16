@@ -42,7 +42,8 @@ internal fun readMiniDtcResults(data:JSONObject):MiniDtcResults{
             require(Regex("[a-z0-9][a-z0-9-]{0,95}").matches(id)&&version=="r1")
             MiniDtcLink(id,version,m.text("label",350))
         }
-        MiniDtcCandidate(r.text("protocol",40),r.text("make",120),r.text("ecu",120),r.text("code",120),r.text("title",500),links)
+        MiniDtcCandidate(r.text("protocol",40),r.text("make",120),r.getString("ecu").also{require(it.length<=120&&it.none{ch->ch.isISOControl()})},
+            r.text("code",120),r.getString("title").trim().ifEmpty{"Расшифровка не указана"}.also{require(checkedText(it,500))},links)
     }
     return MiniDtcResults(rows,data.getBoolean("hasMore"),data.getInt("total").also{require(it>=rows.size)})
 }

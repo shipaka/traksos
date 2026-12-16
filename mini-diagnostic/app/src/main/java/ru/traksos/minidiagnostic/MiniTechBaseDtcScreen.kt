@@ -101,7 +101,7 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
                         found.items.forEach{item->
                             OutlinedCard(Modifier.fillMaxWidth()){
                                 Column(Modifier.padding(12.dp)){
-                                    Text(item.code+" · "+item.protocol+" · "+item.ecu,style=MaterialTheme.typography.titleMedium)
+                                    Text(item.code+" · "+item.protocol+" · "+item.ecu.ifBlank{"ЭБУ не указан"},style=MaterialTheme.typography.titleMedium)
                                     Text(item.make+" · "+item.title)
                                     if(item.links.isEmpty())Text("Подробная карта не привязана к этому запросу.",style=MaterialTheme.typography.bodySmall)
                                     item.links.forEach{link->
