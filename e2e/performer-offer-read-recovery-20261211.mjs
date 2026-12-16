@@ -140,9 +140,15 @@ try{
    phase='updated';ws.at(-1).close({code:1001,reason:'synthetic network reconnect'});
    await desk.getByText(/№6402/).first().waitFor({timeout:11000});
    assert.ok(reads>r1&&jobs>j1);assert.equal(await form.count(),1);
+   const readsBeforeEmpty=reads;
    phase='empty';ws.at(-1).close({code:1001,reason:'synthetic empty read'});
    if(mobile)await results.getByText(/Ничего не найдено/).waitFor({timeout:11000});
-   else await panel.getByText('Новых подходящих предложений пока нет.',{exact:true}).waitFor({timeout:11000});
+   else{
+     await panel.getByRole('status').filter({hasText:/^Новых предложений пока нет\.$/}).waitFor({timeout:11000});
+     await panel.getByRole('heading',{name:'Новые предложения · 0',exact:true}).waitFor();
+     assert.equal(await panel.getByText('По этим фильтрам предложений нет.',{exact:true}).count(),0);
+   }
+   assert.ok(reads>readsBeforeEmpty,'empty result must come from a fresh read');
    assert.equal(await form.count(),0);assert.equal(await retry.count(),0);
    // Stale historical tags cannot turn a closed job into a live dispute.
    assigned=[submitted,completed]; phase='empty';

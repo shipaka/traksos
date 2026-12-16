@@ -24,15 +24,23 @@ const login=async phone=>{
  const {token,user}=await api('POST','/api/auth/verify',{phone,code:devCode});
  return {phone,token,id:user.id};
 };
-function staffLink(page,space){return page.locator('a[href="#/'+space+'-staff"]:visible').first();}
 async function openFromMenu(page,space){
  await page.goto(base+'/#/menu',{waitUntil:'domcontentloaded'});
- let link=staffLink(page,space);
- await page.locator('header.top .account-menu>summary').waitFor({state:'visible'});
- if(!await link.isVisible()){
-   const menu=page.locator('header.top .account-menu>summary');
-   if(await menu.locator('..').getAttribute('open')===null)await menu.click();
- }
+ const account=page.locator('header.top .account-menu');
+ const menu=account.locator(':scope > summary');
+ await menu.waitFor({state:'visible'});
+ if(await account.getAttribute('open')===null)await menu.click();
+
+ // Wait for the scoped capability read to attach the real account-menu
+ // item. The web shell keeps it hidden until its own group is opened.
+ const selector='a[href="#/'+space+'-staff"]';
+ const link=account.locator(selector);
+ await link.waitFor({state:'attached'});
+ assert.equal(await link.count(),1,'one authorized staff shortcut in the account menu');
+ const group=account.locator('details.web-cabinet-menu-group').filter({has:page.locator(selector)});
+ assert.equal(await group.count(),1,'authorized staff shortcut belongs to one web menu disclosure');
+ if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+ await link.waitFor({state:'visible'});
  await link.click();
  await page.waitForURL(base+'/#/'+space+'-staff');
 }

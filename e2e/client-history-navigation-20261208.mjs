@@ -4,6 +4,20 @@ import { chromium } from 'playwright';
 import { config } from '../server/src/config.ts';
 import { issueSandboxTicket } from '../server/src/services/sandboxTickets.ts';
 
+async function openHistoryFromAccountMenu(page){
+  const account=page.locator('header.top .account-menu');
+  const menu=account.locator(':scope > summary');
+  await menu.waitFor({state:'visible'});
+  if(await account.getAttribute('open')===null)await menu.click();
+
+  const group=account.locator('details.web-cabinet-menu-group[data-group="history"]');
+  const link=group.locator('a[href="#/orders/history"]');
+  await link.waitFor({state:'attached'});
+  assert.equal(await link.count(),1,'one exact archive link in the account History group');
+  if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+  await link.waitFor({state:'visible'});
+  await link.click();
+}
 const base=process.env.SANDBOX_BROWSER_BASE_URL;
 const db=new URL(config.databaseUrl);
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base||'') ||
@@ -66,8 +80,7 @@ try{
           await active(routes[0]);
           await page.goto(base+'/#/',{waitUntil:'domcontentloaded'});
         }
-        await summary.click();
-        await page.locator('.account-menu nav a[href="#/orders/history"]').click();
+        await openHistoryFromAccountMenu(page);
         await active(routes[0]);
         for(const item of routes){
           await page.getByRole('tab',{name:item[1]}).click();

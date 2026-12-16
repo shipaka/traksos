@@ -394,6 +394,7 @@ jobs:
           node e2e/abit-m240-card-readback-20261214.mjs
           node e2e/techbase-dtc-page-keyboard-20261213.mjs
           node e2e/mini-garage-filter-20261213.mjs
+          node e2e/mini-received-readback-status-20261214.mjs
           node e2e/sto-directory-verification-location-20261213.mjs
           node e2e/technical-case-moderation-isolation-20261213.mjs
           node e2e/training-practice-courier-focus-20261213.mjs
