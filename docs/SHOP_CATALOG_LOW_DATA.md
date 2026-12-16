@@ -10,6 +10,8 @@
 ## Customer experience
 
 - Three navigation routes: part name/article/brand, visible categories, and (later, after license) VIN + assembly-level fitment.
+- Vocabulary and model context are independent: “перекидка” searches cable records, not sockets or assumed analogues. The same bounded vocabulary is used by storefront, reviewed references and downloaded search indexes. No price, availability or VIN fitment is inferred by a synonym.
+- A vehicle chosen through the garage supplies make, model and year to the helper. The VIN itself is not sent to chat or as a catalogue URL parameter. VIN-to-fitment lookup remains a separate server-side step requiring verified, licensed vehicle/part data.'"
 - Every purchase may optionally link to a vehicle registered in the customer's Garage; only its owner or assigned driver may link it.
 - Order line snapshots retain the part name/brand/article and the paid price; old orders remain readable even if the product is later hidden.
 - From history, repeat the purchased line or open **verified** catalog cross-references.

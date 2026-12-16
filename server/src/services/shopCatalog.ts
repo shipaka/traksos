@@ -1,5 +1,6 @@
 // Offline-friendly reference catalog for heavy trucks and trailers.
 // Records have no sale price. Bulk imports are never published automatically.
+import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -284,7 +285,8 @@ export class ShopCatalogService {
       params.push(category);
       filters.push(`category=$${params.length}`);
     }
-    const terms = query.trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 8);
+    const {terms,requiredCategory}=shopSearchPlan(query);
+    if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
     for (const term of terms) {
       params.push(term);
       const p = '$' + params.length;

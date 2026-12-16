@@ -196,6 +196,7 @@ jobs:
           node e2e/shop-offline-integrity-20261124.mjs
           # ShopCart/ShopHistory real React: fleet owner switch, stale selection, no automatic duplicate checkout.
           node e2e/shop-client-session-reliability-20261124.mjs
+          node e2e/shop-colloquial-garage-search-20261216.mjs
           # Real ProductForm: reject bad photos, decode only bounded media and revoke temporary blob URL.
           node e2e/shop-admin-photo-reliability-20261124.mjs
           # Actual DriverAir React UI: offline, A/B account boundary, delayed polls.
