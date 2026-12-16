@@ -184,4 +184,5 @@ if(existsSync(chromium.executablePath())){
   }
   console.log('TrakBot: browser motion state and stable launcher at 320px and 1440px');
  }finally{await browser.close();}
-}else console.log('TrakBot Chromium check skipped: no installed browser binary');
+}else if(process.env.REQUIRE_TRAKBOT_BROWSER==='1')throw new Error('Required TrakBot Chromium binary is missing');
+else console.log('TrakBot Chromium check skipped: no installed browser binary');
