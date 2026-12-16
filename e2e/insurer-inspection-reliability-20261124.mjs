@@ -237,7 +237,10 @@ try{
     'Unexpected inspection decision or previous user comment');
   await finish(patch,beforePatchB,'resolve',{status:'completed'},'PATCH');
   await wait(D,oldV2+2);
-  await finish(D,oldV2+1,'resolve',{...visit('same-case','INSPECT-B'),status:'completed'});
+  await finish(D,oldV2+1,'resolve',{...visit('same-case','INSPECT-B'),status:'completed',vin:'XTEST000000000001',year:2022,result_at:'2026-12-13T21:24:30Z',updated_at:'2026-12-14T08:00:00Z'});
+  await page.getByText('VIN: XTEST000000000001',{exact:true}).waitFor();
+  await page.getByText('Первое событие текущего результата в журнале TrakSOS: 2026-12-13T21:24:30Z. Это не дата выдачи диагностической карты.',{exact:true}).waitFor();
+  assertion(await page.getByText(/2026-12-14T08:00:00Z/).count()===0,'Updated date confused with result event');
   await page.getByText('Заявка завершена').waitFor();
   const nextDetail='/api/insurer/inspections/another-case';
   await page.evaluate(()=>window.__partnerSetRoute(['inspections','another-case']));
@@ -274,6 +277,16 @@ try{
       'Inspection queue comment or staff note escapes the narrow card: '+JSON.stringify(actual));
   }
   console.log('PASS: inspection queue wraps long customer and staff notes');
+  const inspectionSearch=page.getByRole('searchbox',{name:'Найти техосмотр'});
+  const platePath=V+encodeURIComponent('А123ВС78'), plateBefore=await n(platePath), plainBefore=await n(V);
+  await inspectionSearch.fill(' a 123 bc 78 ');
+  assertion(await n(platePath)===plateBefore&&await n(V)===plainBefore,'Typing triggered an inspection search');
+  await inspectionSearch.press('Enter');
+  await wait(platePath,plateBefore+1);
+  assertion(await inspectionSearch.inputValue()==='А123ВС78','Full inspection plate did not normalize');
+  await finish(platePath,plateBefore,'resolve',result([]));
+  await inspectionSearch.locator('xpath=ancestor::form').getByRole('button',{name:'Сбросить поиск'}).click();
+  await wait(V,plainBefore+1);await finish(V,plainBefore,'resolve',result([]));
   await page.getByRole('button',{name:'История техосмотров'}).click();
   const HV='/api/insurer/inspections/page?view=history&page=1&q=';
   await wait(HV,1);
