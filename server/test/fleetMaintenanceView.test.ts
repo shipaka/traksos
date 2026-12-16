@@ -39,3 +39,11 @@ test('reminder edits require explicit bounded intervals and disable with empty i
   for(const leadDays of [[0,7],[7,7],[367],['7'],[null],null])
     assert.throws(()=>decodeReminderDays({leadDays}));
 });
+
+test('maintenance response respects server civil date and PostgreSQL bigint limits',()=>{
+ const row={id:'9223372036854775807',kind:'maintenance',dueOn:'1900-01-01',source:'owner_confirmed'};
+ assert.deepEqual(decodeMaintenanceDates({items:[row]}),[row]);
+ assert.equal(decodeMaintenanceDates({items:[{...row,dueOn:'9999-12-24'}]})[0].dueOn,'9999-12-24');
+ for(const patch of [{id:'9223372036854775808'},{id:'9999999999999999999'},{dueOn:'1899-12-31'},{dueOn:'9999-12-25'}])
+   assert.throws(()=>decodeMaintenanceDates({items:[{...row,...patch}]}));
+});
