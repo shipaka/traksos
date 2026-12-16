@@ -111,6 +111,26 @@ try{
      const r=e.getBoundingClientRect(),s=e.querySelector('span').getBoundingClientRect();
      return {documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,link:r.width,right:r.right,textRight:s.right};
    });
+   if(geometry.documentWidth!==width){
+    const offenders=await p.evaluate(()=>{
+     const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+     const clippedBeforeRoot=e=>{
+      for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){
+       const box=n.getBoundingClientRect();
+       if(/^(auto|scroll|hidden|clip)$/.test(getComputedStyle(n).overflowX)&&box.right<=innerWidth+0.5)return true;
+      }
+      return false;
+     };
+     return [...document.body.querySelectorAll('*')].filter(visible)
+      .map(e=>({e,r:e.getBoundingClientRect()}))
+      .filter(({e,r})=>r.width>0&&r.right>innerWidth+0.5&&!clippedBeforeRoot(e))
+      .sort((a,b)=>b.r.right-a.r.right).slice(0,12)
+      .map(({e,r})=>({tag:e.tagName,classes:[...e.classList].slice(0,6),
+       parent:[...e.parentElement.classList].slice(0,6),
+       right:Math.round(r.right*100)/100,width:Math.round(r.width*100)/100}));
+    });
+    console.error('Dispatcher document overflow sources',JSON.stringify({geometry,offenders}));
+   }
    assert.equal(geometry.documentWidth,width,JSON.stringify(geometry));
    assert.ok(geometry.textRight<=geometry.right+1&&geometry.right<=width+1,JSON.stringify(geometry));
    if(out&&[568,1440].includes(width)){await learn.evaluate(e=>e.scrollIntoView({block:'center'}));await p.screenshot({path:out+'/'+width+'-history.jpg',quality:70});}
