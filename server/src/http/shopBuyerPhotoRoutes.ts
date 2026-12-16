@@ -30,6 +30,18 @@ async function receivedOrder(q:Queryable,user:AuthedCtx['user'],id:string){
  return o;
 }
 export function registerShopBuyerPhotoRoutes(r:Router,db:Db){
+ // Consent text is versioned; the client must show it before accepting.
+ r.get('/api/shop/photo-submission-consent',true,()=>({
+  version:'buyer-photo-v1',rewardEnabled:false,
+  text:'Добровольно разрешаю TrakSOS безвозмездно хранить, проверять, технически обрабатывать и публиковать мой снимок в каталоге товара. Подтверждаю, что фотография моя, не содержит персональных данных и не нарушает чужих прав. Разрешение не является условием покупки. Его можно отозвать в кабинете; TrakSOS удалит снимок из своей галереи. Уже сохранённые другими людьми копии могут остаться.',
+ }));
+ // Own submissions remain reachable for withdrawal even after order access
+ // changes. No other user's images, order details or author IDs are returned.
+ r.get('/api/shop/photo-submissions/mine',true,async(c:AuthedCtx)=>{
+  const cursor=c.query.get('after')?parse(uuid,c.query.get('after')):null;
+  const items=await db.query<{id:string}>(`select ${safeCols} from shop_gallery_submissions where author_id=$1 and ($2::uuid is null or id>$2::uuid) order by id limit 51`,[c.user.id,cursor]);
+  return {items:items.slice(0,50),next:items.length>50?items[49].id:null,rewardEnabled:false};
+ });
  r.get('/api/shop/orders/:id/products/:productId/photo-submissions',true,async(c:AuthedCtx)=>{
   const id=parse(uuid,c.params.id),productId=parse(uuid,c.params.productId);
   return db.tx(async q=>{
@@ -81,7 +93,7 @@ export function registerShopBuyerPhotoRoutes(r:Router,db:Db){
  r.get('/api/admin/shop/photo-submissions',['admin'],async(c:AuthedCtx)=>{
   const after=c.query.get('after');
   const cursor=after?parse(uuid,after):null;
-  const items=await db.query(`select s.id,s.revision,s.product_id as "productId",s.angle,s.width,s.height,s.state,
+  const items=await db.query<{id:string}>(`select s.id,s.revision,s.product_id as "productId",s.angle,s.width,s.height,s.state,
     s.created_at as "createdAt",p.name,p.brand,p.article from shop_gallery_submissions s join shop_products p on p.id=s.product_id
     where s.state='pending' and ($1::uuid is null or s.id>$1::uuid) order by s.id limit 51`,[cursor]);
   return {items:items.slice(0,50),next:items.length>50?items[49].id:null};
