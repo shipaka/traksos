@@ -46,6 +46,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   useEffect(()=>{if(make.trim())setFilterVehicle(true);},[kind,make,model,year]);
   const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
   const [data,setData]=useState<Result|null>(null);
+  const lastConfirmedPage=useRef<{query:string;page:number;group:string}|null>(null);
+  const [transientReadFailed,setTransientReadFailed]=useState(false);
   const [groupSnapshot,setGroupSnapshot]=useState<{query:string;groups:Group[];unfilteredTotal:number}|null>(null);
   const resultFocus=useRef<HTMLHeadingElement>(null), retryFocus=useRef<HTMLButtonElement>(null), groupFocus=useRef<HTMLSelectElement>(null);
   const pendingFocus=useRef<'result'|'group'|null>(null);
@@ -73,18 +75,27 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     setFilterVehicle(true);setScopeNotice('');
     setExtra({key:'',generation:'',variant:''});
     pendingFocus.current=null;pendingSubmit.current=null;pagingOrigin.current=null;setPageCarry(null);
-    setGroupSnapshot(null);setSearch(null);setData(null);setError('');setLoading(false);
+    lastConfirmedPage.current=null;setTransientReadFailed(false);setGroupSnapshot(null);setSearch(null);setData(null);setError('');setLoading(false);
   },[scopeRequest]);
   useEffect(()=>{
     if(!search)return;
     let active=true;
     const params=new URLSearchParams(search.query);params.set('page',String(search.page));if(search.group)params.set('group',search.group);
-    setLoading(true);setError('');setData(null);
+    setLoading(true);setError('');setData(null);setTransientReadFailed(false);
     get('/api/techbase/dtc?'+params.toString()).then((r:Result)=>{
       if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||!Number.isInteger(r.unfilteredTotal)||!Array.isArray(r.groups)||r.groups.some(g=>!g||typeof g.id!=='string'||(g.system!==null&&typeof g.system!=='string')||!Number.isInteger(g.count))||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
-      if(active){setData(r);setGroupSnapshot({query:search.query,groups:r.groups,unfilteredTotal:r.unfilteredTotal});}
+      if(active){
+        setData(r);
+        setGroupSnapshot({query:search.query,groups:r.groups,unfilteredTotal:r.unfilteredTotal});
+        if(r.page===search.page&&(r.page===1||r.records.length>0))
+          lastConfirmedPage.current={query:search.query,page:r.page,group:search.group};
+      }
     }).catch(cause=>{if(active){
-      if(!(cause instanceof ApiError&&cause.status>=500&&cause.status<=599))setGroupSnapshot(null);
+      const serverFailure=cause instanceof ApiError&&cause.status>=500&&cause.status<=599;
+      const connectionFailure=cause instanceof ApiError&&cause.status===0&&cause.code==='network';
+      setTransientReadFailed(serverFailure||connectionFailure);
+      if(!serverFailure)setGroupSnapshot(null);
+      if(!serverFailure&&!connectionFailure)lastConfirmedPage.current=null;
       setError('Не удалось получить расшифровки. Повторите поиск.');
     }})
       .finally(()=>{if(active)setLoading(false);});
@@ -154,6 +165,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function submit(origin:HTMLElement|null){
     pendingFocus.current=null;pendingSubmit.current=origin;pagingOrigin.current=null;setPageCarry(null);
     setGroupSnapshot(null);setData(null);setError('');setLoading(true);
+    lastConfirmedPage.current=null;setTransientReadFailed(false);
     setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
   function prepare(target:'result'|'group'){
@@ -181,6 +193,14 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   }
   function selectGroup(group:string){prepare('group');setSearch(old=>old?{...old,group,page:1}:null);}
   function retry(){prepare('result');setSearch(old=>old?{...old,attempt:old.attempt+1}:null);}
+  const confirmed=lastConfirmedPage.current;
+  const recovery=error&&!loading&&!dirty&&transientReadFailed&&search&&confirmed?.query===search.query&&
+    (confirmed.page!==search.page||confirmed.group!==search.group)?confirmed:null;
+  function recoverConfirmedPage(){
+    if(!recovery)return;
+    prepare('result');
+    setSearch(old=>old?{...old,page:recovery.page,group:recovery.group,attempt:old.attempt+1}:null);
+  }
   const selectedSystem=search?.group?data?.groups.find(g=>g.id===search.group)?.system:undefined;
   const pageOutOfRange=!!data&&data.page>1&&data.total>0&&!data.records.length;
   const pagination=!dirty?(data??pageCarry):null;
@@ -225,7 +245,11 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. {valid?'Нажмите «'+submitLabel+'», чтобы обновить результаты.':'Исправьте ввод, чтобы обновить результаты.'}</p>}
     <p className={loading&&!dirty&&!pageCarry?undefined:'techbase-code-announcement'} role="status" aria-atomic="true">{!dirty&&!pageCarry&&(loading?'Ищем в ТехБазе…':data?pageOutOfRange?'Результаты изменились, откройте первую страницу.':'Поиск завершён, результатов: '+data.total+'.':'')}</p>
-    {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" ref={retryFocus} className="btn ghost small" onClick={retry}>Повторить поиск</button></div>}
+    {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" ref={retryFocus} className="btn ghost small" onClick={retry}>Повторить поиск</button>
+      {recovery&&<button type="button" className="btn ghost small" onClick={recoverConfirmedPage}>{recovery.group===search?.group?'Перечитать предыдущую страницу '+recovery.page:'Перечитать страницу '+recovery.page+' с прежним фильтром'}</button>}
+      {transientReadFailed&&!loading&&search?.group&&<button type="button" className="btn ghost small" onClick={()=>selectGroup('')}>Снять фильтр блока</button>}
+      {recovery&&<p className="note">Предыдущая страница не показана. Кнопка заново запросит её с фильтром блока, который был у этой страницы.</p>}
+    </div>}
       {groupData&&(groupData.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
         <select ref={groupFocus} aria-busy={loading} className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
           <option value="">Все коды ({groupData.unfilteredTotal})</option>

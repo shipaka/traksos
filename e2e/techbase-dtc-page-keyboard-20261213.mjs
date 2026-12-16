@@ -39,6 +39,7 @@ async function run([width,height],audience){
       requested.push([code,pageNum,group]);
       if(release)await release.promise;
       if(outcome==='offline')return r.fulfill({status:503,json:{error:'Учебный сбой'}});
+      if(outcome==='denied')return r.fulfill({status:403,json:{error:'forbidden',message:'Учебный отказ доступа'}});
       const total=outcome==='zero-late'&&pageNum===2?0:outcome==='shrunk'?50:54;
       const n=Math.max(0,Math.min(50,total-(pageNum-1)*50));
       const records=Array.from({length:n},(_,i)=>({id:pageNum+'-'+i,revision:'QA',code,title_ru:'Учебная ошибка после проверки — '+(pageNum*100+i),make:'Scania',ecu:'EMS',protocol:'OEM',source_url:'https://example.invalid/manual',applicability:[]}));
@@ -117,6 +118,67 @@ async function run([width,height],audience){
   await retry.press('Enter');await checkVisibleFocus(heading(54));
   assert.deepEqual(requested.slice(-2),[['P0087',1,''],['P0087',1,'']]);
   console.log('PASS failure handoff and same-page retry',audience,width,height);
+
+  // The old page's cursor is available on a transient failure, never its records or counts.
+  mode='offline';
+  await next.press('Enter');
+  const revisit=button('Перечитать предыдущую страницу 1');
+  await revisit.waitFor();
+  assert.equal(await region.getByRole('article').count(),0);
+  await region.getByText('Предыдущая страница не показана.',{exact:false}).waitFor();
+  mode='hit';
+  await revisit.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+  assert.deepEqual(requested.slice(-2),[['P0087',2,''],['P0087',1,'']]);
+
+  // A failed block filter is not an "earlier page" of the failed selection:
+  // the previous confirmed cursor had no block restriction.
+  const blocks=region.getByRole('combobox',{name:'Система / электронный блок'});
+  const oldFilter=button('Перечитать страницу 1 с прежним фильтром');
+  const anyRecovery=region.getByRole('button',{name:/^(Перечитать|Снять фильтр блока)/});
+  mode='offline';
+  await blocks.selectOption('one');
+  await oldFilter.waitFor();
+  await button('Снять фильтр блока').waitFor();
+  assert.equal(await revisit.count(),0,'Group recovery must not use the page-only label');
+  assert.equal(await region.getByRole('article').count(),0);
+  assert.deepEqual(requested.at(-1),['P0087',1,'one']);
+  mode='hit';
+  await oldFilter.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+  assert.deepEqual(requested.at(-1),['P0087',1,'']);
+
+  // New criteria cannot borrow the previous query's cursor, even when its own read also fails.
+  mode='offline';
+  await blocks.selectOption('one');
+  await oldFilter.waitFor();
+  const beforeEdit=requested.length;
+  await code.fill('P0191');
+  await oldFilter.waitFor({state:'hidden'});
+  assert.equal(await anyRecovery.count(),0);
+  assert.equal(requested.length,beforeEdit,'Editing criteria must not silently issue a request');
+  await search.press('Enter');
+  await retry.waitFor();
+  assert.deepEqual(requested.at(-1),['P0191',1,'']);
+  assert.equal(await anyRecovery.count(),0,'A failed fresh query cannot recover another query');
+  mode='hit';
+  await code.fill('P0087');
+  await search.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+
+  // An access denial is not transient and exposes neither prior cursor nor filter bypass.
+  mode='denied';
+  await blocks.selectOption('one');
+  await retry.waitFor();
+  assert.deepEqual(requested.at(-1),['P0087',1,'one']);
+  assert.equal(await anyRecovery.count(),0,'No prior search controls on an access denial');
+  assert.equal(await blocks.count(),0,'Do not expose cached group choices after access denial');
+  assert.equal(await region.getByRole('article').count(),0);
+  mode='hit';
+  await search.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+  assert.deepEqual(requested.at(-1),['P0087',1,'']);
+  console.log('PASS group-specific recovery, fresh criteria isolation, and access denial',audience,width,height);
 
   await next.press('Enter');await region.getByText('Страница 2',{exact:true}).waitFor();
   await checkVisibleFocus(heading(54));
