@@ -108,7 +108,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function queryParams(){
     const p=new URLSearchParams({audience});
     if(hasCode){
-      if(isSpn){p.set('spn',String(Number(spn)));if(validFmi)p.set('fmi',String(Number(fmi)));}
+      if(isSpn&&exactPair){p.set('code',exactPair);p.set('protocol','J1939');}
+      else if(isSpn)p.set('spn',String(Number(spn)));
       else p.set('code',code.trim());
     }
     if(fixedOrderVehicle||filterVehicle){
@@ -228,10 +229,10 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       const origin=document.activeElement;
       submit(!pointer&&origin instanceof HTMLElement&&e.currentTarget.contains(origin)?origin:null);
     }}>
-      <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN/FMI · J1939</option></select></label>
-      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" ref={queryFocus} maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" ref={queryFocus} inputMode="numeric" aria-invalid={pairStarted&&!validSpn} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>{fixedOrderVehicle?'FMI':'FMI (необязательно)'}</b><input className="field" inputMode="numeric" aria-invalid={pairStarted&&(fixedOrderVehicle||fmi!=='')&&!validFmi} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
+      <label className="stack"><b>Формат поиска кода</b><select className="field" value={codeMode} onChange={e=>setCodeMode(e.target.value as 'exact'|'spn')}><option value="exact">Точный код производителя</option><option value="spn">SPN:FMI — два поля</option></select></label>
+      {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" ref={queryFocus} maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" ref={queryFocus} inputMode="numeric" aria-invalid={pairStarted&&!validSpn} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" aria-invalid={pairStarted&&(fixedOrderVehicle||fmi!=='')&&!validFmi} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
         {malformedPair?'SPN: 0–524287; FMI: 0–31'+(fixedOrderVehicle?' (обязателен для заявки)':' (если указан)')+'. Запрос не отправлен.'
-          :exactPair?'Ищем J1939: '+exactPair+'.'
+          :exactPair?'Точный код: '+exactPair+' (J1939). Проверьте ЭБУ.'
           :hasCode?'Ищем варианты J1939 с этим SPN. Чтобы сузить список, укажите FMI.'
           :fixedOrderVehicle?'Для поиска по заявке введите SPN и FMI.'
           :filterVehicle?'Введите SPN или оставьте оба поля пустыми для списка кодов модели.'

@@ -116,7 +116,8 @@ try{
    await fmi.fill('02');
    await find.click();
    await dtc.getByRole('heading',{name:'Найдено: 1',exact:true}).waitFor();
-   assert.equal(lastSearch().get('fmi'),'2');
+   assert.equal(lastSearch().get('code'),'84:2');
+   assert.equal(lastSearch().get('protocol'),'J1939');
    assert.equal(lastSearch().has('group'),false);
    await dtc.getByRole('checkbox',{name:'Поиск по модели техники'}).check();
    await dtc.getByRole('combobox',{name:'Марка',exact:true}).fill('Ford Trucks');
@@ -135,6 +136,7 @@ try{
    await dtc.getByRole('heading',{name:'Найдено: 2',exact:true}).waitFor();
    assert.equal(lastSearch().get('code'),'84:2');
    assert.equal(lastSearch().has('spn'),false);
+   assert.equal(lastSearch().has('protocol'),false);
    assert.equal(await dtc.getByText('OEM · QA-FORD · QA-C',{exact:true}).count(),1);
    assert.equal(await dtc.locator('a[href^="https://example.invalid"]').count(),0);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
