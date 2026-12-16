@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,ok} from './helpers.ts';
 import {ReservationAgreement} from '../src/services/reservationAgreement.ts';
-import {IncomingMessage} from 'node:http';
-import {Socket} from 'node:net';
-import {Router,type AuthedCtx} from '../src/http/router.ts';
-import {registerPlannedVisitNegotiationRoutes} from '../src/http/plannedVisitNegotiationRoutes.ts';
+import {createServer,type Server} from 'node:http';
+import type {AddressInfo} from 'node:net';
+import {createApp} from '../src/app.ts';
+import {config} from '../src/config.ts';
 import type {Queryable} from '../src/db/index.ts';
 const root='/api/planned-visits/negotiations';
 const intents='/api/planned-visits/intents';
@@ -18,6 +18,8 @@ test('negotiations are absent by default',async()=>{
 });
 test('pilot keeps negotiation separate and the sandbox confirms exactly one slot without charging',async()=>{
   const t=await setup({plannedVisitPilotEnabled:true});
+  let labServer:Server|undefined;
+  const oldSandbox=config.sandboxInstance;
   try{
     const owner=await t.login('+79997812102'),driver=await t.login('+79997812103'),
       master=await t.login('+79997812104','master'),other=await t.login('+79997812105','master');
@@ -334,9 +336,7 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     assert.deepEqual(await counts(),baseline);
     assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1",[proposed.id]))!.n,7);
 
-    // Real PG confirmation via the same router shape used only on the sandbox.
-    const sandboxRouter=new Router();
-    registerPlannedVisitNegotiationRoutes(sandboxRouter,t.db,t.app.orders,true,t.clock.now,t.app.settings,t.app.offers,true);
+    // Complete app HTTP path: preserve the default app as the non-sandbox control.
     const windows={startsAt:iso(48),endsAt:iso(51)};
     const third=ok(await t.api('POST',intents,{vehicleId:car,service:'electric',requestKey:'planned_neg_intent_003',...windows},driver.token));
     ok(await t.api('POST',intents+'/'+third.id+'/decision',{version:third.version,allow:true},owner.token));
@@ -349,34 +349,65 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     ok(await t.api('POST',base+'/scope/decision',{...rev,scopeId:sc.scopeId,accept:true},master.token));
     const pr=ok(await t.api('POST',base+'/price',{...rev,scopeId:sc.scopeId,callOut:price.proposal.amount.callOut,buffers:{prepMinutes:price.proposal.interval.prepMinutes,travelMinutes:price.proposal.interval.travelMinutes,afterMinutes:price.proposal.interval.afterMinutes}},master.token));
     ok(await t.api('POST',base+'/price/review',{...rev,priceId:pr.priceId},owner.token));
-    const lab=(path:string,payload:unknown)=>{
-      const req=new IncomingMessage(new Socket());
-      const matched=sandboxRouter.match('POST',base+path)!;
-      assert.deepEqual(matched.route.auth,['client']);
-      const ctx:AuthedCtx={req,params:matched.params,query:new URLSearchParams(),body:payload,
-        user:{id:owner.id,roles:['client'],phone:'+79997812102',name:null,status:'active',owner_id:null},
-        ip:'127.0.0.1',rawBody:JSON.stringify(payload),headers:req.headers};
-      return matched.route.handler(ctx) as Promise<any>;
+    assert.equal((await t.api('GET',base+'/sandbox-booking',undefined,owner.token)).status,404);
+    assert.equal((await t.api('POST',base+'/sandbox-confirm',{...rev,draftId:r.id},owner.token)).status,404);
+    config.sandboxInstance=true;
+    const labApp=createApp({db:t.db,sms:t.sms,push:t.push,payments:t.payments,now:t.clock.now});
+    let dropped=0;
+    labServer=createServer((req,res)=>{
+      if(req.headers['x-test-drop-response']==='1'&&req.method==='POST'&&req.url===base+'/sandbox-confirm'){
+        // Discard only the successful response. app.handle reaches res.end
+        // after the transaction resolves; errors must remain observable.
+        const end=res.end.bind(res);
+        res.end=((...args:any[])=>{
+          if(res.statusCode===200){dropped++;return res.destroy();}
+          return (end as (...args:any[])=>typeof res)(...args);
+        }) as typeof res.end;
+      }
+      void labApp.handle(req,res);
+    });
+    await new Promise<void>(resolve=>labServer!.listen(0,'127.0.0.1',resolve));
+    const host='http://127.0.0.1:'+(labServer.address() as AddressInfo).port;
+    const labApi=async(method:string,path:string,token:string,payload?:unknown,drop=false)=>{
+      const res=await fetch(host+base+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json',
+        ...(drop?{'x-test-drop-response':'1'}:{})},body:payload===undefined?undefined:JSON.stringify(payload)});
+      return {status:res.status,body:await res.json()};
     };
+    const lab=async(path:string,payload:unknown)=>ok(await labApi('POST',path,owner.token,payload));
+    const readBooking=(token=owner.token)=>labApi('GET','/sandbox-booking',token);
+    assert.deepEqual(ok(await readBooking()),{kind:'sandbox_planned_booking_readback',reservationId:r.id,booking:null});
+    assert.equal((await readBooking(other.token)).status,404);
+    assert.equal((await readBooking(driver.token)).status,403);
     const open=await lab('/sandbox-checkout-draft',{...rev,priceId:pr.priceId,requestKey:'sandbox_checkout_003'});
     const confirm={...rev,draftId:open.draftId};
-    assert.equal((await t.api('POST',base+'/sandbox-confirm',confirm,owner.token)).status,404);
     await assert.rejects(svc.confirmPlannedSandbox(other,r.id,2,open.draftId,t.app.settings,t.app.offers,t.app.orders),{status:403});
     const oldDraft=await lab('/sandbox-checkout-draft',{...rev,priceId:pr.priceId,requestKey:'sandbox_checkout_004'});
     const occupied=await t.db.one<{id:string}>(`insert into performer_time_reservations
       (performer_id,client_id,starts_at,ends_at,status,decided_by,decision_at)
       values($1,$2,$3,$4,'confirmed',$2,$5) returning id`,[master.id,owner.id,pr.proposal.interval.startsAt,pr.proposal.interval.endsAt,t.clock.now()]);
-    await assert.rejects(lab('/sandbox-confirm',confirm),{status:409});
+    assert.equal((await labApi('POST','/sandbox-confirm',owner.token,confirm)).status,409);
     assert.deepEqual(await counts(),baseline);
     await t.db.query("update performer_time_reservations set status='cancelled',cancelled_at=$2,cancellation_reason='Тест: освободить время' where id=$1",[occupied!.id,t.clock.now()]);
+    await assert.rejects(labApi('POST','/sandbox-confirm',owner.token,confirm,true),TypeError);
+    assert.equal(dropped,1);
+    // No second confirmation is needed to recover the committed original ID.
+    const committed=ok(await readBooking());
     const [one,two]=await Promise.all([lab('/sandbox-confirm',confirm),lab('/sandbox-confirm',confirm)]);
     assert.deepEqual(one,two);
+    assert.deepEqual(committed,{kind:'sandbox_planned_booking_readback',reservationId:r.id,
+      booking:{orderId:one.orderId,status:'scheduled',...windows}});
+    assert.deepEqual(ok(await readBooking(master.token)),committed);
+    assert.equal((await readBooking(other.token)).status,404);
     assert.deepEqual(one,{kind:'sandbox_planned_booking',orderId:one.orderId,reservationId:r.id,version:3,
       ...windows,bookingConfirmed:true,orderCreated:true,sandbox:true,paymentCreated:false,dispatchStarted:false});
-    await assert.rejects(lab('/sandbox-confirm',{...rev,draftId:oldDraft.draftId}),{status:409});
+    assert.equal((await labApi('POST','/sandbox-confirm',owner.token,{...rev,draftId:oldDraft.draftId})).status,409);
     assert.deepEqual(await counts(),[baseline[0]+1,baseline[1],baseline[2]]);
     assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),true);
     assert.equal((await t.db.one<{status:string}>('select status from orders where id=$1',[one.orderId]))!.status,'scheduled');
     assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1 and event_type='planned_sandbox_confirmed'",[r.id]))!.n,1);
-  }finally{await t.close();}
+  }finally{
+    config.sandboxInstance=oldSandbox;
+    if(labServer)await new Promise<void>(resolve=>labServer!.close(()=>resolve()));
+    await t.close();
+  }
 });

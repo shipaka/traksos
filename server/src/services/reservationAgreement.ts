@@ -573,6 +573,33 @@ export class ReservationAgreement {
     },true);
   }
 
+  /** Read the committed sandbox reservation without replaying confirmation.
+   * Keep the original negotiated times and order ID when its lifecycle advances. */
+  async readPlannedSandboxBooking(actor:Actor,id:string){
+    identifier(id);identifier(actor.id);
+    const row=await this.db.one<{id:string;order_id:string|null;status:string|null;work_starts_at:Date|string|null;work_ends_at:Date|string|null}>(
+      `select r.id,o.id as order_id,o.status,s.work_starts_at,s.work_ends_at
+       from performer_time_reservations r
+       join planned_order_intents i on i.id=r.planned_intent_id and i.owner_id=r.client_id
+       join vehicles v on v.id=i.vehicle_id and v.owner_id=r.client_id
+       join users a on a.id=$2 and a.status='active' and a.deleted_at is null
+       left join planned_order_schedules s on s.reservation_id=r.id and s.order_id=r.order_id
+         and exists(select 1 from performer_time_reservation_events e
+           where e.reservation_id=r.id and e.actor_id=r.client_id and e.event_type='planned_sandbox_confirmed'
+             and e.details->>'orderId'=r.order_id::text)
+       left join orders o on o.id=s.order_id and o.client_id=r.client_id
+         and o.performer_id=r.performer_id and o.vehicle_id=i.vehicle_id and not o.is_sos
+       where r.id=$1 and
+         ((r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles))) or
+          (r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
+            and p.kind in ('master','tow') and p.kind=any(a.roles))))`,[id,actor.id]);
+    if(!row)throw notFound('Запись не найдена');
+    const booking=row.order_id&&row.status&&row.work_starts_at&&row.work_ends_at?{
+      orderId:row.order_id,status:row.status,startsAt:new Date(row.work_starts_at).toISOString(),
+      endsAt:new Date(row.work_ends_at).toISOString()}:null;
+    return {kind:'sandbox_planned_booking_readback' as const,reservationId:id,booking};
+  }
+
   /** Creates a real scheduled row only on the isolated sandbox route.
    * Payment mode is required by the existing DB contract, but no payment
    * object, provider call, offer broadcast or dispatch is created. */

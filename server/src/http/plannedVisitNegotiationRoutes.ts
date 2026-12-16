@@ -134,6 +134,10 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
     return svc.plannedCheckoutReadiness(c.user,parse(id,c.params.id),parse(version,Number(revisions[0])),parse(id,prices[0]),settings,offers,orders);
   });
   if(sandboxBooking){
+    r.get(root+'/:id/sandbox-booking',parties,(c:AuthedCtx)=>{
+      if(Array.from(c.query.keys()).length)throw bad('bad_planned_query','Запись определяется по её номеру');
+      return svc.readPlannedSandboxBooking(c.user,parse(id,c.params.id));
+    });
     r.post(root+'/:id/sandbox-checkout-draft',['client'],(c:AuthedCtx)=>{
       const b=parse(sandboxPreparation,c.body);
       return svc.preparePlannedCheckoutDraft(c.user,parse(id,c.params.id),b.version,b.priceId,b.requestKey,settings,offers,orders);
