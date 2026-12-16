@@ -16,6 +16,7 @@ const bundle=await build({
     import {IntroInvitation,PlatformIntro} from './web/src/screens/platformIntro.tsx';
     import {ScenarioEncyclopedia,ScenarioLesson} from './web/src/screens/scenarioEncyclopedia.tsx';
     import {allowedScenario} from './web/src/screens/scenarioLibrary.ts';
+    import {Help} from './web/src/screens/help.tsx';
     window.__trainingContext=React.createContext(null);
     window.__recommended=(role,id,index)=>allowedScenario(role,id)?.steps[index].choices.find(x=>x.recommended)?.label;
     function App(){
@@ -28,13 +29,21 @@ const bundle=await build({
         value:{me,mode:current.mode}
       },current.page==='intro'
         ? <><IntroInvitation userId={me.id} mode={current.mode} roles={me.roles}/><PlatformIntro/></>
-        : <><ScenarioEncyclopedia/><ScenarioLesson id={current.caseId}/></>);
+        : current.page==='help'? <Help/> : <><ScenarioEncyclopedia/><ScenarioLesson id={current.caseId}/></>);
     }
     createRoot(document.getElementById('root')).render(<App/>);
   `,resolveDir:process.cwd(),sourcefile:'training-role-entry.tsx',loader:'tsx'},
   bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
   plugins:[{name:'isolate-ui-only',setup(b){
     b.onResolve({filter:/^\.\.\/ui\.tsx$/},args=>({path:args.path,namespace:'training-ui-stub'}));
+    b.onResolve({filter:/^(\.\/client\.tsx|\.\/economicsGuide\.tsx|\.\.\/api\.ts)$/},args=>{
+      if(args.importer.endsWith('/help.tsx'))return {path:args.path,namespace:'training-help-stub'};
+    });
+    b.onLoad({filter:/./,namespace:'training-help-stub'},args=>({resolveDir:process.cwd(),loader:'tsx',contents:args.path==='./client.tsx'
+      ?'export const usePrices=()=>({pricing:null});'
+      :args.path==='./economicsGuide.tsx'
+        ?'export function EconomicsGuide(){return <section aria-label="Учебные финансовые условия">Учебные финансовые условия</section>;}'
+        :'export const rub=()=>"";'}));
     b.onLoad({filter:/./,namespace:'training-ui-stub'},()=>({resolveDir:process.cwd(),contents:uiStub,loader:'tsx'}));
   }}],
 });
@@ -161,6 +170,36 @@ try{
   await page.getByText('Курс недоступен').waitFor();
   await page.locator('[aria-label^="Курсы пройдены: 0 из"]').waitFor();
 
+  // #432 / #834-10: the real Help search has an explicit local reset.
+  await change({page:'help',mode:'client',roles:['owner']});
+  const search=page.getByRole('searchbox',{name:'Поиск по справке и ситуациям'});
+  const clear=page.getByRole('button',{name:'Очистить поиск'});
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+    await page.setViewportSize({width,height});
+    await search.fill('zzzzqa432nomatchzzzz');
+    await page.getByText('В статьях и ситуациях совпадений нет.',{exact:false}).waitFor();
+    if(await page.locator('.scenario-course-card').count())throw Error('Unrelated situations in empty search');
+    if(await page.getByRole('region',{name:'Учебные финансовые условия'}).count())throw Error('Unrelated finance guide in empty search');
+    if(await page.getByText('История приглашений и баллов',{exact:true}).count())throw Error('Unrelated referral guide in empty search');
+    await clear.press('Enter');
+    await page.waitForFunction(()=>document.activeElement?.type==='search'&&document.activeElement.value==='');
+    await page.getByRole('region',{name:'Учебные финансовые условия'}).waitFor();
+    await page.locator('.scenario-course-card').first().waitFor();
+    if(await clear.count())throw Error('Reset still shown after clearing');
+    // Match a role-specific scenario; the combined empty hint must not lie.
+    await search.fill('Работа подтверждена, но оплата проверяется отдельно');
+    await page.getByRole('link',{name:/Работа подтверждена, но оплата проверяется отдельно/}).waitFor();
+    if(await page.getByText('В статьях и ситуациях совпадений нет.',{exact:false}).count())throw Error('False combined empty state');
+    await clear.click();
+    await page.waitForFunction(()=>document.activeElement?.type==='search'&&document.activeElement.value==='');
+  }
+  await change({mode:'service',roles:['service']});
+  await search.fill('Уведомление о проверке СТО');
+  await page.getByText('Уведомление о проверке СТО',{exact:true}).waitFor();
+  await page.getByText(/Старое уведомление не подтверждает текущий статус/).waitFor();
+  await change({mode:'client',roles:['owner']});
+  await page.getByText('В статьях и ситуациях совпадений нет.',{exact:false}).waitFor();
+  if(await page.getByText('Уведомление о проверке СТО',{exact:true}).count())throw Error('Station help leaked into owner role');
   if(errors.length)throw Error('Runtime error: '+errors.join('; '));
   if(requests.length)throw Error('Training triggered network: '+requests.join('; '));
   console.log('PASS: role/account training reset, courier practice, scoped case completion, and no real network');
