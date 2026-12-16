@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {chromium,devices} from 'playwright';
+const source=`
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {isPlannedVisitSandbox,PlannedVisitSandboxBooking} from './web/src/screens/plannedVisitSandboxBooking.tsx';
+const u=n=>'00000000-0000-4000-8000-00000000000'+n;
+const id=u(1),orderId=u(2),priceId=u(3),draftId=u(4);
+const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
+const row={id,version:2,startsAt,endsAt},price={priceId};
+let booking=null,calls=[],written=0,reads=0,failedRead=false;
+window.__stand={
+ get epoch(){return 0},get written(){return written},get reads(){return reads},calls,
+ get(path){
+  if(path!=='/api/planned-visits/negotiations/'+id+'/sandbox-booking')throw Error('wrong read');
+  reads++;
+  if(booking&& !failedRead){failedRead=true;throw Error('Нет связи');}
+  return {kind:'sandbox_planned_booking_readback',reservationId:id,booking};
+ },
+ post(path,body){
+  calls.push({path,body});
+  if(path.endsWith('/sandbox-checkout-draft'))return {kind:'planned_checkout_draft',reservationId:id,version:2,priceId,draftId,expiresAt:startsAt,bookingConfirmed:false,orderCreated:false};
+  if(!path.endsWith('/sandbox-confirm')||body.draftId!==draftId)throw Error('wrong write');
+  written++;
+  booking={orderId,status:'scheduled',startsAt,endsAt};
+  throw Error('HTTP response lost after commit');
+ }
+};
+const root=createRoot(document.getElementById('root'));
+root.render(isPlannedVisitSandbox()?<PlannedVisitSandboxBooking row={row} price={price} disabled={false}/>:<p>Обычный кабинет</p>);
+`;
+const bundle=await build({stdin:{sourcefile:'planned-sandbox-entry.tsx',loader:'tsx',resolveDir:process.cwd(),contents:source},
+  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'planned-sandbox-transport',setup(b){
+  b.onResolve({filter:/^\.\.\/api\.ts$/},()=>({path:'test-transport',namespace:'planned-test'}));
+  b.onLoad({filter:/.*/,namespace:'planned-test'},()=>({contents:'export const get=p=>Promise.resolve().then(()=>window.__stand.get(p)); export const post=(p,x)=>Promise.resolve().then(()=>window.__stand.post(p,x)); export const getSessionEpoch=()=>window.__stand.epoch;'}));
+}}]});
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
+try{
+ for(const [width,height,sandbox] of [[1440,900,true],[390,844,true],[390,844,false]]){
+  const c=await browser.newContext(width<500?{...devices['Pixel 7'],viewport:{width,height},serviceWorkers:'block'}:{viewport:{width,height}});
+  try{
+   if(sandbox)await c.addInitScript(()=>sessionStorage.setItem('traksos.sandboxMode','1'));
+   const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.route('https://planned-booking.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="root"></div>'}));
+   await p.goto('https://planned-booking.test/');await p.addScriptTag({content:bundle.outputFiles[0].text});
+   if(!sandbox){
+    await p.getByText('Обычный кабинет').waitFor();
+    assert.equal(await p.getByRole('button',{name:'Подготовить тестовый выезд'}).count(),0);
+    assert.deepEqual(await p.evaluate(()=>window.__stand.calls),[]);
+   }else{
+    const panel=p.getByRole('region',{name:'Учебное подтверждение выезда'});
+    await panel.getByRole('button',{name:'Подготовить тестовый выезд'}).click();
+    assert.equal(await p.evaluate(()=>window.__stand.written),0);
+    await panel.getByRole('button',{name:'Подтвердить тестовый выезд'}).click();
+    await panel.getByRole('alert').getByText('Нет связи',{exact:true}).waitFor();
+    assert.equal(await panel.getByRole('button',{name:'Подтвердить тестовый выезд'}).count(),0);
+    await panel.getByRole('button',{name:'Проверить статус записи'}).click();
+    await panel.getByRole('status').getByText(/Запланирован/).waitFor();
+    assert.equal(await panel.getByRole('link',{name:'Открыть подтверждённую заявку'}).getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
+    const counts=await p.evaluate(()=>({written:window.__stand.written,reads:window.__stand.reads,calls:window.__stand.calls}));
+    assert.equal(counts.written,1);assert.equal(counts.reads,2);assert.equal(counts.calls.length,2);
+   }
+   assert.deepEqual(errors,[]);
+   console.log('PASS planned visit booking UI',width,height,sandbox?'sandbox':'not exposed');
+  }finally{await c.close();}
+ }
+}finally{await browser.close();}

@@ -4,6 +4,7 @@ import {usePrivateRead} from './privateRead20261124.ts';
 import type {Negotiation} from './plannedVisitNegotiationValidation.ts';
 import type {Shared} from './plannedVisitScopeValidation.ts';
 import {checkPrice,checkPriceProposal,checkPriceReview,type Buffers,type Price} from './plannedVisitPriceValidation.ts';
+import {isPlannedVisitSandbox,PlannedVisitSandboxBooking} from './plannedVisitSandboxBooking.tsx';
 import {checkReadiness,readinessMessage} from './plannedVisitCheckoutValidation.ts';
 const root='/api/planned-visits/negotiations';
 const rub=(v:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(v/100);
@@ -93,9 +94,10 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
     mins.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1440)&&buffers.prepMinutes>=empty.minPrep&&buffers.travelMinutes>=1&&buffers.afterMinutes>=1&&
     departureAt>now&&endsAt-startsAt+mins.reduce((a,b)=>a+b,0)*60000<=48*3600000;
   const blocked=busy||disabled||expired||!!pending;
+  const sandboxBooking=isPlannedVisitSandbox();
   return <section className="card stack" aria-label="Цена и интервал с буферами">
     <h3>Цена мастера и интервал с запасом</h3>
-    <p className="note">Предложение стоимости выезда и почасовой ставки. Фактические работы, ожидание и запчасти оплачиваются отдельно по будущим согласованным условиям. Пока нет заказа, брони или финансового согласия.</p>
+    <p className="note">Предложение стоимости выезда и почасовой ставки. Фактические работы, ожидание и запчасти оплачиваются отдельно по будущим согласованным условиям. Само предложение не создаёт заказ и не бронирует время.</p>
     {read.loading&&<p role="status">Проверяем предложение…</p>}{read.error&&<p role="alert">{read.error}</p>}{error&&<p role="alert">{error}</p>}
     {expired?<p role="status">Время предложения прошло. Согласуйте новое время выезда.</p>:retryExpired?<p role="status">Окно выезда для прежнего предложения прошло. Можно проверить цену без повторной отправки.</p>:departureExpired?<p role="status">На сборы и дорогу уже не хватает времени. Проверьте буферы или согласуйте новый интервал.</p>:null}
     {pending&&!busy&&<div className="stack"><button type="button" className="btn ghost" disabled={disabled||retryExpired} onClick={()=>void send(pending)}>Повторить предложение или решение</button><button type="button" className="btn ghost small" onClick={()=>{setPending(null);setError('');void read.reload();}}>Проверить цену без повтора</button></div>}
@@ -117,8 +119,10 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
       <span>Предложенный интервал с буферами: {time(price.proposal.interval.startsAt)} — {time(price.proposal.interval.endsAt)} МСК</span>
       <span>Сборы: {price.proposal.interval.prepMinutes} мин · дорога: {price.proposal.interval.travelMinutes} мин · запас после работ: {price.proposal.interval.afterMinutes} мин</span>
       {price.capacity.overlap||price.capacity.activeJob?<p role="status" className="banner warn">Известный конфликт занятости. Требуется повторное согласование.</p>:<p className="note">Известных конфликтов сейчас нет. Это не гарантия и не резервирование.</p>}
-      {price.reviewed?<p role="status">Владелец ознакомился с ценой и интервалом. Брони, заказа и оплаты нет.</p>:row.side==='owner'&&<button type="button" className="btn" disabled={blocked||price.capacity.overlap||price.capacity.activeJob} onClick={()=>void send({kind:'review',prior:price})}>Ознакомился с ценой и интервалом</button>}
-      {price.reviewed&&row.side==='owner'&&<CheckoutReadiness key={price.priceId} row={row} price={price} userId={userId}/>}
+      {price.reviewed?<p role="status">Владелец ознакомился с ценой и интервалом. {sandboxBooking?'Подтверждение записи выполняется отдельной кнопкой.':'Брони, заказа и оплаты нет.'}</p>:row.side==='owner'&&<button type="button" className="btn" disabled={blocked||price.capacity.overlap||price.capacity.activeJob} onClick={()=>void send({kind:'review',prior:price})}>Ознакомился с ценой и интервалом</button>}
+      {price.reviewed&&row.side==='owner'&&(sandboxBooking?
+        <PlannedVisitSandboxBooking key={userId+':'+row.id+':'+price.priceId} row={row} price={price} disabled={blocked||price.capacity.overlap||price.capacity.activeJob}/>: 
+        <CheckoutReadiness key={price.priceId} row={row} price={price} userId={userId}/>)}
       <p className="note">Изменения требуют новой версии предложения времени.</p>
     </>}
   </section>;

@@ -11,7 +11,7 @@ window.fixture={writes:[],reads:0,
 createRoot(document.getElementById('root')).render(<PlannedVisitPricePanel row={row} scope={{scopeId:'scope-training'}} userId="test-only" disabled={false}/>);
 `;
 const stubs={
- '../api.ts': 'export const get=async()=>window.fixture.data;export const post=async(path,payload)=>{window.fixture.writes.push({path,payload});throw Error("Учебный потерянный ответ");};',
+ '../api.ts': 'export const getSessionEpoch=()=>0;export const get=async()=>window.fixture.data;export const post=async(path,payload)=>{window.fixture.writes.push({path,payload});throw Error("Учебный потерянный ответ");};',
  './privateRead20261124.ts':'export const usePrivateRead=()=>({data:window.fixture.data,loading:false,error:null,reload:async()=>{window.fixture.reads++;}});',
  './plannedVisitPriceValidation.ts':'export const checkPrice=x=>x;export const checkPriceProposal=x=>x;export const checkPriceReview=x=>x;',
  './plannedVisitCheckoutValidation.ts':'export const checkReadiness=x=>x;export const readinessMessage=x=>x;'
