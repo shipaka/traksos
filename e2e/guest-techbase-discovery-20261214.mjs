@@ -96,7 +96,7 @@ try{
    await p.getByText('В открытом разделе пока нет карточек по этому запросу.',{exact:true}).waitFor();
    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2013');
    await p.getByRole('button',{name:'Найти',exact:true}).click();
-   await p.getByRole('heading',{name:'Найдено материалов: 11',exact:true}).waitFor();
+   await p.getByRole('heading',{name:'Найдено материалов: 16',exact:true}).waitFor();
    const vehicle=p.getByRole('combobox',{name:'Марка и модель',exact:true});
    const system=p.getByRole('combobox',{name:'Система',exact:true});
    await p.getByRole('heading',{name:'Mercedes-Benz · Actros MP4',exact:true}).waitFor();
@@ -143,7 +143,7 @@ try{
     assert.equal(await status(apiPath+'/r2'),404);
     if(width===390||width===1440) await p.screenshot({path:shots+'/'+width+'-actros-'+slug+'.png',fullPage:true});
    }
-   // The guest role sees real drawings for seven already allowed cards, not
+   // The guest role sees real drawings for twelve allowlisted cards, not
    // just the three text boxes. Other versions and protected cards stay absent.
    for(const [section,label,graphic] of [
      ['КПП 715 · PowerShift 3',/A5 TCM/,'actros-963-715-a5'],
@@ -153,10 +153,15 @@ try{
      ['Тормозная система · ABS/EBS',/B15\/B16/,'actros-963-ebs-rear'],
      ['Тормозная система · ABS/EBS',/A20\/A20a/,'actros-963-ebs-front-modulator'],
      ['Тормозная система · ABS/EBS',/A21\/A21a/,'actros-963-ebs-rear-modulator'],
+     ['Пневмоподвеска · уровень рамы',/A26 CLCS/,'actros-9634-a26'],
+     ['Пневмоподвеска · уровень рамы',/B19 · давление/,'actros-body-air-front'],
+     ['Пневмоподвеска · уровень рамы',/B20\/B21 · давление/,'actros-body-air-bellows'],
+     ['Пневмоподвеска · уровень рамы',/B24\/B25 · положение/,'actros-body-air-level'],
+     ['Пневмосистема · подготовка воздуха',/B1D Knorr · место/,'actros-9634-eapu-knorr'],
    ]){
     await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2013');
     await p.getByRole('button',{name:'Найти',exact:true}).click();
-    await p.getByRole('heading',{name:'Найдено материалов: 11',exact:true}).waitFor();
+    await p.getByRole('heading',{name:'Найдено материалов: 16',exact:true}).waitFor();
     await vehicle.selectOption({label:'Mercedes-Benz · Actros MP4'});await system.selectOption({label:section});
     const result=p.getByRole('button',{name:label});await result.click();
     const card=p.getByRole('article',{name:label});
