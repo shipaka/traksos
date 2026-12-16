@@ -155,7 +155,7 @@ try{
         throw Error('617 PC approved hero image is unavailable');
       if(await home.locator('.owner20-quick>a').count()!==5||
          await home.locator('.owner20-quick > a:not(.owner20-quick-trakbot) .owner20-quick-icon svg:visible').count()!==4||
-         await home.locator('.owner20-quick > a:nth-child(5).owner20-quick-trakbot .trakbot-mascot-original:visible').count()!==1||
+         await home.locator('.owner20-quick > a:nth-child(5).owner20-quick-trakbot .trakbot-mascot-truck.trakbot-guide-frame:visible').count()!==1||
          await home.locator('.owner20-features>a').count()!==5)
         throw Error('617 PC needs four service pictograms, the approved TrakBot in the fifth shortcut, and five feature tiles');
       if(await p.locator('.public-landing,.desktop-hero,.desktop-quick-links').count())

@@ -273,21 +273,18 @@
  .app:not(.guest-app)> .trakbot-dock .trakbot-dock-launcher{
    display:grid;place-items:center;gap:0;
    width:84px;min-width:84px;height:84px;min-height:84px;padding:0;
-   border:0;border-radius:0;background:transparent;box-shadow:none;
-   transition:transform .2s ease;
+   border:1px solid #9a6d43;border-radius:23px;background:linear-gradient(145deg,#293b50,#101b29);
+   box-shadow:inset 0 1px #ffe4a540,0 5px 0 #382d26,0 10px 20px #080a0ec0;
+   transition:transform .18s ease;
  }
  .app:not(.guest-app)> .trakbot-dock .trakbot-dock-launcher:hover{
-   transform:translateY(-4px) scale(1.035);filter:none;
+   transform:translateY(-2px);filter:none;
  }
  .app:not(.guest-app)> .trakbot-dock .trakbot-dock-launcher .trakbot-mascot{
-   --bot-size:84px;width:84px;height:84px;
-   animation:trakbot-tech-bob 4s ease-in-out infinite;
+   --bot-size:65px;width:65px;height:65px;
+   animation:none!important;
  }
- .app:not(.guest-app)> .trakbot-dock .trakbot-dock-launcher .trakbot-mascot-original{
-   border-radius:50%;box-shadow:none;
-   -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0 58%,rgba(0,0,0,.85) 65%,transparent 80%);
-   mask-image:radial-gradient(circle at 50% 50%,#000 0 58%,rgba(0,0,0,.85) 65%,transparent 80%);
- }
+
  .app:not(.guest-app)> .trakbot-dock .trakbot-dock-label{display:none}
  .app:not(.guest-app)> .trakbot-dock .trakbot-dock-launcher:focus-visible{
    outline:3px solid #ff9d58;outline-offset:3px;border-radius:12px;
@@ -314,4 +311,42 @@ html.traksos-reduced-motion .app:not(.guest-app)> .trakbot-dock .trakbot-dock-la
   overflow-x:hidden!important;
   overscroll-behavior-y:contain;
   min-height:0!important;
+}
+
+/* Mail is an ordinary inbox shortcut, not an overlay animation or chat message. */
+.trakbot-dock-launcher{position:relative;}
+.trakbot-dock-unread{
+  position:absolute;box-sizing:border-box;top:2px;right:2px;
+  min-width:19px;height:19px;padding:0 3px;border:1px solid #392e16;border-radius:20px;
+  background:#ffd978;color:#211b12;font-size:10px;font-weight:800;line-height:17px;text-align:center;
+}
+.trakbot-dock-mail{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;
+  flex:none;padding:4px 12px;border-bottom:1px solid rgba(255,217,120,.28);
+  color:#ffe6a5;font-size:13px;
+}
+.trakbot-dock-mail a{color:inherit;min-height:44px;display:inline-flex;align-items:center;gap:4px;text-decoration:underline;}
+.trakbot-dock-mail a:focus-visible{outline:2px solid #74d7f3;outline-offset:2px;}
+.trakbot-dock-mail-announcement{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;pointer-events:none;
+}
+
+.trakbot-inline-unread{
+  display:inline-flex;justify-content:center;align-items:center;margin-inline-start:6px;min-width:19px;
+  min-height:19px;padding:0 4px;border-radius:20px;background:#ffd978;color:#211b12;
+  font-size:10px;font-weight:800;
+}
+.trakbot-full-inbox{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0;}
+.trakbot-full-inbox a{display:inline-flex;gap:4px;align-items:center;min-height:44px;text-decoration:underline;}
+
+/* One small mail accent. Never loop or move the launcher. */
+@media (prefers-reduced-motion:no-preference){
+ html:not(.traksos-reduced-motion):not(.trakbot-still) .trakbot-dock-unread[data-new-mail="true"]{
+  animation:trakbot-mail-arrives .58s cubic-bezier(.15,.55,.3,1) both;
+ }
+}
+@keyframes trakbot-mail-arrives{
+ 0%,100%{transform:none;box-shadow:none}
+ 48%{transform:scale(1.13);box-shadow:0 0 0 4px #ffd97840}
 }

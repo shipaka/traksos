@@ -77,8 +77,21 @@ try{
         throw Error('Empty courier workspace exposes a fictional active trip or route');
       await page.getByText('Пока нет назначенных доставок',{exact:true}).first().waitFor();
     }
-    if(await page.locator('.courier-pc-bot img').count()!==1)
-      throw Error('Approved TrakBot is missing');
+    const assistant=page.locator('.courier-pc-bot[href="#/trakbot"]');
+    const mascot=assistant.locator('.trakbot-guide-mascot[aria-hidden="true"]');
+    const frame=mascot.locator('.trakbot-mascot-truck.trakbot-guide-frame');
+    if(await assistant.count()!==1||await frame.count()!==1||!await frame.isVisible())
+      throw Error('Courier must display exactly one shared TrakBot character');
+    const character=await frame.evaluate(async el=>{
+      const css=getComputedStyle(el),rect=el.getBoundingClientRect();
+      if(!css.backgroundImage.includes('/trakbot-model02-atlas.webp')||rect.width<40||rect.height<40)return false;
+      const response=await fetch('/trakbot-model02-atlas.webp');
+      if(!response.ok||!response.headers.get('content-type')?.includes('image/webp'))return false;
+      const bitmap=await createImageBitmap(await response.blob()).catch(()=>null);
+      return bitmap?.width===1152&&bitmap.height===768;
+    });
+    if(!character||await assistant.locator('img').count()!==0)
+      throw Error('Courier did not render the approved transparent atlas without the retired image');
     if(await page.locator('.app > .trakbot-dock').isVisible().catch(()=>false))
       throw Error('Floating TrakBot duplicates the approved courier assistant card and obscures the trip');
     if(await page.locator('.courier-pc-schematic').count()!==1)

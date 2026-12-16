@@ -573,14 +573,7 @@
    --bot-size:94px!important;width:94px!important;height:94px!important;
    animation:trakbot-tech-bob 3.8s ease-in-out infinite;
  }
- .guest-app.guest-home .trakbot-dock-launcher .trakbot-mascot-original {
-   border-radius:50%!important;box-shadow:none!important;
-   background-color:transparent!important;
-   mix-blend-mode:multiply;
-   filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) saturate(1.06)!important;
-   -webkit-mask-image:radial-gradient(ellipse at 50% 53%,#000 0 54%,rgba(0,0,0,.9) 62%,transparent 79%);
-   mask-image:radial-gradient(ellipse at 50% 53%,#000 0 54%,rgba(0,0,0,.9) 62%,transparent 79%);
- }
+
  .guest-app.guest-home .trakbot-dock-launcher .trakbot-dock-label,
  .guest-app.guest-home .trakbot-dock-launcher::after {
    display:none!important;content:none!important;

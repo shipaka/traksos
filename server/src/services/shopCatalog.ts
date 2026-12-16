@@ -262,6 +262,15 @@ export class ShopCatalogService {
     });
   }
 
+  /** Exact article; share the same reviewed/availability boundary as search. */
+  async reviewedExactArticle(article: string) {
+    const setting = await this.settings.get('shop');
+    if (!setting.enabled) return [];
+    return this.db.query<{article:string;brand:string;name:string}>(
+      'select article, brand, name from shop_catalog_entries where reviewed=true and lower(article)=lower($1) order by brand, name, id limit 24',
+      [article]);
+  }
+
   /** Confirmed catalog-only results are informational, never directly purchasable.
    * Storefront closure still blocks public discovery. */
   async search(query: string, category: string, page = 0) {
@@ -288,7 +297,7 @@ export class ShopCatalogService {
     const safePage = Number.isFinite(page) ? Math.min(1000, Math.max(0, Math.floor(page))) : 0;
     const total = await this.db.one<{ n: number }>(
       `select count(*)::int as n from shop_catalog_entries where ${where}`, params);
-    const items = await this.db.query(
+    const items = await this.db.query<{id:string;brand:string;article:string;name:string;category:string}>(
       `select id, brand, article, name, category from shop_catalog_entries
        where ${where} order by name, brand, article, id limit $${params.length + 1}
        offset $${params.length + 2}`, [...params, 24, safePage * 24]);

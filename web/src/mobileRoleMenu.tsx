@@ -2,7 +2,7 @@ import { NavGlyph } from './navGlyph.tsx';
 import {groupCabinetMenu} from './cabinetMenuGroups.ts';
 
 type MenuLink = [path: string, label: string];
-type MenuEntry = {href:string; label:string};
+type MenuEntry = {href:string; label:string; unread?:number};
 
 function uniqueEntries(links:MenuLink[], omit:Set<string>):MenuEntry[] {
   const seen=new Set<string>(omit);
@@ -27,7 +27,7 @@ function MenuSection({title,caption,entries,icon,initiallyOpen=false}:{
     </summary>
     <nav className="tr-mobile-menu-links" aria-label={title}>
       {entries.map(item=><a key={item.href} href={item.href}>
-        <span>{item.label}</span><span className="tr-mobile-menu-chevron" aria-hidden="true">›</span>
+        <span>{item.label}{!!item.unread&&<small className="trakbot-inline-unread" aria-label={`Непрочитанных уведомлений: ${item.unread}`}>{item.unread>99?'99+':item.unread}</small>}</span><span className="tr-mobile-menu-chevron" aria-hidden="true">›</span>
       </a>)}
     </nav>
   </details>;
@@ -37,13 +37,14 @@ function MenuSection({title,caption,entries,icon,initiallyOpen=false}:{
  * All destinations are taken from the same role-filtered Shell navigation.
  * Do not create simulated sections, duplicate route logic, or expose other roles.
  */
-export function MobileRoleMenu({mode,quick,account,help,onLogout,clientRole='client'}:{
+export function MobileRoleMenu({mode,quick,account,help,onLogout,clientRole='client',trakBotUnread=0}:{
   mode:string;
   clientRole?:'client'|'owner'|'driver';
   quick:[string,string,string][];
   account:MenuLink[];
   help:MenuLink[];
   onLogout:()=>void;
+  trakBotUnread?:number;
 }) {
   const home=quick.find(([href])=>href!=='/menu')?.[0] || '/';
   const quickEntries=uniqueEntries(
@@ -51,7 +52,7 @@ export function MobileRoleMenu({mode,quick,account,help,onLogout,clientRole='cli
     new Set<string>()
   );
   const groups=groupCabinetMenu(account,help,[...quick.map(([href])=>href),'/profile']);
-  const entries=(links:MenuLink[])=>uniqueEntries(links,new Set());
+  const entries=(links:MenuLink[])=>uniqueEntries(links,new Set()).map(item=>item.href==='#/trakbot'?{...item,unread:trakBotUnread}:item);
   const roleTitle:{[key:string]:string}={
     client:clientRole==='driver'?'Водитель автопарка':clientRole==='owner'?'Владелец автопарка':'Личный кабинет',performer:'Выездной специалист',
     service:'СТО и рембаза',insurer:'Страховой партнёр',courier:'Курьер доставки',

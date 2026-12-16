@@ -1,5 +1,7 @@
+import {TrakBotGuideMascot} from '../trakbotGuideMascot.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMe } from '../ui.tsx';
+import { advanceFirstRoleTour, firstRoleTourEvent, markFirstRoleTourTopic, readyForNextFirstRoleTour, isFirstRoleTourCustomer, readFirstRoleTour, setFirstRoleTourMenu } from './firstRoleTour.ts';
 import { trainingRole } from './training.tsx';
 
 type TourStep = { selector: string; title: string; description: string };
@@ -157,7 +159,7 @@ export function RoleTour({ page }: { page:string }) {
     <div className="tr-tour-cover" />
     {box&&<div className="tr-tour-spot" aria-hidden="true" style={{left:box.x,top:box.y,width:box.width,height:box.height}} />}
     <section ref={bubbleRef} className="tr-tour-bubble" style={{left,top,width,maxHeight:Math.max(0,viewport.height-top-12)}}>
-      <span className="label">TRAKSOS · ШАГ {safeIndex+1} ИЗ {steps.length}</span>
+      <span className="label">TrakBot · шаг {safeIndex+1} из {steps.length}</span>
       <div className="tr-tour-copy"><h2>{step.title}</h2><p>{step.description}</p>{!box&&<p className="note">Элемент не виден на этом экране. Можно перейти к следующему шагу.</p>}</div>
       <div className="tr-tour-actions">
         <button type="button" className="btn ghost" onClick={close}>Закрыть</button>
@@ -170,4 +172,120 @@ export function RoleTour({ page }: { page:string }) {
       </div>
     </section>
   </div>;
+}
+
+function useFirstRoleTourState(id?: string) {
+  const [,refresh]=useState(0);
+  useEffect(()=>{
+    const update=()=>refresh(n=>n+1);
+    window.addEventListener(firstRoleTourEvent,update);
+    window.addEventListener('storage',update);
+    return()=>{
+      window.removeEventListener(firstRoleTourEvent,update);
+      window.removeEventListener('storage',update);
+    };
+  },[]);
+  return readFirstRoleTour(id);
+}
+
+export function useRoleTourPending(id?: string) {
+  const state=useFirstRoleTourState(id);
+  return !!state&&!state.completed;
+}
+
+export function useRoleTourMenuVisible(id?: string) {
+  return useFirstRoleTourState(id)?.showMenu!==false;
+}
+
+export function FirstRoleTourSettings() {
+  const {me}=useMe();
+  const state=useFirstRoleTourState(me?.id);
+  if(!me||!state?.completed)return null;
+  return <>
+    <label className="row">
+      <input type="checkbox" checked={state.showMenu} onChange={event=>setFirstRoleTourMenu(me.id,event.currentTarget.checked)} />
+      <span>Показывать обзор кнопок в меню</span>
+    </label>
+    <p className="note">Первый обзор пройден. Его можно повторить вручную даже после отключения кнопки в меню.</p>
+    <button type="button" className="btn ghost" onClick={event=>requestRoleTour(event.currentTarget)}>Повторить обзор кнопок</button>
+  </>;
+}
+
+// Three controls in each of four quick screens. These are safe practice buttons, not actions.
+const firstCustomerSteps=[
+  {title:'Куда смотреть каждый день',pose:'arrive',buttons:[
+    ['Рабочее меню','На ПК слева основные разделы: заявки, помощь, запчасти и транспорт. На телефоне начните с нижней панели и вкладки «Меню».'],
+    ['Аккаунт и настройки','На ПК меню аккаунта справа сверху, на телефоне — «Профиль». Проверьте контакты и настройки один раз; ежедневно туда заходить не нужно.'],
+    ['Мой транспорт','В гараже заведите свою технику. Марка, модель и год помогают искать нужные детали и быстрее заполнять заявку.'],
+  ]},
+  {title:'Заявки и помощь на дороге',pose:'point-right',buttons:[
+    ['SOS','Когда ждать нельзя, откройте «Помощь в дороге». Проверьте точку и описание до отправки заявки.'],
+    ['Выездной мастер','Опишите проблему и выберите срочный или плановый выезд.'],
+    ['Эвакуатор','В «Помощи в дороге» выберите эвакуатор. Проверьте точку забора, место доставки и особенности машины.'],
+    ['Заявки','Здесь активные заявки, их статусы и история. Откройте нужную карточку, чтобы сверить детали.'],
+  ]},
+  {title:'Запчасти и техническая информация',pose:'point-left',buttons:[
+    ['Магазин запчастей','Слева на ПК или через «Запчасти» на телефоне. Ищите по названию или артикулу; похожий номер не гарантирует совместимость.'],
+    ['ТехБаза','Выберите марку, модель и систему, чтобы найти нужный код, узел или схему.'],
+    ['TrakBot','Нажмите «Давай найдём» в магазине: ТракБот проверит справочник. VIN и телефон для подбора не нужны.'],
+  ]},
+  {title:'Обучение, деньги и поддержка',pose:'smile',buttons:[
+    ['Обучение','В «Помощь и обучение» есть «Обучение по шагам», тренажёр и подсказки. К материалам можно вернуться в любой момент.'],
+    ['Финансы','Клиент проверяет оплату в карточке заявки, покупки — в истории магазина. У исполнителей свой раздел «Финансы и выплаты».'],
+    ['Поддержка','В «Помощи и обучении» откройте «Поддержка», если нужна помощь с сайтом, заказом или спорной ситуацией. Для срочной помощи на дороге используйте SOS.'],
+    ['Повтор обзора','После завершения можно повторить обзор или убрать кнопку обзора в настройках профиля.'],
+  ]},
+] as const;
+
+export function FirstRoleTour() {
+  const {me,mode}=useMe();
+  const state=useFirstRoleTourState(me?.id);
+  const titleRef=useRef<HTMLHeadingElement>(null);
+  const next=useRef(false);
+  const [picked,setPicked]=useState<{step:number;item:number}|null>(null);
+  useEffect(()=>{
+    if(!next.current)return;
+    next.current=false;
+    titleRef.current?.focus();
+  },[state?.step,state?.completed]);
+  if(!me || mode!=='client' || !isFirstRoleTourCustomer(me.roles) || !state || state.completed)return null;
+  const step=firstCustomerSteps[state.step];
+  if(!step)return null;
+  const last=state.step===firstCustomerSteps.length-1;
+  const canAdvance=readyForNextFirstRoleTour(state);
+  const move=(direction:'back'|'next',control?:HTMLButtonElement)=>{
+    const finishedAt=location.hash;
+    const ownedFocus=document.activeElement===control;
+    if(direction==='next'&&!canAdvance)return;
+    next.current=!(last&&direction==='next');
+    advanceFirstRoleTour(me.id,state.step,direction);
+    if(last&&direction==='next'&&ownedFocus)requestAnimationFrame(()=>{
+      if(location.hash!==finishedAt)return;
+      const heading=document.querySelector<HTMLElement>('main h1');
+      if(heading&&document.activeElement===document.body){heading.tabIndex=-1;heading.focus();}
+    });
+  };
+  const active=picked?.step===state.step?picked.item:null;
+  return <section className="card stack trakbot-onboarding" aria-labelledby="tr-first-role-tour-title">
+    <div className="row">
+      <TrakBotGuideMascot pose={step.pose} size="large"/>
+      <div>
+        <span className="label">TrakBot · первый обзор · шаг {state.step+1} из {firstCustomerSteps.length}</span>
+        <h2 id="tr-first-role-tour-title" ref={titleRef} tabIndex={-1}>{step.title}</h2>
+      </div>
+    </div>
+    <p className="note">Откройте каждую учебную кнопку этого шага. Заявки и настройки не изменятся.</p>
+    <div className="trakbot-onboarding-steps" role="group" aria-label="Учебные кнопки">
+      {step.buttons.map(([label],item)=><button type="button" className="btn ghost small" key={label} aria-pressed={active===item}
+        onClick={()=>{markFirstRoleTourTopic(me.id,state.step,item);setPicked({step:state.step,item});}}>{label}{((state.visited??0)&(1<<item))!==0&&<span aria-label="Просмотрено"> ✓</span>}</button>)}
+    </div>
+    <p className="trakbot-onboarding-hint" aria-live="polite">
+      {active===null?'Начните с любой кнопки на этом экране.':step.buttons[active]?.[1]}
+    </p>
+    <div className="row">
+      <button className="btn ghost" type="button" disabled={state.step===0} onClick={()=>move('back')}>Назад</button>
+      <button className="btn" type="button" disabled={!canAdvance} onClick={e=>move('next',e.currentTarget)}>{last?'Завершить обзор':'Дальше'}</button>
+      <a className="btn ghost" href="#/sos">Нужна срочная помощь</a>
+    </div>
+  </section>;
 }

@@ -54,11 +54,7 @@ html.traksos-browser .app[class*="role-"] .tr-inner-hero-art {
     min-width:44px;min-height:44px;
   }
 }
-.trakbot-dock-launcher .trakbot-mascot-original,
-.trakbot-dock-brand .trakbot-mascot-original {
-  /* Background shorthand erased the approved image. Remove only the matte. */
-  background-color:transparent!important;box-shadow:none!important;
-}
+
 
 @media(min-width:900px) {
   .guest-app.guest-home .owner20-top{
@@ -107,12 +103,7 @@ html.traksos-browser .app[class*="role-"] .tr-inner-hero-art {
   .guest-app.guest-home .owner20-quick-trakbot .trakbot-mascot {
     --bot-size:56px!important;width:56px!important;height:56px!important;
   }
-  .guest-app.guest-home .owner20-quick-trakbot .trakbot-mascot-original {
-    border-radius:50%;box-shadow:none!important;
-    -webkit-mask-image:radial-gradient(ellipse,#000 0 59%,transparent 80%);
-    mask-image:radial-gradient(ellipse,#000 0 59%,transparent 80%);
-    mix-blend-mode:multiply;
-  }
+
   .guest-app.guest-home .owner20-quick-trakbot b {
     color:#ffba88!important;
   }
@@ -194,9 +185,7 @@ html.traksos-browser .app[class*="role-"] .tr-inner-hero-art {
   .guest-app.guest-home .trakbot-dock .trakbot-dock-launcher{
     width:106px!important;min-width:106px!important;height:106px!important;min-height:106px!important;
   }
-  .guest-app.guest-home .trakbot-dock-launcher .trakbot-mascot-original{
-    background-color:transparent!important;border-radius:50%!important;
-  }
+
 }
 
 /* Partner registration: thematic photographic cards from the already
@@ -466,13 +455,7 @@ html.traksos-reduced-motion .guest-app.guest-home .trakbot-dock-launcher{
   max-width:43%;aspect-ratio:1;flex-shrink:1;align-self:flex-end;
   margin:0 2px 0 auto;
 }
-.approved-pc .approved-pc-bot .trakbot-mascot-original {
-  border-radius:50%;background-color:transparent!important;
-  mix-blend-mode:multiply;
-  -webkit-mask-image:radial-gradient(ellipse at 50% 52%,#000 0 57%,rgba(0,0,0,.9) 68%,transparent 82%);
-  mask-image:radial-gradient(ellipse at 50% 52%,#000 0 57%,rgba(0,0,0,.9) 68%,transparent 82%);
-  box-shadow:none!important;
-}
+
 @media(min-width:900px){
   .trakbot-chat-title .trakbot-mascot{
     --bot-size:54px!important;width:54px!important;height:54px!important;
