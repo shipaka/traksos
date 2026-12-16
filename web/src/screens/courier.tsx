@@ -1,3 +1,4 @@
+import {COURIER_PICKUP_REASONS,canReportCourierPickupIssue,courierPickupHelpHref} from './courierPickupSupport20261216.ts';
 import {normalizeHandoffCode} from './warrantyCourierQa20261210.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {useExplicitQueueRetry} from './explicitQueueRetry20261213.ts';
@@ -371,6 +372,11 @@ function CourierDeliveryForJob({id}:{id:string}){
       </section>
       {next&&<button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing}
         onClick={()=>advance(next.status)}>{next.label}</button>}
+      {canReportCourierPickupIssue(job.status,!stale&&!refreshing)&&<details className="courier-trip">
+        <summary>Не удалось забрать отправление</summary>
+        <p>Выберите причину. Откроется черновик обращения в поддержку по этой доставке. Пока отправление у склада, не отмечайте, что забрали его.</p>
+        <div className="row">{COURIER_PICKUP_REASONS.map(reason=><a key={reason.id} className="btn ghost small" href={courierPickupHelpHref(job.id,reason.id)}>{reason.label}</a>)}</div>
+      </details>}
       {nav&&<AddressNavigation address={job.deliveryAddress} className="courier-navigation"/>}
       {job.status==='received'&&<section className="courier-trip courier-waiting">
         <strong>Вручение подтверждено покупателем</strong>

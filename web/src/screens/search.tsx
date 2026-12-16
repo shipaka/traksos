@@ -3,7 +3,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { get, post, rub, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
-import { offerCardActions, offerConflictRequiresReadback, offerReadbackMatches } from './offerFormPolicy20261211.ts';
+import { offerReviewPriceLabel, offerCardActions, offerConflictRequiresReadback, offerReadbackMatches } from './offerFormPolicy20261211.ts';
 import { useAction, useToast } from '../ui.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 
@@ -330,7 +330,7 @@ function SearchForSession({ d, onChosen, collapsed=false, onCollapsedChange, ses
         onCancel={event=>{event.preventDefault();if(!choosingRef.current)setReview(null);}}>
         <h2 id="review-offer-title">Условия отклика</h2>
         <b>{review.name}</b>
-        <div className="sum"><span>{d.service==='consult'?'Консультация':isTow?'Перевозка':'Выезд'}</span><b>{rub(review.price)}</b></div>
+        <div className="sum"><span>{offerReviewPriceLabel(d.service) ?? 'Выезд'}</span><b>{rub(review.price)}</b></div>
         {d.service!=='consult' && <span className="note">Ориентировочная подача: {review.etaMinutes} мин.</span>}
         {!isTow&&d.service!=='consult'&&<span className="note">{review.hourPrice==null
           ? 'Почасовая ставка в отклике не указана.'
@@ -417,11 +417,11 @@ export function plural(n: number, one: string, few: string, many: string) {
 // Отклик исполнителя ----------------------------------------------------------
 
 /** «Беру за обычную цену» или своя цена в коридоре — шаг 50 ₽ */
-type OfferFormProps = { orderId: string; limits: { usual: number; floor: number; ceil: number }; myPrice?: number | null; onDone?: () => void; onConflict?: () => void; compact?: boolean };
+type OfferFormProps = { orderId: string; service?: string; limits: { usual: number; floor: number; ceil: number }; myPrice?: number | null; onDone?: () => void; onConflict?: () => void; compact?: boolean };
 export function OfferForm(props: OfferFormProps) {
   return <OfferFormForOrder key={JSON.stringify([props.orderId,getSessionEpoch()])} {...props}/>;
 }
-function OfferFormForOrder({ orderId, limits, myPrice, onDone, onConflict, compact }: OfferFormProps) {
+function OfferFormForOrder({ orderId, service, limits, myPrice, onDone, onConflict, compact }: OfferFormProps) {
   const { busy, run } = useAction();
   const [own, setOwn] = useState(false);
   const [price, setPrice] = useState<number>(myPrice ?? limits.usual);
@@ -430,6 +430,7 @@ function OfferFormForOrder({ orderId, limits, myPrice, onDone, onConflict, compa
   const submittingRef = useRef(false);
   const [conflict, setConflict] = useState(false);
   const actions = offerCardActions(myPrice, !!compact, limits.floor, limits.ceil);
+  const previewLabel=offerReviewPriceLabel(service);
   const [readBusy,setReadBusy] = useState(false);
   const [readNote,setReadNote] = useState('');
   const readLock = useRef(false);
@@ -437,7 +438,7 @@ function OfferFormForOrder({ orderId, limits, myPrice, onDone, onConflict, compa
   const live = useRef(true);
   const alive = () => live.current && getSessionEpoch() === session;
   const retryButton=useRef<HTMLButtonElement>(null);
-  const terms = JSON.stringify([myPrice ?? null,limits.usual,limits.floor,limits.ceil]);
+  const terms = JSON.stringify([myPrice ?? null,limits.usual,limits.floor,limits.ceil,service]);
   const currentTerms = useRef(terms);
   currentTerms.current = terms;
   useEffect(() => { live.current=true; return () => { live.current=false; }; }, []);
@@ -500,6 +501,15 @@ function OfferFormForOrder({ orderId, limits, myPrice, onDone, onConflict, compa
   return (
     <div className="stack">
       {myPrice != null && <span className="pill good" style={{ alignSelf: 'flex-start' }}>Ваш отклик: {rub(myPrice)}</span>}
+      {(actions.accept||own)&&<details className="card flat" key={terms}>
+        <summary>Как это увидит клиент</summary>
+        <div className="stack" style={{gap:6,marginTop:8}}>
+          <div className="sum"><span>{previewLabel??'Цена отклика'}</span><b aria-live="polite" aria-atomic="true">{rub(own?price:limits.usual)}</b></div>
+          {service!=='consult'&&<span className="note">{previewLabel?'Время подачи появится после расчёта.':'Время подачи появится после расчёта, если нужен выезд.'}</span>}
+          {previewLabel==='Выезд'&&<span className="note">Работы и запчасти согласуются отдельно.</span>}
+          <span className="note">Предпросмотр. Нажатие на заголовок не отправляет отклик.</span>
+        </div>
+      </details>}
       {!own ? (
         <>
           {actions.accept && <button className="btn good" disabled={busy} onClick={() => send()}>Беру за {rub(limits.usual)}</button>}

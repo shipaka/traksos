@@ -226,6 +226,11 @@ export class ReservationAgreement {
       if(!['proposed','selected'].includes(row.status))throw conflict('reservation_state','Запись уже изменилась');
       this.future(new Date(row.starts_at));
       this.future(start);
+      // A linked advance offer is not a reservation. Reject a known collision
+      // while holding the same profile lock as the real reservation writer.
+      // An active job now does not tell us when a future job can start.
+      if(row.planned_intent_id&&await this.plannedOverlap(q,row,{startsAt:start,endsAt:end}))
+        throw conflict('reservation_overlap','Это время пересекается с подтверждённой записью. Выберите другой интервал.');
       const next=(await q.one<Row>(`update performer_time_reservations set status='selected',
         starts_at=$2,ends_at=$3,selected_by=$4,selected_at=$5,updated_at=$5,
         agreement_version=agreement_version+1 where id=$1 returning *`,[id,start,end,actor.id,this.now()]))!;
@@ -284,14 +289,31 @@ export class ReservationAgreement {
       return {id:quoteId,snapshot:current,acknowledged:true,financialConsent:false,orderCreated:false};
     });
   }
-  /** Check only known platform commitments. No available/guaranteed slot is inferred. */
-  private async plannedCapacity(q:Queryable,row:Row,interval:{startsAt:Date|string;endsAt:Date|string}={startsAt:row.starts_at,endsAt:row.ends_at}){
-    const overlap=!!(await q.one(`select 1 from performer_time_reservations
+  private async plannedOverlap(q:Queryable,row:Row,interval:{startsAt:Date|string;endsAt:Date|string}){
+    return !!(await q.one(`select 1 from performer_time_reservations
       where performer_id=$1 and status='confirmed' and id<>$2
         and reserved_span && tstzrange($3::timestamptz,$4::timestamptz,'[)') limit 1`,
       [row.performer_id,row.id,interval.startsAt,interval.endsAt]));
+  }
+  /** Check only known platform commitments. No available/guaranteed slot is inferred. */
+  private async plannedCapacity(q:Queryable,row:Row,interval:{startsAt:Date|string;endsAt:Date|string}={startsAt:row.starts_at,endsAt:row.ends_at}){
+    const overlap=await this.plannedOverlap(q,row,interval);
     const activeJob=await this.orders.busyWith(q,row.performer_id,null);
     return {overlap,activeJob,availabilityVerified:false,slotReserved:false};
+  }
+  /** Read just the exact selected interval; do not expose the conflicting order. */
+  async inspectPlannedTime(actor:Actor,id:string,expected:number){
+    version(expected);
+    return this.locked(id,actor,'either',async(q,row)=>{
+      await this.parties(q,row.client_id,row.performer_id);
+      await this.intentFor(q,row.planned_intent_id!,row.client_id,row.performer_id);
+      this.changed(row,expected);
+      if(row.status!=='selected'||row.selected_by!==row.performer_id)throw conflict('reservation_state','Мастер ещё не согласовал время');
+      this.future(new Date(row.starts_at));
+      return {kind:'planned_time_check' as const,reservationId:row.id,version:row.agreement_version,
+        startsAt:new Date(row.starts_at).toISOString(),endsAt:new Date(row.ends_at).toISOString(),
+        checkedAt:this.now().toISOString(),...await this.plannedCapacity(q,row)};
+    },true);
   }
   private async sharedEstimate(q:Queryable,row:Row,expected:number,quoteId:string,settings:Pick<SettingsService,'all'>){
     const quote=await q.one<{snapshot:PlannedEstimateSnapshot;acknowledged_at:Date|null}>(

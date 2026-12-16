@@ -129,7 +129,7 @@ try{
             JSON.stringify(copyProtection));
         // Real computed CSS is the final truth; checking the source alone
         // would miss mobile 618's high-specificity legacy pink button rules.
-        const retryColors=await card.getByRole('button',{name:'Искать ещё раз'})
+        const retryColors=await card.getByRole('link',{name:'Поддержка по этой заявке'})
           .evaluate(button=>{
             const style=getComputedStyle(button);
             return {backgroundColor:style.backgroundColor,
@@ -148,9 +148,9 @@ try{
         if(!/linear-gradient/i.test(retryColors.backgroundImage) ||
            !allApprovedOrange ||
            retryColors.color!=='rgb(255, 255, 255)')
-          throw Error('Owner-approved retry CTA is not orange on '+role+' '+width+
+          throw Error('Primary support CTA is not orange on '+role+' '+width+
             ': '+JSON.stringify({retryColors,gradientStops}));
-        const expected=['Искать ещё раз','Другая помощь','Поддержка'];
+        const expected=['Поддержка по этой заявке','Искать ещё раз','Другая помощь'];
         if(details.actions.length!==3 || details.actions.some((a,i)=>a.text!==expected[i]||a.height<44))
           throw Error('Unavailable/inaccessible actions '+JSON.stringify(details.actions));
         // No "button that looks clickable but a fixed overlay intercepts":
@@ -210,7 +210,7 @@ try{
           await another.click();
           await page.waitForURL(/#\/sos$/,{timeout:10_000});
           await page.goto(base+'/#/order/'+id);
-          const support=page.locator('section.traksos-no-performer').getByRole('link',{name:'Поддержка'});
+          const support=page.locator('section.traksos-no-performer').getByRole('link',{name:'Поддержка по этой заявке'});
           if(await support.getAttribute('href')!==`#/support/new?order=${id}`)
             throw Error('Support link lost matching order ID');
           await support.click();
@@ -228,7 +228,7 @@ try{
           await page.locator('section.traksos-no-performer').waitFor({state:'visible'});
         }
         if(width===1440){
-          // Verify the PC primary CTA actually reaches the real backend, not
+          // Verify the PC retry CTA actually reaches the real backend, not
           // merely that Chromium's elementFromPoint hit-test happens to pass.
           const retry=page.locator('section.traksos-no-performer').getByRole('button',{name:'Искать ещё раз'});
           const response=page.waitForResponse(r=>r.url().includes('/api/orders/'+id+'/retry') &&
