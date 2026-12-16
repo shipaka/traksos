@@ -51,15 +51,26 @@ export function TechFigureZoom({children,kind='diagram'}:{children:ReactNode;kin
  useLayoutEffect(()=>{
    const element=dialog.current;
    let stopFollowing:(()=>void)|undefined;
+   const closeFromNativeBack=(event:Event)=>{
+     if(event.defaultPrevented||!element?.open)return;
+     // When handled, the Android host does not traverse WebView history.
+     event.preventDefault();
+     element.close();
+   };
    if(active&&element&&!element.open){
      element.showModal();
+     window.addEventListener('traksos-native-back',closeFromNativeBack);
      back.current?.focus({preventScroll:true});
      if(scroll.current){
        revealZoomTarget(scroll.current);
        stopFollowing=followZoomTarget(scroll.current);
      }
    }
-   return ()=>{stopFollowing?.();if(element?.open)element.close();};
+   return ()=>{
+     window.removeEventListener('traksos-native-back',closeFromNativeBack);
+     stopFollowing?.();
+     if(element?.open)element.close();
+   };
  },[active]);
  return <div className="tech-figure-zoom">
    {!active&&children}

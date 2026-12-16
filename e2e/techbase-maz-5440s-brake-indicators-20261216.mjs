@@ -132,6 +132,16 @@ try{
     if(w===1440)await p.keyboard.press('Escape');
     else await back.click();
     await dialog.waitFor({state:'hidden'});
+    if(guide&&w===390){
+     await trigger.press('Enter');
+     await dialog.waitFor();
+     const bridge=()=>window.dispatchEvent(new CustomEvent('traksos-native-back',{cancelable:true}));
+     const url=p.url();
+     assert.equal(await p.evaluate(bridge),false,'native Back closes the guide without leaving its card');
+     await dialog.waitFor({state:'hidden'});
+     assert.equal(p.url(),url);
+     assert.equal(await p.evaluate(bridge),true,'next Back belongs to the host');
+    }
     await p.waitForFunction(label=>document.activeElement?.textContent?.trim()===label,zoomLabel);
     if(process.env.QA_SHOTS&&w===390&&/-(abs-tractor|asr-indicator|coupling-24v)$/.test(c.id))await figure.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'.png')});
    }
