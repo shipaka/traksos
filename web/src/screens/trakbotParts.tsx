@@ -20,24 +20,33 @@ function decodeLookup(raw:unknown):Lookup|null {
   for(const item of r.items){
     if(!item||typeof item!=='object'||Array.isArray(item))return null;
     const {article,manufacturer,title,make,model,referenceOnly}=item as Record<string,unknown>;
-    if(!label(article,60)||!label(manufacturer,100)||!label(title,200)||
+    if(!label(article,60)||!label(manufacturer,100)||!label(title,250)||
        !label(make,80,true)||!label(model,100,true)||typeof referenceOnly!=='boolean')return null;
     items.push({article,manufacturer,title,make,model,referenceOnly});
   }
   return {status:r.status,message:r.message,items};
 }
 
-export function TrakBotParts({onNavigate}:{onNavigate?:()=>void}){
+export function TrakBotParts({onNavigate,surface='chat'}:{onNavigate?:()=>void;surface?:'chat'|'shop'}){
   const [open,setOpen]=useState(false);
+  const [dismissed,setDismissed]=useState(false);
+  const toggle=useRef<HTMLButtonElement>(null);
   const panel=useId();
   useEffect(()=>{
-    const reset=()=>setOpen(false);
+    const reset=()=>{setOpen(false);setDismissed(true);};
     authEvents.forEach(name=>window.addEventListener(name,reset));
     return ()=>authEvents.forEach(name=>window.removeEventListener(name,reset));
   },[]);
-  return <section className="card flat stack" aria-label="Подбор запчастей">
-    <button className="btn ghost small" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
-      onClick={()=>setOpen(!open)}>{open?'Скрыть подбор запчасти':'Подобрать запчасть'}</button>
+  if(dismissed)return null;
+  const shop=surface==='shop';
+  return <section className="card flat stack" aria-label="Подбор запчастей"
+    onKeyDown={event=>{if(open&&event.key==='Escape'){event.preventDefault();setOpen(false);toggle.current?.focus();}}}>
+    {shop&&!open&&<div className="row" style={{justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
+      <span className="note"><b>ТракБот</b> · Помочь найти деталь?</span>
+      <button className="btn ghost small" type="button" onClick={()=>setDismissed(true)} aria-label="Скрыть подсказку ТракБота">Не сейчас</button>
+    </div>}
+    <button ref={toggle} className="btn ghost small" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
+      onClick={()=>setOpen(!open)}>{open?'Скрыть подбор запчасти':shop?'Давай найдём':'Подобрать запчасть'}</button>
     {open&&<TrakBotPartsLookup id={panel} onNavigate={onNavigate}/>}
   </section>;
 }
@@ -113,6 +122,7 @@ function TrakBotPartsLookup({id,onNavigate}:{id:string;onNavigate?:()=>void}){
     {busy&&<p role="status" className="note">Проверяем справочник…</p>}
     {error&&<p id={errorId} role="alert" className="note">{error}</p>}
     {result&&<div className="stack">
+      {result.status==='match'&&<small className="note">По каталогу</small>}
       <p role="status">{result.message}</p>
       {result.status==='match'&&<ul className="stack" aria-label="Найденные справочные детали"
         style={{margin:0,paddingInlineStart:'1.2em',overflowWrap:'anywhere'}}>

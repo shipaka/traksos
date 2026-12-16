@@ -5,7 +5,7 @@ import {TrakBotParts} from './trakbotParts.tsx';
 import { prepareTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 import { BOT_REACTIONS, botReactionFor, TrakBotMascot, TrakBotReactionGallery } from '../trakbotMascot.tsx';
 
-interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; }
+interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; ai_assisted?:boolean; }
 const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop','/garage',
   '/fleet','/economics','/insurance/request/new','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
@@ -30,6 +30,7 @@ function BotBubble({ message, newest = false, onNavigate, onConsult, canConsult 
       <div className="trakbot-bot-content">
         <div className="trakbot-bot-head"><strong className="trakbot-bot-name">TrackSalesBot</strong>
           <span className="trakbot-bot-state">{label}</span>
+          {message.ai_assisted===true&&<span className="note">Подсказка ИИ</span>}
         </div>
         <span className="b">{message.body}</span>
         {message.action_path && (allowedRoutes.has(message.action_path) ||

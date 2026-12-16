@@ -163,7 +163,7 @@ export class TrakBotService {
     // A private conversation. Never joins to broadcasts, order chats or support threads.
     await this.db.query("delete from trakbot_messages where user_id=$1 and created_at < now() - interval '90 days'", [user.id]);
     const rows = await this.db.query(
-      `select m.id::text as id, m.role, m.body, m.action_path, m.action_label, m.created_at
+      `select m.id::text as id, m.role, m.body, m.action_path, m.action_label, m.ai_assisted, m.created_at
        from trakbot_messages m where m.user_id=$1 and ($2::bigint is null or m.id<$2::bigint)
        order by m.id desc limit 61`,
       [user.id,before??null],
@@ -337,9 +337,9 @@ export class TrakBotService {
         "insert into trakbot_messages(user_id,role,body) values($1,'user',$2) returning id::text as id,role,body,created_at",
         [user.id, message],
       );
-      const [bot] = await q.query<{ id: string; role: string; body: string; action_path: string | null; action_label: string | null; created_at: string }>(
-        "insert into trakbot_messages(user_id,role,body,action_path,action_label) values($1,'bot',$2,$3,$4) returning id::text as id,role,body,action_path,action_label,created_at",
-        [user.id, answer, destination?.path ?? null, destination?.label ?? null],
+      const [bot] = await q.query<{ id: string; role: string; body: string; action_path: string | null; action_label: string | null; ai_assisted: boolean; created_at: string }>(
+        "insert into trakbot_messages(user_id,role,body,action_path,action_label,ai_assisted) values($1,'bot',$2,$3,$4,$5) returning id::text as id,role,body,action_path,action_label,ai_assisted,created_at",
+        [user.id, answer, destination?.path ?? null, destination?.label ?? null, generated!==null],
       );
       return { userMessage, message: bot, freePilot: true, aiUsed: !!generated, coverage, chargeAllowed: false, handoffSuggested };
     });

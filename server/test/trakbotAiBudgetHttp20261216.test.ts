@@ -31,6 +31,9 @@ test('TrakBot: only unresolved prompts reserve five concurrent AI attempts; loca
     assert.ok(results.every(r=>r.status===200));
     assert.equal(results.filter(r=>r.body?.aiUsed===true).length,5);
     assert.equal(calls.length,5);
+    const history=ok(await t.api('GET','/api/trakbot/messages',undefined,a.token)).messages as Array<{role:string;ai_assisted?:boolean}>;
+    assert.equal(history.filter(m=>m.role==='bot'&&m.ai_assisted===true).length,5);
+    assert.ok(history.filter(m=>m.role==='user').every(m=>m.ai_assisted===false));
     assert.ok(calls.every(call=>!call.includes('Александр')&&!call.includes('зовут')&&call.includes('фильтр')));
     await t.db.query("update trakbot_request_attempts set requested_at=now()-interval '2 minutes' where user_id=$1",[a.id]);
     ok(await t.api('DELETE','/api/trakbot/messages',undefined,a.token));
