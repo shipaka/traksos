@@ -1,6 +1,7 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
 import type { Db } from '../db/index.ts';
+import {technicalFilterPredicate,type ShopTechnicalFilter} from '../domain/shopTechnicalSpecs.ts';
 import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -228,9 +229,9 @@ export class ShopService {
   }
 
   /** Paginated live stock/price results. Never download the entire shop for a search. */
-  async search(q = '', category = '', page = 0, limit = 24) {
+  async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}) {
     const setting = await this.settings.get('shop');
-    if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24 };
+    if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24, technicalFilterVersion:1 };
     const safePage = Number.isFinite(page) ? Math.max(0, Math.min(1000, Math.floor(page))) : 0;
     const take = Number.isFinite(limit) ? Math.max(1, Math.min(48, Math.floor(limit))) : 24;
     const params: unknown[] = [];
@@ -251,11 +252,13 @@ export class ShopService {
         or position(lower(${p}) in lower(coalesce(search_terms,'')))>0
         or position(lower(${p}) in lower(coalesce(spec,'')))>0)`);
     }
+    const technicalPredicate=technicalFilterPredicate(technical,params);
+    if(technicalPredicate)filters.push(technicalPredicate);
     const where = filters.join(' and ');
     const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
     const rows = await this.db.query(`select ${this.cols} from shop_products where ${where}
       order by sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
-    return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take };
+    return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take, technicalFilterVersion:1 };
   }
 
   /** A small selection lookup keeps checkout lightweight and refreshes live prices. */
