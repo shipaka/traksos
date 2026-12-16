@@ -479,7 +479,7 @@ def live_fault_action(tree):
     port=ports[0];left,top,right,bottom=bounds(port)
     candidates=[]
     for n in port.iter("node"):
-        if (n.get("package")!=PACKAGE or n.get("class")!="android.widget.Button" or n.get("enabled")!="true"
+        if (n.get("package")!=PACKAGE or n.get("class") not in ("android.widget.Button","android.view.View") or n.get("enabled")!="true"
                 or n.get("clickable")!="true" or not bounds(n)):
             continue
         x1,y1,x2,y2=bounds(n)
