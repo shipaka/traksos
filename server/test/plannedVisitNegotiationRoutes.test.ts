@@ -338,24 +338,33 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
 
     // Complete app HTTP path: preserve the default app as the non-sandbox control.
     const windows={startsAt:iso(48),endsAt:iso(51)};
-    const third=ok(await t.api('POST',intents,{vehicleId:car,service:'electric',requestKey:'planned_neg_intent_003',...windows},driver.token));
-    ok(await t.api('POST',intents+'/'+third.id+'/decision',{version:third.version,allow:true},owner.token));
-    const r=ok(await t.api('POST',root,{...body,intentId:third.id,requestKey:'planned_neg_request_003'},owner.token));
-    const base=root+'/'+r.id, rev={version:2};
-    ok(await t.api('POST',base+'/select',{version:1,...windows},master.token));
-    const q=ok(await t.api('POST',base+'/estimate',{...rev,site},owner.token));
-    ok(await t.api('POST',base+'/estimate/acknowledge',{...rev,quoteId:q.quoteId},owner.token));
-    const sc=ok(await t.api('POST',base+'/scope',{...rev,quoteId:q.quoteId,description:share.description},owner.token));
-    ok(await t.api('POST',base+'/scope/decision',{...rev,scopeId:sc.scopeId,accept:true},master.token));
-    const pr=ok(await t.api('POST',base+'/price',{...rev,scopeId:sc.scopeId,callOut:price.proposal.amount.callOut,buffers:{prepMinutes:price.proposal.interval.prepMinutes,travelMinutes:price.proposal.interval.travelMinutes,afterMinutes:price.proposal.interval.afterMinutes}},master.token));
-    ok(await t.api('POST',base+'/price/review',{...rev,priceId:pr.priceId},owner.token));
+    const negotiate=async(suffix:string,windows:{startsAt:string;endsAt:string})=>{
+      const third=ok(await t.api('POST',intents,{vehicleId:car,service:'electric',requestKey:'planned_neg_intent_'+suffix,...windows},driver.token));
+      ok(await t.api('POST',intents+'/'+third.id+'/decision',{version:third.version,allow:true},owner.token));
+      const r=ok(await t.api('POST',root,{...body,intentId:third.id,requestKey:'planned_neg_request_'+suffix},owner.token));
+      const base=root+'/'+r.id, rev={version:2};
+      ok(await t.api('POST',base+'/select',{version:1,...windows},master.token));
+      const q=ok(await t.api('POST',base+'/estimate',{...rev,site},owner.token));
+      ok(await t.api('POST',base+'/estimate/acknowledge',{...rev,quoteId:q.quoteId},owner.token));
+      const sc=ok(await t.api('POST',base+'/scope',{...rev,quoteId:q.quoteId,description:share.description},owner.token));
+      ok(await t.api('POST',base+'/scope/decision',{...rev,scopeId:sc.scopeId,accept:true},master.token));
+      const pr=ok(await t.api('POST',base+'/price',{...rev,scopeId:sc.scopeId,callOut:price.proposal.amount.callOut,buffers:{prepMinutes:price.proposal.interval.prepMinutes,travelMinutes:price.proposal.interval.travelMinutes,afterMinutes:price.proposal.interval.afterMinutes}},master.token));
+      ok(await t.api('POST',base+'/price/review',{...rev,priceId:pr.priceId},owner.token));
+      return {r,base,rev,pr};
+    };
+    const {r,base,rev,pr}=await negotiate('003',windows);
+    const laterWindow={startsAt:iso(55),endsAt:iso(57)};
+    const laterBooking=await negotiate('004',laterWindow);
     assert.equal((await t.api('GET',base+'/sandbox-booking',undefined,owner.token)).status,404);
+    assert.equal((await t.api('GET',root+'/sandbox-bookings?side=owner&page=1',undefined,owner.token)).status,404);
     assert.equal((await t.api('POST',base+'/sandbox-confirm',{...rev,draftId:r.id},owner.token)).status,404);
+    assert.equal((await t.api('POST',base+'/sandbox-cancel',{orderId:r.id,reason:'Выезд не требуется'},owner.token)).status,404);
     config.sandboxInstance=true;
     const labApp=createApp({db:t.db,sms:t.sms,push:t.push,payments:t.payments,now:t.clock.now});
     let dropped=0;
     labServer=createServer((req,res)=>{
-      if(req.headers['x-test-drop-response']==='1'&&req.method==='POST'&&req.url===base+'/sandbox-confirm'){
+      const committedRoute=req.url===base+'/sandbox-confirm'||req.url===laterBooking.base+'/sandbox-cancel';
+      if(req.headers['x-test-drop-response']==='1'&&req.method==='POST'&&committedRoute){
         // Discard only the successful response. app.handle reaches res.end
         // after the transaction resolves; errors must remain observable.
         const end=res.end.bind(res);
@@ -368,8 +377,8 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     });
     await new Promise<void>(resolve=>labServer!.listen(0,'127.0.0.1',resolve));
     const host='http://127.0.0.1:'+(labServer.address() as AddressInfo).port;
-    const labApi=async(method:string,path:string,token:string,payload?:unknown,drop=false)=>{
-      const res=await fetch(host+base+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json',
+    const labApi=async(method:string,path:string,token:string,payload?:unknown,drop=false,bookingPath=base)=>{
+      const res=await fetch(host+bookingPath+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json',
         ...(drop?{'x-test-drop-response':'1'}:{})},body:payload===undefined?undefined:JSON.stringify(payload)});
       return {status:res.status,body:await res.json()};
     };
@@ -398,6 +407,16 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
       booking:{orderId:one.orderId,status:'scheduled',...windows}});
     assert.deepEqual(ok(await readBooking(master.token)),committed);
     assert.equal((await readBooking(other.token)).status,404);
+    const savedVisits=(side:string,token=owner.token,page='1')=>labApi('GET','?side='+side+'&page='+page,token,undefined,false,root+'/sandbox-bookings');
+    const firstItem={reservationId:r.id,...committed.booking};
+    assert.deepEqual(ok(await savedVisits('owner')),{kind:'sandbox_planned_bookings',page:1,hasMore:false,items:[firstItem]});
+    assert.deepEqual(ok(await savedVisits('performer',master.token)).items,[firstItem]);
+    assert.deepEqual(ok(await savedVisits('owner',other.token)).items,[]);
+    assert.deepEqual(ok(await savedVisits('owner',master.token)).items,[]);
+    assert.deepEqual(ok(await savedVisits('performer',owner.token)).items,[]);
+    assert.equal((await savedVisits('owner',driver.token)).status,403);
+    assert.equal((await savedVisits('owner',owner.token,'1&page=2')).status,400);
+    assert.deepEqual(ok(await savedVisits('owner',owner.token,'2')).items,[]);
     assert.deepEqual(one,{kind:'sandbox_planned_booking',orderId:one.orderId,reservationId:r.id,version:3,
       ...windows,bookingConfirmed:true,orderCreated:true,sandbox:true,paymentCreated:false,dispatchStarted:false});
     assert.equal((await labApi('POST','/sandbox-confirm',owner.token,{...rev,draftId:oldDraft.draftId})).status,409);
@@ -421,6 +440,33 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     assert.equal(masterItem.ends_at,pr.proposal.interval.endsAt);
     assert.deepEqual(await find('/api/performer/calendar',other.token),[]);
     assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1 and event_type='planned_sandbox_confirmed'",[r.id]))!.n,1);
+    const secondApi=(method:string,path:string,token=owner.token,payload?:unknown)=>
+      labApi(method,path,token,payload,false,laterBooking.base);
+    const draftToCancel=ok(await secondApi('POST','/sandbox-checkout-draft',owner.token,{
+      ...laterBooking.rev,priceId:laterBooking.pr.priceId,requestKey:'sandbox_checkout_cancel_004'}));
+    const orderToCancel=ok(await secondApi('POST','/sandbox-confirm',owner.token,{...laterBooking.rev,draftId:draftToCancel.draftId}));
+    const cancelSandbox={orderId:orderToCancel.orderId,reason:'Учебный выезд больше не требуется'};
+    assert.equal((await secondApi('POST','/sandbox-cancel',master.token,cancelSandbox)).status,403);
+    assert.equal((await secondApi('POST','/sandbox-cancel',owner.token,{...cancelSandbox,orderId:one.orderId})).status,404);
+    await assert.rejects(labApi('POST','/sandbox-cancel',owner.token,cancelSandbox,true,laterBooking.base),TypeError);
+    assert.equal(dropped,2);
+    // Recovery must return the original order as cancelled without another POST.
+    const recoveredCancellation=ok(await secondApi('GET','/sandbox-booking')).booking;
+    assert.deepEqual(recoveredCancellation,{orderId:orderToCancel.orderId,status:'cancelled',...laterWindow});
+    const cancels=await Promise.all([secondApi('POST','/sandbox-cancel',owner.token,cancelSandbox),secondApi('POST','/sandbox-cancel',owner.token,cancelSandbox)]);
+    assert.deepEqual(ok(cancels[0]),ok(cancels[1]));
+    assert.equal((await secondApi('POST','/sandbox-cancel',owner.token,{...cancelSandbox,reason:'Другая причина'})).status,409);
+    assert.deepEqual(ok(await secondApi('GET','/sandbox-booking')).booking,{orderId:orderToCancel.orderId,status:'cancelled',...laterWindow});
+    assert.deepEqual(ok(await secondApi('GET','/sandbox-booking',master.token)),ok(await secondApi('GET','/sandbox-booking')));
+    assert.equal((await readBooking(other.token)).status,404);
+    assert.equal((await t.db.one<{status:string}>('select status from performer_time_reservations where id=$1',[r.id]))!.status,'confirmed');
+    const freed=(await t.db.one<{status:string;cancelled_at:Date}>('select status,cancelled_at from performer_time_reservations where id=$1',[laterBooking.r.id]))!;
+    assert.equal(freed.status,'cancelled');assert.equal(freed.cancelled_at.toISOString(),t.clock.now().toISOString());
+    assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from order_events where order_id=$1 and type='planned_sandbox_cancelled'",[orderToCancel.orderId]))!.n,1);
+    // The old interval can be reused; the other order still holds its own capacity.
+    await t.db.query(`insert into performer_time_reservations
+      (performer_id,client_id,starts_at,ends_at,status,decided_by,decision_at)
+      values($1,$2,$3,$4,'confirmed',$2,$5)`,[master.id,owner.id,laterBooking.pr.proposal.interval.startsAt,laterBooking.pr.proposal.interval.endsAt,t.clock.now()]);
     assert.equal(t.app.plannedSandboxStart,null,'no activation worker outside sandbox');
     const due=pr.proposal.interval.startsAt;
     t.clock.set(new Date(Date.parse(due)-1).toISOString());
@@ -437,7 +483,14 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     assert.deepEqual(await labApp.plannedSandboxStart!.tick(),{started:0});
     assert.deepEqual(ok(await readBooking()),{...committed,booking:{...committed.booking,status:'accepted'}});
     assert.deepEqual(ok(await readBooking(master.token)),ok(await readBooking()));
-    assert.deepEqual(await counts(),[baseline[0]+1,baseline[1],baseline[2]]);
+    const finalItems=[
+      {reservationId:laterBooking.r.id,...recoveredCancellation},
+      {...firstItem,status:'accepted'}
+    ];
+    assert.deepEqual(ok(await savedVisits('owner')).items,finalItems);
+    assert.deepEqual(ok(await savedVisits('performer',master.token)).items,finalItems);
+    assert.equal((await labApi('POST','/sandbox-cancel',owner.token,{...cancelSandbox,orderId:one.orderId})).status,409);
+    assert.deepEqual(await counts(),[baseline[0]+2,baseline[1],baseline[2]]);
     assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from order_events where order_id=$1 and type='planned_sandbox_started'",[one.orderId]))!.n,1);
   }finally{
     config.sandboxInstance=oldSandbox;

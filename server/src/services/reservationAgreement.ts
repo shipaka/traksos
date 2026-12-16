@@ -600,6 +600,30 @@ export class ReservationAgreement {
     return {kind:'sandbox_planned_booking_readback' as const,reservationId:id,booking};
   }
 
+  /** Restore confirmed visits on a later sign-in without reopening negotiations. */
+  async listPlannedSandboxBookings(actor:Actor,page:number,side:'owner'|'performer'){
+    identifier(actor.id);
+    const rows=await this.db.query<{reservation_id:string;order_id:string;status:string;work_starts_at:Date|string;work_ends_at:Date|string}>(`
+      select r.id as reservation_id,o.id as order_id,o.status,s.work_starts_at,s.work_ends_at
+      from planned_order_schedules s
+      join performer_time_reservations r on r.id=s.reservation_id and r.order_id=s.order_id
+      join planned_order_intents i on i.id=r.planned_intent_id and i.owner_id=r.client_id
+      join vehicles v on v.id=i.vehicle_id and v.owner_id=r.client_id
+      join orders o on o.id=s.order_id and o.client_id=r.client_id and o.performer_id=r.performer_id
+        and o.vehicle_id=i.vehicle_id and not o.is_sos
+      join users a on a.id=$1 and a.status='active' and a.deleted_at is null
+      where (($2='owner' and r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles)))
+        or ($2='performer' and r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
+          and p.kind in ('master','tow') and p.kind=any(a.roles))))
+        and exists(select 1 from performer_time_reservation_events e where e.reservation_id=r.id
+          and e.actor_id=r.client_id and e.event_type='planned_sandbox_confirmed' and e.details->>'orderId'=o.id::text)
+      order by s.work_starts_at desc,s.order_id desc limit 31 offset $3`,[actor.id,side,(page-1)*30]);
+    return {kind:'sandbox_planned_bookings' as const,page,hasMore:rows.length>30,items:rows.slice(0,30).map(row=>({
+      reservationId:row.reservation_id,orderId:row.order_id,status:row.status,
+      startsAt:new Date(row.work_starts_at).toISOString(),endsAt:new Date(row.work_ends_at).toISOString()
+    }))};
+  }
+
   /** Creates a real scheduled row only on the isolated sandbox route.
    * Payment mode is required by the existing DB contract, but no payment
    * object, provider call, offer broadcast or dispatch is created. */
@@ -668,6 +692,47 @@ export class ReservationAgreement {
       if((error as {code?:string})?.code==='23P01')throw conflict('reservation_overlap','Слот уже занят');
       throw error;
     }
+  }
+
+  /** Owner may cancel an as-yet unstarted sandbox visit. One transaction
+   * releases exactly its capacity, keeping the order and schedule readable. */
+  async cancelPlannedSandbox(actor:Actor,id:string,orderId:string,reason:string){
+    identifier(orderId);
+    if(this.db.driver!=='pg')throw notFound();
+    const why=reason.trim();
+    if(why.length<5||why.length>300)throw bad('bad_planned_cancel_reason','Укажите причину от 5 до 300 символов');
+    return this.locked(id,actor,'client',async(q,row)=>{
+      if(row.order_id!==orderId)throw notFound('Назначенная запись не найдена');
+      const current=await q.one<{status:string}>(`
+        SELECT o.status FROM orders o JOIN planned_order_schedules s ON s.order_id=o.id AND s.reservation_id=$2
+        JOIN planned_order_intents i ON i.id=$3 AND i.owner_id=o.client_id AND i.vehicle_id=o.vehicle_id
+        JOIN vehicles v ON v.id=i.vehicle_id AND v.owner_id=o.client_id
+        JOIN users u ON u.id=o.client_id AND u.status='active' AND u.deleted_at IS NULL
+          AND u.owner_id IS NULL AND 'client'=ANY(u.roles) AND NOT ('driver'=ANY(u.roles))
+        WHERE o.id=$1 AND o.client_id=$4 AND o.performer_id=$5 AND NOT o.is_sos
+          AND EXISTS(SELECT 1 FROM performer_time_reservation_events c WHERE c.reservation_id=s.reservation_id
+            AND c.actor_id=o.client_id AND c.event_type='planned_sandbox_confirmed' AND c.details->>'orderId'=o.id::text)
+        FOR UPDATE OF o FOR SHARE OF u,v,i`,[orderId,id,row.planned_intent_id,actor.id,row.performer_id]);
+      if(!current)throw notFound('Назначенная запись не найдена');
+      const result={kind:'sandbox_planned_cancelled' as const,reservationId:id,orderId,status:'cancelled' as const};
+      if(current.status==='cancelled'&&row.status==='cancelled'){
+        const prior=await q.one("select 1 from order_events where order_id=$1 and actor_id=$2 and type='planned_sandbox_cancelled' and data->>'reason'=$3",[orderId,actor.id,why]);
+        if(prior)return result;
+      }
+      if(current.status!=='scheduled'||row.status!=='confirmed')
+        throw conflict('planned_booking_changed','Заказ уже назначен к выезду или его состояние изменилось');
+      const at=this.now();
+      await q.query("insert into order_events(order_id,actor_id,type,data,created_at) values($1,$2,'planned_sandbox_cancelled',$3::jsonb,$4)",[orderId,actor.id,JSON.stringify({reason:why}),at]);
+      const updated=await q.one(`update orders set status='cancelled',cancelled_at=$2,cancelled_by=$3,cancel_reason=$4
+        where id=$1 and status='scheduled' returning id`,[orderId,at,actor.id,why]);
+      if(!updated)throw Error('Sandbox planned order was not cancelled');
+      // Existing terminal-order trigger has already released the linked row
+      // and persisted its own audit event in this transaction.
+      const released=await q.one(`select id from performer_time_reservations
+        where id=$1 and order_id=$2 and status='cancelled' and cancelled_at=$3`,[id,orderId,at]);
+      if(!released)throw Error('Sandbox planned reservation was not released');
+      return result;
+    },true,true);
   }
 
   // Final client confirmation of EXACTLY the version selected by the master.

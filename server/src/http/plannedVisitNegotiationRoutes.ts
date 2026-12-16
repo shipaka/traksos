@@ -21,6 +21,7 @@ const proposePrice=z.object({version,scopeId:id,callOut:z.number().int().nonnega
 const reviewPrice=z.object({version,priceId:id}).strict();
 const sandboxPreparation=z.object({version,priceId:id,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/)}).strict();
 const sandboxConfirmation=z.object({version,draftId:id}).strict();
+const sandboxCancellation=z.object({orderId:id,reason:z.string().trim().min(5).max(300)}).strict();
 const cancellation=z.object({version,reason:z.string().trim().min(5).max(300)}).strict();
 type Row={id:string;performer_id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
 function receipt(row:Row){
@@ -134,6 +135,16 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
     return svc.plannedCheckoutReadiness(c.user,parse(id,c.params.id),parse(version,Number(revisions[0])),parse(id,prices[0]),settings,offers,orders);
   });
   if(sandboxBooking){
+    r.get(root+'/sandbox-bookings',parties,async(c:AuthedCtx)=>{
+      const raw=c.query.get('page')??'1', seen=new Set<string>();
+      for(const [key] of c.query){
+        if(!['page','side'].includes(key)||seen.has(key))throw bad('bad_planned_query','Проверьте параметры списка записей');
+        seen.add(key);
+      }
+      if(!/^[1-9][0-9]{0,4}$/.test(raw)||Number(raw)>10000)throw bad('bad_planned_page','Выберите страницу');
+      const page=Number(raw),side=parse(z.enum(['owner','performer']),c.query.get('side'));
+      return svc.listPlannedSandboxBookings(c.user,page,side);
+    });
     r.get(root+'/:id/sandbox-booking',parties,(c:AuthedCtx)=>{
       if(Array.from(c.query.keys()).length)throw bad('bad_planned_query','Запись определяется по её номеру');
       return svc.readPlannedSandboxBooking(c.user,parse(id,c.params.id));
@@ -141,6 +152,10 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
     r.post(root+'/:id/sandbox-checkout-draft',['client'],(c:AuthedCtx)=>{
       const b=parse(sandboxPreparation,c.body);
       return svc.preparePlannedCheckoutDraft(c.user,parse(id,c.params.id),b.version,b.priceId,b.requestKey,settings,offers,orders);
+    });
+    r.post(root+'/:id/sandbox-cancel',['client'],(c:AuthedCtx)=>{
+      const b=parse(sandboxCancellation,c.body);
+      return svc.cancelPlannedSandbox(c.user,parse(id,c.params.id),b.orderId,b.reason);
     });
     r.post(root+'/:id/sandbox-confirm',['client'],(c:AuthedCtx)=>{
       const b=parse(sandboxConfirmation,c.body);

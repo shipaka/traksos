@@ -4,6 +4,7 @@ import {SERVICES} from '../dict.ts';
 import {Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {PlannedVisitScopePanel} from './plannedVisitScopePanel.tsx';
+import {isPlannedVisitSandbox,PlannedVisitSandboxList} from './plannedVisitSandboxBooking.tsx';
 import {checkAction,checkCandidates,checkInvitation,checkNegotiationPage,checkPlannedTime,localMoscow,selectionSpan,selectionIssue,negotiationTimeLabel,planningDeadlineLabel,type Negotiation,type Side,type TimeCheck} from './plannedVisitNegotiationValidation.ts';
 const root='/api/planned-visits/negotiations';
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -137,6 +138,7 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
   }
   return <section className="card stack" aria-label="Согласование выездов">
     <h2>{side==='owner'?'Согласование времени с мастерами':'Запросы на плановые выезды'}</h2>
+    {isPlannedVisitSandbox()&&<PlannedVisitSandboxList key={userId+':'+side} userId={userId} side={side} revision={revision}/>}
     <p className="note">Предварительные переговоры. Не являются заказом, оплатой или занятым слотом календаря.</p>
     {!online&&<p role="status">Нет сети</p>}
     {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
