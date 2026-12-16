@@ -129,6 +129,10 @@ export function Help() {
     : ['insurer','inspection','moderator','admin','courier'].includes(role) ? [[courses[role].label,specialistLessons]]
     : isDriver ? [['Водителю', driver], ['Как всё устроено', client]]
     : [['Как всё устроено', client], ['Если управляете автопарком', owner]];
+  if (me) sections.push(['Обратная связь', [
+    ['Как предложить улучшение', 'Откройте «Поддержка → Предложить улучшение». Опишите, что было неудобно. Заявка не нужна. Ответ придёт в это же обращение. Если связь оборвалась, повторите отправку в той же форме. После перезагрузки сначала проверьте список обращений.'],
+    ['Как убрать приглашение', 'Выберите «Не сейчас». Приглашение появится снова не раньше чем через 30 дней. Кнопка в поддержке останется доступной.']
+  ]]);
   const match = (it: Item) => !q.trim() || (it[0] + ' ' + it[1]).toLowerCase().includes(q.trim().toLowerCase());
   const articleCount=sections.reduce((n,[,items])=>n+items.filter(match).length,0);
   const noMatches=!!q.trim()&&articleCount===0&&(!me||scenariosForRole(role,q).length===0);

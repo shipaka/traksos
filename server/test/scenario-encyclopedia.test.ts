@@ -549,3 +549,15 @@ test('STO verification notice training stays in the service cabinet and never gu
     });
   }
 });
+
+test('Предложение об улучшении отделено от сообщения о сбое для каждой роли', () => {
+  for (const role of roles) {
+    const scenario = scenariosForRole(role).find(item => item.id === 'app-not-working');
+    assert.ok(scenario, role);
+    const step = scenario.steps.find(item => item.where.includes('Сообщить о проблеме'));
+    assert.ok(step);
+    const feedback = step.choices.find(choice => choice.recommended)?.feedback ?? '';
+    assert.match(feedback, /Поддержка → Предложить улучшение/);
+    assert.match(feedback, /без вашего согласия/);
+  }
+});

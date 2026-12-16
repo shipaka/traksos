@@ -4,7 +4,7 @@ import { getSessionEpoch, getToken, post } from '../api.ts';
 // Suppress repeated checks in this session. The server arbitrates between devices.
 let checked: { epoch: number; day: string } | undefined;
 const pages = new Set([undefined, 'garage', 'services', 'techbase', 'shop', 'profile',
-  'orders', 'work', 'base', 'fleet', 'help', 'tech', 'learn']);
+  'help', 'tech', 'learn']);
 
 export function FeedbackPrompt({page}: {page?: string}) {
   const [visible, setVisible] = useState(false);
@@ -15,6 +15,7 @@ export function FeedbackPrompt({page}: {page?: string}) {
     let alive = true;
     let timer: number | undefined;
     const current = () => alive && !document.hidden && location.hash === hash &&
+      !document.querySelector('[role="alertdialog"], [aria-modal="true"], dialog[open]') &&
       getSessionEpoch() === epoch && !!getToken();
     const check = async () => {
       const day = new Date().toISOString().slice(0, 10);
