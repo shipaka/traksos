@@ -326,7 +326,10 @@ export class VehicleServiceRequests {
   async inspectionDetail(user:AuthUser,id:string) {
     if(!user.roles?.some(role=>['insurer','inspection_operator'].includes(role)))throw forbidden('Нет доступа');
     const result=await this.db.one<Row>(`select r.id,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,
-      v.brand,v.model,v.plate from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
+      v.brand,v.model,v.plate,v.year,v.vin,
+      (select max(e.changed_at) from vehicle_service_request_events e
+        where e.request_id=r.id and e.status=r.status and e.status in ('completed','rejected')) as result_at
+      from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
       join users u on u.id=r.assigned_to
       where r.id=$2 and r.kind='inspection' and r.assigned_to=$1
         and u.status='active' and u.deleted_at is null and u.roles && '{insurer,inspection_operator}'::text[]`,
