@@ -416,18 +416,46 @@ export class AdminService {
   }
 
   /** Бонусы клиенту: + начислить, − списать. Списываются сами при подтверждении суммы следующей заявки. */
-  async bonus(admin: AuthUser, userId: string, amount: number, reason: string) {
-    if (!Number.isInteger(amount) || amount === 0) throw bad('bad_amount', 'Сумма не может быть нулевой');
-    const bal = await this.bonusBalance(userId);
-    if (bal + amount < 0) throw bad('bad_amount', `Нельзя списать больше остатка: ${rub(bal)}`);
-    await this.db.query(`insert into bonus_entries(user_id, amount, kind, note, actor_id) values ($1,$2,$3,$4,$5)`,
-      [userId, amount, amount > 0 ? 'grant' : 'revoke', reason, admin.id]);
-    await this.audit(this.db, admin, 'client.bonus', userId, { amount, reason });
-    await this.notifier.notify([userId], { type: 'pricing' }, {
+  async bonusReceipt(admin:AuthUser,userId:string,requestId:string){
+    const row=await this.db.one<{balance:number}>(
+      'select balance from admin_bonus_receipts where actor_id=$1 and request_id=$2 and user_id=$3',
+      [admin.id,requestId,userId]);
+    return {receipt:row?{ok:true,balance:row.balance}:null};
+  }
+
+  async bonus(admin: AuthUser, userId: string, amount: number, reason: string, requestId?:string) {
+    if (!Number.isSafeInteger(amount) || amount === 0) throw bad('bad_amount', 'Сумма не может быть нулевой');
+    userId=userId.toLowerCase();
+    requestId=requestId?.toLowerCase();
+    reason=reason.trim();
+    if(reason.length<3||reason.length>300)throw bad('bad_reason','Укажите причину изменения баллов');
+    const intent=createHash('sha256').update(JSON.stringify([userId,amount,reason])).digest('hex');
+    const committed=await this.db.tx(async q=>{
+      if(requestId){
+        await q.query('select pg_advisory_xact_lock(hashtext($1))',['traksos-admin-bonus:'+admin.id+':'+requestId]);
+        const old=await q.one<{intent_sha256:string;balance:number}>(
+          'select intent_sha256,balance from admin_bonus_receipts where actor_id=$1 and request_id=$2',[admin.id,requestId]);
+        if(old){
+          if(old.intent_sha256!==intent)throw conflict('bonus_intent_changed','Этот номер операции уже использован для других данных.');
+          return {receipt:{ok:true,balance:old.balance},replayed:true};
+        }
+      }
+      if(!await q.one('select id from users where id=$1 for update',[userId]))throw notFound('Пользователь не найден');
+      const bal=(await q.one<{b:number}>('select coalesce(sum(amount),0)::int b from bonus_entries where user_id=$1',[userId]))!.b;
+      if(bal+amount<0)throw bad('bad_amount',`Нельзя списать больше остатка: ${rub(bal)}`);
+      await q.query(`insert into bonus_entries(user_id, amount, kind, note, actor_id) values ($1,$2,$3,$4,$5)`,
+        [userId, amount, amount > 0 ? 'grant' : 'revoke', reason, admin.id]);
+      await this.audit(q,admin,'client.bonus',userId,{amount,reason});
+      if(requestId)await q.query(
+        'insert into admin_bonus_receipts(actor_id,request_id,user_id,intent_sha256,balance) values ($1,$2,$3,$4,$5)',
+        [admin.id,requestId,userId,intent,bal+amount]);
+      return {receipt:{ok:true,balance:bal+amount},replayed:false};
+    });
+    if(!committed.replayed)await this.notifier.notify([userId], { type: 'pricing' }, {
       kind: 'normal', title: amount > 0 ? 'Вам начислены бонусы' : 'Бонусы списаны',
       body: `${amount > 0 ? '+' : '−'}${rub(Math.abs(amount))}: ${reason}. Спишутся сами со следующей заявки.`, data: {},
     });
-    return { ok: true, balance: bal + amount };
+    return committed.receipt;
   }
 
   async bonusBalance(userId: string) {
