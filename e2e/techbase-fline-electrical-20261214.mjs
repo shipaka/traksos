@@ -142,17 +142,58 @@ try{
      assert.ok(x>=50&&x<538&&y>=92&&y<325);
     }
     const zoom=figure.getByRole('button',{name:'Увеличить схему'});
-    if (c===selected[0]) {
-     await zoom.click();
-     const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
-     assert.equal(await dialog.locator('svg[data-fline-board]').count(),1);
-     assert.equal(await dialog.locator('[data-tech-zoom-target="true"]').count(),0);
-     assert.deepEqual(await dialog.getByRole('region',{name:'Область прокрутки схемы'})
-      .evaluate(e=>[e.scrollLeft,e.scrollTop]),[0,0],'unmarked drawings keep their original framing');
-     await dialog.getByRole('button',{name:'Назад к схеме'}).click();
-     await dialog.waitFor({state:'hidden'});
-     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    await zoom.click();
+    const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('svg[data-fline-board]').count(),1);
+    const marked=dialog.locator('[data-tech-zoom-target="true"]');
+    const port=dialog.getByRole('region',{name:'Область прокрутки схемы'});
+    assert.equal(await marked.count(),highlights.length===1?1:0,c.id+' exact first-frame policy');
+    if(highlights.length===1){
+     assert.equal(await marked.getAttribute('data-fline-slot'),highlights[0]);
+     const visible=await port.evaluate(el=>{
+      const target=el.querySelector('[data-tech-zoom-target="true"]');
+      const marker=target.getBoundingClientRect(),label=target.querySelector('text').getBoundingClientRect();
+      const bounds=el.getBoundingClientRect(),x=bounds.left+el.clientLeft,y=bounds.top+el.clientTop;
+      return [marker,label].every(a=>a.left>=x-1&&a.right<=x+el.clientWidth+1&&a.top>=y-1&&a.bottom<=y+el.clientHeight+1);
+     });
+     assert.ok(visible,c.id+' first frame must show the exact marker and label at '+w+'×'+h);
+    }else{
+     assert.deepEqual(await port.evaluate(e=>[e.scrollLeft,e.scrollTop]),[0,0],'multi-position maps keep their original framing');
     }
+    const checkResize=(w===1440&&c.id.endsWith('roof-triple-marker-relay'))||(w===390&&c.id.endsWith('wiper-motor'));
+    if(checkResize){
+      const resized=w===1440?{width:320,height:568}:{width:568,height:320};
+      await p.setViewportSize(resized);
+      await p.waitForFunction(()=>{
+       const el=document.querySelector('[aria-label="Область прокрутки схемы"]');
+       const t=el?.querySelector('[data-tech-zoom-target="true"]');
+       if(!el||!t)return false;
+       const a=t.getBoundingClientRect(),b=el.getBoundingClientRect();
+       const x=b.left+el.clientLeft,y=b.top+el.clientTop;
+       return a.left>=x-1&&a.right<=x+el.clientWidth+1&&a.top>=y-1&&a.bottom<=y+el.clientHeight+1;
+      });
+      if(process.env.QA_SHOTS)await dialog.screenshot({path:resolve(process.env.QA_SHOTS,'after-resize-'+w+'.png')});
+      const offset=await port.evaluate(el=>[el.scrollLeft,el.scrollTop]);
+      assert.ok(offset[0]>0||offset[1]>0,'viewport shrink requires a new pan');
+      await port.evaluate(el=>new Promise(resolve=>{
+       el.addEventListener('scroll',()=>resolve(true),{once:true});
+       el.scrollLeft=0;
+       el.scrollTop=0;
+      }));
+      await p.setViewportSize(w===1440?{width:360,height:568}:{width:568,height:340});
+      // Let both ResizeObserver and scroll events settle in the mounted dialog.
+      const manual=await port.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve([el.scrollLeft,el.scrollTop])))));
+      assert.deepEqual(manual,[0,0],'preserve deliberate panning on subsequent resize');
+      await p.setViewportSize({width:w,height:h});
+    }
+    if(process.env.QA_SHOTS&&(w===320||w===568)&&/(roof-triple-marker-relay|wiper-motor|air-conditioner-control)$/.test(c.id)){
+     await dialog.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'-first-frame-'+w+'.png')});
+    }
+    if(w>=900)await p.keyboard.press('Escape');
+    else await dialog.getByRole('button',{name:'Назад к схеме'}).click();
+    await dialog.waitFor({state:'hidden'});
+    await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());

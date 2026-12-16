@@ -16,28 +16,70 @@ function revealZoomTarget(scroll:HTMLDivElement){
  }
 }
 
-export function TechFigureZoom({children}:{children:ReactNode}){
+// On resize keep the marked part in view until the reader has panned.
+// Window resizing can clamp scroll offsets on its own; distinguish that
+// from a scroll at unchanged dimensions.
+function followZoomTarget(port:HTMLDivElement){
+ const dimensions=()=>port.clientWidth+':'+port.clientHeight;
+ let size=dimensions(),left=port.scrollLeft,top=port.scrollTop,panned=false;
+ const recordPan=()=>{
+   if(dimensions()===size&&(Math.abs(port.scrollLeft-left)>1||Math.abs(port.scrollTop-top)>1))panned=true;
+ };
+ if(typeof ResizeObserver==='undefined'||port.querySelectorAll('[data-tech-zoom-target="true"]').length!==1)return;
+ const observer=new ResizeObserver(()=>{
+   const next=dimensions();
+   if(next===size)return;
+   size=next;
+   if(!panned)revealZoomTarget(port);
+   left=port.scrollLeft;
+   top=port.scrollTop;
+ });
+ port.addEventListener('scroll',recordPan,{passive:true});
+ observer.observe(port);
+ return ()=>{
+   observer.disconnect();
+   port.removeEventListener('scroll',recordPan);
+ };
+}
+
+export function TechFigureZoom({children,kind='diagram'}:{children:ReactNode;kind?:'diagram'|'guide'}){
+ const guide=kind==='guide';
  const [active,setActive]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null), launch=useRef<HTMLButtonElement>(null), back=useRef<HTMLButtonElement>(null);
  const scroll=useRef<HTMLDivElement>(null);
  const title=useId(),hint=useId();
  useLayoutEffect(()=>{
    const element=dialog.current;
+   let stopFollowing:(()=>void)|undefined;
    if(active&&element&&!element.open){
      element.showModal();
      back.current?.focus({preventScroll:true});
-     if(scroll.current)revealZoomTarget(scroll.current);
+     if(scroll.current){
+       revealZoomTarget(scroll.current);
+       stopFollowing=followZoomTarget(scroll.current);
+     }
    }
-   return ()=>{if(element?.open)element.close();};
+   return ()=>{stopFollowing?.();if(element?.open)element.close();};
  },[active]);
  return <div className="tech-figure-zoom">
    {!active&&children}
-   <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>Увеличить схему</button>
+   <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>{guide?'Увеличить памятку':'Увеличить схему'}</button>
    {active&&<dialog ref={dialog} className="tech-figure-zoom-dialog" aria-labelledby={title} aria-describedby={hint}
-     onClose={()=>{setActive(false);requestAnimationFrame(()=>{if(launch.current?.isConnected)launch.current.focus();});}}>
+     onClose={event=>{
+       const closed=event.currentTarget;
+       setActive(false);
+       requestAnimationFrame(()=>{
+         const trigger=launch.current,focused=document.activeElement;
+         if(!trigger?.isConnected||focused===trigger)return;
+         // A faster Tab/click may already have moved focus outside the dialog.
+         if(!focused||focused===document.body||!focused.isConnected||closed.contains(focused)){
+           trigger.focus({preventScroll:true});
+         }
+       });
+     }}>
      <div className="tech-figure-zoom-toolbar">
-       <strong id={title}>Увеличенная схема</strong>
-       <button ref={back} type="button" className="btn ghost small" onClick={()=>dialog.current?.close()}>Назад к схеме</button>
+       <strong id={title}>{guide?'Увеличенная памятка':'Увеличенная схема'}</strong>
+       <button ref={back} type="button" className="btn ghost small" onClick={()=>dialog.current?.close()}>{guide?'Назад к памятке':'Назад к схеме'}</button>
      </div>
      <p id={hint}>При необходимости прокрутите рисунок внутри окна.</p>
      <div ref={scroll} className="tech-figure-zoom-scroll" tabIndex={0} role="region" aria-label="Область прокрутки схемы">

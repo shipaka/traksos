@@ -83,11 +83,12 @@ export function materialSearchMatches(query:string,material:{
   }
  }
  if(material.catalogLiteralCode&&!isMazCatalogMake(material.vehicleMake)){
-  const literal=/^(?:(?<qualifier>(?:(?:volvo|вольво)\s+)?fh\s*(?:4|\(\s*4\s*\)))\s+)?([a-z]{1,2})\s*([0-9]{1,3})$/.exec(normalized);
+  const literal=/^(?:(?<qualifier>(?:(?:volvo|вольво)\s+)?fh\s*(?:4|\(\s*4\s*\)))\s+)?([a-z]{1,2})\s*([0-9]{1,3})(?:\s*([a-z]))?$/.exec(normalized);
   if(literal&&(literal.groups?.qualifier||literal[2]!=='fh')){
    if(literal.groups?.qualifier&&(!/^volvo$/i.test(material.vehicleMake??'')||
     !material.models.some(m=>/^(?:volvo\s+)?fh\s*(?:4|\(\s*4\s*\))$/i.test(m))))return false;
-   return material.catalogLiteralCode===literal[2].toUpperCase()+literal[3];
+   if(literal[4]&&!/^volvo$/i.test(material.vehicleMake??''))return false;
+   return material.catalogLiteralCode===literal[2].toUpperCase()+literal[3]+(literal[4]??'').toUpperCase();
   }
  }
  // Checked per-card labels only; never index all notes or infer component compatibility.
