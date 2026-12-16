@@ -102,7 +102,19 @@ jobs:
           export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME" ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           unset ANDROID_SDK_HOME
           mkdir -p "$ANDROID_AVD_HOME" "$QA_MINI_NATIVE_DIR/evidence"
-          sdkmanager --sdk_root="$sdk" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          # A transient corrupt SDK download must not be mistaken for an app failure.
+          install_mini_sdk() {
+            local attempt
+            for attempt in 1 2 3; do
+              if sdkmanager --sdk_root="$sdk" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'; then
+                return 0
+              fi
+              if ((attempt < 3)); then sleep "$((attempt * 6))"; fi
+            done
+            echo "Android 35 SDK installation failed after three attempts" >&2
+            return 1
+          }
+          install_mini_sdk
           printf 'no\n' | avdmanager create avd --force --name mini_native --path "$ANDROID_AVD_HOME/mini_native.avd" --package 'system-images;android-35;google_apis;x86_64'
           node --import tsx server/test/miniNativeHttpsStand.mjs >"$QA_MINI_NATIVE_DIR/fixture.log" 2>&1 &
           fixture=$!

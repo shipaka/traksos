@@ -5,10 +5,27 @@ import {ACTROS_963_DOOR_DTC} from '../../server/src/domain/techbaseActros963Door
 
 import {IvecoBodyOrientation,isIvecoBodyOrientationId} from '../src/screens/techbaseIvecoBodyOrientation20261216.tsx';
 import {RenaultTReferenceSketch,isRenaultTSketch} from '../src/screens/renaultTReferenceSketch.tsx';
+import {FordFmaxCircuitSketch,isFordFmaxCircuitKey} from '../src/screens/fordFmaxCircuitSketch.tsx';
+import {VolvoFh4WiperSketch,isVolvoFh4WiperSketch} from '../src/screens/volvoFh4WiperSketch.tsx';
+import {VolvoFh4DoorSketch,isVolvoFh4DoorSketch} from '../src/screens/volvoFh4DoorSketch.tsx';
+import {VolvoFh4ClimateSketch,isVolvoFh4ClimateSketch} from '../src/screens/volvoFh4ClimateSketch.tsx';
 import {IVECO_EUROCARGO_BODY} from '../../server/src/domain/techbaseIvecoEurocargoBody.ts';
 import {IVECO_STRALIS_BODY} from '../../server/src/domain/techbaseIvecoStralisBody.ts';
 import {RENAULT_T_CAB_LIGHT} from '../../server/src/domain/techbaseRenaultCabLight.ts';
 import {RENAULT_T_TRAILER} from '../../server/src/domain/techbaseRenaultTrailer.ts';
+import {VOLVO_FH4_WIPER} from '../../server/src/domain/techbaseVolvoFh4Wiper.ts';
+import {VOLVO_FH4_DOORS} from '../../server/src/domain/techbaseVolvoFh4Doors.ts';
+import {VOLVO_FH4_CLIMATE} from '../../server/src/domain/techbaseVolvoFh4Climate.ts';
+import {FORD_FMAX_ELECTRICAL} from '../../server/src/domain/techbaseFordFmax.ts';
+import {VolvoFh4BodyLightsSketch,isVolvoFh4BodyLightsSketch} from '../src/screens/volvoFh4BodyLightsSketch.tsx';
+import {VOLVO_FH4_BODY_LIGHTS} from '../../server/src/domain/techbaseVolvoFh4BodyLights.ts';
+import {VolvoFh4CabIoSketch,isVolvoFh4CabIoSketch} from '../src/screens/volvoFh4CabIoSketch.tsx';
+import {VOLVO_FH4_CAB_IO} from '../../server/src/domain/techbaseVolvoFh4CabIo.ts';
+import {VolvoFh4CabTiltBodyBuilderSketch,isVolvoFh4CabTiltBodyBuilderSketch} from '../src/screens/volvoFh4CabTiltBodyBuilderSketch.tsx';
+import {VOLVO_FH4_CAB_TILT_BODY_BUILDER} from '../../server/src/domain/techbaseVolvoFh4CabTiltBodyBuilder.ts';
+import {VolvoFh4ComfortSketch,isVolvoFh4ComfortSketch} from '../src/screens/volvoFh4ComfortSketch.tsx';
+import {VOLVO_FH4_COMFORT} from '../../server/src/domain/techbaseVolvoFh4Comfort.ts';
+import {miniSharedIllustrationKey} from '../../server/src/domain/miniSharedTechBaseIllustrationKey.ts';
 import type {TechDocument} from '../../server/src/domain/techbase.ts';
 
 const powershift:readonly Actros963715SketchKind[]=['actros-963-715-a5','actros-963-715-y900','actros-963-715-b505'];
@@ -30,14 +47,16 @@ export function generateMiniTechBaseIllustrations(){
   if(!isActrosDoorDtcSketch(key)||Object.hasOwn(exact,"r1:"+key))throw new Error('Unexpected door illustration key');
   exact["r1:"+key]=vectorPanels(renderToStaticMarkup(<ActrosDoorDtcSketch kind={key}/>));
  }
- const add=(docs:readonly TechDocument[],render:(key:string)=>string)=>{
+ const add=(docs:readonly TechDocument[],render:(key:string,path:readonly string[])=>string)=>{
   for(const d of docs){
    const f=d.illustratedMaterial;
    if(d.audience!=='master'||d.kind!=='truck'||f?.status!=='approved'||!f.notes||f.version!=='r1'||!f.placementSketch)
      throw new Error('Unapproved Mini orientation '+d.id);
-   const id=f.version+':'+f.placementSketch;
+   const key=miniSharedIllustrationKey(d.id,f.version,f.placementSketch);
+   if(!key)throw new Error('Unsupported exact orientation revision '+d.id);
+   const id=f.version+':'+key;
    if(Object.hasOwn(exact,id))throw new Error('Unexpected shared orientation key '+id);
-   exact[id]=vectorPanels(render(f.placementSketch));
+   exact[id]=vectorPanels(render(f.placementSketch,f.path));
   }
  };
  add([...IVECO_EUROCARGO_BODY,...IVECO_STRALIS_BODY],key=>{
@@ -47,6 +66,38 @@ export function generateMiniTechBaseIllustrations(){
  add([...RENAULT_T_CAB_LIGHT,...RENAULT_T_TRAILER],key=>{
   if(!isRenaultTSketch(key))throw new Error('Unexpected Renault orientation');
   return renderToStaticMarkup(<RenaultTReferenceSketch kind={key}/>);
+ });
+ add(VOLVO_FH4_WIPER,key=>{
+  if(!isVolvoFh4WiperSketch(key))throw new Error('Unexpected Volvo FH4 wiper orientation');
+  return renderToStaticMarkup(<VolvoFh4WiperSketch kind={key}/>);
+ });
+ add(FORD_FMAX_ELECTRICAL,(key,path)=>{
+  if(!isFordFmaxCircuitKey(key)||path.length!==3)throw new Error('Unexpected Ford F-MAX orientation');
+  return renderToStaticMarkup(<FordFmaxCircuitSketch kind={key} path={[path[0],path[1],path[2]]}/>);
+ });
+ add(VOLVO_FH4_DOORS,key=>{
+  if(!isVolvoFh4DoorSketch(key))throw new Error('Unexpected Volvo FH4 door orientation');
+  return renderToStaticMarkup(<VolvoFh4DoorSketch kind={key}/>);
+ });
+ add(VOLVO_FH4_CLIMATE,key=>{
+  if(!isVolvoFh4ClimateSketch(key))throw new Error('Unexpected Volvo FH4 climate orientation');
+  return renderToStaticMarkup(<VolvoFh4ClimateSketch kind={key}/>);
+ });
+ add(VOLVO_FH4_BODY_LIGHTS,key=>{
+  if(!isVolvoFh4BodyLightsSketch(key))throw new Error('Unexpected Volvo FH4 body-lights orientation');
+  return renderToStaticMarkup(<VolvoFh4BodyLightsSketch kind={key}/>);
+ });
+ add(VOLVO_FH4_CAB_IO,key=>{
+  if(!isVolvoFh4CabIoSketch(key))throw new Error('Unexpected Volvo FH4 cab-io orientation');
+  return renderToStaticMarkup(<VolvoFh4CabIoSketch kind={key}/>);
+ });
+ add(VOLVO_FH4_CAB_TILT_BODY_BUILDER,key=>{
+  if(!isVolvoFh4CabTiltBodyBuilderSketch(key))throw new Error('Unexpected Volvo FH4 aux orientation');
+  return renderToStaticMarkup(<VolvoFh4CabTiltBodyBuilderSketch kind={key}/>);
+ });
+ add(VOLVO_FH4_COMFORT,key=>{
+  if(!isVolvoFh4ComfortSketch(key))throw new Error('Unexpected Volvo FH4 comfort orientation');
+  return renderToStaticMarkup(<VolvoFh4ComfortSketch kind={key}/>);
  });
  return exact;
 }

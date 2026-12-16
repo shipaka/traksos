@@ -61,6 +61,12 @@ class MiniSharedTechBaseMaterialTest {
         assertEquals("3",MiniSharedMaterialParameter("Разъём","3","конт.","Без распиновки").value)
         assertThrows(IllegalArgumentException::class.java){MiniSharedMaterialParameter("Разъём","3","конт.","")}
     }
+    @Test fun largeOrientationListsAreGroupedWithoutChangingSmallLists(){
+        assertFalse(miniNeedsOrientationSystemChoice(22,4))
+        assertFalse(miniNeedsOrientationSystemChoice(35,1))
+        assertTrue(miniNeedsOrientationSystemChoice(35,3))
+    }
+
     @Test fun orientationChoicesRequireExactInternalIdentityAndRevision() {
         val choice=MiniSharedOrientation("iveco-eurocargo-61071","r1","Разъём 61071","Электрика")
         assertEquals("iveco-eurocargo-61071",choice.id)

@@ -150,6 +150,8 @@ def save_failure(root,evidence,stem="reader-failure"):
 GEAR_VECTOR=(bytes.fromhex("20354b"),bytes.fromhex("83b9d1"))
 DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
 IVECO_VECTOR=(bytes.fromhex("173447"),bytes.fromhex("aecde0"))
+VOLVO_KA_VECTOR=(bytes.fromhex("294559"),bytes.fromhex("1a3043"))
+FORD_FMAX_CAB_VECTOR=(bytes.fromhex("e1e9ed"),bytes.fromhex("f8e9cf"))
 
 PNG=b"\x89PNG\r\n\x1a\n"
 OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
@@ -673,6 +675,42 @@ def main():
         reveal_reader(no_schema)
         save(evidence,"master-iveco-other-model",no_schema,forbidden=(FIGURE,chosen))
 
+        field("Volvo","Марка из ТехБазы",evidence)
+        field("Volvo FH4","Модель из ТехБазы",evidence)
+        tap("Найти схемы по модели")
+        category="Опрокидывание кабины · 5"
+        volvo_fuse="Volvo FH4 · F45 · Предохранитель насоса кабины"
+        reveal_reader("Выберите систему")
+        save(evidence,"master-volvo-fh4-system-index","Выберите систему",forbidden=(volvo_fuse,))
+        tap(category)
+        tap(volvo_fuse)
+        save_loaded(evidence,"master-volvo-fh4-ka-f45",VOLVO_KA_VECTOR)
+        reveal_reader("Подтверждённые характеристики")
+        save(evidence,"master-volvo-fh4-ka-f45-rating","Подтверждённые характеристики","30 А")
+        tap("К списку схем")
+        tap("К списку систем")
+        reveal_reader("Выберите систему",top_first=True)
+        save(evidence,"master-volvo-fh4-return-to-systems","Выберите систему",forbidden=(volvo_fuse,))
+        field("FH3","Модель из ТехБазы",evidence)
+        tap("Найти схемы по модели")
+        reveal_reader(ORIENTATIONS_EMPTY)
+        save(evidence,"master-volvo-fh3-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,volvo_fuse,category))
+
+        # Ford uses a different, single-system list. Do not let a successful
+        # Volvo screenshot stand in for the Ford server SVG or exact model.
+        field("Ford Trucks","Марка из ТехБазы",evidence)
+        field("F-MAX","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        ford_label="F-MAX · Кабина · Габариты надстройки"
+        tap_orientation("traksos_mini_orientation_ford-fmax-electrical-cab-park",ford_label)
+        save_loaded(evidence,"master-ford-fmax-cab-park",FORD_FMAX_CAB_VECTOR)
+        tap("К списку схем")
+        field("F-MAX MCA","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        reveal_reader(ORIENTATIONS_EMPTY)
+        save(evidence,"master-ford-fmax-mca-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,ford_label))
+
+
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
         reader()
@@ -695,6 +733,8 @@ def main():
         assert has("master",200,"actros-door-dtc-a16-40f0e3/r1/illustration")
         assert has("master",200,"/orientations") and has("driver",403,"/orientations")
         assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
+        assert has("master",200,"volvo-fh4-aux-ka-f45/r1")
+        assert has("master",200,"volvo-fh4-aux-ka-f45/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
     except Exception:
