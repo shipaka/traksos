@@ -575,7 +575,7 @@ function ClientCard({ d }: { d: any }) {
         {d.description && <><dt>Что случилось</dt><dd>{d.description}</dd></>}
         {d.site && <><dt>Условия</dt><dd><SitePills site={d.site} /></dd></>}
       </dl>
-      {d.service !== 'consult' && <DestinationCard point={{ lat: d.lat, lng: d.lng, address: d.address }} />}
+      {d.service !== 'consult' && <DestinationCard key={d.id} point={{ lat: d.lat, lng: d.lng, address: d.address }} />}
     </div>
   );
 }
