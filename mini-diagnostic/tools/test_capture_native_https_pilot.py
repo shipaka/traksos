@@ -1,0 +1,358 @@
+import json
+"""Device-free checks for the native pilot startup guard."""
+import tempfile
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+import xml.etree.ElementTree as ET
+import capture_native_https_pilot as pilot
+
+def root(package, label="Войти", bounds="[1,2][50,70]"):
+    return ET.fromstring(f'<hierarchy><node package="{package}" text="{label}" bounds="{bounds}"/></hierarchy>')
+
+class NativePilotStartup(unittest.TestCase):
+    def test_exact_visible_sign_in_on_the_mini_home(self):
+        self.assertFalse(pilot.owns_visible_home(root("com.android.launcher3")))
+        self.assertFalse(pilot.owns_visible_home(ET.fromstring("<hierarchy/>")))
+        self.assertFalse(pilot.owns_visible_home(root(pilot.PACKAGE,"Другой экран")))
+        self.assertFalse(pilot.owns_visible_home(root(pilot.PACKAGE,bounds="[0,0][0,0]")))
+        self.assertTrue(pilot.owns_visible_home(root(pilot.PACKAGE)))
+
+    def test_first_fresh_mini_home_passes_without_focus_metadata(self):
+        with patch.object(pilot,"hierarchy",return_value=(root(pilot.PACKAGE),b"")) as dump, \
+             patch.object(pilot.time,"sleep") as sleep, patch.object(pilot,"adb") as adb:
+            pilot.await_fresh_home()
+        dump.assert_called_once_with()
+        sleep.assert_not_called()
+        adb.assert_not_called()
+
+    def test_retries_null_root_then_foreign_window_before_mini_home(self):
+        trees=[ET.ParseError("null root"),(root("wrong.app"),b""),(root(pilot.PACKAGE),b"")]
+        with patch.object(pilot,"hierarchy",side_effect=trees) as dump, \
+             patch.object(pilot.time,"sleep") as sleep, patch.object(pilot,"adb") as adb:
+            pilot.await_fresh_home()
+        self.assertEqual(dump.call_count,3)
+        self.assertEqual(sleep.call_count,2)
+        adb.assert_not_called()
+
+    def test_foreign_window_times_out_without_tap_or_swipe(self):
+        with patch.object(pilot.time,"monotonic",side_effect=[0,0,81]), \
+             patch.object(pilot.time,"sleep"), \
+             patch.object(pilot,"hierarchy",return_value=(root("wrong.app"),b"")) as dump, \
+             patch.object(pilot,"adb") as adb:
+            with self.assertRaises(RuntimeError):
+                pilot.await_fresh_home()
+        dump.assert_called_once_with()
+        adb.assert_not_called()
+
+
+def reader_tree(package=pilot.PACKAGE,label=pilot.FIGURE,box="[30,400][900,1050]",secret=None):
+    value=f'<node text="{secret}" />' if secret else ''
+    return ET.fromstring(f'<hierarchy><node package="{package}" text="{pilot.READER}" bounds="[20,20][800,100]"/>'
+        f'<node package="{package}" scrollable="true" bounds="[10,120][1000,2200]">'
+        f'<node package="{package}" content-desc="{label}" bounds="{box}"/>{value}'
+        '</node></hierarchy>')
+
+class NativePilotEvidence(unittest.TestCase):
+    def test_incomplete_figure_is_scrolled_until_entirely_visible(self):
+        trees=[reader_tree(box="[30,2060][900,2200]"), reader_tree()]
+        with patch.object(pilot,"hierarchy",side_effect=[(t,ET.tostring(t)) for t in trees]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(pilot.FIGURE)
+        adb.assert_called_once()
+        self.assertEqual(adb.call_args.args[:3],("shell","input","swipe"))
+
+    def test_foreign_tree_yields_no_swipe(self):
+        t=reader_tree(package="wrong.app")
+        with patch.object(pilot,"hierarchy",return_value=(t,b"")), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            with self.assertRaises(RuntimeError):
+                pilot.reveal_reader(pilot.FIGURE,attempts=2)
+        adb.assert_not_called()
+
+    def test_fault_capture_never_exports_a_tree_containing_a_key(self):
+        t=reader_tree(secret="a"*64)
+        with tempfile.TemporaryDirectory() as work, patch.object(pilot,"adb") as adb, \
+             patch.object(pilot,"hierarchy",return_value=(t,ET.tostring(t))):
+            d=Path(work)
+            pilot.save_failure(d,d)
+            self.assertEqual(list(d.iterdir()),[])
+        adb.assert_not_called()
+
+    def test_fault_capture_exports_only_reader_png_and_xml(self):
+        t=reader_tree()
+        png=b"\x89PNG\r\n\x1a\n"
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"adb",return_value=png), \
+             patch.object(pilot,"hierarchy",return_value=(t,ET.tostring(t))):
+            d=Path(work)
+            pilot.save_failure(d,d)
+            self.assertEqual((d/"reader-failure.png").read_bytes(),png)
+            self.assertIn(b"hierarchy",(d/"reader-failure.xml").read_bytes())
+
+    def test_card_version_is_saved_before_independent_figure_evidence(self):
+        calls=[]
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"reveal_reader",side_effect=lambda n:calls.append(("reveal",n))), \
+             patch.object(pilot,"save",side_effect=lambda d,name,label:calls.append((name,label))), \
+             patch.object(pilot,"hierarchy",return_value=(reader_tree(),b"")), \
+             patch.object(pilot,"reader_figure_region",return_value=((15,80,40,400),(0,0,50,450))), \
+             patch.object(pilot,"vector_pixels",return_value=(300,200)),patch.object(pilot,"adb",return_value=b"same PNG") as adb:
+            d=Path(work)
+            pilot.save_loaded(d,"master-A5")
+            self.assertTrue((d/"master-A5-pixels.json").is_file())
+            self.assertEqual((d/"master-A5.png").read_bytes(),b"same PNG")
+        self.assertEqual(calls,[
+            ("reveal","Версия r1"),("master-A5-version","Версия r1"),
+            ("reveal",pilot.FIGURE)])
+        adb.assert_called_once_with("exec-out","screencap","-p",timeout=10)
+
+    def test_reader_region_requires_native_text_not_only_web_description(self):
+        t=reader_tree()
+        viewport=list(t.iter("node"))[1]
+        viewport.set("class","android.widget.ScrollView")
+        self.assertIsNone(pilot.reader_figure_region(t))
+        child=list(viewport)[0];child.set("text",pilot.FIGURE)
+        self.assertEqual(pilot.reader_figure_region(t),((34,1062,976,1730),(10,120,1000,2200)))
+
+    def test_floating_model_label_is_not_the_tap_target(self):
+        tree=root(pilot.PACKAGE,pilot.READER)
+        port=ET.SubElement(tree,"node",{"package":pilot.PACKAGE,"class":"android.widget.ScrollView",
+            "scrollable":"true","bounds":"[0,243][1080,1824]"})
+        label=ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.TextView",
+            "text":"Модель из ТехБазы","clickable":"false","bounds":"[96,963][452,1011]"})
+        model={"package":pilot.PACKAGE,"class":"android.widget.EditText","focusable":"true",
+            "clickable":"true","enabled":"true","text":"Actros 4","bounds":"[48,963][1032,1155]"}
+        edit=ET.SubElement(port,"node",model)
+        ET.SubElement(port,"node",{**model,"package":"other.app"})
+        self.assertEqual(pilot.point(label),(274,987))
+        self.assertEqual(pilot.visible_editor_target(tree,label.get("text")),(540,1059))
+        # Two same-package fields must never be guessed.
+        overlap=ET.SubElement(port,"node",{**model,"text":"not the requested editor"})
+        self.assertIsNone(pilot.visible_editor_target(tree,label.get("text")))
+        port.remove(overlap)
+        # A disabled candidate is not usable even when its label is visible.
+        edit.set("enabled","false")
+        self.assertIsNone(pilot.visible_editor_target(tree,label.get("text")))
+
+    def test_field_does_not_send_back_when_ime_is_closed(self):
+        for on in (False,True):
+            t=root(pilot.PACKAGE,pilot.READER)
+            dump="mInputShown=true" if on else "mInputShown=false mShowRequested=true"
+            with self.subTest(on=on),patch.object(pilot,"locate",return_value=(35,46)), \
+                 patch.object(pilot,"guarded_reader_edit",return_value=t) as edit, \
+                 patch.object(pilot,"adb",return_value=dump.encode()) as adb, \
+                 patch.object(pilot,"wait_for",return_value=(t,b"")),patch.object(pilot,"back") as back:
+                pilot.field("Actros MP4","Модель из ТехБазы")
+                self.assertEqual(edit.call_args.args,("Модель из ТехБазы","Actros MP4"))
+                self.assertIn(("shell","input","text","Actros%sMP4"),[c.args for c in adb.call_args_list])
+                self.assertEqual(back.call_count,int(on))
+
+    def test_field_refuses_foreign_screen_instead_of_typing(self):
+        with patch.object(pilot,"locate",return_value=(3,5)), \
+             patch.object(pilot,"guarded_reader_edit",side_effect=RuntimeError), \
+             patch.object(pilot,"hierarchy",return_value=(root("other.app",pilot.READER),b"")), \
+             patch.object(pilot,"adb") as adb,patch.object(pilot,"back") as back:
+            with self.assertRaises(RuntimeError):
+                pilot.field("A16","ЭБУ, например A16")
+            adb.assert_called_once_with("shell","input","tap","3","5")
+            back.assert_not_called()
+
+    def form(self, focus):
+        t=root(pilot.PACKAGE,pilot.READER)
+        t.set("bounds","[0,0][1080,1800]")
+        port=ET.SubElement(t,"node",{"package":pilot.PACKAGE,"class":"android.widget.ScrollView",
+            "scrollable":"true","bounds":"[0,120][1080,1780]"})
+        values={"model":"private-test-value","ecu":"A16","code":"40F0E3"}
+        for i,(label,key) in enumerate(pilot.READER_FIELDS.items()):
+            y=200+200*i
+            node=ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.EditText",
+                "enabled":"true","clickable":"true","focusable":"true","focused":str(focus==key).lower(),
+                "text":values[key],"bounds":f"[30,{y}][1020,{y+120}]"})
+            ET.SubElement(node,"node",{"package":pilot.PACKAGE,"class":"android.widget.TextView",
+                "text":label,"bounds":f"[40,{y+4}][600,{y+50}]"})
+        return t
+
+    def tagged_form(self, focus='code'):
+        t=self.form(focus)
+        t.remove(list(t.iter('node'))[0])  # header absent in the UI tree after focus
+        port=list(t.iter('node'))[0]
+        port.set('resource-id','traksos_mini_shared_reader')
+        for editor,key in zip(list(port),('model','ecu','code')):
+            editor.set('resource-id','traksos_mini_shared_'+key)
+        return t,port
+
+    def test_tagged_form_disambiguates_code_without_the_header_or_label(self):
+        tree,port=self.tagged_form()
+        editor=list(port)[2]
+        editor.remove(list(editor)[0])  # floating label may be absent from the exposed tree
+        self.assertFalse(pilot.owns_reader(tree)) # still not an allowed raw screenshot context
+        self.assertIs(pilot.visible_editor_node(tree,'Точный код'),editor)
+        with patch.object(pilot,"hierarchy",return_value=(tree,b"")):
+            self.assertIs(pilot.guarded_reader_edit('Точный код','40F0E3'),tree)
+
+    def test_tagged_editor_cannot_escape_its_reader_or_get_guessed(self):
+        tree,port=self.tagged_form()
+        code=list(port)[2]
+        other=ET.SubElement(tree,'node',dict(code.attrib))
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+        tree.remove(other)
+        port.set('resource-id','foreign_container')
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+        port.set('resource-id','traksos_mini_shared_reader')
+        code.set('package','other.app')
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+        code.set('package',pilot.PACKAGE)
+        code.set('bounds','[30,1770][1020,1780]')
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+
+    def test_tag_does_not_replace_the_exact_focus_and_value_guard(self):
+        before,_=self.tagged_form('ecu')
+        after,port=self.tagged_form('code')
+        wrong,_=self.tagged_form('code')
+        list(list(wrong.iter('node'))[0])[2].set('text','Different code')
+        with patch.object(pilot,"hierarchy",side_effect=[(before,b""),(wrong,b""),(after,b"")]), \
+             patch.object(pilot.time,"sleep") as pause:
+            self.assertIs(pilot.guarded_reader_edit('Точный код','40F0E3'),after)
+            self.assertEqual(pause.call_count,2)
+
+    def test_guard_demands_focused_requested_editor_not_another_edit_with_matching_value(self):
+        t1=self.form("model")
+        pilot.visible_editor_node(t1,"Модель из ТехБазы").set("text","A16")
+        t2=self.form("ecu")
+        with patch.object(pilot,"hierarchy",side_effect=[(t1,b""),(t2,b"")]),patch.object(pilot.time,"sleep") as pause:
+            self.assertIs(pilot.guarded_reader_edit("ЭБУ, например A16","A16"),t2)
+            pause.assert_called_once()
+
+    def test_focus_snapshot_does_not_export_values_or_raw_xml(self):
+        t=self.form("ecu")
+        with tempfile.TemporaryDirectory() as work:
+            pilot.record_focus(Path(work),"ЭБУ, например A16","tap-focused",t)
+            trace=(Path(work)/"reader-focus.jsonl").read_text()
+            self.assertNotIn("private-test-value",trace)
+            self.assertNotIn("40F0E3",trace)
+            self.assertNotIn("A16",trace)
+            row=json.loads(trace)
+            self.assertEqual(row["field"],"ecu")
+            self.assertTrue(row["editors"]["ecu"]["focused"])
+            self.assertFalse(row["editors"]["model"]["focused"])
+
+    def test_recovery_uses_one_tab_and_checks_focus_before_typing(self):
+        source=self.form("model"); target=self.form("ecu")
+        with (patch.object(pilot,"locate",return_value=(35,46)),
+              patch.object(pilot,"guarded_reader_edit",side_effect=[RuntimeError,target,target]) as guard,
+              patch.object(pilot,"hierarchy",return_value=(source,b"")),
+              patch.object(pilot,"adb",return_value=b"mInputShown=false") as adb,
+              patch.object(pilot,"wait_for",return_value=(target,b""))):
+            pilot.field("A16","ЭБУ, например A16")
+            calls=[r.args for r in adb.call_args_list]
+            self.assertEqual(calls.count(("shell","input","keyevent","KEYCODE_TAB")),1)
+            self.assertLess(calls.index(("shell","input","keyevent","KEYCODE_TAB")),calls.index(("shell","input","text","A16")))
+            self.assertEqual(guard.call_count,3)
+
+    def test_airplane_mode_requires_disabled_server_action_and_restores_network(self):
+        for enabled in ("false","true"):
+            t=ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" enabled="{enabled}" bounds="[20,30][80,90]"/></hierarchy>')
+            with self.subTest(enabled=enabled), tempfile.TemporaryDirectory() as temp, \
+                 patch.object(pilot,"wait_default_network") as network, patch.object(pilot,"adb") as adb, \
+                 patch.object(pilot,"reveal_reader") as reveal,patch.object(pilot,"save") as save, \
+                 patch.object(pilot,"locate",return_value=(50,60)),patch.object(pilot,"hierarchy",return_value=(t,b"")):
+                if enabled=="true":
+                    with self.assertRaises(RuntimeError):
+                        pilot.prove_offline(Path(temp))
+                else:
+                    pilot.prove_offline(Path(temp))
+                self.assertEqual(adb.call_args_list[0].args[-1],"enable")
+                self.assertEqual(adb.call_args_list[-1].args[-1],"disable")
+                self.assertEqual([x.args[0] for x in network.call_args_list],
+                                 ["online","offline"]+(["online"] if enabled=="false" else []))
+                reveal.assert_called_once_with(pilot.OFFLINE,top_first=True)
+                self.assertIn(pilot.FIGURE,save.call_args.kwargs["forbidden"])
+                self.assertEqual(json.loads((Path(temp)/"offline-network-probe.json").read_text()),{"defaultNetworkLost":True})
+
+    def test_pixels_require_two_exact_colours_below_the_heading(self):
+        import struct,zlib
+        width,height=30,30
+        def chunk(name,payload):
+            crc=zlib.crc32(payload,zlib.crc32(name))
+            return struct.pack(">I",len(payload))+name+payload+struct.pack(">I",crc)
+        def screenshot(channels):
+            raw=bytearray()
+            old=b"\0"*(width*channels)
+            for y in range(height):
+                colour=pilot.GEAR_VECTOR[0] if y<10 else pilot.GEAR_VECTOR[1] if y<21 else b"\x10\x1d\x2e"
+                rgba=colour+(b"\xff" if channels==4 else b"")
+                row=rgba*width
+                mode=y%5
+                raw.append(mode)
+                for i,v in enumerate(row):
+                    a=row[i-channels] if i>=channels else 0
+                    c=old[i-channels] if i>=channels else 0
+                    base=(0,a,old[i],(a+old[i])//2,pilot.paeth(a,old[i],c))[mode]
+                    raw.append((v-base)&255)
+                old=row
+            hdr=struct.pack(">IIBBBBB",width,height,8,2 if channels==3 else 6,0,0,0)
+            return pilot.PNG+chunk(b"IHDR",hdr)+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
+        for channels in (3,4):
+            png=screenshot(channels)
+            self.assertEqual(pilot.vector_pixels(png,(0,0,30,30),pilot.GEAR_VECTOR),(300,330))
+            self.assertEqual(pilot.vector_pixels(png,(0,10,30,30),pilot.GEAR_VECTOR),(0,330))
+            self.assertEqual(pilot.vector_pixels(png,(0,0,30,30),pilot.DOOR_VECTOR),(0,0))
+            with self.assertRaises(ValueError):
+                pilot.vector_pixels(png,(0,0,31,30),pilot.GEAR_VECTOR)
+            with self.assertRaises(ValueError):
+                pilot.vector_pixels(png[:-5],(0,0,30,30),pilot.GEAR_VECTOR)
+            with self.assertRaises(ValueError):
+                pilot.vector_pixels(png[:44]+bytes([png[44]^1])+png[45:],(0,0,30,30),pilot.GEAR_VECTOR)
+
+if __name__=="__main__":
+    unittest.main()
+
+class NativePilotOffline(unittest.TestCase):
+    def test_default_network_and_unrecognized_dump_are_distinct(self):
+        self.assertEqual(pilot.default_network_state("Current Networks:\nActive default network: none\n"),"offline")
+        self.assertEqual(pilot.default_network_state("Active default network: 42\r\n"),"online")
+        for sample in ["", "Network none", "Active default network: none\nActive default network: 5", "Active default network: none maybe"]:
+            self.assertIsNone(pilot.default_network_state(sample))
+
+    def test_offline_gate_requires_two_consecutive_authoritative_samples(self):
+        on=b"Active default network: 42\n"
+        off=b"Active default network: none\n"
+        with patch.object(pilot,"adb",side_effect=[off,on,off,off]) as adb, patch.object(pilot.time,"sleep"):
+            pilot.wait_default_network("offline",attempts=4)
+            self.assertEqual(adb.call_count,4)
+        with patch.object(pilot,"adb",return_value=b"unrecognized"), patch.object(pilot.time,"sleep"):
+            with self.assertRaises(RuntimeError):
+                pilot.wait_default_network("offline",attempts=2)
+
+    def test_missing_offline_label_scrolls_towards_top_in_owned_reader(self):
+        trees=[reader_tree(label="Нижний блок"),reader_tree(label=pilot.OFFLINE)]
+        with patch.object(pilot,"hierarchy",side_effect=[(t,ET.tostring(t)) for t in trees]), \
+            patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(pilot.OFFLINE,top_first=True)
+        args=adb.call_args.args
+        self.assertLess(int(args[4]),int(args[6]))
+
+    def test_reanchored_offline_form_seeks_below_visible_exact_code_editor(self):
+        # The failed emulator dump shows the header, scroll area and exact-code
+        # editor but not the status below that area. Keep the fixture synthetic.
+        deep=reader_tree(label="Нижний блок")
+        form=reader_tree(label="Точный код",box="[96,1419][308,1467]")
+        ready=reader_tree(label=pilot.OFFLINE,box="[48,1510][1032,1700]")
+        with patch.object(pilot,"hierarchy",
+                          side_effect=[(v,ET.tostring(v)) for v in (deep,form,ready)]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(pilot.OFFLINE,top_first=True)
+        upward,downward=[call.args for call in adb.call_args_list]
+        self.assertLess(int(upward[4]),int(upward[6]))
+        self.assertGreater(int(downward[4]),int(downward[6]))
+
+    def test_failed_network_gate_restores_airplane_without_claiming_offline(self):
+        with tempfile.TemporaryDirectory() as temp, \
+            patch.object(pilot,"wait_default_network",side_effect=[None,RuntimeError("network still active")]), \
+            patch.object(pilot,"adb") as adb,patch.object(pilot,"reveal_reader") as reveal:
+            with self.assertRaisesRegex(RuntimeError,"network still active"):
+                pilot.prove_offline(Path(temp))
+            self.assertFalse((Path(temp)/"offline-network-probe.json").exists())
+            reveal.assert_not_called()
+            self.assertEqual(adb.call_args.args[-1],"disable")

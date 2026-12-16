@@ -1,0 +1,618 @@
+"""Exact Mini server-card UI on a disposable Android emulator, never a phone."""
+import json
+import os
+import re
+import subprocess
+import struct
+import time
+import zlib
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from capture_android_ui import adb, back, bounds, hierarchy, narrow_tile_action, point, save, wait_for
+
+PACKAGE = "ru.traksos.minidiagnostic"
+COMPONENT = PACKAGE + "/.MainActivity"
+READER = "Код в общей ТехБазе"
+FIGURE = "Иллюстрация из ТехБазы"
+KEY_LIKE = re.compile(rb"[a-fA-F0-9]{64}")
+
+def owns_visible_home(root):
+    return any(n.get("package")==PACKAGE and point(n) and
+               "Войти" in (n.get("text"),n.get("content-desc")) for n in root.iter("node"))
+
+def await_fresh_home(timeout=80):
+    """No login input until a fresh hierarchy owns the visible Mini button."""
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        try:
+            root,_=hierarchy()
+            # Some Android 35 builds omit focus fields from dumpsys window
+            # even for a visible activity. The fresh UI tree is the gate.
+            if owns_visible_home(root):
+                return
+        except (subprocess.SubprocessError,ET.ParseError):
+            pass
+        time.sleep(1)
+    raise RuntimeError("Pilot Mini did not expose its own interactive start window")
+
+def startup(evidence):
+    adb("shell","input","keyevent","KEYCODE_WAKEUP")
+    adb("shell","wm","dismiss-keyguard")
+    adb("shell","am","force-stop",PACKAGE)
+    errors=[]
+    for attempt in range(2):
+        try:
+            out=adb("shell","am","start","-W","-n",COMPONENT,timeout=45).decode(errors="replace")
+            if "Status: ok" not in out:
+                raise RuntimeError("Activity manager did not report a successful Mini launch")
+            await_fresh_home(timeout=48 if attempt==0 else 35)
+            return
+        except (subprocess.SubprocessError,RuntimeError) as err:
+            errors.append(type(err).__name__)
+    # This point is before the account key is typed. Export only a bounded crash
+    # buffer and the focused component, never host files or subscription values.
+    lines=["Launch errors: "+", ".join(errors)]
+    for cmd in (("shell","dumpsys","activity","activities"),
+                ("shell","dumpsys","window","displays"),
+                ("logcat","-b","crash","-d","-t","70")):
+        try:
+            text=adb(*cmd,timeout=10).decode(errors="replace")
+            if cmd[0]=="shell":
+                fields=("mCurrentFocus", "mFocusedApp", "topResumedActivity", "mResumedActivity")
+                text="\n".join(line.strip() for line in text.splitlines() if any(field in line for field in fields))
+            lines.append(" ".join(cmd)+": "+(text[-12000:] or "(no matching fields)"))
+        except subprocess.SubprocessError:
+            lines.append("Unavailable emulator diagnostic: "+" ".join(cmd))
+    (evidence/"startup-diagnostics.txt").write_text("\n".join(lines))
+    raw=adb("exec-out","screencap","-p",timeout=10)
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        (evidence/"startup-window.png").write_bytes(raw)
+    raise RuntimeError("Pilot Mini did not expose a fresh home; see startup diagnostics")
+
+def reveal_reader(label, attempts=10, *, top_first=False):
+    """Reveal a fully visible exact node, never swipe a foreign or stale screen."""
+    for attempt in range(attempts):
+        try:
+            root,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.5)
+            continue
+        if not any(n.get("package")==PACKAGE and n.get("text")==READER and point(n)
+                   for n in root.iter("node")):
+            time.sleep(.5)
+            continue
+        action=narrow_tile_action(root,label)
+        if action and action[0]=="ready":
+            return
+        if action and attempt+1<attempts:
+            _,x,y1,y2=action
+            # Keep the precise clipping correction for a visible label.
+            # Offline invalidation can re-anchor the viewport at the form.
+            # The status is *after* these editors, so switch from seeking up
+            # to seeking down when they are already visible.
+            if top_first:
+                visible={value for n in root.iter("node") if n.get("package")==PACKAGE and point(n)
+                         for value in (n.get("text"),n.get("content-desc")) if value}
+                at_form=label==OFFLINE and bool(visible & {
+                    "Марка из ТехБазы","Модель из ТехБазы","ЭБУ, например A16","Точный код"})
+                if label not in visible and not at_form:
+                    y1,y2=y2,y1
+            adb("shell","input","swipe",str(x),str(y1),str(x),str(y2),"650")
+        time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal a complete Mini reader control: {label}")
+
+def save_failure(root,evidence):
+    """Only capture the known reader view. The login/IME is never exported."""
+    try:
+        # The fixture log contains only endpoint, test role and status.
+        source=root/"requests.json"
+        if source.is_file():
+            (evidence/"requests-before-failure.json").write_bytes(source.read_bytes())
+        tree,raw=hierarchy()
+        if KEY_LIKE.search(raw) or any(
+            n.get("password")=="true" or "inputmethod" in n.get("package","").lower()
+            for n in tree.iter("node")):
+            return
+        if not any(n.get("package")==PACKAGE and n.get("text")==READER and point(n)
+                   for n in tree.iter("node")):
+            return
+        png=adb("exec-out","screencap","-p",timeout=10)
+        if png.startswith(b"\x89PNG\r\n\x1a\n"):
+            (evidence/"reader-failure.png").write_bytes(png)
+            (evidence/"reader-failure.xml").write_bytes(raw)
+    except (OSError,ValueError,subprocess.SubprocessError,ET.ParseError):
+        pass
+
+# Colour pairs from the exact published vectors, not the Mini theme.
+# Both the fill and its outline must be present BELOW the native heading.
+GEAR_VECTOR=(bytes.fromhex("20354b"),bytes.fromhex("83b9d1"))
+DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
+
+PNG=b"\x89PNG\r\n\x1a\n"
+OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
+
+def paeth(a,b,c):
+    p=a+b-c
+    da,db,dc=abs(p-a),abs(p-b),abs(p-c)
+    return a if da<=db and da<=dc else b if db<=dc else c
+
+def vector_pixels(png,region,palette):
+    """Sample exact RGB values in the saved Android screenshot, not a second capture."""
+    if not png.startswith(PNG):
+        raise ValueError("Invalid Android PNG signature")
+    pos=8
+    width=height=channels=0
+    data=[]
+    done=False
+    while pos+12<=len(png):
+        size,kind=struct.unpack_from(">I4s",png,pos)
+        stop=pos+8+size
+        if stop+4>len(png):
+            raise ValueError("Truncated Android PNG chunk")
+        payload=png[pos+8:stop]
+        if zlib.crc32(payload,zlib.crc32(kind))!=struct.unpack_from(">I",png,stop)[0]:
+            raise ValueError("Corrupt Android PNG chunk")
+        if kind==b"IHDR":
+            if pos!=8 or size!=13:
+                raise ValueError("Invalid Android PNG header")
+            width,height,depth,colour,method,filtering,interlace=struct.unpack(">IIBBBBB",payload)
+            if depth!=8 or colour not in (2,6) or any((method,filtering,interlace)) or not (1<=width<=4096 and 1<=height<=4096):
+                raise ValueError("Unsupported Android PNG format")
+            channels=3 if colour==2 else 4
+        elif kind==b"IDAT" and channels:
+            data.append(payload)
+        elif kind==b"IEND" and size==0:
+            done=True
+            break
+        pos=stop+4
+    if not done or not data:
+        raise ValueError("Incomplete Android PNG")
+    x1,y1,x2,y2=region
+    if not(0<=x1<x2<=width and 0<=y1<y2<=height):
+        raise ValueError("Invalid vector evidence region")
+    stride=width*channels
+    expected=(stride+1)*height
+    decoder=zlib.decompressobj()
+    try:
+        raw=decoder.decompress(b"".join(data),expected+1)
+    except zlib.error as exc:
+        raise ValueError("Invalid Android PNG compression") from exc
+    if len(raw)!=expected or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+        raise ValueError("Unexpected Android PNG pixel count")
+    prior=bytearray(stride)
+    hits=dict.fromkeys(palette,0)
+    for y in range(y2):
+        start=y*(stride+1)
+        mode=raw[start]
+        row=bytearray(raw[start+1:start+1+stride])
+        if mode==1:
+            for i in range(channels,stride):
+                row[i]=(row[i]+row[i-channels])&255
+        elif mode==2:
+            row=bytearray((a+b)&255 for a,b in zip(row,prior))
+        elif mode==3:
+            for i in range(stride):
+                row[i]=(row[i]+(((row[i-channels] if i>=channels else 0)+prior[i])//2))&255
+        elif mode==4:
+            for i in range(stride):
+                left=row[i-channels] if i>=channels else 0
+                above_left=prior[i-channels] if i>=channels else 0
+                row[i]=(row[i]+paeth(left,prior[i],above_left))&255
+        elif mode!=0:
+            raise ValueError("Unsupported Android PNG row filter")
+        if y>=y1:
+            for x in range(x1,x2):
+                off=x*channels
+                rgb=bytes(row[off:off+3])
+                if rgb in hits and (channels==3 or row[off+3]==255):
+                    hits[rgb]+=1
+        prior=row
+    return tuple(hits[colour] for colour in palette)
+
+def reader_figure_region(tree):
+    for viewport in tree.iter("node"):
+        if (viewport.get("package")!=PACKAGE or viewport.get("class")!="android.widget.ScrollView"
+                or viewport.get("scrollable")!="true" or not bounds(viewport)):
+            continue
+        left,top,right,bottom=bounds(viewport)
+        for label in viewport.iter("node"):
+            if label.get("package")!=PACKAGE or label.get("text")!=FIGURE or not bounds(label):
+                continue
+            x1,y1,x2,y2=bounds(label)
+            if y1<top+8 or y2>=bottom-8:
+                continue
+            return (left+24,y2+12,right-24,min(bottom-8,y2+680)),(left,top,right,bottom)
+    return None
+
+def save_loaded(evidence,name,palette=GEAR_VECTOR):
+    # The version header can be legitimately outside the viewport when the
+    # illustration is fully visible. Prove a nonblank vector on that card.
+    reveal_reader("Версия r1")
+    save(evidence,name+"-version","Версия r1")
+    reveal_reader(FIGURE)
+    last=()
+    for attempt in range(7):
+        tree,xml=hierarchy()
+        observed=reader_figure_region(tree)
+        if observed:
+            region,view=observed
+            if region[3]-region[1]>=220:
+                png=adb("exec-out","screencap","-p",timeout=10)
+                try:
+                    last=vector_pixels(png,region,palette)
+                except ValueError as exc:
+                    last=(str(exc),)
+                else:
+                    if min(last)>=108:
+                        if KEY_LIKE.search(xml) or any(n.get("password")=="true" or
+                            "inputmethod" in n.get("package","").lower() for n in tree.iter("node")):
+                            raise RuntimeError("Unsafe screenshot evidence context")
+                        (evidence/(name+".png")).write_bytes(png)
+                        (evidence/(name+".xml")).write_bytes(xml)
+                        (evidence/(name+"-pixels.json")).write_text(json.dumps({"region":region,"counts":last}))
+                        return
+            elif attempt<6:
+                left,top,right,bottom=view
+                # A shallow swipe inside the parent view, not on the vector.
+                x=left+(right-left)//2
+                y=top+(bottom-top)//2
+                step=(bottom-top)//7
+                adb("shell","input","swipe",str(x),str(y+step),str(x),str(y),"560")
+        time.sleep(.65)
+    raise RuntimeError(f"No rendered server vector below Mini heading; sampled colours: {last}")
+
+def owns_reader(tree):
+    return any(n.get("package")==PACKAGE and n.get("text")==READER and point(n)
+               for n in tree.iter("node"))
+
+def ime_is_visible(tree, input_method_dump=""):
+    if any("inputmethod" in n.get("package","").lower() and point(n) for n in tree.iter("node")):
+        return True
+    return bool(re.search(r"\b(?:mInputShown|mIsInputViewShown)=true\b",input_method_dump))
+
+READER_FIELDS={"Модель из ТехБазы":"model","ЭБУ, например A16":"ecu","Точный код":"code"}
+
+
+def guarded_reader_edit(label,expected=None,timeout=18):
+    """Use a named, focused editor in the current Mini reader, never the IME."""
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        try:
+            tree,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.4)
+            continue
+        editor=visible_editor_node(tree,label)
+        if editor is not None and editor.get("focused")=="true" and (
+                expected is None or editor.get("text")==expected):
+            return tree
+        time.sleep(.4)
+    raise RuntimeError("The Mini reader did not confirm the requested editor focus and exact value")
+
+
+def focus_snapshot(tree,label,stage):
+    """Allowlisted structure only; deliberately no input values or raw dumps."""
+    owner=owns_reader(tree)
+    fields={}
+    for key,name in READER_FIELDS.items():
+        editor=visible_editor_node(tree,key)
+        fields[name]={"visible":editor is not None,"focused":editor is not None and editor.get("focused")=="true",
+                      "bounds":list(bounds(editor)) if editor is not None else None}
+    return {"field":READER_FIELDS[label],"stage":stage,"readerVisible":owner,
+            "taggedViewportVisible":any(n.get("package")==PACKAGE and n.get("resource-id")==READER_PORT_TAG and point(n)
+                                      for n in tree.iter("node")),
+            "keyboardInUiTree":ime_is_visible(tree),"editors":fields,
+            "focusedMiniEditCount":sum(n.get("package")==PACKAGE and n.get("class")=="android.widget.EditText"
+                    and n.get("focused")=="true" for n in tree.iter("node"))}
+
+
+def record_focus(evidence,label,stage,tree=None):
+    if evidence is None:
+        return
+    try:
+        if tree is None:
+            tree,_=hierarchy()
+        row=focus_snapshot(tree,label,stage)
+    except (subprocess.SubprocessError,ET.ParseError):
+        row={"field":READER_FIELDS[label],"stage":stage,"hierarchyAvailable":False}
+    with (evidence/"reader-focus.jsonl").open("a",encoding="utf-8") as fp:
+        fp.write(json.dumps(row,ensure_ascii=False)+"\n")
+
+
+def visible_editor_target(tree,label):
+    n=visible_editor_node(tree,label)
+    return point(n) if n is not None else None
+
+
+READER_TAG_PREFIX="traksos_mini_shared_"
+READER_PORT_TAG=READER_TAG_PREFIX+"reader"
+
+
+def editor_is_usable(node):
+    return (node.get("package")==PACKAGE and node.get("class")=="android.widget.EditText" and
+            node.get("enabled")=="true" and node.get("clickable")=="true" and
+            node.get("focusable")=="true" and node.get("password")!="true" and point(node) is not None)
+
+
+def tagged_reader_editor(tree,label):
+    """Require the requested editor inside the exact, visible Mini reader viewport."""
+    key=READER_FIELDS.get(label)
+    if not key:
+        return None
+    own=[n for n in tree.iter("node") if n.get("package")==PACKAGE]
+    ports=[n for n in own if n.get("resource-id")==READER_PORT_TAG]
+    fields=[n for n in own if n.get("resource-id")==READER_TAG_PREFIX+key]
+    if len(ports)!=1 or len(fields)!=1:
+        return None
+    port,node=ports[0],fields[0]
+    if (port.get("class")!="android.widget.ScrollView" or port.get("scrollable")!="true" or
+            not bounds(port) or not any(n is node for n in port.iter("node")) or not editor_is_usable(node)):
+        return None
+    left,top,right,bottom=bounds(port)
+    x,y=point(node)
+    return node if left+4<=x<=right-4 and top+8<=y<=bottom-8 else None
+
+
+def visible_editor_node(tree,label):
+    """Pick a unique real editor, not the floating label on its outline."""
+    if any(n.get("package")==PACKAGE and n.get("resource-id","").startswith(READER_TAG_PREFIX)
+           for n in tree.iter("node")):
+        # Never fall back to a positional label when a tagged viewport or field
+        # is ambiguous, off-screen or from a different window.
+        return tagged_reader_editor(tree,label)
+    if not owns_reader(tree):
+        return None
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("class")=="android.widget.ScrollView" and n.get("scrollable")=="true" and bounds(n)]
+    if not ports:
+        return None
+    def area(n):
+        l,t,r,b=bounds(n)
+        return (r-l)*(b-t)
+    port=max(ports,key=area)
+    l,t,r,b=bounds(port)
+    labels=[n for n in port.iter("node") if n.get("package")==PACKAGE and
+            label in (n.get("text"),n.get("content-desc")) and point(n)]
+    if len(labels)!=1:
+        return None
+    x,y=point(labels[0])
+    candidates=[]
+    for n in port.iter("node"):
+        if (n.get("package")!=PACKAGE or n.get("class")!="android.widget.EditText" or
+                n.get("enabled")!="true" or n.get("clickable")!="true" or
+                n.get("focusable")!="true" or n.get("password")=="true" or not bounds(n)):
+            continue
+        nl,nt,nr,nb=bounds(n)
+        tx,ty=point(n)
+        # A floating label may overlap the editor's top border but its
+        # centre must belong to that same editor. Keep the tap inside the
+        # visible scroll viewport, not under a fixed header or keyboard.
+        if nl<=x<=nr and nt<=y<=nb and l+4<=tx<=r-4 and t+8<=ty<=b-8:
+            candidates.append(n)
+    return candidates[0] if len(candidates)==1 else None
+
+def locate(value, check=False, reader_only=False, top_first=False, editable=False):
+    for direction in ((0,-1,1) if top_first else (0,1,-1)):
+        for _ in range(1 if not direction else 8):
+            try:
+                root, _ = hierarchy()
+            except (subprocess.SubprocessError,ET.ParseError):
+                time.sleep(.8)
+                continue
+            if reader_only and not owns_reader(root) and not (editable and tagged_reader_editor(root,value) is not None):
+                time.sleep(.35)
+                continue
+            if editable:
+                target=visible_editor_target(root,value)
+                if target:
+                    return target
+            for node in (() if editable else root.iter("node")):
+                if node.get("package")!=PACKAGE:
+                    continue
+                text = node.get("text", "")
+                desc = node.get("content-desc", "")
+                pos = point(node)
+                if value in (text, desc) and pos is not None:
+                    if check:
+                        parent = {child: p for p in root.iter("node") for child in p}
+                        while node is not None and node.get("checkable") != "true":
+                            hits = [n for n in node.iter("node") if n.get("checkable") == "true" and point(n)]
+                            if len(hits) == 1:
+                                node = hits[0]
+                                break
+                            node = parent.get(node)
+                        if node is None or point(node) is None:
+                            raise RuntimeError("Cannot locate the visible PowerShift confirmation")
+                        pos = point(node)
+                    return pos
+            if direction:
+                ports=[bounds(n) for n in root.iter("node") if n.get("package")==PACKAGE and n.get("scrollable")=="true"]
+                ports=[box for box in ports if box is not None]
+                if not ports:
+                    time.sleep(.5)
+                    continue
+                left,top,right,bottom=max(ports,key=lambda b:(b[2]-b[0])*(b[3]-b[1]))
+                # Stay outside the inset WebView so the Compose form owns the swipe.
+                cx=left+max(8,(right-left)//32) if reader_only else (left+right)//2
+                upper,lower=top+(bottom-top)*3//10,top+(bottom-top)*7//10
+                y1,y2=(lower,upper) if direction==1 else (upper,lower)
+                adb("shell", "input", "swipe", str(cx), str(y1), str(cx), str(y2), "580")
+                time.sleep(.35)
+    raise RuntimeError(f"Exact pilot control not visible: {value}")
+
+def tap(value, check=False):
+    adb("shell", "input", "tap", *map(str, locate(value,check)))
+
+def field(text,label,evidence=None):
+    pos=locate(label,reader_only=True,top_first=True,editable=True)
+    record_focus(evidence,label,"before-tap")
+    adb("shell","input","tap",*map(str,pos))
+    try:
+        tree=guarded_reader_edit(label,timeout=6)
+        record_focus(evidence,label,"tap-focused",tree)
+    except RuntimeError as err:
+        # One bounded recovery, only inside the same visible reader. If the
+        # old model (or ECU) still has focus, use the normal next-field action.
+        try:
+            current,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            record_focus(evidence,label,"tap-unconfirmed")
+            raise err from None
+        record_focus(evidence,label,"tap-unconfirmed",current)
+        target=visible_editor_target(current,label)
+        if target is None:
+            raise err
+        order=list(READER_FIELDS)
+        index=order.index(label)
+        prior=visible_editor_node(current,order[index-1]) if index else None
+        if prior is not None and prior.get("focused")=="true":
+            adb("shell","input","keyevent","KEYCODE_TAB")
+        else:
+            adb("shell","input","tap",*map(str,target))
+        try:
+            tree=guarded_reader_edit(label)
+        except RuntimeError:
+            record_focus(evidence,label,"recovery-unconfirmed")
+            raise
+        record_focus(evidence,label,"recovery-focused",tree)
+    adb("shell","input","keycombination","113","29")
+    adb("shell","input","text",text.replace(" ","%s"))
+    try:
+        tree=guarded_reader_edit(label,text)
+    except RuntimeError:
+        record_focus(evidence,label,"value-unconfirmed")
+        raise
+    record_focus(evidence,label,"value-confirmed",tree)
+    try:
+        # Keep only presence bits; never export the input-method service dump.
+        ime_dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
+    except subprocess.SubprocessError:
+        ime_dump=""
+    if ime_is_visible(tree,ime_dump):
+        back()
+    tree,_=wait_for(READER)
+    if not owns_reader(tree):
+        raise RuntimeError("Mini left the material reader after diagnostic input")
+
+
+def account(key,evidence):
+    startup(evidence)
+    tap("Войти")
+    tap("Ключ подписки")
+    if not re.fullmatch(r"[a-f0-9]{64}",key):
+        raise RuntimeError("Fixture key format")
+    # Avoid recording the entered secret in hierarchy/screenshot evidence.
+    try:
+        adb("shell", "input", "text", key)
+    except Exception:
+        raise RuntimeError("Could not enter the ephemeral fixture key") from None
+    back()
+    tap("Войти по ключу")
+    wait_for("Кабинет подключён")
+    back()
+
+def reader():
+    for label in ("Справочники","По машине","Тягач / грузовик","Mercedes-Benz","Actros 4","Подробности кода из ТехБазы"):
+        tap(label)
+    wait_for(READER)
+
+def default_network_state(dump):
+    """Only parse Android ConnectivityService's authoritative default-network field."""
+    matches=re.findall(r"^\s*Active default network:[ \t]*(none|[0-9]+)[ \t]*\r?$",dump,re.M)
+    if len(matches)!=1:
+        return None
+    return "offline" if matches[0]=="none" else "online"
+
+def wait_default_network(expected, attempts=12):
+    consecutive=0
+    for attempt in range(attempts):
+        dump=adb("shell","dumpsys","connectivity",timeout=8).decode(errors="replace")
+        consecutive=consecutive+1 if default_network_state(dump)==expected else 0
+        if consecutive>=2:
+            return
+        if attempt+1<attempts:
+            time.sleep(.8)
+    raise RuntimeError(f"Android test network did not stabilize as {expected}")
+
+def prove_offline(evidence):
+    # The outer guard permits only one disposable emulator. Verify actual loss
+    # independently of the radio command and do not persist a connectivity dump.
+    wait_default_network("online")
+    try:
+        adb("shell","cmd","connectivity","airplane-mode","enable")
+        wait_default_network("offline")
+        (evidence/"offline-network-probe.json").write_text(json.dumps({"defaultNetworkLost":True}))
+        # Removing the material can leave the viewport below the status or
+        # snap it back to the form. The status follows the exact-code editor.
+        reveal_reader(OFFLINE,top_first=True)
+        save(evidence,"master-offline",OFFLINE,
+             forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики"))
+        pos=locate("Загрузить из ТехБазы",reader_only=True,top_first=True)
+        tree,_=hierarchy()
+        if not any(n.get("package")==PACKAGE and point(n)==pos and n.get("enabled")=="false"
+                   for n in tree.iter("node")):
+            raise RuntimeError("Server material action must be disabled offline")
+    finally:
+        adb("shell","cmd","connectivity","airplane-mode","disable")
+    # The separate driver scenario must not be satisfied by a broken network.
+    wait_default_network("online")
+
+def main():
+    devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
+    if len(devices)!=1 or len(devices[0])<2 or devices[0][1]!="device" or not devices[0][0].startswith("emulator-"):
+        raise RuntimeError("A fresh dedicated emulator is required")
+    root=Path(os.environ["QA_MINI_NATIVE_DIR"])
+    (root/"evidence").mkdir(exist_ok=True)
+    evidence=root/"evidence"
+    keys=json.loads((root/"keys.json").read_text())
+    try:
+        adb("shell","wm","size","1080x2340")
+        adb("shell","wm","density","480")
+        adb("shell","settings","put","system","font_scale","1.0")
+        account(keys["master"],evidence)
+        reader()
+        field("Actros MP4","Модель из ТехБазы",evidence)
+        field("A16","ЭБУ, например A16",evidence)
+        field("40F0E3","Точный код",evidence)
+        tap("Загрузить из ТехБазы")
+        save_loaded(evidence,"master-fault-exact",DOOR_VECTOR)
+        field("A99","ЭБУ, например A16",evidence)
+        tap("Загрузить из ТехБазы")
+        wait_for("Для выбранного запроса подробная карточка недоступна")
+        save(evidence,"master-fault-wrong-ecu","Для выбранного запроса подробная карточка недоступна",forbidden=("Иллюстрация из ТехБазы",))
+        tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
+        for token,label in (("A5","A5 · управление КПП"),("Y900","Y900 · исполнительный узел"),("B505","B505 · температура масла")):
+            tap(label)
+            save_loaded(evidence,"master-"+token)
+            if token=="B505":
+                reveal_reader("Подтверждённые характеристики")
+                save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
+        prove_offline(evidence)
+        adb("shell","pm","clear",PACKAGE)
+        account(keys["driver"],evidence)
+        reader()
+        tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
+        tap("A5 · управление КПП")
+        wait_for("Проверьте доступ мастера и действующую подписку")
+        save(evidence,"driver-refused","Проверьте доступ мастера и действующую подписку",forbidden=("Иллюстрация из ТехБазы",))
+        requests=json.loads((root/"requests.json").read_text())
+        def has(role,status,suffix):
+            return any(x["role"]==role and x["status"]==status and x["route"].endswith(suffix) for x in requests)
+        for id in ("a5-tcm","y900-positioner","b505-oil-temperature"):
+            assert has("master",200,id+"/r1") and has("master",200,id+"/r1/illustration")
+        assert has("master",200,"/fault") and has("master",404,"/fault") and has("driver",403,"a5-tcm/r1")
+        assert has("master",200,"actros-door-dtc-a16-40f0e3/r1/illustration")
+        assert has("master",200,"/subscription") and has("driver",200,"/subscription")
+        (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
+    except Exception:
+        save_failure(root,evidence)
+        raise
+    finally:
+        try:
+            adb("reverse","--remove","tcp:18443")
+        except subprocess.SubprocessError:
+            pass
+        adb("shell","pm","clear",PACKAGE)
+
+if __name__=="__main__":
+    main()
