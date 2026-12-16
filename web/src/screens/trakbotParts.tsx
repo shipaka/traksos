@@ -7,6 +7,7 @@ type Part={article:string;manufacturer:string;title:string;make:string;model:str
 type Lookup={status:'match'|'clarify'|'not_found';message:string;items:Part[]};
 type Input={query:string;make:string;model:string;year:string};
 const empty:Input={query:'',make:'',model:'',year:''};
+export type PartVehicleContext={make:string;model:string;year:string};
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
 const articlePattern=/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/;
 const sensitive=/\b[A-HJ-NPR-Z0-9]{17}\b|\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b|[\w.%+-]+@[\w.-]+\.[a-z]{2,}|(?:^|[^\d])(?:\+?7|8)[ ()-]*\d{3}[ ()-]*\d{3}[ ()-]*\d{2}[ ()-]*\d{2}(?!\d)/i;
@@ -29,7 +30,7 @@ function decodeLookup(raw:unknown):Lookup|null {
   return {status:r.status,message:r.message,items};
 }
 
-export function TrakBotParts({onNavigate,surface='chat'}:{onNavigate?:()=>void;surface?:'chat'|'shop'}){
+export function TrakBotParts({onNavigate,surface='chat',vehicle}:{onNavigate?:()=>void;surface?:'chat'|'shop';vehicle?:PartVehicleContext}){
   const [open,setOpen]=useState(false);
   const [dismissed,setDismissed]=useState(false);
   const toggle=useRef<HTMLButtonElement>(null);
@@ -53,7 +54,7 @@ export function TrakBotParts({onNavigate,surface='chat'}:{onNavigate?:()=>void;s
         <span className="trakbot-shop-kicker">TRAKSOS · ТРАКБОТ</span>
         <h2>Помочь найти деталь?</h2>
         <p>Напишите название или артикул. ТракБот проверит справочник.</p>
-        <span className="trakbot-shop-example">Например: «Датчик скорости на Scania»</span>
+        <span className="trakbot-shop-example">Например: «перекидка» или «датчик скорости»</span>
       </div>
       <div className="trakbot-shop-actions">
         <button ref={toggle} className="trakbot-shop-primary" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
@@ -62,16 +63,16 @@ export function TrakBotParts({onNavigate,surface='chat'}:{onNavigate?:()=>void;s
           aria-label="Скрыть подсказку ТракБота">Не сейчас</button>}
       </div>
     </div>
-    {open&&<div className="trakbot-shop-workspace"><TrakBotPartsLookup id={panel} onNavigate={onNavigate}/></div>}
+    {open&&<div className="trakbot-shop-workspace"><TrakBotPartsLookup id={panel} onNavigate={onNavigate} vehicle={vehicle}/></div>}
   </section>;
   return <section className="card flat stack" aria-label="Подбор запчастей" onKeyDown={escape}>
     <button ref={toggle} className="btn ghost small" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
       onClick={()=>setOpen(!open)}>{open?'Скрыть подбор запчасти':'Подобрать запчасть'}</button>
-    {open&&<TrakBotPartsLookup id={panel} onNavigate={onNavigate}/>}
+    {open&&<TrakBotPartsLookup id={panel} onNavigate={onNavigate} vehicle={vehicle}/>}
   </section>;
 }
-function TrakBotPartsLookup({id,onNavigate}:{id:string;onNavigate?:()=>void}){
-  const [input,setInput]=useState<Input>(empty);
+function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>void;vehicle?:PartVehicleContext}){
+  const [input,setInput]=useState<Input>(()=>vehicle?{...empty,...vehicle}:empty);
   const [result,setResult]=useState<Lookup|null>(null);
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -120,6 +121,7 @@ function TrakBotPartsLookup({id,onNavigate}:{id:string;onNavigate?:()=>void}){
     }
   }
   return <div id={id} className="stack">
+    {vehicle&&<p className="note">Из выбранной машины: {[vehicle.make,vehicle.model,vehicle.year].filter(Boolean).join(' ')}. Можно уточнить или изменить данные вручную.</p>}
     <p className="note">Введите название детали или артикул. Не присылайте VIN, телефон и другие личные данные. Подбор справочный, без цен и остатков.</p>
     <form className="stack" aria-label="Найти запчасть по справочнику" onSubmit={submit}>
       <label className="stack">Название детали или артикул
