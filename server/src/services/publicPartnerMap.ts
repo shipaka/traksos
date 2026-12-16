@@ -24,7 +24,8 @@ function validStationaryPosition(lat:unknown,lng:unknown):boolean {
 export class PublicPartnerMap {
   constructor(private readonly db:Db) {}
 
-  async list():Promise<{source:'verified_stationary_opt_in';points:PublicPoint[]}> {
+  async list(need:string|null=null):Promise<{source:'verified_stationary_opt_in';points:PublicPoint[];need?:'refrigeration'|'truck_wash'}> {
+    if(need!==null && need!=='refrigeration' && need!=='truck_wash')throw bad('bad_need','Неизвестная специализация карты');
     const rows=await this.db.query<{id:string;name:string;lat:number;lng:number}>(`
       select c.id,c.name,c.lat,c.lng
         from service_centers c
@@ -45,9 +46,10 @@ export class PublicPartnerMap {
          and 'service'=any(u.roles)
          and c.lat between -90 and 90 and c.lng between -180 and 180
          and not(c.lat=0 and c.lng=0)
+         and ($1::text is null or c.staff ->> ($1::text) in ('own','invite'))
        order by c.id
-       limit 10000`);
-    return {source:'verified_stationary_opt_in',
+       limit 10000`,[need]);
+    return {source:'verified_stationary_opt_in',...(need===null?{}:{need}),
       points:rows.filter(r=>validStationaryPosition(r.lat,r.lng) && String(r.name ?? '').trim().length>0)
         .map(r=>({id:r.id,kind:'service',
           name:maskPhones(String(r.name ?? '').trim()).text.slice(0, 100),

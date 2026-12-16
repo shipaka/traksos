@@ -254,7 +254,7 @@ export function createApp(d: Deps) {
   registerMiniFounderActivation(r,d.db,process.env,()=>config.sandboxInstance);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
-  r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
+  r.get('/api/public/partner-map', false, (c: Ctx) => publicPartnerMap.list(c.query.get('need')));
   r.put('/api/service/public-map', ['service'], (c: AuthedCtx) => {
     const b = parse(z.object({ enabled:z.boolean() }), c.body);
     return publicPartnerMap.visibility(c.user,b.enabled);
