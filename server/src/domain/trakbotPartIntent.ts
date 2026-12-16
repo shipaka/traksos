@@ -41,7 +41,7 @@ const clarify = (field: 'part'|'vehicle'|'article', message:string):TrakBotPartI
 export function parseTrakBotPartIntent(raw: string): TrakBotPartIntent {
   if (typeof raw!=='string' || raw.length>MAX_QUERY) return {kind:'unrecognized'};
   const input=raw.trim().normalize('NFC');
-  const words=input.toLowerCase().replace(/ё/g,'е').match(/[\p{L}\p{N}]+/gu)??[];
+  const words: string[]=input.toLowerCase().replace(/ё/g,'е').match(/[\p{L}\p{N}]+/gu)??[];
   if (!words.length || /https?:\/\/|www\.|[\u0000-\u0008\u000e-\u001f]/i.test(input))
     return {kind:'unrecognized'};
   const articles=[...new Set(Array.from(input.matchAll(articleLabel), item=>item[1]))];

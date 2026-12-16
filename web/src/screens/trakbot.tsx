@@ -361,6 +361,15 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   return <Frame className={compact ? 'trakbot-compact-body' : undefined}>
     {!compact && <Back to="help" />}
     {compact ? <h2 className="trakbot-compact-title">TrackSalesBot</h2> : <div className="trakbot-chat-title"><TrakBotMascot reaction="hello" size="small" ambient/><h1>TrackSalesBot</h1></div>}
+    {!compact && <details className="card flat stack">
+      <summary>Как работает ТракБот</summary>
+      <p><b>Помощник TrakSOS для водителей и мастеров.</b> Подсказывает, где найти нужный раздел, помогает
+        разобрать найденную справку и ищет запчасть по названию или артикулу.</p>
+      <p className="note">Например: «Датчик скорости на Scania». ТракБот уточнит модель и покажет, что есть
+        в справочнике. Если совпадение не подтверждено, он так и скажет.</p>
+      <p className="note">Если готового ответа нет, ИИ может помочь с уточнением, когда эта опция доступна.
+        Ответы с ИИ помечены. ИИ не подменяет диагностику и не оформляет заказ за вас.</p>
+    </details>}
     {!compact && <div className="sub">{isTech ? 'Помощник мастера и СТО.' : 'Помощник для водителя.'} Личный чат, без публикаций в общем эфире.</div>}
     {compact ? <details className="trakbot-advice-compact">
       <summary>Важно: советы справочные, не диагноз</summary>
