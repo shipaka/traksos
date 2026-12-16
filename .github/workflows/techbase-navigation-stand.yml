@@ -50,6 +50,11 @@ on:
       - 'web/src/screens/techMaterial*.tsx'
 permissions:
   contents: read
+# Cancel only the obsolete readback of this same PR and workflow.
+concurrency:
+  group: techbase-navigation-stand-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   exact-technical-navigation:
     runs-on: ubuntu-latest
