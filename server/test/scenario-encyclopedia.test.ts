@@ -560,6 +560,8 @@ test('STO specialty training separates refrigeration and truck wash and teaches 
     const correct=item.steps.map(s=>s.choices.find(c=>c.recommended)?.feedback??'').join(' ');
     assert.match(correct,/холодильных установок/);
     assert.match(correct,/Марку установки знать необязательно/);
+    assert.match(correct,/Неизвестные габариты требуют уточнения/);
+    assert.match(correct,/не гарантирует въезд/);
     assert.match(correct,/Мойка не означает ремонт двигателя/);
     assert.match(correct,/отклоняется сервером/);
     assert.match(correct,/широкая специализация не подтверждает заправку хладагента/);

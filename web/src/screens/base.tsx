@@ -1,4 +1,5 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
+import { STO_VEHICLE_TYPES, STO_VEHICLE_LABELS, STO_DIMENSIONS, STO_DIMENSION_LABELS, normalizeStoLimits, validStoDimension, stoVehicleFit, type StoVehicleQuery, type StoVehicleType } from './stoVehicleLimits.ts';
 import { STO_DETAIL, STO_DETAIL_LABELS, specialtyParent, declaredStoNeed, cleanStoStaff } from './stoSpecialtyDetails.ts';
 import {STO_QUESTION_LIMIT,validStoClock,validStoQuestion,stoBookingClock,stoReplyClock} from './stoBookingReply20261212.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -872,7 +873,7 @@ function BaseSetupPanel() {
   const [saving,setSaving]=useState(false);
   const [pending,setPending]=useState<Record<string,any>|null>(null);
   const [saveNotice,setSaveNotice]=useState('');
-  const snapshot=(c:any)=>c?{name:c.name,address:c.address,hours:c.hours,inn:c.inn??'',lat:c.lat,lng:c.lng,brands:c.brands,staff:c.staff,conditions:c.conditions,accepts:c.accepts,closedDays:(c.closed_days??[]).map((x:string)=>x.slice(0,10)).filter((x:string)=>x>=mskDay()),paused:c.paused}:{name:'',address:'',hours:'08:00–20:00',inn:'',lat:null,lng:null,brands:[],staff:{electric:'own'},conditions:['parking'],accepts:['quick','day'],closedDays:[],paused:false};
+  const snapshot=(c:any)=>c?{name:c.name,address:c.address,hours:c.hours,inn:c.inn??'',lat:c.lat,lng:c.lng,brands:c.brands,staff:c.staff,conditions:c.conditions,accepts:c.accepts,closedDays:(c.closed_days??[]).map((x:string)=>x.slice(0,10)).filter((x:string)=>x>=mskDay()),paused:c.paused,vehicleLimits:normalizeStoLimits(c.vehicle_limits)}:{name:'',address:'',hours:'08:00–20:00',inn:'',lat:null,lng:null,brands:[],staff:{electric:'own'},conditions:['parking'],accepts:['quick','day'],closedDays:[],paused:false,vehicleLimits:normalizeStoLimits(null)};
   const same=(x:any,y:any)=>JSON.stringify(x!==null&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(x)?[...x].sort():x)===JSON.stringify(y!==null&&typeof y==='object'&&!Array.isArray(y)?Object.entries(y).sort(([a],[b])=>a.localeCompare(b)):Array.isArray(y)?[...y].sort():y);
   const [day, setDay] = useState('');
   const [gpsStatus, setGpsStatus] = useState<'idle'|'loading'|'ok'|'error'>('idle');
@@ -895,9 +896,10 @@ function BaseSetupPanel() {
   const set = (k: string, v: any) => {if(!locked)setF((old:any)=>({...old,[k]:v}));};
   const invalidInn=!!f.inn&&!/^(?:\d{10}|\d{12})$/.test(f.inn);
   const cannotClearInn=!!baseline.inn&&!f.inn;
+  const invalidLimits=STO_DIMENSIONS.some(k=>f.vehicleLimits[k]!==null&&!validStoDimension(f.vehicleLimits[k]));
   const mapDirty=!!cab.data?.center&&['name','address','lat','lng'].some(k=>!same(f[k],cab.data.center[k]));
   async function save() {
-    if(locked||invalidInn||cannotClearInn||gpsStatus==='loading'||cab.loading||cab.error)return;
+    if(locked||invalidInn||cannotClearInn||invalidLimits||gpsStatus==='loading'||cab.loading||cab.error)return;
     const desired={...f,closedDays:f.closedDays.filter((d:string)=>d>=mskDay())};
     const changed=Object.fromEntries(Object.entries(desired).filter(([k,v])=>first||!same(v,baseline[k])));
     if(!Object.keys(changed).length){setSaveNotice('Изменений нет.');return;}
@@ -998,6 +1000,13 @@ function BaseSetupPanel() {
           </div>
         ))}
         <span className="note">«Приглашаем» — специалист приезжает к вам по вызову. «Нет» — такие запросы к вам не придут.</span>
+      </div>
+      <div className="card stack">
+        <b>Типы транспорта и габариты</b>
+        <span className="note">Укажите фактически принимаемые типы и максимальные габариты въезда / поста в сантиметрах. Пустое поле — ограничение неизвестно, а не отсутствует.</span>
+        <div className="row">{STO_VEHICLE_TYPES.map(k=><button type="button" className="chip" key={k} aria-pressed={f.vehicleLimits.types.includes(k)} onClick={()=>set('vehicleLimits',{...f.vehicleLimits,types:STO_VEHICLE_TYPES.filter(t=>t===k?!f.vehicleLimits.types.includes(t):f.vehicleLimits.types.includes(t))})}>{STO_VEHICLE_LABELS[k]}</button>)}</div>
+        {STO_DIMENSIONS.map(k=><Field key={k} label={'Макс. '+STO_DIMENSION_LABELS[k].toLowerCase()+', см'}><input className="field" type="number" inputMode="numeric" min={1} max={10000} step={1} value={f.vehicleLimits[k]??''} aria-invalid={f.vehicleLimits[k]!==null&&!validStoDimension(f.vehicleLimits[k])||undefined} onChange={e=>set('vehicleLimits',{...f.vehicleLimits,[k]:e.target.value===''?null:Number(e.target.value)})}/></Field>)}
+        {invalidLimits&&<span className="err" role="alert">Габариты должны быть целыми числами от 1 до 10 000 см или оставлены пустыми.</span>}
       </div>
       <div className="card">
         <b>Условия</b>
@@ -1154,6 +1163,11 @@ function ServicesListPanel() {
     }
     return current;
   });
+  const [vehicleType,setVehicleType]=useState<StoVehicleType|''>('');
+  const [vehicleSize,setVehicleSize]=useState<Record<string,string>>({});
+  const vehicleQuery:StoVehicleQuery={...(vehicleType?{vehicleType}:{}),...Object.fromEntries(STO_DIMENSIONS.filter(k=>validStoDimension(Number(vehicleSize[k]))).map(k=>[k,Number(vehicleSize[k])]))};
+  const vehicleAsked=!!vehicleType||STO_DIMENSIONS.some(k=>vehicleQuery[k]!==undefined);
+  const invalidSize=STO_DIMENSIONS.some(k=>!!vehicleSize[k]&&!validStoDimension(Number(vehicleSize[k])));
   const [pickPlace, setPickPlace] = useState(false);
   const placeToggle=useRef<HTMLButtonElement>(null);
   const restorePlaceFocus=useRef(false);
@@ -1200,8 +1214,9 @@ function ServicesListPanel() {
     ? {lat:incident.lat,lng:incident.lng} : null;
   const point = s.place === 'incident' ? incidentPoint :
     s.place === 'gps' ? gps : preset ?? null;
-  const list = useBaseLoad(() => get(`/api/services?${new URLSearchParams({ ...(point ? { lat: String(point.lat), lng: String(point.lng) } : {}), ...(s.need ? { need: s.need } : {}), ...(brand ? { brand } : {}) })}`), [point?.lat, point?.lng, s.need, brand]);
-  const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (s.myBrand ? 1 : 0);
+  const list = useBaseLoad(() => get(`/api/services?${new URLSearchParams({ ...(point ? { lat: String(point.lat), lng: String(point.lng) } : {}), ...(s.need ? { need: s.need } : {}), ...(brand ? { brand } : {}),...Object.fromEntries(Object.entries(vehicleQuery).map(([k,v])=>[k,String(v)])) })}`), [point?.lat, point?.lng, s.need, brand,vehicleQuery.vehicleType,vehicleQuery.heightCm,vehicleQuery.widthCm,vehicleQuery.lengthCm]);
+  const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (s.myBrand ? 1 : 0)+(vehicleAsked?1:0);
+  const resetFilters=()=>{setS({open:false,cond:[],accepts:[],myBrand:false});setVehicleType('');setVehicleSize({});};
   const all: any[] = list.data ?? [];
   const knownDistance = (c:any) => typeof c.distanceKm==='number' && Number.isFinite(c.distanceKm);
   const distanceRank=(c:any)=>knownDistance(c)?c.distanceKm:Number.MAX_SAFE_INTEGER;
@@ -1209,6 +1224,7 @@ function ServicesListPanel() {
   const inRadius = (c:any) => !s.radius || !point || !knownDistance(c) || c.distanceKm <= s.radius;
   const matching = all
     .filter(c=>!s.need || s.need==='other' || declaredStoNeed(c.staff,s.need))
+    .filter(c=>stoVehicleFit(c.vehicleLimits,vehicleQuery)!=='mismatch')
     .filter((c) => !s.open || c.openNow)
     .filter((c) => s.cond.every((k) => (c.conditions ?? []).includes(k)))
     .filter((c) => s.accepts.every((k) => (c.accepts ?? []).includes(k)))
@@ -1301,11 +1317,15 @@ function ServicesListPanel() {
         <div className="stack" style={{ marginTop: 10 }}>
           <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={s.open} onChange={(e) => setS({ open: e.target.checked })} /> Открыто сейчас</label>
           {brand && <label className="row" style={{ gap: 8 }}><input type="checkbox" checked={s.myBrand} onChange={(e) => setS({ myBrand: e.target.checked })} /> Знают {brand}</label>}
+          <Field label="Тип транспорта"><select className="field" value={vehicleType} onChange={e=>setVehicleType(e.target.value as StoVehicleType|'')}><option value="">Не указан</option>{STO_VEHICLE_TYPES.map(k=><option key={k} value={k}>{STO_VEHICLE_LABELS[k]}</option>)}</select></Field>
+          {STO_DIMENSIONS.map(k=><Field key={k} label={STO_DIMENSION_LABELS[k]+' транспорта, см'}><input className="field" type="number" inputMode="numeric" min={1} max={10000} step={1} value={vehicleSize[k]??''} aria-invalid={!!vehicleSize[k]&&!validStoDimension(Number(vehicleSize[k]))||undefined} onChange={e=>setVehicleSize(x=>({...x,[k]:e.target.value}))}/></Field>)}
+          {invalidSize&&<span role="alert" className="err">Некорректные габариты не участвуют в поиске. Укажите целые сантиметры от 1 до 10 000.</span>}
+          {vehicleAsked&&<span className="note">Сервисы с неизвестными ограничениями остаются в выдаче. Уточните возможность приёма до поездки.</span>}
           <span className="label">На месте</span>
           <div className="row" style={{ gap: 6 }}>{Object.entries(CONDITIONS).map(([k, n]) => <button key={k} type="button" className="chip" aria-pressed={s.cond.includes(k)} onClick={() => toggle('cond', k)}>{n}</button>)}</div>
           <span className="label">Как быстро</span>
           <div className="row" style={{ gap: 6 }}>{Object.entries(ACCEPTS).map(([k, [n]]) => <button key={k} type="button" className="chip" aria-pressed={s.accepts.includes(k)} onClick={() => toggle('accepts', k)}>{n}</button>)}</div>
-          {nFilters > 0 && <button type="button" className="btn ghost small" onClick={() => setS({ open: false, cond: [], accepts: [], myBrand: false })}>Сбросить фильтры</button>}
+          {nFilters > 0 && <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>}
         </div>
       </details>
 
@@ -1317,7 +1337,7 @@ function ServicesListPanel() {
             <span>Подходящих сервисов не нашли{s.need ? ` с услугой «${NEEDS[s.need]}»` : ''}.</span>
             {s.need&&<button type="button" className="btn ghost small" onClick={()=>setS({need:''})}>Показать все услуги</button>}
             {outside > 0 && <button type="button" className="btn ghost small" onClick={() => setS({ radius: 0 })}>Показать дальше — ещё {outside}</button>}
-            {nFilters > 0 && <button type="button" className="btn ghost small" onClick={() => setS({ open: false, cond: [], accepts: [], myBrand: false })}>Сбросить фильтры</button>}
+            {nFilters > 0 && <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить фильтры</button>}
             <a className="btn small" href="#/sos">Вызвать выездного мастера</a>
           </div>
         ) : (
@@ -1338,6 +1358,7 @@ function ServicesListPanel() {
                   {c.load ? <span className="pill">машин: {c.load}</span> : <span className="pill good">свободно</span>}
                   {s.need&&<span className="pill">{c.staff?.[s.need]==='own'?'Делаем сами':'Приглашаем специалиста'}</span>}
                   {c.knowsBrand && <span className="pill accent">знают {brand}</span>}
+                  {vehicleAsked&&<span className="pill">{stoVehicleFit(c.vehicleLimits,vehicleQuery)==='declared_match'?'По заявленным ограничениям подходит — уточните приём':'Тип или габариты требуют уточнения'}</span>}
                 </div>
               </a>
             ))}
@@ -1397,6 +1418,7 @@ function CenterPagePanel({ id }: { id: string }) {
     nextQuery.set('need',requestedNeed);
   const nextSuffix=nextQuery.toString();
   if (!d) return <main><Back to="services" label="Сервисы" /><StationLoading error={c.error} reload={c.reload} /></main>;
+  const limits=normalizeStoLimits(d.vehicleLimits);
   const staffOwn = Object.entries(d.staff ?? {}).filter(([k, v]) => v === 'own'&&declaredStoNeed(d.staff,k)&&Object.hasOwn(NEEDS,k)).map(([k]) => NEEDS[k]);
   const staffInv = Object.entries(d.staff ?? {}).filter(([k, v]) => v === 'invite'&&declaredStoNeed(d.staff,k)&&Object.hasOwn(NEEDS,k)).map(([k]) => NEEDS[k]);
   return (
@@ -1415,6 +1437,8 @@ function CenterPagePanel({ id }: { id: string }) {
           {staffOwn.length > 0 && <><dt>Есть у них</dt><dd>{staffOwn.join(', ')}</dd></>}
           {staffInv.length > 0 && <><dt>Приглашают</dt><dd>{staffInv.join(', ')}</dd></>}
           {d.conditions?.length > 0 && <><dt>Условия</dt><dd>{d.conditions.map((x: string) => CONDITIONS[x]).join(', ')}</dd></>}
+          <dt>Типы транспорта</dt><dd>{limits.types.length?limits.types.map(k=>STO_VEHICLE_LABELS[k]).join(', '):'Не указаны — уточните'}</dd>
+          {STO_DIMENSIONS.map(k=><div key={k} style={{display:'contents'}}><dt>Макс. {STO_DIMENSION_LABELS[k].toLowerCase()}</dt><dd>{limits[k]===null?'Не указано — уточните':limits[k]+' см'}</dd></div>)}
         </dl>
         <span className="note">Цену сервис скажет после осмотра. Смежные работы — закисшие болты, сварка, мелочи — нередко добавляют к счёту: сверьте перечень перед оплатой.</span>
       </div>

@@ -2,6 +2,7 @@
 // Клиент: сервисы на карте, запись, статус ремонта, сверка работ и отзыв. Записи попадают в историю машины.
 
 import { STO_DETAIL_LABELS, specialtyParent, declaredStoNeed, cleanStoStaff } from '../domain/stoSpecialtyDetails.ts';
+import {normalizeStoLimits,stoVehicleFit,type StoLimits,type StoVehicleQuery} from '../domain/stoVehicleLimits.ts';
 import type { Db } from '../db/index.ts';
 import { resolveStoInvoiceEvidence } from './stoInvoiceEvidence.ts';
 import { assertRoleExtension } from '../domain/roles.ts';
@@ -54,7 +55,7 @@ export function openAt(hours: string | null | undefined, at: Date): boolean | nu
 export interface CenterInput {
   name?: string; address?: string; lat?: number | null; lng?: number | null; hours?: string; inn?: string | null;
   brands?: string[]; staff?: Record<string, 'own' | 'invite' | 'none'>; conditions?: string[]; accepts?: string[];
-  closedDays?: string[]; paused?: boolean;
+  closedDays?: string[]; paused?: boolean; vehicleLimits?:StoLimits;
 }
 
 export class ServiceCenters {
@@ -84,9 +85,9 @@ export class ServiceCenters {
       await q.query(`update users set roles = (select array(select distinct unnest(roles || '{service}'::text[]))) where id=$1`, [user.id]);
       if (!cur) {
         await q.query(
-          `insert into service_centers(owner_id, name, address, lat, lng, hours, inn, brands, staff, conditions, accepts, closed_days, accepts_confirmed_at)
-           values ($1,$2,$3,$4::float8,$5::float8,coalesce($6::text,'08:00–20:00'),$7::text,coalesce($8::text[],'{}'),coalesce($9::jsonb,'{}'),coalesce($10::text[],'{}'),coalesce($11::text[],'{quick,day}'),coalesce($12::date[],'{}'),now())`,
-          [user.id, p.name!.trim(), p.address!.trim(), v(p.lat), v(p.lng), v(p.hours), v(p.inn), v(p.brands), v(p.staff), v(p.conditions), v(p.accepts), v(p.closedDays)]);
+          `insert into service_centers(owner_id, name, address, lat, lng, hours, inn, brands, staff, conditions, accepts, closed_days, accepts_confirmed_at, vehicle_limits)
+           values ($1,$2,$3,$4::float8,$5::float8,coalesce($6::text,'08:00–20:00'),$7::text,coalesce($8::text[],'{}'),coalesce($9::jsonb,'{}'),coalesce($10::text[],'{}'),coalesce($11::text[],'{quick,day}'),coalesce($12::date[],'{}'),now(),coalesce($13::jsonb,'{}'))`,
+          [user.id, p.name!.trim(), p.address!.trim(), v(p.lat), v(p.lng), v(p.hours), v(p.inn), v(p.brands), v(p.staff), v(p.conditions), v(p.accepts), v(p.closedDays),p.vehicleLimits===undefined?null:normalizeStoLimits(p.vehicleLimits)]);
       } else {
         // Nullable coordinates are a real edit: undefined means "leave alone",
         // while an explicit null must delete the old public stationary location.
@@ -108,6 +109,7 @@ export class ServiceCenters {
              conditions=coalesce($12::text[],conditions), accepts=coalesce($13::text[],accepts),
              closed_days=coalesce($14::date[],closed_days),
              paused=coalesce($15::boolean,paused),
+             vehicle_limits=coalesce($16::jsonb,vehicle_limits),
              -- A form save is not the explicit weekly service attestation.
              -- Full accepts/closedDays arrays are sent for ANY edited field;
              -- only POST /api/base/confirm-accepts may renew this timestamp.
@@ -119,7 +121,7 @@ export class ServiceCenters {
           [user.id, v(p.name?.trim()), v(p.address?.trim()),
            p.lat!==undefined, v(p.lat), p.lng!==undefined, v(p.lng),
            v(p.hours), v(p.inn), v(p.brands), v(p.staff), v(p.conditions),
-           v(p.accepts), v(p.closedDays), v(p.paused)]);
+           v(p.accepts), v(p.closedDays), v(p.paused),p.vehicleLimits===undefined?null:normalizeStoLimits(p.vehicleLimits)]);
       }
     });
     return this.cabinet(user);
@@ -623,7 +625,7 @@ export class ServiceCenters {
   }
 
   // ——— Клиент ———
-  async list(_user: AuthUser, p: { lat?: number; lng?: number; need?: string; brand?: string }) {
+  async list(_user: AuthUser, p: { lat?: number; lng?: number; need?: string; brand?: string } & StoVehicleQuery) {
     const rows = await this.db.query(
       `select c.*,
               (select count(*)::int from service_bookings b where b.center_id=c.id and b.status='closed') as closed_n,
@@ -635,8 +637,10 @@ export class ServiceCenters {
     const max = Math.max(1, ...rows.map((r: any) => r.closed_n));
     return rows
       .filter((c: any) => !p.need || (Object.hasOwn(NEEDS,p.need) && (p.need==='other'||declaredStoNeed(c.staff,p.need))))
+      .filter((c:any)=>stoVehicleFit(c.vehicle_limits,p)!=='mismatch')
       .map((c: any) => ({
         id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: cleanStoStaff(c.staff??{}), verification: c.verification,
+        vehicleLimits:normalizeStoLimits(c.vehicle_limits),vehicleFit:stoVehicleFit(c.vehicle_limits,p),
         conditions: c.conditions, accepts: c.accepts, rating: c.rating, reviews: c.reviews_n, load: c.load_n,
         popularity: c.closed_n === 0 ? 'new' : c.closed_n / max > 0.66 ? 'top' : c.closed_n / max > 0.33 ? 'often' : 'rare',
         closedToday: (c.closed_days ?? []).some((d: any) => msk(new Date(d)) === today),

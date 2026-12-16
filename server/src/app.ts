@@ -1539,6 +1539,7 @@ export function createApp(d: Deps) {
     hours: z.string().max(60).optional(), inn: z.string().max(12).nullable().optional(),
     brands: z.array(z.string().max(40)).max(40).optional(),
     staff: z.record(z.string().max(20), z.enum(['own', 'invite', 'none'])).optional(),
+    vehicleLimits:z.object({types:z.array(z.enum(['tractor','trailer','road_train','rigid'])).max(4),heightCm:z.number().int().min(1).max(10000).nullable(),widthCm:z.number().int().min(1).max(10000).nullable(),lengthCm:z.number().int().min(1).max(10000).nullable()}).strict().optional(),
     conditions: z.array(z.enum(['parking', 'pit', 'lift', 'night'])).max(4).optional(),
     accepts: z.array(z.enum(['quick', 'day', 'long'])).max(3).optional(),
     closedDays: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(60).optional(),
@@ -1565,7 +1566,8 @@ export function createApp(d: Deps) {
   r.get('/api/services', true, (c: AuthedCtx) => {
     const q = c.query;
     const num = (x: string | null) => (x == null || x === '' || !Number.isFinite(Number(x)) ? undefined : Number(x));
-    return centers.list(c.user, { lat: num(q.get('lat')), lng: num(q.get('lng')), need: q.get('need') ?? undefined, brand: q.get('brand') ?? undefined });
+    const vehicleQuery=parse(z.object({vehicleType:z.enum(['tractor','trailer','road_train','rigid']).optional(),heightCm:z.coerce.number().int().min(1).max(10000).optional(),widthCm:z.coerce.number().int().min(1).max(10000).optional(),lengthCm:z.coerce.number().int().min(1).max(10000).optional()}),{vehicleType:q.get('vehicleType')??undefined,heightCm:q.get('heightCm')??undefined,widthCm:q.get('widthCm')??undefined,lengthCm:q.get('lengthCm')??undefined});
+    return centers.list(c.user, { lat: num(q.get('lat')), lng: num(q.get('lng')), need: q.get('need') ?? undefined, brand: q.get('brand') ?? undefined,...vehicleQuery });
   });
   r.get('/api/services/:id', true, (c: AuthedCtx) => centers.center(c.user, c.params.id));
   r.post('/api/services/:id/book', true, (c: AuthedCtx) => {
