@@ -54,6 +54,48 @@ def reader_tree(package=pilot.PACKAGE,label=pilot.FIGURE,box="[30,400][900,1050]
         '</node></hierarchy>')
 
 class NativePilotEvidence(unittest.TestCase):
+    def test_orientation_tap_requires_stable_enabled_tag_not_label(self):
+        tree=reader_tree(label="Найти схемы по модели")
+        port=list(tree.iter("node"))[1]
+        port.attrib.update({"resource-id":"traksos_mini_shared_reader","class":"android.widget.ScrollView"})
+        tag="traksos_mini_orientation_list"
+        label=list(port)[0];label.set("text","Найти схемы по модели")
+        button=ET.SubElement(port,"node",{"resource-id":tag,"package":pilot.PACKAGE,
+             "bounds":"[20,1200][980,1300]","clickable":"true","enabled":"true"})
+        self.assertEqual(pilot.orientation_target(tree,tag),(500,1250))
+        button.set("bounds","[20,1830][980,2220]")
+        self.assertIsNone(pilot.orientation_target(tree,tag))
+        button.set("bounds","[20,1200][980,1300]")
+        button.set("enabled","false")
+        self.assertIsNone(pilot.orientation_target(tree,tag))
+        button.set("enabled","true")
+        with patch.object(pilot,"reveal_reader"),patch.object(pilot,"hierarchy",return_value=(tree,b"")) as read, \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.tap_orientation(tag,"Найти схемы по модели")
+        self.assertEqual(read.call_count,2)
+        adb.assert_called_once_with("shell","input","tap","500","1250")
+
+    def test_exact_status_at_bottom_does_not_require_a_tile_margin(self):
+        for label in (pilot.ORIENTATIONS_EMPTY,pilot.ORIENTATIONS_DENIED):
+            with self.subTest(label=label):
+                tree=reader_tree(label=label,box="[48,1632][1032,1776]")
+                viewport=list(tree.iter("node"))[1]
+                viewport.attrib.update({"class":"android.widget.ScrollView",
+                    "resource-id":"traksos_mini_shared_reader","bounds":"[0,243][1080,1824]"})
+                status=list(viewport)[0]
+                status.attrib.update({"text":label,"class":"android.widget.TextView"}); status.attrib.pop("content-desc")
+                self.assertEqual(pilot.narrow_tile_action(tree,label)[0],"swipe")
+                with patch.object(pilot,"hierarchy",return_value=(tree,b"")), \
+                     patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+                    pilot.reveal_reader(label,attempts=2)
+                adb.assert_not_called()
+                status.set("bounds","[48,1750][1032,1824]")
+                self.assertFalse(pilot.fully_visible_orientation_status(tree,label))
+                status.set("bounds","[48,1632][1032,1776]")
+                status.set("package","wrong.app")
+                self.assertFalse(pilot.fully_visible_orientation_status(tree,label))
+
+
     def test_incomplete_figure_is_scrolled_until_entirely_visible(self):
         trees=[reader_tree(box="[30,2060][900,2200]"), reader_tree()]
         with patch.object(pilot,"hierarchy",side_effect=[(t,ET.tostring(t)) for t in trees]), \
@@ -106,6 +148,37 @@ class NativePilotEvidence(unittest.TestCase):
             ("reveal","Версия r1"),("master-A5-version","Версия r1"),
             ("reveal",pilot.FIGURE)])
         adb.assert_called_once_with("exec-out","screencap","-p",timeout=10)
+
+    def test_figure_with_background_at_bottom_scrolls_for_both_real_colours(self):
+        tree=reader_tree()
+        raw=ET.tostring(tree)
+        first=((24,1593,1056,1816),(0,243,1080,1824))
+        second=((24,1480,1056,1816),(0,243,1080,1824))
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"reveal_reader"),patch.object(pilot,"save"), \
+             patch.object(pilot,"hierarchy",return_value=(tree,raw)), \
+             patch.object(pilot,"reader_figure_region",side_effect=[first,second]), \
+             patch.object(pilot,"vector_pixels",side_effect=[(4256,0),(6957,19941)]), \
+             patch.object(pilot,"time") as clock,patch.object(pilot,"adb",return_value=b"PNG") as adb:
+            folder=Path(work)
+            pilot.save_loaded(folder,"mini",pilot.IVECO_VECTOR)
+            self.assertEqual(json.loads((folder/"mini-pixels.json").read_text())["counts"],[6957,19941])
+            self.assertEqual(adb.call_args_list[1].args[:4],("shell","input","swipe","33"))
+            clock.sleep.assert_called_once()
+
+    def test_fully_visible_blank_vector_is_not_accepted(self):
+        tree=reader_tree()
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"reveal_reader"),patch.object(pilot,"save"), \
+             patch.object(pilot,"hierarchy",return_value=(tree,ET.tostring(tree))), \
+             patch.object(pilot,"reader_figure_region",return_value=((24,450,1056,1130),(0,243,1080,1824))), \
+             patch.object(pilot,"vector_pixels",return_value=(4256,0)),patch.object(pilot,"time"), \
+             patch.object(pilot,"adb",return_value=b"PNG") as adb:
+            folder=Path(work)
+            with self.assertRaises(RuntimeError):
+                pilot.save_loaded(folder,"mini",pilot.IVECO_VECTOR)
+            self.assertFalse((folder/"mini.png").exists())
+            self.assertTrue(all(call.args[:2]==("exec-out","screencap") for call in adb.call_args_list))
 
     def test_reader_region_requires_native_text_not_only_web_description(self):
         t=reader_tree()
@@ -163,7 +236,7 @@ class NativePilotEvidence(unittest.TestCase):
         t.set("bounds","[0,0][1080,1800]")
         port=ET.SubElement(t,"node",{"package":pilot.PACKAGE,"class":"android.widget.ScrollView",
             "scrollable":"true","bounds":"[0,120][1080,1780]"})
-        values={"model":"private-test-value","ecu":"A16","code":"40F0E3"}
+        values={"make":"Mercedes-Benz","model":"private-test-value","ecu":"A16","code":"40F0E3"}
         for i,(label,key) in enumerate(pilot.READER_FIELDS.items()):
             y=200+200*i
             node=ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.EditText",
@@ -178,13 +251,21 @@ class NativePilotEvidence(unittest.TestCase):
         t.remove(list(t.iter('node'))[0])  # header absent in the UI tree after focus
         port=list(t.iter('node'))[0]
         port.set('resource-id','traksos_mini_shared_reader')
-        for editor,key in zip(list(port),('model','ecu','code')):
+        for editor,key in zip(list(port),pilot.READER_FIELDS.values(),strict=True):
             editor.set('resource-id','traksos_mini_shared_'+key)
         return t,port
 
+    def test_make_tag_preserves_exact_editor_guard_for_orientation_search(self):
+        tree,port=self.tagged_form("make")
+        maker=next(n for n in port if n.get("resource-id")=="traksos_mini_shared_make")
+        maker.remove(list(maker)[0])
+        self.assertIs(pilot.visible_editor_node(tree,"Марка из ТехБазы"),maker)
+        with patch.object(pilot,"hierarchy",return_value=(tree,b"")):
+            self.assertIs(pilot.guarded_reader_edit("Марка из ТехБазы","Mercedes-Benz"),tree)
+
     def test_tagged_form_disambiguates_code_without_the_header_or_label(self):
         tree,port=self.tagged_form()
-        editor=list(port)[2]
+        editor=next(n for n in port if n.get('resource-id')=='traksos_mini_shared_code')
         editor.remove(list(editor)[0])  # floating label may be absent from the exposed tree
         self.assertFalse(pilot.owns_reader(tree)) # still not an allowed raw screenshot context
         self.assertIs(pilot.visible_editor_node(tree,'Точный код'),editor)
@@ -193,7 +274,7 @@ class NativePilotEvidence(unittest.TestCase):
 
     def test_tagged_editor_cannot_escape_its_reader_or_get_guessed(self):
         tree,port=self.tagged_form()
-        code=list(port)[2]
+        code=next(n for n in port if n.get('resource-id')=='traksos_mini_shared_code')
         other=ET.SubElement(tree,'node',dict(code.attrib))
         self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
         tree.remove(other)
@@ -210,7 +291,7 @@ class NativePilotEvidence(unittest.TestCase):
         before,_=self.tagged_form('ecu')
         after,port=self.tagged_form('code')
         wrong,_=self.tagged_form('code')
-        list(list(wrong.iter('node'))[0])[2].set('text','Different code')
+        next(n for n in wrong.iter('node') if n.get('resource-id')=='traksos_mini_shared_code').set('text','Different code')
         with patch.object(pilot,"hierarchy",side_effect=[(before,b""),(wrong,b""),(after,b"")]), \
              patch.object(pilot.time,"sleep") as pause:
             self.assertIs(pilot.guarded_reader_edit('Точный код','40F0E3'),after)

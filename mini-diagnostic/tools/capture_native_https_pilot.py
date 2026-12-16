@@ -14,6 +14,8 @@ PACKAGE = "ru.traksos.minidiagnostic"
 COMPONENT = PACKAGE + "/.MainActivity"
 READER = "Код в общей ТехБазе"
 FIGURE = "Иллюстрация из ТехБазы"
+ORIENTATIONS_EMPTY = "Для этой модели нет схем. Проверьте точное название и исполнение."
+ORIENTATIONS_DENIED = "Проверьте доступ мастера и действующую подписку."
 KEY_LIKE = re.compile(rb"[a-fA-F0-9]{64}")
 
 def owns_visible_home(root):
@@ -69,6 +71,24 @@ def startup(evidence):
         (evidence/"startup-window.png").write_bytes(raw)
     raise RuntimeError("Pilot Mini did not expose a fresh home; see startup diagnostics")
 
+def fully_visible_orientation_status(tree,label):
+    # A multiline status can be the last item at maximum scroll. The
+    # large tile/figure gutter is not needed to prove readable status text.
+    if label not in (ORIENTATIONS_EMPTY,ORIENTATIONS_DENIED):
+        return False
+    for viewport in tree.iter("node"):
+        if (viewport.get("package")!=PACKAGE or viewport.get("resource-id")!="traksos_mini_shared_reader"
+                or viewport.get("class")!="android.widget.ScrollView" or not bounds(viewport)):
+            continue
+        left,top,right,bottom=bounds(viewport)
+        for node in viewport.iter("node"):
+            if (node.get("package")==PACKAGE and node.get("class")=="android.widget.TextView"
+                    and node.get("text")==label and bounds(node)):
+                x1,y1,x2,y2=bounds(node)
+                if left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
+                    return True
+    return False
+
 def reveal_reader(label, attempts=10, *, top_first=False):
     """Reveal a fully visible exact node, never swipe a foreign or stale screen."""
     for attempt in range(attempts):
@@ -81,6 +101,8 @@ def reveal_reader(label, attempts=10, *, top_first=False):
                    for n in root.iter("node")):
             time.sleep(.5)
             continue
+        if fully_visible_orientation_status(root,label):
+            return
         action=narrow_tile_action(root,label)
         if action and action[0]=="ready":
             return
@@ -127,6 +149,7 @@ def save_failure(root,evidence,stem="reader-failure"):
 # Both the fill and its outline must be present BELOW the native heading.
 GEAR_VECTOR=(bytes.fromhex("20354b"),bytes.fromhex("83b9d1"))
 DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
+IVECO_VECTOR=(bytes.fromhex("173447"),bytes.fromhex("aecde0"))
 
 PNG=b"\x89PNG\r\n\x1a\n"
 OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
@@ -251,10 +274,12 @@ def save_loaded(evidence,name,palette=GEAR_VECTOR):
                         (evidence/(name+".xml")).write_bytes(xml)
                         (evidence/(name+"-pixels.json")).write_text(json.dumps({"region":region,"counts":last}))
                         return
-            elif attempt<6:
+            if attempt<6 and region[3]==view[3]-8 and region[3]-region[1]<450:
                 left,top,right,bottom=view
-                # A shallow swipe inside the parent view, not on the vector.
-                x=left+(right-left)//2
+                # A partially visible vector may show its background without
+                # the identifying second colour. Scroll the owning Compose
+                # view along its left gutter; do not swipe the nested WebView.
+                x=left+max(8,(right-left)//32)
                 y=top+(bottom-top)//2
                 step=(bottom-top)//7
                 adb("shell","input","swipe",str(x),str(y+step),str(x),str(y),"560")
@@ -270,7 +295,7 @@ def ime_is_visible(tree, input_method_dump=""):
         return True
     return bool(re.search(r"\b(?:mInputShown|mIsInputViewShown)=true\b",input_method_dump))
 
-READER_FIELDS={"Модель из ТехБазы":"model","ЭБУ, например A16":"ecu","Точный код":"code"}
+READER_FIELDS={"Марка из ТехБазы":"make","Модель из ТехБазы":"model","ЭБУ, например A16":"ecu","Точный код":"code"}
 
 
 def guarded_reader_edit(label,expected=None,timeout=18):
@@ -443,6 +468,44 @@ def locate(value, check=False, reader_only=False, top_first=False, editable=Fals
 def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
+def orientation_target(tree, tag):
+    """Tap only the enabled tagged button within the native reader viewport."""
+    if not owns_reader(tree):
+        return None
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_shared_reader" and n.get("class")=="android.widget.ScrollView" and bounds(n)]
+    if len(ports)!=1:
+        return None
+    port=ports[0];left,top,right,bottom=bounds(port)
+    buttons=[n for n in port.iter("node") if n.get("package")==PACKAGE and n.get("resource-id")==tag and bounds(n)]
+    if len(buttons)!=1:
+        return None
+    n=buttons[0]
+    x1,y1,x2,y2=bounds(n)
+    if n.get("enabled")=="true" and n.get("clickable")=="true" and left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
+        return point(n)
+    return None
+
+def tap_orientation(tag,label):
+    # Scroll to the exact label; then wait for its parent control to settle
+    # and become enabled (not the paint-only TextView during reconnect).
+    reveal_reader(label)
+    last=None
+    for _ in range(8):
+        try:
+            tree,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            last=None
+            time.sleep(.4)
+            continue
+        target=orientation_target(tree,tag)
+        if target and target==last:
+            adb("shell","input","tap",*map(str,target))
+            return
+        last=target
+        time.sleep(.4)
+    raise RuntimeError(f"Exact enabled Mini orientation control not visible: {label}")
+
 def field(text,label,evidence=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
     record_focus(evidence,label,"before-tap")
@@ -596,6 +659,20 @@ def main():
                 reveal_reader("Подтверждённые характеристики")
                 save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
         prove_offline(evidence)
+        field("Iveco","Марка из ТехБазы",evidence)
+        field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        chosen="Eurocargo Euro VI · 61071 · основной разъём надстройщика"
+        tap_orientation("traksos_mini_orientation_iveco-eurocargo-euro6-61071",chosen)
+        save_loaded(evidence,"master-iveco-61071-no-code",IVECO_VECTOR)
+        tap("К списку схем")
+        reveal_reader(chosen,top_first=True)
+        field("Eurocargo 2008","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        no_schema=ORIENTATIONS_EMPTY
+        reveal_reader(no_schema)
+        save(evidence,"master-iveco-other-model",no_schema,forbidden=(FIGURE,chosen))
+
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
         reader()
@@ -603,6 +680,12 @@ def main():
         tap("A5 · управление КПП")
         wait_for("Проверьте доступ мастера и действующую подписку")
         save(evidence,"driver-refused","Проверьте доступ мастера и действующую подписку",forbidden=("Иллюстрация из ТехБазы",))
+        field("Iveco","Марка из ТехБазы",evidence)
+        field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        denied=ORIENTATIONS_DENIED
+        reveal_reader(denied)
+        save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода"))
         requests=json.loads((root/"requests.json").read_text())
         def has(role,status,suffix):
             return any(x["role"]==role and x["status"]==status and x["route"].endswith(suffix) for x in requests)
@@ -610,6 +693,8 @@ def main():
             assert has("master",200,id+"/r1") and has("master",200,id+"/r1/illustration")
         assert has("master",200,"/fault") and has("master",404,"/fault") and has("driver",403,"a5-tcm/r1")
         assert has("master",200,"actros-door-dtc-a16-40f0e3/r1/illustration")
+        assert has("master",200,"/orientations") and has("driver",403,"/orientations")
+        assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
     except Exception:

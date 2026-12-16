@@ -36,6 +36,11 @@ try{
   assert.equal(svg.status,200,id);
   assert.match(JSON.stringify(await svg.json()),/<svg/i);
  }
+ const noCode='/api/mini/techbase/orientations?make=Iveco&model=Eurocargo%20Euro%20VI';
+ const choices=await get(noCode,master);assert.equal(choices.status,200);
+ assert.equal((await choices.json()).items.length,8);
+ assert.equal((await get(noCode,driver)).status,403);
+ assert.equal((await get(full+'iveco-eurocargo-euro6-61071/r1/illustration',master)).status,200);
  assert.equal((await get('/api/mini/subscription',master)).status,200);
  assert.equal((await get('/api/mini/subscription',driver)).status,200);
  assert.equal((await get(full+ids[0]+'/r1',driver)).status,403);
@@ -44,7 +49,7 @@ try{
  server=https.createServer({key:await readFile(work+'/leaf.key'),cert:await readFile(work+'/leaf.crt')},async(req,res)=>{
   const url=new URL(req.url??'/','https://127.0.0.1');
   const route=url.pathname;
-  if(req.method!=='GET'||(!['/api/mini/subscription','/api/mini/techbase/fault'].includes(route)&&
+  if(req.method!=='GET'||(!['/api/mini/subscription','/api/mini/techbase/fault','/api/mini/techbase/orientations'].includes(route)&&
    !/^\/api\/mini\/techbase\/materials\/[a-z\d-]+\/r[1-9]\d*(?:\/illustration)?$/.test(route))){res.writeHead(404).end();return}
   try{
    const key=req.headers['x-mini-subscription-key']??'';

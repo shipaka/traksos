@@ -43,6 +43,14 @@ internal enum class MiniSharedPowerShiftNode(val label:String,private val key:St
     }
 }
 
+internal data class MiniSharedOrientation(val id:String,val version:String,val title:String,val system:String){
+    init {
+        fun label(value:String,max:Int)=value.isNotBlank()&&value.length<=max&&value.none{it.isISOControl()}
+        require(MiniSharedTechBaseMaterialRules.id.matches(id)&&version=="r1")
+        require(label(title,250)&&label(system,120))
+    }
+}
+
 internal data class MiniSharedReaderAccess(val online:Boolean,val allowed:Boolean)
 internal fun miniSharedReadAccess(observeNetwork:()->Boolean,linked:Boolean,expiresAt:Long,now:Long):MiniSharedReaderAccess {
     val online=observeNetwork()

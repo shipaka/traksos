@@ -125,15 +125,43 @@ object MiniPrivateHistory {
         sharedTechBaseRead(c,MiniSharedPowerShiftNode.MAKE,MiniSharedPowerShiftNode.MODEL,
             "/api/mini/techbase/materials/"+node.materialId+"/r1",node.materialId)
 
-    private fun sharedTechBaseRead(c:Context,maker:String,model:String,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
+    private fun sharedReaderCredential(c:Context):Pair<String,String>{
         require(BuildConfig.MINI_PILOT_BUILD && BuildConfig.MINI_API_URL.startsWith("https://"))
-        val credential=synchronized(lock){
+        return synchronized(lock){
             require(expiry(c)>System.currentTimeMillis())
-            prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()
+            val key=prefs(c).getString("key","").orEmpty()
+            val account=prefs(c).getString("account","").orEmpty()
+            require(key.matches(Regex("[0-9a-f]{64}"))&&account.isNotEmpty())
+            key to account
         }
-        require(credential.first.matches(Regex("[0-9a-f]{64}"))&&credential.second.isNotEmpty())
-        fun current()=synchronized(lock){require(expiry(c)>System.currentTimeMillis()&&
-            prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)}
+    }
+
+    private fun requireSharedReaderCredential(c:Context,credential:Pair<String,String>)=synchronized(lock){
+        require(expiry(c)>System.currentTimeMillis()&&prefs(c).getString("key","")==credential.first&&
+            prefs(c).getString("account","")==credential.second)
+    }
+
+    internal fun sharedTechBaseOrientations(c:Context,maker:String,model:String):List<MiniSharedOrientation>{
+        require(maker.length in 1..64&&model.length in 1..64)
+        val credential=sharedReaderCredential(c)
+        val query=android.net.Uri.Builder().appendQueryParameter("make",maker).appendQueryParameter("model",model)
+            .build().encodedQuery
+        val response=request("/api/mini/techbase/orientations?"+query,credential.first,maxResponse=32768)
+        require(response.getString("accountId")==credential.second&&
+            MiniSharedTechBaseMaterialRules.sameCatalogName(response.getString("make"),maker)&&
+            MiniSharedTechBaseMaterialRules.sameCatalogName(response.getString("model"),model))
+        val choices=miniSharedOrientationItems(response)
+        requireSharedReaderCredential(c,credential)
+        return choices
+    }
+
+    internal fun sharedTechBaseOrientation(c:Context,maker:String,model:String,choice:MiniSharedOrientation):MiniSharedTechBaseMaterial =
+        sharedTechBaseRead(c,maker,model,"/api/mini/techbase/materials/"+choice.id+"/"+choice.version,choice.id)
+            .also{require(it.svg.isNotEmpty())}
+
+    private fun sharedTechBaseRead(c:Context,maker:String,model:String,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
+        val credential=sharedReaderCredential(c)
+        fun current()=requireSharedReaderCredential(c,credential)
         val response=request(resource,credential.first,maxResponse=16384)
         require(response.getString("accountId")==credential.second)
         val m=response.getJSONObject("material")

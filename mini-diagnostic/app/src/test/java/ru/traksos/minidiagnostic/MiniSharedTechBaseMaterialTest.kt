@@ -61,6 +61,14 @@ class MiniSharedTechBaseMaterialTest {
         assertEquals("3",MiniSharedMaterialParameter("Разъём","3","конт.","Без распиновки").value)
         assertThrows(IllegalArgumentException::class.java){MiniSharedMaterialParameter("Разъём","3","конт.","")}
     }
+    @Test fun orientationChoicesRequireExactInternalIdentityAndRevision() {
+        val choice=MiniSharedOrientation("iveco-eurocargo-61071","r1","Разъём 61071","Электрика")
+        assertEquals("iveco-eurocargo-61071",choice.id)
+        assertThrows(IllegalArgumentException::class.java){choice.copy(version="r2")}
+        assertThrows(IllegalArgumentException::class.java){choice.copy(id="../workshop")}
+        assertThrows(IllegalArgumentException::class.java){choice.copy(system=" ")}
+    }
+
     @Test fun invalidGraphicDoesNotBecomeARealCard() {
         val copy=MiniSharedTechBaseMaterial("actros-door-dtc-a16-40f0e3","r1","A16","Scope","Caption",
             listOf("A16","M3","Short"),listOf("Purpose","Location","Signal","Check"),listOf(svg))
