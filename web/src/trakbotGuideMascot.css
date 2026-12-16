@@ -90,3 +90,5 @@
 html.trakbot-still .trakbot-guide-scene,html.trakbot-still .trakbot-guide-frame,
 html.trakbot-still .trakbot-guide-parking-mark,html.trakbot-still .trakbot-guide-mascot{animation:none!important;transition:none!important}
 html.trakbot-still .trakbot-guide-arm{display:none!important}
+
+.work-mobile-helper>.trakbot-guide-mascot{--bot-size:34px}

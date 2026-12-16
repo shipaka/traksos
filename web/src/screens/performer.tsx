@@ -1,3 +1,4 @@
+import {TrakBotGuideMascot} from '../trakbotGuideMascot.tsx';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ApiError, api, getToken, get, post, put, rub, onEvent } from '../api.ts';
 import { createCallSnapshotSync } from '../callSnapshotSync.ts';
@@ -356,7 +357,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         {!native.isApp&&(p.kind==='master'||p.kind==='tow')&&
           <button type="button" className="work-mobile-helper" aria-label="Открыть TrakBot" title="TrakBot"
             aria-haspopup="dialog" onClick={e=>requestTrakBotOpen(e.currentTarget)}>
-            <img src="/trakbot-approved-hello.webp" width={34} height={34} alt="" />
+            <TrakBotGuideMascot pose="idle" size="small" ambient />
           </button>}
       </div>
       <div className="work-mobile-person">

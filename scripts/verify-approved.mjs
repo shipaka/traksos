@@ -239,7 +239,9 @@ expect(!ownerPcUiContract.includes('.owner20-feature-illustration') &&
 const botDockContract=await read('web/src/trakbotDock.css');
 expect(ownerPcUiContract.includes('UI CONTRACT 21.11: canonical desktop guest mascot') &&
   ownerPcUiContract.includes('owner20-feature::before') &&
-  ownerPcUiContract.includes('radial-gradient(ellipse at 50% 53%') &&
+  !ownerPcUiContract.includes('trakbot-mascot-original') &&
+  unifiedBot.includes("background:transparent url('/trakbot-model02-atlas.webp')") &&
+  unifiedPerformerEntry.includes('<TrakBotGuideMascot pose="idle" size="small" ambient />') &&
   !ownerPcUiContract.includes('width:40px!important;min-width:40px!important;') &&
   !botDockContract.includes('a full-width cyan-edged launcher'),
   'single desktop guest TrakBot/cinematic tile contract, not conflicting old pill or 40px fallback');
