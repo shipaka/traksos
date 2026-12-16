@@ -19,6 +19,7 @@ on:
       - 'server/src/domain/techbaseMaz5440SHvac.ts'
       - 'web/src/screens/maz5440SHvacSketch.tsx'
       - 'e2e/techbase-volvo-fh4-wiper-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-climate-20261216.mjs'
       - 'server/src/domain/techbaseVolvoFh4Wiper.ts'
       - 'web/src/screens/volvoFh4WiperSketch.tsx'
       - 'e2e/techbase-maz-5440s-lamps-20261216.mjs'
@@ -85,6 +86,7 @@ jobs:
           node --import tsx e2e/techbase-maz-5440s-hvac-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-display-20261216.mjs
           node --import tsx e2e/techbase-volvo-fh4-wiper-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-climate-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-lamps-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-power-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-brake-indicators-20261216.mjs
