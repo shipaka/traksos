@@ -1,5 +1,6 @@
 import {canReportCourierPickupIssue,readCourierPickupReason} from './courierPickupSupport20261216.ts';
 import {beginSupportMessage,confirmsSupportMessage,type PendingSupportMessage} from './supportMessageReceipt20261216.ts';
+import {beginSupportCreate,confirmedSupportCreate,type PendingSupportCreate} from './supportCreateReceipt20261216.ts';
 import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
@@ -52,7 +53,7 @@ export function SupportNew() {
   // Reject malformed or mixed context instead of silently creating an unrelated ticket.
   if((deliveryContext&&!validDelivery)||invalidPickupIssue)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
   const origin=orderId||deliveryContext?null:readDiagnosticOrigin(location.hash);
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (pickupIssue?.id ?? '') + ':' + (origin ?? '')} orderId={orderId} deliveryId={deliveryId} pickupDraft={pickupIssue?.draft} origin={origin} />;
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (pickupIssue?.id ?? '') + ':' + (origin ?? '')+':'+getSessionEpoch()} orderId={orderId} deliveryId={deliveryId} pickupDraft={pickupIssue?.draft} origin={origin} />;
 }
 
 function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?: string;deliveryId?: string;pickupDraft?:string;origin:DiagnosticOrigin|null }) {
@@ -64,15 +65,23 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
   }, []);
   const capability = useLoad(() => orderId||deliveryId ? Promise.resolve({enabled:false}) :
     get<{enabled:boolean}>('/api/support/technical-capability'), [orderId,deliveryId]);
+  const createCapability=useLoad(async()=>{
+    if(orderId||deliveryId)return {standaloneCreateKeys:false};
+    const value=await get<{standaloneCreateKeys:boolean}>('/api/support/create-capability');
+    if(typeof value?.standaloneCreateKeys!=='boolean')throw Error('Некорректный ответ о доступности отправки');
+    return value;
+  },[orderId,deliveryId]);
   const delivery=useLoad(()=>deliveryId?get<{id:string;orderNumber:number;status?:string}>('/api/courier/jobs/'+encodeURIComponent(deliveryId)):Promise.resolve(null),[deliveryId]);
   const confirmedDelivery=!!deliveryId&&!delivery.error&&delivery.data?.id===deliveryId&&Number.isSafeInteger(delivery.data?.orderNumber)&&Number(delivery.data?.orderNumber)>0;
   const pickupStageConfirmed = !pickupDraft || canReportCourierPickupIssue(delivery.data?.status,confirmedDelivery&&!delivery.loading);
-  const sessionToken = useRef(getToken());
+  const sessionToken = useRef(getToken()), sessionEpoch=useRef(getSessionEpoch());
+  const current=()=>alive.current&&!!sessionToken.current&&getToken()===sessionToken.current&&getSessionEpoch()===sessionEpoch.current;
+  const standalonePending=useRef<PendingSupportCreate|null>(null);
   const pending = useRef<{reportKey:string;text:string}|null>(null);
   const [uncertain,setUncertain] = useState(false);
   const [localError,setLocalError] = useState('');
   const { busy, run } = useAction();
-  // Backend deduplicates order-linked tickets, but not standalone requests.
+  // Keep the original keyed standalone request until its receipt is confirmed.
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
@@ -81,6 +90,9 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
   const text = draftText ?? (pickupStageConfirmed?pickupDraft ?? '':'');
   const technical = !orderId && !deliveryId && topic==='Не работает приложение';
   const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
+  const standalone=!orderId&&!deliveryId;
+  const needsCreateCapability=standalone&&(!technical||capability.data?.enabled===false)&&!standalonePending.current;
+  const createReady=!needsCreateCapability||createCapability.data?.standaloneCreateKeys===true;
   return (
     <main>
       {deliveryId?<a className="note" href={'#/courier/jobs/'+encodeURIComponent(deliveryId)}>← Вернуться к доставке</a>:<Back to={orderId ? `order/${orderId}` : 'support'} />}
@@ -103,21 +115,49 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
         <span className="note">Проверяем доступность безопасной отправки.</span>
         {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}
       </div>}
+      {needsCreateCapability&&!createReady&&<div className="stack" role={createCapability.error||createCapability.data?'alert':'status'}>
+        <span className="note">{createCapability.error||createCapability.data?'Безопасное создание обращения недоступно. Проверьте подключение и версию сервера.':'Проверяем возможность безопасного создания обращения…'}</span>
+        {(createCapability.error||createCapability.data)&&<button type="button" className="btn ghost small" onClick={()=>void createCapability.reload()}>Повторить проверку отправки</button>}
+      </div>}
       {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
-        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !sessionToken.current || getToken()!==sessionToken.current) return;
+      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain) || !createReady} onClick={async () => {
+        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !current() || !createReady) return;
         sendingRef.current = true;
         setLocalError('');
         try {
-          const useRetry = technical && (pending.current!==null || capability.data?.enabled===true);
-          if(technical&&!useRetry&&capability.data?.enabled!==false)return;
+          const useRetry = !standalonePending.current && technical && (pending.current!==null || capability.data?.enabled===true);
+          if(technical&&!useRetry&&!standalonePending.current&&capability.data?.enabled!==false)return;
           if(useRetry && !pending.current){
             if(typeof globalThis.crypto?.randomUUID!=='function'){
               setLocalError('Безопасная отправка недоступна в этом браузере.');
               return;
             }
             pending.current={reportKey:globalThis.crypto.randomUUID(),text:text.trim()};
+          }
+          if(standalone&&!useRetry&&!standalonePending.current){
+            if(createCapability.data?.standaloneCreateKeys!==true)return;
+            try{standalonePending.current=beginSupportCreate(topic,text,()=>globalThis.crypto.randomUUID());}
+            catch{setLocalError('Не удалось создать защищённый ключ. Обращение не отправлено.');return;}
+          }
+          const standalonePayload=standalonePending.current;
+          if(standalonePayload){
+            // Recheck on each explicit retry: an older server may ignore createKey.
+            const available=await run(()=>get<{standaloneCreateKeys:boolean}>('/api/support/create-capability'),null);
+            if(!current())return;
+            if(available?.standaloneCreateKeys!==true){
+              setUncertain(true);setLocalError('Безопасная отправка не подтверждена сервером. Исходный запрос сохранён.');return;
+            }
+            const result=await run(()=>post('/api/support',standalonePayload),null);
+            if(!current())return;
+            const ticketId=confirmedSupportCreate(result,standalonePayload);
+            if(ticketId){
+              standalonePending.current=null;setUncertain(false);
+              location.replace('#/support/'+encodeURIComponent(ticketId));
+            }else{
+              setUncertain(true);setLocalError('Нет точного подтверждения создания. Повторите отправку с тем же ключом.');
+            }
+            return;
           }
           const payload=pending.current;
           let rejected = false;
@@ -132,7 +172,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
               throw error;
             }
           }, 'Обращение зарегистрировано');
-          if (!alive.current || getToken()!==sessionToken.current) return;
+          if (!current()) return;
           if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
             pending.current=null;
             setUncertain(false);
