@@ -652,6 +652,7 @@ export function createApp(d: Deps) {
       transport: config.trakbot.llmTransport === 'local' ? 'local' : 'api',
       localUrl: config.trakbot.llmLocalUrl,
     }),
+    aiQuota: config.trakbot.llmEnabled ? await trakbot.aiQuota(c.user) : null,
     aiTransport: config.trakbot.llmTransport === 'local' ? 'local' : 'api',
   }));
   r.post('/api/trakbot/parts/lookup', true, async (c: AuthedCtx) => {
@@ -2222,7 +2223,7 @@ export function createApp(d: Deps) {
       try { d.technicalHttpMetrics.observeResponse(res); } catch { /* telemetry unavailable */ }
     }
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
-    if (url.pathname === '/api/trakbot/parts/lookup') cors['cache-control'] = 'no-store';
+    if (url.pathname.startsWith('/api/trakbot/')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     // Only registered route metadata may enter diagnostic storage/logs.

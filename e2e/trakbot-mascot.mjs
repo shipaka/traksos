@@ -125,3 +125,63 @@ try{
  globalThis.window=original.window;globalThis.document=original.document;
  delete globalThis.__trakMotionTest;
 }
+
+const {existsSync}=await import('node:fs');
+const {chromium}=await import('playwright');
+// Developer machines can run logic without a browser. CI installs Chromium for
+// the browser suite and also checks the actual computed animation/geometry here.
+if(existsSync(chromium.executablePath())){
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ try{
+  const bundle=await build({stdin:{sourcefile:'motion-fixture.tsx',resolveDir:process.cwd(),
+   contents:`import React from 'react';import{createRoot}from'react-dom/client';
+    import{TrakBotGuideMascot}from'./web/src/trakbotGuideMascot.tsx';
+    import{applyTrakBotStill}from'./web/src/trakbotMotion.ts';
+    const root=createRoot(document.getElementById('mascot'));
+    window.show=(pose,ambient)=>root.render(<TrakBotGuideMascot pose={pose} ambient={ambient}/>);
+    window.still=applyTrakBotStill;
+    window.show('idle',true);`},bundle:true,jsx:'automatic',platform:'browser',format:'iife',write:false,
+   loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'}});
+  for(const viewport of [{width:320,height:568},{width:1440,height:900}]){
+   const page=await browser.newPage({viewport,reducedMotion:'no-preference'});
+   await page.setContent('<button type="button" aria-label="ТракБот" id="mascot"></button>');
+   await page.addStyleTag({content:motion.replace('/trakbot-model02-atlas.webp','data:image/webp;base64,'+atlas.toString('base64'))+
+     ' .trakbot-guide-mascot{width:85px;height:85px}'});
+   await page.clock.install();
+   await page.addScriptTag({content:bundle.outputFiles[0].text});
+   await page.locator('[data-presence=awake]').waitFor();
+   const button=page.getByRole('button',{name:'ТракБот'});
+   const original=await button.boundingBox();
+   await page.clock.fastForward(38_000);
+   await page.locator('[data-presence=asleep]').waitFor();
+   await page.clock.fastForward(87_000);
+   const leaving=page.locator('[data-presence=leaving]');
+   await leaving.waitFor();
+   assert.equal(await leaving.locator('.trakbot-guide-scene').evaluate(e=>getComputedStyle(e).animationName),'trak-guide-depart');
+   assert.equal(await page.locator('.trakbot-guide-arm').count(),0);
+   await page.clock.fastForward(880);
+   await page.locator('[data-presence=parked]').waitFor();
+   await page.mouse.move(110,110);
+   const returning=page.locator('[data-presence=returning]');
+   await returning.waitFor();
+   assert.equal(await returning.locator('.trakbot-guide-scene').evaluate(e=>getComputedStyle(e).animationName),'trak-guide-return');
+   assert.deepEqual(await button.boundingBox(),original,'launcher never moves away from its click target');
+   await page.clock.fastForward(820);
+   await page.evaluate(()=>window.show('point-right',false));
+   await page.locator('[data-pose=point-right]').waitFor();
+   await page.evaluate(()=>window.show('idle',false));
+   const arm=page.locator('[data-retract=point-right]');
+   await arm.waitFor();
+   assert.equal(await arm.evaluate(e=>getComputedStyle(e).animationName),'trak-guide-stow');
+   await page.clock.fastForward(360);
+   assert.equal(await arm.count(),0);
+   await page.evaluate(()=>{window.still(true);window.show('idle',true);});
+   await page.clock.fastForward(130_000);
+   assert.equal(await page.locator('.trakbot-guide-scene').evaluate(e=>getComputedStyle(e).animationName),'none');
+   await button.focus();
+   assert.equal(await button.evaluate(e=>document.activeElement===e),true);
+   await page.close();
+  }
+  console.log('TrakBot: browser motion state and stable launcher at 320px and 1440px');
+ }finally{await browser.close();}
+}else console.log('TrakBot Chromium check skipped: no installed browser binary');

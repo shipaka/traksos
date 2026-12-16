@@ -4,9 +4,10 @@ import { bad, forbidden } from '../http/router.ts';
 import { config } from '../config.ts';
 import { maskPhones } from '../util.ts';
 import { resolveGuideDestination } from './trakbotGuide.ts';
-import { decideTrakBotAiLane, localSafetyTrakBotReply, safeTrakBotHints, safetyRelevantTrakBotPrompt, TRAKBOT_AI_LIMIT_24H } from '../domain/trakbotAiRouting.ts';
+import { decideTrakBotAiLane, localSafetyTrakBotReply, safeTrakBotHints, safetyRelevantTrakBotPrompt } from '../domain/trakbotAiRouting.ts';
 import { canUseGroundedAi, clarifyWithAiHints, groundedAiAnswer, neutralAiAnswer, dtcProvenance, neutralConversationEligible } from './trakbotAi.ts';
 import { providerReady } from './trakbotProvider.ts';
+import { readTrakBotAiQuota, reserveTrakBotAiQuota } from './trakbotAiQuota.ts';
 import { offlineSmallTalk } from './trakbotOfflineTalk.ts';
 
 export interface VehicleContext {
@@ -173,6 +174,12 @@ export class TrakBotService {
     return { messages: page.reverse(), nextBefore, freePilot: true };
   }
 
+  async aiQuota(user: AuthUser) {
+    // Counts are advisory for display only. Provider admission rechecks under locks.
+    try { return await readTrakBotAiQuota(this.db,user.id,user.roles.includes('client')); }
+    catch { return null; }
+  }
+
   async clearHistory(user: AuthUser) {
     // Serialize with the final commit of concurrent replies. A deleted thread
     // must not retain half of a user/bot pair after another request commits.
@@ -193,9 +200,9 @@ export class TrakBotService {
     // Hold the per-account lock only for local SQL, never for provider I/O.
     const attempt = await this.db.tx(async q => {
       await q.query('select pg_advisory_xact_lock(hashtext($1))', ['trakbot:' + user.id]);
-      await q.query("delete from trakbot_request_attempts where user_id=$1 and requested_at <= clock_timestamp() - interval '1 day'", [user.id]);
+      await q.query("delete from trakbot_request_attempts where user_id=$1 and requested_at <= clock_timestamp() - interval '1 day' and (ai_reserved_at is null or ai_reserved_at < date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow')", [user.id]);
       const limit = await q.one<{ minute: number; day: number }>(
-        "select count(*) filter (where requested_at > clock_timestamp() - interval '1 minute')::int as minute, count(*)::int as day from trakbot_request_attempts where user_id=$1",
+        "select count(*) filter (where requested_at > clock_timestamp() - interval '1 minute')::int as minute, count(*) filter (where requested_at > clock_timestamp() - interval '1 day')::int as day from trakbot_request_attempts where user_id=$1",
         [user.id]);
       if ((limit?.minute ?? 0) >= 10 || (limit?.day ?? 0) >= 150)
         throw bad('trakbot_rate_limit', 'Слишком много сообщений. Попробуйте позже или обратитесь к специалисту.');
@@ -259,18 +266,7 @@ export class TrakBotService {
     });
     let generated:string|null=null;
     if(lane!=='local'){
-      const reserved=await this.db.tx(async q=>{
-        await q.query('select pg_advisory_xact_lock(hashtext($1))',['trakbot:'+user.id]);
-        const reservation=await q.one<{id:string}>(`
-          update trakbot_request_attempts a set ai_used=true
-          where a.id=$1::bigint and a.user_id=$2 and not a.ai_used
-            and a.requested_at > clock_timestamp() - interval '1 day'
-            and exists (select 1 from trakbot_history_generation g where g.user_id=$2 and g.generation=$3::bigint)
-            and (select count(*) from trakbot_request_attempts b where b.user_id=$2 and b.ai_used
-                 and b.requested_at > clock_timestamp() - interval '1 day') < $4
-          returning a.id::text as id`,[attempt.id,user.id,attempt.generation,TRAKBOT_AI_LIMIT_24H]);
-        return !!reservation;
-      });
+      const reserved=await reserveTrakBotAiQuota(this.db,user.id,user.roles.includes('client'),attempt.id,attempt.generation);
       if(reserved){
         if(lane==='grounded') generated=await groundedAiAnswer('',[],{},found,modelSettings);
         else if(lane==='neutral') generated=await neutralAiAnswer('Давай поболтаем',[],modelSettings);
@@ -325,7 +321,7 @@ export class TrakBotService {
     const consultation = handoffSuggested && !specialist && user.roles.some(r => r === 'client' || r === 'driver');
     const destination = guide?.destination ?? (consultation ? { path: '/new/consult', label: 'Связаться с мастером' } : null);
     // Billing is deliberately disabled. No authorization or capture is made for an unverified answer.
-    return this.db.tx(async (q) => {
+    const result = await this.db.tx(async (q) => {
       // Clearing the thread while this response was being computed must
       // prevent both messages from reappearing, even after a slow provider.
       await q.query('select pg_advisory_xact_lock(hashtext($1))', ['trakbot:' + user.id]);
@@ -343,6 +339,8 @@ export class TrakBotService {
       );
       return { userMessage, message: bot, freePilot: true, aiUsed: !!generated, coverage, chargeAllowed: false, handoffSuggested };
     });
+    const aiQuota = config.trakbot.llmEnabled ? await this.aiQuota(user) : null;
+    return {...result,aiQuota};
   }
 
   async expertLookup(user: AuthUser, query: string) {

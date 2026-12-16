@@ -80,7 +80,7 @@ if(!js)throw Error('Bot React bundle is missing');
 const check=(condition,message)=>{if(!condition)throw Error(message);};
 const bot=(id,body)=>({id,role:'bot',body,created_at:'2026-11-24T00:00:00Z'});
 const human=(id,body)=>({id,role:'user',body,created_at:'2026-11-24T00:00:00Z'});
-const response=(messages,aiAvailable=false)=>({messages,freePilot:true,aiAvailable,aiTransport:'api'});
+const response=(messages,aiAvailable=false)=>({messages,freePilot:true,aiAvailable,aiTransport:'api',aiQuota:aiAvailable?{today:1,dayLimit:5,month:7,monthLimit:30,available:true}:null});
 const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']} : {});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},locale:'ru-RU'});
@@ -105,9 +105,15 @@ try {
   check(await messages.isDisabled(),'Chat could send before private history is known');
   await finish('GET',H,0,'resolve',response([bot('bot-A','SECRET-TRAKBOT-OWNER-A')],true));
   await page.getByText('SECRET-TRAKBOT-OWNER-A').waitFor();
-  await page.getByRole('checkbox',{name:/Разрешаю/}).check();
+  const aiSwitch=page.getByRole('switch',{name:'Подсказки ИИ'});
+  await aiSwitch.waitFor();
+  check(!await aiSwitch.isChecked(),'AI switch must be off by default');
+  check(await page.getByRole('checkbox',{name:/Разрешаю/}).count()===0,'Consent exposed while off');
+  await aiSwitch.check();
+  await page.getByText('Осталось ИИ-запросов: сегодня 4 из 5 · в этом месяце 23 из 30 (МСК).',{exact:true}).waitFor();
   await page.getByRole('textbox',{name:'Марка'}).fill('SECRET-VEHICLE-A');
   await messages.fill('Диагностика А');
+  await page.getByRole('checkbox',{name:/Разрешаю/}).check();
   await page.getByRole('button',{name:'Отправить'}).click();
   await wait('POST',A,1);
   const postA=await page.evaluate(()=>window.__botMock.calls.find(x=>x.method==='POST'&&x.path==='/api/trakbot/answer'));
@@ -134,8 +140,10 @@ try {
   await wait('GET',H,3);
   await finish('GET',H,2,'resolve',response([bot('bot-B','PRIVATE-TRAKBOT-OWNER-B')],true));
   await page.getByText('PRIVATE-TRAKBOT-OWNER-B').waitFor();
-  check(!await page.getByRole('checkbox',{name:/Разрешаю/}).isChecked(),
-    'Account B inherited account A external AI processing consent');
+  check(!await aiSwitch.isChecked(),'Account B inherited account A AI mode');
+  await aiSwitch.check();
+  check(!await page.getByRole('checkbox',{name:/Разрешаю/}).isChecked(),'Account B inherited consent');
+  await aiSwitch.uncheck();
 
   // POST can commit before transport timeout. An observed new matching pair
   // clears the draft and never silently posts the same body twice.

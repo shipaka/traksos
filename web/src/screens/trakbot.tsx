@@ -12,7 +12,12 @@ const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop'
   '/fleet','/economics','/insurance/request/new','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
 const advice = 'TrakBot даёт справочные рекомендации, не диагноз. Он может ошибаться: проверяй важное с мастером. При проблемах с тормозами, рулевым или подвеской не продолжай движение.';
-interface BotHistory { messages: BotMessage[]; nextBefore?: string|null; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; }
+type AiQuota={today:number;dayLimit:number;month:number;monthLimit:number;available:boolean};
+function usableQuota(raw:AiQuota|null|undefined):AiQuota|null {
+  return raw && [raw.today,raw.dayLimit,raw.month,raw.monthLimit].every(n=>Number.isSafeInteger(n)&&n>=0) &&
+    raw.dayLimit>0 && raw.monthLimit>0 && typeof raw.available==='boolean' ? raw : null;
+}
+interface BotHistory { messages: BotMessage[]; nextBefore?: string|null; freePilot: true; aiAvailable?: boolean; aiQuota?: AiQuota|null; aiTransport?: 'api'|'local'; }
 type PendingWrite = { kind: 'send'; body: string; knownIds: Set<string> } | { kind: 'clear' };
 interface CodeRecord {
   code: string; title_en: string; title_ru: string|null;
@@ -53,13 +58,14 @@ function BotBubble({ message, newest = false, onNavigate, onConsult, canConsult 
 }
 
 /** Remount private state when the account or its permissions change. */
-export function TrakBotChat(props: { compact?: boolean; onNavigate?: () => void; onComposerSubmit?: () => void } = {}) {
+type TrakBotChatProps={compact?:boolean;onNavigate?:()=>void;onComposerSubmit?:()=>void;inbox?:{count:number;delivered:boolean}};
+export function TrakBotChat(props: TrakBotChatProps = {}) {
   const { me } = useMe();
   const identity = [me?.id ?? 'guest', (me?.roles ?? []).join(','), me?.performer?.verification ?? ''].join(':');
   return <TrakBotChatSession key={identity} {...props} />;
 }
 
-function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: { compact?: boolean; onNavigate?: () => void; onComposerSubmit?: () => void } = {}) {
+function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit, inbox }: TrakBotChatProps = {}) {
   const { me } = useMe();
   const [messages, setMessages] = useState<BotMessage[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
@@ -111,6 +117,8 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   }, [contextKey]);
   const [aiAvailable, setAiAvailable] = useState(false);
   const [aiTransport, setAiTransport] = useState<'api'|'local'>('api');
+  const [aiMode, setAiMode] = useState(false);
+  const [aiQuota, setAiQuota] = useState<AiQuota|null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [working, setWorking] = useState(false);
   const [justAnsweredId, setJustAnsweredId] = useState<string | null>(null);
@@ -163,6 +171,8 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
     setMessages([]);
     setNextBefore(null);setOlderResult(null);
     setAiAvailable(false);
+    setAiMode(false);
+    setAiQuota(null);
     setAiConsent(false);
     get<BotHistory>('/api/trakbot/messages')
       .then((result) => {
@@ -170,6 +180,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
         setMessages(Array.isArray(result.messages) ? result.messages : []);
         setNextBefore(result.nextBefore??null);
         setAiAvailable(!!result.aiAvailable);
+        setAiQuota(usableQuota(result.aiQuota));
         setAiTransport(result.aiTransport === 'local' ? 'local' : 'api');
         setHistoryLoaded(true);
       })
@@ -221,6 +232,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
     if (olderEpoch.current !== epoch) return null;
     if (!Array.isArray(history?.messages)) throw new Error('Некорректная история');
     setMessages(history.messages);
+    setAiQuota(usableQuota(history.aiQuota));
     setNextBefore(history.nextBefore ?? null);
     setOlderResult(null);
     return history.messages;
@@ -298,15 +310,18 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
     setWorking(true);
     setError('');
     onComposerSubmit?.();
+    const allowAiProcessing=aiAvailable && aiMode && aiConsent && aiQuota?.available===true;
+    setAiConsent(false); // Consent applies only to this explicit submit, never a later one.
     try {
-      const result = await post<{ userMessage: BotMessage; message: BotMessage; freePilot: true; handoffSuggested?: boolean }>('/api/trakbot/answer', {
-        message: body, allowAiProcessing: aiAvailable && aiConsent,
+      const result = await post<{ userMessage: BotMessage; message: BotMessage; freePilot: true; handoffSuggested?: boolean; aiQuota?:AiQuota|null }>('/api/trakbot/answer', {
+        message: body, allowAiProcessing,
         vehicle: { ...(make.trim() && { make: make.trim() }), ...(model.trim() && { model: model.trim() }),
           ...(year && { year: Number(year) }), ...(ecu.trim() && { ecu: ecu.trim() }) },
       });
       if (olderEpoch.current !== epoch) return;
       if (!result?.userMessage || !result.message) throw new Error('Некорректный ответ');
       setMessages((old) => [...old, result.userMessage, result.message]);
+      setAiQuota(usableQuota(result.aiQuota));
       setJustAnsweredId(result.message.id);
       setText('');
     } catch (e: any) {
@@ -346,6 +361,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       if (olderEpoch.current !== epoch) return;
       if (result?.cleared !== true) throw new Error("Очистка не подтверждена");
       setMessages([]);setNextBefore(null);setOlderResult(null);
+      setAiMode(false);setAiConsent(false);
       setJustAnsweredId(null);
       setRetryNotice(false);
     } catch (e: any) {
@@ -363,6 +379,10 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   return <Frame className={compact ? 'trakbot-compact-body' : undefined}>
     {!compact && <Back to="help" />}
     {compact ? <h2 className="trakbot-compact-title">TrakBot</h2> : <div className="trakbot-chat-title"><TrakBotGuideMascot reactTo="hello" size="small" ambient/><h1>TrakBot</h1></div>}
+    {!compact&&me&&inbox&&inbox.count>0&&<div className="trakbot-full-inbox">
+      {inbox.delivered&&<b>Почту привёз!</b>}
+      <a href="#/notifications" aria-label={`Открыть уведомления: ${inbox.count>99?'больше 99':inbox.count} непрочитанных`}>Открыть уведомления <span aria-hidden="true">({inbox.count>99?'99+':inbox.count})</span></a>
+    </div>}
     {!compact && <details className="card flat stack">
       <summary>Как работает ТракБот</summary>
       <p><b>Помощник TrakSOS для водителей и мастеров.</b> Подсказывает, где найти нужный раздел, помогает
@@ -381,32 +401,47 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       <summary><b>Данные машины (необязательно)</b></summary>
       <div className="stack" style={{ gap: 8 }}>
       <div className="grid2">
-        <input className="field" maxLength={60} value={make} onChange={(e) => setMake(e.target.value)} placeholder="Марка, например Scania" aria-label="Марка" />
-        <input className="field" maxLength={60} value={model} onChange={(e) => setModel(e.target.value)} placeholder="Модель" aria-label="Модель" />
+        <input className="field" maxLength={60} value={make} onChange={(e) => {setMake(e.target.value);setAiConsent(false);}} placeholder="Марка, например Scania" aria-label="Марка" />
+        <input className="field" maxLength={60} value={model} onChange={(e) => {setModel(e.target.value);setAiConsent(false);}} placeholder="Модель" aria-label="Модель" />
         <div className="stack" style={{gap:4}}>
           <input ref={yearInput} className="field" inputMode="numeric" maxLength={4} value={year}
             aria-invalid={!!yearError} aria-describedby={yearError ? yearErrorId : undefined}
-            onChange={(e) => { setYear(e.target.value.replace(/\D/g, '').slice(0, 4)); setYearError(''); }}
+            onChange={(e) => { setYear(e.target.value.replace(/\D/g, '').slice(0, 4)); setYearError(''); setAiConsent(false); }}
             placeholder="Год выпуска" aria-label="Год выпуска" />
           {yearError && <span id={yearErrorId} role="alert" className="note">{yearError}</span>}
         </div>
-        <input className="field" maxLength={60} value={ecu} onChange={(e) => setEcu(e.target.value)} placeholder="Блок, например EDC" aria-label="Блок управления" />
+        <input className="field" maxLength={60} value={ecu} onChange={(e) => {setEcu(e.target.value);setAiConsent(false);}} placeholder="Блок, например EDC" aria-label="Блок управления" />
       </div>
       {contextKey && <label className="note"><input type="checkbox" checked={rememberVehicle} onChange={event => setRememberVehicle(event.target.checked)}/> Запомнить эти данные машины только в этой вкладке</label>}
       {messages.length > 0 && !make.trim() && !model.trim() && !year.trim() && !ecu.trim() &&
         <span className="note" role="status">Следующий вопрос будет без привязки к машине. При необходимости заполните данные заново.</span>}
       <span className="note">Общий OBD-II справочник — не заводская диагностика. Если кода или достоверных данных нет, TrakBot скажет об этом прямо.</span>
-      {aiAvailable && <label className="note" style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-        <input type="checkbox" checked={aiConsent} onChange={(e) => setAiConsent(e.target.checked)} />
-        {aiTransport === 'local'
-          ? 'Разрешаю обработку текста вопроса и краткого контекста локальной ИИ-моделью TrakSOS. Внешнему ИИ-провайдеру этот режим данные не отправляет.'
-          : 'Разрешаю отправить текст вопроса, сведения о машине и краткий контекст внешнему ИИ-провайдеру для составления ответа.'}
-        {' '}Телефон и VIN маскируются. Без этого согласия работает только справочник.
-      </label>}
       </div>
     </details>
     {canConsult&&<TrakBotParts key={JSON.stringify([me?.id,getSessionEpoch()])} onNavigate={onNavigate}/>}
     <section className="card trakbot-dialog">
+      {aiAvailable && <div className="stack">
+        <label className="row">
+          <input type="checkbox" role="switch" checked={aiMode} onChange={event=>{
+            setAiMode(event.currentTarget.checked);setAiConsent(false);
+          }} />
+          <span>Подсказки ИИ</span>
+        </label>
+        {!aiMode && <span className="note">Выключены: только справочник и ответы TrakBot без ИИ. Лимит не расходуется.</span>}
+        <span className="note" role="status">{aiQuota
+            ? `Осталось ИИ-запросов: сегодня ${Math.max(0,aiQuota.dayLimit-aiQuota.today)} из ${aiQuota.dayLimit} · в этом месяце ${Math.max(0,aiQuota.monthLimit-aiQuota.month)} из ${aiQuota.monthLimit} (МСК).`
+            : 'Лимит ИИ не подтверждён. Сейчас ответит только справочник.'}</span>
+        {aiMode && <>
+          {aiQuota && !aiQuota.available && <span className="note">ИИ сейчас недоступен. Справочник работает без расхода лимита.</span>}
+          {aiQuota?.available && <label className="note">
+            <input type="checkbox" checked={aiConsent} onChange={event=>setAiConsent(event.currentTarget.checked)} />
+            {aiTransport==='local'
+              ? 'Разрешаю локальной модели обработать обезличенные подсказки для этого вопроса, если нет готового ответа.'
+              : 'Разрешаю передать внешней модели обезличенные справочные подсказки для этого вопроса, если нет готового ответа.'}
+            {' '}Без оплаты. Согласие не сохраняется.
+          </label>}
+        </>}
+      </div>}
       {historyLoaded&&nextBefore&&<button type="button" className="btn ghost small" disabled={working||olderLoading||!!pendingWrite}
         onClick={event=>void loadOlder(event.currentTarget)}>
         {olderLoading?'Загружаем ранние сообщения…':olderResult?.error?'Повторить загрузку ранних сообщений':'Показать более ранние сообщения'}
@@ -449,7 +484,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
         {working ? 'Проверяем историю…' : 'Проверить историю'}
       </button>}
       <form className="compose" onSubmit={(event) => { event.preventDefault(); void send(); }}>
-        <input className="field" maxLength={700} disabled={!historyLoaded || working} value={text} onChange={(e) => setText(e.target.value)} placeholder="Например: Iveco, ошибка P0087..." aria-label="Сообщение TrakBot" />
+        <input className="field" maxLength={700} disabled={!historyLoaded || working} value={text} onChange={(e) => {setText(e.target.value);setAiConsent(false);}} placeholder="Например: Iveco, ошибка P0087..." aria-label="Сообщение TrakBot" />
         {speechAvailable && <button type="button" className="btn ghost small" aria-label={listening ? 'Остановить запись голоса' : 'Надиктовать вопрос'} title="Надиктовать вопрос — ответ придёт текстом" onClick={startDictation}>{listening ? 'Стоп' : '🎙'}</button>}
         <button type="submit" className="btn small" disabled={!historyLoaded || working || olderLoading || !!pendingWrite || !text.trim()}>{working ? '...' : 'Отправить'}</button>
       </form>
