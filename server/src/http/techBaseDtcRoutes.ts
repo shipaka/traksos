@@ -39,10 +39,15 @@ const readerText=(value:string|null|undefined)=>(value??'')
   .replace(/\[([^\]\n]+)\]\((?:https?:)?\/\/[^)\s]+\)/gi,'$1')
   .replace(/(?:https?:\/\/|(?<!\S)\/\/|\bwww\.)[^\s<>]+/gi,'')
   .replace(/[ \t]+$/gm,'').trim();
+// Strip only the reserved editorial locator from reader-facing text. Internal
+// publication, hashes, review records and stored content keep the original.
+const readerDetail=(value:string|null|undefined)=>readerText(value?.split(/\r?\n/)
+  .filter(line=>!/^\s*(?:Локатор источника|Source locator):(?:\s|$)/i.test(line))
+  .join('\n'));
 function dtcForReader<T extends PublishedDtc>(row:T){
   const {source_url: _source, source_license: _license, applicability, ...record}=row;
   return {...record,title_en:readerText(row.title_en),title_ru:readerText(row.title_ru)||null,
-    detail_en:readerText(row.detail_en)||null,detail_ru:readerText(row.detail_ru)||null,
+    detail_en:readerDetail(row.detail_en)||null,detail_ru:readerDetail(row.detail_ru)||null,
     applicability:applicability.map(({evidence_url: _evidence,...a})=>a)};
 }
 export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchParams,discussionFixture?:DiscussionFixture){
@@ -120,7 +125,7 @@ export async function readTechMaterialDtc(db:Queryable,roles:string[],id:string,
     if(seen.has(key))return [];
     seen.add(key);
     return [{key,code:row.code,ecu:row.ecu,protocol:row.protocol,title:readerText(row.title_ru)||readerText(row.title_en),
-      detail:(row.title_ru?readerText(row.detail_ru):(readerText(row.detail_en)||readerText(row.detail_ru)))||null,make:scope.vehicle_make,model:scope.vehicle_model,
+      detail:readerDetail(row.detail_ru)||readerDetail(row.detail_en)||null,make:scope.vehicle_make,model:scope.vehicle_model,
       system:scope.system_name,generation:scope.generation,variant:scope.component_variant,from,to}];
   });
   return {id,version,audience,codes};
