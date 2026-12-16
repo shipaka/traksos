@@ -6,10 +6,13 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from capture_android_ui import adb, back, bounds, hierarchy, point, save, wait_for
+from capture_android_ui import adb, back, bounds, hierarchy, narrow_tile_action, point, save, wait_for
 
 PACKAGE = "ru.traksos.minidiagnostic"
 COMPONENT = PACKAGE + "/.MainActivity"
+READER = "Код в общей ТехБазе"
+FIGURE = "Иллюстрация из ТехБазы"
+KEY_LIKE = re.compile(rb"[a-fA-F0-9]{64}")
 
 def owns_visible_home(root):
     return any(n.get("package")==PACKAGE and point(n) and
@@ -63,6 +66,57 @@ def startup(evidence):
     if raw.startswith(b"\x89PNG\r\n\x1a\n"):
         (evidence/"startup-window.png").write_bytes(raw)
     raise RuntimeError("Pilot Mini did not expose a fresh home; see startup diagnostics")
+
+def reveal_reader(label, attempts=10):
+    """Reveal a fully visible exact node, never swipe a foreign or stale screen."""
+    for attempt in range(attempts):
+        try:
+            root,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.5)
+            continue
+        if not any(n.get("package")==PACKAGE and n.get("text")==READER and point(n)
+                   for n in root.iter("node")):
+            time.sleep(.5)
+            continue
+        action=narrow_tile_action(root,label)
+        if action and action[0]=="ready":
+            return
+        if action and attempt+1<attempts:
+            _,x,y1,y2=action
+            adb("shell","input","swipe",str(x),str(y1),str(x),str(y2),"650")
+        time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal a complete Mini reader control: {label}")
+
+def save_failure(root,evidence):
+    """Only capture the known reader view. The login/IME is never exported."""
+    try:
+        # The fixture log contains only endpoint, test role and status.
+        source=root/"requests.json"
+        if source.is_file():
+            (evidence/"requests-before-failure.json").write_bytes(source.read_bytes())
+        tree,raw=hierarchy()
+        if KEY_LIKE.search(raw) or any(
+            n.get("password")=="true" or "inputmethod" in n.get("package","").lower()
+            for n in tree.iter("node")):
+            return
+        if not any(n.get("package")==PACKAGE and n.get("text")==READER and point(n)
+                   for n in tree.iter("node")):
+            return
+        png=adb("exec-out","screencap","-p",timeout=10)
+        if png.startswith(b"\x89PNG\r\n\x1a\n"):
+            (evidence/"reader-failure.png").write_bytes(png)
+            (evidence/"reader-failure.xml").write_bytes(raw)
+    except (OSError,ValueError,subprocess.SubprocessError,ET.ParseError):
+        pass
+
+def save_loaded(evidence,name):
+    # The version header can be legitimately outside the viewport when the
+    # illustration is fully visible. Prove both on the same loaded card.
+    reveal_reader("Версия r1")
+    save(evidence,name+"-version","Версия r1")
+    reveal_reader(FIGURE)
+    save(evidence,name,FIGURE)
 
 def locate(value, check=False):
     for direction in (0, 1, -1):
@@ -133,7 +187,7 @@ def account(key,evidence):
 def reader():
     for label in ("Справочники","По машине","Тягач / грузовик","Mercedes-Benz","Actros 4","Подробности кода из ТехБазы"):
         tap(label)
-    wait_for("Код в общей ТехБазе")
+    wait_for(READER)
 
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
@@ -152,17 +206,15 @@ def main():
         tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
         for token,label in (("A5","A5 · управление КПП"),("Y900","Y900 · исполнительный узел"),("B505","B505 · температура масла")):
             tap(label)
-            locate("Версия r1")
-            save(evidence,"master-"+token,"Версия r1","Иллюстрация из ТехБазы")
+            save_loaded(evidence,"master-"+token)
             if token=="B505":
-                locate("Подтверждённые характеристики")
+                reveal_reader("Подтверждённые характеристики")
                 save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
         field("Actros  MP4","Модель из ТехБазы")
         field("A16","ЭБУ, например A16")
         field("40F0E3","Точный код")
         tap("Загрузить из ТехБазы")
-        locate("Версия r1")
-        save(evidence,"master-fault-exact","Версия r1","Иллюстрация из ТехБазы")
+        save_loaded(evidence,"master-fault-exact")
         field("A99","ЭБУ, например A16")
         tap("Загрузить из ТехБазы")
         wait_for("Для выбранного запроса подробная карточка недоступна")
@@ -182,6 +234,9 @@ def main():
         assert has("master",200,"/fault") and has("master",404,"/fault") and has("driver",403,"a5-tcm/r1")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
+    except Exception:
+        save_failure(root,evidence)
+        raise
     finally:
         try:
             adb("reverse","--remove","tcp:18443")

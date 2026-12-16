@@ -1,4 +1,6 @@
 """Device-free checks for the native pilot startup guard."""
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -41,6 +43,60 @@ class NativePilotStartup(unittest.TestCase):
                 pilot.await_fresh_home()
         dump.assert_called_once_with()
         adb.assert_not_called()
+
+
+def reader_tree(package=pilot.PACKAGE,label=pilot.FIGURE,box="[30,400][900,1050]",secret=None):
+    value=f'<node text="{secret}" />' if secret else ''
+    return ET.fromstring(f'<hierarchy><node package="{package}" text="{pilot.READER}" bounds="[20,20][800,100]"/>'
+        f'<node package="{package}" scrollable="true" bounds="[10,120][1000,2200]">'
+        f'<node package="{package}" content-desc="{label}" bounds="{box}"/>{value}'
+        '</node></hierarchy>')
+
+class NativePilotEvidence(unittest.TestCase):
+    def test_incomplete_figure_is_scrolled_until_entirely_visible(self):
+        trees=[reader_tree(box="[30,2060][900,2200]"), reader_tree()]
+        with patch.object(pilot,"hierarchy",side_effect=[(t,ET.tostring(t)) for t in trees]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(pilot.FIGURE)
+        adb.assert_called_once()
+        self.assertEqual(adb.call_args.args[:3],("shell","input","swipe"))
+
+    def test_foreign_tree_yields_no_swipe(self):
+        t=reader_tree(package="wrong.app")
+        with patch.object(pilot,"hierarchy",return_value=(t,b"")), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            with self.assertRaises(RuntimeError):
+                pilot.reveal_reader(pilot.FIGURE,attempts=2)
+        adb.assert_not_called()
+
+    def test_fault_capture_never_exports_a_tree_containing_a_key(self):
+        t=reader_tree(secret="a"*64)
+        with tempfile.TemporaryDirectory() as work, patch.object(pilot,"adb") as adb, \
+             patch.object(pilot,"hierarchy",return_value=(t,ET.tostring(t))):
+            d=Path(work)
+            pilot.save_failure(d,d)
+            self.assertEqual(list(d.iterdir()),[])
+        adb.assert_not_called()
+
+    def test_fault_capture_exports_only_reader_png_and_xml(self):
+        t=reader_tree()
+        png=b"\x89PNG\r\n\x1a\n"
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"adb",return_value=png), \
+             patch.object(pilot,"hierarchy",return_value=(t,ET.tostring(t))):
+            d=Path(work)
+            pilot.save_failure(d,d)
+            self.assertEqual((d/"reader-failure.png").read_bytes(),png)
+            self.assertIn(b"hierarchy",(d/"reader-failure.xml").read_bytes())
+
+    def test_card_version_is_saved_before_independent_figure_evidence(self):
+        calls=[]
+        with patch.object(pilot,"reveal_reader",side_effect=lambda n:calls.append(("reveal",n))), \
+             patch.object(pilot,"save",side_effect=lambda d,name,label:calls.append((name,label))):
+            pilot.save_loaded(Path("."),"master-A5")
+        self.assertEqual(calls,[
+            ("reveal","Версия r1"),("master-A5-version","Версия r1"),
+            ("reveal",pilot.FIGURE),("master-A5",pilot.FIGURE)])
 
 if __name__=="__main__":
     unittest.main()
