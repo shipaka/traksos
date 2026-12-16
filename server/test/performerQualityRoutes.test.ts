@@ -26,17 +26,68 @@ test('quality route handlers enforce role, body, revision and ownership boundari
     const input={sources:[{kind:'dispute',id:d}],occurredAtMs:at,reason:'Investigate fixture dispute'};
     await assert.rejects(invoke('POST',intake,m,input),{status:403});
     await assert.rejects(invoke('POST',intake,a,{...input,actorId:admin.id}),{status:400});
+    for(const flag of ['delete_requested_at','admin_preview_until']){
+      await t.db.query("update users set "+flag+"=now()+interval '1 hour' where id=$1",[admin.id]);
+      await assert.rejects(invoke('POST',intake,a,input),{status:403});
+      await assert.rejects(invoke('GET',queue,a),{status:403});
+      await t.db.query("update users set "+flag+"=null where id=$1",[admin.id]);
+    }
+    assert.equal((await t.db.one<{n:string}>('select count(*)::text as n from performer_quality_causes'))!.n,'0');
     const created=await invoke('POST',intake,a,input) as {causeId:string};
     const review=intake+'/'+created.causeId+'/review',appeal='/api/performer/quality/causes/'+created.causeId+'/appeal';
     const decision={expectedRevision:1,state:'confirmed',severity:'serious',performerAtFault:true,reason:'Verified synthetic finding'};
     await assert.rejects(invoke('POST',review,a,{...decision,performerAtFault:'true'}),{status:400});
+    for(const flag of ['delete_requested_at','admin_preview_until']){
+      await t.db.query("update users set "+flag+"=now()+interval '1 hour' where id=$1",[admin.id]);
+      await assert.rejects(invoke('POST',review,a,decision),{status:403});
+      await t.db.query("update users set "+flag+"=null where id=$1",[admin.id]);
+    }
+    assert.equal((await t.db.one<{n:number}>('select max(revision) as n from performer_quality_revisions where cause_id=$1',[created.causeId]))!.n,1);
     await invoke('POST',review,a,decision);
+    const detail='/api/performer/quality/causes/'+created.causeId;
+    await assert.rejects(invoke('GET',detail,o),{status:404});
+    await assert.rejects(invoke('GET',detail,null),{status:403});
+    await assert.rejects(invoke('GET',detail,m,undefined,'limit=1&limit=2'),{status:400});
+    await assert.rejects(invoke('GET',detail,m,undefined,'beforeRevision=2147483648'),{status:400});
+    const confirmed=await invoke('GET',detail,m) as any;
+    assert.equal(confirmed.current.state,'confirmed');
+    assert.equal(confirmed.current.severity,'serious');
+    assert.equal(confirmed.appealMayBeAvailable,true);
+    assert.equal(confirmed.explanationAvailable,false);
+    assert.ok(!JSON.stringify(confirmed).includes(decision.reason));
+    assert.ok(!JSON.stringify(confirmed).includes(admin.id));
+    assert.ok(!JSON.stringify(confirmed).includes(d));
     const objection={expectedRevision:2,reason:'Contest synthetic finding'};
+    for(const flag of ['delete_requested_at','admin_preview_until']){
+      await t.db.query("update users set "+flag+"=now()+interval '1 hour' where id=$1",[p.id]);
+      await assert.rejects(invoke('GET',detail,m),{status:403});
+      await assert.rejects(invoke('POST',appeal,m,objection),{status:403});
+      await t.db.query("update users set "+flag+"=null where id=$1",[p.id]);
+    }
+    assert.equal((await t.db.one<{n:number}>('select max(revision) as n from performer_quality_revisions where cause_id=$1',[created.causeId]))!.n,2);
     await assert.rejects(invoke('POST',appeal,o,objection),{status:404});
     await assert.rejects(invoke('POST',appeal,m,objection,'force=true'),{status:400});
     await invoke('POST',appeal,m,objection);
+    const first=await invoke('GET',detail,m,undefined,'limit=1') as any;
+    assert.equal(first.current.state,'appealed');
+    assert.equal(first.appealMayBeAvailable,false);
+    assert.equal(first.history[0].ownAppealReason,objection.reason);
+    assert.equal(first.nextBeforeRevision,3);
+    const second=await invoke('GET',detail,m,undefined,'limit=2&beforeRevision=3') as any;
+    assert.deepEqual(second.history.map((x:any)=>x.revision),[2,1]);
+    assert.equal(second.current.revision,3);
+    assert.equal(second.nextBeforeRevision,null);
+    assert.ok(!JSON.stringify(second).includes(input.reason));
+    assert.ok(!JSON.stringify(second).includes(decision.reason));
     await assert.rejects(invoke('GET',queue,null),{status:403});
     await assert.rejects(invoke('GET',queue,a,undefined,'limit=1&limit=2'),{status:400});
+    for(const recordedAt of ['2026-02-29T00:00:00.123456Z','2026-04-31T00:00:00.123456Z','2026-12-16T24:00:00.000000Z','0000-01-01T00:00:00.000000Z']){
+      const cursor=new URLSearchParams({afterRecordedAt:recordedAt,afterCauseId:created.causeId});
+      await assert.rejects(invoke('GET',queue,a,undefined,cursor.toString()),{status:400});
+    }
+    const leapCursor=new URLSearchParams({afterRecordedAt:'2024-02-29T23:59:59.123456Z',afterCauseId:created.causeId});
+    const leapPage=await invoke('GET',queue,a,undefined,leapCursor.toString()) as {items:{causeId:string}[]};
+    assert.deepEqual(leapPage.items.map(x=>x.causeId),[created.causeId]);
     const page=await invoke('GET',queue,a) as {items:{causeId:string}[]};
     assert.deepEqual(page.items.map(x=>x.causeId),[created.causeId]);
     await t.db.query("update users set roles='{client}'::text[] where id=$1",[admin.id]);
