@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dateLabel,mskToday,maintenanceDueLabel,revisionChanged,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview} from '../../web/src/screens/fleetMaintenancePresentation20261209.ts';
+import {dateLabel,mskToday,mskDayRefreshDelay,maintenanceDueLabel,revisionChanged,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview} from '../../web/src/screens/fleetMaintenancePresentation20261209.ts';
 const item={id:'2',kind:'maintenance' as const,dueOn:'2026-12-20',source:'owner_confirmed' as const};
 test('maintenance confirmation compares request, receipt and fresh revision',()=>{
   const body={kind:'maintenance',dueOn:'2026-12-20',expectedRevisionId:'1'};
@@ -40,4 +40,15 @@ test('maintenance countdown uses Moscow civil days, with unknown dates and year 
   const equivalent=['2026-12-30T21:15:00Z','2026-12-30T13:15:00-08:00','2026-12-31T10:15:00+13:00'];
   assert.deepEqual(equivalent.map(value=>mskToday(new Date(value))),['2026-12-31','2026-12-31','2026-12-31']);
   assert.deepEqual(equivalent.map(value=>maintenanceDueLabel('2027-01-01',mskToday(new Date(value)))),Array(3).fill('До срока: 1 дн. (МСК).'));
+});
+
+test('visible countdown schedules the next minute, including Moscow midnight',()=>{
+  const before=Date.parse('2026-12-30T20:59:59.999Z');
+  assert.equal(mskDayRefreshDelay(before),1);
+  assert.equal(mskToday(new Date(before)),'2026-12-30');
+  assert.equal(mskToday(new Date(before+mskDayRefreshDelay(before))),'2026-12-31');
+  assert.equal(mskDayRefreshDelay(before+1),60_000);
+  assert.equal(mskDayRefreshDelay(before+1001),59_000);
+  assert.equal(mskDayRefreshDelay(-1),1);
+  assert.equal(mskDayRefreshDelay(NaN),60_000);
 });
