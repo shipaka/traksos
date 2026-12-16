@@ -72,6 +72,16 @@ try{
     assert.equal(await link.locator('xpath=ancestor::article').locator('a[href^=http]').count(),0);
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
+    const guide=c.materialStructure.coverage.location==='unconfirmed';
+    const expectedTab=guide?'Памятка':'Схема';
+    const figureTitle=guide?'Памятка индикаторов':'Карта расположения';
+    await figure.getByText(figureTitle,{exact:true}).waitFor();
+    assert.equal(await figure.getByText('Схема связи',{exact:true}).count(),0);
+    const tabs=p.getByRole('group',{name:'Разделы карточки'});
+    if(await tabs.count()){
+      assert.equal(await tabs.getByRole('button',{name:expectedTab,exact:true}).count(),1);
+      if(guide)assert.equal(await tabs.getByRole('button',{name:'Схема',exact:true}).count(),0);
+    }
     const sketch=figure.locator('svg[data-maz-s-brake-view="'+c.illustratedMaterial.placementSketch+'"]');await sketch.waitFor();
     assert.deepEqual(await sketch.evaluate(svg=>Array.from(svg.querySelectorAll('text')).filter(n=>{const b=n.getBBox();return b.x<5||b.x+b.width>635||b.y<0||b.y+b.height>360;}).map(n=>n.textContent)),[]);
     if(c.materialParameters){
@@ -82,21 +92,22 @@ try{
       await panel.getByText(x.label,{exact:true}).waitFor();
       assert.ok((await panel.innerText()).includes([x.value,x.unit].filter(Boolean).join(' ')));
      }
-     if(await tab.count())await p.getByRole('button',{name:'Схема',exact:true}).click();
+     if(await tab.count())await p.getByRole('button',{name:expectedTab,exact:true}).click();
     }else{
      assert.equal(await p.getByRole('region',{name:'Подтверждённые характеристики'}).count(),0);
     }
     const marker=sketch.locator('[data-selected="true"]');
     assert.deepEqual(await marker.evaluateAll(xs=>xs.map(x=>x.getAttribute('data-position'))),c.illustratedMaterial.path[2].match(/Позиция ([0-9, ]+) ·/)[1].split(', '));
-    await p.getByText('Связь с блоком',{exact:true}).click();
+    await p.getByText(guide?'Что означает индикатор или клавиша':'Связь с блоком',{exact:true}).click();
     await p.getByText(c.illustratedMaterial.notes.signal).waitFor();
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
-    const trigger=figure.getByRole('button',{name:'Увеличить схему'});
+    const zoomLabel=guide?'Увеличить памятку':'Увеличить схему';
+    const trigger=figure.getByRole('button',{name:zoomLabel,exact:true});
     await trigger.press('Enter');
-    const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
+    const dialog=p.getByRole('dialog',{name:guide?'Увеличенная памятка':'Увеличенная схема'});
     await dialog.waitFor();
     assert.equal(await dialog.locator('svg[data-maz-s-brake-view]').count(),1);
     const scroll=dialog.getByRole('region',{name:'Область прокрутки схемы'});
@@ -108,7 +119,7 @@ try{
      return r.left>=left-1&&r.right<=left+port.clientWidth+1&&r.top>=top-1&&r.bottom<=top+port.clientHeight+1;
     });
     assert.ok(visible,`zoom must reveal ${c.id} without manual scrolling at ${w}×${h}`);
-    const back=dialog.getByRole('button',{name:'Назад к схеме'});
+    const back=dialog.getByRole('button',{name:guide?'Назад к памятке':'Назад к схеме'});
     assert.ok(await back.evaluate(e=>document.activeElement===e));
     if(c===selected[0]){
      if(process.env.QA_SHOTS)await dialog.screenshot({path:resolve(process.env.QA_SHOTS,'zoom-'+w+'.png')});
@@ -121,7 +132,7 @@ try{
     if(w===1440)await p.keyboard.press('Escape');
     else await back.click();
     await dialog.waitFor({state:'hidden'});
-    await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    await p.waitForFunction(label=>document.activeElement?.textContent?.trim()===label,zoomLabel);
     if(process.env.QA_SHOTS&&w===390&&/-(abs-tractor|asr-indicator|coupling-24v)$/.test(c.id))await figure.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'.png')});
    }
    assert.deepEqual(errors,[]);

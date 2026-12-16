@@ -87,6 +87,7 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
  const {part,path}=material;
  const demo=material.status==='demo',review=material.status==='review';
  const notes=material.notes;
+ const indicatorGuide=isMaz5440SBrakePanel(material.placementSketch);
  async function copy(){
   if(!part)return;
   try{await navigator.clipboard.writeText(part.article);setCopied('Артикул скопирован');}
@@ -95,8 +96,8 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
  return <details className="tech-material" open>
   <summary>Иллюстрация и артикул</summary>
   <figure>
-   <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':isFordFmaxCircuitKey(material.placementSketch)?'Ориентир и назначение контактов':isMazV9PanelSketch(material.placementSketch)?'Ориентиры панели МАЗ':material.placementSketch==='actros-early-963-icuc'?'Ориентиры панели':material.placementSketch&&!isMaz5440SBrakePanel(material.placementSketch)&&!isHaldexEapuSketch(material.placementSketch)&&!isEatuSketch(material.placementSketch)&&!isStartChargeFunctional(material.placementSketch)&&!isActrosCabDtcSketch(material.placementSketch)&&!isActrosConnectionFunctional(material.placementSketch)&&!isActrosBodyDtcSketch(material.placementSketch)&&!isActrosVisibilityFunctional(material.placementSketch)&&!isActrosControlDtcSketch(material.placementSketch)&&!isActrosClcsValveDtcSketch(material.placementSketch)&&!isActrosTcmDtcSketch(material.placementSketch)&&!isActrosDrivingSignalFunctional(material.placementSketch)&&!isActrosCgwNetworkSketch(material.placementSketch)&&!isActrosAsaFunctional(material.placementSketch)&&!isActrosAdasFunctional(material.placementSketch)&&!isActrosScaFrontSketch(material.placementSketch)&&!isActrosDoorFunctional(material.placementSketch)&&!isActrosDoorDtcSketch(material.placementSketch)&&!isActrosHvacDtcSketch(material.placementSketch)&&!isActrosHvacRemainingSketch(material.placementSketch)&&!isActrosIacDtcSketch(material.placementSketch)&&!isActrosWaterHeaterFunctional(material.placementSketch)&&!isActrosShiftNodeFunctional(material.placementSketch)&&!isActrosY900AirSketch(material.placementSketch)&&!isActrosTcmValveBranch(material.placementSketch)&&!isActrosEapuFunctional(material.placementSketch)&&!isActrosRollControlFunctional(material.placementSketch)&&!isActrosEspFunctional(material.placementSketch)&&!isActrosRetarderNodeFunctional(material.placementSketch)&&!isActrosRetarderDtcSketch(material.placementSketch)&&!isActrosCpcPedalSketch(material.placementSketch)?'Карта расположения':'Схема связи'}</strong></div>
-   {material.placementSketch&&<TechFigureZoom>
+   <div className="tech-material-heading"><span>TRAKSOS · ТЕХБАЗА</span><strong>{demo?'Учебный пример':review?'Карта диагностики · на проверке':isFordFmaxCircuitKey(material.placementSketch)?'Ориентир и назначение контактов':isMazV9PanelSketch(material.placementSketch)?'Ориентиры панели МАЗ':indicatorGuide?'Памятка индикаторов':material.placementSketch==='actros-early-963-icuc'?'Ориентиры панели':material.placementSketch&&!isHaldexEapuSketch(material.placementSketch)&&!isEatuSketch(material.placementSketch)&&!isStartChargeFunctional(material.placementSketch)&&!isActrosCabDtcSketch(material.placementSketch)&&!isActrosConnectionFunctional(material.placementSketch)&&!isActrosBodyDtcSketch(material.placementSketch)&&!isActrosVisibilityFunctional(material.placementSketch)&&!isActrosControlDtcSketch(material.placementSketch)&&!isActrosClcsValveDtcSketch(material.placementSketch)&&!isActrosTcmDtcSketch(material.placementSketch)&&!isActrosDrivingSignalFunctional(material.placementSketch)&&!isActrosCgwNetworkSketch(material.placementSketch)&&!isActrosAsaFunctional(material.placementSketch)&&!isActrosAdasFunctional(material.placementSketch)&&!isActrosScaFrontSketch(material.placementSketch)&&!isActrosDoorFunctional(material.placementSketch)&&!isActrosDoorDtcSketch(material.placementSketch)&&!isActrosHvacDtcSketch(material.placementSketch)&&!isActrosHvacRemainingSketch(material.placementSketch)&&!isActrosIacDtcSketch(material.placementSketch)&&!isActrosWaterHeaterFunctional(material.placementSketch)&&!isActrosShiftNodeFunctional(material.placementSketch)&&!isActrosY900AirSketch(material.placementSketch)&&!isActrosTcmValveBranch(material.placementSketch)&&!isActrosEapuFunctional(material.placementSketch)&&!isActrosRollControlFunctional(material.placementSketch)&&!isActrosEspFunctional(material.placementSketch)&&!isActrosRetarderNodeFunctional(material.placementSketch)&&!isActrosRetarderDtcSketch(material.placementSketch)&&!isActrosCpcPedalSketch(material.placementSketch)?'Карта расположения':'Схема связи'}</strong></div>
+   {material.placementSketch&&<TechFigureZoom kind={indicatorGuide?'guide':'diagram'}>
    {isRenaultTSketch(material.placementSketch)&&<RenaultTReferenceSketch kind={material.placementSketch}/> }
    {isMaz5440SBrakeIndicatorSketch(material.placementSketch)&&<Maz5440SBrakeIndicatorSketch kind={material.placementSketch}/>}
    {isMaz5440SLowerCarrierSketch(material.placementSketch)&&<Maz5440SLowerCarrierSketch kind={material.placementSketch} label={path[1]}/>}
@@ -171,12 +172,12 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
      {material.relayAssignments.map(row=><b key={row}>{row}</b>)}
      <small className="note">Артикул и заменители не подтверждены. Обозначение относится только к указанному блоку.</small>
    </section>}
-   <ol aria-label={material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
+   <ol aria-label={indicatorGuide?'Позиции в памятке':material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
    <figcaption>{material.caption}</figcaption>
   </figure>
   {notes&&<div className="tech-material-notes">
     <details open><summary>Что делает и где искать</summary><p>{notes.purpose}</p><p>{notes.placement}</p></details>
-    <details><summary>Связь с блоком</summary><p>{notes.signal}</p></details>
+    <details><summary>{indicatorGuide?'Что означает индикатор или клавиша':'Связь с блоком'}</summary><p>{notes.signal}</p></details>
     <details><summary>Коды и что проверить</summary><p>{notes.checks}</p></details>
   </div>}
   {part&&<div className="tech-material-part">
