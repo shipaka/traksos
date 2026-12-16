@@ -74,8 +74,11 @@ async function run(role,width,height){
     }
   }
   stage='assigned';
-  await page.goto(base+'/#/courier/jobs/'+id);
+  const restoredRead=page.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/courier/jobs/'+id&&r.ok());
+  await page.reload();
+  assert.equal((await (await restoredRead).json()).status,'assigned','fresh fixture read must restore the assigned stage');
   await pane.getByRole('heading',{name:'Доставка №48',exact:true}).waitFor();
+  await track.locator('[aria-current=step]').getByText('Назначен',{exact:true}).waitFor();
   await pane.getByText('Не удалось забрать отправление',{exact:true}).click();
   await pane.getByRole('link',{name:'Товара нет на складе',exact:true}).click();
   const description=page.getByRole('textbox',{name:'Описание проблемы'});
