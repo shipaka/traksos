@@ -15,8 +15,8 @@ export function decodeMaintenanceDates(value:unknown): MaintenanceDate[] {
   const seen=new Set<string>();
   return value.items.map(v=>{
     if(!object(v)||(v.kind!=='maintenance'&&v.kind!=='inspection')||seen.has(v.kind)||
-       typeof v.id!=='string'||!/^[1-9][0-9]{0,18}$/.test(v.id)||
-       (v.dueOn!==null&&!validMaintenanceDate(v.dueOn))||v.source!=='owner_confirmed')
+       typeof v.id!=='string'||!/^[1-9][0-9]{0,18}$/.test(v.id)||(v.id.length===19&&v.id>'9223372036854775807')||
+       (v.dueOn!==null&&(!validMaintenanceDate(v.dueOn)||v.dueOn<maintenanceDateMin||v.dueOn>maintenanceDateMax))||v.source!=='owner_confirmed')
       throw new Error('Некорректный ответ о сроках');
     seen.add(v.kind);
     return {id:v.id,kind:v.kind,dueOn:v.dueOn,source:v.source};
