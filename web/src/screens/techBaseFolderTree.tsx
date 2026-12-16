@@ -1,0 +1,149 @@
+import {useEffect,useRef,useState} from 'react';
+import {get} from '../api.ts';
+import {usePrivateRead} from './privateRead20261124.ts';
+import {TechMaterialVersion,techMaterialPath,type TechMaterialSection} from './techMaterialVersion.tsx';
+import type {makeTechFolderDirectory} from '../../../server/src/domain/techBaseFolderRegistry.ts';
+
+type Audience='driver'|'master';
+type Payload=ReturnType<typeof makeTechFolderDirectory>&{audience:Audience};
+type Placement=Payload['placements'][number];
+type Entry={id:string;title:string;illustratedRef?:{id:string;version:string}};
+type Item={id:string;label:string};
+type Vehicle={kind:'truck'|'trailer';make:string;model:string;year:string};
+
+const id=/^[a-z0-9][a-z0-9-]{0,95}$/;
+const list=(v:unknown,limit:number):unknown[]=>{
+ if(!Array.isArray(v)||v.length>limit)throw Error('Неверная структура каталога.');
+ return v;
+};
+const object=(v:unknown):Record<string,unknown>=>{
+ if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Неверная структура каталога.');
+ return v as Record<string,unknown>;
+};
+const safeId=(v:unknown):string=>{
+ if(typeof v!=='string'||!id.test(v))throw Error('Неверная структура каталога.');
+ return v;
+};
+function named(v:unknown){const x=object(v);const key=safeId(x.id);
+ if(typeof x.label!=='string'||!x.label.trim()||x.label.length>100)throw Error('Неверная структура каталога.');
+ return {x,id:key,label:x.label};}
+export function readTechBaseFolderDirectory(raw:unknown,audience:Audience):Payload{
+ const x=object(raw);
+ if(x.revision!=='r1'||x.audience!==audience)throw Error('Неверная версия или раздел каталога.');
+ const brands=list(x.brands,50).map(v=>{
+  const n=named(v);const kind=n.x.kind;
+  if(kind!=='truck'&&kind!=='trailer')throw Error('Неверный тип техники.');
+  return {id:n.id,label:n.label,kind,series:list(n.x.series,100).map(w=>{const el=named(w);return {id:el.id,label:el.label}})};
+ });
+ const systems=list(x.systems,30).map(v=>{
+  const n=named(v);
+  return {id:n.id,label:n.label,blocks:list(n.x.blocks,30).map(w=>{
+   const el=named(w);return {id:el.id,label:el.label,subtypes:list(el.x.subtypes,20).map(v=>{
+    const t=named(v);return {id:t.id,label:t.label};
+   })};
+  })};
+ });
+ const channels=list(x.channels,12).map(v=>{const n=named(v);return {id:n.id,label:n.label};});
+ const unique=(values:Item[])=>new Set(values.map(v=>v.id)).size===values.length;
+ if(!unique(brands)||brands.some(b=>!unique(b.series))||!unique(systems)||systems.some(s=>!unique(s.blocks)||s.blocks.some(b=>!unique(b.subtypes)))||!unique(channels))
+  throw Error('В каталоге повторяются разделы.');
+ const placements=list(x.placements,15000).map(v=>{
+  const p=object(v),ref=object(p.ref);
+  const brand=safeId(p.brand),series=safeId(p.series),system=safeId(p.system),block=safeId(p.block),subtype=safeId(p.subtype),channel=safeId(p.channel);
+  const year=(v:unknown)=>{if(v===undefined)return undefined;
+   if(typeof v!=='number'||!Number.isInteger(v)||v<1900||v>2100)throw Error('Неверный год применимости.');
+   return v;};
+  const yearFrom=year(p.yearFrom),yearTo=year(p.yearTo);
+  if(!brands.some(b=>b.id===brand&&b.series.some(s=>s.id===series))||
+    !systems.some(s=>s.id===system&&s.blocks.some(b=>b.id===block&&b.subtypes.some(t=>t.id===subtype)))||
+    !channels.some(c=>c.id===channel)||(yearFrom!==undefined&&yearTo!==undefined&&yearFrom>yearTo)||
+    typeof ref.version!=='string'||!techMaterialPath(audience,safeId(ref.id),ref.version))throw Error('Карточка указывает на неизвестный раздел.');
+  return {brand,series,system,block,subtype,channel,yearFrom,yearTo,ref:{id:safeId(ref.id),version:ref.version}};
+ });
+ const knownBlockLabels=list(x.knownBlockLabels,200).map(v=>{
+  const n=object(v),brand=safeId(n.brand),series=safeId(n.series),system=safeId(n.system),block=safeId(n.block);
+  if(!brands.some(b=>b.id===brand&&b.series.some(s=>s.id===series))||
+    !systems.some(s=>s.id===system&&s.blocks.some(b=>b.id===block))||
+    typeof n.label!=='string'||!n.label.trim()||n.label.length>100)throw Error('Неверное обозначение блока.');
+  return {brand,series,system,block,label:n.label};
+ });
+ return {revision:'r1',audience,brands:brands as Payload['brands'],systems,channels,knownBlockLabels,placements};
+}
+const stages=['Тип техники','Марка','Серия или модель','Система','Блок','Подтип','Тип материала'];
+const collator=new Intl.Collator('ru',{numeric:true});
+export function TechBaseFolderTree({audience,session,documents,onCodes}:{audience:Audience;session:string;documents:readonly Entry[];onCodes:(vehicle:Vehicle)=>void}){
+ const [active,setActive]=useState(true);
+ useEffect(()=>{
+  const reset=()=>setActive(false);
+  window.addEventListener('traksos-auth-session-change',reset);
+  return()=>window.removeEventListener('traksos-auth-session-change',reset);
+ },[]);
+ return active?<FolderTree key={session} audience={audience} session={session} documents={documents} onCodes={onCodes}/>:null;
+}
+function FolderTree({audience,session,documents,onCodes}:{audience:Audience;session:string;documents:readonly Entry[];onCodes:(vehicle:Vehicle)=>void}){
+ const tree=usePrivateRead(async()=>readTechBaseFolderDirectory(await get('/api/techbase/structure?audience='+audience),audience),'tech-folders:'+session+':'+audience);
+ const [trail,setTrail]=useState<Item[]>([]),[selected,setSelected]=useState<Placement|null>(null),[year,setYear]=useState(''),[page,setPage]=useState(0);
+ const [section,setSection]=useState<TechMaterialSection>('overview');
+ const heading=useRef<HTMLHeadingElement>(null),wantFocus=useRef(false),returnLink=useRef<HTMLButtonElement>(null),returnTo=useRef<string|null>(null);
+ const data=tree.data,picked=trail.map(x=>x.id);
+ const [kind,brandId,seriesId,systemId,blockId,subtypeId,channelId]=picked;
+ const brand=data?.brands.find(x=>x.id===brandId&&x.kind===kind);
+ const model=brand?.series.find(x=>x.id===seriesId);
+ const system=data?.systems.find(x=>x.id===systemId);
+ const block=system?.blocks.find(x=>x.id===blockId);
+ const options=(trail.length===0?[{id:'truck',label:'Грузовики'},{id:'trailer',label:'Прицепы'}]:
+  trail.length===1?data?.brands.filter(x=>x.kind===kind):
+  trail.length===2?brand?.series:trail.length===3?data?.systems:
+  trail.length===4?system?.blocks.map(b=>({id:b.id,label:data?.knownBlockLabels.find(x=>x.brand===brandId&&x.series===seriesId&&x.system===systemId&&x.block===b.id)?.label??b.label})):
+  trail.length===5?block?.subtypes:trail.length===6?data?.channels:[])??[];
+ const numericYear=/^(19\d\d|20\d\d|2100)$/.test(year)?Number(year):null;
+ const invalidYear=!!year&&numericYear===null;
+ const permitted=new Map(documents.flatMap(d=>d.illustratedRef?.id===d.id?[[d.id+'/'+d.illustratedRef.version,d.title] as const]:[]));
+ const rows=(data?.placements??[]).filter(p=>p.brand===brandId&&p.series===seriesId&&p.system===systemId&&p.block===blockId&&p.subtype===subtypeId&&p.channel===channelId
+  &&permitted.has(p.ref.id+'/'+p.ref.version)&&!invalidYear&&
+  (numericYear===null||p.yearFrom!==undefined&&p.yearTo!==undefined&&numericYear>=p.yearFrom&&numericYear<=p.yearTo))
+  .map(p=>({...p,title:permitted.get(p.ref.id+'/'+p.ref.version)!}));
+ rows.sort((a,b)=>collator.compare(a.title,b.title));
+ const shown=rows.find(p=>p.ref.id===selected?.ref.id&&p.ref.version===selected?.ref.version);
+ const groupPages=Math.max(1,Math.ceil(rows.length/20)),activePage=Math.min(page,groupPages-1);
+ useEffect(()=>{
+  if(!wantFocus.current)return;
+  wantFocus.current=false;
+  (shown?heading.current:returnLink.current??heading.current)?.focus({preventScroll:true});
+ },[trail,shown?.ref.id]);
+ function move(next:Item[]){
+  wantFocus.current=true;returnTo.current=null;setTrail(next);setPage(0);setSelected(null);
+  if(next.length<3)setYear('');
+ }
+ return <section className="card stack techbase-tree" aria-label="Структура каталога техники">
+  <nav className="row techbase-tree-path" aria-label="Путь в структуре ТехБазы">
+   <button type="button" className="btn ghost small" onClick={()=>move([])}>Структура</button>
+   {trail.map((n,i)=><button type="button" className="btn ghost small" key={i} aria-current={i===trail.length-1?'location':undefined} onClick={()=>move(trail.slice(0,i+1))}>{n.label}</button>)}
+  </nav>
+  <h3 ref={heading} tabIndex={-1}>{shown?'Карточка раздела':stages[trail.length]??'Материалы раздела'}</h3>
+  <p className="note">Разделы существуют и без карточек. Название блока не подтверждает, что он установлен на каждой машине.</p>
+  {tree.loading&&<p role="status">Загружаем структуру…</p>}
+  {tree.error&&<><p role="alert">{tree.error}</p><button type="button" className="btn ghost small" onClick={()=>void tree.reload()}>Повторить загрузку структуры</button></>}
+  {data&&<>
+   {model&&<label className="stack">Год выпуска для проверки применимости<input className="field" inputMode="numeric" maxLength={4} value={year}
+     aria-invalid={invalidYear||undefined} onChange={e=>{setYear(e.currentTarget.value);setSelected(null);setPage(0)}}/></label>}
+   {invalidYear&&<p role="alert">Укажите четырёхзначный год или оставьте поле пустым.</p>}
+   {trail.length<7&&<div className="row techbase-tree-options">{options.map(n=><button type="button" className="btn ghost" key={n.id}
+     onClick={()=>move([...trail,{id:n.id,label:n.label}])}>{n.label}</button>)}</div>}
+   {trail.length===7&&!shown&&<>
+     {!rows.length&&!invalidYear&&<p role="status">{year?'Нет подтверждённых материалов для этого года.':'В этом разделе пока нет подтверждённых материалов.'}</p>}
+     <div className="stack">{rows.slice(activePage*20,activePage*20+20).map(p=>{
+       const key=p.ref.id+'/'+p.ref.version;
+       return <button type="button" className="btn ghost" key={key} ref={returnTo.current===key?returnLink:undefined}
+         onClick={()=>{returnTo.current=key;wantFocus.current=true;setSection('overview');setSelected(p)}}>{p.title}</button>;
+     })}</div>
+     {groupPages>1&&<div className="row"><button type="button" className="btn ghost small" disabled={activePage===0} onClick={()=>setPage(activePage-1)}>Предыдущая</button>
+       <span>{activePage+1} / {groupPages}</span><button type="button" className="btn ghost small" disabled={activePage+1>=groupPages} onClick={()=>setPage(activePage+1)}>Следующая</button></div>}
+     {channelId==='codes'&&brand&&model&&!invalidYear&&<button type="button" className="btn ghost small"
+       onClick={()=>onCodes({kind:brand.kind,make:brand.label,model:model.label,year})}>Поиск кодов по этой модели</button>}
+   </>}
+   {shown&&<><button type="button" className="btn ghost small" onClick={()=>{wantFocus.current=true;setSelected(null)}}>К материалам раздела</button>
+     <TechMaterialVersion key={shown.ref.id+'/'+shown.ref.version} audience={audience} id={shown.ref.id} version={shown.ref.version} embedded section={section} onSectionChange={setSection}/></>}
+  </>}
+ </section>;
+}

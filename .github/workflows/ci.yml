@@ -223,6 +223,8 @@ jobs:
           SHOTS_DIR=e2e/shots/public node e2e/public-layout.mjs
           node e2e/offline.mjs
           SHOTS_DIR=e2e/shots/premium-unified-client node e2e/premium-unified-client.mjs
+          psql -h 127.0.0.1 -U postgres -c 'create database traksos_techbase_version_stand'
+          NODE_ENV=test TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand node --import tsx e2e/techbase-folder-registry-20261216.mjs
           node e2e/flow.mjs e2e/shots
           node e2e/sos-regional-pricing.mjs e2e/shots
           node e2e/sos-planned-entry.mjs
