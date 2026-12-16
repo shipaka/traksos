@@ -124,9 +124,38 @@ try{
     await rd.getByRole('button',{name:'Коды',exact:true}).click();
     const exact=rd.getByRole('region',{name:'Точные коды TCM A5'});
     const code=id.endsWith('b503')?'02F5E3':'01F5E3';
-    await exact.getByRole('link',{name:new RegExp(code)}).click();
-    await p.getByRole('heading',{name:(await getMaterial(dtc+code.toLowerCase())).title,exact:true}).waitFor();
-    await p.goBack();await exact.waitFor();
+    const target=dtc+code.toLowerCase(), targetPath=dir+'/materials/'+target+'/r1';
+    const expected=await getMaterial(target);
+    const link=exact.getByRole('link',{name:new RegExp('^TCM '+code+' · ')});
+    const href='#/techbase/master/material/'+target+'/r1';
+    assert.equal(await link.getAttribute('href'),href,'exact operator-facing code link');
+    // Exercise the real viewport input mode: Playwright click uses a mouse
+    // even in a touch context. Keep the link clear of the mobile toolbar.
+    const point=await link.evaluate(el=>{
+     el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+     const box=el.getBoundingClientRect(), x=box.x+box.width/2, y=box.y+box.height/2;
+     const hit=document.elementFromPoint(x,y)?.closest('a,button')?.getAttribute('href')??null;
+     return {x,y,hit};
+    });
+    const opened=p.waitForResponse(r=>{
+     const u=new URL(r.url());
+     return r.request().method()==='GET'&&u.pathname===targetPath&&u.searchParams.get('audience')==='master';
+    });
+    let response;
+    try{
+     [response]=await Promise.all([opened,p.waitForURL(u=>u.hash===href),w<900?link.tap():link.click()]);
+    }catch(cause){
+     const hit=await p.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('a,button')?.getAttribute('href')??null,point).catch(()=>null);
+     throw new Error(`TCM ${code}, ${w}×${h}: expected ${href}; actual ${p.url()}; center hit before/after ${point.hit}/${hit}; latest material reads: ${reads.slice(-6).join(', ')}`,{cause});
+    }
+    assert.equal(response.status(),200);
+    const material=await response.json();
+    assert.deepEqual([material.id,material.version,material.audience,material.system,material.materialStructure.component.label],
+     [target,'r1','master','КПП 715 · коды A5 TCM',expected.materialStructure.component.label]);
+    assert.match(material.materialStructure.component.label,new RegExp('^'+code+' · '));
+    await p.getByRole('heading',{name:expected.title,exact:true}).waitFor();
+    await p.goBack();await p.waitForURL(u=>u.hash==='#/techbase/master');
+    await link.waitFor();
     assert.equal(await rd.getByRole('button',{name:'Коды',exact:true}).getAttribute('aria-pressed'),'true');
    }
    assert.deepEqual(errors,[]);

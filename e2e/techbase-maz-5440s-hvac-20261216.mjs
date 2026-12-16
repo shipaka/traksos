@@ -66,7 +66,8 @@ try{
     if(c===selected[0]){
      const q=form.getByLabel('Название, модель или система');
      const model=form.getByLabel('Модель',{exact:true});
-     const hvac=p.locator('a[href*="/material/maz-5440-s-hvac-"]');
+     // Recently opened and search results can legitimately share the same exact href.
+     const hvac=p.locator('a[data-list-material][href*="/material/maz-5440-s-hvac-"]');
      for(const [alias,id] of [
       ['СУМ','controller'],['пульт СУМ','controller'],['НЖП','liquid-heater'],
       ['корпус подогревателя','liquid-heater'],['рециркуляция','recirculation'],['041000100','controller'],
@@ -75,7 +76,7 @@ try{
       const group=p.locator('details.techbase-system').filter({has:p.locator('summary.techbase-system-title').filter({hasText:'Отопление и вентиляция кабины'})});
       await group.waitFor({state:'visible'});
       if(await group.getAttribute('open')===null)await group.locator(':scope > summary').press('Enter');
-      const match=p.locator('a[href*="/material/maz-5440-s-hvac-'+id+'/r1"]');await match.waitFor({state:'visible'});
+      const match=group.locator('a[data-list-material="maz-5440-s-hvac-'+id+'"][href$="/r1"]');await match.waitFor({state:'visible'});
       assert.equal(await hvac.count(),1,alias);
       await match.press('Enter');
       await p.getByRole('figure').locator('svg[data-maz-s-hvac="maz-5440-s-hvac-'+id+'"]').waitFor();
@@ -91,7 +92,7 @@ try{
       assert.equal(await hvac.count(),0,absent);
      }
      await q.fill('СУМ Er07');
-     const display=p.locator('a[href*="/material/maz-5440-s-panel-"]');
+     const display=p.locator('a[data-list-material][href*="/material/maz-5440-s-panel-"]');
      await display.first().waitFor({state:'attached'});
      assert.deepEqual(await display.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#/techbase/master/material/maz-5440-s-panel-er07/r1']);
      assert.equal(await hvac.count(),0,'Er07 belongs to the exact display card, not the broad controller card');

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {offerCardActions, offerConflictRequiresReadback, offerReadbackMatches} from '../../web/src/screens/offerFormPolicy20261211.ts';
+import {offerReviewPriceLabel, offerCardActions, offerConflictRequiresReadback, offerReadbackMatches} from '../../web/src/screens/offerFormPolicy20261211.ts';
 
 test('QA24H-02-08: a submitted offer can be withdrawn even in compact PC cards, not accepted again', () => {
   for (const compact of [false, true]) {
@@ -28,4 +28,11 @@ test('same-value offer readback requires one exact authorized row including pric
   for(const rows of [null,[],[row,row],[{...row,order_id:'b'}],[{...row,my_price:110000}],[{...row,limits:{...limits,ceil:130000}}],[{order_id:'a',limits}]])
     assert.equal(offerReadbackMatches(rows,'a',105000,limits),false);
   assert.equal(offerReadbackMatches([{...row,my_price:null}],'a',undefined,limits),true);
+});
+
+test('customer and performer use the same service captions and do not infer an unknown service',()=>{
+  assert.equal(offerReviewPriceLabel('electric'),'Выезд');
+  assert.equal(offerReviewPriceLabel('consult'),'Консультация');
+  assert.equal(offerReviewPriceLabel('tow'),'Перевозка');
+  for(const key of [undefined,null,'__proto__','unlisted'])assert.equal(offerReviewPriceLabel(key),null);
 });
