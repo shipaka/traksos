@@ -111,6 +111,8 @@ try {
   check(await page.getByRole('checkbox',{name:/Разрешаю/}).count()===0,'Consent exposed while off');
   await aiSwitch.check();
   await page.getByText('Осталось ИИ-запросов: сегодня 4 из 5 · в этом месяце 23 из 30 (МСК).',{exact:true}).waitFor();
+  check(!await page.locator('.trakbot-vehicle').evaluate(el=>el.open),'Mobile vehicle block should start closed');
+  await page.locator('.trakbot-vehicle summary').press('Enter');
   await page.getByRole('textbox',{name:'Марка'}).fill('SECRET-VEHICLE-A');
   await messages.fill('Диагностика А');
   await page.getByRole('checkbox',{name:/Разрешаю/}).check();
@@ -123,7 +125,7 @@ try {
   check(await page.getByText('SECRET-TRAKBOT-OWNER-A').count()===0,
     'Private messages from old chat survived account switch');
   // New chat must clear old vehicle input even if it is not rendered as text.
-  check(await page.getByRole('textbox',{name:'Марка'}).inputValue()==='',
+  check(await page.getByRole('textbox',{name:'Марка',includeHidden:true}).inputValue()==='',
     'Old vehicle metadata was inherited by account B');
   check(await page.getByRole('checkbox',{name:/Разрешаю/}).count()===0,
     'Old AI consent was inherited by account B');
@@ -279,6 +281,9 @@ try {
     const previous=bot('old-'+width,'RETAINED-TIMELINE-'+width);
     await finish('GET',H,startGet,'resolve',response([previous]));
     await page.getByText(previous.body).waitFor();
+    const vehicle=page.locator('.trakbot-vehicle');
+    check(await vehicle.evaluate(el=>el.open)===(width>=900),'Vehicle details initial state does not suit the viewport: '+width);
+    if(width<900)await vehicle.locator('summary').press('Enter');
     const year=page.getByRole('textbox',{name:'Год выпуска'});
     const submit=page.getByRole('button',{name:'Отправить'});
     const verify=page.getByRole('button',{name:'Проверить историю',exact:true});

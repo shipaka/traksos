@@ -67,6 +67,8 @@ export function TrakBotChat(props: TrakBotChatProps = {}) {
 
 function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit, inbox }: TrakBotChatProps = {}) {
   const { me } = useMe();
+  // Keep the mobile composer reachable; leave the desktop form open on first visit.
+  const [showVehicleInitially]=useState(()=>!compact&&typeof window!=='undefined'&&window.matchMedia('(min-width: 900px)').matches);
   const [messages, setMessages] = useState<BotMessage[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyLoaded, setHistoryLoaded] = useState(false);
@@ -397,7 +399,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit, inb
       <summary>Важно: советы справочные, не диагноз</summary>
       <p>{advice} <a href="#/rules" onClick={onNavigate}>Условия</a></p>
     </details> : <p className="trakbot-advice" role="note">{advice} <a href="#/rules" onClick={onNavigate}>Условия</a></p>}
-    <details className="card flat trakbot-vehicle" open={!compact || undefined}>
+    <details className="card flat trakbot-vehicle" open={showVehicleInitially||undefined}>
       <summary><b>Данные машины (необязательно)</b></summary>
       <div className="stack" style={{ gap: 8 }}>
       <div className="grid2">
