@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dateLabel,mskToday,revisionChanged,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview} from '../../web/src/screens/fleetMaintenancePresentation20261209.ts';
+import {dateLabel,mskToday,maintenanceDueLabel,revisionChanged,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview} from '../../web/src/screens/fleetMaintenancePresentation20261209.ts';
 const item={id:'2',kind:'maintenance' as const,dueOn:'2026-12-20',source:'owner_confirmed' as const};
 test('maintenance confirmation compares request, receipt and fresh revision',()=>{
   const body={kind:'maintenance',dueOn:'2026-12-20',expectedRevisionId:'1'};
@@ -22,4 +22,15 @@ test('reminder normalization, invalid position and exact confirmation',()=>{
   assert.deepEqual(reminderPreview('0').days,[0]);
   assert.ok(reminderReceiptMatches({leadDays:[10,3]},{leadDays:[10,3]},[10,3]));
   assert.equal(reminderReceiptMatches({leadDays:[10,3]},{leadDays:[10,3]},[14,7,0]),false);
+});
+
+test('maintenance countdown uses Moscow civil days, with unknown dates and year boundaries',()=>{
+  assert.equal(maintenanceDueLabel('2027-01-02','2026-12-31'),'До срока: 2 дн. (МСК).');
+  assert.equal(maintenanceDueLabel('2026-12-31','2026-12-31'),'Срок сегодня (МСК).');
+  assert.equal(maintenanceDueLabel('2026-12-30','2026-12-31'),'Просрочено на 1 дн. (МСК).');
+  assert.equal(maintenanceDueLabel('2028-03-01','2028-02-28'),'До срока: 2 дн. (МСК).');
+  assert.equal(maintenanceDueLabel(null,'2026-12-31'),'Срок неизвестен.');
+  assert.equal(maintenanceDueLabel('2026-02-30','2026-12-31'),'Срок неизвестен.');
+  assert.equal(maintenanceDueLabel('2026-12-31','invalid'),'Срок неизвестен.');
+  assert.equal(maintenanceDueLabel('2026-12-31',mskToday(new Date('2026-12-30T21:00:00Z'))),'Срок сегодня (МСК).');
 });
