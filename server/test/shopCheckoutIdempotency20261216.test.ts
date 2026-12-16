@@ -19,6 +19,12 @@ test('shop checkout key serializes 12 concurrent requests, retains original pric
         body:JSON.stringify(payload)});
       return {status:res.status,body:await res.json()};
     }
+    async function receipt(requestKey:string,token=customer.token){
+      const res=await fetch(t.base+'/api/shop/checkout-receipt',{headers:{authorization:'Bearer '+token,'idempotency-key':requestKey}});
+      return {status:res.status,body:await res.json()};
+    }
+    assert.equal(ok(await t.api('GET','/api/shop?light=1',undefined,customer.token)).checkoutIdempotencyVersion,1);
+    assert.equal((await receipt(key)).status,404);
     const stock=async(id:string)=>(await t.db.one<{stock:number}>('select stock from shop_products where id=$1',[id]))?.stock;
     const rows=await Promise.all(Array.from({length:12},()=>send(body)));
     const orders=rows.map(ok);
@@ -35,6 +41,9 @@ test('shop checkout key serializes 12 concurrent requests, retains original pric
     assert.equal(mismatch.body.error,'idempotency_conflict');
     assert.equal((await send(body,'x')).status,400);
     assert.equal(await stock(a.id),28);
+    assert.equal(ok(await receipt(key)).order.id,id);
+    assert.equal(ok(await receipt(key)).requestKey,key);
+    assert.equal((await receipt(key,other.token)).status,404);
     const another=ok(await send(body,key,other.token));
     assert.notEqual(another.id,id,'same key from another buyer is independent');
     assert.equal(await stock(a.id),26);
@@ -48,6 +57,7 @@ test('shop checkout key serializes 12 concurrent requests, retains original pric
     const cancelled=ok(await send(body));
     assert.equal(cancelled.id,id);
     assert.equal(cancelled.status,'cancelled');
+    assert.equal(ok(await receipt(key)).order.status,'cancelled');
     assert.equal(await stock(a.id),28,'cancel restores original reservation; replay does not reserve again');
     assert.ok(!('create_request_key' in cancelled)&&!('create_request_hash' in cancelled));
     ok(await t.api('PUT','/api/admin/settings/shop',{enabled:true},admin.token));
