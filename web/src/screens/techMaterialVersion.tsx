@@ -14,6 +14,8 @@ import {readMaterialParameters,readMaterialPneumaticPorts,readMaterialStructure,
 import {TechMaterialFigure,validIllustratedMaterial} from './techMaterialFigure.tsx';
 
 type Audience='driver'|'master';
+const hasApprovedIsuzuReference=(m:{id:string;version:string;audience:Audience})=>
+ m.id==='isuzu-n-4hk1-nox-v1403'&&m.version==='r1'&&m.audience==='master';
 type Material={id:string;version:string;audience:Audience;title:string;system:string;warning:string;
   vehicleMake:string|null;componentMake:string|null;models:string[];
   modelYearFrom?:number;modelYearTo?:number;materialStructure?:TechMaterialStructure;materialParameters?:unknown;materialPneumaticPorts?:unknown;illustratedMaterial:unknown};
@@ -71,7 +73,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <p className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · Версия {d.version}</p>
         {embedded?<MaterialSections key={d.id+'/'+d.version} material={d} figure={d.illustratedMaterial} requested={section} onSectionChange={onSectionChange} onRelatedMaterialOpen={onRelatedMaterialOpen}/>:
           <><p>{d.warning}</p>
-            <TechMaterialFigure material={d.illustratedMaterial}/>
+            <TechMaterialFigure material={d.illustratedMaterial} zoomApprovedReference={hasApprovedIsuzuReference(d)}/>
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
             <MaterialPneumaticPorts rows={readMaterialPneumaticPorts(d.materialPneumaticPorts,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
@@ -873,7 +875,7 @@ function MaterialSections({material,figure,requested,onSectionChange,onRelatedMa
     </section>}
     {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
     {section==='diagram'&&<>{indicatorGuide?<p className="note">Справочная нумерация индикаторов и клавиш, не схема проводки или расположения на плате.</p>:structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
-      <TechMaterialFigure material={figure}/></>}
+      <TechMaterialFigure material={figure} zoomApprovedReference={hasApprovedIsuzuReference(material)}/></>}
     {section==='parameters'&&<><MaterialParameters rows={rows}/><MaterialPneumaticPorts rows={ports}/></>}
     {section==='codes'&&<ReadRelatedCodes material={material} onOpen={onRelatedMaterialOpen}/>}
   </div>;

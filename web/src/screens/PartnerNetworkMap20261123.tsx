@@ -22,7 +22,7 @@ function world(lat:number,lng:number,zoom:number){
 }
 function unproject(x:number,y:number,zoom:number){
   const s=TILE*2**zoom;
-  return {lng:((x/s*360+540)%360)-180,
+  return {lng:((x/s*360%360+360)%360)-180,
     lat:180/Math.PI*Math.atan(Math.sinh(Math.PI*(1-2*y/s)))};
 }
 function pointInViewport(p:PartnerPoint,v:View,width:number,height:number){
@@ -167,7 +167,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     requestAnimationFrame(()=>{
       const now=document.activeElement;
       if(!modal.current?.isConnected||now&&now!==document.body&&now!==origin)return;
-      (marker?.isConnected?marker:closeRef.current)?.focus();
+      const clipped=marker?.classList.contains('tr-network-marker')&&marker.getAttribute('aria-hidden')==='true';
+      (marker?.isConnected&&marker.tabIndex>=0&&marker.getClientRects().length?marker:clipped?surface.current:closeRef.current)?.focus({preventScroll:true});
     });
   }
   function dismissPartnerList(){
@@ -214,7 +215,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       if(event.key==='Tab' && modal.current){
         const nodes=[...modal.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]'
-        )].filter(node=>node.getClientRects().length);
+        )].filter(node=>node.tabIndex>=0&&node.getClientRects().length);
         if(!nodes.length)return;
         const first=nodes[0],last=nodes[nodes.length-1];
         if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus();}
@@ -368,6 +369,23 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     });
   }
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
+  // Clustering intentionally keeps a 35px margin for partly visible pins.
+  // A fully clipped button is nevertheless not a keyboard or AT target.
+  useLayoutEffect(()=>{
+    const node=surface.current;
+    if(!node)return;
+    const area=node.getBoundingClientRect();
+    const left=area.left+node.clientLeft,top=area.top+node.clientTop;
+    const right=left+node.clientWidth,bottom=top+node.clientHeight;
+    for(const marker of node.querySelectorAll<HTMLButtonElement>('.tr-network-marker')){
+      const rect=marker.getBoundingClientRect();
+      const visible=rect.width>0&&rect.height>0&&rect.right>left&&rect.left<right&&rect.bottom>top&&rect.top<bottom;
+      if(!visible&&document.activeElement===marker)node.focus({preventScroll:true});
+      marker.tabIndex=visible?0:-1;
+      if(visible)marker.removeAttribute('aria-hidden');
+      else marker.setAttribute('aria-hidden','true');
+    }
+  });
   const clusterZoomFocus=useRef<{trigger:HTMLButtonElement;members:Set<string>;zoom:number}|null>(null);
   useLayoutEffect(()=>{
     const request=clusterZoomFocus.current;
@@ -382,7 +400,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     const buttons=surface.current?.querySelectorAll<HTMLButtonElement>('[data-partner-cluster-key]');
     const target=candidate&&buttons
       ?Array.from(buttons).find(button=>button.dataset.partnerClusterKey===candidate.key):undefined;
-    (target??surface.current)?.focus({preventScroll:true});
+    (target&&target.tabIndex>=0?target:surface.current)?.focus({preventScroll:true});
   },[clusters,view.zoom,size]);
   function pan(px:number,py:number){
     setView(v=>{
@@ -408,6 +426,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           aria-label="Закрыть карту">✕ <span>Закрыть</span></button>
       </header>
       <div className="tr-network-viewport" ref={surface} data-basemap-warning={state==='ready'&&tileFailure!=='none'} aria-label="Интерактивная карта подтверждённых партнёров"
+        onScroll={event=>{
+          // Older engines treat overflow:hidden as programmatically scrollable.
+          // A focused control must not shift the map or relabel its marker bounds.
+          const node=event.currentTarget;
+          if(event.target===node&&(node.scrollLeft||node.scrollTop)){node.scrollLeft=0;node.scrollTop=0;}
+        }}
         onPointerDown={event=>{
           // Capturing a pointer for panning must never steal a click from
           // the verified partner's login link, zoom buttons or detail panels.

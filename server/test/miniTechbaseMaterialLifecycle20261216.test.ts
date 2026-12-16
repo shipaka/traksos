@@ -90,6 +90,10 @@ test('disposable PostgreSQL: Web and Mini share the exact approved card through 
     assert.equal((await readJson(keyPath,{Authorization:'Bearer '+master.token},'POST',{})).status,403);
     const renewed=await grant(master);
     assert.deepEqual(await mini(renewed.token),{status:200,body:expected});
+    process.env.MINI_TECHBASE_MATERIAL_PILOT_ENABLED='false';
+    assert.equal((await mini(renewed.token)).status,403,'authorized master denied immediately after disabling the pilot');
+    process.env.MINI_TECHBASE_MATERIAL_PILOT_ENABLED='true';
+    assert.deepEqual(await mini(renewed.token),{status:200,body:expected},'same valid key still reads after re-enabling');
     const revoke=await readJson(grantPath(master.id)+'/revoke',{Authorization:'Bearer '+admin.token},'POST',{});
     assert.equal(revoke.status,200);
     assert.equal((await mini(renewed.token)).status,403);
