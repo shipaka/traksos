@@ -176,7 +176,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           const aliases=d.catalogSearchAliases;
           if(aliases!==undefined&&(!Array.isArray(aliases)||aliases.length>16||
             aliases.some(alias=>typeof alias!=='string'||!alias.trim()||alias.length>96)))return false;
-          if(d.catalogLiteralCode!==undefined&&(typeof d.catalogLiteralCode!=='string'||!/^([A-Z]{1,2})[0-9]{1,3}$/.test(d.catalogLiteralCode)))return false;
+          if(d.catalogLiteralCode!==undefined&&(typeof d.catalogLiteralCode!=='string'||!/^([A-Z]{1,2})[0-9]{1,3}$/.test(d.catalogLiteralCode)&&!(d.vehicleMake==='Volvo'&&/^([A-Z]{1,2})[0-9]{1,3}[A-Z]$/.test(d.catalogLiteralCode))))return false;
           const designation=d.catalogDesignation;
           if(designation!==undefined&&(!designation||!['small','main'].includes(designation.block)||
             typeof designation.label!=='string'||!designation.label.trim()||designation.label.length>72||
