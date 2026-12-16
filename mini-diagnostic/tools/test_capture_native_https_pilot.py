@@ -253,17 +253,22 @@ class NativePilotEvidence(unittest.TestCase):
     def test_airplane_mode_requires_disabled_server_action_and_restores_network(self):
         for enabled in ("false","true"):
             t=ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" enabled="{enabled}" bounds="[20,30][80,90]"/></hierarchy>')
-            with self.subTest(enabled=enabled), patch.object(pilot,"adb") as adb, \
-                 patch.object(pilot,"reveal_reader"),patch.object(pilot,"save") as save, \
+            with self.subTest(enabled=enabled), tempfile.TemporaryDirectory() as temp, \
+                 patch.object(pilot,"wait_default_network") as network, patch.object(pilot,"adb") as adb, \
+                 patch.object(pilot,"reveal_reader") as reveal,patch.object(pilot,"save") as save, \
                  patch.object(pilot,"locate",return_value=(50,60)),patch.object(pilot,"hierarchy",return_value=(t,b"")):
                 if enabled=="true":
                     with self.assertRaises(RuntimeError):
-                        pilot.prove_offline(Path("."))
+                        pilot.prove_offline(Path(temp))
                 else:
-                    pilot.prove_offline(Path("."))
+                    pilot.prove_offline(Path(temp))
                 self.assertEqual(adb.call_args_list[0].args[-1],"enable")
                 self.assertEqual(adb.call_args_list[-1].args[-1],"disable")
+                self.assertEqual([x.args[0] for x in network.call_args_list],
+                                 ["online","offline"]+(["online"] if enabled=="false" else []))
+                reveal.assert_called_once_with(pilot.OFFLINE,top_first=True)
                 self.assertIn(pilot.FIGURE,save.call_args.kwargs["forbidden"])
+                self.assertEqual(json.loads((Path(temp)/"offline-network-probe.json").read_text()),{"defaultNetworkLost":True})
 
     def test_pixels_require_two_exact_colours_below_the_heading(self):
         import struct,zlib
@@ -302,3 +307,38 @@ class NativePilotEvidence(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+class NativePilotOffline(unittest.TestCase):
+    def test_default_network_and_unrecognized_dump_are_distinct(self):
+        self.assertEqual(pilot.default_network_state("Current Networks:\nActive default network: none\n"),"offline")
+        self.assertEqual(pilot.default_network_state("Active default network: 42\r\n"),"online")
+        for sample in ["", "Network none", "Active default network: none\nActive default network: 5", "Active default network: none maybe"]:
+            self.assertIsNone(pilot.default_network_state(sample))
+
+    def test_offline_gate_requires_two_consecutive_authoritative_samples(self):
+        on=b"Active default network: 42\n"
+        off=b"Active default network: none\n"
+        with patch.object(pilot,"adb",side_effect=[off,on,off,off]) as adb, patch.object(pilot.time,"sleep"):
+            pilot.wait_default_network("offline",attempts=4)
+            self.assertEqual(adb.call_count,4)
+        with patch.object(pilot,"adb",return_value=b"unrecognized"), patch.object(pilot.time,"sleep"):
+            with self.assertRaises(RuntimeError):
+                pilot.wait_default_network("offline",attempts=2)
+
+    def test_missing_offline_label_scrolls_towards_top_in_owned_reader(self):
+        trees=[reader_tree(label="Нижний блок"),reader_tree(label=pilot.OFFLINE)]
+        with patch.object(pilot,"hierarchy",side_effect=[(t,ET.tostring(t)) for t in trees]), \
+            patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(pilot.OFFLINE,top_first=True)
+        args=adb.call_args.args
+        self.assertLess(int(args[4]),int(args[6]))
+
+    def test_failed_network_gate_restores_airplane_without_claiming_offline(self):
+        with tempfile.TemporaryDirectory() as temp, \
+            patch.object(pilot,"wait_default_network",side_effect=[None,RuntimeError("network still active")]), \
+            patch.object(pilot,"adb") as adb,patch.object(pilot,"reveal_reader") as reveal:
+            with self.assertRaisesRegex(RuntimeError,"network still active"):
+                pilot.prove_offline(Path(temp))
+            self.assertFalse((Path(temp)/"offline-network-probe.json").exists())
+            reveal.assert_not_called()
+            self.assertEqual(adb.call_args.args[-1],"disable")

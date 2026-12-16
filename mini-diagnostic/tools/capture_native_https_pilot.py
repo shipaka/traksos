@@ -69,7 +69,7 @@ def startup(evidence):
         (evidence/"startup-window.png").write_bytes(raw)
     raise RuntimeError("Pilot Mini did not expose a fresh home; see startup diagnostics")
 
-def reveal_reader(label, attempts=10):
+def reveal_reader(label, attempts=10, *, top_first=False):
     """Reveal a fully visible exact node, never swipe a foreign or stale screen."""
     for attempt in range(attempts):
         try:
@@ -86,6 +86,11 @@ def reveal_reader(label, attempts=10):
             return
         if action and attempt+1<attempts:
             _,x,y1,y2=action
+            # A label already visible at the edge keeps the precise clipping
+            # correction. When entirely absent, choose its known direction.
+            if top_first and not any(n.get("package")==PACKAGE and point(n) and
+                    label in (n.get("text"),n.get("content-desc")) for n in root.iter("node")):
+                y1,y2=y2,y1
             adb("shell","input","swipe",str(x),str(y1),str(x),str(y2),"650")
         time.sleep(.5)
     raise RuntimeError(f"Unable to reveal a complete Mini reader control: {label}")
@@ -505,21 +510,46 @@ def reader():
         tap(label)
     wait_for(READER)
 
+def default_network_state(dump):
+    """Only parse Android ConnectivityService's authoritative default-network field."""
+    matches=re.findall(r"^\s*Active default network:[ \t]*(none|[0-9]+)[ \t]*\r?$",dump,re.M)
+    if len(matches)!=1:
+        return None
+    return "offline" if matches[0]=="none" else "online"
+
+def wait_default_network(expected, attempts=12):
+    consecutive=0
+    for attempt in range(attempts):
+        dump=adb("shell","dumpsys","connectivity",timeout=8).decode(errors="replace")
+        consecutive=consecutive+1 if default_network_state(dump)==expected else 0
+        if consecutive>=2:
+            return
+        if attempt+1<attempts:
+            time.sleep(.8)
+    raise RuntimeError(f"Android test network did not stabilize as {expected}")
+
 def prove_offline(evidence):
-    # This pilot requires a single disposable emulator before any command.
-    # Airplane mode must invalidate an already rendered online card.
-    adb("shell","cmd","connectivity","airplane-mode","enable")
+    # The outer guard permits only one disposable emulator. Verify actual loss
+    # independently of the radio command and do not persist a connectivity dump.
+    wait_default_network("online")
     try:
-        reveal_reader(OFFLINE)
+        adb("shell","cmd","connectivity","airplane-mode","enable")
+        wait_default_network("offline")
+        (evidence/"offline-network-probe.json").write_text(json.dumps({"defaultNetworkLost":True}))
+        # Removing the material shortens the viewport but can leave the form
+        # scrolled below the status line, which is above the first editor.
+        reveal_reader(OFFLINE,top_first=True)
         save(evidence,"master-offline",OFFLINE,
              forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики"))
-        pos=locate("Загрузить из ТехБазы")
+        pos=locate("Загрузить из ТехБазы",reader_only=True,top_first=True)
         tree,_=hierarchy()
         if not any(n.get("package")==PACKAGE and point(n)==pos and n.get("enabled")=="false"
                    for n in tree.iter("node")):
             raise RuntimeError("Server material action must be disabled offline")
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
+    # The separate driver scenario must not be satisfied by a broken network.
+    wait_default_network("online")
 
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
