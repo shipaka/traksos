@@ -61,6 +61,7 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
    }finally{await load();deleteLock.current=false;}
  }
  return <section aria-labelledby="mini-shared-history"><h2 id="mini-shared-history" ref={heading} tabIndex={-1}>Диагностики от мастеров</h2><button type="button" className="mini-history-action" disabled={busy||deleteLock.current} onClick={()=>{setDeleteNotice('');void load();}}>Обновить с первой страницы</button><p className="note">Обновление возвращает к первой странице полученных сводок.</p>{deleteNotice&&<p role="status">{deleteNotice}</p>}
+  {busy&&!uncertainDelete&&<p role="status">Обновляем полученные сводки…</p>}
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}
   {msg&&rows.length>0&&<p role="status">Последняя полученная копия. Актуальность и состояние передачи не подтверждены.</p>}
   {rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{new Date(r.summary.observedAt).toLocaleString('ru-RU')} · {r.summary.blockLabel||'Неизвестный блок'}</summary>
@@ -75,6 +76,6 @@ export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
   {(next||failedCursor||lastPage)&&<MiniReportPagination busy={busy} done={lastPage}
     label="Ещё сводки мастеров" retryLabel="Повторить загрузку сводок мастеров" doneLabel="Все сводки мастеров загружены."
     retry={!!failedCursor} onLoad={()=>void load(failedCursor??next??undefined)}/>}
-  {uncertainDelete&&<div role="alert">Результат удаления не подтверждён. Список перечитан; отсутствие записи на странице не доказывает удаление. <button disabled={busy||!!msg} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
+  {uncertainDelete&&<div role="alert">Результат удаления не подтверждён. {busy?'Проверяем обновлённый список…':msg?'Не удалось перечитать список. Повторите загрузку.':'Список перечитан. Отсутствие сводки на этой странице не доказывает удаление.'} <button disabled={busy||!!msg} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
  </section>;
 }
