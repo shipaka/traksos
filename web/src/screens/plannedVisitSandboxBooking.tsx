@@ -25,15 +25,17 @@ export function PlannedVisitSandboxBooking({row,price,disabled}:{row:Negotiation
   const path='/api/planned-visits/negotiations/'+encodeURIComponent(row.id);
   const [draft,setDraft]=useState<Draft|null>(null),[booking,setBooking]=useState<Booking|null>(null);
   const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[error,setError]=useState('');
+  const [cancelReason,setCancelReason]=useState('');
   const key=useRef<string|null>(null),lock=useRef(false),active=useRef(true);
   useEffect(()=>{
     active.current=true;
-    const reset=()=>{active.current=false;key.current=null;setDraft(null);setBooking(null);};
+    const reset=()=>{active.current=false;key.current=null;setDraft(null);setBooking(null);setCancelReason('');};
     window.addEventListener('traksos-auth-session-change',reset);
     return()=>{active.current=false;window.removeEventListener('traksos-auth-session-change',reset);};
   },[]);
-  async function run(action:'prepare'|'confirm'|'read'){
-    if(lock.current||!active.current||!navigator.onLine||(action!=='read'&&(disabled||uncertain)))return;
+  async function run(action:'prepare'|'confirm'|'cancel'|'read'){
+    if(lock.current||!active.current||!navigator.onLine||(action!=='read'&&uncertain)||((action==='prepare'||action==='confirm')&&disabled))return;
+    if(action==='cancel'&&(!booking||booking.status!=='scheduled'||cancelReason.trim().length<5))return;
     if(action==='confirm'&&(!draft||Date.parse(draft.expiresAt)<=Date.now())){
       setDraft(null);key.current=null;setError('Время подтверждения истекло. Подготовьте запись заново.');return;
     }
@@ -59,17 +61,25 @@ export function PlannedVisitSandboxBooking({row,price,disabled}:{row:Negotiation
           if(current())setUncertain(true);
         }
       }
+      if(action==='cancel'){
+        try{await post(path+'/sandbox-cancel',{orderId:booking!.orderId,reason:cancelReason.trim()});}
+        catch{if(current())setUncertain(true);}
+      }
       if(!current())return;
       const result=await read();
       if(!current())return;
       setBooking(result);
-      if(result){setUncertain(false);setDraft(null);key.current=null;}
+      if(result){
+        setUncertain(action==='cancel'&&result.status==='scheduled');setDraft(null);key.current=null;
+        if(action==='cancel'&&result.status==='scheduled')setError('Отмена не подтверждена. Проверьте статус записи.');
+        if(result.status==='cancelled')setCancelReason('');
+      }
       else if(action==='confirm'||uncertain){
         setUncertain(true);setError('Подтверждённая запись пока не найдена. Проверьте статус без повторной отправки.');
       }
     }catch(e){
       if(current()){
-        if(action==='confirm')setUncertain(true);
+        if(action==='confirm'||action==='cancel')setUncertain(true);
         setError(e instanceof Error?e.message:'Результат не подтверждён');
       }
     }finally{lock.current=false;if(current())setBusy(false);}
@@ -78,7 +88,11 @@ export function PlannedVisitSandboxBooking({row,price,disabled}:{row:Negotiation
     <h3>Подтверждение на тестовом стенде</h3>
     <p className="note">Занимает время в учебном календаре. Деньги не списываются, уведомления о выезде не отправляются.</p>
     {booking?<><p role="status">{statuses[booking.status]} · {fmt.format(new Date(booking.startsAt))} — {fmt.format(new Date(booking.endsAt))} МСК</p>
-      <a href={'#/order/'+encodeURIComponent(booking.orderId)}>Открыть подтверждённую заявку</a></>:
+      <a href={'#/order/'+encodeURIComponent(booking.orderId)}>Открыть подтверждённую заявку</a>
+      {booking.status==='scheduled'&&!uncertain&&<>
+        <label className="stack">Причина отмены<input className="field" value={cancelReason} maxLength={300} disabled={busy} onChange={e=>setCancelReason(e.currentTarget.value)}/></label>
+        <button className="btn ghost small" type="button" disabled={busy||cancelReason.trim().length<5} onClick={()=>void run('cancel')}>Отменить тестовый выезд</button>
+      </>}</>:
       !uncertain&&(draft?<button className="btn" type="button" disabled={busy||disabled} onClick={()=>void run('confirm')}>Подтвердить тестовый выезд</button>:
         <button className="btn ghost" type="button" disabled={busy||disabled} onClick={()=>void run('prepare')}>Подготовить тестовый выезд</button>)}
     <button className="btn ghost small" type="button" disabled={busy} onClick={()=>void run('read')}>Проверить статус записи</button>

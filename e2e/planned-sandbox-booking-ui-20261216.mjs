@@ -9,9 +9,9 @@ const u=n=>'00000000-0000-4000-8000-00000000000'+n;
 const id=u(1),orderId=u(2),priceId=u(3),draftId=u(4);
 const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
 const row={id,version:2,startsAt,endsAt},price={priceId};
-let booking=null,calls=[],written=0,reads=0,failedRead=false;
+let booking=null,calls=[],written=0,reads=0,failedRead=false,voided=0;
 window.__stand={
- get epoch(){return 0},get written(){return written},get reads(){return reads},calls,
+ get epoch(){return 0},get written(){return written},get reads(){return reads},get voided(){return voided},calls,
  get(path){
   if(path!=='/api/planned-visits/negotiations/'+id+'/sandbox-booking')throw Error('wrong read');
   reads++;
@@ -21,6 +21,7 @@ window.__stand={
  post(path,body){
   calls.push({path,body});
   if(path.endsWith('/sandbox-checkout-draft'))return {kind:'planned_checkout_draft',reservationId:id,version:2,priceId,draftId,expiresAt:startsAt,bookingConfirmed:false,orderCreated:false};
+  if(path.endsWith('/sandbox-cancel')){if(body.orderId!==orderId)throw Error('wrong order');voided++;booking={...booking,status:'cancelled'};return {status:'cancelled'};}
   if(!path.endsWith('/sandbox-confirm')||body.draftId!==draftId)throw Error('wrong write');
   written++;
   booking={orderId,status:'scheduled',startsAt,endsAt};
@@ -60,6 +61,13 @@ try{
     assert.equal(await panel.getByRole('link',{name:'Открыть подтверждённую заявку'}).getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
     const counts=await p.evaluate(()=>({written:window.__stand.written,reads:window.__stand.reads,calls:window.__stand.calls}));
     assert.equal(counts.written,1);assert.equal(counts.reads,2);assert.equal(counts.calls.length,2);
+    const cancel=panel.getByRole('button',{name:'Отменить тестовый выезд'});
+    assert.equal(await cancel.isEnabled(),false);
+    await panel.getByLabel('Причина отмены').fill('Учебный выезд больше не нужен');
+    await cancel.click();
+    await panel.getByRole('status').getByText(/Отменён/).waitFor();
+    assert.equal(await cancel.count(),0);
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,1,3]);
    }
    assert.deepEqual(errors,[]);
    console.log('PASS planned visit booking UI',width,height,sandbox?'sandbox':'not exposed');
