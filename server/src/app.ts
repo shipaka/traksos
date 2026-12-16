@@ -73,6 +73,7 @@ import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCab
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { registerFleetMaintenanceRoutes } from './http/fleetMaintenanceRoutes.ts';
 import { registerShopSupplierObservationsRoutes } from './http/shopSupplierObservationsRoutes.ts';
+import { registerShopSupplierFulfilmentRoutes } from './http/shopSupplierFulfilmentRoutes.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
 import { InsuranceQuoteFlow } from './services/insuranceQuoteFlow.ts';
@@ -1238,6 +1239,7 @@ export function createApp(d: Deps) {
   r.post('/api/shop/orders/:id/confirm-received', true, (c:AuthedCtx) =>
     deliveries.confirmReceived(c.user,c.params.id));
   registerShopSupplierObservationsRoutes(r,d.db);
+  registerShopSupplierFulfilmentRoutes(r,d.db);
   // Autokontinent purchase identifiers: strictly admin-only; there is no supplier API connection yet.
   r.get('/api/admin/shop/supplier/status', ['admin'], () => shop.supplierStatus());
   r.get('/api/admin/shop/products/:id/supplier', ['admin'], (c: AuthedCtx) => shop.supplierRef(c.params.id));
