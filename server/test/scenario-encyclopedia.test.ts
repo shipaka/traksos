@@ -562,6 +562,9 @@ test('STO specialty training separates refrigeration and truck wash and teaches 
     assert.match(correct,/Марку установки знать необязательно/);
     assert.match(correct,/Мойка не означает ремонт двигателя/);
     assert.match(correct,/отклоняется сервером/);
+    assert.match(correct,/широкая специализация не подтверждает заправку хладагента/);
+    assert.match(correct,/Мойка цистерны не подтверждает санитарную обработку/);
+    assert.match(correct,/удаляет её подкатегории из профиля/);
   }
   for(const role of ['master','tow','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'sto-refrigeration-truck-wash'),null);

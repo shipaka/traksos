@@ -1,6 +1,7 @@
 // Рембаза (сервис-партнёр): карточка сервиса, входящие запросы, машины в ремонте, «Машина готова → счёт».
 // Клиент: сервисы на карте, запись, статус ремонта, сверка работ и отзыв. Записи попадают в историю машины.
 
+import { STO_DETAIL_LABELS, specialtyParent, declaredStoNeed, cleanStoStaff } from '../domain/stoSpecialtyDetails.ts';
 import type { Db } from '../db/index.ts';
 import { resolveStoInvoiceEvidence } from './stoInvoiceEvidence.ts';
 import { assertRoleExtension } from '../domain/roles.ts';
@@ -14,7 +15,7 @@ import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/route
 export const NEEDS: Record<string, string> = {
   electric: 'Электрика', air: 'Пневматика', engine: 'Двигатель', gearbox: 'КПП', brakes: 'Тормоза',
   chassis: 'Ходовая', tires: 'Шины', hydraulics: 'Гидравлика', ecu: 'Блоки управления', heater: 'Автономка',
-  refrigeration: 'Рефрижераторы и холодильные установки', truck_wash: 'Грузовая автомойка', other: 'Другое',
+  refrigeration: 'Рефрижераторы и холодильные установки', truck_wash: 'Грузовая автомойка', ...STO_DETAIL_LABELS, other: 'Другое',
 };
 export const REPAIR_STATUSES = ['arrived', 'diagnostics', 'in_work', 'waiting_part', 'agreeing'] as const;
 export const STATUS_NAME: Record<string, string> = {
@@ -30,7 +31,7 @@ const publicHandoff = (text:string) => maskPhones(text
  .replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,'[VIN скрыт]')
  .replace(/[АВЕКМНОРСТУХABEKMHOPCTYX]\s?\d{3}\s?[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\s?\d{2,3}/gi,'[госномер скрыт]')
 ).text.trim();
-export const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров', 'Рефрижераторы и холодильные установки', 'Грузовая автомойка'];
+export const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров', 'Рефрижераторы и холодильные установки', 'Грузовая автомойка', ...Object.values(STO_DETAIL_LABELS)];
 export const DECLINE = ['Нет такого специалиста', 'Нет мест', 'Не работаем с этой маркой'];
 
 export function validBookingClock(value:unknown):value is string {
@@ -75,6 +76,7 @@ export class ServiceCenters {
     const existingRoles = (await this.db.one<{ roles: string[] }>('select roles from users where id=$1', [user.id]))?.roles ?? user.roles;
     assertRoleExtension(existingRoles, 'service');
     const cur = await this.mine(user);
+    if(p.staff)p={...p,staff:cleanStoStaff(p.staff)};
     if (!cur && (!p.name?.trim() || !p.address?.trim())) throw bad('need_name', 'Укажите название и адрес');
     if (p.inn && !/^(\d{10}|\d{12})$/.test(p.inn)) throw bad('bad_inn', 'ИНН — 10 или 12 цифр');
     const v = (x: unknown) => (x === undefined ? null : x);
@@ -632,9 +634,9 @@ export class ServiceCenters {
     const today = msk(this.now());
     const max = Math.max(1, ...rows.map((r: any) => r.closed_n));
     return rows
-      .filter((c: any) => !p.need || (Object.hasOwn(NEEDS,p.need) && (p.need==='other'||c.staff?.[p.need]==='own'||c.staff?.[p.need]==='invite')))
+      .filter((c: any) => !p.need || (Object.hasOwn(NEEDS,p.need) && (p.need==='other'||declaredStoNeed(c.staff,p.need))))
       .map((c: any) => ({
-        id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: c.staff, verification: c.verification,
+        id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: cleanStoStaff(c.staff??{}), verification: c.verification,
         conditions: c.conditions, accepts: c.accepts, rating: c.rating, reviews: c.reviews_n, load: c.load_n,
         popularity: c.closed_n === 0 ? 'new' : c.closed_n / max > 0.66 ? 'top' : c.closed_n / max > 0.33 ? 'often' : 'rare',
         closedToday: (c.closed_days ?? []).some((d: any) => msk(new Date(d)) === today),
@@ -668,8 +670,8 @@ export class ServiceCenters {
     if (!Object.hasOwn(NEEDS, p.need)) throw bad('bad_need', 'Выберите существующую работу');
     // These independent specialties must be explicitly offered by the selected
     // station. A wash or refrigeration facility is not automatically a repair shop.
-    if ((p.need==='refrigeration'||p.need==='truck_wash') &&
-        c.staff?.[p.need]!=='own' && c.staff?.[p.need]!=='invite')
+    if ((p.need==='refrigeration'||p.need==='truck_wash'||specialtyParent(p.need)) &&
+        !declaredStoNeed(c.staff,p.need))
       throw bad('need_unavailable','СТО не заявила эту услугу');
     // Route-level YYYY-MM-DD shape is not enough: 2026-02-31 is not a day.
     const parsedDay=new Date(p.day+'T00:00:00Z');

@@ -1,4 +1,5 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
+import { STO_DETAIL, STO_DETAIL_LABELS, specialtyParent, declaredStoNeed, cleanStoStaff } from './stoSpecialtyDetails.ts';
 import {STO_QUESTION_LIMIT,validStoClock,validStoQuestion,stoBookingClock,stoReplyClock} from './stoBookingReply20261212.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
@@ -27,7 +28,7 @@ const baseRouteHref = (path:string) => '#/' + baseRoutePath(path);
 export const NEEDS: Record<string, string> = {
   electric: 'Электрика', air: 'Пневматика', engine: 'Двигатель', gearbox: 'КПП', brakes: 'Тормоза',
   chassis: 'Ходовая', tires: 'Шины', hydraulics: 'Гидравлика', ecu: 'Блоки управления', heater: 'Автономка',
-  refrigeration: 'Рефрижераторы и холодильные установки', truck_wash: 'Грузовая автомойка', other: 'Другое',
+  refrigeration: 'Рефрижераторы и холодильные установки', truck_wash: 'Грузовая автомойка', ...STO_DETAIL_LABELS, other: 'Другое',
 };
 const CONDITIONS: Record<string, string> = { parking: 'Стоянка для фуры', pit: 'Яма', lift: 'Подъёмник', night: 'Ночная работа' };
 const ACCEPTS: Record<string, [string, string]> = {
@@ -35,7 +36,7 @@ const ACCEPTS: Record<string, [string, string]> = {
 };
 const STAFF: Record<string, string> = { own: 'Есть у нас', invite: 'Приглашаем', none: 'Нет' };
 const REPAIR: [string, string][] = [['arrived', 'Машина приехала'], ['diagnostics', 'Диагностика'], ['in_work', 'В работе'], ['waiting_part', 'Ждём запчасть'], ['agreeing', 'Согласуем с клиентом']];
-const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров', 'Рефрижераторы и холодильные установки', 'Грузовая автомойка'];
+const WORKS = ['Диагностика', 'Электрика', 'Пневматика', 'Двигатель', 'КПП', 'Тормоза', 'Ходовая', 'Шины', 'Гидравлика', 'Сварка', 'Замена масла и фильтров', 'Рефрижераторы и холодильные установки', 'Грузовая автомойка', ...Object.values(STO_DETAIL_LABELS)];
 const DECLINE = ['Нет такого специалиста', 'Нет мест', 'Не работаем с этой маркой'];
 const CLARIFY = ['Нужно подробнее о поломке', 'Своим ходом или на эвакуаторе?', 'Нужен госномер прицепа'];
 const TONE: Record<string, string> = {
@@ -980,12 +981,20 @@ function BaseSetupPanel() {
       </div>
       <div className="card">
         <b>Кто у вас есть</b>
-        {Object.entries(NEEDS).filter(([k]) => k !== 'other').map(([k, n]) => (
+        {Object.entries(NEEDS).filter(([k]) => k !== 'other'&&!specialtyParent(k)).map(([k, n]) => (
           <div key={k} className="stack" style={{ gap: 4 }}>
             <span>{n}</span>
             <div className="row" style={{ gap: 4 }}>
-              {Object.entries(STAFF).map(([lv, ln]) => <button key={lv} type="button" className="chip" aria-pressed={(f.staff[k] ?? 'none') === lv} onClick={() => set('staff', { ...f.staff, [k]: lv })}>{ln}</button>)}
+              {Object.entries(STAFF).map(([lv, ln]) => <button key={lv} type="button" className="chip" aria-pressed={(f.staff[k] ?? 'none') === lv} onClick={() => set('staff', cleanStoStaff({ ...f.staff, [k]: lv }))}>{ln}</button>)}
             </div>
+            {declaredStoNeed(f.staff,k)&&Object.values(STO_DETAIL).some(d=>d.parent===k)&&<details className="profile-accordion">
+              <summary>Уточнить услуги · {n}</summary>
+              <span className="note">Отметьте только фактически доступные услуги. Основная специализация не включает их автоматически.</span>
+              {Object.entries(STO_DETAIL).filter(([,d])=>d.parent===k).map(([key,d])=><div key={key} className="stack" style={{gap:4}}>
+                <span>{d.label}</span><div className="row" style={{gap:4}}>
+                  {Object.entries(STAFF).map(([lv,ln])=><button key={lv} type="button" className="chip" aria-label={d.label+' — '+ln} aria-pressed={(f.staff[key]??'none')===lv} onClick={()=>set('staff',cleanStoStaff({...f.staff,[key]:lv}))}>{ln}</button>)}
+                </div></div>)}
+            </details>}
           </div>
         ))}
         <span className="note">«Приглашаем» — специалист приезжает к вам по вызову. «Нет» — такие запросы к вам не придут.</span>
@@ -1199,7 +1208,7 @@ function ServicesListPanel() {
   const compareDistance=(a:any,b:any)=>distanceRank(a)-distanceRank(b);
   const inRadius = (c:any) => !s.radius || !point || !knownDistance(c) || c.distanceKm <= s.radius;
   const matching = all
-    .filter(c=>!s.need || c.staff?.[s.need]==='own' || c.staff?.[s.need]==='invite')
+    .filter(c=>!s.need || s.need==='other' || declaredStoNeed(c.staff,s.need))
     .filter((c) => !s.open || c.openNow)
     .filter((c) => s.cond.every((k) => (c.conditions ?? []).includes(k)))
     .filter((c) => s.accepts.every((k) => (c.accepts ?? []).includes(k)))
@@ -1263,8 +1272,15 @@ function ServicesListPanel() {
         <span className="label">Что нужно</span>
         <div className="scroll-x">
           <button className="chip" aria-pressed={!s.need} onClick={() => setS({ need: '' })}>Всё</button>
-          {Object.entries(NEEDS).filter(([k]) => k !== 'other').map(([k, n]) => <button key={k} className="chip" aria-pressed={s.need === k} onClick={() => setS({ need: k })}>{n}</button>)}
+          {Object.entries(NEEDS).filter(([k]) => k !== 'other'&&!specialtyParent(k)).map(([k, n]) => <button key={k} type="button" className="chip" aria-pressed={s.need === k||specialtyParent(s.need)===k} onClick={() => setS({ need: k })}>{n}</button>)}
         </div>
+        {Object.values(STO_DETAIL).some(d=>d.parent===(specialtyParent(s.need)??s.need))&&<div className="stack" style={{gap:4}}>
+          <span className="label">Уточнить услугу</span>
+          <div className="scroll-x">
+            <button type="button" className="chip" aria-pressed={!specialtyParent(s.need)} onClick={()=>setS({need:specialtyParent(s.need)??s.need})}>Все услуги специализации</button>
+            {Object.entries(STO_DETAIL).filter(([,d])=>d.parent===(specialtyParent(s.need)??s.need)).map(([key,d])=><button key={key} type="button" className="chip" aria-pressed={s.need===key} onClick={()=>setS({need:key})}>{d.label}</button>)}
+          </div>
+        </div>}
       </div>
 
       {/* 3. Порядок и радиус */}
@@ -1377,12 +1393,12 @@ function CenterPagePanel({ id }: { id: string }) {
   const requestedTrailer=query().get('trailerId');if(requestedTrailer)nextQuery.set('trailerId',requestedTrailer);
   const d = c.data;
   const requestedNeed=query().get('need');
-  if(requestedNeed&&Object.hasOwn(NEEDS,requestedNeed)&&(d?.staff?.[requestedNeed]==='own'||d?.staff?.[requestedNeed]==='invite'))
+  if(requestedNeed&&Object.hasOwn(NEEDS,requestedNeed)&&declaredStoNeed(d?.staff,requestedNeed))
     nextQuery.set('need',requestedNeed);
   const nextSuffix=nextQuery.toString();
   if (!d) return <main><Back to="services" label="Сервисы" /><StationLoading error={c.error} reload={c.reload} /></main>;
-  const staffOwn = Object.entries(d.staff ?? {}).filter(([, v]) => v === 'own').map(([k]) => NEEDS[k]).filter(Boolean);
-  const staffInv = Object.entries(d.staff ?? {}).filter(([, v]) => v === 'invite').map(([k]) => NEEDS[k]).filter(Boolean);
+  const staffOwn = Object.entries(d.staff ?? {}).filter(([k, v]) => v === 'own'&&declaredStoNeed(d.staff,k)&&Object.hasOwn(NEEDS,k)).map(([k]) => NEEDS[k]);
+  const staffInv = Object.entries(d.staff ?? {}).filter(([k, v]) => v === 'invite'&&declaredStoNeed(d.staff,k)&&Object.hasOwn(NEEDS,k)).map(([k]) => NEEDS[k]);
   return (
     <main>
       <Back to="services" label="Сервисы" />
@@ -1456,7 +1472,7 @@ function BookFormPanel({ id }: { id: string }) {
   }},[source.data]); // eslint-disable-line
   if (!c.data) return <main><Back to={`services/${id}`} label="Сервис" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const d = c.data;
-  const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || d.staff?.[k]==='own' || d.staff?.[k]==='invite');
+  const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || declaredStoNeed(d.staff,k));
   const validNeed=needs.some(([k])=>k===need);
   async function send() {
     if (submitting.current||!validNeed||!trailerValid||((caseOrderId||from)&&!source.data)) return;
