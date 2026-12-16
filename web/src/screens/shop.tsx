@@ -1,9 +1,9 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
-import { TrakBotParts,type PartVehicleContext } from './trakbotParts.tsx';
+import type { PartVehicleContext } from './trakbotParts.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
@@ -149,7 +149,7 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
-export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}) {
+export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:PartVehicleContext|undefined,key:string)=>ReactNode}={}) {
   const params = partsContext();
   const contextBookingId = params.get('bookingId');
   const contextTrailerId = contextBookingId ? null : params.get('trailerId');
@@ -197,8 +197,8 @@ export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}
       make:textPart(vehicle.brand),model:textPart(vehicle.model),
       year:/^\d{4}$/.test(String(vehicle.year??''))?String(vehicle.year):'',
     }:undefined;
-  const assistant=showPartsAssistant&&!params.has('article')&&
-    <TrakBotParts key={JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle])} surface="shop" vehicle={garagePartVehicle}/>;
+  const assistant=!params.has('article')&&renderPartsAssistant?.(
+    garagePartVehicle,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
   const [term, setTerm] = useState(article);
   const [debouncedTerm, setDebouncedTerm] = useState(article);
   const vinTyped=shopSearchContainsVin(term);
