@@ -16,7 +16,7 @@ internal fun miniSharedParameters(m:JSONObject):List<MiniSharedMaterialParameter
 
 internal fun miniSharedOrientationItems(payload:JSONObject):List<MiniSharedOrientation>{
     val items=payload.getJSONArray("items")
-    require(items.length()<=32)
+    require(items.length()<=96)
     return (0 until items.length()).map{index->
         val row=items.getJSONObject(index)
         MiniSharedOrientation(row.getString("id"),row.getString("version"),row.getString("title"),row.getString("system"))
