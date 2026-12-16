@@ -8,16 +8,21 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.work.*
 import org.json.JSONObject
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 internal data class MiniPilotRelease(val versionCode:Int,val versionName:String,val path:String,val sha256:String,val signerSha256:String,val size:Long)
+internal data class MiniVerifiedPilotApk(val release:MiniPilotRelease,val file:File)
 internal object MiniPilotUpdate {
     const val PREFS="mini_pilot_updates_v1"
     private const val WORK="mini-pilot-update-check"
@@ -73,11 +78,49 @@ internal object MiniPilotUpdate {
             !name.matches(Regex("[A-Za-z0-9._-]{1,48}"))||size !in 1L..209715200L)null
         else MiniPilotRelease(code,name,path,sha,signer,size)
     }.getOrNull()
-    // Browser download and Android's own installer confirmation. No silent install,
-    // no in-app arbitrary APK execution or REQUEST_INSTALL_PACKAGES permission.
-    fun open(c:Context,r:MiniPilotRelease):Boolean{
-        if(!enabled()||r.versionCode<=BuildConfig.VERSION_CODE||!validPath(r.versionCode,r.path)||r.signerSha256!=installedSigner(c))return false
-        return runCatching{c.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(BuildConfig.MINI_API_URL+r.path)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));true}.getOrDefault(false)
+    @Suppress("DEPRECATION")
+    private fun verifyArchive(c:Context,r:MiniPilotRelease,file:File){
+        val flags=if(Build.VERSION.SDK_INT>=28)PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val archive=c.packageManager.getPackageArchiveInfo(file.absolutePath,flags)?:error("APK_INVALID_PACKAGE")
+        val code=if(Build.VERSION.SDK_INT>=28)archive.longVersionCode else archive.versionCode.toLong()
+        require(archive.packageName==c.packageName&&code==r.versionCode.toLong()){"APK_IDENTITY_MISMATCH"}
+        val signatures=if(Build.VERSION.SDK_INT>=28)archive.signingInfo?.apkContentsSigners else archive.signatures
+        val signature=signatures?.singleOrNull()?:error("APK_SIGNER_MISSING")
+        val signer=MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString(""){"%02x".format(it.toInt() and 255)}
+        require(signer==r.signerSha256&&signer==installedSigner(c)){"APK_SIGNER_MISMATCH"}
+    }
+    // Private temporary file, verified before any user-selected destination.
+    // No silent install or REQUEST_INSTALL_PACKAGES permission.
+    suspend fun downloadVerified(c:Context,r:MiniPilotRelease,onProgress:(Long)->Unit):MiniVerifiedPilotApk=withContext(Dispatchers.IO){
+        require(enabled()&&r.versionCode>BuildConfig.VERSION_CODE&&validPath(r.versionCode,r.path)&&r.signerSha256==installedSigner(c))
+        require(r.size in 1L..209715200L&&digest.matches(r.sha256))
+        val job=currentCoroutineContext()
+        // Clean orphaned temporary files after an interrupted process, never user documents.
+        val cutoff=System.currentTimeMillis()-86_400_000L
+        c.cacheDir.listFiles()?.filter{it.name.startsWith("verified-mini-")&&it.name.endsWith(".apk")&&it.lastModified()<cutoff}?.forEach{it.delete()}
+        val file=File.createTempFile("verified-mini-",".apk",c.cacheDir)
+        var valid=false
+        try{
+            val conn=URL(BuildConfig.MINI_API_URL+r.path).openConnection() as HttpURLConnection
+            try{
+                conn.instanceFollowRedirects=false;conn.connectTimeout=10000;conn.readTimeout=15000
+                require(conn.responseCode==200){"APK_HTTP"}
+                val length=conn.contentLengthLong
+                require(length==-1L||length==r.size){"APK_SIZE_MISMATCH"}
+                var reported=-1L
+                conn.inputStream.use{input->file.outputStream().use{output->
+                    MiniPilotApkVerifier.copyVerified(input,output,r.size,r.sha256,{job.ensureActive()}){n->
+                        val percent=n*100/r.size
+                        if(percent!=reported){reported=percent;onProgress(n)}
+                    }
+                }}
+            }finally{conn.disconnect()}
+            job.ensureActive()
+            verifyArchive(c,r,file)
+            job.ensureActive()
+            valid=true
+            MiniVerifiedPilotApk(r,file)
+        }finally{if(!valid)file.delete()}
     }
     fun schedule(c:Context){
         if(!enabled())return
