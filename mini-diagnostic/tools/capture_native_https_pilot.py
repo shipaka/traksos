@@ -250,13 +250,41 @@ def save_loaded(evidence,name,palette=GEAR_VECTOR):
         time.sleep(.65)
     raise RuntimeError(f"No rendered server vector below Mini heading; sampled colours: {last}")
 
-def locate(value, check=False):
-    for direction in (0, 1, -1):
+def owns_reader(tree):
+    return any(n.get("package")==PACKAGE and n.get("text")==READER and point(n)
+               for n in tree.iter("node"))
+
+def ime_is_visible(tree, input_method_dump=""):
+    if any("inputmethod" in n.get("package","").lower() and point(n) for n in tree.iter("node")):
+        return True
+    return bool(re.search(r"\b(?:mInputShown|mIsInputViewShown)=true\b",input_method_dump))
+
+def guarded_reader_edit(expected=None,timeout=18):
+    """Wait for a focused edit node in this reader, never in the IME/account."""
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        try:
+            tree,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.4)
+            continue
+        if owns_reader(tree) and any(n.get("package")==PACKAGE and n.get("class")=="android.widget.EditText"
+                and n.get("focused")=="true" and point(n) and
+                (expected is None or n.get("text")==expected) for n in tree.iter("node")):
+            return tree
+        time.sleep(.4)
+    raise RuntimeError("The Mini reader did not confirm the focused diagnostic field and its exact value")
+
+def locate(value, check=False, reader_only=False, top_first=False):
+    for direction in ((0,-1,1) if top_first else (0,1,-1)):
         for _ in range(1 if not direction else 8):
             try:
                 root, _ = hierarchy()
             except (subprocess.SubprocessError,ET.ParseError):
                 time.sleep(.8)
+                continue
+            if reader_only and not owns_reader(root):
+                time.sleep(.35)
                 continue
             for node in root.iter("node"):
                 if node.get("package")!=PACKAGE:
@@ -284,7 +312,8 @@ def locate(value, check=False):
                     time.sleep(.5)
                     continue
                 left,top,right,bottom=max(ports,key=lambda b:(b[2]-b[0])*(b[3]-b[1]))
-                cx=(left+right)//2
+                # Stay outside the inset WebView so the Compose form owns the swipe.
+                cx=left+max(8,(right-left)//32) if reader_only else (left+right)//2
                 upper,lower=top+(bottom-top)*3//10,top+(bottom-top)*7//10
                 y1,y2=(lower,upper) if direction==1 else (upper,lower)
                 adb("shell", "input", "swipe", str(cx), str(y1), str(cx), str(y2), "580")
@@ -294,11 +323,23 @@ def locate(value, check=False):
 def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
-def field(text, label):
-    tap(label)
-    adb("shell", "input", "keycombination", "113", "29")
-    adb("shell", "input", "text", text.replace(" ", "%s"))
-    back()
+def field(text,label):
+    pos=locate(label,reader_only=True,top_first=True)
+    adb("shell","input","tap",*map(str,pos))
+    guarded_reader_edit()
+    adb("shell","input","keycombination","113","29")
+    adb("shell","input","text",text.replace(" ","%s"))
+    tree=guarded_reader_edit(text)
+    try:
+        # Keep only presence bits; never export the input-method service dump.
+        ime_dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
+    except subprocess.SubprocessError:
+        ime_dump=""
+    if ime_is_visible(tree,ime_dump):
+        back()
+    tree,_=wait_for(READER)
+    if not owns_reader(tree):
+        raise RuntimeError("Mini left the material reader after diagnostic input")
 
 def account(key,evidence):
     startup(evidence)
@@ -351,14 +392,7 @@ def main():
         adb("shell","settings","put","system","font_scale","1.0")
         account(keys["master"],evidence)
         reader()
-        tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
-        for token,label in (("A5","A5 · управление КПП"),("Y900","Y900 · исполнительный узел"),("B505","B505 · температура масла")):
-            tap(label)
-            save_loaded(evidence,"master-"+token)
-            if token=="B505":
-                reveal_reader("Подтверждённые характеристики")
-                save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
-        field("Actros  MP4","Модель из ТехБазы")
+        field("Actros MP4","Модель из ТехБазы")
         field("A16","ЭБУ, например A16")
         field("40F0E3","Точный код")
         tap("Загрузить из ТехБазы")
@@ -367,8 +401,13 @@ def main():
         tap("Загрузить из ТехБазы")
         wait_for("Для выбранного запроса подробная карточка недоступна")
         save(evidence,"master-fault-wrong-ecu","Для выбранного запроса подробная карточка недоступна",forbidden=("Иллюстрация из ТехБазы",))
-        tap("A5 · управление КПП")
-        reveal_reader(FIGURE)
+        tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
+        for token,label in (("A5","A5 · управление КПП"),("Y900","Y900 · исполнительный узел"),("B505","B505 · температура масла")):
+            tap(label)
+            save_loaded(evidence,"master-"+token)
+            if token=="B505":
+                reveal_reader("Подтверждённые характеристики")
+                save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
         prove_offline(evidence)
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
@@ -383,6 +422,7 @@ def main():
         for id in ("a5-tcm","y900-positioner","b505-oil-temperature"):
             assert has("master",200,id+"/r1") and has("master",200,id+"/r1/illustration")
         assert has("master",200,"/fault") and has("master",404,"/fault") and has("driver",403,"a5-tcm/r1")
+        assert has("master",200,"actros-door-dtc-a16-40f0e3/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
     except Exception:

@@ -114,6 +114,39 @@ class NativePilotEvidence(unittest.TestCase):
         child=list(viewport)[0];child.set("text",pilot.FIGURE)
         self.assertEqual(pilot.reader_figure_region(t),((34,1062,976,1730),(10,120,1000,2200)))
 
+    def test_field_does_not_send_back_when_ime_is_closed(self):
+        for on in (False,True):
+            t=root(pilot.PACKAGE,pilot.READER)
+            dump="mInputShown=true" if on else "mInputShown=false mShowRequested=true"
+            with self.subTest(on=on),patch.object(pilot,"locate",return_value=(35,46)), \
+                 patch.object(pilot,"guarded_reader_edit",return_value=t) as edit, \
+                 patch.object(pilot,"adb",return_value=dump.encode()) as adb, \
+                 patch.object(pilot,"wait_for",return_value=(t,b"")),patch.object(pilot,"back") as back:
+                pilot.field("Actros MP4","Модель из ТехБазы")
+                self.assertEqual(edit.call_args.args,("Actros MP4",))
+                self.assertIn(("shell","input","text","Actros%sMP4"),[c.args for c in adb.call_args_list])
+                self.assertEqual(back.call_count,int(on))
+
+    def test_field_refuses_foreign_screen_instead_of_typing(self):
+        with patch.object(pilot,"locate",return_value=(3,5)), \
+             patch.object(pilot,"guarded_reader_edit",side_effect=RuntimeError), \
+             patch.object(pilot,"adb") as adb,patch.object(pilot,"back") as back:
+            with self.assertRaises(RuntimeError):
+                pilot.field("A16","ЭБУ, например A16")
+            adb.assert_called_once_with("shell","input","tap","3","5")
+            back.assert_not_called()
+
+    def test_guard_requires_exact_text_of_a_focused_mini_field(self):
+        trees=[]
+        for value in ("A99","A16"):
+            t=root(pilot.PACKAGE,pilot.READER)
+            ET.SubElement(t,"node",{"package":pilot.PACKAGE,"class":"android.widget.EditText",
+                "text":value,"focused":"true","bounds":"[20,30][80,90]"})
+            trees.append(t)
+        with patch.object(pilot,"hierarchy",side_effect=[(t,b"") for t in trees]),patch.object(pilot.time,"sleep") as pause:
+            self.assertIs(pilot.guarded_reader_edit("A16"),trees[1])
+            pause.assert_called_once()
+
     def test_airplane_mode_requires_disabled_server_action_and_restores_network(self):
         for enabled in ("false","true"):
             t=ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" enabled="{enabled}" bounds="[20,30][80,90]"/></hierarchy>')
