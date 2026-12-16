@@ -275,10 +275,12 @@ def save_loaded(evidence,name,palette=GEAR_VECTOR):
                         (evidence/(name+".xml")).write_bytes(xml)
                         (evidence/(name+"-pixels.json")).write_text(json.dumps({"region":region,"counts":last}))
                         return
-            elif attempt<6:
+            if attempt<6 and region[3]==view[3]-8 and region[3]-region[1]<450:
                 left,top,right,bottom=view
-                # A shallow swipe inside the parent view, not on the vector.
-                x=left+(right-left)//2
+                # A partially visible vector may show its background without
+                # the identifying second colour. Scroll the owning Compose
+                # view along its left gutter; do not swipe the nested WebView.
+                x=left+max(8,(right-left)//32)
                 y=top+(bottom-top)//2
                 step=(bottom-top)//7
                 adb("shell","input","swipe",str(x),str(y+step),str(x),str(y),"560")
