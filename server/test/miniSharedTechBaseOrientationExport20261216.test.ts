@@ -10,6 +10,7 @@ import {VOLVO_FH4_WIPER} from '../src/domain/techbaseVolvoFh4Wiper.ts';
 import {VOLVO_FH4_DOORS} from '../src/domain/techbaseVolvoFh4Doors.ts';
 import {VOLVO_FH4_CLIMATE} from '../src/domain/techbaseVolvoFh4Climate.ts';
 import {FORD_FMAX_ELECTRICAL} from '../src/domain/techbaseFordFmax.ts';
+import {FORD_FLINE_ELECTRICAL} from '../src/domain/techbaseFordFline.ts';
 import {VOLVO_FH4_BODY_LIGHTS} from '../src/domain/techbaseVolvoFh4BodyLights.ts';
 import {VOLVO_FH4_CAB_IO} from '../src/domain/techbaseVolvoFh4CabIo.ts';
 import {VOLVO_FH4_CAB_TILT_BODY_BUILDER} from '../src/domain/techbaseVolvoFh4CabTiltBodyBuilder.ts';
@@ -20,8 +21,8 @@ test('approved Iveco, Renault, Volvo and Ford orientations reuse exact web vecto
  {skip:process.env.QA_REQUIRE_MINI_FIGURES!=='1'},async()=>{
  const source=new URL('../generated/mini-techbase-illustrations.json',import.meta.url);
  const manifest=parseMiniTechBaseIllustrations(await readFile(source,'utf8'));
- const groups=[IVECO_EUROCARGO_BODY,IVECO_STRALIS_BODY,RENAULT_T_CAB_LIGHT,RENAULT_T_TRAILER,VOLVO_FH4_WIPER,VOLVO_FH4_DOORS,VOLVO_FH4_CLIMATE,FORD_FMAX_ELECTRICAL,VOLVO_FH4_BODY_LIGHTS,VOLVO_FH4_CAB_IO,VOLVO_FH4_CAB_TILT_BODY_BUILDER,VOLVO_FH4_COMFORT];
- assert.deepEqual(groups.map(g=>g.length),[8,8,10,6,12,12,11,22,10,12,12,12]);
+ const groups=[IVECO_EUROCARGO_BODY,IVECO_STRALIS_BODY,RENAULT_T_CAB_LIGHT,RENAULT_T_TRAILER,VOLVO_FH4_WIPER,VOLVO_FH4_DOORS,VOLVO_FH4_CLIMATE,FORD_FMAX_ELECTRICAL,VOLVO_FH4_BODY_LIGHTS,VOLVO_FH4_CAB_IO,VOLVO_FH4_CAB_TILT_BODY_BUILDER,VOLVO_FH4_COMFORT,FORD_FLINE_ELECTRICAL];
+ assert.deepEqual(groups.map(g=>g.length),[8,8,10,6,12,12,11,22,10,12,12,12,44]);
  const keys=new Set<string>();
  for(const card of groups.flat()){
   const f=card.illustratedMaterial;
@@ -42,17 +43,28 @@ test('approved Iveco, Renault, Volvo and Ford orientations reuse exact web vecto
   const panels=manifest[key];
   assert.equal(panels?.length,1);
   assert.match(panels[0],/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.match(panels[0],/data-(iveco-orientation|renault-t-map|volvo-fh4-(?:wiper|door|climate|body-lights|cab-io|aux|comfort)|ford-fmax-circuit)=/);
+  assert.match(panels[0],/data-(iveco-orientation|renault-t-map|volvo-fh4-(?:wiper|door|climate|body-lights|cab-io|aux|comfort)|ford-fmax-circuit|fline-board)=/);
   assert.equal(manifest['r2:'+renderKey],undefined);
   assert.deepEqual(await readMiniTechBaseIllustration(renderKey,'r1'),panels);
   assert.equal(await readMiniTechBaseIllustration(renderKey,'r2'),null);
  }
- assert.equal(keys.size,135);
+ assert.equal(keys.size,179);
  const ford=FORD_FMAX_ELECTRICAL.map(d=>manifest['r1:'+d.id][0]);
  assert.equal(new Set(ford).size,22);
  assert.equal(manifest['r1:ford-fmax-cab'],undefined,'same zone must not substitute a different circuit');
  assert.equal(miniSharedIllustrationKey(FORD_FMAX_ELECTRICAL[0].id,'r2','ford-fmax-cab'),null);
  assert.notDeepEqual(manifest['r1:ford-fmax-electrical-cab-kl30'],manifest['r1:ford-fmax-electrical-cab-kl15']);
+ const first=manifest['r1:ford-fline-electrical-wiper-motor'][0],second=manifest['r1:ford-fline-electrical-air-conditioner-control'][0];
+ assert.match(first,/data-fline-board="small"/);assert.match(second,/data-fline-board="large"/);
+ for(const svg of [first,second]){
+  assert.deepEqual([...svg.matchAll(/data-fline-slot="(.*?)"/g)].map(m=>m[1]),['F19']);
+ }
+ for(const card of FORD_FLINE_ELECTRICAL){
+  const anchors=[...manifest['r1:'+card.id][0].matchAll(/data-fline-slot="(.*?)"/g)].map(m=>m[1]);
+  assert.deepEqual(anchors,card.catalogDesignation?.keys,card.id);
+ }
+ assert.equal(manifest['r1:ford-fline-fuse-small'],undefined);
+ assert.equal(manifest['r1:ford-fline-fuse-large'],undefined);
  assert.ok(manifest['r1:actros-963-715-a5']?.length);
- assert.equal(Object.keys(manifest).length,158);
+ assert.equal(Object.keys(manifest).length,202);
 });

@@ -151,6 +151,7 @@ GEAR_VECTOR=(bytes.fromhex("20354b"),bytes.fromhex("83b9d1"))
 DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
 IVECO_VECTOR=(bytes.fromhex("173447"),bytes.fromhex("aecde0"))
 VOLVO_KA_VECTOR=(bytes.fromhex("294559"),bytes.fromhex("1a3043"))
+FORD_FLINE_VECTOR=(bytes.fromhex("16293a"),bytes.fromhex("ffca70"))
 
 PNG=b"\x89PNG\r\n\x1a\n"
 OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
@@ -469,6 +470,44 @@ def locate(value, check=False, reader_only=False, top_first=False, editable=Fals
 def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
+def orientation_target(tree, tag):
+    """Tap only the enabled tagged button within the native reader viewport."""
+    if not owns_reader(tree):
+        return None
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_shared_reader" and n.get("class")=="android.widget.ScrollView" and bounds(n)]
+    if len(ports)!=1:
+        return None
+    port=ports[0];left,top,right,bottom=bounds(port)
+    buttons=[n for n in port.iter("node") if n.get("package")==PACKAGE and n.get("resource-id")==tag and bounds(n)]
+    if len(buttons)!=1:
+        return None
+    n=buttons[0]
+    x1,y1,x2,y2=bounds(n)
+    if n.get("enabled")=="true" and n.get("clickable")=="true" and left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
+        return point(n)
+    return None
+
+def tap_orientation(tag,label):
+    # Scroll to the exact label; then wait for its parent control to settle
+    # and become enabled (not the paint-only TextView during reconnect).
+    reveal_reader(label)
+    last=None
+    for _ in range(8):
+        try:
+            tree,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            last=None
+            time.sleep(.4)
+            continue
+        target=orientation_target(tree,tag)
+        if target and target==last:
+            adb("shell","input","tap",*map(str,target))
+            return
+        last=target
+        time.sleep(.4)
+    raise RuntimeError(f"Exact enabled Mini orientation control not visible: {label}")
+
 def field(text,label,evidence=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
     record_focus(evidence,label,"before-tap")
@@ -624,14 +663,14 @@ def main():
         prove_offline(evidence)
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         chosen="Eurocargo Euro VI · 61071 · основной разъём надстройщика"
-        tap(chosen)
+        tap_orientation("traksos_mini_orientation_iveco-eurocargo-euro6-61071",chosen)
         save_loaded(evidence,"master-iveco-61071-no-code",IVECO_VECTOR)
         tap("К списку схем")
         reveal_reader(chosen,top_first=True)
         field("Eurocargo 2008","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         no_schema=ORIENTATIONS_EMPTY
         reveal_reader(no_schema)
         save(evidence,"master-iveco-other-model",no_schema,forbidden=(FIGURE,chosen))
@@ -657,6 +696,26 @@ def main():
         reveal_reader(ORIENTATIONS_EMPTY)
         save(evidence,"master-volvo-fh3-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,volvo_fuse,category))
 
+        field("Ford Trucks","Марка из ТехБазы",evidence)
+        field("F-LINE","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        boards=(
+            ("Малый блок предохранителей · 3","wiper-motor","F-LINE · Мотор стеклоочистителей","F19: 20 А"),
+            ("Большой блок предохранителей · 41","air-conditioner-control","F-LINE · Компоненты кондиционера","F19: 5 А"),
+        )
+        for (board,key,title,rating) in boards:
+            tap(board)
+            tap_orientation("traksos_mini_orientation_ford-fline-electrical-"+key,title)
+            save_loaded(evidence,"master-fline-"+key,FORD_FLINE_VECTOR)
+            reveal_reader("Подтверждённые характеристики")
+            save(evidence,"master-fline-"+key+"-rating",rating)
+            tap("К списку схем")
+            tap("К списку систем")
+        field("F-LINE 9L","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        reveal_reader(ORIENTATIONS_EMPTY)
+        save(evidence,"master-fline-other-model",ORIENTATIONS_EMPTY,forbidden=(FIGURE,boards[0][2],boards[1][2]))
+
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
         reader()
@@ -666,7 +725,7 @@ def main():
         save(evidence,"driver-refused","Проверьте доступ мастера и действующую подписку",forbidden=("Иллюстрация из ТехБазы",))
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         denied=ORIENTATIONS_DENIED
         reveal_reader(denied)
         save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода"))
@@ -681,6 +740,9 @@ def main():
         assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1/illustration")
+        for key in ("wiper-motor","air-conditioner-control"):
+            stem="ford-fline-electrical-"+key+"/r1"
+            assert has("master",200,stem) and has("master",200,stem+"/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
     except Exception:

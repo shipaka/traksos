@@ -126,7 +126,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 "iveco"->"Укажите Eurocargo Euro VI или Stralis Euro VI точно как в ТехБазе."
                 "renault"->"Укажите T или T High точно как в ТехБазе."
                 "volvo"->"Укажите Volvo FH4 для полного списка. Эти схемы не подходят к FH3."
-                else->"Укажите F-MAX. Эти схемы не подходят к F-MAX MCA или F-LINE."
+                else->"Укажите F-MAX или F-LINE. Для F-LINE выберите нужный блок предохранителей."
             })
             OutlinedButton(enabled=active&&!pending&&model.isNotBlank(),onClick={
                 val make=exactMake.trim();val vehicle=model.trim()

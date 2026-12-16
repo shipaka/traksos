@@ -6,6 +6,7 @@ import {ACTROS_963_DOOR_DTC} from '../../server/src/domain/techbaseActros963Door
 import {IvecoBodyOrientation,isIvecoBodyOrientationId} from '../src/screens/techbaseIvecoBodyOrientation20261216.tsx';
 import {RenaultTReferenceSketch,isRenaultTSketch} from '../src/screens/renaultTReferenceSketch.tsx';
 import {FordFmaxCircuitSketch,isFordFmaxCircuitKey} from '../src/screens/fordFmaxCircuitSketch.tsx';
+import {FordFlineFuseSketch,isFordFlineFuseSketch,validFlinePositions} from '../src/screens/fordFlineFuseSketch.tsx';
 import {VolvoFh4WiperSketch,isVolvoFh4WiperSketch} from '../src/screens/volvoFh4WiperSketch.tsx';
 import {VolvoFh4DoorSketch,isVolvoFh4DoorSketch} from '../src/screens/volvoFh4DoorSketch.tsx';
 import {VolvoFh4ClimateSketch,isVolvoFh4ClimateSketch} from '../src/screens/volvoFh4ClimateSketch.tsx';
@@ -17,6 +18,7 @@ import {VOLVO_FH4_WIPER} from '../../server/src/domain/techbaseVolvoFh4Wiper.ts'
 import {VOLVO_FH4_DOORS} from '../../server/src/domain/techbaseVolvoFh4Doors.ts';
 import {VOLVO_FH4_CLIMATE} from '../../server/src/domain/techbaseVolvoFh4Climate.ts';
 import {FORD_FMAX_ELECTRICAL} from '../../server/src/domain/techbaseFordFmax.ts';
+import {FORD_FLINE_ELECTRICAL} from '../../server/src/domain/techbaseFordFline.ts';
 import {VolvoFh4BodyLightsSketch,isVolvoFh4BodyLightsSketch} from '../src/screens/volvoFh4BodyLightsSketch.tsx';
 import {VOLVO_FH4_BODY_LIGHTS} from '../../server/src/domain/techbaseVolvoFh4BodyLights.ts';
 import {VolvoFh4CabIoSketch,isVolvoFh4CabIoSketch} from '../src/screens/volvoFh4CabIoSketch.tsx';
@@ -98,6 +100,11 @@ export function generateMiniTechBaseIllustrations(){
  add(VOLVO_FH4_COMFORT,key=>{
   if(!isVolvoFh4ComfortSketch(key))throw new Error('Unexpected Volvo FH4 comfort orientation');
   return renderToStaticMarkup(<VolvoFh4ComfortSketch kind={key}/>);
+ });
+ add(FORD_FLINE_ELECTRICAL,(key,path)=>{
+  if(!isFordFlineFuseSketch(key)||path.length!==3||!validFlinePositions(key,path[1]))
+   throw new Error('Unsupported exact Ford F-LINE fuse board or slot');
+  return renderToStaticMarkup(<FordFlineFuseSketch kind={key} label={path[1]}/>);
  });
  return exact;
 }
