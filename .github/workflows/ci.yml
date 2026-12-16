@@ -172,11 +172,6 @@ jobs:
           node e2e/native-guest-layout.mjs
           node e2e/trakbot-android-compact.mjs
           node e2e/trakbot-session-techcodes-20261124.mjs
-          node e2e/support-account-lifecycle-20261124.mjs
-          node e2e/support-diagnostic-preview-20261130.mjs
-          node e2e/support-diagnostic-thread-20261130.mjs
-          node e2e/support-diagnostic-origin-20261130.mjs
-          node e2e/notification-history-pagination.mjs
           node e2e/planned-visit-recovery-20261213.mjs
           node e2e/planned-slot-readback-20261216.mjs
           node e2e/public-service-routing.mjs
@@ -405,6 +400,14 @@ jobs:
           QA_SHOTS=e2e/shots/grouped-header-menu node e2e/web-header-account-menu-groups-20261213.mjs
           node e2e/account-menu-tour-return-20261213.mjs
           node e2e/owner-fleet-preview-count-20261213.mjs
+          # Standalone support and notification fixtures; their imported scenarios run here once.
+          date -u '+Autonomous support/notifications start: %Y-%m-%dT%H:%M:%SZ'
+          node e2e/support-account-lifecycle-20261124.mjs
+          node e2e/support-diagnostic-preview-20261130.mjs
+          node e2e/support-diagnostic-thread-20261130.mjs
+          node e2e/support-diagnostic-origin-20261130.mjs
+          node e2e/notification-history-pagination.mjs
+          date -u '+Autonomous support/notifications finish: %Y-%m-%dT%H:%M:%SZ'
       - name: Снимки автономных браузерных проверок
         if: always()
         uses: actions/upload-artifact@v4
