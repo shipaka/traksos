@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {matchStatement} from '../src/ops/accountingStatement.ts';
 import {setup,ok} from './helpers.ts';
 
 test('station accounting: invite, accept, isolated statement, export and revoke', {timeout:60000},async()=>{
@@ -38,13 +39,18 @@ test('station accounting: invite, accept, isolated statement, export and revoke'
     await advance('invoice',{amount:1200000});
     await t.db.query("update service_bookings set invoiced_at='2026-12-01 10:00:00+00' where id=$1",[id]);
     for(const method of ['cash','online','other','invoice']){
-      const event=await t.db.one<{id:string}>(`insert into service_payment_events
+      await t.db.one<{id:string}>(`insert into service_payment_events
         (booking_id,kind,amount,method,reference,confirmed_by,created_at)
         values ($1,'receipt',10000,$2,$3,$4,'2026-12-01 10:00:00+00') returning id`,[id,method,'proof-'+method,admin.id]);
       if(method==='invoice'){
         assert.equal(ok(await read(report(a.center,'bank'))).rows.length,0);
-        await t.db.query(`insert into accounting_statement_matches(statement_entry,station_event_id,amount_kopecks,direction,settled_at)
-          values ('bank-entry-1',$1,10000,'receipt','2026-12-02 09:00:00+00')`,[event!.id]);
+        const line={channel:'business_account',statementEntry:'bank-entry-1',amountKopecks:10000,
+          type:'station',centerId:a.center,eventReference:'proof-invoice',direction:'receipt',settledAt:'2026-12-02T09:00:00Z'};
+        await assert.rejects(matchStatement(t.db,[{...line,eventReference:'proof-cash'}],true));
+        await assert.rejects(matchStatement(t.db,[line,{...line,amountKopecks:9000}],true));
+        assert.equal((await matchStatement(t.db,[line])).added,1);
+        assert.equal((await matchStatement(t.db,[line],true)).added,1);
+        assert.equal((await matchStatement(t.db,[line],true)).existing,1);
       }
     }
     const all=ok(await read(report(a.center)));

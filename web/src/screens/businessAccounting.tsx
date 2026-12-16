@@ -122,8 +122,8 @@ export function BusinessAccounting(){
       {data.centers.map(c=><section className="card stack" key={c.id}><h2>{c.name} · Бухгалтер СТО</h2>
         <form className="stack" onSubmit={e=>{e.preventDefault();const phone=new FormData(e.currentTarget).get('phone');
           if(confirm('Пригласить бухгалтера по номеру '+phone+'? После принятия будут доступны реестры этой СТО.'))void send('/station/'+c.id+'/invite',{phone})}}>
-          <label>Телефон зарегистрированного сотрудника<input name="phone" className="field" required type="tel" maxLength={30}/></label>
-          <button className="btn" disabled={busy}>Пригласить на 24 часа</button>
+          <label>Телефон сотрудника · приглашение действует 24 часа<input name="phone" className="field" required type="tel" maxLength={30}/></label>
+          <button className="btn" disabled={busy}>Пригласить бухгалтера</button>
         </form>
         {data.grants.filter(g=>g.center===c.id&&!g.mine).map(g=><div key={g.id}>
           {g.employee} · …{g.suffix} · {g.accepted?'Доступ открыт':'Ждём принятия'}
