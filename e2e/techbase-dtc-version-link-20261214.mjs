@@ -3,6 +3,7 @@ import {resolve,extname} from 'node:path';
 import {chromium,devices} from 'playwright';
 import {setup} from '../server/test/helpers.ts';
 import {TECHBASE_CATALOG} from '../server/src/domain/techbase.ts';
+import {editorialDetails} from '../server/src/domain/sharedDtcEditorial.ts';
 import {dtcIdentity,dtcRevision} from '../server/src/domain/sharedDtcCatalog.ts';
 
 const database=new URL(process.env.TEST_DATABASE_URL||'postgres://invalid/');
@@ -20,9 +21,11 @@ const pilot={id,title:'Учебный материал · связь двух у
 
 const association={id:'qa-exact-binding',vehicle_kind:'truck',vehicle_make:'QA Truck',vehicle_model:'QA Series',
  generation:'',year_from:2011,year_to:2011,component_variant:'QA-E1',system_name:'Учебная система',evidence_url:'https://example.invalid/evidence'};
+const facts={scope:'QA Truck QA Series, QA-E1',meaning:'Тестовый сигнал отсутствует.',location:null,checks:'Сверьте маркировку ЭБУ. [Порядок проверки](https://example.invalid/in-notes) https://example.invalid/raw',measurements:null,wiring:null,illustrations:null};
+const editorial=editorialDetails({sourceLocator:'STAND-INTERNAL-LOCATOR p. 7',ru:facts,en:{...facts,meaning:'Test signal missing.'}});
 const code={protocol:'OBD2',make:'QA',ecu:'QA-ECU1',code:'QA1610',title_en:'Synthetic sample',title_ru:'Стендовая ошибка',
- detail_en:null,detail_ru:'Сверьте маркировку ЭБУ. [Порядок проверки](https://example.invalid/in-notes) https://example.invalid/raw',source_url:'https://example.invalid/manual',source_license:'Synthetic fixture',review_state:'approved',applicability:[association]};
-const wrongEcu={...code,ecu:'QA-ECU2',title_ru:'Стендовая ошибка другого ЭБУ',
+ detail_en:editorial.detailEn,detail_ru:editorial.detailRu,source_url:'https://example.invalid/manual',source_license:'Synthetic fixture',review_state:'approved',applicability:[association]};
+const wrongEcu={...code,ecu:'QA-ECU2',title_ru:'Стендовая ошибка другого ЭБУ',detail_ru:'Обычное описание второго ЭБУ.',detail_en:null,
  applicability:[{...association,id:'qa-other-binding',component_variant:'QA-E2'}]};
 pilot.illustratedMaterial.relatedDtc=[{recordId:dtcIdentity(code),recordRevision:dtcRevision(code),applicabilityId:association.id}];
 const publicFigure={...pilot.illustratedMaterial};
@@ -63,7 +66,9 @@ try{
  const read=async q=>(await t.api('GET',dir+'/dtc'+q,undefined,master.token)).body.records;
  const exact=(await read(exactQuery))[0];
  assert.deepEqual(exact.relatedMaterials,[{id,version,label:pilot.title}]);
- assert.equal(exact.detail_ru,'Сверьте маркировку ЭБУ. Порядок проверки');
+ assert.ok(exact.detail_ru.includes('Проверки: Сверьте маркировку ЭБУ. Порядок проверки'));
+ assert.ok(exact.detail_en.includes('Meaning: Test signal missing.'));
+ assert.ok(!JSON.stringify(exact).includes('STAND-INTERNAL-LOCATOR'));
  assert.equal(exact.discussion,undefined,'ordinary lookup must not advertise discussion');
  assert.equal(Object.hasOwn(exact,'source_url'),false);
  assert.equal(Object.hasOwn(exact,'source_license'),false);
@@ -71,7 +76,8 @@ try{
  assert.ok(!JSON.stringify(exact).includes('example.invalid'));
  const linked=await t.api('GET',path+'/codes?audience=master',undefined,master.token);
  assert.equal(linked.status,200);
- assert.equal(linked.body.codes[0]?.detail,'Сверьте маркировку ЭБУ. Порядок проверки');
+ assert.equal(linked.body.codes[0]?.detail,exact.detail_ru);
+ assert.ok(!JSON.stringify(linked.body).includes('STAND-INTERNAL-LOCATOR'));
  assert.ok(!JSON.stringify(linked.body).includes('example.invalid'));
  for(const q of ['?audience=master&code=QA1610',scoped+'&year=2011',scoped+'&year=2012&variant=QA-E1',scoped+'&year=2011&variant=QA-E2',scoped+'&variant=QA-E1']){
   assert.ok((await read(q)).every(record=>!record.relatedMaterials),'loose or different ECU lookup cannot link a diagram');
@@ -141,6 +147,7 @@ try{
    await dtc.getByRole('button',{name:'Найти расшифровку',exact:true}).click();
    await dtc.getByRole('heading',{name:/Стендовая ошибка другого ЭБУ/}).waitFor();
    assert.equal(await dtc.getByRole('link',{name:/Связанная схема/}).count(),0);
+   assert.ok(await dtc.getByText('Обычное описание второго ЭБУ.',{exact:true}).isVisible());
    await dtc.getByLabel('Поиск по модели техники').check();
    await dtc.getByLabel('Марка',{exact:true}).fill(association.vehicle_make);
    await dtc.getByLabel('Модель',{exact:true}).fill(association.vehicle_model);
@@ -151,6 +158,13 @@ try{
    const related=dtc.getByRole('link',{name:'Связанная схема: '+pilot.title,exact:true});
    await related.waitFor();
    assert.ok(await dtc.getByText('Описание и проверки',{exact:true}).isVisible());
+   const repair=dtc.locator('dl[aria-label="Подробности диагностики"]');
+   assert.equal(await repair.locator('dt').count(),7);
+   assert.ok(await repair.getByText('Что означает ошибка',{exact:true}).isVisible());
+   assert.ok(await repair.getByText('Что проверять и что делать',{exact:true}).isVisible());
+   assert.equal(await repair.getByText('Нет подтверждённых данных',{exact:true}).count(),4);
+   assert.ok(!(await repair.innerText()).includes('STAND-INTERNAL-LOCATOR'));
+   assert.ok(await repair.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
    assert.ok(await dtc.getByText(/Сверьте маркировку ЭБУ\. Порядок проверки/).isVisible());
    assert.equal(await dtc.locator('a[href^="http"], a[href^="//"]').count(),0);
    assert.ok(!(await dtc.innerText()).includes('example.invalid'));
@@ -164,6 +178,14 @@ try{
    assert.equal(reads.filter(r=>r===path).length,count+1);
    if(process.env.QA_SHOTS&&(w===390||w===1440))
     await p.getByRole('figure').screenshot({path:resolve(process.env.QA_SHOTS,'dtc-material-'+w+'.png')});
+   const codeSection=p.getByRole('button',{name:'Коды',exact:true});
+   if(await codeSection.count())await codeSection.click();else await p.getByText('Показать связанные коды',{exact:true}).click();
+   const reverse=p.getByText(/QA1610 · QA-ECU1 · Стендовая ошибка/);
+   await reverse.click();
+   const reverseSections=p.locator('dl[aria-label="Подробности диагностики"]');
+   assert.equal(await reverseSections.locator('dt').count(),7);
+   assert.ok(await reverseSections.getByText('Тестовый сигнал отсутствует.',{exact:true}).isVisible());
+   assert.ok(!(await reverseSections.innerText()).includes('STAND-INTERNAL-LOCATOR'));
    clientMode=true;const before=reads.length;
    await p.goto(base+'/?separate-role-session=1'+route,{waitUntil:'domcontentloaded'});
    await p.getByText('Нет доступа к этому разделу ТехБазы',{exact:true}).waitFor();

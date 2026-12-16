@@ -43,10 +43,12 @@ export function RenaultTReferenceSketch({kind}:{kind:RenaultTSketchKey}){
     <path d="M105 235h173m-14-99v90" stroke="#7195ac"/>
     <circle cx="142" cy="252" r="29" fill="#16293a" stroke="#7195ac"/>
     {zone==='rear'&&<g>
-      <rect x="260" y="125" width="22" height="20" rx="4" fill="#ffca70"/>
       <path d={chassis} stroke="#7195ac" strokeWidth="5"/>
       <path d="M338 230l20-12h65l-16 12z" fill="#375567" stroke="#9eb8ca"/>
-      <text x="302" y="131" fontSize="17">{key==='4dr02'?'Зона разъёмов':'Рабочие фонари'}</text>
+      <g data-tech-zoom-target="true">
+       <rect x="260" y="125" width="22" height="20" rx="4" fill="#ffca70"/>
+       <text x="302" y="131" fontSize="17">{key==='4dr02'?'Зона разъёмов':'Рабочие фонари'}</text>
+      </g>
       <text x="338" y="215" fontSize="15">Седло</text>
     </g>}
     {(zone==='floor'||zone==='climate')&&<g>

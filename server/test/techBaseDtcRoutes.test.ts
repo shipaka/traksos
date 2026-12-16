@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDtcSearch, searchTechBaseDtc, registerTechBaseDtcRoutes } from '../src/http/techBaseDtcRoutes.ts';
+import { editorialDetails } from '../src/domain/sharedDtcEditorial.ts';
 import { Router } from '../src/http/router.ts';
 import { dtcRevision,type DtcContent } from '../src/domain/sharedDtcCatalog.ts';
 import type { Queryable } from '../src/db/index.ts';
@@ -48,4 +49,21 @@ test('year and ECU variant must match one published association, not two differe
   assert.equal(match.total,1);
   assert.equal(match.groups[0].system,'ECAS');
   assert.equal(match.records[0].revision,dtcRevision(content));
+});
+
+test('public reader DTO removes the reserved internal locator, not technical text or the revision',async()=>{
+  const text={scope:'TEST T1, exact ECU',meaning:'A signal is missing.',location:null,checks:'Check the marking before replacing a component.',measurements:null,wiring:null,illustrations:null};
+  const edition=editorialDetails({sourceLocator:'INTERNAL-LEDGER-42 p. 7 https://example.invalid/internal',ru:text,en:text});
+  const canonical={...d,detail_ru:edition.detailRu,detail_en:edition.detailEn};
+  const legacy={...d,ecu:'B',detail_ru:'Прежний текст.\nКонтрольный шаг не изменился.'};
+  const db={query:async()=>[canonical,legacy].map(row=>({...row,applicability_id:null,content_sha256:dtcRevision(row),audience:'driver',permission_basis:'test'}))} as unknown as Queryable;
+  const {records}=await searchTechBaseDtc(db,['driver'],new URLSearchParams('code=001'));
+  assert.equal(records.length,2);
+  const a=records.find(r=>r.ecu==='A')!,b=records.find(r=>r.ecu==='B')!;
+  assert.equal(a.detail_ru,edition.detailRu.split('\n').slice(0,7).join('\n'));
+  assert.equal(a.detail_en,edition.detailEn.split('\n').slice(0,7).join('\n'));
+  assert.equal(a.revision,dtcRevision(canonical));
+  assert.equal(b.detail_ru,legacy.detail_ru);
+  assert.ok(!JSON.stringify(a).includes('INTERNAL-LEDGER-42'));
+  assert.ok(canonical.detail_ru.includes('INTERNAL-LEDGER-42'));
 });
