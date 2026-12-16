@@ -116,6 +116,8 @@ export type TechDocument = {
   catalogDesignation?: {block:'small'|'main'; label:string; keys:readonly string[]};
   // Explicit catalogue lookup, never derived from notes, linked targets or loose code text.
   materialDiagnosticKey?: {ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17'|'A3';code:string};
+  // Explicit editorial placement; the directory validates registered branch and fitment.
+  catalogFolder?: import('./techBaseFolderRegistry.ts').TechFolderAddress;
   materialStructure?: {
     version: string;
     block: {id:string;label:string};

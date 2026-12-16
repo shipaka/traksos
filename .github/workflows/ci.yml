@@ -173,6 +173,8 @@ jobs:
           node --import tsx --test server/test/techBaseDtcDiscussionScope.test.ts
           node e2e/legacy-guest-deeplinks.mjs
           node e2e/guest-techbase-discovery-20261214.mjs
+          psql -h 127.0.0.1 -U postgres -c 'create database traksos_reader_directory_stand'
+          NODE_ENV=test TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_reader_directory_stand node --import tsx e2e/techbase-reader-directory-20261217.mjs
           node e2e/techbase-recent-opens.mjs
           node e2e/guest-cookie-assistant-20261214.mjs
           node e2e/api-session-race.mjs
@@ -209,6 +211,8 @@ jobs:
           SHOTS_DIR=e2e/shots/public node e2e/public-layout.mjs
           node e2e/offline.mjs
           SHOTS_DIR=e2e/shots/premium-unified-client node e2e/premium-unified-client.mjs
+          psql -h 127.0.0.1 -U postgres -c 'create database traksos_techbase_version_stand'
+          NODE_ENV=test TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand node --import tsx e2e/techbase-folder-registry-20261216.mjs
           node e2e/flow.mjs e2e/shots
           node e2e/sos-regional-pricing.mjs e2e/shots
           node e2e/sos-planned-entry.mjs
