@@ -201,6 +201,13 @@ try{
    {roles:['client'],payload:{handoffId:'ecu-quote'},expected:'ecu-handoff/ecu-quote',outcome:'old-account'},
    {roles:['driver'],payload:{orderId:'road-order'},expected:'order/road-order',alreadyRead:true},
    {roles:['driver'],payload:{claimId:'claim-good'},expected:'warranty/claim-good',alreadyRead:true},
+   {roles:['service'],kind:'verification',payload:{serviceVerification:'approved'},expected:'base/me',alreadyRead:true},
+   {roles:['service','master'],kind:'verification',payload:{serviceVerification:'rejected'},expected:'base/me',alreadyRead:true},
+   {roles:['master'],kind:'verification',payload:{serviceVerification:'approved',orderId:'unexpected-order'},expected:null,denied:'Карточка проверки СТО недоступна в вашем кабинете.',alreadyRead:true},
+   {roles:['service','master'],kind:'verification',title:'Проверка не пройдена',body:'Напишите в поддержку',payload:{},expected:null,denied:/Не удалось определить вид проверки/,alreadyRead:true},
+   {roles:['service'],kind:'verification',title:'Проверка не пройдена',body:'Напишите в поддержку',payload:{},expected:'base/me',alreadyRead:true},
+   {roles:['master'],kind:'verification',payload:{},expected:'work/docs',alreadyRead:true},
+   {roles:['service'],kind:'verification',payload:{serviceVerification:'unknown'},expected:null,denied:/Не удалось определить вид проверки/,alreadyRead:true},
   ];
   for(const [i,t] of examples.entries()){
    const p=await browser.newPage({viewport:{width,height}});
@@ -212,13 +219,13 @@ try{
     await p.evaluate(({roles,items})=>{
      window.mock.roles=roles;
      window.mock.gets[0].resolve({unread:1,items,nextBefore:null});
-    },{roles:t.roles,items:[{...notice(id,'Учебное уведомление',t.alreadyRead?'2026-11-25':null),data:t.payload}]});
-    const button=p.getByRole('button',{name:/Учебное уведомление/});
+    },{roles:t.roles,items:[{...notice(id,'Учебное уведомление',t.alreadyRead?'2026-11-25':null),data:t.payload,...(t.kind?{kind:t.kind}:{}),...(t.title?{title:t.title}:{}),...(t.body?{body:t.body}:{})}]});
+    const button=p.getByRole('button',{name:t.title??/Учебное уведомление/});
     await button.waitFor();
     assert.ok(await button.isEnabled());
     await button.evaluate(e=>{e.click();e.click();});
     if(!t.expected){
-     await p.getByRole('alert').getByText('Дело модерации недоступно в вашем кабинете.').waitFor();
+     await p.getByRole('alert').getByText(t.denied??'Дело модерации недоступно в вашем кабинете.').waitFor();
      assert.deepEqual(await p.evaluate(()=>[window.mock.routes,window.mock.posts]),[[],[]]);
     }else{
      await p.waitForFunction(path=>window.mock.routes[0]===path,t.expected);

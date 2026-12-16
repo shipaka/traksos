@@ -275,6 +275,7 @@ function CourierDeliveryForJob({id}:{id:string}){
   },[id]);
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
+  const verifyingCode=useRef(false);
   const [stale,setStale]=useState(()=>!navigator.onLine);
   const staleRef=useRef(!navigator.onLine);
   const [refreshing,setRefreshing]=useState(false);
@@ -312,6 +313,8 @@ function CourierDeliveryForJob({id}:{id:string}){
   const unavailable=!d.error&&d.data?.kind==='unavailable';
   const caseRetry=useDetailRetryFocus(id,refreshing,!!job||unavailable,!!d.error);
   const next=job&&NEXT[job.status];
+  const codeAttemptsExhausted=job?.codeAttemptsRemaining===0;
+  const codeControlsLocked=busy||stale||refreshing||codeAttemptsExhausted;
   const nav=job&&!stale&&!refreshing&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
     if(!job||stale||refreshing)return;
@@ -344,16 +347,26 @@ function CourierDeliveryForJob({id}:{id:string}){
         <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
         <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
           autoComplete="one-time-code" aria-label="Шестизначный код вручения"
-          placeholder="• • • • • •" value={code} onFocus={e=>keepQueueControlVisible(e.currentTarget)}
+          placeholder="• • • • • •" value={code} disabled={codeControlsLocked}
+          aria-describedby={codeAttemptsExhausted?'courier-code-exhausted':undefined}
+          onFocus={e=>keepQueueControlVisible(e.currentTarget)}
           onChange={e=>setCode(normalizeHandoffCode(e.target.value))}/>
-        <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
+        <button className="courier-primary courier-wide" type="button" disabled={codeControlsLocked||code.length!==6}
           onClick={async()=>{
-            if(stale||refreshing)return;
-            await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
-              'Код проверен — ожидаем подтверждение получателя');
-            setCode('');staleRef.current=true;setStale(true);await refresh(true);
+            if(codeControlsLocked||staleRef.current||refreshLock.current||verifyingCode.current||code.length!==6)return;
+            verifyingCode.current=true;
+            try{
+              await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
+                'Код проверен — ожидаем подтверждение получателя');
+            }finally{
+              try{
+                if(alive.current){setCode('');staleRef.current=true;setStale(true);await refresh(true);}
+              }finally{verifyingCode.current=false;}
+            }
           }}>Проверить код вручения</button>
-        <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
+        {codeAttemptsExhausted
+          ? <small id="courier-code-exhausted" role="status">Попытки исчерпаны. Обратитесь в поддержку по этой доставке.</small>
+          : <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>}
       </section>}
       {job.status==='code_verified'&&<section className="courier-trip courier-waiting">
         <strong>Код проверен</strong>

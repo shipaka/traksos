@@ -5,7 +5,7 @@ import {flagNoticeReadFailure,markNoticeTarget,noticeReadFailureEvent,noticeRetu
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string;serviceVerification?:unknown}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 const exactId=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(x);
@@ -14,6 +14,17 @@ const serviceBookingTitles=new Set(['Новый запрос в сервис','�
   'Клиент подтвердил работы','Клиент не согласен с работами','Выплата отправлена']);
 function noticeDestination(n:Notice,roles:readonly string[]):{path?:string;courier?:true;unavailable?:string}{
   const d=n.data;
+  if(n.kind==='verification'){
+    const ownsService=roles.includes('service');
+    const performer=roles.includes('master')||roles.includes('tow');
+    const verdict=d?.serviceVerification;
+    const legacyApproved=n.title==='Сервис проверен'&&n.body==='СТО одобрена для работы. Публичная карта требует отдельной проверки адреса и вашего согласия.';
+    const legacyRejected=n.title==='Проверка не пройдена'&&n.body==='Напишите в поддержку';
+    if(verdict==='approved'||verdict==='rejected'||(verdict===undefined&&(legacyApproved||(legacyRejected&&ownsService&&!performer))))
+      return ownsService?{path:'base/me'}:{unavailable:'Карточка проверки СТО недоступна в вашем кабинете.'};
+    if(verdict!==undefined||(legacyRejected&&ownsService&&performer))
+      return {unavailable:'Не удалось определить вид проверки. Откройте карточку СТО или документы исполнителя в соответствующем кабинете.'};
+  }
   if(d?.caseId){
     if(exactId(d.caseId)&&(roles.includes('admin')||roles.includes('moderator')))return {path:'admin/case/'+d.caseId};
     return {unavailable:'Дело модерации недоступно в вашем кабинете.'};

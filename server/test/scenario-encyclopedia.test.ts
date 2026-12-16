@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { customerStageFor, practiceKindFor, practiceStages } from '../../web/src/screens/trainingDemoModel.ts';
 import {
   scenarioLibrary, scenariosForRole, allowedScenario, chooseScenarioOption,
-  type CourseRole,
+  type CourseRole, type ScenarioChoice, type ScenarioStep,
 } from '../../web/src/screens/scenarioLibrary.ts';
 
 const roles:CourseRole[]=['owner','driver','master','tow','service','insurer','inspection','courier','moderator','admin'];
@@ -530,4 +530,22 @@ test('station catalogue training separates verified place, ranking and booking f
     assert.match(correct[2][0].feedback,/не обещает партнёрство.*не создаёт запись/);
   }
   assert.equal(allowedScenario('master',id),null);
+});
+
+test('STO verification notice training stays in the service cabinet and never guesses older results',()=>{
+  const item=allowedScenario('service','station-verification-notice');
+  assert.ok(item);
+  assert.deepEqual(item.roles,['service']);
+  assert.ok(scenariosForRole('service','результат проверки').includes(item));
+  for(const role of roles.filter(role=>role!=='service'))assert.equal(allowedScenario(role,item.id),null);
+  const fragments=[/только при действующем доступе к кабинету СТО/,/карточку СТО или документы мастера/,/не подтверждает адрес и не публикует точку автоматически/];
+  for(const [stage,pattern] of fragments.entries()){
+    const step:ScenarioStep=item.steps[stage];
+    const good:number=step.choices.findIndex((choice:ScenarioChoice)=>choice.recommended);
+    assert.equal(chooseScenarioOption(item,stage,good).finished,stage===fragments.length-1);
+    assert.match(chooseScenarioOption(item,stage,good).feedback,pattern);
+    step.choices.forEach((choice:ScenarioChoice,index:number)=>{
+      if(!choice.recommended)assert.equal(chooseScenarioOption(item,stage,index).nextStage,stage);
+    });
+  }
 });

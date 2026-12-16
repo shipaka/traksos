@@ -239,19 +239,21 @@ function App() {
     native.isApp || !/^[a-f0-9]{40}$/.test(BROWSER_BUILD_REV) ? 'ok' : 'checking');
   const guestPath = route.join('/');
   const previousGuestPath = useRef<string|null>(null);
-  const guestExploreOrigin=useRef<{path:string;index:number;desktop:boolean}|null>(null);
+  const guestHomeActionOrigin=useRef<{path:string;index:number;desktop:boolean}|null>(null);
+  const guestHomeActionSelector='#public-home a[href], #public-home button.public-button-partner';
+  const guestHomeHref=(control:HTMLElement)=>control.tagName==='BUTTON'?'#/join':control.getAttribute('href')??'';
   useEffect(()=>{
     if(native.isApp||me)return;
     const remember=(e:MouseEvent)=>{
       if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['','#/'].includes(location.hash))return;
-      const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('#public-home a[href]'):null;
-      const href=a?.getAttribute('href')??'';
-      if(!a||!/^#\/explore\/[a-z-]+$/.test(href))return;
-      const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('#public-home a[href]'))
-        .filter(link=>link.getAttribute('href')===href);
-      guestExploreOrigin.current={path:href.slice(2),index:links.indexOf(a),desktop:matchMedia('(min-width: 900px)').matches};
+      const a=e.target instanceof Element?e.target.closest<HTMLElement>(guestHomeActionSelector):null;
+      const href=a?guestHomeHref(a):'';
+      if(!a||!(href==='#/join'||/^#\/explore\/[a-z-]+$/.test(href)))return;
+      const links=Array.from(document.querySelectorAll<HTMLElement>(guestHomeActionSelector))
+        .filter(link=>guestHomeHref(link)===href);
+      guestHomeActionOrigin.current={path:href.slice(2),index:links.indexOf(a),desktop:matchMedia('(min-width: 900px)').matches};
     };
-    const reset=()=>{guestExploreOrigin.current=null;};
+    const reset=()=>{guestHomeActionOrigin.current=null;};
     document.addEventListener('click',remember,true);
     window.addEventListener('traksos-auth-session-change',reset);
     return()=>{
@@ -263,20 +265,20 @@ function App() {
   useLayoutEffect(()=>{
     const previous=previousGuestPath.current;
     previousGuestPath.current=guestPath;
-    const origin=guestExploreOrigin.current;
-    if(origin&&guestPath!==''&&guestPath!==origin.path)guestExploreOrigin.current=null;
+    const origin=guestHomeActionOrigin.current;
+    if(origin&&guestPath!==''&&guestPath!==origin.path)guestHomeActionOrigin.current=null;
     if(!ready||browserRevision!=='ok'||me||native.isApp||guestPath!==''||document.activeElement!==document.body)return;
-    let exploreTarget:HTMLElement|null=null;
+    let actionTarget:HTMLElement|null=null;
     if(origin&&previous===origin.path&&origin.desktop===matchMedia('(min-width: 900px)').matches){
-      const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('#public-home a[href]'))
-        .filter(link=>link.getAttribute('href')==='#/'+origin.path);
+      const links=Array.from(document.querySelectorAll<HTMLElement>(guestHomeActionSelector))
+        .filter(link=>guestHomeHref(link)==='#/'+origin.path);
       const link=links[origin.index];
       const details=link?.closest('details');
       // When the source was a submenu, its closed disclosure is the same visible return point.
-      exploreTarget=(details&&!details.open ? details.querySelector<HTMLElement>('summary') : link)??null;
-      if(exploreTarget&&!exploreTarget.getClientRects().length)exploreTarget=null;
+      actionTarget=(details&&(!details.open||origin.path==='join') ? details.querySelector<HTMLElement>('summary') : link)??null;
+      if(actionTarget&&!actionTarget.getClientRects().length)actionTarget=null;
     }
-    const target=exploreTarget??(previous==='login'
+    const target=actionTarget??(previous==='login'
       ? document.querySelector<HTMLElement>('.owner20-signin, .guest-header-actions a[href="#/login"]')
       : previous==='offer/privacy'&&history.state?.traksosHomePrivacyReturn===true
         ? document.querySelector<HTMLElement>('.site-footer a[data-home-privacy]')
