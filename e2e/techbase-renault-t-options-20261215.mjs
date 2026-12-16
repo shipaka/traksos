@@ -53,7 +53,7 @@ try{
     return r.fulfill({status:404,body:''});
    });
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
-   const selected=w===390?cards:cards.filter(c=>/(38508|4dr03|62649-climate|rockinger-430|bbec-2a)$/.test(c.id));
+   const selected=w===390?cards:cards.filter(c=>/(38508|4dr02|4dr03|62649-climate|rockinger-430|bbec-2a)$/.test(c.id));
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
@@ -88,6 +88,32 @@ try{
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
     if(process.env.QA_SHOTS&&w===390&&/(38508|4dr03|rockinger-430)$/.test(c.id))await figure.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'.png')});
+    if(w<900&&/-4dr0[23]$/.test(c.id)){
+     const zoom=figure.getByRole('button',{name:'Увеличить схему'});
+     await zoom.tap();
+     const dialog=p.getByRole('dialog',{name:'Увеличенная схема'});
+     const viewport=dialog.getByRole('region',{name:'Область прокрутки схемы'});
+     async function verifyVisibleFocus(){
+      await p.waitForFunction(()=>{
+       const port=document.querySelector('[aria-label="Область прокрутки схемы"]');
+       const markers=port?.querySelectorAll('[data-tech-zoom-target="true"]');
+       if(!port||markers?.length!==1)return false;
+       const box=port.getBoundingClientRect(),target=markers[0].getBoundingClientRect();
+       const x=box.left+port.clientLeft,y=box.top+port.clientTop;
+       return target.width>0&&target.height>0&&target.left>=x-1&&target.right<=x+port.clientWidth+1&&target.top>=y-1&&target.bottom<=y+port.clientHeight+1;
+      });
+      const label=c.id.endsWith('-4dr02')?'Зона разъёмов':'Рабочие фонари';
+      await viewport.locator('[data-tech-zoom-target="true"]').getByText(label,{exact:true}).waitFor();
+     }
+     await verifyVisibleFocus();
+     await p.setViewportSize(w>h?{width:320,height:568}:{width:568,height:320});
+     await verifyVisibleFocus();
+     await p.setViewportSize({width:w,height:h});
+     await verifyVisibleFocus();
+     await dialog.getByRole('button',{name:'Назад к схеме'}).tap();
+     await dialog.waitFor({state:'hidden'});
+     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    }
     if(c===selected[0]){
      const zoom=figure.getByRole('button',{name:'Увеличить схему'});
      await zoom.click();
