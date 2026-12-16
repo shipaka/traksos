@@ -1191,7 +1191,10 @@ function ServicesListPanel() {
   const point = s.place === 'incident' ? incidentPoint :
     s.place === 'gps' ? gps : preset ?? null;
   const list = useBaseLoad(() => get(`/api/services?${new URLSearchParams({ ...(point ? { lat: String(point.lat), lng: String(point.lng) } : {}), ...(s.need ? { need: s.need } : {}), ...(brand ? { brand } : {}) })}`), [point?.lat, point?.lng, s.need, brand]);
-  const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (s.myBrand ? 1 : 0);
+  // A saved brand preference is dormant until the current vehicle brand is known.
+  // In particular, denied/failed incident reads must not silently empty the catalogue.
+  const brandFilterActive = s.myBrand && !!brand;
+  const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (brandFilterActive ? 1 : 0);
   const all: any[] = list.data ?? [];
   const knownDistance = (c:any) => typeof c.distanceKm==='number' && Number.isFinite(c.distanceKm);
   const distanceRank=(c:any)=>knownDistance(c)?c.distanceKm:Number.MAX_SAFE_INTEGER;
@@ -1202,7 +1205,7 @@ function ServicesListPanel() {
     .filter((c) => !s.open || c.openNow)
     .filter((c) => s.cond.every((k) => (c.conditions ?? []).includes(k)))
     .filter((c) => s.accepts.every((k) => (c.accepts ?? []).includes(k)))
-    .filter((c) => !s.myBrand || c.knowsBrand)
+    .filter((c) => !brandFilterActive || c.knowsBrand === true)
     .sort((a, b) => s.sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0) || compareDistance(a,b)
       : s.sort === 'free' ? (a.load ?? Number.MAX_SAFE_INTEGER) - (b.load ?? Number.MAX_SAFE_INTEGER) || compareDistance(a,b)
       : compareDistance(a,b));

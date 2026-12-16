@@ -102,7 +102,7 @@ export function IvecoBodyOrientation({id}:{id:string}){
   const cabZone=board.endsWith('foot')?'foot':board.endsWith('roof')?'roof':board.endsWith('dash')?'dash':null;
   return <svg viewBox="0 0 480 319" role="img" aria-labelledby={labelId}
     data-iveco-orientation={board} style={{width:'100%',height:'auto',display:'block'}}>
-    <title id={labelId}>{model} · {labels[board]}</title>
+    <title id={labelId}>{`${model} · ${labels[board]}`}</title>
     <rect x="2" y="2" width="476" height="315" rx="18" fill="#f3f8fc" stroke={line} strokeWidth="2"/>
     <text x="23" y="34" fill={ink} {...text}>{model}</text>
     <text x="393" y="34" {...hint}>TRAKSOS</text>

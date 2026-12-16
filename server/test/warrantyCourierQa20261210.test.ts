@@ -12,10 +12,14 @@ test('courier normalizes digits before limiting length',()=>{
   assert.equal(normalizeHandoffCode(' 12-34-56 '),'123456');
   assert.equal(normalizeHandoffCode('1234567'),'123456');
 });
-test('inspection timestamp is only a record update, not official inspection date',()=>{
+test('inspection distinguishes journal evidence, record update and official inspection date',()=>{
   assert.match(inspectionRecordedTime({status:'completed',updated_at:'2026-12-10T02:12:34Z'},v=>v),/Последнее обновление записи/);
   assert.equal(inspectionRecordedTime({status:'sent_to_partner',updated_at:'2026-12-10T02:12:34Z'},v=>v),'');
-  assert.equal(inspectionRecordedTime({status:'completed'},v=>v),'');
+  assert.match(inspectionRecordedTime({status:'completed'},v=>v),/нет подтверждённого времени/);
+  const event=inspectionRecordedTime({status:'rejected',result_at:'2026-12-10T02:12:34Z',updated_at:'2026-12-11T02:12:34Z'},v=>v);
+  assert.match(event,/Первое событие текущего результата в журнале TrakSOS: 2026-12-10T02:12:34Z/);
+  assert.match(event,/не дата выдачи диагностической карты/);
+  assert.doesNotMatch(event,/2026-12-11/);
 });
 test('warranty approval requires matching claim owner, current decision and zero charge',()=>{
   const claim={id:'c',orderId:'o',clientId:'u',status:'decision_recorded',decision:'repair_by_alternative'};

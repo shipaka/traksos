@@ -142,7 +142,13 @@ try{
       if(path!=='/api/shop/orders')throw Error('Unexpected POST '+path);
       window.__ciOrders.push(payload);
       if(window.__ciFailPost)throw Error('CI: network response lost');
-      return {id:'created-order',status:'new'};
+      const id='00000000-0000-4000-8000-000000000022';
+      if(window.__ciMalformedPost)return {id,status:'new'};
+      // Match the real orderView acknowledgement, never just HTTP success.
+      return {id,status:'new',delivery:payload.delivery,payment:payload.payment,
+        orderId:payload.delivery==='master'?payload.orderId:null,
+        vehicleId:payload.vehicleId,garageTrailerId:payload.garageTrailerId,
+        items:payload.items.map(({productId,qty})=>({productId,qty,name:'Деталь Б',price:12000}))};
     };
   },{idA,idB});
   await page.evaluate(()=>import('/__ci_shop_private.mjs'));
@@ -195,12 +201,22 @@ try{
   await page.getByRole('button',{
     name:'Я проверил историю — разрешить новую отправку',
   }).click();
-  await page.evaluate(()=>{window.__ciFailPost=false;});
+  await page.evaluate(()=>{window.__ciFailPost=false;window.__ciMalformedPost=true;});
+  await submit.click();
+  await page.getByText(/Сначала проверьте историю покупок/).waitFor();
+  assert.equal(await submit.isDisabled(),true,'incomplete acknowledgement must not re-enable checkout');
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),2,'incomplete acknowledgement must not retry');
+  assert.notEqual(await page.evaluate(()=>location.hash),'#/shop');
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('traksos.cart.user.B'))),{[idB]:1});
+  await page.getByRole('button',{
+    name:'Я проверил историю — разрешить новую отправку',
+  }).click();
+  await page.evaluate(()=>{window.__ciMalformedPost=false;});
   await submit.click();
   await page.waitForFunction(()=>location.hash==='#/shop');
-  assert.equal(await page.evaluate(()=>window.__ciOrders.length),2);
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),3);
   assert.deepEqual(await page.evaluate(()=>window.__ciOrders.map(o=>o.items[0].productId)),
-    [idB,idB]);
+    [idB,idB,idB]);
   await page.evaluate(()=>{
     window.__ciScreen='history';
     window.dispatchEvent(new Event('ci-screen-change'));
@@ -273,7 +289,7 @@ try{
   await page.getByRole('button',{name:'Повторить проверку прицепа'}).click();
   await page.getByText('Schmitz S.CS 2021',{exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:/История покупок/}).getAttribute('href'),'#/shop/history/trailer-trailer-ci');
-  assert.equal(await page.evaluate(()=>window.__ciOrders.length),2,'no new order on a closed shop route');
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),3,'no new order on a closed shop route');
   assert.deepEqual(pageErrors,[],'Unhandled React errors in cart/history');
   console.log('PASS: real ShopCart/ShopHistory React, account A→B, stale selection, failed POST no auto-repeat');
 }catch(error){

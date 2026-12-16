@@ -49,12 +49,18 @@ async function run(role,width,height){
   for(const [key,label] of stages){
     stage=key;
     await page.goto(base+'/#/courier/jobs/'+id);
+    const freshRead=page.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/courier/jobs/'+id&&r.ok());
     await page.reload();
+    assert.equal((await (await freshRead).json()).status,key,'fresh fixture read must match the requested stage');
     await pane.getByRole('heading',{name:'Доставка №48',exact:true}).waitFor();
     const current=track.locator('[aria-current=step]');
-    await current.waitFor();
+    await current.getByText(label,{exact:true}).waitFor();
     assert.equal(await current.count(),1);
-    assert.equal(await pane.getByText('Не удалось забрать отправление',{exact:true}).count(),key==='assigned'?1:0);
+    const pickupIssue=pane.getByText('Не удалось забрать отправление',{exact:true});
+    // Rendering the current stage can precede completion of the fresh-read UI guard.
+    // Wait for the real action to appear; never substitute a fixed sleep or skip the assertion.
+    if(key==='assigned')await pickupIssue.waitFor({state:'visible'});
+    assert.equal(await pickupIssue.count(),key==='assigned'?1:0);
     assert.equal((await current.locator('small').innerText()).trim(),label);
     const rows=track.locator(':scope > li');
     assert.equal(await rows.count(),key==='cancelled'?1:6);
