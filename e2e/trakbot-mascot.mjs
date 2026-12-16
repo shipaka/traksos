@@ -133,7 +133,7 @@ const {chromium}=await import('playwright');
 if(existsSync(chromium.executablePath())){
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
-  const bundle=await build({stdin:{sourcefile:'motion-fixture.tsx',resolveDir:process.cwd(),
+  const bundle=await build({stdin:{sourcefile:'motion-fixture.tsx',loader:'tsx',resolveDir:process.cwd(),
    contents:`import React from 'react';import{createRoot}from'react-dom/client';
     import{TrakBotGuideMascot}from'./web/src/trakbotGuideMascot.tsx';
     import{applyTrakBotStill}from'./web/src/trakbotMotion.ts';
