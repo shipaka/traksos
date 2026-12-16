@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {editorialDetails} from '../src/domain/sharedDtcEditorial.ts';
-import {techBaseRepairSections} from '../../web/src/screens/techBaseRepairDetail.tsx';
+import {techBaseRepairSections} from '../../web/src/screens/techBaseRepairSections.ts';
 const sample={scope:'BM930, exact ECU unconfirmed',meaning:'Open circuit',location:'Left rear',checks:'Isolate and inspect harness',measurements:null,wiring:null,illustrations:null};
 const details=editorialDetails({sourceLocator:'Internal row 4340',ru:sample,en:sample});
 const reader=(src:string)=>src.split('\n').slice(0,7).join('\n');
