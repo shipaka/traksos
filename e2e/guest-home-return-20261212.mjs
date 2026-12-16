@@ -19,7 +19,7 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
     try{return await r.fulfill({path,contentType:mime[extname(path)]});}catch{return r.fulfill({status:404,body:'Not found'});}
   }
   if(a==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:revision}});
-  if(a==='/api/offers/current/privacy')return r.fulfill({json:null});
+  if(a==='/api/offers/current/privacy')return r.fulfill({status:200,contentType:'application/json',body:'null'});
   return r.fulfill({json:{}});
  });
  const visibleFocus=async l=>{

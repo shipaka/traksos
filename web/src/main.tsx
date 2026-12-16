@@ -1,3 +1,4 @@
+import {applyTrakBotStill,readTrakBotStill} from './trakbotMotion.ts';
 import { publicOperatorContacts } from './publicOperatorContacts.ts';
 import './publicOperatorContacts.css';
 import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
@@ -22,6 +23,8 @@ import './insuranceInlineValidation20261123.css';
 import './mobileBrowser.css';
 import './androidApproved20261119.css';
 import './trakbotDock.css';
+import './trakbotGuideMascot.css';
+import './trakbotMascot.css';
 import './techbase.css';
 import './screens/techFigureZoom.css';
 import './trainingPractice.css';
@@ -122,6 +125,10 @@ import { ScenarioLesson } from './screens/scenarioEncyclopedia.tsx';
 import { TrakBotChat, TechCodes } from './screens/trakbot.tsx';
 import { DriverAir } from './screens/driverAir.tsx';
 import { TrakBotDock } from './trakbotDock.tsx';
+import { useNotificationInboxSummary } from './useNotificationInboxSummary.ts';
+import { firstRoleTourRequiredHere, isFirstRoleTourCustomer } from './screens/firstRoleTour.ts';
+import { TrakBotGuideMascot } from './trakbotGuideMascot.tsx';
+import { TrakBotParts } from './screens/trakbotParts.tsx';
 import { requestTrakBotOpen } from './trakbotEvents.ts';
 import { TrakAppPhone } from './trakAppPhone.tsx';
 import { APPROVED_VISUALS } from './approvedVisuals.ts';
@@ -130,7 +137,7 @@ import { Training } from './screens/training.tsx';
 import { TrainingPractice } from './screens/roleTrainingPractice.tsx';
 import { ContextHelp } from './screens/contextHelp.tsx';
 import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
-import { RoleTour, requestRoleTour } from './screens/roleTour.tsx';
+import { FirstRoleTour, FirstRoleTourSettings, RoleTour, requestRoleTour, useRoleTourMenuVisible, useRoleTourPending } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
 import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
 import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
@@ -138,7 +145,7 @@ import { Privacy } from './screens/privacy.tsx';
 import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
 import { AdminTestCenter } from './screens/adminTestCenter.tsx';
-import { SupportList, SupportNew, SupportThread, Notifications, useUnread } from './screens/support.tsx';
+import { SupportList, SupportNew, SupportThread, Notifications } from './screens/support.tsx';
 import { classifyDiagnosticOrigin, diagnosticOriginQuery, type DiagnosticOrigin } from './screens/supportDiagnosticOrigin.ts';
 import { InsurerCabinet, InsurerChats } from './screens/insurer.tsx';
 import { CourierDesk, CourierDelivery } from './screens/courier.tsx';
@@ -224,6 +231,16 @@ function App() {
   const reportOriginRef=useRef<ReportOriginMemory|null>(null);
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
+  // The inbox high-water mark survives route-keyed Shell recreation, never an auth epoch.
+  const inbox = useNotificationInboxSummary(me?.id ?? null, route[0]==='notifications');
+  useLayoutEffect(()=>{
+    const sync=()=>applyTrakBotStill(readTrakBotStill(me?.id));
+    sync();
+    const onStorage=(evt:StorageEvent)=>{if(evt.key===null||evt.key==='traksos.trakbotStill:'+me?.id)sync();};
+    window.addEventListener('storage',onStorage);
+    return ()=>window.removeEventListener('storage',onStorage);
+  },[me?.id]);
+  const firstTourPending=useRoleTourPending(me?.id);
   const [ready, setReady] = useState(false);
   const [profileUnverified, setProfileUnverified] = useState(false);
   const [revisionRetry, setRevisionRetry] = useState(0);
@@ -602,7 +619,7 @@ function App() {
     case 'warranty': screen = <WarrantyClaimPage key={me.id+':'+(b??'')} id={b??''}/>; break;
     case 'orders': screen = isCustomer ? <Orders as="client" clientTab={b==='history'?'hist':b==='masters'?'my':b==='blacklist'?'black':'now'} calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
     case 'garage': screen = isCustomer ? <Garage focusVehicleId={b} /> : <main><div className="empty">Нет доступа к гаражу</div></main>; break;
-    case 'profile': screen = <Profile />; break;
+    case 'profile': screen = <Profile tourSettings={<FirstRoleTourSettings />} />; break;
     case 'mini-diagnostic': screen = <MiniCabinet key={me.id+':'+(b??'')} initialVehicleId={b??''} />; break;
     case 'menu': screen = <main className="tr-mobile-menu-route" />; break;
     case 'invite': screen = <Invite />; break;
@@ -651,7 +668,7 @@ function App() {
     case 'help': screen = b === 'case' && route[2] ? <ScenarioLesson id={route[2]} /> : <Help />; break;
     case 'economics': screen = <EconomicsPage />; break;
     case 'learn': screen = <PlatformIntro />; break;
-    case 'trakbot': screen = <TrakBotChat />; break;
+    case 'trakbot': screen = <TrakBotChat inbox={inbox} />; break;
     case 'air': screen = <DriverAir />; break;
     case 'techbase': screen = (b === 'master'
       ? me.roles.some(r => ['master','service','admin','moderator'].includes(r))
@@ -671,7 +688,11 @@ function App() {
       : (isCustomer||isPerformer||isService) ? <ShopNoticeOrder key={me.id+':'+b} orderId={b??''}/>
       : <UnavailableRole label="Заказ магазина недоступен текущему кабинету"/>; break;
     case 'shop': screen = ((effMode === 'client' && isCustomer) || (effMode === 'performer' && isPerformer) || (effMode === 'service' && isService))
-      ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> : <Shop />)
+      ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> : <>
+        {effMode==='client'&&isCustomer&&!b&&!new URLSearchParams(location.hash.split('?')[1]??'').has('article')&&
+          <TrakBotParts key={me.id+':'+getSessionEpoch()+':shop'} surface="shop"/>}
+        <Shop />
+      </>)
       : <main><div className="empty">Магазин доступен в клиентском кабинете или кабинете исполнителя.</div></main>; break;
     case 'privacy': screen = <Privacy />; break;
     case 'qr': screen = <QrJoin code={b} />; break;
@@ -689,7 +710,7 @@ function App() {
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
       <PerformerGpsProvider routeSection={a}>
       <ScreenErrorBoundary key={(a==='new' && isCustomer ? standaloneMasterFormFamily(b??'electric',location.hash) : null) ?? route.join('/')}>
-        <Shell mode={effMode} selectedMode={allowedMode} me={me} reportOriginRef={reportOriginRef}>{screen}</Shell>
+        <Shell mode={effMode} selectedMode={allowedMode} me={me} inbox={inbox} reportOriginRef={reportOriginRef}>{effMode==='client'&&isFirstRoleTourCustomer(me.roles)&&firstRoleTourRequiredHere(firstTourPending,a)?<main><FirstRoleTour /></main>:screen}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>
@@ -698,7 +719,7 @@ function App() {
   );
 }
 
-function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mode; selectedMode: Mode; me: Me | null; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
+function Shell({ mode, selectedMode, me, children, reportOriginRef, inbox={count:0,delivered:false} }: { mode: Mode; selectedMode: Mode; me: Me | null; inbox?:{count:number;delivered:boolean}; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
   const route = useRoute();
   const platformStaffLink=usePlatformStaffLink(me && 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? me.id : null);
   const fleetStaffLink = useFleetStaffLink(me && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true && me.roles.some(r=>r==='client'||r==='driver') ? me.id : null);
@@ -716,6 +737,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     sync();
     return () => media.removeEventListener('change', sync);
   }, []);
+  const showRoleTourMenu = useRoleTourMenuVisible(me?.id);
   const isAuthEntry = !me && ['login', 'register', 'join', 'reset', 'activate'].includes(route[0] ?? '');
   const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore' && !(route.length === 2 && route[1] === 'tech');
   // One coherent public menu. The full catalogue, fees and learning remain
@@ -1026,7 +1048,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                 : <a href="#/as/moderator" aria-label="Модератор" aria-current={mode === 'moderator' ? 'page' : undefined}>Модер.</a>}
             </nav>}
           {me && <a href="#/help" className="bell" aria-label="Справка">?</a>}
-          {me && <Bell />}
+          {me && <Bell n={inbox.count} />}
           {me && <AccountMenuDetails key={here}>
             <summary aria-label="Открыть меню кабинета"><span className="account-menu-desktop-glyph" aria-hidden="true">☰</span><span className="account-menu-desktop-label">Меню</span><span className="account-menu-mobile-glyph" aria-hidden="true"><NavGlyph glyph="◉" /></span></summary>
             <nav aria-label="Все разделы кабинета" className={native.isApp?undefined:"web-cabinet-menu"}>
@@ -1035,7 +1057,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                 ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
               ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
                 <span className="account-menu-heading">{label}</span>
-                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
+                {label==='Помощь'&&showRoleTourMenu&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                 {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
               </Fragment>):webCabinetMenuGroups(menuGroups,mode==='admin').map(group=><details key={group.key}
                 name="traksos-web-cabinet-menu" className="web-cabinet-menu-group" data-group={group.key}
@@ -1051,7 +1073,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                   <span>{group.label}</span><span className="web-cabinet-menu-arrow" aria-hidden="true">⌄</span>
                 </summary>
                 <div className="web-cabinet-menu-links">
-                  {group.key==='guidance'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
+                  {group.key==='guidance'&&showRoleTourMenu&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                   {group.links.map(([href,text])=><a key={href} href={shellHref(href)} aria-current={here===href?'page':undefined}>{text}</a>)}
                 </div>
               </details>)}
@@ -1149,12 +1171,12 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {approvedInnerRoute && <ApprovedInnerRail mode={browserInnerRole} route={route}/>} 
           {inspectionHasInlineHelper&&<div className="inspection-inline-helper-row">
             <button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" aria-haspopup="dialog"
-              onClick={e=>requestTrakBotOpen(e.currentTarget)}>
-              <img src="/trakbot-approved-hello.webp" width={34} height={34} alt="" /><span>TrakBot</span>
+              onClick={e=>requestTrakBotOpen(e.currentTarget)} aria-description={inbox.count?`Непрочитанных уведомлений: ${inbox.count}`:undefined}>
+              <TrakBotGuideMascot pose="idle" size="small" ambient/><span>TrakBot</span>{inbox.count>0&&<b className="trakbot-inline-unread" aria-hidden="true">{inbox.count>99?'99+':inbox.count}</b>}
             </button>
           </div>}
           {me && route[0] === 'menu'
-            ? <MobileRoleMenu mode={mode} clientRole={browserInnerRole==='driver'?'driver':browserInnerRole==='owner'?'owner':'client'} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} />
+            ? <MobileRoleMenu mode={mode} clientRole={browserInnerRole==='driver'?'driver':browserInnerRole==='owner'?'owner':'client'} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} trakBotUnread={inbox.count} />
             : children}
           {/* Website legal/footer blocks belong to the browser, not beneath
               the signed-in Android app's persistent bottom menu. The same
@@ -1179,7 +1201,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} showLauncher={!performerHasInlineHelper&&!inspectionHasInlineHelper} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} inbox={inbox} showLauncher={!performerHasInlineHelper&&!inspectionHasInlineHelper} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );
@@ -1274,8 +1296,7 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
   );
 }
 
-function Bell() {
-  const n = useUnread();
+function Bell({n}:{n:number}) {
   return (
     <a href="#/notifications" className="bell" aria-label={n ? `Уведомления: ${n} новых` : 'Уведомления'}>
       <NavGlyph glyph="bell" />{n > 0 && <span className="badge">{n > 99 ? '99+' : n}</span>}

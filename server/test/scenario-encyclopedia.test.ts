@@ -185,9 +185,11 @@ test('STO civil-date training separates calendar day from confirmed time and avo
     const item=allowedScenario(role,'sto-booking-civil-day');
     assert.ok(item);
     assert.equal(item.steps.length,3);
+    assert.match(JSON.stringify(item.steps[1]),/00:00–23:59/);
     const correct=item.steps.map(s=>s.choices.find(c=>c.recommended)?.feedback??'').join(' ');
     assert.match(correct,/дата записи сохраняется при смене часового пояса/);
     assert.match(correct,/без точного часа не означает запись на определённое время/);
+    assert.match(correct,/невозможное время не отправляется/);
     assert.match(correct,/не меняем запись или оплату автоматически/);
     assert.equal(item.link,'/help');
   }

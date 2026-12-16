@@ -4,7 +4,8 @@
  * Treat model output as explanation, never a verified factory repair procedure.
  */
 import type { VehicleContext } from './trakbot.ts';
-import { requestGeneratedText, type TrakBotProviderSettings } from './trakbotProvider.ts';
+import { decodeTrakBotClarifier } from '../domain/trakbotAiRouting.ts';
+import { providerReady, requestGeneratedText, type TrakBotProviderSettings } from './trakbotProvider.ts';
 
 export interface GroundingRecord {
   code: string;
@@ -55,22 +56,20 @@ export function canUseGroundedAi(consent: boolean, rows: GroundingRecord[], code
 }
 
 export async function groundedAiAnswer(
-  message: string,
-  prior: string[],
-  context: VehicleContext,
+  _message: string,
+  _prior: string[],
+  _context: VehicleContext,
   rows: GroundingRecord[],
   settings: TrakBotProviderSettings,
 ): Promise<string | null> {
-  if (!settings.enabled || !settings.apiKey || !settings.model) return null;
+  if (!providerReady(settings)) return null;
   const grounding = rows.map((r) => ({
     code: r.code, meaning: r.title_ru || r.title_en,
     description: r.detail_ru || r.detail_en,
     review: r.review_state, provenance: dtcProvenance(r),
   }));
   const input = [
-    'Контекст ТС (со слов пользователя): ' + stripIdentifiers([context.make, context.model, context.year, context.ecu].filter(Boolean).join(', ')),
-    'Предыдущие вопросы: ' + prior.slice(0, 4).reverse().map(stripIdentifiers).join(' | '),
-    'Новый вопрос: ' + stripIdentifiers(message),
+    'Объясни ниже приведённые справочные записи обычными словами, не определяй точный диагноз.',
     'Справочные записи с указанным уровнем проверки (не диагноз!): ' + JSON.stringify(grounding),
   ].join('\n');
   const answer = await requestGeneratedText(RULES, input, 550, 12_000, settings);
@@ -107,4 +106,9 @@ export async function neutralAiAnswer(
   if (!answer || answer.length > 1_200 ||
       /оплат|подписк|купите|скидк|мы гарантируем|точная диагностика/i.test(answer)) return null;
   return answer;
+}
+
+export async function clarifyWithAiHints(hints: readonly string[], settings:TrakBotProviderSettings):Promise<string|null>{
+  const answer=await requestGeneratedText('Выбери один тип уточнения. Ответи ровно одним словом: part, vehicle, component или symptom. Ничего не утверждай и не выдумывай.', JSON.stringify(hints), 32, 4000, settings);
+  return decodeTrakBotClarifier(answer);
 }

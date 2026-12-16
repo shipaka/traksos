@@ -167,7 +167,7 @@ try {
       if(width===1440&&entry.name==='owner'){
         const bot=page.locator('.desktop-content > .tr-inner-rail .tr-inner-bot-card');
         await bot.waitFor({state:'visible'});
-        await bot.locator('.trakbot-mascot-original').waitFor({state:'visible'});
+        await bot.locator('.trakbot-mascot-truck.trakbot-guide-frame').waitFor({state:'visible'});
         if(await bot.getAttribute('href')!=='#/trakbot')
           throw Error('Owner inner TrakBot does not open the real private chat');
         if(await page.locator('.app:not(.guest-app)> .trakbot-dock-launcher').count()!==0)
