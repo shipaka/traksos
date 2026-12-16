@@ -285,7 +285,11 @@ export class ShopCatalogService {
       params.push(category);
       filters.push(`category=$${params.length}`);
     }
-    const {terms,requiredCategory}=shopSearchPlan(query);
+    const {terms,requiredCategory,nameTerms,anyNameTerms,categories,requiresClarification}=shopSearchPlan(query);
+    if(requiresClarification)return { enabled:true, items:[], total:0, page:0, limit:24 };
+    if(categories){params.push(categories);filters.push(`category=any($${params.length}::text[])`);}
+    for(const word of nameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))>0`);}
+    if(anyNameTerms){params.push(anyNameTerms);filters.push(`exists (select 1 from unnest($${params.length}::text[]) as stem where position(stem in lower(name))>0)`);}
     if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
     for (const term of terms) {
       params.push(term);

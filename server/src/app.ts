@@ -669,7 +669,7 @@ export function createApp(d: Deps) {
     if(ent.kind!=='article'&&ent.kind!=='part-name')return lookupResult('clarify','Уточните название или артикул.');
     const tech=confirmedTechBaseParts(techBaseForRoles(c.user.roles,'driver'),plan,body.year);
     const reference=ent.kind==='article'?await partCatalog.reviewedExactArticle(ent.article):
-      (await partCatalog.search(ent.label,'all')).items;
+      (await partCatalog.search(ent.searchQuery??ent.label,'all')).items;
     const items=combineTrakBotPartReferences(tech,reference,ent.kind==='article'?ent.article:undefined);
     if(!items.length)return lookupResult('not_found',
       'В доступных справочниках ничего не нашли. Проверьте маркировку, модель и год. Наличие не проверено.');

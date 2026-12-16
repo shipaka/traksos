@@ -162,9 +162,10 @@ export async function syncOfflineParts(): Promise<SyncSummary> {
 }
 
 export async function searchOfflineParts(query: string, category = 'all', limit = 24): Promise<OfflinePart[]> {
+  const {terms,requiredCategory,nameTerms,anyNameTerms,categories,requiresClarification}=shopSearchPlan(query);
+  if(requiresClarification)return [];
   let db: IDBDatabase;
   try { db = await open(); } catch { return []; }
-  const {terms,requiredCategory}=shopSearchPlan(query);
   try {
     return await new Promise((resolve, reject) => {
       const found: OfflinePart[] = [];
@@ -177,6 +178,9 @@ export async function searchOfflineParts(query: string, category = 'all', limit 
         const searchable = [part.name, part.article, part.brand, part.aliases]
           .filter(Boolean).join(' ').toLocaleLowerCase('ru-RU');
         if ((category === 'all' || part.category === category) && (!requiredCategory || part.category === requiredCategory) &&
+            (!categories || categories.includes(part.category)) &&
+            (!nameTerms || nameTerms.every(word=>part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
+            (!anyNameTerms || anyNameTerms.some(word=>part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
             terms.every((term) => searchable.includes(term.toLocaleLowerCase('ru-RU')))) found.push(part);
         cursor.continue();
       };

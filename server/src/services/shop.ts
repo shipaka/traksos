@@ -242,8 +242,12 @@ export class ShopService {
     }
     // Words can appear in any order across the part name, article, brand and synonyms.
     // Deliberately bound each term: no user supplied SQL wildcards or expressions.
-    const {terms,requiredCategory}=shopSearchPlan(q);
+    const {terms,requiredCategory,nameTerms,anyNameTerms,categories,requiresClarification}=shopSearchPlan(q);
+    if(requiresClarification)return { items: [], total: 0, page: safePage, limit: take };
+    if(categories){params.push(categories);filters.push(`category=any($${params.length}::text[])`);}
+    for(const word of nameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))>0`);}
     if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
+    if(anyNameTerms){params.push(anyNameTerms);filters.push(`exists (select 1 from unnest($${params.length}::text[]) as stem where position(stem in lower(name))>0)`);}
     for (const term of terms) {
       params.push(term);
       const p = '$' + params.length;

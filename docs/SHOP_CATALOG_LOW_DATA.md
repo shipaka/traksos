@@ -84,3 +84,21 @@ TEST-WABCO;DEMO-002;Тестовый датчик ABS;trailer_ebs;датчик �
 - The supplier SKU mapping and actual Autokontinent sync still require documented API access, terms and credentials. Never expose them in the mobile bundle.
 - Add safe offline search indexes for million-row catalogs instead of scanning IDB cursors; current IDB cursor scan bounds memory but is intended for modest initial catalogs.
 - Test older Android APK compatibility, poor mobile connections, migrations on existing databases, photo placeholders and every click before release.
+
+### Разговорные названия деталей
+
+Словарь не подтверждает применимость, наличие или замену. В первоначальную
+группу входят «перекидка», «энергач», «лягушка» (стоп-сигнал или задний ход),
+«трещотка» (тормозной рычаг или инструмент) и «пневмоподушка» (кабина
+или подвеска). Без уточнения неоднозначный запрос не выводит товары.
+В магазине тип можно выбрать прямо под поиском, ТракБот задаёт короткий вопрос.
+Известные уточнения (например, сторона) остаются условиями поиска; имя и
+категория кандидата должны соответствовать детали, а не только её синониму.
+
+Кандидаты на отдельную проверку, не включённые как равнозначные:
+«помпа» (система охлаждения или другая), «сапун» (двигатель, коробка, мост),
+«осушитель» (пневмосистема, кондиционер, картридж или узел),
+«ленивец» (подъёмная или пассивная ось, не всегда ведущая), «седло» (узел
+или детали ремонта), «гусянка» и «кочерга» (не привязываем без контекста).
+Проверять живые названия отдельно от применимости и не превращать словарь
+в связи «аналог/замена».

@@ -1,4 +1,4 @@
-import { isTrailerTransferCable, TRAILER_TRANSFER_CABLE_LABEL } from './shopSearchTerms.ts';
+import { isTrailerTransferCable, resolveTruckShopJargon, TRAILER_TRANSFER_CABLE_LABEL, type TruckShopJargonKey } from './shopSearchTerms.ts';
 // Parses a bounded shopper phrase. Results are search hints, never fitment or stock evidence.
 const MAX_QUERY = 240;
 const MAKES: Readonly<Record<string, readonly string[]>> = {
@@ -20,7 +20,7 @@ const NAMES = [
 ] as const;
 type Part = (typeof NAMES)[number];
 export type TrakBotPartIntent =
-  | { kind: 'part-name'; category: Part['id']|'trailer-transfer-cable'; label: string; make: string | null }
+  | { kind: 'part-name'; category: Part['id']|'trailer-transfer-cable'|TruckShopJargonKey; label: string; searchQuery?:string; make: string | null }
   | { kind: 'article'; article: string; make: string | null }
   | { kind: 'clarify'; field: 'part'|'vehicle'|'article'; message: string }
   | { kind: 'unrecognized' };
@@ -63,6 +63,14 @@ export function parseTrakBotPartIntent(raw: string): TrakBotPartIntent {
   const partMatches=NAMES.filter(n=>n.patterns.some(p=>words.some((_,i)=>
     i+p.length<=words.length && p.every((w,j)=>j===0?w===words[i]:oneEdit(w,words[i+j]))
   )));
+  const jargon=resolveTruckShopJargon(input);
+  if(jargon?.kind==='clarify')return clarify('part',jargon.message);
+  if(jargon?.kind==='match'){
+    if(transferCable||partMatches.length)return clarify('part','Какую из перечисленных деталей ищете?');
+    const brandWords=new Set(makes.flatMap(key=>MAKES[key]));
+    return {kind:'part-name',category:jargon.key,label:jargon.label,make,
+      searchQuery:[jargon.canonicalQuery,...jargon.rest.filter(w=>!brandWords.has(w))].join(' ')};
+  }
   if(transferCable&&partMatches.length===0)
     return {kind:'part-name',category:'trailer-transfer-cable',label:TRAILER_TRANSFER_CABLE_LABEL,make};
   if (partMatches.length>1||transferCable) return clarify('part','Какую из перечисленных деталей ищете?');

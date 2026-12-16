@@ -44,6 +44,16 @@ try {
    await p.getByText('VIN не отправляется как название детали.',{exact:false}).waitFor();
    await find.fill('перекидка');
    await p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')==='перекидка');
+   await find.fill('лягушка');
+   const choices=p.getByRole('region',{name:'Уточнение названия детали'});
+   await choices.getByText(/Какая «лягушка» нужна: на стоп-сигнал, на задний ход/).waitFor();
+   await Promise.all([
+     p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')==='лягушка заднего хода'),
+     choices.getByRole('button',{name:'Выключатель заднего хода'}).click(),
+   ]);
+   assert.equal(await choices.count(),0);
+   assert.ok(await find.evaluate(el=>document.activeElement===el));
+   assert.ok(!reads.includes('лягушка'),'ambiguous bare term must not query the catalog');
    await p.getByRole('button',{name:'Давай найдём'}).click();
    await p.getByText('Из выбранной машины: КамАЗ 54901 2022.',{exact:false}).waitFor();
    await p.getByRole('textbox',{name:'Название детали или артикул'}).fill('перекидка');

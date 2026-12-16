@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
-import { shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
+import { resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
 import { TrakBotParts,type PartVehicleContext } from './trakbotParts.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
@@ -199,10 +199,14 @@ export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}
     }:undefined;
   const assistant=showPartsAssistant&&!params.has('article')&&
     <TrakBotParts key={JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle])} surface="shop" vehicle={garagePartVehicle}/>;
+  const searchField=useRef<HTMLInputElement>(null);
   const [term, setTerm] = useState(article);
   const [debouncedTerm, setDebouncedTerm] = useState(article);
   const vinTyped=shopSearchContainsVin(term);
-  const safeSearch=!vinTyped&&!shopSearchContainsVin(debouncedTerm);
+  const jargon=resolveTruckShopJargon(term);
+  const clarification=jargon?.kind==='clarify'?jargon:null;
+  const safeSearch=!vinTyped&&!shopSearchContainsVin(debouncedTerm)&&!clarification&&resolveTruckShopJargon(debouncedTerm)?.kind!=='clarify';
+  const chooseJargon=(query:string)=>{setTerm(query);setDebouncedTerm(query);setPage(0);searchField.current?.focus({preventScroll:true});};
   useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
   const [page, setPage] = useState(0);
   const [offlineVersion, setOfflineVersion] = useState(0);
@@ -246,7 +250,7 @@ export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}
   );
   const kits = d.products.filter((p: any) => p.isKit);
   const groups = (d.categoryGroups ?? []) as { id: string; title: string; categories: string[] }[];
-  const items: any[] = search.data?.items ?? [];
+  const items: any[] = (safeSearch?search.data?.items:[]) ?? [];
   return (
     <main className="track-shop-home">
       <div className="track-shop-hero"><span className="track-shop-eyebrow">TRAKSOS · ЗАПЧАСТИ ДЛЯ ГРУЗОВИКОВ</span><h1>Найдём нужную деталь</h1><p>Удобный поиск по названию и артикулу, наличие, аналоги и история покупок.</p><span className="track-shop-gear" aria-hidden="true"/></div>
@@ -258,10 +262,15 @@ export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}
           🛒{count > 0 && <span className="badge">{count}</span>}
         </button>
       </div>
-      <input className="field" type="search" aria-label="Поиск запчастей по названию или артикулу"
+      <input ref={searchField} className="field" type="search" aria-label="Поиск запчастей по названию или артикулу"
         placeholder="Название, артикул или производитель" value={term} onChange={(e) => setTerm(e.target.value)} />
       {vinTyped?<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>:
       <span className="note">Ищите по названию и номеру детали. Например, «перекидка». Можно выбрать категорию без артикула.</span>}
+      {clarification&&!vinTyped&&<section className="card stack" aria-label="Уточнение названия детали">
+        <p role="status">{clarification.message}</p>
+        <div className="row" style={{flexWrap:'wrap'}}>{clarification.choices.map(choice=>
+          <button key={choice.query} type="button" className="btn ghost small" onClick={()=>chooseJargon(choice.query)}>{choice.label}</button>)}</div>
+      </section>}
       {assistant}
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
@@ -310,7 +319,7 @@ export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}
           </details>
         ))}
       </div>
-      {!search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
+      {!safeSearch?null:!search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">
           <span className="note">Нет связи с каталогом. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
           {(local.data ?? []).map((p) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -341,7 +350,7 @@ export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}
           ))}
         </div>
       )}
-      {(references.data?.items?.length ?? 0) > 0 && <div className="stack">
+      {safeSearch && (references.data?.items?.length ?? 0) > 0 && <div className="stack">
         <b>Ещё детали из справочника</b>
         <span className="note">Найдены по номеру или названию, но цена и наличие пока не подтверждены. Эти позиции нельзя заказать без проверки поставщика.</span>
         {references.data.items.map((p: any) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -350,7 +359,7 @@ export function Shop({showPartsAssistant=false}:{showPartsAssistant?:boolean}={}
           <span className="pill" style={{ alignSelf: 'flex-start' }}>Стоимость уточняется</span>
         </div>)}
       </div>}
-      {search.data && search.data.total > search.data.limit && (
+      {safeSearch && search.data && search.data.total > search.data.limit && (
         <div className="between">
           <button className="btn ghost small" disabled={page === 0} onClick={() => setPage((n) => Math.max(0, n - 1))}>Назад</button>
           <span className="note">Страница {page + 1} из {Math.ceil(search.data.total / search.data.limit)}</span>
