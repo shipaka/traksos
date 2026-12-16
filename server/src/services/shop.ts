@@ -1,6 +1,7 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
 import type { Db } from '../db/index.ts';
+import {shopSearchFilters} from '../domain/shopSearchFilters.ts';
 import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -241,16 +242,7 @@ export class ShopService {
     }
     // Words can appear in any order across the part name, article, brand and synonyms.
     // Deliberately bound each term: no user supplied SQL wildcards or expressions.
-    const terms = q.trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 8);
-    for (const term of terms) {
-      params.push(term);
-      const p = '$' + params.length;
-      filters.push(`(position(lower(${p}) in lower(name))>0
-        or position(lower(${p}) in lower(coalesce(article,'')))>0
-        or position(lower(${p}) in lower(coalesce(brand,'')))>0
-        or position(lower(${p}) in lower(coalesce(search_terms,'')))>0
-        or position(lower(${p}) in lower(coalesce(spec,'')))>0)`);
-    }
+    filters.push(...shopSearchFilters(q, params, true));
     const where = filters.join(' and ');
     const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
     const rows = await this.db.query(`select ${this.cols} from shop_products where ${where}
