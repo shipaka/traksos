@@ -4,6 +4,7 @@ import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '.
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
+import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
@@ -248,21 +249,17 @@ export function Shop() {
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
-            const products = await syncOfflineParts();
-            const references = await syncOfflineReferences();
-            return { products, references };
+            setOfflineNote('');
+            return syncShopOfflineIndexes(syncOfflineParts, syncOfflineReferences);
           }, null);
-          if (result) {
+          if (result !== undefined) {
+            // Even a failed later page can leave earlier durable pages available.
             setOfflineVersion((n) => n + 1);
-            const { products, references } = result;
-            setOfflineNote(products.unchanged && references.unchanged
-              ? 'Локальный каталог уже актуален'
-              : `Товары: обновлено ${products.added}, справочные номера: ${references.added}; удалено устаревших: ${products.removed + references.removed}.`
-                + (!products.complete || !references.complete ? ' Нажмите ещё раз для продолжения.' : ''));
+            setOfflineNote(result);
           }
         }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
       </div>
-      {offlineNote && <span className="note">{offlineNote}</span>}
+      {offlineNote && <span className="note" role="status">{offlineNote}</span>}
       {kits.map((p: any) => (
         <div key={p.id} className="card hi">
           <span className="label" style={{ color: 'var(--accent)' }}>Набор</span>
