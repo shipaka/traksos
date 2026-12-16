@@ -5,6 +5,7 @@ import type { Notifier } from './notify.ts';
 import type { OrdersService } from './orders.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { maskPhones } from '../util.ts';
+import { feedbackSent } from './feedbackPrompt.ts';
 import { createSupportTechnicalReport } from './supportTechnicalReport.ts';
 
 export const TOPICS = ['Мастер не приехал', 'Не согласен с суммой', 'Проблема с оплатой', 'Отказ от оплаты', 'Вернуть деньги', 'Жалоба на исполнителя', 'Жалоба на клиента', 'Не работает приложение', 'Проблема с доставкой', 'Другое'];
@@ -81,7 +82,7 @@ export class SupportService {
       (ids,notice)=>this.notifier.deliverStored(ids,{type:'support',ticketId:notice.data.ticketId},notice));
   }
 
-  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number; deliveryId?: string }) {
+  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number; deliveryId?: string; suggestionKey?: string }) {
     const text = p.text.trim();
     if (text.length < 3) throw bad('empty', 'Опишите, что случилось');
     // The stored body and notification preview share one redacted version.
@@ -154,6 +155,24 @@ export class SupportService {
       uniqueTicket = { id: result.id, number: result.number };
     }
     const t = uniqueTicket ?? await this.db.tx(async q => {
+      if (p.suggestionKey) {
+        const created = await q.one<{ id: string; number: number }>(
+          `insert into support_tickets(user_id,topic,sla_deadline_at,suggestion_key)
+            values ($1,$2,$3,$4) on conflict (user_id,suggestion_key)
+            where suggestion_key is not null do nothing returning id,number`,
+          [user.id, p.topic, new Date(this.now().getTime() + 3_600_000), p.suggestionKey]);
+        if (!created) {
+          const prior = await q.one<{id:string; number:number; body:string}>(
+            `select t.id,t.number,m.body from support_tickets t join support_messages m on m.ticket_id=t.id
+              where t.user_id=$1 and t.suggestion_key=$2 order by m.id limit 1`, [user.id, p.suggestionKey]);
+          if (!prior || prior.body !== safeText) throw conflict('suggestion_changed', 'Текст предложения изменился');
+          return { id: prior.id, number: prior.number, replay: true };
+        }
+        await q.query('insert into support_messages(ticket_id, sender_id, body) values ($1,$2,$3)',
+          [created.id, user.id, safeText]);
+        await feedbackSent(q, user.id, this.now());
+        return created;
+      }
       const created = await q.one<{ id: string; number: number }>(
         `insert into support_tickets(user_id, order_id, topic, sla_deadline_at)
            values ($1,$2,$3,$4) returning id, number`,
@@ -162,6 +181,7 @@ export class SupportService {
         [created!.id, user.id, safeText]);
       return created!;
     });
+    if ('replay' in t) return this.thread(user, t.id);
     if (p.orderId) {
       await this.orders.event(this.db, p.orderId, user.id, 'support_called', { ticket: t!.number, topic: p.topic });
       await this.orders.systemMessage(p.orderId, `Подключили поддержку (обращение №${t!.number}). Первый ответ специалиста — в течение часа.`);

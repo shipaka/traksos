@@ -56,6 +56,7 @@ import { AdminCaseCenter } from './services/adminCaseCenter.ts';
 import { AdminRegistry, normalizeRegistryTags } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
 import { DeveloperReportDelivery } from './services/developerReportDelivery.ts';
+import { claimFeedbackPrompt } from './services/feedbackPrompt.ts';
 import { SupportService, TOPICS } from './services/support.ts';
 import { registerSupportDiagnosticRoutes } from './http/supportDiagnosticRoutes.ts';
 import { StatsService } from './services/stats.ts';
@@ -735,6 +736,17 @@ export function createApp(d: Deps) {
       return support.openTechnicalReport(c.user,c.body);
     });
   }
+  r.post('/api/support/feedback-visit', true, (c: AuthedCtx) => {
+    if (c.user.status !== 'active' || c.user.roles.some(role => role === 'admin' || role === 'moderator'))
+      return { show: false };
+    return claimFeedbackPrompt(d.db, c.user.id, now());
+  });
+  r.post('/api/support/suggestions', true, (c: AuthedCtx) => {
+    const { text, reportKey } = parse(z.object({
+      text: z.string().trim().min(3).max(2000), reportKey: z.string().uuid()
+    }).strict(), c.body);
+    return support.open(c.user, { topic: 'Предложение по TrakSOS', text, suggestionKey: reportKey });
+  });
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
