@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,ok} from './helpers.ts';
 import {FleetMaintenanceDates} from '../src/services/fleetMaintenanceDates.ts';
-import {setFleetReminderDays,storeFleetReminderBatch} from '../src/services/fleetMaintenanceReminders.ts';
+import {setFleetReminderDays,storeFleetReminderBatch,createFleetMaintenanceReminderTick} from '../src/services/fleetMaintenanceReminders.ts';
 
 test('explicit preferences, concurrent dedup, latest revision and opt-out govern durable inbox', {timeout:60000},async()=>{
   const t=await setup();
@@ -58,5 +58,39 @@ test('bounded batch, transfer and revoked actor never publish stale reminders', 
     assert.equal((await storeFleetReminderBatch(t.db,b.id)).stored,0);
     await dates.record(b.id,car.id,'maintenance',day.today);
     assert.equal((await storeFleetReminderBatch(t.db,b.id)).stored,1);
+  }finally{await t.close();}
+});
+
+test('periodic inbox tick rotates opted-in owners, bounds work and does not duplicate reminders',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996663821'),b=await t.login('+79996663822'),c=await t.login('+79996663823');
+    const dates=new FleetMaintenanceDates(t.db);
+    const day=await t.db.one<{today:string}>(`select ((now() at time zone 'Europe/Moscow')::date)::text as today`);
+    assert.ok(day);
+    for(const owner of [a,b,c]){
+      const car=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF'},owner.token));
+      await dates.record(owner.id,car.id,'maintenance',day.today);
+      await dates.record(owner.id,car.id,'inspection',day.today);
+    }
+    await setFleetReminderDays(t.db,a.id,[0]);
+    await setFleetReminderDays(t.db,b.id,[0]);
+    await setFleetReminderDays(t.db,c.id,[]);
+    const tick=createFleetMaintenanceReminderTick(t.db,1,1);
+    const parallel=await Promise.all([tick(),tick()]);
+    assert.equal(parallel.filter(r=>r.skipped).length,1);
+    assert.equal(parallel.reduce((sum,r)=>sum+r.stored,0),1);
+    assert.equal((await tick()).stored,1,'next owner gets a turn');
+    assert.equal((await tick()).owners,0,'cursor wraps');
+    assert.equal((await tick()).stored,1);
+    assert.equal((await tick()).stored,1);
+    await tick();
+    assert.equal((await tick()).stored,0,'no duplicate for first owner');
+    assert.equal((await tick()).stored,0,'no duplicate for second owner');
+    const rows=await t.db.query<{user_id:string;body:string}>("select user_id,body from notifications where kind='fleet_maintenance_due'");
+    assert.equal(rows.length,4);
+    for(const owner of [a,b])assert.equal(rows.filter(n=>n.user_id===owner.id).length,2);
+    assert.equal(rows.filter(n=>n.user_id===c.id).length,0);
+    assert.ok(rows.every(n=>n.body.includes('DAF XF')));
   }finally{await t.close();}
 });
