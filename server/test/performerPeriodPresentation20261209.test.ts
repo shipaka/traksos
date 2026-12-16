@@ -28,3 +28,24 @@ test('order page preserves explicit unallocated and rejects wrong scope or curso
  assert.throws(()=>decodeOrderPage(page,q+'&afterOrderId='+id));
  assert.throws(()=>decodeOrderPage({...page,untilDate:'2026-12-02'},q));
 });
+
+test('ledger receipt rejects contradictory exact sums and counts',()=>{
+ for(const patch of [{net:'9007199254740993112'},{otherEntries:'3'},{entries:'0'},
+   {other:'1',net:'9007199254740993114'}])
+   assert.throws(()=>decodePeriodResult({...report,movements:{...movements,...patch}},q));
+ const empty={...movements,earnings:'0',payouts:'0',net:'0',entries:'0'};
+ assert.doesNotThrow(()=>decodePeriodResult({...report,movements:empty},q));
+ assert.throws(()=>decodePeriodResult({...report,movements:{...empty,earnings:'1',payouts:'-1'}},q));
+ const other={...movements,other:'1',otherEntries:'1',net:'9007199254740993114'};
+ assert.doesNotThrow(()=>decodePeriodResult({...report,movements:other},q));
+});
+test('order page rejects contradictory group counts and empty groups',()=>{
+ const groups=Array.from({length:20},(_,i)=>({...movements,orderId:'00000000-0000-0000-0000-'+String(i+1).padStart(12,'0')}));
+ const page={...report,totalOrderGroups:'21',groups,unallocated:null,nextAfterOrderId:groups[19].orderId};
+ assert.doesNotThrow(()=>decodeOrderPage(page,q));
+ assert.throws(()=>decodeOrderPage({...page,totalOrderGroups:'20'},q));
+ assert.throws(()=>decodeOrderPage({...page,totalOrderGroups:'19',nextAfterOrderId:null},q));
+ const empty={...movements,earnings:'0',payouts:'0',net:'0',entries:'0'};
+ assert.throws(()=>decodeOrderPage({...page,groups:[{...empty,orderId:groups[0].orderId}],nextAfterOrderId:null},q));
+ assert.throws(()=>decodeOrderPage({...page,unallocated:{...empty,orderId:null}},q));
+});
