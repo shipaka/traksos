@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {api,ApiError} from '../api.ts';
-import {dateLabel,mskToday,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview,revisionChanged} from './fleetMaintenancePresentation20261209.ts';
+import {dateLabel,mskToday,maintenanceDueLabel,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview,revisionChanged} from './fleetMaintenancePresentation20261209.ts';
 import {Field,useMe} from '../ui.tsx';
 import {decodeMaintenanceDates,decodeReminderDays,maintenanceDateEdit,maintenanceKinds,maintenanceDateMin,maintenanceDateMax,
   type MaintenanceDate,type MaintenanceKind} from './fleetMaintenanceView.ts';
@@ -67,7 +67,7 @@ const names:Record<MaintenanceKind,string>={maintenance:'Следующее ТО
 
 type DateDraft={value:string;baseId:string|null;baseDate:string|null};
 const shortNames:Record<MaintenanceKind,string>={maintenance:'ТО',inspection:'техосмотра'};
-function DateEditor({kind,current,draft,setDraft,onSave}:{kind:MaintenanceKind;current?:MaintenanceDate;draft?:DateDraft;setDraft:(v:DateDraft|undefined)=>void;onSave:(body:unknown)=>void}){
+function DateEditor({kind,current,draft,setDraft,onSave,today}:{kind:MaintenanceKind;today:string;current?:MaintenanceDate;draft?:DateDraft;setDraft:(v:DateDraft|undefined)=>void;onSave:(body:unknown)=>void}){
   const [error,setError]=useState('');
   const input=draft?.value??current?.dueOn??'';
   const unchanged=input===(current?.dueOn??'');
@@ -86,7 +86,7 @@ function DateEditor({kind,current,draft,setDraft,onSave}:{kind:MaintenanceKind;c
         const value=e.target.value;setError('');
         setDraft(value===(current?.dueOn??'')?undefined:{value,baseId:draft?draft.baseId:current?.id??null,baseDate:draft?draft.baseDate:current?.dueOn??null});
       }}/></Field>
-    <span className="note" id={hintId}>Текущий срок на сервере: {dateLabel(current?.dueOn)}. {current?.dueOn&&current.dueOn<mskToday()?'Указанный срок прошёл (МСК). ':current?.dueOn===mskToday()?'Срок сегодня (МСК). ':''}Допустимые даты: 01.01.1900–24.12.9999. Пустое поле — срок не указан.</span>
+    <span className="note" id={hintId}>Текущий срок на сервере: {dateLabel(current?.dueOn)}. {maintenanceDueLabel(current?.dueOn,today)} {current?.dueOn&&current.source==='owner_confirmed'?'Источник: подтверждено владельцем. ':''}Допустимые даты: 01.01.1900–24.12.9999. Пустое поле — срок не указан.</span>
     {invalid&&<span className="err" role="alert">Укажите дату в допустимом диапазоне.</span>}
     {needsRebase&&<div className="banner warn" role="status">Основание черновика: {dateLabel(draft.baseDate)}. Сейчас на сервере: {dateLabel(current?.dueOn)}. Ваш черновик: {dateLabel(input||null)}.
       <button type="button" className="btn ghost small" onClick={()=>setDraft({...draft,baseId:current?.id??null,baseDate:current?.dueOn??null})}>Применить черновик к новой версии</button>
@@ -107,6 +107,15 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
   // Only dirty input is retained across the protected re-read. No stale server
   // snapshot survives it, and nothing is automatically replayed.
   const [draft,setDraft]=useState<Partial<Record<MaintenanceKind,DateDraft>>>({});
+  const [,setLastVisibleDay]=useState(()=>mskToday());
+  const today=mskToday();
+  useEffect(()=>{
+    // Refresh local presentation when returning to the panel, without polling or another API read.
+    const refresh=()=>{if(!document.hidden)setLastVisibleDay(mskToday());};
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[]);
   const heading=useRef<HTMLElement>(null),restoreFocus=useRef(false);
   useEffect(()=>{if(!state.busy&&restoreFocus.current){restoreFocus.current=false;heading.current?.focus();}},[state.busy]);
   const read=()=>{restoreFocus.current=true;state.reload();};
@@ -130,7 +139,7 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
     {state.data&&!state.busy&&<button type="button" className="btn ghost small" onClick={read}>Обновить сроки машины</button>}
     {state.busy?<span role="status">Обновление данных…</span>:state.data?maintenanceKinds.map(kind=>{
       const current=state.data!.find(row=>row.kind===kind);
-      return <DateEditor key={kind+':'+(current?.id??'none')} kind={kind} current={current}
+      return <DateEditor key={kind+':'+(current?.id??'none')} kind={kind} current={current} today={today}
         draft={draft[kind]}
         setDraft={value=>setDraft(old=>{const next={...old};if(value===undefined)delete next[kind];else next[kind]=value;return next;})}
         onSave={save}/>;

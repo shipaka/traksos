@@ -253,7 +253,7 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
               <p>Новые доставки появятся здесь после назначения диспетчером. Нет выдуманных маршрутов без назначенной доставки.</p></section>)}
       {current&&section==='home'&&directions(current.deliveryAddress)&&
         <div className="courier-main-actions">
-          <AddressNavigation address={current.deliveryAddress} className="courier-navigation"/>
+          <AddressNavigation key={current.id} address={current.deliveryAddress} className="courier-navigation"/>
         </div>}
     </>}
   </main>;
@@ -390,7 +390,7 @@ function CourierDeliveryForJob({id}:{id:string}){
         <p>Выберите причину. Откроется черновик обращения в поддержку по этой доставке. Пока отправление у склада, не отмечайте, что забрали его.</p>
         <div className="row">{COURIER_PICKUP_REASONS.map(reason=><a key={reason.id} className="btn ghost small" href={courierPickupHelpHref(job.id,reason.id)}>{reason.label}</a>)}</div>
       </details>}
-      {nav&&<AddressNavigation address={job.deliveryAddress} className="courier-navigation"/>}
+      {nav&&<AddressNavigation key={job.id} address={job.deliveryAddress} className="courier-navigation"/>}
       {job.status==='received'&&<section className="courier-trip courier-waiting">
         <strong>Вручение подтверждено покупателем</strong>
         <p>Доставка закрыта. Подтверждение сохранено в истории заказа.</p>

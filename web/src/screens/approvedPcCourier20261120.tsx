@@ -162,7 +162,7 @@ function ApprovedPcCourierAccount(){
           {current?<><Progress stage={current.status}/>
             <div className="courier-pc-trip-actions">
               {checking?<span>Проверяем доставку…</span>:<a ref={tripAction} className="courier-pc-cta" data-courier-choice onClick={e=>remember(e,'trip')} href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Продолжить доставку</a>}
-              {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
+              {nav&&<AddressNavigation key={current.id} address={address} className="courier-pc-secondary"/>}
             </div></>:<a className="courier-pc-cta" href="#/courier/jobs">Все мои доставки</a>}
         </section>
       </div>
@@ -190,7 +190,7 @@ function ApprovedPcCourierAccount(){
             <p><b>Адрес доставки</b><span>{address||'Не указан'}</span></p>
             <div className="courier-pc-actions">
               {checking?<span>Проверяем доставку…</span>:<a ref={panelAction} className="courier-pc-cta" data-courier-choice onClick={e=>remember(e,'panel')} href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Открыть доставку</a>}
-              {nav&&<AddressNavigation address={address} className="courier-pc-secondary"/>}
+              {nav&&<AddressNavigation key={current.id} address={address} className="courier-pc-secondary"/>}
             </div>
             <a className="courier-pc-support"
               href={jobs.data&&!checking&&!jobs.error?'#/support/new?delivery='+encodeURIComponent(current.id):'#/support'}>
