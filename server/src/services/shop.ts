@@ -74,7 +74,7 @@ export class ShopService {
   /** Витрина: выключен — только табличка «скоро» */
   async catalog(light = false) {
     const s = await this.settings.get('shop');
-    const base = { enabled: s.enabled, closedTitle: s.closedTitle, closedText: s.closedText, note: s.note, categories: SHOP_CATEGORIES, categoryGroups: SHOP_CATEGORY_GROUPS,
+    const base = { checkoutIdempotencyVersion: 1, enabled: s.enabled, closedTitle: s.closedTitle, closedText: s.closedText, note: s.note, categories: SHOP_CATEGORIES, categoryGroups: SHOP_CATEGORY_GROUPS,
       delivery: { pickup: s.pickup, pickupAddress: s.pickupAddress, delivery: s.delivery, deliveryPrice: s.deliveryPrice, deliveryNote: s.deliveryNote, withMaster: s.withMaster } };
     if (!s.enabled) return { ...base, products: [] };
     if (light) {
@@ -517,6 +517,19 @@ export class ShopService {
       }
       return this.orderView(row);
     });
+  }
+
+  /** Read-only recovery; missing receipt is not proof that no POST is in flight. */
+  async checkoutReceipt(user:AuthUser,key:string|undefined){
+    const requestKey=key?.trim();
+    if(!requestKey||!/^[A-Za-z0-9._:-]{8,100}$/.test(requestKey))
+      throw bad('bad_idempotency_key','Недопустимый ключ повторного заказа');
+    const row=await this.db.one<any>(
+      `select s.* from shop_orders s where s.client_id=$1 and ${SHOP_ORDER_READ_ACL}
+        and s.created_by=$2 and s.create_request_key=$3`,
+      [user.owner_id??user.id,user.id,requestKey]);
+    if(!row)throw notFound('Подтверждение заказа пока недоступно');
+    return {requestKey,order:this.orderView(row)};
   }
 
   private orderView(o: any) {
