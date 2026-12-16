@@ -38,7 +38,7 @@ function useOwnerResource<T>(path:string,decode:(value:unknown)=>T,matches:(body
       let next:T;
       try{next=decode(raw);}catch{setMessage((writeConfirmed?'Сервер ответил на сохранение, но результат не проверен. ':writeFailed?'Сохранение не подтверждено. ':'')+'Сервер вернул некорректные данные. Повторите чтение.');return;}
       setData(next);setReadAt(Date.now());
-      if(conflict)setMessage('Версия изменилась. Сравните текущий срок с черновиком перед новым сохранением.');
+      if(conflict)setMessage('Версия изменилась. Сравните текущие данные с черновиком перед новым сохранением.');
       else if(writeFailed)setMessage('Сохранение не подтверждено. Показаны текущие данные сервера; проверьте их перед повторной попыткой.');
       else if(writeConfirmed)setMessage(matches(body,receipt,next)?'Настройка сохранена и проверена.':'Ответ о сохранении не совпадает с текущими данными сервера. Проверьте черновик и актуальное значение.');
     }catch{

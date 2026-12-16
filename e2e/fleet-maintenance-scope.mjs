@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const stubs={
  '../api.ts':`export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
- export function api(method,path,body,options){return new Promise((resolve,reject)=>window.calls.push({method,path,body,signal:options.signal,resolve,reject}));}`,
+ export function api(method,path,body,options){return new Promise((resolve,reject)=>window.calls.push({method,path,body,signal:options.signal,resolve,reject,conflict:()=>reject(new ApiError(409,'stale_maintenance_reminder_days','conflict'))}));}`,
  '../ui.tsx':`import React,{createContext,useContext} from 'react';export const TestContext=createContext({me:null});export const useMe=()=>useContext(TestContext);export function Field({label,children}){return <label>{label}{children}</label>;}`
 };
 const bundle=await build({stdin:{sourcefile:'fleet-maintenance-entry.tsx',loader:'tsx',resolveDir:process.cwd(),contents:`
@@ -102,6 +102,19 @@ try{
  await settle('PUT',r,1,{leadDays:[14,0]});await wait('GET',r,5);
  await settle('GET',r,4,{leadDays:[14,0]});await reminder.waitFor();
  await page.getByText('Настройка сохранена и проверена.',{exact:true}).waitFor();
+ assert.equal(await saveSettings.isDisabled(),true);
+ // The server can detect another edit even without an intervening manual GET.
+ await reminder.fill('7');
+ await saveSettings.click();await wait('PUT',r,3);
+ assert.deepEqual(await page.evaluate(p=>window.calls.filter(c=>c.method==='PUT'&&c.path===p)[2].body,r),{leadDays:[7],expectedLeadDays:[14,0]});
+ await page.evaluate(p=>window.calls.filter(c=>c.method==='PUT'&&c.path===p)[2].conflict(),r);
+ await wait('GET',r,6);await settle('GET',r,5,{leadDays:[30,0]});await reminder.waitFor();
+ assert.equal(await reminder.inputValue(),'7');
+ await page.getByText('Версия изменилась.',{exact:false}).waitFor();
+ assert.equal(await saveSettings.isDisabled(),true);
+ await tick();assert.equal(await count('PUT',r),3,'Conflict must not auto-replay');
+ await page.getByRole('button',{name:'Отменить изменение'}).click();
+ assert.equal(await reminder.inputValue(),'30, 0');
  assert.equal(await saveSettings.isDisabled(),true);
  assert.deepEqual(errors,[]);
  console.log('PASS: maintenance scope, revision, uncertain write, no-op settings and auth fencing');
