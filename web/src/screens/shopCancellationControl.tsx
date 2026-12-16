@@ -1,7 +1,8 @@
 import { useEffect,useRef,useState } from 'react';
 import { get,getToken,post } from '../api.ts';
+import { confirmedShopCancellation,shopCancellationReadback,type CancellationReadback } from './shopCancellationReadback.ts';
 
-type Stage='idle'|'confirm'|'sending'|'unknown'|'reading'|'cancelled'|'review'|'retry';
+type Stage='idle'|'confirm'|'sending'|'reading'|CancellationReadback;
 export function ShopCancellationControl({orderId,capability,reload}:{
  orderId:string;capability:unknown;reload:()=>void;
 }){
@@ -16,25 +17,25 @@ export function ShopCancellationControl({orderId,capability,reload}:{
   const active=()=>current.current&&getToken()===token;
   locked.current=true;
   setStage(mutate?'sending':'reading');
-  const same=(o:any)=>o?.id===orderId&&typeof o.status==='string';
   try{
    if(mutate){
-    try{const o=await post(path+'/cancel');if(same(o)&&o.status==='cancelled'){if(active()){setStage('cancelled');reload();}return;}}
+    try{const o=await post(path+'/cancel');if(confirmedShopCancellation(o,orderId)){if(active()){setStage('cancelled');reload();}return;}}
     catch{ /* Outcome may already be committed; use a read, not another write. */ }
    }
    if(!active())return;
    const o=await get(path);
    if(!active())return;
-   if(!same(o)){setStage('unknown');return;}
-   if(o.status==='cancelled'){setStage('cancelled');reload();return;}
-   // Never automatically resubmit. An authoritative still-cancellable result
-   // allows the buyer to choose a fresh request and see the confirmation again.
-   setStage(o.cancelAction==='cancel'?'retry':'review');
-   if(o.cancelAction!=='cancel')reload();
+   const outcome=shopCancellationReadback(o,orderId);
+   setStage(outcome);
+   // Never automatically resubmit. Only a consistent, still-cancellable GET
+   // permits a fresh request and confirmation. Unknown reads stay blocked.
+   if(outcome==='cancelled'||outcome==='finished'||outcome==='unavailable'||outcome==='review')reload();
   }catch{if(active())setStage('unknown');}
   finally{locked.current=false;}
  }
  if(stage==='cancelled')return <p role="status">Заказ отменён. Если была оплата, возврат подтверждается отдельно.</p>;
+ if(stage==='finished')return <p role="status">Заказ уже получен. Отмена недоступна.</p>;
+ if(stage==='unavailable')return <p role="status">Самостоятельная отмена заказа недоступна.</p>;
  if(stage==='unknown'||stage==='reading')return <div className="stack">
   <p role="status">{stage==='reading'?'Проверяем состояние заказа…':'Не удалось подтвердить отмену. Сначала проверьте состояние заказа, не отправляйте запрос повторно.'}</p>
   <button type="button" className="btn ghost small" disabled={stage==='reading'} onClick={()=>void run(false)}>Проверить состояние заказа</button>
