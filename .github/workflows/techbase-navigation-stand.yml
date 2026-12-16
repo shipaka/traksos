@@ -21,6 +21,8 @@ on:
       - 'e2e/techbase-volvo-fh4-wiper-20261216.mjs'
       - 'e2e/techbase-volvo-fh4-climate-20261216.mjs'
       - 'e2e/techbase-volvo-fh4-doors-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-io-ip-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-comfort-20261216.mjs'
       - 'server/src/domain/techbaseVolvoFh4Wiper.ts'
       - 'web/src/screens/volvoFh4WiperSketch.tsx'
       - 'e2e/techbase-maz-5440s-lamps-20261216.mjs'
@@ -50,6 +52,11 @@ on:
       - 'web/src/screens/techMaterial*.tsx'
 permissions:
   contents: read
+# Cancel only the obsolete readback of this same PR and workflow.
+concurrency:
+  group: techbase-navigation-stand-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   exact-technical-navigation:
     runs-on: ubuntu-latest
@@ -93,6 +100,8 @@ jobs:
           node --import tsx e2e/techbase-volvo-fh4-wiper-20261216.mjs
           node --import tsx e2e/techbase-volvo-fh4-climate-20261216.mjs
           node --import tsx e2e/techbase-volvo-fh4-doors-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-io-ip-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-comfort-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-lamps-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-power-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-brake-indicators-20261216.mjs

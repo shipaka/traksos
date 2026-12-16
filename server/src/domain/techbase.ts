@@ -1,3 +1,5 @@
+import {VOLVO_FH4_CAB_IO,type VolvoFh4CabIoSketchKey} from './techbaseVolvoFh4CabIo.ts';
+import {VOLVO_FH4_COMFORT,type VolvoFh4ComfortSketchKey} from './techbaseVolvoFh4Comfort.ts';
 import {MAZ_5440_S_FRONT_SERVICE,type Maz5440SFrontServiceSketchKey} from './techbaseMaz5440SFrontService.ts';
 import {VOLVO_FH4_DOORS,type VolvoFh4DoorSketchKey} from './techbaseVolvoFh4Doors.ts';
 import {MAZ_5440_S_FIFTH_WHEEL,type Maz5440SFifthWheelSketchKey} from './techbaseMaz5440SFifthWheel.ts';
@@ -118,7 +120,7 @@ export type TechDocument = {
   // Only versions approved for distribution belong in the runtime catalog.
   illustratedMaterial?: {
     status: 'approved'; caption: string; path: [string, string, string];
-    placementSketch?: Maz5440SFrontServiceSketchKey|VolvoFh4DoorSketchKey|Maz5440SFifthWheelSketchKey|Maz5440SCabVisibilitySketchKey|Maz5440SAirSuspensionSketchKey|VolvoFh4ClimateSketchKey|Maz5440SBrakeIndicatorKey|Maz5440SLowerPowerKey|Maz5440SLampSketchKey|VolvoFh4WiperSketchKey|Maz5440SHvacDisplaySketchKey|Maz5440SHvacSketchKey|Maz5440SLowerCarrierKey|Maz5440SBrakeCabKey|Maz5440SConfigSketch|`renault-t-map-${RenaultTKey}`|'ford-fline-fuse-small'|'ford-fline-fuse-large'|`maz-v9-engine-${MazV9EngineSketchKey}`|`maz-v9-panel-${MazV9PanelKey}`|`ford-fmax-${'cab'|'chassis'|'roof'|'fms'|'trailer'}`|'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
+    placementSketch?: Maz5440SFrontServiceSketchKey|VolvoFh4ComfortSketchKey|VolvoFh4CabIoSketchKey|VolvoFh4DoorSketchKey|Maz5440SFifthWheelSketchKey|Maz5440SCabVisibilitySketchKey|Maz5440SAirSuspensionSketchKey|VolvoFh4ClimateSketchKey|Maz5440SBrakeIndicatorKey|Maz5440SLowerPowerKey|Maz5440SLampSketchKey|VolvoFh4WiperSketchKey|Maz5440SHvacDisplaySketchKey|Maz5440SHvacSketchKey|Maz5440SLowerCarrierKey|Maz5440SBrakeCabKey|Maz5440SConfigSketch|`renault-t-map-${RenaultTKey}`|'ford-fline-fuse-small'|'ford-fline-fuse-large'|`maz-v9-engine-${MazV9EngineSketchKey}`|`maz-v9-panel-${MazV9PanelKey}`|`ford-fmax-${'cab'|'chassis'|'roof'|'fms'|'trailer'}`|'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
       |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'|`actros-963-shift-node-${ActrosShiftNodeKey}`|`actros-963-y900-air-${ActrosY900AirKey}`|`actros-963-tcm-valve-branch-${ActrosTcmValveGroup|ActrosTcmSingleValveGroup}`|`actros-eapu-fn-${ActrosEapuFunctionKey}`|`actros-roll-control-${ActrosRollControlKey}`|`actros-esp-${ActrosEspKey}`|`actros-963-b3h-node-${ActrosRetarderNodeKey}`|`actros-963-rcm-dtc-${ActrosRetarderDtcMode}`|`actros-963-cpc-pedal-${ActrosCpcPedalMode}`
       |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-visibility-${ActrosCabVisibilityKey}`|`actros-control-dtc-${ActrosControlDtcKey}`|`actros-driving-signal-${ActrosDrivingSignalKey}`|`actros-cgw-network-dtc-${ActrosCgwNetworkDtcKey|ActrosCgwTargetDtcKey}`|`actros-asa-location-${ActrosAsaKey}`|`actros-adas-reference-${ActrosAdasKey}`|`actros-sca-front-dtc-${ActrosScaFrontDtcKey}`|`actros-cab-door-${ActrosDoorKey}`|`actros-door-dtc-${ActrosDoorDtcKey}`|`actros-clcs-part-${ActrosClcsPartKey}`|`actros-clcs-valve-dtc-${ActrosClcsValveDtcKey}`|`actros-tcm-dtc-${ActrosTcmDtcKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`|`actros-hvac-part-${ActrosHvacPartKey}`|`actros-hvac-dtc-${ActrosHvacDtcKey}`|`actros-hvac-remaining-${ActrosHvacRemainingKey}`|`actros-climate-node-${ActrosClimateLocationKey}`|`actros-climate-aux-${ActrosClimateAuxiliaryKey}`|`actros-iac-dtc-${ActrosIacDtcKey}`|`actros-water-heater-${ActrosWaterHeaterKey}`
       |`actros-body-${'cab-center'|'cab-roof'|'climate-panel'|'climate-evap'|'light-head'|'light-fog'|'light-rear'|'light-side'|'air-front'|'air-bellows'|'air-level'|'retarder'}`;
@@ -136,6 +138,8 @@ export type TechDocument = {
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
   ...VOLVO_FH4_CLIMATE,
+  ...VOLVO_FH4_COMFORT,
+  ...VOLVO_FH4_CAB_IO,
   ...VOLVO_FH4_DOORS,
   ...VOLVO_FH4_WIPER,
   ...MAZ_5440_S_LAMPS,

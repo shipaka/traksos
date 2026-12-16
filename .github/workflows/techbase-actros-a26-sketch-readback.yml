@@ -11,6 +11,11 @@ on:
       - 'web/src/screens/actros9634A26Sketch.tsx'
 permissions:
   contents: read
+# Cancel only the obsolete readback of this same PR and workflow.
+concurrency:
+  group: techbase-actros-a26-sketch-readback-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   exact-actros-a26-sketch:
     runs-on: ubuntu-latest
