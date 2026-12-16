@@ -488,7 +488,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit, inb
       <form className="compose" onSubmit={(event) => { event.preventDefault(); void send(); }}>
         <input className="field" maxLength={700} disabled={!historyLoaded || working} value={text} onChange={(e) => {setText(e.target.value);setAiConsent(false);}} placeholder="Например: Iveco, ошибка P0087..." aria-label="Сообщение TrakBot" />
         {speechAvailable && <button type="button" className="btn ghost small" aria-label={listening ? 'Остановить запись голоса' : 'Надиктовать вопрос'} title="Надиктовать вопрос — ответ придёт текстом" onClick={startDictation}>{listening ? 'Стоп' : '🎙'}</button>}
-        <button type="submit" className="btn small" disabled={!historyLoaded || working || olderLoading || !!pendingWrite || !text.trim()}>{working ? '...' : 'Отправить'}</button>
+        <button type="submit" className="trakbot-send" disabled={!historyLoaded || working || olderLoading || !!pendingWrite || !text.trim()}>{working ? '...' : 'Отправить'}</button>
       </form>
     </section>
     {!compact && <TrakBotReactionGallery />}
