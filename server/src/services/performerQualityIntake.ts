@@ -7,7 +7,7 @@ type SourceRef={kind:'dispute'|'warranty';id:string};
 type Source={performer_id:string|null;root_order_id:string;party:boolean;valid:boolean};
 async function requireStaff(q:Queryable,a:AuthUser){
   if(!uuid.test(a.id)||a.status!=='active'||!a.roles.some(r=>r==='admin'||r==='moderator'))throw forbidden();
-  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[a.id]))throw forbidden();
+  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[a.id]))throw forbidden();
 }
 
 /** Staff-only registration of a pending investigation, never a finding of fault.
