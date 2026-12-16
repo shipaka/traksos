@@ -32,6 +32,13 @@ async function openFromMenu(page,space){
  if(!await link.isVisible()){
    const menu=page.locator('header.top .account-menu>summary');
    if(await menu.locator('..').getAttribute('open')===null)await menu.click();
+   // The current web cabinet menu has collapsed groups. Open the group
+   // containing the actual authorized link before clicking it.
+   const target=page.locator('header.top .account-menu a[href="#/'+space+'-staff"]');
+   await target.waitFor({state:'attached'});
+   const group=target.locator('xpath=ancestor::details[@data-group][1]');
+   if(await group.count() && await group.getAttribute('open')===null)
+     await group.locator(':scope > summary').click();
  }
  await link.click();
  await page.waitForURL(base+'/#/'+space+'-staff');
