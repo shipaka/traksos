@@ -7,6 +7,7 @@ import { registerMiniSharing } from './miniSharing.ts';
 import { techBaseAudience, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
 import {readMiniTechBaseIllustration} from '../domain/miniSharedTechBaseIllustration.ts';
 import {resolveMiniSharedFault} from '../domain/miniSharedTechBase.ts';
+import {listMiniSharedOrientations} from '../domain/miniSharedTechBaseOrientations.ts';
 import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
@@ -17,6 +18,7 @@ const miniSharedTechBaseEnabled=()=>process.env.MINI_TECHBASE_SHARED_ENABLED==='
 const materialPilotEnabled=()=>process.env.MINI_TECHBASE_MATERIAL_PILOT_ENABLED==='true';
 const selectorFields=['make','model','ecu','code','version'] as const;
 const vehicleSelector=z.string().trim().min(1).max(64).regex(/^[\p{L}\p{N} ._-]+$/u);
+const miniOrientationSelector=z.object({make:vehicleSelector,model:vehicleSelector}).strict();
 const miniFaultSelector=z.object({make:vehicleSelector,model:vehicleSelector,ecu:z.string().regex(/^[a-z0-9]{1,12}$/i),
   code:z.string().regex(/^[a-z0-9]{4,12}$/i),version:z.string().regex(/^r[1-9]\d{0,5}$/)}).strict();
 const label=z.string().max(120).refine(v=>!/[\u0000-\u001f\u007f]/.test(v));
@@ -204,6 +206,13 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     const svg=await readMiniTechBaseIllustration(figure.placementSketch,material.version);
     if(!svg)throw notFound('Иллюстрация этой версии недоступна');
     return {accountId:sub.account_id,id:material.id,version:material.version,format:'svg-panels-v1',svg};
+  }));
+  r.get('/api/mini/techbase/orientations',false,async(c:Ctx)=>withTechBaseMaster(c,async(roles,sub)=>{
+    if(!miniSharedTechBaseEnabled())throw notFound('Поиск схем ещё недоступен');
+    if([...c.query.keys()].some(key=>key!=='make'&&key!=='model')||c.query.getAll('make').length!==1||c.query.getAll('model').length!==1)
+      throw bad('Укажите одну марку и модель');
+    const selector=parse(miniOrientationSelector,{make:c.query.get('make'),model:c.query.get('model')});
+    return {accountId:sub.account_id,...selector,items:await listMiniSharedOrientations(roles,selector)};
   }));
   r.get('/api/mini/techbase/fault',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
     if(!miniSharedTechBaseEnabled())throw notFound('Поиск подробностей ещё недоступен');

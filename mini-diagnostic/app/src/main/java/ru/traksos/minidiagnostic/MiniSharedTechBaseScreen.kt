@@ -34,11 +34,16 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
     var code by remember(initialCode){mutableStateOf(initialCode?.let(MiniSharedTechBaseMaterialRules::capturedCode).orEmpty())}
     var confirmed715 by remember{mutableStateOf(false)}
     var result by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
+    var orientations by remember{mutableStateOf<List<MiniSharedOrientation>?>(null)}
     var pending by remember{mutableStateOf(false)}
+    var orientationAction by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf("")}
     var generation by remember{mutableIntStateOf(0)}
     var job by remember{mutableStateOf<Job?>(null)}
-    fun invalidate(){generation++;job?.cancel();result=null;pending=false;error=""}
+    fun invalidate(clearChoices:Boolean=true){
+        generation++;job?.cancel();result=null;pending=false;error="";orientationAction=false
+        if(clearChoices)orientations=null
+    }
     val prefs=remember(context){context.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)}
     DisposableEffect(prefs){
         val listener=SharedPreferences.OnSharedPreferenceChangeListener{_,key->
@@ -62,7 +67,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),current)
             now=current
             online=access.online
-            if((result!=null||pending)&&!access.allowed)invalidate()
+            if((result!=null||pending||orientations!=null)&&!access.allowed)invalidate()
             delay(1000)
         }
     }
@@ -70,29 +75,36 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
         contentModifier=Modifier.testTag("traksos_mini_shared_reader").semantics{testTagsAsResourceId=true}
     ){
         Text(maker,style=MaterialTheme.typography.titleLarge)
-        OutlinedTextField(exactMake,{invalidate();exactMake=it.take(64)},label={Text("Марка из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        Text("Требуются точная модель из каталога, обозначение ЭБУ и исходный код. Без сети воспользуйтесь кратким офлайн-справочником.")
-        OutlinedTextField(model,{invalidate();model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_model"))
+        OutlinedTextField(exactMake,{invalidate();confirmed715=false;exactMake=it.take(64)},label={Text("Марка из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_make"))
+        Text("Для расшифровки кода укажите точную модель и обозначение ЭБУ. Без сети доступен краткий офлайн-справочник.")
+        OutlinedTextField(model,{invalidate();confirmed715=false;model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_model"))
         OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_ecu"))
         OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_code"))
         val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
         if(!online)Text("Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике.")
         else if(!active)Text("Для подробностей нужна действующая подписка мастера.")
-        fun load(read:()->MiniSharedTechBaseMaterial){
+        fun <T> load(clearChoices:Boolean,orientation:Boolean=false,read:()->T,accept:(T)->Unit){
             if(!miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
                 MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis())){
                 invalidate()
                 return
             }
-            invalidate();pending=true
+            invalidate(clearChoices);orientationAction=orientation;pending=true
             val ticket=generation
             job=scope.launch{
                 try{
                     val item=withContext(Dispatchers.IO){read()}
                     if(ticket==generation&&miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
-                        MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis()))result=item
+                        MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis()))accept(item)
                 }catch(e:CancellationException){throw e}
-                catch(e:Exception){if(ticket==generation)error=miniSharedFailureText((e as? MiniPrivateHistory.MiniHttpFailure)?.status)}
+                catch(e:Exception){if(ticket==generation){
+                    val status=(e as? MiniPrivateHistory.MiniHttpFailure)?.status
+                    error=when{
+                        orientation&&status==400->"Проверьте точную марку и модель."
+                        orientation&&status==404->"Схемы для этой версии сейчас недоступны."
+                        else->miniSharedFailureText(status)
+                    }
+                }}
                 finally{if(ticket==generation)pending=false}
             }
         }
@@ -103,10 +115,40 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 val vehicle=model.trim()
                 val block=ecu.trim()
                 val dtc=code.trim()
-                load{MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc)}
+                load(true,read={MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc)}){result=it}
             },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Загрузить из ТехБазы")}
-        if(maker.equals(MiniSharedPowerShiftNode.MAKE,ignoreCase=true)&&
-            selectedModel.startsWith("Actros",ignoreCase=true)){
+        val orientationMake=MiniSharedTechBaseMaterialRules.normalizeCatalogName(exactMake)
+        if(orientationMake=="iveco"||orientationMake=="renault"){
+            HorizontalDivider()
+            Text("Схемы без кода",style=MaterialTheme.typography.titleMedium)
+            Text(if(orientationMake=="iveco")"Укажите Eurocargo Euro VI или Stralis Euro VI точно как в ТехБазе."
+                else "Укажите T или T High точно как в ТехБазе.")
+            OutlinedButton(enabled=active&&!pending&&model.isNotBlank(),onClick={
+                val make=exactMake.trim();val vehicle=model.trim()
+                load(true,orientation=true,read={MiniPrivateHistory.sharedTechBaseOrientations(context,make,vehicle)}){orientations=it}
+            },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_orientation_list")){
+                Text("Найти схемы по модели")
+            }
+            if(pending&&orientationAction)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(error.isNotEmpty()&&orientationAction)Text(error,color=MaterialTheme.colorScheme.error)
+            orientations?.takeIf{active&&result==null}?.let{choices->
+                if(choices.isEmpty())Text("Для этой модели нет схем. Проверьте точное название и исполнение.")
+                else Text("Сверьте исполнение и маркировку узла перед использованием схемы.")
+                choices.groupBy{it.system}.forEach{(system,items)->
+                    Text(system,style=MaterialTheme.typography.titleSmall)
+                    items.forEach{choice->key(choice.id){
+                        OutlinedButton(enabled=!pending,onClick={
+                            val make=exactMake.trim();val vehicle=model.trim()
+                            load(false,orientation=true,read={MiniPrivateHistory.sharedTechBaseOrientation(context,make,vehicle,choice)}){result=it}
+                        },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_orientation_"+choice.id)){
+                            Text(choice.title)
+                        }
+                    }}
+                }
+            }
+        }
+        if(MiniSharedTechBaseMaterialRules.sameCatalogName(exactMake,MiniSharedPowerShiftNode.MAKE)&&
+            model.trim().startsWith("Actros",ignoreCase=true)){
             HorizontalDivider()
             Text("Узлы PowerShift 3 без кода",style=MaterialTheme.typography.titleMedium)
             Row(verticalAlignment=Alignment.CenterVertically){
@@ -114,13 +156,16 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 Text("Сверены Actros 963 (MP4) и коробка 715")
             }
             if(confirmed715)MiniSharedPowerShiftNode.entries.forEach{node->
-                OutlinedButton(enabled=active&&!pending,onClick={load{MiniPrivateHistory.sharedPowerShiftNode(context,node)}},
+                OutlinedButton(enabled=active&&!pending,onClick={load(true,read={MiniPrivateHistory.sharedPowerShiftNode(context,node)}){result=it}},
                     modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(node.label)}
             }
         }
-        if(pending)LinearProgressIndicator(Modifier.fillMaxWidth())
-        if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
+        if(pending&&!orientationAction)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(error.isNotEmpty()&&!orientationAction)Text(error,color=MaterialTheme.colorScheme.error)
         result?.takeIf{active}?.let{item->
+            if(orientations!=null)OutlinedButton(onClick={result=null;error=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text("К списку схем")
+            }
             Text(item.title,style=MaterialTheme.typography.titleLarge)
             Text("Версия "+item.version,style=MaterialTheme.typography.labelMedium)
             Text(item.warning)
