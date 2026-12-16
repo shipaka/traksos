@@ -362,7 +362,8 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     const labApp=createApp({db:t.db,sms:t.sms,push:t.push,payments:t.payments,now:t.clock.now});
     let dropped=0;
     labServer=createServer((req,res)=>{
-      if(req.headers['x-test-drop-response']==='1'&&req.method==='POST'&&req.url===base+'/sandbox-confirm'){
+      const committedRoute=req.url===base+'/sandbox-confirm'||req.url===laterBooking.base+'/sandbox-cancel';
+      if(req.headers['x-test-drop-response']==='1'&&req.method==='POST'&&committedRoute){
         // Discard only the successful response. app.handle reaches res.end
         // after the transaction resolves; errors must remain observable.
         const end=res.end.bind(res);
@@ -436,6 +437,11 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     const cancelSandbox={orderId:orderToCancel.orderId,reason:'Учебный выезд больше не требуется'};
     assert.equal((await secondApi('POST','/sandbox-cancel',master.token,cancelSandbox)).status,403);
     assert.equal((await secondApi('POST','/sandbox-cancel',owner.token,{...cancelSandbox,orderId:one.orderId})).status,404);
+    await assert.rejects(labApi('POST','/sandbox-cancel',owner.token,cancelSandbox,true,laterBooking.base),TypeError);
+    assert.equal(dropped,2);
+    // Recovery must return the original order as cancelled without another POST.
+    const recoveredCancellation=ok(await secondApi('GET','/sandbox-booking')).booking;
+    assert.deepEqual(recoveredCancellation,{orderId:orderToCancel.orderId,status:'cancelled',...laterWindow});
     const cancels=await Promise.all([secondApi('POST','/sandbox-cancel',owner.token,cancelSandbox),secondApi('POST','/sandbox-cancel',owner.token,cancelSandbox)]);
     assert.deepEqual(ok(cancels[0]),ok(cancels[1]));
     assert.equal((await secondApi('POST','/sandbox-cancel',owner.token,{...cancelSandbox,reason:'Другая причина'})).status,409);

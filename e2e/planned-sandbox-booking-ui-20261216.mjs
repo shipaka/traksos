@@ -21,7 +21,7 @@ window.__stand={
  post(path,body){
   calls.push({path,body});
   if(path.endsWith('/sandbox-checkout-draft'))return {kind:'planned_checkout_draft',reservationId:id,version:2,priceId,draftId,expiresAt:startsAt,bookingConfirmed:false,orderCreated:false};
-  if(path.endsWith('/sandbox-cancel')){if(body.orderId!==orderId)throw Error('wrong order');voided++;booking={...booking,status:'cancelled'};return {status:'cancelled'};}
+  if(path.endsWith('/sandbox-cancel')){if(body.orderId!==orderId)throw Error('wrong order');voided++;booking={...booking,status:'cancelled'};failedRead=false;throw Error('HTTP response lost after cancellation');}
   if(!path.endsWith('/sandbox-confirm')||body.draftId!==draftId)throw Error('wrong write');
   written++;
   booking={orderId,status:'scheduled',startsAt,endsAt};
@@ -65,9 +65,13 @@ try{
     assert.equal(await cancel.isEnabled(),false);
     await panel.getByLabel('Причина отмены').fill('Учебный выезд больше не нужен');
     await cancel.click();
+    await panel.getByRole('alert').getByText('Нет связи',{exact:true}).waitFor();
+    assert.equal(await cancel.count(),0);
+    await panel.getByRole('button',{name:'Проверить статус записи'}).click();
     await panel.getByRole('status').getByText(/Отменён/).waitFor();
     assert.equal(await cancel.count(),0);
-    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,1,3]);
+    assert.equal(await panel.getByRole('link',{name:'Открыть подтверждённую заявку'}).getAttribute('href'),'#/order/00000000-0000-4000-8000-000000000002');
+    assert.deepEqual(await p.evaluate(()=>[window.__stand.written,window.__stand.voided,window.__stand.reads]),[1,1,4]);
    }
    assert.deepEqual(errors,[]);
    console.log('PASS planned visit booking UI',width,height,sandbox?'sandbox':'not exposed');
