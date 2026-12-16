@@ -49,8 +49,19 @@ test('procurement attempts measure real milestones without mutating customer ord
   assert.equal(history.items.length,2);assert.equal(history.events.length,9);
   assert.equal((await t.api('GET',path,undefined,buyer.token)).status,403);
   assert.equal((await t.api('GET',prefix+'/suppliers/autokontinent/fulfilment',undefined,buyer.token)).status,403);
+  // A separate buyer cancellation and pending attempt do not lower supplier readiness.
+  const otherOrder=ok(await t.api('POST','/api/shop/orders',{items:[{productId:product.id,qty:1}],delivery:'pickup'},buyer.token));
+  const otherPath=prefix+'/orders/'+otherOrder.id+'/supplier-attempts';
+  const third=ok(await t.api('POST',otherPath,{...data,attemptId:randomUUID(),qty:1},admin.token));
+  ok(await event(third.id,'cancelled',10,{cancelReason:'buyer'}));
+  const fourth=ok(await t.api('POST',otherPath,{...data,attemptId:randomUUID(),qty:1},admin.token));
+  assert.ok(fourth.id);
+  const updated=await stats();
+  assert.equal(updated.total,4);assert.equal(updated.buyerCancelled,1);assert.equal(updated.pending,1);
+  assert.equal(updated.reliabilitySample,2);assert.equal(updated.readyRatePct,50);
+  assert.equal(updated.confirmationSamples,1);assert.equal(updated.transferSamples,1);
   const current=ok(await t.api('GET','/api/shop/orders/'+order.id,undefined,buyer.token));
   assert.equal(current.status,'new');assert.equal(current.total,order.total);
-  assert.equal((await t.db.one<{stock:number}>('select stock from shop_products where id=$1',[product.id]))?.stock,3);
+  assert.equal((await t.db.one<{stock:number}>('select stock from shop_products where id=$1',[product.id]))?.stock,2);
  }finally{await t.close();}
 });
