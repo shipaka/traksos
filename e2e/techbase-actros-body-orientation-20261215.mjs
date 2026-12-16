@@ -8,6 +8,13 @@ import {ACTROS_MP4_EXTERIOR_LIGHTING as light} from '../server/src/domain/techba
 import {ACTROS_MP4_HVAC as climate} from '../server/src/domain/techbaseActrosMp4Hvac.ts';
 import {ACTROS_MP4_B3H as retarder} from '../server/src/domain/techbaseActrosMp4B3h.ts';
 const cards=[...cab,...air,...light,...climate,...retarder].filter(c=>c.illustratedMaterial.placementSketch?.startsWith('actros-body-'));
+// #1765 explicitly released only these three cards from this suite for guests.
+// A26 and Knorr EAPU are covered by the separate guest-discovery suite.
+const publishedBody=new Map([
+ ['mercedes-actros-mp4-air-suspension-b19-front-pressure','actros-body-air-front'],
+ ['mercedes-actros-mp4-air-suspension-b20-b21-drive-pressure','actros-body-air-bellows'],
+ ['mercedes-actros-mp4-air-suspension-b24-b25-drive-height','actros-body-air-level'],
+]);
 
 const database=new URL(process.env.TEST_DATABASE_URL||'postgres://invalid/');
 assert.equal(process.env.NODE_ENV,'test');
@@ -22,6 +29,7 @@ try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
  const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,12);
+ for(const id of publishedBody.keys())assert.ok(ids.has(id),id+' covered');
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
  assert.equal(found.length,12);
  for(const c of found){
@@ -127,7 +135,17 @@ try{
     const figure=p.getByRole('figure');await figure.waitFor();
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     await figure.locator('svg[data-body-sketch="'+c.illustratedMaterial.placementSketch+'"]').waitFor();
-    assert.equal((await t.api('GET','/api/public/techbase/materials/'+c.id+'/r1')).status,404);
+    const publicPath='/api/public/techbase/materials/'+c.id;
+    const guest=await t.api('GET',publicPath+'/r1');
+    assert.equal(guest.status,publishedBody.has(c.id)?200:404,c.id+' explicit publication');
+    if(publishedBody.has(c.id)){
+      assert.equal(guest.body.id,c.id);
+      assert.equal(guest.body.version,'r1');
+      assert.equal(guest.body.placementSketch,publishedBody.get(c.id));
+      for(const field of ['illustratedMaterial','materialParameters','source','url','audience'])
+        assert.equal(guest.body[field],undefined,c.id+' public field '+field);
+      assert.equal((await t.api('GET',publicPath+'/r2')).status,404);
+    }
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.equal(await p.locator('main article a[href^=http]').count(),0);
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());
