@@ -506,6 +506,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(MiniMobileTab.HOME) }
     var diagnosticArea by rememberSaveable { mutableStateOf(MiniDiagnosticArea.GENERAL) }
     var vehicleAlias by rememberSaveable { mutableStateOf("") }
+    val lastVehicleStore=remember(context){MiniLastVehicleStore(context)}
+    var lastVehicle by remember{mutableStateOf<MiniLastVehicle?>(null)}
+    var lastVehicleSaving by remember{mutableStateOf(false)}
+    var lastVehicleMessage by remember{mutableStateOf("")}
+    LaunchedEffect(lastVehicleStore){lastVehicle=withContext(Dispatchers.IO){lastVehicleStore.read()}}
     var faultRevision by remember { mutableIntStateOf(0) }
     var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
@@ -1208,14 +1213,44 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        MiniVehicleTiles(kind,!busy){option->
+        lastVehicle?.let{previous->
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                    Text("Последний выбор",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+                    Text(previous.maker+" · "+previous.model+(if(previous.localAlias.isNotBlank())" · "+previous.localAlias else ""))
+                    Text("Проверьте, что сейчас подключена та же машина.",style=MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        OutlinedButton(onClick={
+                            kind=previous.kind;system=TruckSystem.UNKNOWN
+                            if(kind==VehicleKind.TRUCK){
+                                makerName=previous.maker;family=previous.model;vehicleAlias=previous.localAlias
+                                trailerMakerName=null;trailerModel=null
+                            }else{
+                                trailerMakerName=previous.maker;trailerModel=previous.model
+                                makerName=null;family=null;vehicleAlias=""
+                            }
+                        },enabled=!busy&&!lastVehicleSaving,modifier=Modifier.weight(1f)){Text("Выбрать")}
+                        TextButton(onClick={
+                            lastVehicleSaving=true
+                            journalScope.launch{try{
+                                val ok=withContext(Dispatchers.IO){lastVehicleStore.clear()}
+                                if(ok){lastVehicle=null;lastVehicleMessage=""}
+                                else lastVehicleMessage="Не удалось забыть последнюю машину."
+                            }finally{lastVehicleSaving=false}}
+                        },enabled=!busy&&!lastVehicleSaving){Text("Забыть")}
+                    }
+                }
+            }
+        }
+        if(lastVehicleMessage.isNotEmpty())Text(lastVehicleMessage,style=MaterialTheme.typography.bodySmall)
+        MiniVehicleTiles(kind,!busy&&!lastVehicleSaving){option->
             if(kind!=option){kind=option;makerName=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
         }
         if (kind == VehicleKind.TRUCK) {
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                     Text("1. Марка грузовика",fontWeight=FontWeight.Bold)
-                    OutlinedButton(onClick={makerMenu=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    OutlinedButton(onClick={makerMenu=true},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text(maker?.maker ?: "Выбрать марку")
                     }
                     if(makerMenu)MiniSelectionDialog("Марка грузовика",TruckCatalog.candidates,maker,{it.maker},
@@ -1225,7 +1260,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         },onClose={makerMenu=false})
                     Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
                     if(maker?.maker=="КамАЗ")Text("Моделей: "+KamazModelReference.models.size+" · поколения отдельно. В поиске введите номер модели.",style=MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick={familyMenu=true},enabled=!busy&&maker!=null,
+                    OutlinedButton(onClick={familyMenu=true},enabled=!busy&&!lastVehicleSaving&&maker!=null,
                         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text(family ?: if(maker==null)"Сначала выберите марку" else "Выбрать семейство")
                     }
@@ -1238,19 +1273,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
             }
-            OutlinedTextField(vehicleAlias,{if(it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(vehicleAlias,{if(!lastVehicleSaving && it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
             Text("Список систем справочный. Совместимость с ЭБУ пока не подтверждена.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                     Text("Марка прицепа / полуприцепа",fontWeight=FontWeight.Bold)
-                    OutlinedButton(onClick={trailerMakerMenu=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                    OutlinedButton(onClick={trailerMakerMenu=true},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth()){
                         Text(trailerMaker?.maker ?: "Выбрать марку")
                     }
                     if(trailerMakerMenu)MiniSelectionDialog("Марка прицепа",MiniTrailerModelCatalog.makes,trailerMaker,{it.maker},
                         onSelect={item->if(trailerMaker!=item){trailerMakerName=item.maker;trailerModel=null};trailerMakerMenu=false},onClose={trailerMakerMenu=false})
-                    OutlinedButton(onClick={trailerModelMenu=true},enabled=!busy&&trailerMaker!=null,modifier=Modifier.fillMaxWidth()){
+                    OutlinedButton(onClick={trailerModelMenu=true},enabled=!busy&&!lastVehicleSaving&&trailerMaker!=null,modifier=Modifier.fillMaxWidth()){
                         Text(trailerModel ?: "Выбрать модель / семейство")
                     }
                     trailerMaker?.let{item->
@@ -1266,8 +1301,28 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("База прицепов и демо-диагностика")
             }
         }
-        Button(onClick={step=MiniMobileStep.SYSTEM},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
-        TextButton(onClick={vehicleExtras=!vehicleExtras},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+        Button(onClick={
+            val selectedVehicle=if(kind==VehicleKind.TRUCK){
+                val selectedMaker=maker?.maker
+                val selectedModel=family
+                if(selectedMaker!=null&&selectedModel!=null)MiniLastVehicle(kind,selectedMaker,selectedModel,vehicleAlias.trim()) else null
+            }else{
+                val selectedMaker=trailerMaker?.maker
+                val selectedModel=trailerModel
+                if(selectedMaker!=null&&selectedModel!=null)MiniLastVehicle(kind,selectedMaker,selectedModel,"") else null
+            }
+            if(selectedVehicle==null)step=MiniMobileStep.SYSTEM
+            else{
+                lastVehicleSaving=true
+                journalScope.launch{try{
+                    val ok=withContext(Dispatchers.IO){lastVehicleStore.save(selectedVehicle)}
+                    if(ok){lastVehicle=selectedVehicle;lastVehicleMessage=""}
+                    else lastVehicleMessage="Не удалось сохранить последний выбор."
+                    step=MiniMobileStep.SYSTEM
+                }finally{lastVehicleSaving=false}}
+            }
+        },enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
+        TextButton(onClick={vehicleExtras=!vehicleExtras},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
             Text(if(vehicleExtras)"Скрыть справочники модели" else "Справочники и поиск ЭБУ")
         }
         if(kind==VehicleKind.TRUCK){
