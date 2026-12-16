@@ -105,7 +105,37 @@ test('поддержка доставки: отдельная ссылка, пр
   const staffThread = ok(await t.api('GET',`/api/support/${thread.id}`,undefined,admin.token));
   assert.deepEqual(staffThread.delivery,thread.delivery);
   assert.equal((await t.api('GET',`/api/support/${thread.id}`,undefined,otherCourier.token)).status,403);
+  const createKey='7a777777-7777-4777-8777-777777777777';
+  const keyed={...payload,createKey};
+  assert.equal((await t.api('POST','/api/support',keyed,otherCourier.token)).status,404);
+  const responses=await Promise.all(Array.from({length:4},()=>t.api('POST','/api/support',keyed,courier.token)));
+  const keyedThreads=responses.map(ok), keyedId=keyedThreads[0].id;
+  for(const row of keyedThreads){
+    assert.equal(row.id,keyedId);
+    assert.deepEqual(row.createReceipt,{ticketId:keyedId,createKey});
+    assert.equal(row.messages.length,1);
+  }
+  assert.equal(keyedThreads.filter(row=>row.replayed===false).length,1);
+  const inbox=await t.db.one<{n:number}>(`select count(*)::int as n from notifications
+    where user_id=$1 and kind='support' and data->>'ticketId'=$2`,[admin.id,keyedId]);
+  // The moderator fixture owns intake when active; count across actual recipients below.
+  const deliveries=await t.db.query<{n:number}>(`select count(*)::int as n from notifications
+    where kind='support' and data->>'ticketId'=$1 group by user_id`,[keyedId]);
+  assert.ok(deliveries.length>0&&deliveries.every(row=>row.n===1));
+  assert.ok((inbox?.n??0)<=1);
+  assert.equal((await t.api('POST','/api/support',{...keyed,text:'Изменённый текст'},courier.token)).status,409);
+  assert.equal((await t.api('POST','/api/support',{...keyed,deliveryId:'5a555555-5555-4555-8555-555555555555'},courier.token)).status,409);
+  ok(await t.api('POST','/api/support/'+keyedId+'/close',{},courier.token));
   ok(await t.api('POST',assignmentRoute,{courierId:otherCourier.id},admin.token));
+  const recovered=ok(await t.api('POST','/api/support',keyed,courier.token));
+  assert.equal(recovered.id,keyedId);
+  assert.equal(recovered.status,'closed');
+  assert.equal(recovered.replayed,true);
+  assert.equal(recovered.messages.filter((m:any)=>m.body===payload.text).length,1);
+  assert.equal((await t.api('POST','/api/support',{...keyed,createKey:'8a888888-8888-4888-8888-888888888888'},courier.token)).status,404);
+  const newCourierKeyed=ok(await t.api('POST','/api/support',keyed,otherCourier.token));
+  assert.notEqual(newCourierKeyed.id,keyedId);
+
   assert.equal((await t.api('POST','/api/support',payload,courier.token)).status,404);
   assert.deepEqual(ok(await t.api('GET',`/api/support/${thread.id}`,undefined,courier.token)).delivery,thread.delivery);
   const newThread = ok(await t.api('POST','/api/support',payload,otherCourier.token));
