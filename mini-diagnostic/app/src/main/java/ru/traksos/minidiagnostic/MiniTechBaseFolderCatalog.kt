@@ -1,0 +1,65 @@
+package ru.traksos.minidiagnostic
+
+import org.json.JSONObject
+
+internal data class MiniFolderOption(val id:String,val label:String,val children:List<MiniFolderOption> = emptyList())
+internal data class MiniFolderBrand(val node:MiniFolderOption,val kind:String)
+internal data class MiniFolderMaterial(val path:List<String>,val id:String,val version:String,val title:String,val from:Int?,val to:Int?) {
+    fun matchesYear(year:Int?)=year==null||(from!=null&&to!=null&&year in from..to)
+}
+internal data class MiniFolderCatalog(val brands:List<MiniFolderBrand>,val systems:List<MiniFolderOption>,
+    val channels:List<MiniFolderOption>,val materials:List<MiniFolderMaterial>,val blockLabels:Map<List<String>,String>) {
+    fun options(path:List<String>):List<MiniFolderOption> {
+        fun List<MiniFolderOption>.option(id:String?)=firstOrNull{it.id==id}
+        val system=systems.option(path.getOrNull(3))
+        return when(path.size){
+            0->listOf(MiniFolderOption("truck","Грузовики"),MiniFolderOption("trailer","Прицепы"))
+            1->brands.filter{it.kind==path.last()}.map{it.node}
+            2->brands.firstOrNull{it.kind==path[0]&&it.node.id==path[1]}?.node?.children.orEmpty()
+            3->systems
+            4->system?.children.orEmpty().map{it.copy(label=blockLabels[path.drop(1)+it.id]?:it.label)}
+            5->system?.children.orEmpty().option(path.last())?.children.orEmpty()
+            6->channels
+            else->emptyList()
+        }.sortedBy{it.label.lowercase()}
+    }
+    fun entries(path:List<String>,year:Int?)=materials.filter{it.path==path.drop(1)&&it.matchesYear(year)}
+        .sortedBy{it.title.lowercase()}
+}
+private val folderId=Regex("[a-z0-9][a-z0-9-]{0,95}")
+private fun JSONObject.id(key:String)=getString(key).also{require(folderId.matches(it))}
+private fun JSONObject.label(key:String,limit:Int=140)=getString(key).also{
+    require(it.isNotBlank()&&it.length<=limit&&it.none{ch->ch.isISOControl()})
+}
+private fun JSONObject.objects(key:String,max:Int):List<JSONObject>{
+    val values=getJSONArray(key)
+    require(values.length()<=max)
+    return (0 until values.length()).map(values::getJSONObject)
+}
+private fun JSONObject.option(children:List<MiniFolderOption> = emptyList())=MiniFolderOption(id("id"),label("label"),children)
+private fun JSONObject.year(key:String)=if(isNull(key))null else getInt(key).also{require(it in 1900..2100)}
+
+internal fun readMiniFolderCatalog(raw:JSONObject):MiniFolderCatalog {
+    require(raw.getString("revision")=="r1")
+    val brands=raw.objects("brands",50).map{b->
+        val kind=b.getString("kind").also{require(it=="truck"||it=="trailer")}
+        MiniFolderBrand(b.option(b.objects("series",100).map{it.option()}),kind)
+    }
+    val systems=raw.objects("systems",30).map{s->s.option(s.objects("blocks",30).map{b->
+        b.option(b.objects("subtypes",20).map{it.option()})
+    })}
+    val channels=raw.objects("channels",12).map{it.option()}
+    val blockLabels=raw.objects("knownBlockLabels",200).associate{p->
+        listOf("brand","series","system","block").map(p::id) to p.label("label")
+    }
+    val keys=listOf("brand","series","system","block","subtype","channel")
+    val material=raw.objects("placements",15000).mapNotNull{p->
+        val ref=p.getJSONObject("ref")
+        val version=ref.getString("version")
+        val from=p.year("yearFrom");val to=p.year("yearTo")
+        require(from==null||to==null||from<=to)
+        if(version!="r1")return@mapNotNull null
+        MiniFolderMaterial(keys.map(p::id),ref.id("id"),version,p.label("title",350),from,to)
+    }
+    return MiniFolderCatalog(brands,systems,channels,material,blockLabels)
+}

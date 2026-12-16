@@ -9,7 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-internal enum class MiniReferencePage { FAULTS, REFERENCES, TRUCK_CODES, TRAILER_CODES, GUIDE, TRUCK_PARTS, TRAILER_PARTS, MODULES, ENCYCLOPEDIA_VEHICLES, ENCYCLOPEDIA_ECUS }
+internal enum class MiniReferencePage { FAULTS, REFERENCES, TRUCK_CODES, TRAILER_CODES, GUIDE, TRUCK_PARTS, TRAILER_PARTS, MODULES, ENCYCLOPEDIA_VEHICLES, ENCYCLOPEDIA_ECUS, TECHBASE_STRUCTURE }
 
 // The menu only reorganizes entry points; it never broadens offline coverage.
 internal fun miniReferencePageGroups(page:MiniReferencePage):Pair<List<MiniReferencePage>,List<MiniReferencePage>> = when(page){
@@ -34,6 +34,7 @@ private fun miniReferenceEntryTitle(target:MiniReferencePage)=when(target){
 @Composable
 internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniReferencePage)->Unit,onClose:()->Unit){
     when(page){
+        MiniReferencePage.TECHBASE_STRUCTURE -> MiniTechBaseFolderScreen{onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.ENCYCLOPEDIA_VEHICLES -> MiniEncyclopediaDialog(true){onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.ENCYCLOPEDIA_ECUS -> MiniEncyclopediaDialog(false){onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.TRUCK_CODES -> TruckVendorDtcDialog{onNavigate(MiniReferencePage.FAULTS)}
@@ -51,6 +52,10 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
             Text(if(page==MiniReferencePage.FAULTS)
                 "Найдите знакомый код. Подключать адаптер для поиска не нужно."
                 else "Откройте справочник по машине или блоку. Состав материалов зависит от выбранного исполнения.")
+            if(page==MiniReferencePage.REFERENCES&&BuildConfig.MINI_PILOT_BUILD){
+                OutlinedButton(onClick={onNavigate(MiniReferencePage.TECHBASE_STRUCTURE)},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Структура ТехБазы · онлайн")}
+            }
             val columns=miniAdaptiveColumns()
             primary.chunked(columns).forEach{items->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){

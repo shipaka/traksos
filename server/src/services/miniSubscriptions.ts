@@ -4,7 +4,8 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
-import { techBaseAudience, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
+import { makeTechFolderDirectory } from '../domain/techBaseFolderRegistry.ts';
+import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
 import {readMiniTechBaseIllustration} from '../domain/miniSharedTechBaseIllustration.ts';
 import {resolveMiniSharedFault} from '../domain/miniSharedTechBase.ts';
 import {listMiniSharedOrientations} from '../domain/miniSharedTechBaseOrientations.ts';
@@ -190,6 +191,16 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       return read(user.roles,sub);
     });
   };
+  r.get('/api/mini/techbase/structure',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
+    if(!miniSharedTechBaseEnabled())throw notFound('Структура ТехБазы ещё недоступна');
+    if([...c.query.keys()].length)throw bad('Структура не принимает параметры');
+    const entries=techBaseDirectoryForRoles(roles,'master');
+    const directory=makeTechFolderDirectory(entries);
+    const titles=new Map(entries.map(entry=>[entry.id,entry.title]));
+    return {accountId:sub.account_id,...directory,placements:directory.placements.map(placement=>({
+      ...placement,title:titles.get(placement.ref.id),
+    }))};
+  }));
   r.get('/api/mini/techbase/materials/:id/:version',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
     const legacy=c.params.id==='maz-dch8167-1-can-reference'&&c.params.version==='r1';
     if(!legacy&&!miniSharedTechBaseEnabled())throw notFound('Материал этой версии недоступен');
