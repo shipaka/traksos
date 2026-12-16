@@ -47,6 +47,8 @@ export function catalogModelMatches(make:string|null|undefined,listed:string,ent
 export function materialSearchMatches(query:string,material:{
  title:string;system:string;source:string;models:readonly string[];vehicleMake?:string|null;componentMake?:string|null;
  materialDiagnosticKey?:MaterialDiagnosticKey;
+ catalogLiteralCode?:string;
+ catalogSearchAliases?:readonly string[];
  catalogDesignation?:{keys:readonly string[]};
 }):boolean{
  // Keep a Ford maintenance position separate from a free-text DTC or a prefix.
@@ -71,6 +73,25 @@ export function materialSearchMatches(query:string,material:{
   const key=material.materialDiagnosticKey;
   return selectors.every(alias=>alias===ecu)&&key?.ecu===ecu&&key.code===codes[0].toUpperCase();
  }
+ // Printed codes are exact on catalog rows that explicitly declare one.
+ // Do not change text search for legacy documents or diagnostic code matching.
+ if(material.catalogLiteralCode&&isMazCatalogMake(material.vehicleMake)){
+  const position=/^([fkкxх])\s*-?\s*([0-9]{1,3})$/.exec(normalized);
+  if(position){
+   const letter=position[1]==='к'?'K':position[1]==='х'?'X':position[1].toUpperCase();
+   return material.catalogLiteralCode===letter+position[2];
+  }
+ }
+ if(material.catalogLiteralCode&&!isMazCatalogMake(material.vehicleMake)){
+  const literal=/^(?:(?<qualifier>(?:(?:volvo|вольво)\s+)?fh\s*(?:4|\(\s*4\s*\)))\s+)?([a-z]{1,2})\s*([0-9]{1,3})$/.exec(normalized);
+  if(literal&&(literal.groups?.qualifier||literal[2]!=='fh')){
+   if(literal.groups?.qualifier&&(!/^volvo$/i.test(material.vehicleMake??'')||
+    !material.models.some(m=>/^(?:volvo\s+)?fh\s*(?:4|\(\s*4\s*\))$/i.test(m))))return false;
+   return material.catalogLiteralCode===literal[2].toUpperCase()+literal[3];
+  }
+ }
+ // Checked per-card labels only; never index all notes or infer component compatibility.
+ if(normalized&&material.catalogSearchAliases?.some(alias=>normalize(alias)===normalized))return true;
  return normalize([material.title,material.system,material.source,...material.models,material.vehicleMake,material.componentMake].filter(Boolean).join(' ')).includes(normalized);
 }
 

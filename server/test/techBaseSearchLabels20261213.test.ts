@@ -1,3 +1,5 @@
+import {MAZ_5440_S_HVAC} from '../src/domain/techbaseMaz5440SHvac.ts';
+import {techBaseDirectoryForRoles,techBaseIllustratedVersionForRoles} from '../src/domain/techbase.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogModelMatches,materialSearchMatches,dtcAssociationPrefix,exactSpnFmi,type MaterialDiagnosticKey} from '../../web/src/screens/techBaseSearchPresentation20261209.ts';
@@ -125,4 +127,68 @@ test('MAZ 5440 model aliases preserve the exact series, trim and brand',()=>{
  assert.equal(materialSearchMatches('МАЗ-5440C5-8580-031',material),true);
  assert.equal(materialSearchMatches('5440C5-8580-030',material),false);
  assert.equal(materialSearchMatches('питание',material),true);
+});
+
+test('MAZ HVAC aliases index an exact approved card, not an article, DTC or partial match',()=>{
+ for(const [text,slug] of [
+  [' сум ','controller'],['Пульт СУМ','controller'],['панель  СУМ','controller'],
+  ['041000100','controller'],['рисунок 041000100','controller'],
+  ['рециркуляция','recirculation'],['заслонка рециркуляции','recirculation'],
+  ['НЖП','liquid-heater'],['корпус подогревателя','liquid-heater'],
+ ]){
+  assert.deepEqual(MAZ_5440_S_HVAC.filter(doc=>materialSearchMatches(text,doc)).map(doc=>doc.id),['maz-5440-s-hvac-'+slug],text);
+ }
+ for(const doc of MAZ_5440_S_HVAC){
+  assert.equal(materialSearchMatches('СУ',doc),materialSearchMatches('СУ',{...doc,catalogSearchAliases:undefined}));
+ }
+ for(const text of ['НЖ','04100010','артикул 041000100','A12b 041000100','A12b 21F0E3','Er01','Er07','СУМ Er07']){
+  assert.ok(MAZ_5440_S_HVAC.every(doc=>!materialSearchMatches(text,doc)),text);
+ }
+ const id='maz-5440-s-hvac-controller';
+ const summary=techBaseDirectoryForRoles(['master'],'master').find(doc=>doc.id===id);
+ assert.ok(summary?.catalogSearchAliases?.includes('СУМ'));
+ assert.equal(techBaseDirectoryForRoles(['client'],'master').some(doc=>doc.id===id),false);
+ assert.equal(techBaseDirectoryForRoles([],undefined).some(doc=>doc.id===id),false);
+ const r1=techBaseIllustratedVersionForRoles(['master'],'master',id,'r1');
+ assert.ok(r1);
+ assert.equal(Object.hasOwn(r1,'catalogSearchAliases'),false);
+ assert.match(r1.warning,/номер рисунка РЭ, не артикул/);
+ assert.equal(techBaseIllustratedVersionForRoles(['master'],'master',id,'r2'),null);
+});
+
+test('Volvo FH4 printed positions match a complete label, not a component-code prefix',()=>{
+ const base={title:'Volvo FH4 · F51 · Очиститель',system:'Очистка и омывание ветрового стекла',source:'Документация производителя',models:['FH (4)'],vehicleMake:'Volvo',catalogLiteralCode:'F51'};
+ for(const q of ['F51','F 51','Volvo FH4 F51','Вольво FH4 F 51','FH ( 4 ) F51','ветрового стекла','Volvo FH4','FH4','FH (4)']){
+  assert.equal(materialSearchMatches(q,base),true,q);
+ }
+ for(const q of ['F5','F7','F71','F 051','Volvo FH3 F51','A12b 21F0E3']){
+  assert.equal(materialSearchMatches(q,base),false,q);
+ }
+ assert.equal(materialSearchMatches('Volvo FH4 F51',{...base,models:['FH3']}),false);
+ assert.equal(materialSearchMatches('FH4 F51',{...base,vehicleMake:'Ford Trucks'}),false);
+ assert.equal(materialSearchMatches('F5',{...base,catalogLiteralCode:undefined}),true,'legacy title search is unchanged');
+});
+
+test('exact verified lamp designations do not turn part prefixes or DTCs into matches',()=>{
+ const card={title:'МАЗ-5440С5/С9 · Боковой габаритный фонарь',system:'Наружное освещение',source:'Документация производителя',
+  models:['5440С5'],vehicleMake:'МАЗ',catalogSearchAliases:['4462.3431-05','А 24-21']};
+ for(const value of ['4462.3431-05','4462.3431‑05',' а   24–21 '])assert.equal(materialSearchMatches(value,card),true,value);
+ for(const value of ['4462.3431','4462.3431-0','А 24-2','A16 40F0E3','F19'])assert.equal(materialSearchMatches(value,card),false,value);
+ assert.equal(materialSearchMatches('боковой габаритный',card),true);
+});
+
+test('MAZ lower BKA printed fuse, relay and stud labels are exact in either script',()=>{
+ const make=(key:string,label=key)=>({title:'МАЗ-5440С5/С9 · '+label+' · назначение',
+  system:'Электрооборудование кабины',source:'Документация производителя',
+  models:['5440С5'],vehicleMake:'МАЗ',catalogLiteralCode:key});
+ const rows=[make('K1','К1'),make('K11','К11'),make('K12','К12'),make('F11'),make('F12'),make('F19'),make('X19')];
+ const cases:readonly (readonly [string,string|null])[]=[
+  ['К1','K1'],['K1','K1'],['К 11','K11'],['K12','K12'],['Х19','X19'],['X 19','X19'],
+  ['F11','F11'],['F 12','F12'],['F1',null],['X1',null],['K01',null],['A16 40F0E3',null],
+ ];
+ for(const [terms,match] of cases){
+  assert.deepEqual(rows.filter(card=>materialSearchMatches(terms,card)).map(card=>card.catalogLiteralCode),match?[match]:[],terms);
+ }
+ assert.equal(materialSearchMatches('назначение',rows[0]),true);
+ assert.equal(materialSearchMatches('К1',{...rows[1],catalogLiteralCode:undefined}),true,'legacy title search is unchanged');
 });

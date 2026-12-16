@@ -16,7 +16,8 @@ function revealZoomTarget(scroll:HTMLDivElement){
  }
 }
 
-export function TechFigureZoom({children}:{children:ReactNode}){
+export function TechFigureZoom({children,kind='diagram'}:{children:ReactNode;kind?:'diagram'|'guide'}){
+ const guide=kind==='guide';
  const [active,setActive]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null), launch=useRef<HTMLButtonElement>(null), back=useRef<HTMLButtonElement>(null);
  const scroll=useRef<HTMLDivElement>(null);
@@ -32,12 +33,12 @@ export function TechFigureZoom({children}:{children:ReactNode}){
  },[active]);
  return <div className="tech-figure-zoom">
    {!active&&children}
-   <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>Увеличить схему</button>
+   <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>{guide?'Увеличить памятку':'Увеличить схему'}</button>
    {active&&<dialog ref={dialog} className="tech-figure-zoom-dialog" aria-labelledby={title} aria-describedby={hint}
      onClose={()=>{setActive(false);requestAnimationFrame(()=>{if(launch.current?.isConnected)launch.current.focus();});}}>
      <div className="tech-figure-zoom-toolbar">
-       <strong id={title}>Увеличенная схема</strong>
-       <button ref={back} type="button" className="btn ghost small" onClick={()=>dialog.current?.close()}>Назад к схеме</button>
+       <strong id={title}>{guide?'Увеличенная памятка':'Увеличенная схема'}</strong>
+       <button ref={back} type="button" className="btn ghost small" onClick={()=>dialog.current?.close()}>{guide?'Назад к памятке':'Назад к схеме'}</button>
      </div>
      <p id={hint}>При необходимости прокрутите рисунок внутри окна.</p>
      <div ref={scroll} className="tech-figure-zoom-scroll" tabIndex={0} role="region" aria-label="Область прокрутки схемы">

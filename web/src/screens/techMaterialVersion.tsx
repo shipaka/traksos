@@ -1,3 +1,4 @@
+import {isMaz5440SBrakePanel} from './maz5440SBrakeIndicatorSketch.tsx';
 import {actrosDoorDtcTarget,actrosDoorDtcCodesForNode} from './actrosDoorDtcSketch.tsx';
 import {actrosScaFrontReference} from './actrosScaFrontSketch.tsx';
 import {actrosCgwRelated,isActrosCgwNetworkSketch} from './actrosCgwNetworkSketch.tsx';
@@ -68,6 +69,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
             <MaterialParameters rows={readMaterialParameters(d.materialParameters,d.version)}/>
             <MaterialPneumaticPorts rows={readMaterialPneumaticPorts(d.materialPneumaticPorts,d.version)}/>
             <RelatedCodes key={JSON.stringify([me?.id,d.audience,d.id,d.version])} material={d}/></>}
+        <MazLampProtectionLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosCabDtcNode material={d}/>
         <ActrosBodyReferenceLinks material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosClcsValveReferences material={d} onOpen={onRelatedMaterialOpen}/>
@@ -89,6 +91,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
         <ActrosScaFrontNodes material={d}/>
         <ActrosDoorGatewayCode material={d}/>
         <ActrosDoorDtcNode material={d} onOpen={onRelatedMaterialOpen}/>
+        <MazHvacDisplayReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosHvacY40References material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosClimateLocationReferences material={d} onOpen={onRelatedMaterialOpen}/>
         <ActrosHvacPowerReferences material={d} onOpen={onRelatedMaterialOpen}/>
@@ -141,6 +144,25 @@ const bodyReferenceLinks=[
  ['hvac-00f0e4',evaporatorMap,'B929 · обрыв или КЗ на плюс'],
 ] as const;
 const actrosBodyCodeId=(key:string)=>'actros-963-body-dtc-'+key;
+const mazLampProtection=[
+ ['low','Ближний свет','f19','F19 · ближний слева'],['low','Ближний свет','f20','F20 · ближний справа'],
+ ['high','Дальний свет','f21','F21 · дальний слева'],['high','Дальний свет','f25','F25 · дальний справа'],
+ ['front-marker','Передний габарит','f26','F26 · габариты слева'],['front-marker','Передний габарит','f28','F28 · габариты справа'],
+ ['front-fog','Передние ПТФ','f7','F7 · передние противотуманные фары'],
+ ['reverse','Задний ход','f9','F9 · свет заднего хода'],['stop','Стоп-сигнал тягача','f29','F29 · стоп-сигнал тягача'],
+ ['rear-fog','Задняя ПТФ','f8','F8 · задние противотуманные фонари'],
+] as const;
+function MazLampProtectionLinks({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.audience!=='master'||material.version!=='r1')return null;
+ const lamp='maz-5440-s-lamp-',fuse='maz-5440-s-lower-';
+ const links=mazLampProtection.flatMap<{id:string;label:string}>(([node,nodeLabel,key,keyLabel])=>material.id===lamp+node
+  ? [{id:fuse+key,label:keyLabel}]:material.id===fuse+key?[{id:lamp+node,label:nodeLabel}]:[]);
+ if(!links.length)return null;
+ return <section aria-label="Лампа и защита тягача" className="stack">
+  {links.map(({id,label})=><a key={id} href={techMaterialPath('master',id,'r1')??undefined} onClick={onOpen}>{label}</a>)}
+  <p className="note">Связь по назначению в этом исполнении; не трасса проводки и не место повреждения.</p>
+ </section>;
+}
 function ActrosBodyReferenceLinks({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
  if(material.audience!=='master'||material.version!=='r1')return null;
  const forward=bodyReferenceLinks.find(([key])=>actrosBodyCodeId(key)===material.id);
@@ -817,10 +839,11 @@ function MaterialSections({material,figure,requested,onSectionChange,onRelatedMa
   const ports=readMaterialPneumaticPorts(material.materialPneumaticPorts,material.version);
   const parametersAvailable=rows.length>0||ports.length>0;
   const locationAvailable=!!figure.notes?.placement&&structure?.coverage.location!=='unconfirmed';
+  const indicatorGuide=isMaz5440SBrakePanel(figure.placementSketch);
   const choices=[
     ['overview','Обзор',true],
     ['location','Расположение',locationAvailable],
-    ['diagram','Схема',true],
+    ['diagram',indicatorGuide?'Памятка':'Схема',true],
     ['parameters','Параметры',parametersAvailable],
     ['codes','Коды',true],
   ] as const;
@@ -843,7 +866,7 @@ function MaterialSections({material,figure,requested,onSectionChange,onRelatedMa
       {figure.notes&&<><p>{figure.notes.purpose}</p><p>{figure.notes.checks}</p></>}
     </section>}
     {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
-    {section==='diagram'&&<>{structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
+    {section==='diagram'&&<>{indicatorGuide?<p className="note">Справочная нумерация индикаторов и клавиш, не схема проводки или расположения на плате.</p>:structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
       <TechMaterialFigure material={figure}/></>}
     {section==='parameters'&&<><MaterialParameters rows={rows}/><MaterialPneumaticPorts rows={ports}/></>}
     {section==='codes'&&<ReadRelatedCodes material={material} onOpen={onRelatedMaterialOpen}/>}
@@ -971,4 +994,27 @@ function ActrosTcmSensorReferences({material,onOpen}:{material:Material;onOpen?:
  </ul></details>;
  const related=material.id.startsWith(tcmSensorStem)&&matches.find(([,codes])=>codes.includes(material.id.slice(tcmSensorStem.length)));
  return related?<section aria-label="Связанный датчик PowerShift"><a href={techMaterialPath('master',shiftNodePrefix+related[0],'r1')} onClick={onOpen}>Открыть карточку датчика {related[0].toUpperCase()}</a></section>:null;
+}
+
+function MazHvacDisplayReferences({material,onOpen}:{material:Material;onOpen?:MouseEventHandler<HTMLAnchorElement>}){
+ if(material.version!=='r1'||material.audience!=='master')return null;
+ const id=material.id;
+ const controller=id==='maz-5440-s-hvac-controller', heater=id==='maz-5440-s-hvac-liquid-heater';
+ if(controller||heater){
+  const cards:readonly (readonly [string,string])[]=controller?
+   [['er01','Er01 · вентилятор'],['er02','Er02 · клапан'],['er03','Er03 · электромуфта'],['er04','Er04 · обдув стекла'],
+    ['er05','Er05 · обдув ног'],['er06','Er06 · рециркуляция'],['er07','Er07 · датчик температуры'],['offline','==== · нет связи']]:
+   [['timer-a','Таймер A'],['regulator-b','Регулятор B']];
+  return <details className="stack"><summary>{controller?'Показания дисплея СУМ':'Органы управления подогревателем'}</summary>
+   <ul aria-label="Связанные карточки МАЗ">{cards.map(([key,title])=><li key={key}>
+    <a href={techMaterialPath('master','maz-5440-s-panel-'+key,'r1')} onClick={onOpen}>{title}</a>
+   </li>)}</ul></details>;
+ }
+ if(!/^maz-5440-s-panel-(?:er0[1-7]|offline|timer-a|regulator-b)$/.test(id))return null;
+ const suffix=id.slice('maz-5440-s-panel-'.length),roof=suffix==='timer-a'||suffix==='regulator-b';
+ const target=roof?['liquid-heater','Независимый жидкостный подогреватель']:['controller','Пульт системы управления микроклиматом'];
+ const node=suffix==='er04'?['windscreen','Обдув ветрового стекла']:suffix==='er05'?['foot-air','Воздуховоды к ногам']:suffix==='er06'?['recirculation','Заслонка свежего воздуха и режим рециркуляции']:null;
+ return <section aria-label="Связанные материалы МАЗ" className="stack">
+  {[target,...(node?[node]:[])].map(([key,title])=><a key={key} href={techMaterialPath('master','maz-5440-s-hvac-'+key,'r1')} onClick={onOpen}>{title}</a>)}
+ </section>;
 }
