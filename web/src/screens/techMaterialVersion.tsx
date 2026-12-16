@@ -1,3 +1,4 @@
+import {TechBaseRepairDetail} from './techBaseRepairDetail.tsx';
 import {isMaz5440SBrakePanel} from './maz5440SBrakeIndicatorSketch.tsx';
 import {actrosDoorDtcTarget,actrosDoorDtcCodesForNode} from './actrosDoorDtcSketch.tsx';
 import {actrosScaFrontReference} from './actrosScaFrontSketch.tsx';
@@ -962,7 +963,7 @@ function ReadRelatedCodes({material,onOpen}:{material:Material;onOpen?:MouseEven
       :[...read.data.codes].sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true})||a.ecu.localeCompare(b.ecu,'ru',{numeric:true})).map(c=><details key={c.key} className="card">
         <summary>{c.code} · {c.ecu} · {c.title}</summary>
         <p className="note">{[c.make,c.model,c.from===c.to?String(c.from):c.from+'–'+c.to,c.system,c.generation,c.variant,c.protocol].filter(Boolean).join(' · ')}</p>
-        {c.detail&&<p>{c.detail}</p>}
+        {c.detail&&<TechBaseRepairDetail detail={c.detail}/>}
       </details>)}
   </div>;
 }

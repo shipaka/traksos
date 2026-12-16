@@ -1,3 +1,4 @@
+import {TechBaseRepairDetail} from './techBaseRepairDetail.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import { ApiError, get } from '../api.ts';
@@ -251,7 +252,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         return <article key={r.id} className="card stack techbase-document">
         <h3>{r.code} — {title}</h3>
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
-        {detail?<div className="stack"><b>Описание и проверки</b><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail}</p></div>:<p className="note">Для этого кода пока нет проверенных шагов диагностики.</p>}
+        {detail?<div className="stack"><b>Описание и проверки</b><TechBaseRepairDetail detail={detail}/></div>:<p className="note">Для этого кода пока нет проверенных шагов диагностики.</p>}
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
           {r.applicability.map(a=><p key={a.id}>{dtcAssociationPrefix(filterVehicle,associationMatches(a),a.system_name,!!search?.group,selectedSystem)}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
