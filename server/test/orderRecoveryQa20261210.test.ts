@@ -16,7 +16,7 @@ test('support reconciliation walks pages and stops at matching open ticket',asyn
   const pages:number[]=[];
   const ticket=await readOpenOrderTicket('a',123,async page=>{
     pages.push(page);
-    return {page,status:'open',pageSize:30,total:31,items:page===1?[]:[{id:'correct',order_id:'a',status:'open'}]};
+    return {page,status:'open',pageSize:30,total:31,items:page===1?Array.from({length:30},(_,i)=>({id:'ticket-'+i,order_id:'b',status:'open'})):[{id:'correct',order_id:'a',status:'open'}]};
   });
   assert.equal(ticket?.id,'correct');assert.deepEqual(pages,[1,2]);
 });
@@ -32,4 +32,18 @@ test('payment date is explicit Moscow time, invalid values do not fabricate time
   assert.match(paymentDate('2026-11-30T21:30:00Z')??'',/01\.12\.2026.*00:30.*МСК/);
   assert.equal(paymentDate(undefined),null);
   assert.equal(paymentDate('invalid'),null);
+});
+
+test('support recovery rejects truncated, duplicate and changing page snapshots',async()=>{
+ const rows=Array.from({length:30},(_,i)=>({id:'ticket-'+i,order_id:null,status:'open'}));
+ const result=(page:number,total:number,items:unknown[])=>({page,status:'open',pageSize:30,total,items});
+ await assert.rejects(readOpenOrderTicket('a',123,async page=>result(page,1,[])));
+ await assert.rejects(readOpenOrderTicket('a',123,async page=>result(page,0,[rows[0]])));
+ await assert.rejects(readOpenOrderTicket('a',123,async page=>result(page,2,[rows[0],rows[0]])));
+ await assert.rejects(readOpenOrderTicket('a',123,async page=>result(page,31,page===1?rows:[rows[0]])));
+ await assert.rejects(readOpenOrderTicket('a',123,async page=>page===1?result(page,31,rows):result(page,30,[])));
+ await assert.rejects(readOpenOrderTicket('a',123,async page=>result(page,1,[{...rows[0],status:'closed'}])));
+ await assert.rejects(readOpenOrderTicket('a',123,async page=>result(page,1,[{id:'ticket',status:'open'}])));
+ assert.equal(await readOpenOrderTicket('a',123,async page=>result(page,31,page===1?rows:[{...rows[0],id:'last'}])),null);
+ assert.equal(await readOpenOrderTicket('a',123,async page=>result(page,0,[])),null);
 });
