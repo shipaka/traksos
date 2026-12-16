@@ -1,5 +1,6 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
+import { createHash } from 'node:crypto';
 import type { Db } from '../db/index.ts';
 import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
@@ -399,28 +400,29 @@ export class ShopService {
   }
 
   // ——— Клиент: заказ ———
-  async order(user: AuthUser, p: { items: { productId: string; qty: number }[]; delivery: 'pickup' | 'delivery' | 'master'; address?: string | null; orderId?: string | null; payment?: 'on_receipt' | 'invoice'; comment?: string | null; vehicleId?: string | null; garageTrailerId?: string | null }) {
+  async order(user: AuthUser, p: { items: { productId: string; qty: number }[]; delivery: 'pickup' | 'delivery' | 'master'; address?: string | null; orderId?: string | null; payment?: 'on_receipt' | 'invoice'; comment?: string | null; vehicleId?: string | null; garageTrailerId?: string | null }, idempotencyKey?: string) {
     if (!user.roles.some(r=>['client','driver','master','tow','service'].includes(r)))
       throw forbidden('Покупки доступны только в кабинете клиента или исполнителя ремонта');
-    const s = await this.settings.get('shop');
-    if (!s.enabled) throw conflict('shop_closed', s.closedTitle);
-    if (user.owner_id) {
-      const f = (await this.db.one<any>('select fleet from users where id=$1', [user.owner_id]))?.fleet;
-      if (f?.allow?.shop === false) throw forbidden('Владелец не разрешил покупки в магазине');
-    }
+    const requestKey=idempotencyKey?.trim()||null;
+    if(idempotencyKey!==undefined&&(!requestKey||!/^[A-Za-z0-9._:-]{8,100}$/.test(requestKey)))
+      throw bad('bad_idempotency_key','Недопустимый ключ повторного заказа');
     const want = new Map<string, number>();
-    for (const it of p.items) want.set(it.productId, (want.get(it.productId) ?? 0) + it.qty);
-    if (!want.size) throw bad('empty', 'Корзина пуста');
-    if ((p.delivery === 'pickup' && !s.pickup) || (p.delivery === 'delivery' && !s.delivery) || (p.delivery === 'master' && !s.withMaster)) throw bad('bad_delivery', 'Такой способ получения сейчас недоступен');
-    if (p.delivery === 'delivery' && !p.address?.trim()) throw bad('need_address', 'Куда привезти?');
-    const clientId = user.owner_id ?? user.id;
-    if(p.vehicleId&&p.garageTrailerId)throw bad('shop_asset','Выберите одну карточку техники');
-    if(p.garageTrailerId&&(user.owner_id||!user.roles.includes('client')||user.roles.includes('driver')))throw forbidden('Покупки для отдельного прицепа оформляет владелец');
-    const vehicle = await this.allowedVehicle(user, p.vehicleId);
-    if (p.payment === 'invoice') {
-      const u = await this.db.one<{ company_inn: string | null }>('select company_inn from users where id=$1', [clientId]);
-      if (!u?.company_inn) throw bad('need_inn', 'Счёт выставляем компаниям — укажите ИНН в профиле');
+    for (const it of p.items) {
+      const id=it.productId.toLowerCase();
+      want.set(id,(want.get(id)??0)+it.qty);
     }
+    if (!want.size) throw bad('empty', 'Корзина пуста');
+    if([...want.values()].some(qty=>!Number.isInteger(qty)||qty<1||qty>99))
+      throw bad('bad_qty','Количество от 1 до 99');
+    const requestHash=requestKey?createHash('sha256').update(JSON.stringify({
+      items:[...want.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0),
+      delivery:p.delivery,address:p.address?.trim()||null,
+      orderId:p.delivery==='master'?p.orderId?.toLowerCase()||null:null,
+      payment:p.payment??'on_receipt',comment:p.comment?.trim()||null,
+      vehicleId:p.vehicleId?.toLowerCase()||null,garageTrailerId:p.garageTrailerId?.toLowerCase()||null,
+    })).digest('hex'):null;
+    const clientId = user.owner_id ?? user.id;
+    const s = await this.settings.get('shop');
     return this.db.tx(async (q) => {
       // Fleet membership may be revoked while a user confirms a cart. Recheck
       // the CURRENT user/vehicle under row locks, inside the same transaction
@@ -432,19 +434,41 @@ export class ShopService {
          !currentUser.roles.some(role=>['client','driver','master','tow','service'].includes(role)) ||
          (currentUser.owner_id&&!currentUser.roles.includes('driver')))
         throw forbidden('Доступ к покупкам изменился — обновите кабинет');
+      // The buyer row serializes all keyed attempts across processes. Look
+      // up a committed receipt before mutable shop/stock/repair validations.
+      if(requestKey){
+        const previous=await q.one<any>(
+          'select id,client_id,create_request_hash from shop_orders where created_by=$1 and create_request_key=$2',
+          [user.id,requestKey]);
+        if(previous){
+          const visible=await q.one<any>(
+            `select s.* from shop_orders s where s.client_id=$1 and ${SHOP_ORDER_READ_ACL} and s.id=$3`,
+            [clientId,user.id,previous.id]);
+          if(!visible)throw forbidden('Заказ больше недоступен');
+          if(previous.create_request_hash!==requestHash)
+            throw conflict('idempotency_conflict','Для изменённой корзины требуется новый ключ отправки');
+          return {row:visible,reused:true};
+        }
+      }
+      if (!s.enabled) throw conflict('shop_closed', s.closedTitle);
+      if ((p.delivery === 'pickup' && !s.pickup) || (p.delivery === 'delivery' && !s.delivery) || (p.delivery === 'master' && !s.withMaster)) throw bad('bad_delivery', 'Такой способ получения сейчас недоступен');
+      if (p.delivery === 'delivery' && !p.address?.trim()) throw bad('need_address', 'Куда привезти?');
+      if(p.vehicleId&&p.garageTrailerId)throw bad('shop_asset','Выберите одну карточку техники');
       if(user.owner_id){
         const owner=await q.one<{fleet:any}>(
           "select fleet from users where id=$1 and status='active' and deleted_at is null for update",[user.owner_id]);
         if(!owner || owner.fleet?.allow?.shop===false)
           throw forbidden('Владелец не разрешил покупки в магазине');
       }
-      if(vehicle){
-        const owned=await q.one<{id:string}>(
-          'select id from vehicles where id=$1 and owner_id=$2 '+
-          (user.owner_id?'and driver_id=$3 ':'')+'for update',
-          user.owner_id?[vehicle.id,clientId,user.id]:[vehicle.id,clientId]);
-        if(!owned)throw forbidden('Машина больше не назначена этому пользователю');
+      if(p.payment==='invoice'){
+        const u=await q.one<{company_inn:string|null}>('select company_inn from users where id=$1',[clientId]);
+        if(!u?.company_inn)throw bad('need_inn','Счёт выставляем компаниям — укажите ИНН в профиле');
       }
+      const vehicle=p.vehicleId?await q.one<any>(
+        'select id,brand,model,plate,trailer_plate from vehicles where id=$1 and owner_id=$2 '+
+        (user.owner_id?'and driver_id=$3 ':'')+'for update',
+        user.owner_id?[p.vehicleId,clientId,user.id]:[p.vehicleId,clientId]):null;
+      if(p.vehicleId&&!vehicle)throw forbidden('Эта машина не привязана к вашему кабинету');
       const trailer=p.garageTrailerId?await q.one<{id:string,brand:string,model:string,year:number|null,plate:string}>(
         'select id,brand,model,year,plate from garage_trailers where id=$1 and owner_id=$2 and archived_at is null for update',[p.garageTrailerId,user.id]):null;
       if(p.garageTrailerId&&(!trailer||currentUser.owner_id||!currentUser.roles.includes('client')||currentUser.roles.includes('driver')))throw forbidden('Прицеп недоступен');
@@ -476,11 +500,12 @@ export class ShopService {
       const goods = items.reduce((a, it) => a + it.price * it.qty, 0);
       const dprice = p.delivery === 'delivery' ? s.deliveryPrice : 0;
       const [row] = await q.query<any>(
-        `insert into shop_orders(client_id, created_by, items, goods_total, delivery, delivery_price, total, address, order_id, payment, comment, vehicle_id, vehicle_snapshot,garage_trailer_id,trailer_snapshot)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
-        [clientId, user.id, JSON.stringify(items), goods, p.delivery, dprice, goods + dprice, p.address?.trim() || null, linkOrder, p.payment ?? 'on_receipt', p.comment?.trim() || null, vehicle?.id ?? null, vehicle ? JSON.stringify({ brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate, trailerPlate: vehicle.trailer_plate }) : null,trailer?.id??null,trailer?JSON.stringify({brand:trailer.brand,model:trailer.model,year:trailer.year,plate:trailer.plate}):null]);
-      return row;
-    }).then(async (row: any) => {
+        `insert into shop_orders(client_id, created_by, items, goods_total, delivery, delivery_price, total, address, order_id, payment, comment, vehicle_id, vehicle_snapshot,garage_trailer_id,trailer_snapshot,create_request_key,create_request_hash)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) returning *`,
+        [clientId, user.id, JSON.stringify(items), goods, p.delivery, dprice, goods + dprice, p.address?.trim() || null, linkOrder, p.payment ?? 'on_receipt', p.comment?.trim() || null, vehicle?.id ?? null, vehicle ? JSON.stringify({ brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate, trailerPlate: vehicle.trailer_plate }) : null,trailer?.id??null,trailer?JSON.stringify({brand:trailer.brand,model:trailer.model,year:trailer.year,plate:trailer.plate}):null,requestKey,requestHash]);
+      return {row,reused:false};
+    }).then(async ({row,reused}) => {
+      if(reused)return this.orderView(row);
       try {
         const staff = (await this.db.query<{ id: string }>(`select id from users where roles && '{admin}'::text[]`)).map((r) => r.id);
         await this.notifier.notify(staff, { type: 'shop', shopOrderId: row.id },
