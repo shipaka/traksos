@@ -12,8 +12,6 @@
  */
 export const APPROVED_VISUALS = Object.freeze({
   logo: '/traksos-brand-logo-approved-618.png',
-  trakbotHello: '/trakbot-approved-hello.webp',
-  trakbotReactions: '/trakbot-approved-30.webp',
   workspaceTruck: '/tracksos-approved-hero-owner-20261119-retouched.webp',
   serviceScenes: '/traksos-service-scenes-shared.webp',
   // Same four services; higher-resolution illustrative photos for PC cabinets only.

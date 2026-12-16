@@ -59,9 +59,11 @@ const bundle=await build({
       import React,{useState} from 'react';
       import {createRoot} from 'react-dom/client';
       import {TestContext} from './web/src/ui.tsx';
-      import {SupportThread,SupportQueue,SupportList,SupportNew,Notifications,useUnread} from './web/src/screens/support.tsx';
+      import {SupportThread,SupportQueue,SupportList,SupportNew,Notifications} from './web/src/screens/support.tsx';
+      import {useMe} from './web/src/ui.tsx';
+      import {useNotificationInboxSummary} from './web/src/useNotificationInboxSummary.ts';
       window.__supportMock={calls:[],pending:[],listeners:[],token:'account-A',epoch:0,toasts:[]};
-      function Badge(){const count=useUnread();return <output aria-label="Непрочитанные">{count}</output>;}
+      function Badge(){const {me}=useMe();const {count}=useNotificationInboxSummary(me?.id??null,false);return <output aria-label="Непрочитанные">{count}</output>;}
       function App(){
         const [me,setMe]=useState({id:'account-A',roles:['client']});
         const [mode,setMode]=useState('client');
@@ -89,7 +91,7 @@ const bundle=await build({
       b.onResolve({filter:/./},arg=>{
         if(arg.path==='../native.ts')return {path:'native',namespace:'support-stub'};
         if(arg.path==='../ui.tsx'||arg.path==='./web/src/ui.tsx')return {path:'ui',namespace:'support-stub'};
-        if(arg.path==='../api.ts'||arg.path==='./web/src/api.ts')return {path:'api',namespace:'support-stub'};
+        if(arg.path==='../api.ts'||arg.path==='./api.ts'||arg.path==='./web/src/api.ts')return {path:'api',namespace:'support-stub'};
       });
       b.onLoad({filter:/./,namespace:'support-stub'},arg=>({resolveDir:process.cwd(),
         contents:arg.path==='ui'?uiStub:arg.path==='native'?'export const native={isApp:false};':apiStub,loader:arg.path==='ui'?'tsx':'js',

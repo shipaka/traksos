@@ -1,3 +1,4 @@
+import {TrakBotMascot} from '../trakbotMascot.tsx';
 import {AddressNavigation} from './AddressNavigation.tsx';
 import {addressMapLinks} from './destinationPoint.ts';
 /**
@@ -201,7 +202,7 @@ function ApprovedPcCourierAccount(){
         </section>
         <a className="courier-pc-bot" href="#/trakbot" aria-label="Открыть TrakBot">
           <div><strong>TrakBot</strong><span>На связи, если нужна помощь!</span></div>
-          <img src={APPROVED_VISUALS.trakbotHello} alt="Утверждённый TrakBot-грузовичок"/>
+          <TrakBotMascot reaction="hello" size="large" ambient />
         </a>
       </aside>
     </div>
