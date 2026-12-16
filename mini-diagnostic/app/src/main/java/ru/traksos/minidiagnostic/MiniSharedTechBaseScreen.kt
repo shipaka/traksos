@@ -1,0 +1,166 @@
+package ru.traksos.minidiagnostic
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.net.ConnectivityManager
+import android.webkit.WebView
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collect
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialCode:String?=null,onBack:()->Unit){
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    val connectivity=remember(context){context.getSystemService(ConnectivityManager::class.java)}
+    var online by remember(connectivity){mutableStateOf(miniHasServerNetwork(connectivity))}
+    var now by remember{mutableLongStateOf(System.currentTimeMillis())}
+    var exactMake by remember{mutableStateOf(maker)}
+    var model by remember{mutableStateOf(selectedModel)}
+    var ecu by remember{mutableStateOf("")}
+    var code by remember(initialCode){mutableStateOf(initialCode?.let(MiniSharedTechBaseMaterialRules::capturedCode).orEmpty())}
+    var confirmed715 by remember{mutableStateOf(false)}
+    var result by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
+    var pending by remember{mutableStateOf(false)}
+    var error by remember{mutableStateOf("")}
+    var generation by remember{mutableIntStateOf(0)}
+    var job by remember{mutableStateOf<Job?>(null)}
+    fun invalidate(){generation++;job?.cancel();result=null;pending=false;error=""}
+    val prefs=remember(context){context.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)}
+    DisposableEffect(prefs){
+        val listener=SharedPreferences.OnSharedPreferenceChangeListener{_,key->
+            if(key==null||key=="key"||key=="account"||key=="expiry")invalidate()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose{prefs.unregisterOnSharedPreferenceChangeListener(listener);job?.cancel()}
+    }
+    LaunchedEffect(connectivity){
+        miniSharedNetworkChanges(connectivity).collect{connected->
+            online=connected
+            if(!connected)invalidate()
+        }
+    }
+    LaunchedEffect(Unit){
+        while(true){
+            val current=System.currentTimeMillis()
+            now=current
+            if((result!=null||pending)&&!miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),current))invalidate()
+            delay(1000)
+        }
+    }
+    MiniReferenceScreen("Код в общей ТехБазе",onBack,
+        contentModifier=Modifier.testTag("traksos_mini_shared_reader").semantics{testTagsAsResourceId=true}
+    ){
+        Text(maker,style=MaterialTheme.typography.titleLarge)
+        OutlinedTextField(exactMake,{invalidate();exactMake=it.take(64)},label={Text("Марка из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth())
+        Text("Требуются точная модель из каталога, обозначение ЭБУ и исходный код. Без сети воспользуйтесь кратким офлайн-справочником.")
+        OutlinedTextField(model,{invalidate();model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_model"))
+        OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_ecu"))
+        OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_code"))
+        val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
+        if(!online)Text("Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике.")
+        else if(!active)Text("Для подробностей нужна действующая подписка мастера.")
+        fun load(read:()->MiniSharedTechBaseMaterial){
+            if(!miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
+                MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis())){
+                invalidate()
+                return
+            }
+            invalidate();pending=true
+            val ticket=generation
+            job=scope.launch{
+                try{
+                    val item=withContext(Dispatchers.IO){read()}
+                    if(ticket==generation&&miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
+                        MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis()))result=item
+                }catch(e:CancellationException){throw e}
+                catch(e:Exception){if(ticket==generation)error=miniSharedFailureText((e as? MiniPrivateHistory.MiniHttpFailure)?.status)}
+                finally{if(ticket==generation)pending=false}
+            }
+        }
+        if(initialCode!=null)Text("Код взят из выбранной записи. Сверьте точную модель и введите обозначение ЭБУ: оно не определяется по коду.")
+        Button(enabled=active&&!pending&&exactMake.isNotBlank()&&model.isNotBlank()&&MiniSharedTechBaseMaterialRules.ecu.matches(ecu.trim())&&MiniSharedTechBaseMaterialRules.code.matches(code.trim()),
+            onClick={
+                val make=exactMake.trim()
+                val vehicle=model.trim()
+                val block=ecu.trim()
+                val dtc=code.trim()
+                load{MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc)}
+            },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Загрузить из ТехБазы")}
+        if(maker.equals(MiniSharedPowerShiftNode.MAKE,ignoreCase=true)&&
+            selectedModel.startsWith("Actros",ignoreCase=true)){
+            HorizontalDivider()
+            Text("Узлы PowerShift 3 без кода",style=MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Checkbox(confirmed715,{invalidate();confirmed715=it})
+                Text("Сверены Actros 963 (MP4) и коробка 715")
+            }
+            if(confirmed715)MiniSharedPowerShiftNode.entries.forEach{node->
+                OutlinedButton(enabled=active&&!pending,onClick={load{MiniPrivateHistory.sharedPowerShiftNode(context,node)}},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(node.label)}
+            }
+        }
+        if(pending)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
+        result?.takeIf{active}?.let{item->
+            Text(item.title,style=MaterialTheme.typography.titleLarge)
+            Text("Версия "+item.version,style=MaterialTheme.typography.labelMedium)
+            Text(item.warning)
+            if(item.svg.isEmpty())Text("Рисунок этой версии недоступен. Ниже только ориентиры и проверки.")
+            else {
+                // A visible native label remains available even if Android omits
+                // the embedded WebView node from an accessibility dump.
+                Text("Иллюстрация из ТехБазы", modifier=Modifier.semantics { heading() },
+                    style=MaterialTheme.typography.titleMedium)
+                item.svg.forEachIndexed{index,vector->key(item.id,index){SharedServerVector(vector)}}
+            }
+            item.labels.forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
+            Text(item.caption,style=MaterialTheme.typography.bodySmall)
+            if(item.parameters.isNotEmpty()){
+                Text("Подтверждённые характеристики",style=MaterialTheme.typography.titleMedium)
+                item.parameters.forEach{p->
+                    Text(p.label+": "+p.value+" "+p.unit)
+                    Text(p.condition,style=MaterialTheme.typography.bodySmall)
+                }
+            }
+            listOf("Назначение","Где искать","Сигналы","Что проверить").zip(item.notes).forEach{(label,value)->
+                Text(label,style=MaterialTheme.typography.titleMedium)
+                Text(value)
+            }
+        }
+    }
+}
+
+@Suppress("SetJavaScriptEnabled")
+@Composable
+private fun SharedServerVector(svg:String){
+    val context=LocalContext.current
+    val view=remember(context,svg){
+        WebView(context).apply{
+            settings.javaScriptEnabled=false
+            settings.allowFileAccess=false
+            settings.allowContentAccess=false
+            settings.blockNetworkLoads=true
+            settings.domStorageEnabled=false
+            settings.builtInZoomControls=true
+            settings.displayZoomControls=false
+            contentDescription="Векторная схема узла"
+            loadDataWithBaseURL(null,"""<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{margin:0;background:#101d2e}svg{display:block;width:100%;height:auto}</style>$svg""","text/html","UTF-8",null)
+        }
+    }
+    DisposableEffect(view){onDispose{view.stopLoading();view.destroy()}}
+    AndroidView(factory={view},modifier=Modifier.fillMaxWidth().height(226.dp))
+}

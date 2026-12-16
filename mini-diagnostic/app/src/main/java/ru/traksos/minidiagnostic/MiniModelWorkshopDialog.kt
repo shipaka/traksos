@@ -20,6 +20,8 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
     var showParameters by remember{mutableStateOf(false)}
     var showMazServerMaterial by remember(kind,maker,model){mutableStateOf(false)}
+    var showSharedTechBase by remember(kind,maker,model){mutableStateOf(false)}
+    var sharedCode by remember(kind,maker,model){mutableStateOf<String?>(null)}
     var showModelSources by remember(kind,maker,model){mutableStateOf(false)}
     var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
     var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
@@ -47,6 +49,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var technicalSection by remember{mutableStateOf<MiniTechnicalSection?>(null)}
     fun resetFamily(){chosen=null;selected=null;technicalSection=null;codeQuery="";page=0;familyPage=0}
     fun backToFamilies(){chosen=null;selected=null;technicalSection=null;codeQuery="";page=0}
+    if(showSharedTechBase && kind==VehicleKind.TRUCK && maker!=null && model!=null){
+        MiniSharedTechBaseScreen(maker,model,sharedCode){showSharedTechBase=false;sharedCode=null}
+        return
+    }
     if(showMazServerMaterial){
         MiniServerMaterialScreen{showMazServerMaterial=false}
         return
@@ -164,23 +170,34 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             OutlinedButton(onClick={importParameters=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
         }else if(currentRow!=null){
             Text(currentRow.code,style=MaterialTheme.typography.titleLarge)
+            val raw=MiniSharedTechBaseMaterialRules.capturedCode(currentRow.code)
+            val sharedMode=modelBrowsing&&raw!=null&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")
+            if(sharedMode){
+                OutlinedButton(onClick={sharedCode=raw;showSharedTechBase=true},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подробности этого кода из ТехБазы")}
+            }
             Text(currentRow.description)
-            Text(currentRow.scope)
-            Text("Формат: "+currentRow.format)
-            Text("Источник: "+currentRow.source,style=MaterialTheme.typography.bodySmall)
-            val key=remember(currentRow){MiniLinkedReferenceIndex.repairKey(currentRow)}
-            val repair=remember(currentRow){if(key==null)null else MiniRepairSnapshotBridge.forRow(currentRow)}
-            if(key==null)Text("Наблюдательная или частичная запись: точный диагноз не установлен.")
-            else{
-                if(kind==VehicleKind.TRUCK&&maker.equals("Shacman",ignoreCase=true)){
-                    val notes=ShacmanRepairAudit.notes(currentRow,repair)
-                    if(notes.isNotEmpty()){
-                        Text("Полнота данных",style=MaterialTheme.typography.titleSmall)
-                        notes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+            if(sharedMode){
+                Text("Это краткая офлайн-расшифровка. Схемы, параметры и проверки доступны в общей ТехБазе.",
+                    style=MaterialTheme.typography.bodySmall)
+            }else{
+                Text(currentRow.scope)
+                Text("Формат: "+currentRow.format)
+                Text("Источник: "+currentRow.source,style=MaterialTheme.typography.bodySmall)
+                val key=remember(currentRow){MiniLinkedReferenceIndex.repairKey(currentRow)}
+                val repair=remember(currentRow){if(key==null)null else MiniRepairSnapshotBridge.forRow(currentRow)}
+                if(key==null)Text("Наблюдательная или частичная запись: точный диагноз не установлен.")
+                else{
+                    if(kind==VehicleKind.TRUCK&&maker.equals("Shacman",ignoreCase=true)){
+                        val notes=ShacmanRepairAudit.notes(currentRow,repair)
+                        if(notes.isNotEmpty()){
+                            Text("Полнота данных",style=MaterialTheme.typography.titleSmall)
+                            notes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+                        }
                     }
+                    MiniRepairDetails(repair)
+                    MiniDownloadedRepairSupplement(key,repair)
                 }
-                MiniRepairDetails(repair)
-                MiniDownloadedRepairSupplement(key,repair)
             }
         }else if(current!=null&&technicalSection!=null&&technicalAllowed){
             val section=technicalSection!!
@@ -224,6 +241,12 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             MiniWorkshopPages(page,rows.size,15,{page--},{page++})
         }else{
             Text("Офлайн-справочник. Подключение к ЭБУ не требуется. Никаких команд или очистки ошибок.")
+            if(modelBrowsing&&BuildConfig.MINI_PILOT_BUILD&&BuildConfig.MINI_API_URL.startsWith("https://")){
+                Button(onClick={showSharedTechBase=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text("Подробности кода из ТехБазы")
+                }
+            }
+
             if(kind==VehicleKind.TRUCK){
                 TextButton(onClick={showModelSources=!showModelSources},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text(if(showModelSources)"Скрыть сведения и источники модели" else "Сведения и источники модели")
