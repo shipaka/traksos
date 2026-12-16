@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, del } from '../api.ts';
+import { get, post, del, getSessionEpoch } from '../api.ts';
 import { Back, useMe } from '../ui.tsx';
+import {TrakBotParts} from './trakbotParts.tsx';
 import { prepareTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
 import { BOT_REACTIONS, botReactionFor, TrakBotMascot, TrakBotReactionGallery } from '../trakbotMascot.tsx';
 
@@ -392,6 +393,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       </label>}
       </div>
     </details>
+    {canConsult&&<TrakBotParts key={JSON.stringify([me?.id,getSessionEpoch()])} onNavigate={onNavigate}/>}
     <section className="card trakbot-dialog">
       {historyLoaded&&nextBefore&&<button type="button" className="btn ghost small" disabled={working||olderLoading||!!pendingWrite}
         onClick={event=>void loadOlder(event.currentTarget)}>
