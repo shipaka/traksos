@@ -16,7 +16,7 @@ const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,32);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,44);
  const materials = new Map();
  for (const card of cards) {
   const result=await t.api('GET',dir+'/materials/'+card.id+'/r1?audience=master',undefined,master.token);
@@ -30,8 +30,10 @@ try{
  assert.deepEqual(rows('air-conditioner-control'),[['F19','5']]);
  assert.deepEqual(rows('power-windows'),[['F75','5'],['F76','20']]);
  assert.deepEqual(rows('roof-triple-marker-relay'),[['R22','20']]);
+ const additions=Object.entries({"central-gateway-feeds":[["F3","2"],["F45","3"]],"camera-radar-feed":[["F4","7,5"]],"retarder-feeds":[["F5","7,5"],["F13","7,5"]],"lane-monitor-feed":[["F14","5"]],"abs-ebs-feeds":[["F1","5"],["F32","15"]],"edc-feeds":[["F8","5"],["F34","20"]],"urea-heater-feed":[["F33","15"]],"nox-feed":[["F36","15"]],"trailer-seven-pin-feed":[["F49","30"]],"short-range-radar-feed":[["F59","3"]],"generator-w-signal":[["F63","2"]],"vgt-egr-feed":[["F71","15"]]});
+ for (const [id,expected] of additions) assert.deepEqual(rows(id),expected,id);
  let found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,32);
+ assert.equal(found.length,44);
  for(const c of found){
   assert.equal(c.url,undefined);
   assert.deepEqual(c.catalogDesignation?.keys,materials.get(c.id).materialParameters.rows.map(row=>row.label));
@@ -67,7 +69,7 @@ try{
     return r.fulfill({status:404,body:''});
    });
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
-   const selected=w===390?cards:cards.filter(c=>/(wiper-motor|power-windows|truck-parking|air-conditioner-control|roof-triple-marker-relay|double-cab-remote-fuse)$/.test(c.id));
+   const selected=w===390?cards:cards.filter(c=>/(wiper-motor|power-windows|truck-parking|air-conditioner-control|roof-triple-marker-relay|double-cab-remote-fuse|central-gateway-feeds|trailer-seven-pin-feed)$/.test(c.id));
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
@@ -160,6 +162,32 @@ try{
      assert.ok(visible,c.id+' first frame must show the exact marker and label at '+w+'×'+h);
     }else{
      assert.deepEqual(await port.evaluate(e=>[e.scrollLeft,e.scrollTop]),[0,0],'multi-position maps keep their original framing');
+    }
+    const checkResize=(w===1440&&c.id.endsWith('roof-triple-marker-relay'))||(w===390&&c.id.endsWith('wiper-motor'));
+    if(checkResize){
+      const resized=w===1440?{width:320,height:568}:{width:568,height:320};
+      await p.setViewportSize(resized);
+      await p.waitForFunction(()=>{
+       const el=document.querySelector('[aria-label="Область прокрутки схемы"]');
+       const t=el?.querySelector('[data-tech-zoom-target="true"]');
+       if(!el||!t)return false;
+       const a=t.getBoundingClientRect(),b=el.getBoundingClientRect();
+       const x=b.left+el.clientLeft,y=b.top+el.clientTop;
+       return a.left>=x-1&&a.right<=x+el.clientWidth+1&&a.top>=y-1&&a.bottom<=y+el.clientHeight+1;
+      });
+      if(process.env.QA_SHOTS)await dialog.screenshot({path:resolve(process.env.QA_SHOTS,'after-resize-'+w+'.png')});
+      const offset=await port.evaluate(el=>[el.scrollLeft,el.scrollTop]);
+      assert.ok(offset[0]>0||offset[1]>0,'viewport shrink requires a new pan');
+      await port.evaluate(el=>new Promise(resolve=>{
+       el.addEventListener('scroll',()=>resolve(true),{once:true});
+       el.scrollLeft=0;
+       el.scrollTop=0;
+      }));
+      await p.setViewportSize(w===1440?{width:360,height:568}:{width:568,height:340});
+      // Let both ResizeObserver and scroll events settle in the mounted dialog.
+      const manual=await port.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve([el.scrollLeft,el.scrollTop])))));
+      assert.deepEqual(manual,[0,0],'preserve deliberate panning on subsequent resize');
+      await p.setViewportSize({width:w,height:h});
     }
     if(process.env.QA_SHOTS&&(w===320||w===568)&&/(roof-triple-marker-relay|wiper-motor|air-conditioner-control)$/.test(c.id)){
      await dialog.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'-first-frame-'+w+'.png')});
