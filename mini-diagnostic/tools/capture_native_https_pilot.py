@@ -86,11 +86,17 @@ def reveal_reader(label, attempts=10, *, top_first=False):
             return
         if action and attempt+1<attempts:
             _,x,y1,y2=action
-            # A label already visible at the edge keeps the precise clipping
-            # correction. When entirely absent, choose its known direction.
-            if top_first and not any(n.get("package")==PACKAGE and point(n) and
-                    label in (n.get("text"),n.get("content-desc")) for n in root.iter("node")):
-                y1,y2=y2,y1
+            # Keep the precise clipping correction for a visible label.
+            # Offline invalidation can re-anchor the viewport at the form.
+            # The status is *after* these editors, so switch from seeking up
+            # to seeking down when they are already visible.
+            if top_first:
+                visible={value for n in root.iter("node") if n.get("package")==PACKAGE and point(n)
+                         for value in (n.get("text"),n.get("content-desc")) if value}
+                at_form=label==OFFLINE and bool(visible & {
+                    "Марка из ТехБазы","Модель из ТехБазы","ЭБУ, например A16","Точный код"})
+                if label not in visible and not at_form:
+                    y1,y2=y2,y1
             adb("shell","input","swipe",str(x),str(y1),str(x),str(y2),"650")
         time.sleep(.5)
     raise RuntimeError(f"Unable to reveal a complete Mini reader control: {label}")
@@ -536,8 +542,8 @@ def prove_offline(evidence):
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
         (evidence/"offline-network-probe.json").write_text(json.dumps({"defaultNetworkLost":True}))
-        # Removing the material shortens the viewport but can leave the form
-        # scrolled below the status line, which is above the first editor.
+        # Removing the material can leave the viewport below the status or
+        # snap it back to the form. The status follows the exact-code editor.
         reveal_reader(OFFLINE,top_first=True)
         save(evidence,"master-offline",OFFLINE,
              forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики"))

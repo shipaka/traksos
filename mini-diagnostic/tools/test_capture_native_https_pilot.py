@@ -333,6 +333,20 @@ class NativePilotOffline(unittest.TestCase):
         args=adb.call_args.args
         self.assertLess(int(args[4]),int(args[6]))
 
+    def test_reanchored_offline_form_seeks_below_visible_exact_code_editor(self):
+        # The failed emulator dump shows the header, scroll area and exact-code
+        # editor but not the status below that area. Keep the fixture synthetic.
+        deep=reader_tree(label="Нижний блок")
+        form=reader_tree(label="Точный код",box="[96,1419][308,1467]")
+        ready=reader_tree(label=pilot.OFFLINE,box="[48,1510][1032,1700]")
+        with patch.object(pilot,"hierarchy",
+                          side_effect=[(v,ET.tostring(v)) for v in (deep,form,ready)]), \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(pilot.OFFLINE,top_first=True)
+        upward,downward=[call.args for call in adb.call_args_list]
+        self.assertLess(int(upward[4]),int(upward[6]))
+        self.assertGreater(int(downward[4]),int(downward[6]))
+
     def test_failed_network_gate_restores_airplane_without_claiming_offline(self):
         with tempfile.TemporaryDirectory() as temp, \
             patch.object(pilot,"wait_default_network",side_effect=[None,RuntimeError("network still active")]), \
