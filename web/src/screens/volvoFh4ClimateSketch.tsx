@@ -69,13 +69,15 @@ export function VolvoFh4ClimateSketch({kind}:{kind:VolvoFh4ClimateSketchKey}){
        const y=147+i*57,chosen=ids.includes(key),stroke=chosen?gold:colour??line;
        const first=chosen&&graph.rows.findIndex(row=>row.ids.includes(key))===i;
        return <g key={left} data-branch={left} data-selected={chosen||undefined}>
-        {first&&<rect x="159" y={y-24} width="298" height="51" rx="9" fill="none" stroke={gold} data-tech-zoom-target="true"/>}
+        {first&&<rect x="207" y={y-24} width="226" height="51" rx="9" fill="none" stroke={gold} data-tech-zoom-target="true"/>}
         <path d={`M140 ${y}H500`} stroke={stroke} fill="none" strokeWidth={chosen?3:2}/>
         <circle cx="140" cy={y} r="5" fill={stroke}/><circle cx="500" cy={y} r="5" fill={stroke}/>
         <text x="80" y={y+5} textAnchor="middle" fill={light} fontSize="16">{left}</text>
         <text x="552" y={y+5} textAnchor="middle" fill={light} fontSize="16">{right}</text>
-        {via&&<><rect x="270" y={y-10} width="100" height="21" rx="5" stroke={stroke} fill={bg}/>
-          <text x="320" y={y+5} textAnchor="middle" fill={light} fontSize="14">{via}</text></>}
+        <rect x="217" y={y-11} width="206" height="22" rx="5" stroke={stroke} fill={bg}/>
+        <text x="320" y={y+5} textAnchor="middle" fill={light} fontSize="13" data-trace-contacts={first||undefined}>
+          {[left,via,right].filter(Boolean).join(' · ')}
+        </text>
         <text x="320" y={y+24} textAnchor="middle" fill={light} fontSize="15">{label}</text>
        </g>;
       })}

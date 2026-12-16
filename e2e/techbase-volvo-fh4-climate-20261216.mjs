@@ -30,7 +30,7 @@ try{
  }
  assert.equal((await t.api('GET',dir+'/materials/volvo-fh4-climate-f38/r1?audience=master',undefined,client.token)).status,403);
  browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM??process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
- for(const [w,h] of [[1440,900],[390,844]]){
+ for(const [w,h] of [[1440,900],[390,844],[320,568],[568,320]]){
   const context=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
    await context.addInitScript(()=>{localStorage.setItem('traksos.token','qa-session');localStorage.setItem('traksos.mode','master');localStorage.setItem('traksos.cookie','1');});
@@ -55,8 +55,8 @@ try{
     return r.fulfill({status:404,body:''});
    });
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
-   const selected=w===390?cards:cards.filter(c=>/-(f38|a170|b244|b240|b236)$/.test(c.id));
-   assert.equal(selected.length,w===390?11:5);
+   const selected=cards;
+   assert.equal(selected.length,11);
    await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
    const search=p.getByRole('region',{name:'Поиск технических материалов'});
    await search.getByLabel('Марка техники').fill('Volvo');
@@ -131,13 +131,30 @@ try{
     const scroll=dialog.getByRole('region',{name:'Область прокрутки схемы'});
     const visible=await scroll.evaluate(port=>{
      const mark=port.querySelector('[data-tech-zoom-target="true"]');
-     if(!mark)return port.scrollLeft===0&&port.scrollTop===0;
+     if(!mark)return false;
      if(port.querySelectorAll('[data-tech-zoom-target="true"]').length!==1)return false;
      const r=mark.getBoundingClientRect(),v=port.getBoundingClientRect();
      const left=v.left+port.clientLeft,top=v.top+port.clientTop;
      return r.left>=left-1&&r.right<=left+port.clientWidth+1&&r.top>=top-1&&r.bottom<=top+port.clientHeight+1;
     });
     assert.ok(visible,`zoom must reveal ${c.id} without manual scrolling at ${w}×${h}`);
+    const contacts=dialog.locator('[data-trace-contacts="true"]');
+    if(!/-(f38|f80|a34b|a168)$/.test(c.id)){
+     assert.equal(await contacts.count(),1);
+     assert.match(await contacts.textContent(),/ · .*X2:\d+$/);
+     if(c.id.endsWith('-a170'))assert.equal((await contacts.textContent()).trim(),'A170:1 · XC144:1 · X2:4');
+     if(c.id.endsWith('-b236'))assert.equal((await contacts.textContent()).trim(),'B236:1 · XC140:10 · X2:11');
+     const fullyVisible=await scroll.evaluate(port=>{
+       const t=port.querySelector('[data-trace-contacts="true"]');
+       if(!t)return false;
+       const r=t.getBoundingClientRect(),v=port.getBoundingClientRect();
+       const x=v.left+port.clientLeft,y=v.top+port.clientTop;
+       return r.left>=x&&r.right<=x+port.clientWidth&&r.top>=y&&r.bottom<=y+port.clientHeight;
+     });
+     assert.ok(fullyVisible,`first view must show both contacts and pass-through: ${c.id} ${w}×${h}`);
+     if(process.env.QA_SHOTS&&w===320&&/-(a170|b236)$/.test(c.id))
+       await dialog.screenshot({path:resolve(process.env.QA_SHOTS,'volvo-ha-first-'+c.id+'-320.png')});
+    }
     const back=dialog.getByRole('button',{name:'Назад к схеме'});
     assert.ok(await back.evaluate(e=>document.activeElement===e));
     if(c===selected[0]){
