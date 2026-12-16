@@ -148,7 +148,7 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
-function GalleryPhoto({productId,image,admin=false}:{productId:string;image:GalleryImage;admin?:boolean}){
+function GalleryPhoto({productId,image,admin=false,onReady}:{productId:string;image:GalleryImage;admin?:boolean;onReady?:()=>void}){
   const [url,setUrl]=useState<string|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0);
   const token=getToken(),epoch=getSessionEpoch();
   useEffect(()=>{
@@ -162,7 +162,7 @@ function GalleryPhoto({productId,image,admin=false}:{productId:string;image:Gall
     window.addEventListener('traksos-auth-session-change',invalidate);
     return ()=>{alive=false;controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);window.removeEventListener('traksos-auth-session-change',invalidate);};
   },[productId,image.id,admin,token,epoch,retry]);
-  return url?<img src={url} alt={galleryAngles[image.angle]} style={{width:'100%',maxHeight:340,objectFit:'contain',borderRadius:8}}/>
+  return url?<img src={url} alt={galleryAngles[image.angle]} onLoad={onReady} style={{width:'100%',maxHeight:340,objectFit:'contain',borderRadius:8}}/>
     :<div className="stack"><Loading error={error||null}/>{error&&<button type="button" className="btn ghost small" onClick={()=>setRetry(x=>x+1)}>Повторить загрузку фото</button>}</div>;
 }
 function ProductGallery({productId}:{productId:string}){
@@ -1012,7 +1012,10 @@ function AdminProductGallery({productId,identityDirty}:{productId:string;identit
  const mounted=useRef(false),lock=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  const active=data.data?.items.find(x=>x.id===selected);
- useEffect(()=>{setIdentityReview(false);setRightsReview(false);setDeleteReason('');},[active?.id,active?.revision]);
+ const [previewed,setPreviewed]=useState('');
+ const activeKey=active?active.id+':'+active.revision:'';
+ const previewReady=!!activeKey&&previewed===activeKey;
+ useEffect(()=>{setIdentityReview(false);setRightsReview(false);setDeleteReason('');setPreviewed('');},[activeKey]);
  const current=(token:string|null,epoch:number)=>mounted.current&&getToken()===token&&getSessionEpoch()===epoch;
  async function upload(){
   if(lock.current||identityDirty||!data.data||data.data.items.length>=12||!galleryUploadAllowed(image,angle,source,rights,rightsConfirmed)||!getToken())return;
@@ -1026,7 +1029,7 @@ function AdminProductGallery({productId,identityDirty}:{productId:string;identit
   }finally{lock.current=false;}
  }
  async function review(state:'published'|'withdrawn'){
-  if(!active||lock.current||!data.data||identityDirty||!getToken()||(state==='published'&&(!identityReview||!rightsReview)))return;
+  if(!active||lock.current||!data.data||identityDirty||!getToken()||(state==='published'&&(!previewReady||!identityReview||!rightsReview)))return;
   lock.current=true;const token=getToken(),epoch=getSessionEpoch();setError('');
   try{
    const result=await run(()=>put<{item:AdminGalleryImage}>(path+'/'+encodeURIComponent(active.id),{expectedRevision:active.revision,state,identityConfirmed:identityReview,rightsConfirmed:rightsReview}),null);
@@ -1053,15 +1056,15 @@ function AdminProductGallery({productId,identityDirty}:{productId:string;identit
    {identityDirty&&<div className="banner warn">Сначала сохраните основные изменения товара и откройте его заново.</div>}
    {!data.data?<><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Обновить список</button>}</>:<>
     <b>Фотографии · {data.data.items.length}/12</b>
-    <div className="row" style={{flexWrap:'wrap'}}>{data.data.items.map(x=><button type="button" key={x.id} className="chip" aria-pressed={selected===x.id} onClick={()=>{setSelected(x.id);setIdentityReview(false);setRightsReview(false);setDeleteReason('');}}>{galleryAngles[x.angle]} · {galleryState[x.state]}</button>)}</div>
+    <div className="row" style={{flexWrap:'wrap'}}>{data.data.items.map(x=><button type="button" key={x.id} className="chip" aria-pressed={selected===x.id} onClick={()=>{setSelected(x.id);setIdentityReview(false);setRightsReview(false);setDeleteReason('');if(x.id!==selected)setPreviewed('');}}>{galleryAngles[x.angle]} · {galleryState[x.state]}</button>)}</div>
     {active&&<div className="card stack">
-     <GalleryPhoto key={active.id+':'+active.revision} productId={productId} image={active} admin/>
+     <GalleryPhoto key={activeKey} productId={productId} image={active} admin onReady={()=>setPreviewed(activeKey)}/>
      <b>{galleryAngles[active.angle]} · {galleryState[active.state]}</b>
      <span className="note">Источник: {active.sourceNote}</span><span className="note">Права: {active.rightsNote}</span>
      {active.state!=='published'&&<>
-      <label className="agree"><input type="checkbox" checked={identityReview} disabled={busy||identityDirty} onChange={e=>setIdentityReview(e.target.checked)}/><span>Сверил фото с точным артикулом и вариантом товара; персональных данных в кадре нет</span></label>
-      <label className="agree"><input type="checkbox" checked={rightsReview} disabled={busy||identityDirty} onChange={e=>setRightsReview(e.target.checked)}/><span>Проверил разрешение на публикацию</span></label>
-      <button className="btn small" disabled={busy||identityDirty||!identityReview||!rightsReview} onClick={()=>review('published')}>Опубликовать фото</button>
+      <label className="agree"><input type="checkbox" checked={identityReview} disabled={busy||identityDirty||!previewReady} onChange={e=>setIdentityReview(e.target.checked)}/><span>Сверил фото с точным артикулом и вариантом товара; персональных данных в кадре нет</span></label>
+      <label className="agree"><input type="checkbox" checked={rightsReview} disabled={busy||identityDirty||!previewReady} onChange={e=>setRightsReview(e.target.checked)}/><span>Проверил разрешение на публикацию</span></label>
+      <button className="btn small" disabled={busy||identityDirty||!previewReady||!identityReview||!rightsReview} onClick={()=>review('published')}>Опубликовать фото</button>
      </>}
      {active.state!=='withdrawn'&&<button className="btn ghost small" disabled={busy||identityDirty} onClick={()=>review('withdrawn')}>Снять с публикации</button>}
      <Field label="Причина удаления"><input className="field" maxLength={500} value={deleteReason} onChange={e=>setDeleteReason(e.target.value)}/></Field>
