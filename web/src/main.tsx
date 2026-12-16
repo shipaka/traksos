@@ -81,6 +81,7 @@ document.documentElement.classList.toggle('traksos-browser', !native.isApp);
 document.documentElement.classList.toggle('traksos-native', native.isApp);
 document.documentElement.classList.add('traksos-compact-guest');
 import { Login } from './screens/login.tsx';
+import { BusinessAccounting } from './screens/businessAccounting.tsx';
 import { FleetStaffPilot, useFleetStaffLink } from './screens/fleetStaffPilot.tsx';
 import { PlatformStaffPilot, usePlatformStaffLink } from './screens/platformStaffPilot.tsx';
 import { DemoPreviewGate } from './screens/demoPreview.tsx';
@@ -204,7 +205,7 @@ const knownGuestWebRoots = new Set([
   'login','register','join','reset','activate','preview','android-review','explore',
   'company','offers','sandbox-enter','as','sos','new','order','ecu-handoff',
   'warranty','orders','garage','profile','mini-diagnostic','menu','invite','r',
-  'work','base','services','booking','platform-staff','fleet-staff','fleet',
+  'work','base','services','booking','accounting','platform-staff','fleet-staff','fleet',
   'inspections','courier','insurance','help','economics','learn','trakbot','air',
   'techbase','tech','training','practice','pricing-lab','rules','shop-notice',
   'shop','privacy','qr','appeal','reviews','admin','moderation','offer','support',
@@ -515,7 +516,7 @@ function App() {
   useEffect(() => onEvent((e) => {
     if (e.type === 'verification') { toast(e.decision === 'approved' ? 'Проверка пройдена — выходите на линию' : 'Проверка не пройдена'); reload(); }
     // Админ поменял цену, бонусы или баланс — профиль обновляется сам, без перезагрузки
-    if (e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status' || e.type === 'performer_availability_changed' || e.type === 'rating_changed' || e.type === 'connection_restored') reload();
+    if (e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status' || e.type === 'performer_availability_changed' || e.type === 'rating_changed' || e.type === 'connection_restored' || e.type === 'accounting_access' || e.type === 'fleet_staff') reload();
     if (e.type === 'order' && e.status === 'accepted' && modeRef.current !== 'performer' && !location.hash.startsWith('#/work')) toast('Исполнитель найден');
   }), [reload, toast]);
 
@@ -649,6 +650,7 @@ function App() {
       ? isCustomer && guestMapStationChoice(b) ? <PublicMapStation id={b} /> : <UnavailableRole label="Выбор СТО недоступен" />
       : b && route[2] === 'book' ? <BookForm id={b} /> : b ? <CenterPage id={b} /> : <ServicesList />; break;
     case 'booking': screen = <BookingPage id={b} />; break;
+    case 'accounting': screen = <BusinessAccounting key={me.id} />; break;
     case 'platform-staff': screen = 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? <PlatformStaffPilot accountId={me.id}/> : <UnavailableRole label="Нет доступа к рабочему кабинету TrakSOS" />; break;
     case 'fleet-staff': screen = isCustomer && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true ? <FleetStaffPilot accountId={me.id} /> : <UnavailableRole label="Нет доступа к рабочему кабинету автопарка" />; break;
     case 'fleet': screen = isCustomer && !me.owner_id && !me.roles.includes('driver') ? <Fleet /> : <main><div className="empty">Парком управляет владелец</div></main>; break;
@@ -904,6 +906,8 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef, inbox={count
     if(route[0]!=='menu')reportOriginRef.current={account:me.id,selectedMode,token:reportToken,origin:reportOrigin};
     else if(reportOriginRef.current?.account!==me.id||reportOriginRef.current?.selectedMode!==selectedMode||reportOriginRef.current?.token!==reportToken)reportOriginRef.current=null;
   },[me?.id,selectedMode,route[0],reportOrigin,reportToken,reportOriginRef]);
+  if(me && 'accountingAvailable' in me && me.accountingAvailable===true)
+    accountLinks.push(['/accounting','Бухгалтерия и документы']);
   const helpLinks: [string, string][] = [
     ...(me ? [['/support/new'+diagnosticOriginQuery(reportOrigin),'Сообщить о проблеме'] as [string,string]] : []),
     ...(me?.roles.some(r => ['master','service','admin','moderator'].includes(r))

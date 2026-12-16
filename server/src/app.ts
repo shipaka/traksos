@@ -70,6 +70,7 @@ import { FleetService } from './services/fleet.ts';
 import {registerPlannedVisitIntentRoutes} from './http/plannedVisitIntentRoutes.ts';
 import {registerPlannedVisitNegotiationRoutes} from './http/plannedVisitNegotiationRoutes.ts';
 import {createPlannedVisitMaintenance} from './services/plannedVisitMaintenance.ts';
+import { accountingVisible, registerBusinessAccounting } from './http/businessAccounting.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -244,6 +245,7 @@ export function createApp(d: Deps) {
   registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now,settings,offers);
   const plannedVisitMaintenance=createPlannedVisitMaintenance(d.db,notifier,now,plannedVisitPilotEnabled);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
+  registerBusinessAccounting(r,d.db,fleetStaffPilotEnabled,tochkaInvoiceWorkflow,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
@@ -432,7 +434,8 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   const profileWithTemplateCapability = async (c: AuthedCtx) => {
     const baseProfile = await profiles.me(c.user);
-    const profile = {...baseProfile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&c.user.roles.some(role=>role==='client'||role==='driver')?{plannedVisitPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&((c.user.roles.includes('client')&&!c.user.roles.includes('driver')&&!c.user.owner_id)||c.user.roles.some(role=>role==='master'||role==='tow'))?{plannedVisitNegotiationEnabled:true}:{})};
+    const accounting = await accountingVisible(d.db,c.user.id,fleetStaffPilotEnabled);
+    const profile = {...baseProfile,...(accounting?{accountingAvailable:true}:{}),...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&c.user.roles.some(role=>role==='client'||role==='driver')?{plannedVisitPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&((c.user.roles.includes('client')&&!c.user.roles.includes('driver')&&!c.user.owner_id)||c.user.roles.some(role=>role==='master'||role==='tow'))?{plannedVisitNegotiationEnabled:true}:{})};
     if (!masterWorkTemplatesEnabled || !c.user.roles.includes('master') || profile.performer?.kind !== 'master') return profile;
     const eligible = await d.db.one("select id from users where id=$1 and status='active' and 'master'=any(roles) and deleted_at is null and delete_requested_at is null and admin_preview_until is null",[c.user.id]);
     return eligible ? {...profile,masterWorkTemplatesEnabled:true} : profile;
