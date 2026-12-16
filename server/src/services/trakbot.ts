@@ -4,7 +4,9 @@ import { bad, forbidden } from '../http/router.ts';
 import { config } from '../config.ts';
 import { maskPhones } from '../util.ts';
 import { resolveGuideDestination } from './trakbotGuide.ts';
-import { canUseGroundedAi, groundedAiAnswer, neutralAiAnswer, dtcProvenance } from './trakbotAi.ts';
+import { decideTrakBotAiLane, localSafetyTrakBotReply, safeTrakBotHints, safetyRelevantTrakBotPrompt, TRAKBOT_AI_LIMIT_24H } from '../domain/trakbotAiRouting.ts';
+import { canUseGroundedAi, clarifyWithAiHints, groundedAiAnswer, neutralAiAnswer, dtcProvenance, neutralConversationEligible } from './trakbotAi.ts';
+import { providerReady } from './trakbotProvider.ts';
 import { offlineSmallTalk } from './trakbotOfflineTalk.ts';
 
 export interface VehicleContext {
@@ -143,8 +145,12 @@ export function composeTrakBotReply(
   if (/привет|здоров|салют|хай|добрый/i.test(first) && first.length < 40) {
     return 'Здорово! Что с машиной? Рассказывай, разберём по порядку.' + safety;
   }
+  return fallbackTrakBotReply(expert) + safety;
+}
+
+function fallbackTrakBotReply(expert: boolean): string {
   return expert
-    ? 'Слушаю. Пришли марку, год, двигатель, блок и точный код или опиши симптомы и измерения. Где есть подтверждённые данные — покажу; где их нет — так и скажу.' + safety
+    ? 'Слушаю. Пришли марку, год, двигатель, блок и точный код или опиши симптомы и измерения. Где есть подтверждённые данные — покажу; где их нет — так и скажу.'
     : 'Рассказывай, что случилось. Желательно марка, год, симптомы и код ошибки, если есть. По простому подскажу, а сложное без проверок выдумывать не стану.' + safety;
 }
 
@@ -185,7 +191,7 @@ export class TrakBotService {
     // Reserve a quota slot before any expensive external call. The timestamp
     // ledger is deliberately independent of the user's deletable chat history.
     // Hold the per-account lock only for local SQL, never for provider I/O.
-    const generation = await this.db.tx(async q => {
+    const attempt = await this.db.tx(async q => {
       await q.query('select pg_advisory_xact_lock(hashtext($1))', ['trakbot:' + user.id]);
       await q.query("delete from trakbot_request_attempts where user_id=$1 and requested_at <= clock_timestamp() - interval '1 day'", [user.id]);
       const limit = await q.one<{ minute: number; day: number }>(
@@ -197,8 +203,9 @@ export class TrakBotService {
       const current = await q.one<{ generation: string }>(
         'select generation::text as generation from trakbot_history_generation where user_id=$1', [user.id]);
       if (!current) throw bad('trakbot_history_changed', 'История изменилась. Отправьте сообщение заново.');
-      await q.query('insert into trakbot_request_attempts(user_id) values($1)', [user.id]);
-      return current.generation;
+      const entry = await q.one<{id:string}>('insert into trakbot_request_attempts(user_id) values($1) returning id::text as id', [user.id]);
+      if (!entry) throw bad('trakbot_history_changed', 'Не удалось сохранить попытку. Отправьте сообщение заново.');
+      return {id:entry.id,generation:current.generation};
     });
     const parsed = parseDtcCodes(message);
     const { codes } = parsed;
@@ -214,7 +221,8 @@ export class TrakBotService {
     );
     const specialist = user.roles.some((r) => ['master','service','admin','moderator'].includes(r));
     const isNavigationSafe = codes.length === 0 && !SPN_PATTERN.test(message) && !/\bFMI\b/i.test(message);
-    let guide = isNavigationSafe ? resolveGuideDestination(message, user.roles) : null;
+    const critical = safetyRelevantTrakBotPrompt(message, context.ecu);
+    let guide = isNavigationSafe && !critical ? resolveGuideDestination(message, user.roles) : null;
     if (guide?.destination.path === '/tech/codes' &&
         !user.roles.some((r) => ['admin','moderator'].includes(r))) {
       const p = await this.db.one<{ verification: string }>(
@@ -231,12 +239,10 @@ export class TrakBotService {
     const previousQuestions = prior.map((r) => r.body);
     const offlineReply = !guide && codes.length === 0
       ? offlineSmallTalk(message, previousQuestions) : null;
-    const deterministic = guide?.text ?? composeTrakBotReply(message, found, context, previousQuestions,
-      specialist ? 'specialist' : 'driver');
-    const llmEligible = !offlineReply && !guide && parsed.notes.length === 0 && !nonGenericDtcContext(message, context) &&
-      !/тормоз|рулев|подвес|brake|steer/i.test(message) &&
-      canUseGroundedAi(allowAiProcessing, found, codes, context) &&
-      !SPN_PATTERN.test(message) && !/\bFMI\b/i.test(message);
+    const deterministic = guide?.text ?? (critical && codes.length===0 ? localSafetyTrakBotReply() :
+      composeTrakBotReply(message, found, context, previousQuestions, specialist ? 'specialist' : 'driver'));
+    const unsupported = SPN_PATTERN.test(message) || /\bFMI\b/i.test(message);
+    const mismatch = nonGenericDtcContext(message, context);
     const modelSettings = {
       enabled: config.trakbot.llmEnabled && allowAiProcessing,
       apiKey: config.trakbot.llmApiKey,
@@ -244,10 +250,33 @@ export class TrakBotService {
       transport: config.trakbot.llmTransport === 'local' ? 'local' as const : 'api' as const,
       localUrl: config.trakbot.llmLocalUrl,
     };
-    const generated = llmEligible
-      ? await groundedAiAnswer(message, prior.map((r) => r.body), context, found, modelSettings)
-      : !offlineReply && !guide && !codes.length && allowAiProcessing
-        ? await neutralAiAnswer(message, previousQuestions, modelSettings) : null;
+    const lane = decideTrakBotAiLane(message,{
+      enabled:providerReady(modelSettings), consent:allowAiProcessing, hasLocalGuide:!!guide,
+      hasLocalReply:!!offlineReply || deterministic!==fallbackTrakBotReply(specialist),
+      hasDtc:codes.length>0, exactGroundedDtc:parsed.notes.length===0 &&
+        canUseGroundedAi(allowAiProcessing, found, codes, context),
+      unsupportedDtc:unsupported || mismatch || critical, neutral:neutralConversationEligible(message),
+    });
+    let generated:string|null=null;
+    if(lane!=='local'){
+      const reserved=await this.db.tx(async q=>{
+        await q.query('select pg_advisory_xact_lock(hashtext($1))',['trakbot:'+user.id]);
+        const reservation=await q.one<{id:string}>(`
+          update trakbot_request_attempts a set ai_used=true
+          where a.id=$1::bigint and a.user_id=$2 and not a.ai_used
+            and a.requested_at > clock_timestamp() - interval '1 day'
+            and exists (select 1 from trakbot_history_generation g where g.user_id=$2 and g.generation=$3::bigint)
+            and (select count(*) from trakbot_request_attempts b where b.user_id=$2 and b.ai_used
+                 and b.requested_at > clock_timestamp() - interval '1 day') < $4
+          returning a.id::text as id`,[attempt.id,user.id,attempt.generation,TRAKBOT_AI_LIMIT_24H]);
+        return !!reservation;
+      });
+      if(reserved){
+        if(lane==='grounded') generated=await groundedAiAnswer('',[],{},found,modelSettings);
+        else if(lane==='neutral') generated=await neutralAiAnswer('Давай поболтаем',[],modelSettings);
+        else generated=await clarifyWithAiHints(safeTrakBotHints(message),modelSettings);
+      }
+    }
     // Verified field experience is only attached for validated technicians and
     // a matching vehicle. Never use it as a universal repair instruction.
     let caseNotes = '';
@@ -286,9 +315,7 @@ export class TrakBotService {
         }
       }
     }
-    const answer = (generated ?? deterministic) + caseNotes;
-    const unsupported = SPN_PATTERN.test(message) || /\bFMI\b/i.test(message);
-    const mismatch = nonGenericDtcContext(message, context);
+    const answer = (lane==='grounded' && generated ? deterministic + '\n\n' + generated : generated ?? deterministic) + caseNotes;
     const coverage = unsupported ? 'not_supported' : (mismatch && codes.length) ? 'mismatched_protocol'
       : codes.length ? (!parsed.incomplete && codes.every((code) => found.some((row) => row.code === code)) ? 'generic_found' : 'partial_or_missing')
       : 'initial_triage';
@@ -304,7 +331,7 @@ export class TrakBotService {
       await q.query('select pg_advisory_xact_lock(hashtext($1))', ['trakbot:' + user.id]);
       const current = await q.one<{ generation: string }>(
         'select generation::text as generation from trakbot_history_generation where user_id=$1', [user.id]);
-      if (current?.generation !== generation)
+      if (current?.generation !== attempt.generation)
         throw bad('trakbot_history_changed', 'История изменилась. Отправьте сообщение заново.');
       const [userMessage] = await q.query<{ id: string; role: 'user'; body: string; created_at: string }>(
         "insert into trakbot_messages(user_id,role,body) values($1,'user',$2) returning id::text as id,role,body,created_at",
