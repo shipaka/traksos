@@ -201,17 +201,16 @@ export class SupportService {
     return this.thread(user, result.id);
   }
 
-  async post(user: AuthUser, ticketId: string, body: string) {
+  async post(user: AuthUser, ticketId: string, body: string, requestKey?: string) {
     await this.mustSee(user, ticketId);
     const text = body.trim();
     if (!text) throw bad('empty', 'Пустое сообщение');
     const safeText = maskPhones(text).text;
+    if(requestKey!==undefined&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestKey))throw bad('invalid_support_request_key');
     const delivery = await this.db.tx(async q => {
       const locked = await q.one<{ status: string; user_id: string; number: number; assignee_id: string | null }>(
         'select status, user_id, number, assignee_id from support_tickets where id=$1 for update', [ticketId]);
       if (!locked) throw notFound('Обращение не найдено');
-      if (locked.status === 'closed')
-        throw conflict('closed', 'Обращение закрыто — создайте новое');
       const staff = locked.user_id !== user.id;
       if (staff) {
         const currentStaff = await q.one<{ id: string }>(
@@ -219,13 +218,28 @@ export class SupportService {
           [user.id]);
         if (!currentStaff || !isStaff(user)) throw forbidden();
       }
+      // Only a live authorized actor can replay a keyed message. Check the
+      // receipt while holding the same ticket lock used by post() and close().
+      if(requestKey!==undefined){
+        const actor=await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share",[user.id]);
+        if(!actor)throw forbidden();
+        const receipt=await q.one<{body:string;from_staff:boolean}>(`select body,from_staff from support_messages
+          where ticket_id=$1 and sender_id=$2 and request_key=$3::uuid`,[ticketId,user.id,requestKey]);
+        if(receipt){
+          if(receipt.body!==(staff?text:safeText)||receipt.from_staff!==staff)
+            throw conflict('support_request_key_conflict','Ключ сообщения уже использован для другого текста');
+          return null;
+        }
+      }
+      if (locked.status === 'closed')
+        throw conflict('closed', 'Обращение закрыто — создайте новое');
       // A former or blocked employee must not receive a new private reply.
       const assignee = locked.assignee_id ? await q.one<{ id: string }>(
         "select id from users where id=$1 and status='active' and roles && '{admin,moderator}'::text[] for share",
         [locked.assignee_id]) : null;
       const postedAt = this.now();
-      await q.query(`insert into support_messages(ticket_id, sender_id, from_staff, body)
-        values ($1,$2,$3,$4)`, [ticketId, user.id, staff, staff ? text : safeText]);
+      await q.query(`insert into support_messages(ticket_id, sender_id, from_staff, body, request_key)
+        values ($1,$2,$3,$4,$5::uuid)`, [ticketId, user.id, staff, staff ? text : safeText, requestKey??null]);
       await q.query(`update support_tickets
         set updated_at=$2, assignee_id=$3,
             first_staff_reply_at=case when $4::boolean then coalesce(first_staff_reply_at,$2::timestamptz)
@@ -243,7 +257,7 @@ export class SupportService {
       return { ids, msg };
     });
     // The inbox is durable even when an optional live delivery fails.
-    await this.notifier.deliverStored(delivery.ids, { type: 'support', ticketId }, delivery.msg)
+    if(delivery)await this.notifier.deliverStored(delivery.ids, { type: 'support', ticketId }, delivery.msg)
       .catch(() => {});
     return this.thread(user, ticketId);
   }
