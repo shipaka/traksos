@@ -2,13 +2,21 @@ import {useEffect,useRef,useState} from 'react';
 import {get} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {TechMaterialVersion,techMaterialPath,type TechMaterialSection} from './techMaterialVersion.tsx';
-import type {makeTechFolderDirectory} from '../../../server/src/domain/techBaseFolderRegistry.ts';
 
 type Audience='driver'|'master';
-type Payload=ReturnType<typeof makeTechFolderDirectory>&{audience:Audience};
-type Placement=Payload['placements'][number];
 type Entry={id:string;title:string;illustratedRef?:{id:string;version:string}};
 type Item={id:string;label:string};
+// Only the validated r1 wire contract is visible to the client.
+type FolderBrand=Item&{kind:'truck'|'trailer';series:Item[]};
+type FolderSystem=Item&{blocks:(Item&{subtypes:Item[]})[]};
+type FolderBlockLabel={brand:string;series:string;system:string;block:string;label:string};
+type Placement=Omit<FolderBlockLabel,'label'>&{
+ subtype:string;channel:string;yearFrom?:number;yearTo?:number;ref:{id:string;version:string};
+};
+type Payload={
+ revision:'r1';audience:Audience;brands:FolderBrand[];systems:FolderSystem[];
+ channels:Item[];knownBlockLabels:FolderBlockLabel[];placements:Placement[];
+};
 type Vehicle={kind:'truck'|'trailer';make:string;model:string;year:string};
 
 const id=/^[a-z0-9][a-z0-9-]{0,95}$/;
@@ -30,7 +38,7 @@ function named(v:unknown){const x=object(v);const key=safeId(x.id);
 export function readTechBaseFolderDirectory(raw:unknown,audience:Audience):Payload{
  const x=object(raw);
  if(x.revision!=='r1'||x.audience!==audience)throw Error('Неверная версия или раздел каталога.');
- const brands=list(x.brands,50).map(v=>{
+ const brands=list(x.brands,50).map((v):FolderBrand=>{
   const n=named(v);const kind=n.x.kind;
   if(kind!=='truck'&&kind!=='trailer')throw Error('Неверный тип техники.');
   return {id:n.id,label:n.label,kind,series:list(n.x.series,100).map(w=>{const el=named(w);return {id:el.id,label:el.label}})};
@@ -67,7 +75,7 @@ export function readTechBaseFolderDirectory(raw:unknown,audience:Audience):Paylo
     typeof n.label!=='string'||!n.label.trim()||n.label.length>100)throw Error('Неверное обозначение блока.');
   return {brand,series,system,block,label:n.label};
  });
- return {revision:'r1',audience,brands:brands as Payload['brands'],systems,channels,knownBlockLabels,placements};
+ return {revision:'r1',audience,brands,systems,channels,knownBlockLabels,placements};
 }
 const stages=['Тип техники','Марка','Серия или модель','Система','Блок','Подтип','Тип материала'];
 const collator=new Intl.Collator('ru',{numeric:true});
