@@ -374,6 +374,7 @@ export class ShopService {
     }
     await this.allowedVehicle(user, vehicleId);
     const ownerId = user.owner_id ?? user.id;
+    if(!Number.isFinite(page))throw bad('bad_page','Укажите корректный номер страницы');
     const safePage = Math.max(0, Math.min(1000, Math.floor(page)));
     const params: unknown[] = [ownerId,user.id];
     const filters = ['s.client_id=$1',SHOP_ORDER_READ_ACL];
@@ -452,8 +453,8 @@ export class ShopService {
       // never attach parts to another driver's work order by knowing its UUID.
       let linkOrder: string | null = null;
       if (p.delivery === 'master') {
-        const o = await q.one<{ id: string;garage_trailer_id:string|null }>(
-          `select id,garage_trailer_id from orders where id=$1 and
+        const o = await q.one<{ id: string;vehicle_id:string|null;garage_trailer_id:string|null }>(
+          `select id,vehicle_id,garage_trailer_id from orders where id=$1 and
              (client_id=$2 or created_by=$3) and
              ($4::boolean=false or created_by=$3) and
              status in ('accepted','en_route','arrived','working')
@@ -462,6 +463,7 @@ export class ShopService {
         if (!o) throw bad('need_order',
           'Передать с мастером можно только по своей открытой заявке');
         if(trailer&&o.garage_trailer_id!==trailer.id)throw bad('shop_trailer_order','Заявка относится к другой технике');
+        if(vehicle&&o.vehicle_id!==vehicle.id)throw bad('shop_vehicle_order','Заявка относится к другой технике');
         linkOrder = o.id;
       }
       const rows = await q.query<any>(`select id, name, brand, article, price, stock, active, lead_days from shop_products where id = any($1::uuid[]) for update`, [[...want.keys()]]);
