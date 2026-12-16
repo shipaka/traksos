@@ -51,6 +51,7 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
         Spacer(Modifier.height(4.dp))
         Text("Вход в Mini Diagnostic",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
         Text("Введите номер телефона и персональный код активации. SMS не требуется.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        MiniPublicTechBaseEntry(enabled=!busy)
         OutlinedCard(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         OutlinedTextField(phone,{phone=it.take(16);error=false},label={Text("Номер телефона")},singleLine=true,
