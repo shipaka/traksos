@@ -16,6 +16,32 @@ function revealZoomTarget(scroll:HTMLDivElement){
  }
 }
 
+// On resize keep the marked part in view until the reader has panned.
+// Window resizing can clamp scroll offsets on its own; distinguish that
+// from a scroll at unchanged dimensions.
+function followZoomTarget(port:HTMLDivElement){
+ const dimensions=()=>port.clientWidth+':'+port.clientHeight;
+ let size=dimensions(),left=port.scrollLeft,top=port.scrollTop,panned=false;
+ const recordPan=()=>{
+   if(dimensions()===size&&(Math.abs(port.scrollLeft-left)>1||Math.abs(port.scrollTop-top)>1))panned=true;
+ };
+ if(typeof ResizeObserver==='undefined'||port.querySelectorAll('[data-tech-zoom-target="true"]').length!==1)return;
+ const observer=new ResizeObserver(()=>{
+   const next=dimensions();
+   if(next===size)return;
+   size=next;
+   if(!panned)revealZoomTarget(port);
+   left=port.scrollLeft;
+   top=port.scrollTop;
+ });
+ port.addEventListener('scroll',recordPan,{passive:true});
+ observer.observe(port);
+ return ()=>{
+   observer.disconnect();
+   port.removeEventListener('scroll',recordPan);
+ };
+}
+
 export function TechFigureZoom({children}:{children:ReactNode}){
  const [active,setActive]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null), launch=useRef<HTMLButtonElement>(null), back=useRef<HTMLButtonElement>(null);
@@ -23,12 +49,16 @@ export function TechFigureZoom({children}:{children:ReactNode}){
  const title=useId(),hint=useId();
  useLayoutEffect(()=>{
    const element=dialog.current;
+   let stopFollowing:(()=>void)|undefined;
    if(active&&element&&!element.open){
      element.showModal();
      back.current?.focus({preventScroll:true});
-     if(scroll.current)revealZoomTarget(scroll.current);
+     if(scroll.current){
+       revealZoomTarget(scroll.current);
+       stopFollowing=followZoomTarget(scroll.current);
+     }
    }
-   return ()=>{if(element?.open)element.close();};
+   return ()=>{stopFollowing?.();if(element?.open)element.close();};
  },[active]);
  return <div className="tech-figure-zoom">
    {!active&&children}

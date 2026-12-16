@@ -1,3 +1,4 @@
+import {isMaz5440SBrakePanel} from './maz5440SBrakeIndicatorSketch.tsx';
 import {actrosDoorDtcTarget,actrosDoorDtcCodesForNode} from './actrosDoorDtcSketch.tsx';
 import {actrosScaFrontReference} from './actrosScaFrontSketch.tsx';
 import {actrosCgwRelated,isActrosCgwNetworkSketch} from './actrosCgwNetworkSketch.tsx';
@@ -838,10 +839,11 @@ function MaterialSections({material,figure,requested,onSectionChange,onRelatedMa
   const ports=readMaterialPneumaticPorts(material.materialPneumaticPorts,material.version);
   const parametersAvailable=rows.length>0||ports.length>0;
   const locationAvailable=!!figure.notes?.placement&&structure?.coverage.location!=='unconfirmed';
+  const indicatorGuide=isMaz5440SBrakePanel(figure.placementSketch);
   const choices=[
     ['overview','Обзор',true],
     ['location','Расположение',locationAvailable],
-    ['diagram','Схема',true],
+    ['diagram',indicatorGuide?'Памятка':'Схема',true],
     ['parameters','Параметры',parametersAvailable],
     ['codes','Коды',true],
   ] as const;
@@ -864,7 +866,7 @@ function MaterialSections({material,figure,requested,onSectionChange,onRelatedMa
       {figure.notes&&<><p>{figure.notes.purpose}</p><p>{figure.notes.checks}</p></>}
     </section>}
     {section==='location'&&figure.notes&&<section aria-label="Расположение узла"><p>{figure.notes.placement}</p></section>}
-    {section==='diagram'&&<>{structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
+    {section==='diagram'&&<>{indicatorGuide?<p className="note">Справочная нумерация индикаторов и клавиш, не схема проводки или расположения на плате.</p>:structure?.coverage.diagram==='functional'&&<p className="note">Функциональная карта. Трасса и распиновка не подтверждены.</p>}
       <TechMaterialFigure material={figure}/></>}
     {section==='parameters'&&<><MaterialParameters rows={rows}/><MaterialPneumaticPorts rows={ports}/></>}
     {section==='codes'&&<ReadRelatedCodes material={material} onOpen={onRelatedMaterialOpen}/>}
