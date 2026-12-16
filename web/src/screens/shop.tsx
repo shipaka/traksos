@@ -667,8 +667,9 @@ export function ShopCart() {
   function acknowledgeReceipt(){
     if(!me?.id||!pending||!receipt||submitLock.current||!getToken())return;
     try{
+      if(readPendingCheckout(sessionStorage,me.id)?.key!==pending.key)throw Error('Pending checkout changed');
+      if(sameReceiptCart(receipt.items,readCartFor(me.id)))setCart({});
       clearPendingCheckout(sessionStorage,me.id,pending.key);
-      if(sameReceiptCart(receipt.items,cart))setCart({});
       setPending(null);setReceipt(null);setRecoveryError('');
     }catch{setRecoveryError('Не удалось завершить восстановление. Повторите проверку.');}
   }
