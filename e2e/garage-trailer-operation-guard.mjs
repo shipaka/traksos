@@ -20,7 +20,7 @@ const bundle=await build({stdin:{sourcefile:'garage-trailer-entry.tsx',loader:'t
    p.onResolve({filter:/./},a=>{if(Object.hasOwn(stubs,a.path))return {path:a.path,namespace:'stub'};});
    p.onLoad({filter:/./,namespace:'stub'},a=>({contents:stubs[a.path],loader:'js'}));
  }}]});
-const browser=await chromium.launch();
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -37,11 +37,24 @@ try{
  assert.equal(await page.getByText('Прицепы ещё не добавлены.').count(),0);
  assert.equal(await save.isDisabled(),true);
  await refresh.click();await wait(2);
- const archived={id:'a',brand:'Schmitz',model:'S01',year:2015,plate:'',archived_at:'2026-01-01',revision:2,truck_id:null,truck_label:null};
+ const archived={id:'a',brand:'Schmitz',model:'S01',year:2015,plate:'РТ 0842 78',archived_at:'2026-01-01',revision:2,truck_id:null,truck_label:null};
  await settle(1,{items:[archived]});
  await page.getByText('Активных прицепов нет.').waitFor();
  await page.getByLabel('Показать архив').check();
  await page.getByText('Schmitz S01 2015',{exact:true}).waitFor();
+ const filter=page.getByRole('searchbox',{name:'Поиск прицепов',exact:true});
+ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
+   await page.setViewportSize({width,height});
+   for(const input of ['рт084278','РТ-0842-78','2015','SCHMITZ S01']){
+     await filter.fill(input);
+     await page.getByText('Schmitz S01 2015',{exact:true}).waitFor();
+   }
+   await filter.fill('2016');
+   assert.equal(await page.getByText('Schmitz S01 2015',{exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>window.calls.length),2,'search may not cause a network request');
+ }
+ await filter.fill('');
+ await page.setViewportSize({width:390,height:844});
  assert.equal(await page.getByText('Активных прицепов нет.').count(),0);
  await page.getByLabel('Показать архив').uncheck();
  await page.getByLabel('Марка',{exact:true}).fill('Krone');
