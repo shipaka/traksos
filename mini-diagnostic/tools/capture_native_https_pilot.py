@@ -275,7 +275,40 @@ def guarded_reader_edit(expected=None,timeout=18):
         time.sleep(.4)
     raise RuntimeError("The Mini reader did not confirm the focused diagnostic field and its exact value")
 
-def locate(value, check=False, reader_only=False, top_first=False):
+def visible_editor_target(tree,label):
+    """Pick a unique real editor, not the floating label on its outline."""
+    if not owns_reader(tree):
+        return None
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("class")=="android.widget.ScrollView" and n.get("scrollable")=="true" and bounds(n)]
+    if not ports:
+        return None
+    def area(n):
+        l,t,r,b=bounds(n)
+        return (r-l)*(b-t)
+    port=max(ports,key=area)
+    l,t,r,b=bounds(port)
+    labels=[n for n in port.iter("node") if n.get("package")==PACKAGE and
+            label in (n.get("text"),n.get("content-desc")) and point(n)]
+    if len(labels)!=1:
+        return None
+    x,y=point(labels[0])
+    candidates=[]
+    for n in port.iter("node"):
+        if (n.get("package")!=PACKAGE or n.get("class")!="android.widget.EditText" or
+                n.get("enabled")!="true" or n.get("clickable")!="true" or
+                n.get("focusable")!="true" or n.get("password")=="true" or not bounds(n)):
+            continue
+        nl,nt,nr,nb=bounds(n)
+        tx,ty=point(n)
+        # A floating label may overlap the editor's top border but its
+        # centre must belong to that same editor. Keep the tap inside the
+        # visible scroll viewport, not under a fixed header or keyboard.
+        if nl<=x<=nr and nt<=y<=nb and l+4<=tx<=r-4 and t+8<=ty<=b-8:
+            candidates.append((tx,ty))
+    return candidates[0] if len(candidates)==1 else None
+
+def locate(value, check=False, reader_only=False, top_first=False, editable=False):
     for direction in ((0,-1,1) if top_first else (0,1,-1)):
         for _ in range(1 if not direction else 8):
             try:
@@ -286,7 +319,11 @@ def locate(value, check=False, reader_only=False, top_first=False):
             if reader_only and not owns_reader(root):
                 time.sleep(.35)
                 continue
-            for node in root.iter("node"):
+            if editable:
+                target=visible_editor_target(root,value)
+                if target:
+                    return target
+            for node in (() if editable else root.iter("node")):
                 if node.get("package")!=PACKAGE:
                     continue
                 text = node.get("text", "")
@@ -324,7 +361,7 @@ def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
 def field(text,label):
-    pos=locate(label,reader_only=True,top_first=True)
+    pos=locate(label,reader_only=True,top_first=True,editable=True)
     adb("shell","input","tap",*map(str,pos))
     guarded_reader_edit()
     adb("shell","input","keycombination","113","29")

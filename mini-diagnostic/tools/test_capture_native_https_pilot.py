@@ -114,6 +114,26 @@ class NativePilotEvidence(unittest.TestCase):
         child=list(viewport)[0];child.set("text",pilot.FIGURE)
         self.assertEqual(pilot.reader_figure_region(t),((34,1062,976,1730),(10,120,1000,2200)))
 
+    def test_floating_model_label_is_not_the_tap_target(self):
+        tree=root(pilot.PACKAGE,pilot.READER)
+        port=ET.SubElement(tree,"node",{"package":pilot.PACKAGE,"class":"android.widget.ScrollView",
+            "scrollable":"true","bounds":"[0,243][1080,1824]"})
+        label=ET.SubElement(port,"node",{"package":pilot.PACKAGE,"class":"android.widget.TextView",
+            "text":"Модель из ТехБазы","clickable":"false","bounds":"[96,963][452,1011]"})
+        model={"package":pilot.PACKAGE,"class":"android.widget.EditText","focusable":"true",
+            "clickable":"true","enabled":"true","text":"Actros 4","bounds":"[48,963][1032,1155]"}
+        edit=ET.SubElement(port,"node",model)
+        ET.SubElement(port,"node",{**model,"package":"other.app"})
+        self.assertEqual(pilot.point(label),(274,987))
+        self.assertEqual(pilot.visible_editor_target(tree,label.get("text")),(540,1059))
+        # Two same-package fields must never be guessed.
+        overlap=ET.SubElement(port,"node",{**model,"text":"not the requested editor"})
+        self.assertIsNone(pilot.visible_editor_target(tree,label.get("text")))
+        port.remove(overlap)
+        # A disabled candidate is not usable even when its label is visible.
+        edit.set("enabled","false")
+        self.assertIsNone(pilot.visible_editor_target(tree,label.get("text")))
+
     def test_field_does_not_send_back_when_ime_is_closed(self):
         for on in (False,True):
             t=root(pilot.PACKAGE,pilot.READER)
