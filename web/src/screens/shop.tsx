@@ -1,11 +1,12 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
 import { useEffect, useRef, useState } from 'react';
-import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '../api.ts';
+import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
+import {supplierPriceSeries,plotPricePoints,supplierDuration,type SupplierObservation} from '../shopSupplierPresentation.ts';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
 import {shopHistoryPage,shopHistoryRoute,confirmedCourierReceipt,receiptReadCurrent} from './ledgerShopHistoryPresentation20261209.ts';
 
@@ -789,16 +790,17 @@ async function resizeImage(file: File): Promise<string> {
 
 export function AdminShop() {
   const {me}=useMe();
-  const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'settings'>('orders');
+  const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'suppliers' | 'settings'>('orders');
   return (
     <div className="stack" key={(me?.id??'signed-out')+':'+(getToken()??'no-token')}>
       <ShopSwitch />
       <div className="scroll-x" role="tablist">
-        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
+        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['suppliers', 'Поставщики'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
       </div>
       {tab === 'orders' && <AdminShopOrders />}
       {tab === 'products' && <AdminProducts />}
       {tab === 'catalog' && <AdminShopCatalog />}
+      {tab === 'suppliers' && <AdminSuppliers />}
       {tab === 'settings' && <ShopSettings />}
     </div>
   );
@@ -943,6 +945,7 @@ function ProductForm({ p, products, categories, onDone }: { p: any; products: an
         <button className="btn ghost" onClick={onDone}>Назад</button>
       </div>
       {p.id && <SupplierMapping productId={p.id} />}
+      {p.id && <SupplierObservationPanel key={p.id} productId={p.id} />}
       {p.id && <div className="stack" style={{ gap: 8 }}>
         <b>Связать с аналогом из каталога</b>
         <select className="field" aria-label="Выберите аналог" value={analogId} onChange={(e) => setAnalogId(e.target.value)}>
@@ -1015,6 +1018,112 @@ function SupplierMapping({ productId }: { productId: string }) {
           if (await run(() => del(`/api/admin/shop/products/${productId}/supplier`), 'Привязка удалена')) ref.reload();
         }}>Удалить привязку</button>}
     </div>
+  </div>;
+}
+
+type SupplierRegistry={items:{code:string;name:string}[];liveOffers:boolean;automaticOrders:boolean};
+type SupplierStats={supplierCode:string;total:number;ready:number;supplierFailed:number;supplierCancelled:number;buyerCancelled:number;platformCancelled:number;unknownCancelled:number;pending:number;reliabilitySample:number;readyRatePct:number|null;confirmationMinutes:number|null;confirmationSamples:number;assemblyMinutes:number|null;assemblySamples:number;transferMinutes:number|null;transferSamples:number;readyMinutes:number|null;readySamples:number;pickupMinutes:number|null;pickupSamples:number;deliveryMinutes:number|null;deliverySamples:number};
+function AdminSuppliers(){
+  const registry=useShopPrivateLoad<SupplierRegistry>(()=>get('/api/admin/shop/suppliers'),[]);
+  const [selected,setSelected]=useState('');
+  const [code,setCode]=useState(''),[name,setName]=useState('');
+  const {busy,run}=useAction();
+  const supplier=selected||registry.data?.items[0]?.code||'';
+  const stats=useShopPrivateLoad<SupplierStats>(()=>supplier?get('/api/admin/shop/suppliers/'+encodeURIComponent(supplier)+'/fulfilment'):Promise.resolve(null as unknown as SupplierStats),[supplier]);
+  const st=stats.data;
+  return <div className="stack">
+    <div className="card">
+      <b>Поставщики · внутренний реестр</b>
+      <span className="note">Ручные данные. Подключённых API и автоматических закупок пока нет.</span>
+      {!registry.data?<><Loading error={registry.error}/><button className="btn ghost small" onClick={registry.reload}>Обновить список</button></>:<>
+        <Field label="Поставщик"><select className="field" value={supplier} onChange={e=>setSelected(e.target.value)}>
+          {registry.data.items.map(x=><option key={x.code} value={x.code}>{x.name} · {x.code}</option>)}
+        </select></Field>
+        <Field label="Код нового поставщика"><input className="field" value={code} maxLength={40} onChange={e=>setCode(e.target.value)} placeholder="supplier-code"/></Field>
+        <Field label="Название"><input className="field" value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></Field>
+        <button className="btn ghost small" disabled={busy||!/^[a-z][a-z0-9_-]{1,39}$/.test(code)||name.trim().length<2}
+          onClick={async()=>{if(await run(()=>post('/api/admin/shop/suppliers',{code,name:name.trim()}),'Поставщик зарегистрирован')){setSelected(code);setCode('');setName('');registry.reload();}}}>Добавить поставщика</button>
+      </>}
+    </div>
+    {!!supplier&&<div className="card">
+      <b>Фактическая исполняемость · {supplier}</b>
+      {!st?<><Loading error={stats.error}/><button className="btn ghost small" onClick={stats.reload}>Обновить статистику</button></>:<>
+        <div className="grid2"><div><strong>{st.readyRatePct===null?'Нет данных':st.readyRatePct.toLocaleString('ru-RU')+'%'}</strong><div className="note">Готовность к самовывозу · {st.reliabilitySample} попыток в выборке</div></div><div><strong>{st.total}</strong><div className="note">Всего попыток</div></div></div>
+        <dl className="kv"><dt>Достигли готовности</dt><dd>{st.ready}</dd><dt>Отменены поставщиком</dt><dd>{st.supplierCancelled}</dd><dt>В том числе до готовности</dt><dd>{st.supplierFailed}</dd><dt>Отмены клиента / платформы</dt><dd>{st.buyerCancelled} / {st.platformCancelled}</dd><dt>Неизвестная причина</dt><dd>{st.unknownCancelled}</dd><dt>Ожидают готовности</dt><dd>{st.pending}</dd></dl>
+        <b>Среднее по фактическим интервалам</b>
+        <dl className="kv">{([['Подтверждение',st.confirmationMinutes,st.confirmationSamples],['Сборка',st.assemblyMinutes,st.assemblySamples],['Межскладское перемещение до готовности',st.transferMinutes,st.transferSamples],['От отправки до готовности',st.readyMinutes,st.readySamples],['Ожидание самовывоза',st.pickupMinutes,st.pickupSamples],['Собственная доставка',st.deliveryMinutes,st.deliverySamples]] as const).map(([label,minutes,samples])=><div key={label} style={{display:'contents'}}><dt>{label}</dt><dd>{supplierDuration(minutes,samples)}</dd></div>)}</dl>
+        <span className="note">Все записанные попытки. Показатель готовности не равен комплексному рейтингу и не является прогнозом срока. Отмены не по вине поставщика и ожидание не входят в знаменатель.</span>
+        <button className="btn ghost small" onClick={stats.reload}>Обновить</button>
+      </>}
+    </div>}
+  </div>;
+}
+
+const availableText={unknown:'Неизвестно',reported_available:'Заявлено наличие',reported_unavailable:'Заявлено отсутствие'};
+function SupplierObservationPanel({productId}:{productId:string}){
+  const registry=useShopPrivateLoad<SupplierRegistry>(()=>get('/api/admin/shop/suppliers'),[]);
+  const [filter,setFilter]=useState(''),[cursor,setCursor]=useState<string|null>(null);
+  const path='/api/admin/shop/products/'+encodeURIComponent(productId)+'/supplier-observations';
+  const history=useShopPrivateLoad<{items:SupplierObservation[];next:string|null}>(()=>get(path+'?'+new URLSearchParams({...filter?{supplier:filter}:{},...cursor?{before:cursor}:{}})),[productId,filter,cursor]);
+  const {busy,run}=useAction();
+  const [form,setForm]=useState({supplierCode:'autokontinent',article:'',brand:'',warehouse:'',observedAt:'',sourceNote:'',availability:'unknown'});
+  const [price,setPrice]=useState<number|null>(null);
+  const [pending,setPending]=useState<{observationId:string;supplierCode:string;article:string;brand:string|null;warehouse:string|null;observedAt:string;sourceNote:string;availability:string;priceKopecks:number|null}|null>(null);
+  const lock=useRef(false);
+  const {me}=useMe();
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const field=(k:keyof typeof form,v:string)=>setForm(f=>({...f,[k]:v}));
+  const parsedTime=new Date(form.observedAt);
+  const valid=!!registry.data?.items.some(x=>x.code===form.supplierCode)&&form.article.trim().length>0&&form.sourceNote.trim().length>=3&&Number.isFinite(parsedTime.getTime())&&parsedTime.getTime()<=Date.now()&&(price===null||(Number.isInteger(price)&&price>=1&&price<=1_000_000_000));
+  async function save(){
+    if(lock.current||!me?.id||!getToken()||(!pending&&!valid))return;
+    lock.current=true;
+    const token=getToken(),epoch=getSessionEpoch();
+    const current=()=>mounted.current&&getToken()===token&&getSessionEpoch()===epoch;
+    try{
+      const payload=pending??{observationId:globalThis.crypto.randomUUID(),supplierCode:form.supplierCode,article:form.article.trim(),brand:form.brand.trim()||null,warehouse:form.warehouse.trim()||null,observedAt:parsedTime.toISOString(),sourceNote:form.sourceNote.trim(),availability:form.availability,priceKopecks:price};
+      setPending(payload);
+      const result=await run(()=>post(path,payload),null);
+      if(!current())return;
+      if(result?.id!==payload.observationId)return;
+      setPending(null);setForm(f=>({...f,observedAt:'',sourceNote:''}));setPrice(null);setCursor(null);setFilter('');history.reload();
+    }finally{lock.current=false;}
+  }
+  const groups=supplierPriceSeries(history.data?.items??[]);
+  return <div className="card stack">
+    <b>История закупочных предложений</b>
+    <span className="note">Наблюдения не подтверждают актуальные цены и остатки. Розничная цена не меняется.</span>
+    {!registry.data?<><Loading error={registry.error}/><button className="btn ghost small" onClick={registry.reload}>Обновить поставщиков</button></>:<>
+      <Field label="Фильтр истории"><select className="field" value={filter} onChange={e=>{setFilter(e.target.value);setCursor(null);}}><option value="">Все поставщики</option>{registry.data.items.map(x=><option key={x.code} value={x.code}>{x.name}</option>)}</select></Field>
+      {!history.data?<><Loading error={history.error}/><button className="btn ghost small" onClick={history.reload}>Повторить загрузку</button></>:<>
+        {history.data.items.length===0&&<div className="note">Наблюдений на этой странице нет.</div>}
+        {groups.map(g=>{const plotted=plotPricePoints(g.points);return <div key={g.label} className="stack" style={{gap:4}}>
+          <span className="note">{g.label}</span>
+          <svg viewBox="0 0 280 70" role="img" aria-label="Наблюдавшиеся закупочные цены в порядке фактического времени" style={{width:'100%',maxHeight:90}}>
+            {plotted.length>1&&<polyline points={plotted.map(p=>p.x+','+p.y).join(' ')} fill="none" stroke="currentColor" strokeWidth="1.5"/>}
+            {plotted.map((p,i)=><circle key={g.points[i].id} cx={p.x} cy={p.y} r="3" fill="currentColor"/>)}
+          </svg>
+          <span className="note">{rub(Math.min(...g.points.map(p=>p.price)))} – {rub(Math.max(...g.points.map(p=>p.price)))} · {g.points.length} наблюдений на странице</span>
+        </div>;})}
+        {history.data.items.map(x=><div key={x.id} className="stack" style={{gap:2}}><b>{x.priceKopecks===null?'Цена неизвестна':rub(x.priceKopecks)} · {x.supplierCode}</b><span className="note">{[x.brand,x.article,x.warehouse??'склад не указан',availableText[x.availability],new Date(x.observedAt).toLocaleString('ru-RU')].filter(Boolean).join(' · ')}</span><small>{x.sourceNote}</small></div>)}
+        <div className="row">{cursor&&<button className="btn ghost small" onClick={()=>setCursor(null)}>К началу</button>}{history.data.next&&<button className="btn ghost small" onClick={()=>setCursor(history.data!.next)}>Следующая страница</button>}</div>
+      </>}
+      <details><summary>Записать полученное предложение</summary>
+        <fieldset disabled={busy||!!pending} style={{border:0,padding:0,margin:0,minWidth:0}}>
+          <Field label="Поставщик"><select className="field" value={form.supplierCode} onChange={e=>field('supplierCode',e.target.value)}>{registry.data.items.map(x=><option key={x.code} value={x.code}>{x.name}</option>)}</select></Field>
+          <Field label="Артикул"><input className="field" maxLength={100} value={form.article} onChange={e=>field('article',e.target.value)}/></Field>
+          <Field label="Марка"><input className="field" maxLength={80} value={form.brand} onChange={e=>field('brand',e.target.value)}/></Field>
+          <Field label="Склад"><input className="field" maxLength={160} value={form.warehouse} onChange={e=>field('warehouse',e.target.value)}/></Field>
+          <Field label="Закупочная цена, ₽ (пусто — неизвестна)"><RubInput value={price} onChange={setPrice}/></Field>
+          <Field label="Заявленное наличие"><select className="field" value={form.availability} onChange={e=>field('availability',e.target.value)}>{Object.entries(availableText).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></Field>
+          <Field label="Фактическое время наблюдения (местное)"><input type="datetime-local" className="field" value={form.observedAt} onChange={e=>field('observedAt',e.target.value)}/></Field>
+          <Field label="Источник наблюдения"><textarea className="field" maxLength={500} value={form.sourceNote} onChange={e=>field('sourceNote',e.target.value)}/></Field>
+        </fieldset>
+        {pending&&<div className="note">Запись ещё не подтверждена. Повтор использует тот же идентификатор. Не вводите это наблюдение заново.</div>}
+        <button className="btn ghost small" disabled={busy||(!pending&&!valid)} onClick={save}>{pending?'Повторить сохранение':'Записать наблюдение'}</button>
+      </details>
+    </>}
   </div>;
 }
 
