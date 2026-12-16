@@ -188,6 +188,7 @@ const unifiedMobile = await read('web/src/screens/androidWorkspaces.tsx');
 const unifiedSceneComponent = await read('web/src/approvedServiceIllustration.tsx');
 const unifiedShell = await read('web/src/main.tsx');
 const unifiedBot = await read('web/src/trakbotGuideMascot.css');
+const sharedBotAtlas = await read('web/src/trakbotGuideMascot.tsx');
 const courierBot = await read('web/src/screens/approvedPcCourier20261120.tsx');
 const unifiedOrderPhoto = await read('web/src/approvedOrderTruck.tsx');
 const unifiedSceneStyle = await read('web/src/approvedEmptyScene.css');
@@ -240,7 +241,8 @@ const botDockContract=await read('web/src/trakbotDock.css');
 expect(ownerPcUiContract.includes('UI CONTRACT 21.11: canonical desktop guest mascot') &&
   ownerPcUiContract.includes('owner20-feature::before') &&
   !ownerPcUiContract.includes('trakbot-mascot-original') &&
-  unifiedBot.includes("background:transparent url('/trakbot-model02-atlas.webp')") &&
+  unifiedBot.includes('background:transparent var(--trak-guide-atlas,none)') &&
+  sharedBotAtlas.includes('url("/trakbot-model02-atlas.webp")') &&
   unifiedPerformerEntry.includes('<TrakBotGuideMascot pose="idle" size="small" ambient />') &&
   !ownerPcUiContract.includes('width:40px!important;min-width:40px!important;') &&
   !botDockContract.includes('a full-width cyan-edged launcher'),
@@ -263,7 +265,8 @@ expect(unifiedVisuals.includes("logo: '/traksos-brand-logo-approved-618.png'") &
   unifiedMobile.includes('ApprovedServiceIllustration') &&
   unifiedClient.includes('ApprovedEmptyScene') &&
   unifiedMobile.includes('ApprovedEmptyScene') &&
-  unifiedBot.includes("url('/trakbot-model02-atlas.webp')") &&
+  unifiedBot.includes('var(--trak-guide-atlas,none)') &&
+  sharedBotAtlas.includes('url("/trakbot-model02-atlas.webp")') &&
   courierBot.includes('<TrakBotMascot reaction="hello" size="large" ambient />'),
   'Desktop, mobile browser and Android WebView must use same branded art, approved bot and truthful empty scenes');
 expect(!unifiedShell.includes('<span className="logo">Trak<b>Sos</b></span>') &&

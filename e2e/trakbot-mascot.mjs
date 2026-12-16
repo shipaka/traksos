@@ -60,6 +60,7 @@ assert.match(atlas.toString('ascii',0,16),/^RIFF....WEBPVP8X/s);
 assert.equal(atlas[20]&16,16,'model 02 must retain a real WebP alpha channel');
 const ambient=renderToStaticMarkup(React.createElement(TrakBotMascot,{reaction:'hello',ambient:true}));
 assert(ambient.includes('trakbot-guide-mascot--ambient')&&ambient.includes('trakbot-guide-parking-mark'));
+assert(ambient.includes('--trak-guide-atlas:url(')&&ambient.includes('/trakbot-model02-atlas.webp'));
 const motion=await readFile('web/src/trakbotGuideMascot.css','utf8');
 for(const rule of ['prefers-reduced-motion:no-preference','trak-guide-return','trak-guide-wake','trak-guide-lights','trak-guide-depart','trak-guide-stow','trakbot-still'])assert(motion.includes(rule));
 console.log('TrakBot: all 30 reaction IDs, approved model 02 alpha and reduced-motion variants OK');
@@ -146,8 +147,8 @@ if(existsSync(chromium.executablePath())){
   for(const viewport of [{width:320,height:568},{width:1440,height:900}]){
    const page=await browser.newPage({viewport,reducedMotion:'no-preference'});
    await page.setContent('<button type="button" aria-label="ТракБот" id="mascot"></button>');
-   await page.addStyleTag({content:motion.replace('/trakbot-model02-atlas.webp','data:image/webp;base64,'+atlas.toString('base64'))+
-     ' .trakbot-guide-mascot{width:85px;height:85px}'});
+   await page.addStyleTag({content:motion+
+     ' .trakbot-guide-mascot{width:85px;height:85px;--trak-guide-atlas:url("data:image/webp;base64,'+atlas.toString('base64')+'")!important}'});
    await page.clock.install();
    await page.addScriptTag({content:bundle.outputFiles[0].text});
    await page.locator('[data-presence=awake]').waitFor();

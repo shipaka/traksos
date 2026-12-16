@@ -6,7 +6,7 @@
 .trakbot-guide-scene{position:absolute;inset:0;transform-origin:50% 82%}
 .trakbot-guide-mascot .trakbot-guide-frame{
   position:absolute;inset:0;display:block;width:100%;height:100%;
-  background:transparent url('/trakbot-model02-atlas.webp') var(--trak-guide-frame,0% 0%)/300% 200% no-repeat;
+  background:transparent var(--trak-guide-atlas,none) var(--trak-guide-frame,0% 0%)/300% 200% no-repeat;
   border:0;border-radius:0;box-shadow:none;filter:none;pointer-events:none;
 }
 .trakbot-guide-mascot .trakbot-guide-frame--sleep{background-position:50% 0%;opacity:0}

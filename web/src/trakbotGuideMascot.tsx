@@ -2,6 +2,8 @@ import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'reac
 import './trakbotGuideMascot.css';
 import {useTrakBotMotion} from './trakbotMotion.ts';
 export type TrakBotPose='idle'|'sleep'|'smile'|'point-right'|'point-left'|'arrive';
+// Root-relative deployed asset, not a local stylesheet dependency.
+const atlas='url("/trakbot-model02-atlas.webp")';
 const positions:Record<TrakBotPose,string>={idle:'0% 0%',sleep:'50% 0%',smile:'100% 0%',
   'point-right':'0% 100%','point-left':'50% 100%',arrive:'100% 100%'};
 type Presence='awake'|'asleep'|'leaving'|'parked'|'waking'|'returning';
@@ -67,7 +69,7 @@ export function TrakBotGuideMascot({pose,reactTo,size='regular',ambient=false,ti
  },[frame,motion]);
  return <span aria-hidden="true" title={title} data-reaction={reactTo} data-pose={frame} data-presence={presence}
    className={'trakbot-mascot trakbot-mascot--'+size+(reactTo?' trakbot-mascot--'+reactTo:'')+' trakbot-guide-mascot'+(isAmbient?' trakbot-guide-mascot--ambient':'')}
-   style={{'--trak-guide-frame':positions[frame]} as CSSProperties}>
+   style={{'--trak-guide-atlas':atlas,'--trak-guide-frame':positions[frame]} as CSSProperties}>
     <span className="trakbot-guide-scene">
       <span className="trakbot-mascot-truck trakbot-guide-frame"/>
       {lowering&&motion&&<span className="trakbot-guide-frame trakbot-guide-arm" data-retract={lowering}
