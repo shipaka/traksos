@@ -14,17 +14,20 @@ const contact = /(?:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})|(?:\+?7|8)[\s().-]*\d
 const normalized = (value: string) => value.normalize('NFKC')
   .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 
+const multiline = (value:string) => value.replace(/\r\n?/g, '\n')
+  .split('\n').map(normalized).join('\n').trim();
+
 function clean(data: RepairCaseInput): RepairCaseInput {
   const trimmed = {
     make: normalized(data.make), model: normalized(data.model ?? ''), productionYear: data.productionYear,
     ecu: normalized(data.ecu ?? ''), code: normalized(data.code ?? '').toUpperCase(),
-    symptoms: normalized(data.symptoms), checksPerformed: normalized(data.checksPerformed),
-    verifiedFix: normalized(data.verifiedFix), provenanceNote: normalized(data.provenanceNote ?? ''),
+    symptoms: multiline(data.symptoms), checksPerformed: multiline(data.checksPerformed),
+    verifiedFix: multiline(data.verifiedFix), provenanceNote: normalized(data.provenanceNote ?? ''),
   };
-  if (Object.values(trimmed).some((v) => typeof v === 'string' && contact.test(v)))
+  if (Object.values(trimmed).some((v) => typeof v === 'string' && contact.test(normalized(v))))
     throw bad('personal_data', 'Не указывай VIN, номера телефонов, госномера и персональные данные клиентов');
-  if (!trimmed.make || trimmed.symptoms.length < 15 || trimmed.checksPerformed.length < 15 ||
-      trimmed.verifiedFix.length < 15)
+  if (!trimmed.make || normalized(trimmed.symptoms).length < 15 || normalized(trimmed.checksPerformed).length < 15 ||
+      normalized(trimmed.verifiedFix).length < 15)
     throw bad('incomplete_case', 'Нужны марка, симптомы, проведённые проверки и подтверждённое решение');
   return trimmed;
 }
@@ -55,7 +58,11 @@ export class TechnicalCasesService {
     return this.db.tx(async q => {
       if (!(await this.canReadIn(q,user))) throw forbidden('Добавлять кейсы могут проверенные специалисты');
       const value = clean(data);
-      const fingerprint=requestId?createHash('sha256').update(JSON.stringify(value)).digest('hex'):null;
+      // Only presentation whitespace changed. Legacy retries retain exactly
+      // the same fingerprint and cannot create a duplicate in moderation.
+      const identity={...value,symptoms:normalized(value.symptoms),
+        checksPerformed:normalized(value.checksPerformed),verifiedFix:normalized(value.verifiedFix)};
+      const fingerprint=requestId?createHash('sha256').update(JSON.stringify(identity)).digest('hex'):null;
       const saved = await q.one<{ id: string }>(
         'insert into technical_repair_cases (author_id,make,model,production_year,ecu,code,symptoms,checks_performed,verified_fix,provenance_note,client_request_id,client_request_fingerprint) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict (author_id,client_request_id) where client_request_id is not null do nothing returning id::text as id',
         [user.id, value.make, value.model, value.productionYear ?? null, value.ecu, value.code,

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, ok } from './helpers.ts';
@@ -171,3 +172,34 @@ test('repair-case retry identity prevents concurrent duplicate writes and remain
     assert.equal((await t.api('POST',endpoint,payload,expert.token)).status,403);
   }finally{await t.close();}
 });
+
+test('repair case preserves step boundaries without changing legacy whitespace identity',
+  {timeout:60000},async()=>{
+    const t=await setup();
+    try{
+      const {admin,expert}=await specialist(t);
+      const requestId='30927660-59a8-4578-8021-1910b3c70f0c';
+      const symptoms='Двигатель работает неровно\r\n При нагрузке падает давление';
+      const checksPerformed='Проверены  датчики\n  Сверено питание';
+      const data={...base,symptoms,checksPerformed};
+      const submit=(payload:object)=>t.api('POST','/api/tech/repair-cases/retryable',payload,expert.token);
+      const created=ok(await submit({...data,requestId}));
+      const oldCanonical={...base,symptoms:'Двигатель работает неровно При нагрузке падает давление',
+        checksPerformed:'Проверены датчики Сверено питание'};
+      const expected=createHash('sha256').update(JSON.stringify(oldCanonical)).digest('hex');
+      const stored=await t.db.one<{client_request_fingerprint:string}>(
+        'select client_request_fingerprint from technical_repair_cases where id=$1',[created.id]);
+      assert.equal(stored!.client_request_fingerprint,expected);
+      assert.deepEqual(ok(await submit({...oldCanonical,requestId})),created);
+      assert.equal((await submit({...data,requestId,symptoms:symptoms+' после запуска'})).status,409);
+      const bad=await submit({...base,requestId:'e4bcfa13-8983-4f66-9579-3eefaa53116b',
+        verifiedFix:'Клиенту звонить +7 (921)\n123-45-67'});
+      assert.equal(bad.status,400);assert.equal(bad.body.error,'personal_data');
+      ok(await t.api('POST',`/api/admin/tech/repair-cases/${created.id}/review`,
+        {approve:true,note:'Проверены измерения и подтверждена применимость'},admin.token));
+      const found=ok(await t.api('GET','/api/tech/repair-cases?q=Scania%20R%20P0420',undefined,expert.token));
+      assert.equal(found.items.length,1);
+      assert.equal(found.items[0].symptoms,'Двигатель работает неровно\nПри нагрузке падает давление');
+      assert.equal(found.items[0].checks_performed,'Проверены датчики\nСверено питание');
+    }finally{await t.close();}
+  });
