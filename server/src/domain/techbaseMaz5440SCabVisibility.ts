@@ -19,6 +19,7 @@ const rows=[
 type Key=typeof rows[number]['id'];
 export type Maz5440SCabVisibilitySketchKey=`maz-5440-s-cabvis-${Key}`;
 const sections={door:'Дверь · стеклоподъёмники',mirror:'Наружные зеркала и обзор',glass:'Перед кабиной · ветровое стекло',stalk:'Рулевая колонка · дворники и омыватель'};
+const short={crank:'Ручной привод','window-left':'Клавиша левого стекла','window-right':'Клавиша правого стекла','mirror-main':'Основное зеркало','mirror-distant':'Нижнее зеркало','mirror-side':'Боковой обзор','mirror-front':'Передний обзор','mirror-holder':'Держатель зеркал','mirror-heat':'Два зеркала с обогревом','wiper-blade':'Щётки очистителя','washer-jet':'Жиклёры омывателя','wiper-stalk':'Рукоятка дворников'} as const;
 export const MAZ_5440_S_CAB_VISIBILITY:readonly TechDocument[]=rows.map(r=>{
  const id=`maz-5440-s-cabvis-${r.id}` as const;
  const param="param" in r?r.param:undefined;
@@ -29,5 +30,5 @@ export const MAZ_5440_S_CAB_VISIBILITY:readonly TechDocument[]=rows.map(r=>{
  coverage:{location:'confirmed',diagram:'physical',parameters:param?'confirmed':'unconfirmed'}},
  ...(param?{materialParameters:{version:'r1',rows:[param]}}:{}),
  illustratedMaterial:{status:'approved',version:'r1',placementSketch:id,caption:'Авторская карта расположения TrakSOS. Условные формы, без распиновки и размеров.',
- path:['Кабина МАЗ-5440С5/С9',sections[r.group],r.title],notes:{purpose:r.purpose,placement:r.place,signal:'Артикул и электрические параметры по этому РЭ не подтверждены.',checks:r.check}}};
+ path:['Кабина МАЗ-5440С5/С9',sections[r.group],short[r.id]],notes:{purpose:r.purpose,placement:r.place,signal:'Артикул и электрические параметры по этому РЭ не подтверждены.',checks:r.check}}};
 });
