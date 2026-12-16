@@ -10,12 +10,22 @@ const uiStub = `
   export const Back = ({to}) => <a href={'#/'+to}>Назад</a>;
 `;
 const apiStub = `
-  function request(method,path,body) {
-    const record = {method,path,body};
+  function request(method,path,body,options) {
+    if (!((method==='GET'&&(path==='/api/trakbot/messages'||path.startsWith('/api/trakbot/messages?before=')||path.startsWith('/api/tech/codes?q=')))||
+        (method==='DELETE'&&path==='/api/trakbot/messages')||
+        (method==='POST'&&(path==='/api/trakbot/answer'||path==='/api/trakbot/parts/lookup')))) {
+      throw Error('Unexpected TrakBot fixture request: '+method+' '+path);
+    }
+    const record = {method,path,body,aborted:!!options?.signal?.aborted};
+    // Deliberately allow resolve() after abort so stale-result guards are tested
+    // against a transport that does not honor cancellation.
+    options?.signal?.addEventListener('abort',()=>{record.aborted=true;},{once:true});
     const mock = window.__botMock;
     mock.calls.push(record);
     return new Promise((resolve,reject) => mock.pending.push({...record,resolve,reject}));
   }
+  export const api = request;
+  export const getSessionEpoch = () => window.__botMock.epoch;
   export const get = (path) => request('GET',path);
   export const post = (path,body) => request('POST',path,body);
   export const del = (path) => request('DELETE',path);
@@ -27,12 +37,17 @@ const bundle = await build({
       import {createRoot} from 'react-dom/client';
       import {C} from './web/src/ui.tsx';
       import {TrakBotChat,TechCodes} from './web/src/screens/trakbot.tsx';
-      window.__botMock={calls:[],pending:[]};
+      window.__botMock={calls:[],pending:[],epoch:0};
       window.confirm=()=>true;
       function TestApp(){
         const [me,setMe]=useState({id:'owner-A',roles:['client'],performer:null});
         const [screen,setScreen]=useState('chat');
         window.__setBotMe=setMe; window.__setBotScreen=setScreen;
+        window.__replaceBotSession=()=>{
+          window.__botMock.epoch++;
+          window.dispatchEvent(new Event('traksos-auth-session-change'));
+          setMe(previous=>({...previous}));
+        };
         return <C.Provider value={{me}}>
           {screen==='chat'?<TrakBotChat key="full"/>:screen==='compact'?<TrakBotChat key="compact" compact/>:<TechCodes/>}
         </C.Provider>;
@@ -351,6 +366,51 @@ try {
   await submit.press('Enter');
   check(await count('POST',A)===compactPost+1,'Canceled manual retry sent the draft');
   console.log('PASS: TrakBot compact disclosure, no focus theft and canceled retry');
+  // Use only the deferred fixture endpoint; no provider, supplier or live traffic.
+  const parts='/api/trakbot/parts/lookup';
+  const panel=page.getByRole('region',{name:'Подбор запчастей',exact:true});
+  await panel.getByRole('button',{name:'Подобрать запчасть',exact:true}).click();
+  const partInput=panel.getByRole('textbox',{name:'Название детали или артикул',exact:true});
+  const lookup=panel.getByRole('button',{name:'Найти запчасть',exact:true});
+  const newPart={article:'8-98231-391-1',manufacturer:'Isuzu',title:'Учебный датчик',make:'Isuzu',model:'N',referenceOnly:true};
+  await partInput.fill('VIN WDB12345678901234');
+  await lookup.click();
+  await panel.getByRole('alert').getByText(/Уберите VIN/).waitFor();
+  check(await count('POST',parts)===0,'Parts lookup sent private VIN');
+  await partInput.fill('Учебный фильтр');
+  check(await count('POST',parts)===0,'Typing silently requested parts');
+  await lookup.click();
+  await wait('POST',parts,1);
+  check(await lookup.isDisabled(),'Pending part lookup not locked');
+  await partInput.fill('Учебный датчик');
+  await lookup.click();
+  await wait('POST',parts,2);
+  const partCalls=await page.evaluate(path=>window.__botMock.calls.filter(x=>x.path===path),parts);
+  check(partCalls[0].aborted===true,'Previous parts request did not abort after editing');
+  check(JSON.stringify(partCalls[1].body)===JSON.stringify({query:'Учебный датчик'}),'Parts default payload leaked chat/vehicle/AI data');
+  await finish('POST',parts,0,'resolve',{status:'match',message:'Устаревший ответ подбора',items:[newPart]});
+  await settleRender();
+  check(await panel.getByText('Устаревший ответ подбора',{exact:true}).count()===0,'Late parts answer leaked into new query');
+  await finish('POST',parts,1,'resolve',{status:'match',message:'Совпадение в справочнике',items:[newPart]});
+  const link=panel.getByRole('link',{name:'Проверить артикул в магазине',exact:true});
+  await link.waitFor();
+  check(await link.getAttribute('href')==='#/shop?article=8-98231-391-1','Part link did not preserve the exact article');
+  check(await panel.getByText(/Совместимость с вашей машиной не подтверждена/).isVisible(),'Parts response asserted fitment');
+  await partInput.fill('Учебное уточнение');
+  await lookup.click();await wait('POST',parts,3);
+  await finish('POST',parts,2,'resolve',{status:'clarify',message:'Уточните марку и модель.',items:[]});
+  await panel.getByText('Уточните марку и модель.',{exact:true}).waitFor();
+  check(await link.count()===0,'Clarification inherited a stale shop link');
+  await partInput.fill('Старый сеанс');
+  await lookup.click();await wait('POST',parts,4);
+  await page.evaluate(()=>window.__replaceBotSession());
+  await panel.getByRole('button',{name:'Подобрать запчасть',exact:true}).waitFor();
+  await finish('POST',parts,3,'resolve',{status:'match',message:'Скрытый результат прежней сессии',items:[newPart]});
+  await panel.getByRole('button',{name:'Подобрать запчасть',exact:true}).click();
+  check(await partInput.inputValue()==='','New session inherited old parts query');
+  check(await panel.getByText('Скрытый результат прежней сессии',{exact:true}).count()===0&&await link.count()===0,'Cross-session parts result leaked');
+  check(await count('POST',parts)===4,'Parts session change reissued a request');
+  console.log('PASS: TrakBot parts requests, privacy, exact link and stale response isolation');
   check(errors.length===0,'React runtime exceptions: '+errors.join('; '));
   console.log('PASS: TrakBot chat history, AI consent, pending POST/DELETE, retry and technical codes are isolated');
 } finally { await browser.close(); }
