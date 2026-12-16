@@ -1,0 +1,67 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {setup,ok} from './helpers.ts';
+
+test('procurement attempts measure real milestones without mutating customer orders',{timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const admin=await t.login('+79990000001'),buyer=await t.login('+79996663941');
+  ok(await t.api('PUT','/api/admin/settings/shop',{enabled:true,pickup:true},admin.token));
+  const product=ok(await t.api('POST','/api/admin/shop/products',{category:'socket',name:'Учебный товар',price:120000,stock:5},admin.token));
+  const order=ok(await t.api('POST','/api/shop/orders',{items:[{productId:product.id,qty:2}],delivery:'pickup'},buyer.token));
+  const prefix='/api/admin/shop',path=prefix+'/orders/'+order.id+'/supplier-attempts';
+  const base=Date.now()-3*86400000;
+  const time=(minutes:number)=>new Date(base+minutes*60000).toISOString();
+  const data={attemptId:randomUUID(),productId:product.id,supplierCode:'autokontinent',qty:2,submittedAt:time(0),sourceNote:'Учебная заявка'};
+  const create=(body:unknown,token=admin.token)=>t.api('POST',path,body,token);
+  const event=(id:string,stage:string,minutes:number,extra:Record<string,unknown>={})=>t.api('POST',prefix+'/supplier-attempts/'+id+'/events',{eventId:randomUUID(),stage,occurredAt:time(minutes),sourceNote:'Учебное подтверждение',...extra},admin.token);
+  const stats=async()=>ok(await t.api('GET',prefix+'/suppliers/autokontinent/fulfilment',undefined,admin.token));
+  assert.equal((await stats()).readyRatePct,null);
+  assert.equal((await create(data,buyer.token)).status,403);
+  const first=ok(await create(data));
+  assert.equal(ok(await create(data)).id,first.id);
+  assert.equal((await create({...data,attemptId:randomUUID()})).status,409);
+  assert.equal((await event(first.id,'ready',10)).status,409);
+  assert.equal((await event(first.id,'cancelled',10)).status,400);
+  ok(await event(first.id,'cancelled',20,{cancelReason:'supplier'}));
+  const second=ok(await create({...data,attemptId:randomUUID(),submittedAt:time(30)}));
+  const confirmationId=randomUUID();
+  const confirm={eventId:confirmationId};
+  ok(await event(second.id,'confirmed',90,confirm));
+  assert.equal(ok(await event(second.id,'confirmed',90,confirm)).id,confirmationId);
+  assert.equal((await event(second.id,'confirmed',91,confirm)).status,409);
+  assert.equal((await event(second.id,'assembled',80)).status,400);
+  ok(await event(second.id,'assembled',120));
+  ok(await event(second.id,'transfer_started',130));
+  ok(await event(second.id,'ready',190));
+  ok(await event(second.id,'picked_up',220));
+  ok(await event(second.id,'delivered',280));
+  assert.equal((await event(second.id,'cancelled',290,{cancelReason:'supplier'})).status,409);
+  const s=await stats();
+  assert.equal(s.total,2);assert.equal(s.ready,1);assert.equal(s.supplierFailed,1);
+  assert.equal(s.readyRatePct,50);assert.equal(s.reliabilitySample,2);
+  assert.equal(s.confirmationMinutes,60);assert.equal(s.assemblyMinutes,30);
+  assert.equal(s.transferMinutes,60);assert.equal(s.readyMinutes,160);
+  assert.equal(s.pickupMinutes,30);assert.equal(s.deliveryMinutes,60);
+  assert.equal(s.forecast,false);
+  const history=ok(await t.api('GET',path,undefined,admin.token));
+  assert.equal(history.items.length,2);assert.equal(history.events.length,9);
+  assert.equal((await t.api('GET',path,undefined,buyer.token)).status,403);
+  assert.equal((await t.api('GET',prefix+'/suppliers/autokontinent/fulfilment',undefined,buyer.token)).status,403);
+  // A separate buyer cancellation and pending attempt do not lower supplier readiness.
+  const otherOrder=ok(await t.api('POST','/api/shop/orders',{items:[{productId:product.id,qty:1}],delivery:'pickup'},buyer.token));
+  const otherPath=prefix+'/orders/'+otherOrder.id+'/supplier-attempts';
+  const third=ok(await t.api('POST',otherPath,{...data,attemptId:randomUUID(),qty:1},admin.token));
+  ok(await event(third.id,'cancelled',10,{cancelReason:'buyer'}));
+  const fourth=ok(await t.api('POST',otherPath,{...data,attemptId:randomUUID(),qty:1},admin.token));
+  assert.ok(fourth.id);
+  const updated=await stats();
+  assert.equal(updated.total,4);assert.equal(updated.buyerCancelled,1);assert.equal(updated.pending,1);
+  assert.equal(updated.reliabilitySample,2);assert.equal(updated.readyRatePct,50);
+  assert.equal(updated.confirmationSamples,1);assert.equal(updated.transferSamples,1);
+  const current=ok(await t.api('GET','/api/shop/orders/'+order.id,undefined,buyer.token));
+  assert.equal(current.status,'new');assert.equal(current.total,order.total);
+  assert.equal((await t.db.one<{stock:number}>('select stock from shop_products where id=$1',[product.id]))?.stock,2);
+ }finally{await t.close();}
+});
