@@ -41,6 +41,15 @@ try{
     const partId='00000000-0000-4000-8000-000000000001';
     const refId='00000000-0000-4000-8000-000000000002';
     const row=(id,name)=>[id,'engine','Scania','A-123',name,null];
+    const jargonRows=[
+      ['air','OFF-AIR-001','Осушитель воздуха в сборе'],
+      ['air','OFF-CART-001','Картридж осушителя воздуха'],
+      ['cabin','OFF-AC-001','Ресивер-осушитель кондиционера'],
+      ['air','OFF-BODY-001','Корпус осушителя воздуха'],
+      ['cooling','OFF-PUMP-001','Насос водяной охлаждения двигателя'],
+      ['transmission','OFF-BOX-001','Сапун КПП'],
+      ['engine','OFF-ENG-001','Сапун двигателя'],
+    ].map(([category,article,name],i)=>[String(4+i),'00000000-0000-4000-8000-00000000001'+i,category,'Учебный производитель',article,name,'осушитель помпа сапун']);
     const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     async function exercise(reference,sync,search,id){
       const prefix=reference?'/api/shop/catalog/index/':'/api/shop/index/';
@@ -51,12 +60,13 @@ try{
       });
       let mode='bad-snapshot',revision='1',queue=[];
       window.__ciShopGet=async path=>{
-        if(path===prefix+'manifest')return {enabled:true,revision,count:1};
+        if(path===prefix+'manifest')return {enabled:true,revision,count:mode==='jargon-delta'?8:1};
         if(path.startsWith(prefix+'page'))return {
           enabled:true,rows:[row(id,'старый насос')],
           next:mode==='bad-snapshot'?'00000000-0000-4000-8000-000000000099':null,
         };
         if(path.startsWith(prefix+'changes')){
+          if(mode==='jargon-delta')return {enabled:true,rows:jargonRows,next:null,revision};
           if(mode==='race')return new Promise(resolve=>queue.push(resolve));
           // PostgreSQL bigint sequences are serialized as decimal strings
           // by both real index endpoints; numeric JSON is deliberately invalid.
@@ -102,7 +112,23 @@ try{
       }
       mode='idle';revision='3';
       if(!(await sync()).unchanged)throw Error('Committed revision was rolled back');
-      return {snapshotGuard:true,initialPage:true,crossTabCas:true,deltaGuard:true,numericSequenceGuard:true,checkpoint:true};
+      mode='jargon-delta';revision='10';
+      if(!(await sync()).complete)throw Error(dbName+': jargon fixture did not sync');
+      // Answer only from IndexedDB: every catalog request after syncing is an error.
+      window.__ciShopGet=()=>{throw Error('offline search attempted a network request');};
+      const one=async(input,expected)=>{
+        const ids=(await search(input)).map(item=>item.article);
+        if(JSON.stringify(ids)!==JSON.stringify([expected]))throw Error(dbName+': wrong offline result '+input+': '+ids);
+      };
+      for(const q of ['осушитель','помпа','сапун','картридж осушителя'])
+        if((await search(q)).length)throw Error(dbName+': ambiguous offline query returned an item: '+q);
+      await one('осушитель пневматики в сборе','OFF-AIR-001');
+      await one('картридж осушителя пневматики','OFF-CART-001');
+      await one('осушитель кондиционера','OFF-AC-001');
+      await one('помпа водяная','OFF-PUMP-001');
+      await one('сапун кпп','OFF-BOX-001');
+      await one('сапун двигателя','OFF-ENG-001');
+      return {snapshotGuard:true,initialPage:true,crossTabCas:true,deltaGuard:true,numericSequenceGuard:true,checkpoint:true,jargonOffline:true};
     }
     return {
       parts:await exercise(false,module.syncOfflineParts,module.searchOfflineParts,partId),
@@ -112,5 +138,5 @@ try{
   for(const type of ['parts','references'])
     for(const [key,value] of Object.entries(results[type]))
       assert.equal(value,true,type+':'+key);
-  console.log('PASS: 12 Chromium/IndexedDB integrity assertions for both offline indexes');
+  console.log('PASS: Chromium/IndexedDB checkpoint integrity and offline jargon separation on both indexes');
 }finally{await browser.close()}

@@ -5,11 +5,15 @@ import {resolveTruckShopJargon,shopSearchPlan} from '../src/domain/shopSearchTer
 import {createTrakBotPartPlan} from '../src/domain/trakbotPartLookup.ts';
 
 test('shop language distinguishes contextual jargon from ambiguous and mixed requests',()=>{
- for (const q of ['лягушку','лягушки стоп и заднего хода','не лягушка стоп','трещётка','пневмоподушка','перекидка и энергач'])
+ for (const q of ['лягушку','лягушки стоп и заднего хода','не лягушка стоп','трещётка','пневмоподушка','перекидка и энергач','помпа','помпа охлаждения или топлива','сапун','сапун кпп и моста','осушитель','картридж осушителя','осушитель пневматики'])
    assert.equal(resolveTruckShopJargon(q)?.kind,'clarify',q);
  const cases=[['лягушка стопов','stop-lamp-switch'],['лягушка заднего хода','reverse-lamp-switch'],
   ['трещётка тормоза левая','brake-slack-adjuster'],['ключ трещотка','ratchet-tool'],
-  ['энергача','spring-brake-actuator'],['пневмоподушка кабины','air-spring'],['пневмоподушка подвески','air-spring']];
+  ['энергача','spring-brake-actuator'],['пневмоподушка кабины','air-spring'],['пневмоподушка подвески','air-spring'],
+  ['помпа водяная','coolant-pump'],['помпа ручной подкачки топлива','fuel-primer'],
+  ['осушитель пневматики в сборе','air-dryer-unit'],['картридж осушителя пневматики','air-dryer-cartridge'],
+  ['осушитель кондиционера','ac-receiver-drier'],['сапун двигателя','engine-breather'],
+  ['сапун кпп','gearbox-breather'],['сапун редуктора','axle-breather']];
  for(const [q,key] of cases){
    const plan=resolveTruckShopJargon(q);assert.ok(plan?.kind==='match',q);
    assert.equal(plan.key,key);assert.ok(shopSearchPlan(q).nameTerms?.length);
@@ -43,6 +47,16 @@ test('both shop endpoints and TrakBot respect true families, qualifiers and revi
    ['FALSE-109','Компрессор пневматической подвески','suspension'],
    ['FALSE-110','Фонарь стоп-сигнала','light'],
    ['HOLD-111','Выключатель стоп-сигнала','electric'],
+   ['WATER-112','Насос водяной охлаждения двигателя','cooling'],
+   ['FUEL-113','Ручной насос подкачки топлива','fuel'],
+   ['AIR-114','Осушитель воздуха в сборе','air'],
+   ['CART-115','Картридж осушителя воздуха','air'],
+   ['AC-116','Ресивер-осушитель кондиционера','cabin'],
+   ['ENG-117','Сапун двигателя','engine'],
+   ['BOX-118','Сапун КПП','transmission'],
+   ['AXLE-119','Сапун редуктора','drivetrain'],
+   ['FALSE-120','Ремкомплект насоса водяного','cooling'],
+   ['FALSE-121','Корпус осушителя воздуха','air'],
   ].map(([article,name,category])=>({article,name,category,brand:'Учебный производитель',searchTerms:'лягушка трещотка пневмоподушка'}));
   ok(await t.api('POST',scope+'/import',{sourceNote:'synthetic catalog only',rightsConfirmed:true,dryRun:false,rows:items},admin.token));
   const pending=ok(await t.api('GET',scope,undefined,admin.token)).items as {id:string;article:string}[];
@@ -58,10 +72,13 @@ test('both shop endpoints and TrakBot respect true families, qualifiers and revi
    ['лягушка стоп','STP-101'],['лягушка заднего хода','REV-102'],['трещотка тормоза левая','ADJ-103'],
    ['ключ трещотка','TOOL-101'],['энергач','ACT-106'],['пневмоподушка кабины','CAB-107'],
    ['пневмоподушка подвески','AXLE-108'],
+   ['помпа водяная','WATER-112'],['помпа ручной подкачки топлива','FUEL-113'],
+   ['осушитель пневматики в сборе','AIR-114'],['картридж осушителя пневматики','CART-115'],
+   ['осушитель кондиционера','AC-116'],['сапун двигателя','ENG-117'],['сапун кпп','BOX-118'],['сапун редуктора','AXLE-119'],
   ];
   for(const p of ['/api/shop/search','/api/shop/catalog/search']){
    for(const [q,code] of examples)assert.deepEqual(articles(ok(await get(p,q)).items),[code],p+': '+q);
-   for(const q of ['лягушка','трещотка','пневмоподушка','не энергач'])assert.deepEqual(ok(await get(p,q)).items,[],q);
+   for(const q of ['лягушка','трещотка','пневмоподушка','не энергач','сапун','помпа','осушитель','картридж осушителя'])assert.deepEqual(ok(await get(p,q)).items,[],q);
    assert.deepEqual(ok(await get(p,'трещотка тормоза левая','tools')).items,[]);
   }
   for(const [q,code] of examples){

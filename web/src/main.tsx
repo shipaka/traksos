@@ -139,6 +139,7 @@ import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
 import { FirstRoleTour, FirstRoleTourSettings, RoleTour, requestRoleTour, useRoleTourMenuVisible, useRoleTourPending } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
 import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
+import { TrakBotParts } from './screens/trakbotParts.tsx';
 import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
 import { Privacy } from './screens/privacy.tsx';
 import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
@@ -688,7 +689,8 @@ function App() {
       : <UnavailableRole label="Заказ магазина недоступен текущему кабинету"/>; break;
     case 'shop': screen = ((effMode === 'client' && isCustomer) || (effMode === 'performer' && isPerformer) || (effMode === 'service' && isService))
       ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> :
-        <Shop key={me.id+':'+getSessionEpoch()+':shop'} showPartsAssistant={effMode==='client'&&isCustomer&&!b}/>)
+        <Shop key={me.id+':'+getSessionEpoch()+':shop'} renderPartsAssistant={effMode==='client'&&isCustomer&&!b
+          ?(vehicle,key)=><TrakBotParts key={key} surface="shop" vehicle={vehicle}/>:undefined}/>)
       : <main><div className="empty">Магазин доступен в клиентском кабинете или кабинете исполнителя.</div></main>; break;
     case 'privacy': screen = <Privacy />; break;
     case 'qr': screen = <QrJoin code={b} />; break;
