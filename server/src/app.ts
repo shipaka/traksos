@@ -83,6 +83,7 @@ import { ShopService } from './services/shop.ts';
 import { ShopCourierDeliveries } from './services/shopCourierDeliveries.ts';
 import { ShopCatalogService } from './services/shopCatalog.ts';
 import { registerShopTechnicalSpecsRoutes } from './http/shopTechnicalSpecsRoutes.ts';
+import { shopTechnicalFilter } from './domain/shopTechnicalSpecs.ts';
 import { ModerationService } from './services/moderation.ts';
 import { UnilateralClosures } from './services/unilateralClosures.ts';
 import { WarrantyClaimsService } from './services/warranty.ts';
@@ -1134,9 +1135,15 @@ export function createApp(d: Deps) {
   // The legacy full catalog endpoint remains for older APK versions. New clients
   // request light configuration then load only one page of products at a time.
   r.get('/api/shop', true, (c: AuthedCtx) => shop.catalog(c.query.get('light') === '1'));
-  r.get('/api/shop/search', true, (c: AuthedCtx) => shop.search(
-    c.query.get('q') ?? '', c.query.get('category') ?? '',
-    Number(c.query.get('page') ?? '0'), Number(c.query.get('limit') ?? '24')));
+  r.get('/api/shop/search', true, (c: AuthedCtx) => {
+    const optionalNumber=(key:string)=>c.query.has(key)?Number(c.query.get(key)):undefined;
+    const technical=parse(shopTechnicalFilter,{
+      voltage:optionalNumber('voltage'),contactCount:optionalNumber('contactCount'),
+      connection:c.query.get('connection')??undefined,side:c.query.get('side')??undefined,
+    });
+    return shop.search(c.query.get('q')??'',c.query.get('category')??'',
+      Number(c.query.get('page')??'0'),Number(c.query.get('limit')??'24'),technical);
+  });
   r.get('/api/shop/selection', true, (c: AuthedCtx) => {
     const raw = c.query.get('ids') ?? '';
     const ids = raw.split(',').filter(Boolean).slice(0, 50);
