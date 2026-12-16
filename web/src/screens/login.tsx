@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {rememberNativeGuestTile,takeNativeGuestTile} from './nativeGuestTileReturn20261211.ts';
 import { native } from '../native.ts';
 import { nativeNoticeDestination } from '../nativeNoticeRoute.ts';
+import { enrollFirstRoleTour } from './firstRoleTour.ts';
 import { post, setToken, ApiError } from '../api.ts';
 import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
 import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, guestMapStationChoice, type GuestAction } from '../guestCatalog.ts';
@@ -519,10 +520,10 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         return null;
       }
     }, null);
-    if (r && generation === authGeneration.current) await signedIn(r, generation);
+    if (r && generation === authGeneration.current) await signedIn(r, generation, true);
     } finally { smsPending.current = false; }
   }
-  async function signedIn(r: any, generation: number) {
+  async function signedIn(r: any, generation: number, confirmedRegistration = false) {
       if (generation !== authGeneration.current) return;
       const roles: string[] = Array.isArray(r.user?.roles) ? r.user.roles.filter((value: unknown) => typeof value === 'string') : [];
       const confirmedPartner = intent !== 'join' || partnerJoinConfirmed(roles, role, hybridMasterService);
@@ -551,6 +552,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       // before reload publishes the identity; do not persist a cross-account
       // navigation intent. Its page will re-read the server with the new token.
       const notice = native.isApp && intent === 'login' ? nativeNoticeDestination(location.hash) : null;
+      if (confirmedRegistration) enrollFirstRoleTour(intent,r.user,roles);
       setToken(r.token);
       // App connects realtime only after publishing the authenticated profile.
       // An eager connection_restored could supersede the first identity read.

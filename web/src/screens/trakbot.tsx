@@ -1,10 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, del } from '../api.ts';
+import { get, post, del, getSessionEpoch } from '../api.ts';
 import { Back, useMe } from '../ui.tsx';
+import {TrakBotParts} from './trakbotParts.tsx';
 import { prepareTrakbotConsultation } from '../trakbotConsultationHandoff.ts';
-import { BOT_REACTIONS, botReactionFor, TrakBotMascot, TrakBotReactionGallery } from '../trakbotMascot.tsx';
+import { BOT_REACTIONS, botReactionFor, TrakBotReactionGallery } from '../trakbotMascot.tsx';
 
-interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; }
+interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; ai_assisted?:boolean; }
+import {TrakBotGuideMascot} from '../trakbotGuideMascot.tsx';
+
 const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop','/garage',
   '/fleet','/economics','/insurance/request/new','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
@@ -25,10 +28,11 @@ function BotBubble({ message, newest = false, onNavigate, onConsult, canConsult 
   const label = BOT_REACTIONS.find((entry) => entry.id === reaction)?.label || 'Помогу разобраться';
   return <div className={'msg trakbot-message--bot' + (newest ? ' trakbot-message--new' : '')}>
     <div className="trakbot-bot-layout">
-      <TrakBotMascot reaction={reaction} size="small" />
+      <TrakBotGuideMascot reactTo={reaction} size="small" />
       <div className="trakbot-bot-content">
-        <div className="trakbot-bot-head"><strong className="trakbot-bot-name">TrackSalesBot</strong>
+        <div className="trakbot-bot-head"><strong className="trakbot-bot-name">TrakBot</strong>
           <span className="trakbot-bot-state">{label}</span>
+          {message.ai_assisted===true&&<span className="note">Подсказка ИИ</span>}
         </div>
         <span className="b">{message.body}</span>
         {message.action_path && (allowedRoutes.has(message.action_path) ||
@@ -358,7 +362,16 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const Frame = compact ? 'div' : 'main';
   return <Frame className={compact ? 'trakbot-compact-body' : undefined}>
     {!compact && <Back to="help" />}
-    {compact ? <h2 className="trakbot-compact-title">TrackSalesBot</h2> : <div className="trakbot-chat-title"><TrakBotMascot reaction="hello" size="small" ambient/><h1>TrackSalesBot</h1></div>}
+    {compact ? <h2 className="trakbot-compact-title">TrakBot</h2> : <div className="trakbot-chat-title"><TrakBotGuideMascot reactTo="hello" size="small" ambient/><h1>TrakBot</h1></div>}
+    {!compact && <details className="card flat stack">
+      <summary>Как работает ТракБот</summary>
+      <p><b>Помощник TrakSOS для водителей и мастеров.</b> Подсказывает, где найти нужный раздел, помогает
+        разобрать найденную справку и ищет запчасть по названию или артикулу.</p>
+      <p className="note">Например: «Датчик скорости на Scania». ТракБот уточнит модель и покажет, что есть
+        в справочнике. Если совпадение не подтверждено, он так и скажет.</p>
+      <p className="note">Если готового ответа нет, ИИ может помочь с уточнением, когда эта опция доступна.
+        Ответы с ИИ помечены. ИИ не подменяет диагностику и не оформляет заказ за вас.</p>
+    </details>}
     {!compact && <div className="sub">{isTech ? 'Помощник мастера и СТО.' : 'Помощник для водителя.'} Личный чат, без публикаций в общем эфире.</div>}
     {compact ? <details className="trakbot-advice-compact">
       <summary>Важно: советы справочные, не диагноз</summary>
@@ -392,6 +405,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       </label>}
       </div>
     </details>
+    {canConsult&&<TrakBotParts key={JSON.stringify([me?.id,getSessionEpoch()])} onNavigate={onNavigate}/>}
     <section className="card trakbot-dialog">
       {historyLoaded&&nextBefore&&<button type="button" className="btn ghost small" disabled={working||olderLoading||!!pendingWrite}
         onClick={event=>void loadOlder(event.currentTarget)}>
@@ -417,7 +431,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
             <span className="b" style={{ whiteSpace: 'pre-wrap' }}>{message.body}</span>
           </div>)}
         {working && !recoveryWorking && <div className="trakbot-typing" role="status" aria-label="TrakBot готовит ответ">
-          <TrakBotMascot reaction="typing" size="small" active />
+          <TrakBotGuideMascot reactTo="typing" size="small" />
           <span>Разбираюсь с вопросом</span>
           <span className="trakbot-typing-dots" aria-hidden="true"><i/><i/><i/></span>
         </div>}
