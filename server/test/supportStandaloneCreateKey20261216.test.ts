@@ -11,7 +11,7 @@ test('HTTP/PG: standalone creation key survives concurrent requests, closure and
   const path='/api/support';
   const createKey='3a333333-3333-4333-8333-333333333333';
   const payload={topic:'Другое',text:'Проверка безопасного создания обращения',createKey};
-  assert.deepEqual(ok(await t.api('GET','/api/support/create-capability',undefined,owner.token)),{standaloneCreateKeys:true});
+  assert.deepEqual(ok(await t.api('GET','/api/support/create-capability',undefined,owner.token)),{standaloneCreateKeys:true,deliveryCreateKeys:true});
   const replies=await Promise.all(Array.from({length:4},()=>t.api('POST',path,payload,owner.token)));
   const threads=replies.map(ok);
   const id=threads[0].id;
