@@ -9,9 +9,20 @@ export function findOpenOrderTicket(rows:any[],orderId:string){
 }
 export async function readOpenOrderTicket(orderId:string,number:number,read:(page:number)=>Promise<any>){
   if(!Number.isSafeInteger(number)||number<=0)throw Error('Номер заявки не подтверждён');
+  let total:number|undefined;
+  const seen=new Set<string>();
   for(let page=1;page<=100;page++){
     const result=await read(page);
     if(result?.page!==page||result.status!=='open'||result.pageSize!==30||!Array.isArray(result.items)||!Number.isSafeInteger(result.total)||result.total<0)throw Error('Ответ поддержки не подтверждён');
+    if((total!==undefined&&result.total!==total)||result.items.length!==Math.min(30,Math.max(0,result.total-(page-1)*30)))
+      throw Error('Список обращений изменился или загружен не полностью');
+    total=result.total;
+    for(const row of result.items){
+      if(!row||typeof row.id!=='string'||!row.id.trim()||seen.has(row.id)||row.status!=='open'||
+        (row.order_id!==null&&(typeof row.order_id!=='string'||!row.order_id.trim())))
+        throw Error('Ответ поддержки не подтверждён');
+      seen.add(row.id);
+    }
     const ticket=findOpenOrderTicket(result.items,orderId);
     if(ticket)return ticket;
     if(page*result.pageSize>=result.total)return null;
