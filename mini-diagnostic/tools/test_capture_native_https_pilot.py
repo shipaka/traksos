@@ -128,6 +128,37 @@ class NativePilotEvidence(unittest.TestCase):
             ("reveal",pilot.FIGURE)])
         adb.assert_called_once_with("exec-out","screencap","-p",timeout=10)
 
+    def test_figure_with_background_at_bottom_scrolls_for_both_real_colours(self):
+        tree=reader_tree()
+        raw=ET.tostring(tree)
+        first=((24,1593,1056,1816),(0,243,1080,1824))
+        second=((24,1480,1056,1816),(0,243,1080,1824))
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"reveal_reader"),patch.object(pilot,"save"), \
+             patch.object(pilot,"hierarchy",return_value=(tree,raw)), \
+             patch.object(pilot,"reader_figure_region",side_effect=[first,second]), \
+             patch.object(pilot,"vector_pixels",side_effect=[(4256,0),(6957,19941)]), \
+             patch.object(pilot,"time") as clock,patch.object(pilot,"adb",return_value=b"PNG") as adb:
+            folder=Path(work)
+            pilot.save_loaded(folder,"mini",pilot.IVECO_VECTOR)
+            self.assertEqual(json.loads((folder/"mini-pixels.json").read_text())["counts"],[6957,19941])
+            self.assertEqual(adb.call_args_list[1].args[:4],("shell","input","swipe","33"))
+            clock.sleep.assert_called_once()
+
+    def test_fully_visible_blank_vector_is_not_accepted(self):
+        tree=reader_tree()
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"reveal_reader"),patch.object(pilot,"save"), \
+             patch.object(pilot,"hierarchy",return_value=(tree,ET.tostring(tree))), \
+             patch.object(pilot,"reader_figure_region",return_value=((24,450,1056,1130),(0,243,1080,1824))), \
+             patch.object(pilot,"vector_pixels",return_value=(4256,0)),patch.object(pilot,"time"), \
+             patch.object(pilot,"adb",return_value=b"PNG") as adb:
+            folder=Path(work)
+            with self.assertRaises(RuntimeError):
+                pilot.save_loaded(folder,"mini",pilot.IVECO_VECTOR)
+            self.assertFalse((folder/"mini.png").exists())
+            self.assertTrue(all(call.args[:2]==("exec-out","screencap") for call in adb.call_args_list))
+
     def test_reader_region_requires_native_text_not_only_web_description(self):
         t=reader_tree()
         viewport=list(t.iter("node"))[1]
