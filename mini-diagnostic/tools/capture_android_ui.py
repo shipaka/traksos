@@ -192,6 +192,16 @@ def main():
                               "Справочники", "Bluetooth", "Адаптер", "Блок машины",
                               "Связь не подтверждена",
                               forbidden=("VCI", "ECU", "Общая диагностика", "Параметры", "Отчёты")))
+        # The unsigned offline review build intentionally has no configured
+        # public backend. Verify entry and honest no-API message, not live data.
+        tap("ТехБаза без подписки")
+        completed.append(save(output, "01a-public-techbase-offline", "ТехБаза TrakSOS",
+                              "В этой сборке сервер открытой ТехБазы не настроен.",
+                              forbidden=("Журнал диагностики", "Справочный профиль ЭБУ")))
+        back()
+        # Restore the actual startup viewport after scrolling to the extra action.
+        launch()
+        wait_for("Подключение", "База ошибок", "Справочники")
         tap("База ошибок")
         completed.append(save(output, "02-fault-database", "Коды грузовиков", "Коды прицепов"))
         tap("Коды грузовиков")
