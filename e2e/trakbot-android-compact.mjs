@@ -4,13 +4,38 @@
 import { chromium } from 'playwright';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:8080';
-const browser = await chromium.launch();
+const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
+const screenshots = process.env.TRAKBOT_COMPOSER_SCREENSHOTS;
 const assert = (ok, why) => { if (!ok) throw new Error(why); };
 const sizes = [
   { width: 320, height: 640 }, { width: 360, height: 720 },
   { width: 390, height: 844 }, { width: 412, height: 915 },
-  { width: 640, height: 360 }, { width: 768, height: 850 },
+  { width: 640, height: 360 }, { width: 768, height: 850 }, { width: 1440, height: 900 },
 ];
+async function checkComposer(page, label) {
+  const box=page.locator('.trakbot-dialog .compose');
+  const input=box.getByRole('textbox',{name:'Сообщение TrakBot'});
+  const send=box.getByRole('button',{name:'Отправить'});
+  const paint=()=>send.evaluate(el=>{
+    const css=getComputedStyle(el);
+    return {image:css.backgroundImage,fill:css.backgroundColor,text:css.color,opacity:css.opacity,
+      focus:el.matches(':focus-visible'),outline:css.outlineColor,style:css.outlineStyle,width:css.outlineWidth};
+  });
+  assert(await send.isDisabled(),label+': blank composer must not send');
+  const off=await paint();
+  await input.fill('Есть проблема с тормозами');
+  assert(await send.isEnabled(),label+': message must enable Send');
+  await input.press('Tab');
+  const on=await paint();
+  if(screenshots) await page.screenshot({path:screenshots+'/'+label+'.png'});
+  assert(off.image==='none'&&off.fill==='rgb(53, 63, 72)'&&off.text==='rgb(198, 208, 216)'&&off.opacity==='1',
+    label+': disabled composer is not muted and readable '+JSON.stringify(off));
+  assert(on.image==='none'&&on.fill==='rgb(255, 174, 87)'&&on.text==='rgb(25, 30, 35)',
+    label+': active composer is not amber '+JSON.stringify(on));
+  assert(on.focus&&['rgb(255, 224, 179)','rgb(255, 156, 97)','rgb(255, 154, 79)'].includes(on.outline)&&on.style==='solid'&&on.width==='2px',
+    label+': keyboard focus is not visibly outlined '+JSON.stringify(on));
+  return input;
+}
 const sample = [
   { id:'b-1', role:'bot', body:'Привет! Помогу разобраться с неисправностью грузовика.', created_at:'2026-11-19T10:00:00Z' },
   { id:'u-1', role:'user', body:'Подскажи, пожалуйста, что означает P0420?', created_at:'2026-11-19T10:01:00Z' },
@@ -23,7 +48,7 @@ const sample = [
 try {
   for (const { width, height } of sizes) {
     const context = await browser.newContext({
-      viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
+      viewport: { width, height }, isMobile: width<1000, hasTouch: width<1000, deviceScaleFactor: 2,
       locale: 'ru-RU',
     });
     const page = await context.newPage();
@@ -88,6 +113,16 @@ try {
         }),
       });
     });
+    if(width===1440){
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.goto(BASE+'/#/trakbot',{waitUntil:'domcontentloaded'});
+      await page.locator('.trakbot-message--bot').filter({hasText:'Это общий код OBD-II'}).waitFor({timeout:15000});
+      await checkComposer(page,'full-1440');
+      assert(!errors.length,'desktop full chat runtime errors '+errors.join(' | '));
+      console.log('OK TrakBot desktop 1440×900 composer (reduced motion)');
+      await context.close();
+      continue;
+    }
     // On authenticated secondary routes the approved mobile browser keeps
     // TrakBot in Menu rather than covering real input fields with a dock.
     await page.goto(BASE+'/#/notifications',{waitUntil:'domcontentloaded'});
@@ -152,10 +187,8 @@ try {
     assert(geometry.scrollableMessages,
       width+'×'+height+': long messages should scroll inside chat, not enlarge panel '+JSON.stringify(geometry.messageHeights));
 
-    const input=page.getByRole('textbox',{name:'Сообщение TrakBot'});
-    await input.fill('Есть проблема с тормозами');
-    assert(await page.locator('.trakbot-dialog .compose button[type=submit]').isEnabled(),
-      width+'×'+height+': composer button not enabled after typing');
+    const input=await checkComposer(page,'compact-'+width);
+    await input.focus();
     // Subscribe before clicking: a fast network roundtrip can otherwise hide the
     // transient typing state before Playwright starts waiting.
     try {
@@ -243,6 +276,7 @@ try {
       assert(await page.getByRole('main').getByText('Почту привёз!',{exact:true}).isVisible(),
         'Confirmed arrival disappeared when moving to the full bot');
       assert(await page.locator('.trakbot-dock').count()===0,'Full bot must not gain a floating launcher');
+      await checkComposer(page,'full-390');
       await page.evaluate(()=>location.hash='/menu');
       await launch.waitFor();
       const oldAnswers=interceptedAnswers;
