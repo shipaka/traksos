@@ -1,6 +1,7 @@
 // Offline-friendly reference catalog for heavy trucks and trailers.
 // Records have no sale price. Bulk imports are never published automatically.
 import type { Db } from '../db/index.ts';
+import {shopSearchFilters} from '../domain/shopSearchFilters.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { SHOP_CATEGORIES } from './shop.ts';
@@ -284,15 +285,7 @@ export class ShopCatalogService {
       params.push(category);
       filters.push(`category=$${params.length}`);
     }
-    const terms = query.trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 8);
-    for (const term of terms) {
-      params.push(term);
-      const p = '$' + params.length;
-      filters.push(`(position(lower(${p}) in lower(name))>0 or
-        position(lower(${p}) in lower(brand))>0 or
-        position(lower(${p}) in lower(article))>0 or
-        position(lower(${p}) in lower(coalesce(search_terms,'')))>0)`);
-    }
+    filters.push(...shopSearchFilters(query, params));
     const where = filters.join(' and ');
     const safePage = Number.isFinite(page) ? Math.min(1000, Math.max(0, Math.floor(page))) : 0;
     const total = await this.db.one<{ n: number }>(
