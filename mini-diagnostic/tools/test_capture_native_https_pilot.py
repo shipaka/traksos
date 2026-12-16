@@ -91,12 +91,40 @@ class NativePilotEvidence(unittest.TestCase):
 
     def test_card_version_is_saved_before_independent_figure_evidence(self):
         calls=[]
-        with patch.object(pilot,"reveal_reader",side_effect=lambda n:calls.append(("reveal",n))), \
-             patch.object(pilot,"save",side_effect=lambda d,name,label:calls.append((name,label))):
-            pilot.save_loaded(Path("."),"master-A5")
+        with tempfile.TemporaryDirectory() as work, \
+             patch.object(pilot,"reveal_reader",side_effect=lambda n:calls.append(("reveal",n))), \
+             patch.object(pilot,"save",side_effect=lambda d,name,label:calls.append((name,label))), \
+             patch.object(pilot,"hierarchy",return_value=(reader_tree(),b"")), \
+             patch.object(pilot,"reader_figure_region",return_value=((15,80,40,400),(0,0,50,450))), \
+             patch.object(pilot,"vector_pixels",return_value=(100,50)),patch.object(pilot,"adb"):
+            pilot.save_loaded(Path(work),"master-A5")
+            self.assertTrue((Path(work)/"master-A5-pixels.json").is_file())
         self.assertEqual(calls,[
             ("reveal","Версия r1"),("master-A5-version","Версия r1"),
             ("reveal",pilot.FIGURE),("master-A5",pilot.FIGURE)])
+
+    def test_reader_region_requires_native_text_not_only_web_description(self):
+        t=reader_tree()
+        viewport=list(t.iter("node"))[1]
+        viewport.set("class","android.widget.ScrollView")
+        self.assertIsNone(pilot.reader_figure_region(t))
+        child=list(viewport)[0];child.set("text",pilot.FIGURE)
+        self.assertEqual(pilot.reader_figure_region(t),((34,1062,976,1730),(10,120,1000,2200)))
+
+    def test_pixels_require_two_exact_colours_below_the_heading(self):
+        import struct
+        width,height=30,30
+        def pixel(x,y):
+            if y<10:return pilot.GEAR_VECTOR[0]+b"\xff"
+            if y<21:return pilot.GEAR_VECTOR[1]+b"\xff"
+            return b"\x10\x1d\x2e\xff"
+        payload=b"".join(pixel(x,y) for y in range(height) for x in range(width))
+        for header in [struct.pack("<III",width,height,1),struct.pack("<IIII",width,height,1,0)]:
+            self.assertEqual(pilot.vector_pixels(header+payload,(0,0,30,30),pilot.GEAR_VECTOR),(40,30))
+            self.assertEqual(pilot.vector_pixels(header+payload,(0,10,30,30),pilot.GEAR_VECTOR),(0,40))
+            self.assertEqual(pilot.vector_pixels(header+payload,(0,0,30,30),pilot.DOOR_VECTOR),(0,0))
+            with self.assertRaises(ValueError):
+                pilot.vector_pixels(header+payload,(0,0,31,30),pilot.GEAR_VECTOR)
 
 if __name__=="__main__":
     unittest.main()

@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.*
@@ -112,7 +114,13 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
             Text("Версия "+item.version,style=MaterialTheme.typography.labelMedium)
             Text(item.warning)
             if(item.svg.isEmpty())Text("Рисунок этой версии недоступен. Ниже только ориентиры и проверки.")
-            else item.svg.forEachIndexed{index,vector->key(item.id,index){SharedServerVector(vector)}}
+            else {
+                // A visible native label remains available even if Android omits
+                // the embedded WebView node from an accessibility dump.
+                Text("Иллюстрация из ТехБазы", modifier=Modifier.semantics { heading() },
+                    style=MaterialTheme.typography.titleMedium)
+                item.svg.forEachIndexed{index,vector->key(item.id,index){SharedServerVector(vector)}}
+            }
             item.labels.forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
             Text(item.caption,style=MaterialTheme.typography.bodySmall)
             if(item.parameters.isNotEmpty()){
@@ -143,7 +151,7 @@ private fun SharedServerVector(svg:String){
             settings.domStorageEnabled=false
             settings.builtInZoomControls=true
             settings.displayZoomControls=false
-            contentDescription="Иллюстрация из ТехБазы"
+            contentDescription="Векторная схема узла"
             loadDataWithBaseURL(null,"""<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{margin:0;background:#101d2e}svg{display:block;width:100%;height:auto}</style>$svg""","text/html","UTF-8",null)
         }
     }

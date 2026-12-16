@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import struct
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -110,13 +111,75 @@ def save_failure(root,evidence):
     except (OSError,ValueError,subprocess.SubprocessError,ET.ParseError):
         pass
 
-def save_loaded(evidence,name):
+# Colour pairs from the exact published vectors, not the Mini theme.
+# Both the fill and its outline must be present BELOW the native heading.
+GEAR_VECTOR=(bytes.fromhex("20354b"),bytes.fromhex("83b9d1"))
+DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
+
+def vector_pixels(raw,region,palette):
+    """Count sampled colours in ADB's raw RGBA/RGBX framebuffer."""
+    if len(raw)<12:
+        raise ValueError("Invalid framebuffer header")
+    width,height,fmt=struct.unpack_from("<III",raw)
+    if fmt not in (1,2) or not (1<=width<=4096 and 1<=height<=4096):
+        raise ValueError("Unsupported screenshot pixel format")
+    offset=len(raw)-width*height*4
+    if offset not in (12,16):
+        raise ValueError("Unexpected screenshot byte count")
+    x1,y1,x2,y2=region
+    if not (0<=x1<x2<=width and 0<=y1<y2<=height):
+        raise ValueError("Invalid vector evidence region")
+    hits=dict.fromkeys(palette,0)
+    for y in range(y1,y2,3):
+        for x in range(x1,x2,3):
+            off=offset+4*(y*width+x)
+            rgb=raw[off:off+3]
+            if rgb in hits:
+                hits[rgb]+=1
+    return tuple(hits[colour] for colour in palette)
+
+def reader_figure_region(tree):
+    for viewport in tree.iter("node"):
+        if (viewport.get("package")!=PACKAGE or viewport.get("class")!="android.widget.ScrollView"
+                or viewport.get("scrollable")!="true" or not bounds(viewport)):
+            continue
+        left,top,right,bottom=bounds(viewport)
+        for label in viewport.iter("node"):
+            if label.get("package")!=PACKAGE or label.get("text")!=FIGURE or not bounds(label):
+                continue
+            x1,y1,x2,y2=bounds(label)
+            if y1<top+8 or y2>=bottom-8:
+                continue
+            return (left+24,y2+12,right-24,min(bottom-8,y2+680)),(left,top,right,bottom)
+    return None
+
+def save_loaded(evidence,name,palette=GEAR_VECTOR):
     # The version header can be legitimately outside the viewport when the
-    # illustration is fully visible. Prove both on the same loaded card.
+    # illustration is fully visible. Prove a nonblank vector on that card.
     reveal_reader("Версия r1")
     save(evidence,name+"-version","Версия r1")
     reveal_reader(FIGURE)
-    save(evidence,name,FIGURE)
+    last=()
+    for attempt in range(7):
+        tree,_=hierarchy()
+        observed=reader_figure_region(tree)
+        if observed:
+            region,view=observed
+            if region[3]-region[1]>=220:
+                last=vector_pixels(adb("exec-out","screencap",timeout=10),region,palette)
+                if min(last)>=12:
+                    save(evidence,name,FIGURE)
+                    (evidence/(name+"-pixels.json")).write_text(json.dumps({"region":region,"counts":last}))
+                    return
+            elif attempt<6:
+                left,top,right,bottom=view
+                # A shallow swipe inside the parent view, not on the vector.
+                x=left+(right-left)//2
+                y=top+(bottom-top)//2
+                step=(bottom-top)//7
+                adb("shell","input","swipe",str(x),str(y+step),str(x),str(y),"560")
+        time.sleep(.65)
+    raise RuntimeError(f"No rendered server vector below Mini heading; sampled colours: {last}")
 
 def locate(value, check=False):
     for direction in (0, 1, -1):
@@ -214,7 +277,7 @@ def main():
         field("A16","ЭБУ, например A16")
         field("40F0E3","Точный код")
         tap("Загрузить из ТехБазы")
-        save_loaded(evidence,"master-fault-exact")
+        save_loaded(evidence,"master-fault-exact",DOOR_VECTOR)
         field("A99","ЭБУ, например A16")
         tap("Загрузить из ТехБазы")
         wait_for("Для выбранного запроса подробная карточка недоступна")
