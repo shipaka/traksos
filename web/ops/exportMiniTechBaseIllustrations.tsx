@@ -6,6 +6,7 @@ import {ACTROS_963_DOOR_DTC} from '../../server/src/domain/techbaseActros963Door
 import {IvecoBodyOrientation,isIvecoBodyOrientationId} from '../src/screens/techbaseIvecoBodyOrientation20261216.tsx';
 import {RenaultTReferenceSketch,isRenaultTSketch} from '../src/screens/renaultTReferenceSketch.tsx';
 import {FordFmaxCircuitSketch,isFordFmaxCircuitKey} from '../src/screens/fordFmaxCircuitSketch.tsx';
+import {FordFlineFuseSketch,isFordFlineFuseSketch,validFlinePositions} from '../src/screens/fordFlineFuseSketch.tsx';
 import {VolvoFh4WiperSketch,isVolvoFh4WiperSketch} from '../src/screens/volvoFh4WiperSketch.tsx';
 import {VolvoFh4DoorSketch,isVolvoFh4DoorSketch} from '../src/screens/volvoFh4DoorSketch.tsx';
 import {VolvoFh4ClimateSketch,isVolvoFh4ClimateSketch} from '../src/screens/volvoFh4ClimateSketch.tsx';
@@ -17,6 +18,7 @@ import {VOLVO_FH4_WIPER} from '../../server/src/domain/techbaseVolvoFh4Wiper.ts'
 import {VOLVO_FH4_DOORS} from '../../server/src/domain/techbaseVolvoFh4Doors.ts';
 import {VOLVO_FH4_CLIMATE} from '../../server/src/domain/techbaseVolvoFh4Climate.ts';
 import {FORD_FMAX_ELECTRICAL} from '../../server/src/domain/techbaseFordFmax.ts';
+import {FORD_FLINE_ELECTRICAL} from '../../server/src/domain/techbaseFordFline.ts';
 import {VolvoFh4BodyLightsSketch,isVolvoFh4BodyLightsSketch} from '../src/screens/volvoFh4BodyLightsSketch.tsx';
 import {VOLVO_FH4_BODY_LIGHTS} from '../../server/src/domain/techbaseVolvoFh4BodyLights.ts';
 import {VolvoFh4CabIoSketch,isVolvoFh4CabIoSketch} from '../src/screens/volvoFh4CabIoSketch.tsx';
@@ -25,6 +27,10 @@ import {VolvoFh4CabTiltBodyBuilderSketch,isVolvoFh4CabTiltBodyBuilderSketch} fro
 import {VOLVO_FH4_CAB_TILT_BODY_BUILDER} from '../../server/src/domain/techbaseVolvoFh4CabTiltBodyBuilder.ts';
 import {VolvoFh4ComfortSketch,isVolvoFh4ComfortSketch} from '../src/screens/volvoFh4ComfortSketch.tsx';
 import {VOLVO_FH4_COMFORT} from '../../server/src/domain/techbaseVolvoFh4Comfort.ts';
+import {Maz5440SBatterySketch,isMaz5440SBatterySketch} from '../src/screens/maz5440SBatterySketch.tsx';
+import {MAZ_5440_S_BATTERY} from '../../server/src/domain/techbaseMaz5440SBattery.ts';
+import {Maz5440SLampSketch,isMaz5440SLampSketch} from '../src/screens/maz5440SLampSketch.tsx';
+import {MAZ_5440_S_LAMPS} from '../../server/src/domain/techbaseMaz5440SLamps.ts';
 import {miniSharedIllustrationKey} from '../../server/src/domain/miniSharedTechBaseIllustrationKey.ts';
 import type {TechDocument} from '../../server/src/domain/techbase.ts';
 
@@ -98,6 +104,22 @@ export function generateMiniTechBaseIllustrations(){
  add(VOLVO_FH4_COMFORT,key=>{
   if(!isVolvoFh4ComfortSketch(key))throw new Error('Unexpected Volvo FH4 comfort orientation');
   return renderToStaticMarkup(<VolvoFh4ComfortSketch kind={key}/>);
+ });
+ add(FORD_FLINE_ELECTRICAL,(key,path)=>{
+  if(!isFordFlineFuseSketch(key)||path.length!==3||!validFlinePositions(key,path[1]))
+   throw new Error('Unsupported exact Ford F-LINE fuse board or slot');
+  return renderToStaticMarkup(<FordFlineFuseSketch kind={key} label={path[1]}/>);
+ });
+ add(MAZ_5440_S_BATTERY,key=>{
+  if(!isMaz5440SBatterySketch(key))throw new Error('Unsupported exact MAZ battery orientation');
+  return renderToStaticMarkup(<Maz5440SBatterySketch kind={key}/>);
+ });
+ // Lamp functions in the same factory housing deliberately share a diagram:
+ // the source does not establish respective physical pin/socket locations.
+ const lampHousingCards=[...new Map(MAZ_5440_S_LAMPS.map(doc=>[doc.illustratedMaterial?.placementSketch,doc])).values()];
+ add(lampHousingCards,key=>{
+  if(!isMaz5440SLampSketch(key))throw new Error('Unsupported exact MAZ lamp housing');
+  return renderToStaticMarkup(<Maz5440SLampSketch kind={key}/>);
  });
  return exact;
 }
