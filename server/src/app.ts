@@ -1194,6 +1194,8 @@ export function createApp(d: Deps) {
     payment: z.enum(['on_receipt', 'invoice']).optional(), comment: z.string().max(500).nullable().optional(),
     vehicleId: z.string().uuid().nullable().optional(),garageTrailerId:z.string().uuid().nullable().optional(),
   }), c.body), typeof c.headers['idempotency-key'] === 'string' ? c.headers['idempotency-key'] : undefined));
+  r.get('/api/shop/checkout-receipt', true, (c:AuthedCtx)=>shop.checkoutReceipt(c.user,
+    typeof c.headers['idempotency-key']==='string'?c.headers['idempotency-key']:undefined));
   r.get('/api/shop/orders', true, (c: AuthedCtx) => shop.myOrders(c.user));
   r.get('/api/shop/orders/:id', true, (c: AuthedCtx) => shop.myOrder(c.user,parse(z.string().uuid(),c.params.id)));
   r.post('/api/shop/orders/:id/cancel', true, (c: AuthedCtx) => shop.cancelMine(c.user, c.params.id));
