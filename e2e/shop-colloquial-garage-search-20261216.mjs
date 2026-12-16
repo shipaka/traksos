@@ -20,7 +20,9 @@ try {
     if(url.origin!==origin)return r.abort();
     if(path==='/api/auth/realtime-ticket'&&req.method()==='POST')return json({ticket:'fixture-only'});
     if(path==='/api/trakbot/parts/lookup'&&req.method()==='POST'){
-     lookups.push(req.postDataJSON());return json({status:'match',message:'Справочный номер. Совместимость не подтверждена.',items:[{article:'TEST-CAB-779',manufacturer:'Учебный производитель',title:'Перекидной кабель EBS',make:'',model:'',referenceOnly:true}]});
+     const body=req.postDataJSON();lookups.push(body);
+     const exact=body.query==='лягушка заднего хода левая 24/24';
+     return json({status:'match',message:'Справочный номер. Совместимость не подтверждена.',items:[{article:exact?'TEST-REV-241':'TEST-CAB-779',manufacturer:'Учебный производитель',title:exact?'Выключатель заднего хода':'Перекидной кабель EBS',make:'',model:'',referenceOnly:true}]});
     }
     if(req.method()!=='GET'){writes.push(req.method()+' '+path);return r.abort();}
     if(path==='/api/me')return json({id:'fixture-client',name:'Учебный клиент',roles:['client']});
@@ -44,16 +46,16 @@ try {
    await p.getByText('VIN не отправляется как название детали.',{exact:false}).waitFor();
    await find.fill('перекидка');
    await p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')==='перекидка');
-   await find.fill('лягушка');
+   await find.fill('лягушка левая 24/24');
    const choices=p.getByRole('region',{name:'Уточнение названия детали'});
    await choices.getByText(/Какая «лягушка» нужна: на стоп-сигнал, на задний ход/).waitFor();
    await Promise.all([
-     p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')==='лягушка заднего хода'),
+     p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')==='лягушка заднего хода левая 24/24'),
      choices.getByRole('button',{name:'Выключатель заднего хода'}).click(),
    ]);
    assert.equal(await choices.count(),0);
    assert.ok(await find.evaluate(el=>document.activeElement===el));
-   assert.ok(!reads.includes('лягушка'),'ambiguous bare term must not query the catalog');
+   assert.ok(!reads.includes('лягушка левая 24/24'),'ambiguous term must not query the catalog');
    for(const [phrase,label,query] of [
      ['помпа','Водяной насос охлаждения','помпа охлаждения'],
      ['осушитель','Картридж осушителя пневмосистемы','картридж осушителя пневматики'],
@@ -75,6 +77,22 @@ try {
    await p.getByRole('button',{name:'Найти запчасть',exact:true}).click();
    await p.getByText('Справочный номер. Совместимость не подтверждена.').waitFor();
    assert.deepEqual(lookups,[{query:'перекидка',make:'КамАЗ',model:'54901',year:2022}]);
+   const panel=p.locator('.trakbot-shop-workspace');
+   const partQuery=panel.getByRole('textbox',{name:'Название детали или артикул'});
+   await partQuery.fill('лягушка левая 24/24');
+   await panel.getByRole('button',{name:'Найти запчасть',exact:true}).click();
+   const quick=panel.getByRole('group',{name:'Что именно ищем'});
+   await quick.getByRole('button',{name:'Выключатель заднего хода'}).waitFor();
+   assert.equal(lookups.length,1,'local disambiguation must not send a request');
+   await quick.getByRole('button',{name:'Выключатель заднего хода'}).press('Enter');
+   await panel.getByText('TEST-REV-241',{exact:true}).waitFor();
+   assert.deepEqual(lookups[1],{query:'лягушка заднего хода левая 24/24',make:'КамАЗ',model:'54901',year:2022});
+   assert.equal(await partQuery.inputValue(),'лягушка заднего хода левая 24/24');
+   assert.ok(await partQuery.evaluate(el=>document.activeElement===el));
+   await partQuery.fill('лягушка '+vin);
+   await panel.getByRole('button',{name:'Найти запчасть',exact:true}).click();
+   await panel.getByRole('alert').filter({hasText:/Уберите VIN/}).waitFor();
+   assert.equal(lookups.length,2,'VIN or bare question must not be sent');
    assert.ok(reads.includes('перекидка')&&!reads.includes(vin));
    await p.goto(origin+'/#/shop?vehicleId='+missing);
    await p.getByText(/Машина недоступна/).waitFor();

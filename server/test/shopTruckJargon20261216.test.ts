@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,ok} from './helpers.ts';
-import {resolveTruckShopJargon,shopSearchPlan} from '../src/domain/shopSearchTerms.ts';
+import {refineShopJargonChoice,resolveTruckShopJargon,shopSearchPlan} from '../src/domain/shopSearchTerms.ts';
 import {createTrakBotPartPlan} from '../src/domain/trakbotPartLookup.ts';
 
 test('shop language distinguishes contextual jargon from ambiguous and mixed requests',()=>{
@@ -21,6 +21,13 @@ test('shop language distinguishes contextual jargon from ambiguous and mixed req
  }
  assert.equal(resolveTruckShopJargon('ЛЯГУШКА-АКСЕССУАР')?.kind,'clarify');
  assert.equal(resolveTruckShopJargon('АБ123-88'),null);
+ assert.equal(resolveTruckShopJargon('лягушка артикул STP-101'),null);
+ assert.equal(refineShopJargonChoice('лягушка левая 24/24','лягушка заднего хода'),'лягушка заднего хода левая 24/24');
+ assert.equal(refineShopJargonChoice('осушитель, WABCO 432-410','картридж осушителя пневматики'),'картридж осушителя пневматики WABCO 432-410');
+ assert.equal(refineShopJargonChoice('трещотка','сапун кпп'),null);
+ assert.equal(refineShopJargonChoice('лягушка стоп и заднего хода','лягушка стоп'),'лягушка стоп');
+ assert.deepEqual(shopSearchPlan('лягушка заднего хода левая 24/24').terms,['левая','24/24']);
+ assert.equal(createTrakBotPartPlan({query:'лягушка артикул STP-101'}).intent.kind,'article');
  assert.deepEqual(shopSearchPlan('трещотка тормоза левая').terms,['левая']);
  assert.match(createTrakBotPartPlan({query:'лягушка'}).clarify??'',/стоп-сигнал, на задний ход/);
 });

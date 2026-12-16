@@ -45,3 +45,6 @@
 }
 @media(prefers-reduced-motion:reduce){.trakbot-shop-primary{transition:none}.trakbot-shop-primary:hover,.trakbot-shop-primary:active{transform:none}}
 html.traksos-reduced-motion .trakbot-shop-primary{transition:none}
+
+.trakbot-part-choices{flex-wrap:wrap;gap:8px}
+.trakbot-part-choices .btn{min-height:44px;max-width:100%;white-space:normal;text-align:center}

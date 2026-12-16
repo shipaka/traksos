@@ -2,6 +2,7 @@ import {useEffect,useId,useLayoutEffect,useRef,useState,type FormEvent,type Keyb
 import {api,getSessionEpoch} from '../api.ts';
 import './trakbotParts.css';
 import {TrakBotGuideMascot} from '../trakbotGuideMascot.tsx';
+import {refineShopJargonChoice,resolveTruckShopJargon} from '../../../server/src/domain/shopSearchTerms.ts';
 
 type Part={article:string;manufacturer:string;title:string;make:string;model:string;referenceOnly:boolean};
 type Lookup={status:'match'|'clarify'|'not_found';message:string;items:Part[]};
@@ -92,10 +93,21 @@ function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>v
   const change=(field:keyof Input,value:string)=>{
     cancel();setResult(null);setBusy(false);setError('');setInput(old=>({...old,[field]:value}));
   };
-  async function submit(event:FormEvent<HTMLFormElement>){
+  const suggestions=result?.status==='clarify'?resolveTruckShopJargon(input.query):null;
+  const pick=(choice:string)=>{
+    const query=refineShopJargonChoice(input.query,choice);
+    if(!query){setError('Сократите запрос или уточните деталь вручную.');return;}
+    setInput(old=>({...old,query}));
+    queryInput.current?.focus({preventScroll:true});
+    void lookup(query);
+  };
+  const submit=(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
+    void lookup(input.query);
+  };
+  async function lookup(raw:string){
     if(active.current)return;
-    const query=input.query.trim(),make=input.make.trim(),model=input.model.trim(),year=input.year.trim();
+    const query=raw.trim(),make=input.make.trim(),model=input.model.trim(),year=input.year.trim();
     if(query.length<2){setError('Впишите название детали или артикул.');queryInput.current?.focus();return;}
     if([query,make,model].some(v=>sensitive.test(v))){
       setError('Уберите VIN, контакты и номера заявок. Для поиска достаточно названия детали или артикула.');
@@ -103,6 +115,8 @@ function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>v
     }
     const modelYear=year?Number(year):undefined;
     if(modelYear!==undefined&&(!/^\d{4}$/.test(year)||modelYear<1980||modelYear>2100)){setError('Укажите год выпуска четырьмя цифрами (1980–2100) или оставьте поле пустым.');return;}
+    const jargon=resolveTruckShopJargon(query);
+    if(jargon?.kind==='clarify'){setError('');setResult({status:'clarify',message:jargon.message,items:[]});return;}
     const controller=new AbortController(),epoch=getSessionEpoch();
     active.current=controller;setResult(null);setError('');setBusy(true);
     const current=()=>active.current===controller&&!controller.signal.aborted&&getSessionEpoch()===epoch;
@@ -146,6 +160,9 @@ function TrakBotPartsLookup({id,onNavigate,vehicle}:{id:string;onNavigate?:()=>v
     {result&&<div className="stack">
       {result.status==='match'&&<small className="note">По каталогу</small>}
       <p role="status">{result.message}</p>
+      {suggestions?.kind==='clarify'&&suggestions.choices.length>0&&<div className="row trakbot-part-choices" role="group" aria-label="Что именно ищем">
+        {suggestions.choices.map(option=><button type="button" className="btn ghost small" key={option.query} onClick={()=>pick(option.query)}>{option.label}</button>)}
+      </div>}
       {result.status==='match'&&<ul className="stack" aria-label="Найденные справочные детали"
         style={{margin:0,paddingInlineStart:'1.2em',overflowWrap:'anywhere'}}>
         {result.items.map((row,index)=><li key={row.manufacturer+':'+row.article+':'+index} className="stack">

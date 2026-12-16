@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
-import { resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
+import { refineShopJargonChoice, resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
 import type { PartVehicleContext } from './trakbotParts.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
@@ -203,10 +203,15 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
   const [term, setTerm] = useState(article);
   const [debouncedTerm, setDebouncedTerm] = useState(article);
   const vinTyped=shopSearchContainsVin(term);
+  const [jargonError,setJargonError]=useState(false);
   const jargon=resolveTruckShopJargon(term);
   const clarification=jargon?.kind==='clarify'?jargon:null;
   const safeSearch=!vinTyped&&!shopSearchContainsVin(debouncedTerm)&&!clarification&&resolveTruckShopJargon(debouncedTerm)?.kind!=='clarify';
-  const chooseJargon=(query:string)=>{setTerm(query);setDebouncedTerm(query);setPage(0);searchField.current?.focus({preventScroll:true});};
+  const chooseJargon=(choice:string)=>{
+    const query=refineShopJargonChoice(term,choice);
+    if(!query){setJargonError(true);return;}
+    setJargonError(false);setTerm(query);setDebouncedTerm(query);setPage(0);searchField.current?.focus({preventScroll:true});
+  };
   useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
   const [page, setPage] = useState(0);
   const [offlineVersion, setOfflineVersion] = useState(0);
@@ -263,11 +268,12 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
         </button>
       </div>
       <input ref={searchField} className="field" type="search" aria-label="Поиск запчастей по названию или артикулу"
-        placeholder="Название, артикул или производитель" value={term} onChange={(e) => setTerm(e.target.value)} />
+        placeholder="Название, артикул или производитель" value={term} onChange={(e) => {setTerm(e.target.value);setJargonError(false);}} />
       {vinTyped?<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>:
       <span className="note">Ищите по названию и номеру детали. Например, «перекидка». Можно выбрать категорию без артикула.</span>}
       {clarification&&!vinTyped&&<section className="card stack" aria-label="Уточнение названия детали">
         <p role="status">{clarification.message}</p>
+        {jargonError&&<span className="note" role="alert">Сократите запрос или уточните деталь вручную.</span>}
         <div className="row" style={{flexWrap:'wrap'}}>{clarification.choices.map(choice=>
           <button key={choice.query} type="button" className="btn ghost small" onClick={()=>chooseJargon(choice.query)}>{choice.label}</button>)}</div>
       </section>}

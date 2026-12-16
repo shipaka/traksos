@@ -86,7 +86,11 @@ type TruckMatch={kind:'match';key:TruckShopJargonKey;label:string;canonicalQuery
 type TruckClarification={kind:'clarify';message:string;choices:readonly {label:string;query:string}[]};
 export function resolveTruckShopJargon(query:string):TruckMatch|TruckClarification|null{
   if(query.length>120)return null;
-  const words=query.toLowerCase().replace(/ё/g,'е').match(/[а-яa-z0-9]+/gu)??[];
+  const exact=query.match(/(?:^|[\s,;])(?:артикул|номер\s+детали|oem)\s*[:№]?\s*([a-z0-9][a-z0-9._/-]{2,39})(?=$|[\s,;!?])/i)?.[1];
+  if(exact&&/\d/.test(exact))return null;
+  const normalized=query.toLowerCase().replace(/ё/g,'е');
+  const words=normalized.match(/[а-яa-z0-9]+/gu)??[];
+  const tokens=normalized.match(/[а-яa-z0-9]+(?:[./-][а-яa-z0-9]+)*/gu)??[];
   const seen=(r:RegExp)=>words.some(w=>r.test(w));
   const hasFrog=seen(frog),hasRatchet=seen(ratchet),hasSpring=seen(spring),hasActuator=seen(actuator);
   const clarify=(message:string,choices:TruckClarification['choices']=[]):TruckClarification=>({kind:'clarify',message,choices});
@@ -97,7 +101,7 @@ export function resolveTruckShopJargon(query:string):TruckMatch|TruckClarificati
     return clarify('Уточните, какую одну деталь ищете.');
   const match=(key:TruckShopJargonKey,label:string,canonicalQuery:string,nameTerms:string[],categories:string[],used:RegExp,anyNameTerms?:string[],blockedNameTerms?:string[]):TruckMatch=>({
     kind:'match',key,label,canonicalQuery,nameTerms,anyNameTerms,blockedNameTerms,categories,
-    rest:words.filter(w=>!used.test(w)&&!contextual.test(w)).slice(0,6),
+    rest:tokens.filter(token=>token.split(/[./-]/).some(w=>!used.test(w)&&!contextual.test(w))).slice(0,6),
   });
   if(hasPump){
     const forCooling=seen(cooling),forFuel=seen(fuel)&&seen(manualPrimer);
@@ -153,4 +157,25 @@ export function resolveTruckShopJargon(query:string):TruckMatch|TruckClarificati
     /^(?:пневмоподуш|кабин)/u,['пневморессор','пневмоподуш','пневмобаллон']):
     match('air-spring','Пневморессора подвески','пневмоподушка подвески',['подвеск'],['suspension','trailer_suspension'],
     /^(?:пневмоподуш|подвеск)/u,['пневморессор','пневмоподуш','пневмобаллон']);
+}
+
+/** Apply one of our offered meanings, without dropping side, size or other entered details. */
+export function refineShopJargonChoice(input:string,chosen:string):string|null{
+  const result=resolveTruckShopJargon(input);
+  if(result?.kind!=='clarify'||!result.choices.some(item=>item.query===chosen))return null;
+  const family=Object.entries(SHOP_JARGON_CHOICES).find(([,options])=>options===result.choices)?.[0];
+  const ignored:Record<string,readonly RegExp[]>={
+    switch:[frog,stop,brake,reverse,/^(?:ход[ауе]?|сигнал[а-я]*|свет[а-я]*)$/u],
+    ratchet:[ratchet,brake,tool,/^(?:рычаг|регулировоч)/u],
+    pump:[pump,cooling,fuel,manualPrimer,/^насос/u],
+    dryer:[dryer,air,aircon,cartridge,complete,/^ресивер/u],
+    breather:[breather,engine,gearbox,axle,/^(?:передач|картер)/u],
+    airbag:[spring,airCab,airSusp],
+  };
+  if(!family)return null;
+  const keep=(input.match(/[а-яёa-z0-9]+(?:[./-][а-яёa-z0-9]+)*/giu)??[]).filter(token=>
+    token.toLowerCase().replace(/ё/g,'е').split(/[./-]/).some(w=>
+      !ignored[family].some(rule=>rule.test(w))&&!contextual.test(w)&&!/^(?:и|или|либо)$/u.test(w)));
+  const proposal=[chosen,...keep].join(' ');
+  return proposal.length<=120&&resolveTruckShopJargon(proposal)?.kind==='match'?proposal:null;
 }
