@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { destinationActions,addressMapLinks,externalNavigationProps } from '../../web/src/screens/destinationPoint.ts';
+import { destinationActions,addressMapLinks,externalNavigationProps,createDestinationActionGuard } from '../../web/src/screens/destinationPoint.ts';
 import {readOrderGps,requiresPointConfirmation,sameOrderAddress,validRoadKm} from '../../web/src/screens/orderLocationInput.ts';
 
 test('valid numeric and decimal coordinates produce stable destination links', () => {
@@ -60,4 +60,19 @@ test('address search is distinct from route and native navigation never requests
   assert.equal(addressMapLinks(' '),null);
   assert.deepEqual(externalNavigationProps(true),{});
   assert.deepEqual(externalNavigationProps(false),{target:'_blank',rel:'noopener noreferrer'});
+});
+
+
+test('destination completion is fenced after a new action, point replacement or logout',()=>{
+  let session=1;
+  const guard=createDestinationActionGuard(()=>session);
+  assert.equal(guard.begin()(),false);
+  guard.activate();
+  const first=guard.begin();assert.equal(first(),true);
+  const second=guard.begin();assert.equal(first(),false);assert.equal(second(),true);
+  guard.invalidate();assert.equal(second(),false);assert.equal(guard.begin()(),false);
+  guard.activate();const replacement=guard.begin();assert.equal(replacement(),true);assert.equal(second(),false);
+  session++;assert.equal(replacement(),false);
+  guard.invalidate();guard.activate();const next=guard.begin();assert.equal(next(),true);
+  guard.invalidate();assert.equal(next(),false);
 });
