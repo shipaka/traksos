@@ -1,5 +1,4 @@
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react';
-import './trakbotGuideMascot.css';
 import {useTrakBotMotion} from './trakbotMotion.ts';
 export type TrakBotPose='idle'|'sleep'|'smile'|'point-right'|'point-left'|'arrive';
 // Root-relative deployed asset, not a local stylesheet dependency.

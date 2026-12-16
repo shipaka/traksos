@@ -23,6 +23,8 @@ import './insuranceInlineValidation20261123.css';
 import './mobileBrowser.css';
 import './androidApproved20261119.css';
 import './trakbotDock.css';
+import './trakbotGuideMascot.css';
+import './trakbotMascot.css';
 import './techbase.css';
 import './screens/techFigureZoom.css';
 import './trainingPractice.css';
