@@ -1408,7 +1408,7 @@ function CenterPagePanel({ id }: { id: string }) {
         <button className="btn ghost" onClick={() => prefillOrder('tow', { destination: `${d.name}, ${d.address}` })}>Везти сюда эвакуатором</button>
         <button className="btn ghost" onClick={() => prefillOrder('electric', { address: `${d.name}, ${d.address}` })}>Вызвать мастера сюда</button>
       </div>
-      <DestinationCard point={{ lat: d.lat, lng: d.lng, name: d.name, address: d.address }} title="Как добраться до СТО" />
+      <DestinationCard key={id} point={{ lat: d.lat, lng: d.lng, name: d.name, address: d.address }} title="Как добраться до СТО" />
       <div className="stack">
         <span className="label">Отзывы · сначала подробные</span>
         {d.reviews.length ? d.reviews.map((r: any, i: number) => (
@@ -1680,7 +1680,7 @@ function BookingPagePanel({ id }: { id: string }) {
         <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{stoReplyClock(d,true)}</b>
         <span className="note">Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>
         {destinationActions({lat:d.center.lat,lng:d.center.lng})
-          ? <DestinationCard point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
+          ? <DestinationCard key={id} point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
           : <><p className="note">Точные координаты не указаны. Уточните въезд у СТО.</p>{d.center.address&&<button type="button" className="btn ghost" onClick={async()=>{try{await navigator.clipboard.writeText(d.center.address);}catch{window.prompt('Скопируйте адрес:',d.center.address);}}}>Скопировать адрес</button>}</>}
       </section>}
       {d.stoNightAgreementEnabled===true&&<StoNightAgreementPanel bookingId={id} party="customer" status={d.status}/>}

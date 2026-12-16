@@ -24,6 +24,8 @@ try{
    ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage();p.setDefaultTimeout(7500);
   const writes=[],errors=[],unexpected=[];
+  let releaseTicket,releaseRead,reads=0;
+  const ticketGate=new Promise(r=>releaseTicket=r),readGate=new Promise(r=>releaseRead=r);
   const endpoint='/api/orders/'+id;
   const order={id,number:6093,status:'accepted',you:'performer',service,createdAt:new Date().toISOString(),
     actions:[],events:[],brand:'Учебный автомобиль',address:'Учебный адрес',money:{callOut:410000,total:430500},limits:{floor:300000,usual:450000,ceil:600000}};
@@ -36,7 +38,7 @@ try{
     const q=r.request(),u=new URL(q.url()),a=u.pathname;
     if(u.origin!==base)return r.abort();
     const ok=json=>r.fulfill({json});
-    if(a==='/api/auth/realtime-ticket'&&q.method()==='POST')return ok({ticket:'qa-only'});
+    if(a==='/api/auth/realtime-ticket'&&q.method()==='POST'){await ticketGate;return ok({ticket:'qa-only'});}
     if(a===endpoint+'/drop'&&q.method()==='POST'){
      writes.push(q.postDataJSON());
      if(outcome==='failure')return r.fulfill({status:503,json:{error:'fixture_only'}});
@@ -47,7 +49,7 @@ try{
     if(q.method()!=='GET'){unexpected.push(a);return r.abort();}
     if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:process.env.QA_BUILD_REV??'962b951b67f800da842101ce48899983854a50d6'});
     if(a==='/api/me')return ok({id:'qa-master',name:'Учебный мастер',roles:['master'],performer:{kind:'master',verification:'approved',line_status:'on_job'}});
-    if(a===endpoint)return ok(order);
+    if(a===endpoint){if(++reads===2)await readGate;return ok(order);}
     if(a.startsWith('/api/'))return ok([]);
     for(const dir of [root,assets]){
      const f=resolve(dir,a==='/'?'index.html':'.'+a);if(!f.startsWith(dir+'/'))continue;
@@ -60,6 +62,14 @@ try{
    const form=p.getByRole('form',{name:service==='consult'?'Отказ от консультации':'Отказ от выезда',exact:true});
    const note=form.getByRole('textbox',{name:'Причина',exact:true});
    const send=form.getByRole('button',{name:'Отказаться',exact:true});
+   // Settle the initial socket reconciliation before exercising drop actions.
+   // This suite tests drop semantics, not an order refresh during keyboard input.
+   await open.waitFor();
+   releaseTicket();
+   await open.waitFor({state:'detached'});
+   releaseRead();
+   await open.waitFor();
+   assert.equal(reads,2);
    await open.press('Enter');await note.waitFor();
    assert.ok(await note.evaluate(e=>document.activeElement===e));
    await note.fill('  ');assert.ok(await send.isDisabled());

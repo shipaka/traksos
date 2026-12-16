@@ -247,5 +247,8 @@ try{
   console.log('PASS courier offline recovery, stale GET isolation, input reset and privacy');
 }finally{await browser.close();}
 
+// Exact destination controls: separately isolated clipboard/share and auth races.
+await import('./destination-action-stale-20261216.mjs');
+
 // Full responsive cards use the built web bundle and an isolated read-only fixture.
 await import('./partner-detail-retry-20261212.mjs');
