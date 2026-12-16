@@ -1,6 +1,7 @@
 // Lightweight part-title/article search, stored locally in IndexedDB.
 // Never cache private history, VIN, stock, supplier credentials or prices.
 import { get } from './api.ts';
+import {shopSearchTerms,matchesShopSearch} from './shopSearchVocabulary.ts';
 import { assertDeltaPage, assertSnapshotPage, sameCheckpoint, validCheckpoint, validRevision } from './shopIndexCheckpoint.ts';
 
 export interface OfflinePart {
@@ -163,7 +164,7 @@ export async function syncOfflineParts(): Promise<SyncSummary> {
 export async function searchOfflineParts(query: string, category = 'all', limit = 24): Promise<OfflinePart[]> {
   let db: IDBDatabase;
   try { db = await open(); } catch { return []; }
-  const terms = query.trim().toLocaleLowerCase('ru-RU').split(/\s+/).filter(Boolean);
+  const terms = shopSearchTerms(query);
   try {
     return await new Promise((resolve, reject) => {
       const found: OfflinePart[] = [];
@@ -173,10 +174,8 @@ export async function searchOfflineParts(query: string, category = 'all', limit 
         const cursor = req.result;
         if (!cursor || found.length >= limit) { resolve(found); return; }
         const part = cursor.value as OfflinePart;
-        const searchable = [part.name, part.article, part.brand, part.aliases]
-          .filter(Boolean).join(' ').toLocaleLowerCase('ru-RU');
         if ((category === 'all' || part.category === category) &&
-            terms.every((term) => searchable.includes(term))) found.push(part);
+            matchesShopSearch(terms,part)) found.push(part);
         cursor.continue();
       };
       req.onerror = () => reject(req.error);
