@@ -81,11 +81,16 @@ export class SupportService {
       (ids,notice)=>this.notifier.deliverStored(ids,{type:'support',ticketId:notice.data.ticketId},notice));
   }
 
-  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number; deliveryId?: string }) {
+  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number; deliveryId?: string; createKey?: string }) {
     const text = p.text.trim();
     if (text.length < 3) throw bad('empty', 'Опишите, что случилось');
     // The stored body and notification preview share one redacted version.
     const safeText = maskPhones(text).text;
+    if(p.createKey!==undefined){
+      if(p.orderId!==undefined||p.ledgerEntryId!==undefined||p.deliveryId!==undefined)
+        throw bad('unsupported_support_create_context','Ключ создания пока доступен только для общего обращения');
+      return this.openStandaloneKeyed(user,p.topic,safeText,p.createKey);
+    }
     if (p.deliveryId && (p.orderId || p.ledgerEntryId !== undefined)) throw bad('context', 'Выберите один контекст обращения');
     if (p.deliveryId) return this.openDelivery(user, p.deliveryId, p.topic, safeText);
     let number: number | null = null;
@@ -173,6 +178,44 @@ export class SupportService {
       data: { ticketId: t!.id },
     });
     return this.thread(user, t!.id);
+  }
+
+  /** A standalone request has no order/ledger/delivery side effects.
+   * Keep the initial message, durable staff inbox and retry identity atomic. */
+  private async openStandaloneKeyed(user:AuthUser,topic:string,safeText:string,key:string){
+    if(this.db.driver!=='pg')throw bad('support_create_key_unavailable','Безопасное создание недоступно');
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key))
+      throw bad('invalid_support_create_key');
+    const createKey=key.toLowerCase(),storedTopic=topic.slice(0,80);
+    const result=await this.db.tx(async q=>{
+      await q.query('select pg_advisory_xact_lock(hashtext($1))',['support:standalone:'+user.id+':'+createKey]);
+      const actor=await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share",[user.id]);
+      if(!actor)throw forbidden();
+      const existing=await q.one<{id:string;topic:string;body:string|null}>(`select t.id,t.topic,
+        (select m.body from support_messages m where m.ticket_id=t.id order by m.id limit 1) as body
+        from support_tickets t where t.user_id=$1 and t.standalone_create_key=$2::uuid for update`,[user.id,createKey]);
+      if(existing){
+        if(existing.topic!==storedTopic||existing.body!==safeText)
+          throw conflict('support_create_key_conflict','Ключ уже использован для другого обращения');
+        return {id:existing.id,replayed:true as const};
+      }
+      const ticket=await q.one<{id:string;number:number}>(`insert into support_tickets
+        (user_id,topic,standalone_create_key,sla_deadline_at) values ($1,$2,$3::uuid,$4) returning id,number`,
+        [user.id,storedTopic,createKey,new Date(this.now().getTime()+3600000)]);
+      if(!ticket)throw Error('support_ticket_not_created');
+      await q.query('insert into support_messages(ticket_id,sender_id,body) values ($1,$2,$3)',[ticket.id,user.id,safeText]);
+      const ids=[...new Set(await this.intakeStaffIds(q))];
+      const notice={kind:'normal' as const,title:maskPhones(`Обращение №${ticket.number}: ${storedTopic}`).text,
+        body:maskPhones(`${user.name??user.phone}: ${safeText.slice(0,100)}`).text,data:{ticketId:ticket.id}};
+      for(const id of ids)await q.query(`insert into notifications(user_id,kind,title,body,data)
+        values ($1,'support',$2,$3,$4)`,[id,notice.title,notice.body,notice.data]);
+      return {id:ticket.id,replayed:false as const,ids,notice};
+    });
+    if(!result.replayed){
+      try{await this.notifier.deliverStored(result.ids,{type:'support',ticketId:result.id},result.notice);}catch{}
+    }
+    const thread=await this.thread(user,result.id);
+    return {...thread,createReceipt:{ticketId:result.id,createKey},replayed:result.replayed};
   }
 
   private async openDelivery(user: AuthUser, deliveryId: string, topic: string, safeText: string) {
