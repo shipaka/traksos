@@ -147,6 +147,26 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
+const technicalConnections:Record<string,string>={connector:'Разъём',bare_wires:'Провода',screw_terminals:'Винтовые клеммы',other:'Другой'};
+const technicalSides:Record<string,string>={left:'Левая',right:'Правая',both:'Обе стороны',center:'Центр',not_applicable:'Не применяется'};
+const emptyTechnical=()=>({voltage:'',contactCount:'',connection:'',side:''});
+function ProductTechnicalDetails({id,open}:{id:string;open:boolean}){
+ const detail=useShopPrivateLoad<any>(()=>open?get('/api/shop/products/'+encodeURIComponent(id)+'/technical-specs'):Promise.resolve(null),[id,open]);
+ if(!open)return null;
+ if(!detail.data)return <div className="stack"><Loading error={detail.error}/>{detail.error&&<button className="btn ghost small" onClick={detail.reload}>Повторить загрузку</button>}</div>;
+ const a=detail.data.attributes;
+ if(!a)return <span className="note">Технические характеристики пока не подтверждены.</span>;
+ const rows:[string,unknown][]=[
+ ['Напряжение',a.voltages?.join(' / ')&&a.voltages.join(' / ')+' В'],['Контакты',a.contactCount],
+ ['Подключение',technicalConnections[a.connection]],['Тип разъёма',a.connectorType],['Стандарт',a.standard],
+ ['Сторона',technicalSides[a.side]],['Длина',a.lengthMm!==undefined?a.lengthMm+' мм':null],
+ ['Ширина',a.widthMm!==undefined?a.widthMm+' мм':null],['Высота',a.heightMm!==undefined?a.heightMm+' мм':null],
+ ['Крепление',a.mounting],['Межосевое расстояние',a.mountingPitchMm!==undefined?a.mountingPitchMm+' мм':null],
+ ['В комплекте',a.includedItems?.join(', ')],['Не входит в комплект',a.excludedItems?.join(', ')],
+ ['Ответный разъём',a.matingConnector],['Примечание',a.notes],
+ ];
+ return <div className="stack" style={{gap:4}}>{rows.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([label,v])=><span key={label} className="note"><b>{label}:</b> {String(v)}</span>)}<small className="note">Остальные параметры неизвестны. Применимость к конкретной машине проверяется отдельно.</small></div>;
+}
 export function Shop() {
   const params = partsContext();
   const contextBookingId = params.get('bookingId');
@@ -184,6 +204,11 @@ export function Shop() {
   );
   const [cart, setCart] = useCart();
   const [cat, setCat] = useState('all');
+  const [technical,setTechnical]=useState(emptyTechnical);
+  const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
+  const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
+  const technicalActive=!!technicalQuery;
+  useEffect(()=>setExpandedTechnical(null),[cat,technicalQuery]);
   const rawArticle = params.get('article') ?? '';
   const article = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(rawArticle) ? rawArticle : '';
   const example = params.get('example') === '1' && !!article;
@@ -199,18 +224,18 @@ export function Shop() {
     return () => clearTimeout(t);
   }, [term]);
   const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example
-    ? get(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}`)
+    ? get<any>(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}&${technicalQuery}`).then(result=>{if(technicalActive&&result.technicalFilterVersion!==1)throw new Error('Сервер пока не поддерживает технические фильтры');return result;})
     : Promise.resolve({ items: [], total: 0, page: 0, limit: 24 }),
-    [c.data?.enabled, cat, debouncedTerm, page, example], (e) => e.type === 'shop');
+    [c.data?.enabled, cat, debouncedTerm, page, example,technicalQuery], (e) => e.type === 'shop');
   const local = useLoad(() => searchOfflineParts(debouncedTerm, cat), [debouncedTerm, cat, offlineVersion]);
   const localRefs = useLoad(() => searchOfflineReferences(debouncedTerm, cat), [debouncedTerm, cat, offlineVersion]);
   // A separate small result set for reviewed reference entries without live pricing.
   // Do not fetch it before a search/category selection or while the shop is closed.
   const references = useShopPrivateLoad<any>(() =>
-    c.data?.enabled && !example && (debouncedTerm.trim() || cat !== 'all')
+    c.data?.enabled && !example && !technicalActive && (debouncedTerm.trim() || cat !== 'all')
       ? get(`/api/shop/catalog/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}`)
       : Promise.resolve({ enabled: false, items: [], total: 0 }),
-    [c.data?.enabled, debouncedTerm, cat, example]);
+    [c.data?.enabled, debouncedTerm, cat, example,technicalActive]);
   if(example) return <main className="track-shop-home"><section className="card hi" aria-label="Учебный переход в магазин"><h1>Проверка поиска по артикулу</h1><p>Учебный артикул: <code>{article}</code></p><p>Это пример. Наличие и цена не запрашиваются.</p><a className="btn ghost small" href="#/techbase/master">Назад в ТехБазу</a></section></main>;
   const d = c.data;
   if (!d) return <main><Loading error={c.error} />
@@ -229,7 +254,7 @@ export function Shop() {
       {contextualBanner}
     </main>
   );
-  const kits = d.products.filter((p: any) => p.isKit);
+  const kits = technicalActive?[]:d.products.filter((p: any) => p.isKit);
   const groups = (d.categoryGroups ?? []) as { id: string; title: string; categories: string[] }[];
   const items: any[] = search.data?.items ?? [];
   return (
@@ -245,6 +270,17 @@ export function Shop() {
       <input className="field" type="search" aria-label="Поиск запчастей по названию или артикулу"
         placeholder="Название, артикул или производитель" value={term} onChange={(e) => setTerm(e.target.value)} />
       <span className="note">Поиск по названию и номеру детали. Можно выбрать категорию, не вводя артикул.</span>
+      <details className="card">
+        <summary>Технические фильтры{technicalActive?' · включены':''}</summary>
+        <div className="grid2" style={{marginTop:8}}>
+          <Field label="Напряжение"><select className="field" value={technical.voltage} onChange={e=>{setTechnical(x=>({...x,voltage:e.target.value}));setPage(0);}}><option value="">Любое</option>{[5,12,24,48].map(v=><option key={v} value={v}>{v} В</option>)}</select></Field>
+          <Field label="Количество контактов"><select className="field" value={technical.contactCount} onChange={e=>{setTechnical(x=>({...x,contactCount:e.target.value}));setPage(0);}}><option value="">Любое</option>{[1,2,3,4,5,6,7,8,9,10,12,13,15,16,24,32].map(v=><option key={v} value={v}>{v}</option>)}</select></Field>
+          <Field label="Подключение"><select className="field" value={technical.connection} onChange={e=>{setTechnical(x=>({...x,connection:e.target.value}));setPage(0);}}><option value="">Любое</option>{Object.entries(technicalConnections).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
+          <Field label="Сторона"><select className="field" value={technical.side} onChange={e=>{setTechnical(x=>({...x,side:e.target.value}));setPage(0);}}><option value="">Любая</option>{Object.entries(technicalSides).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
+        </div>
+        <span className="note">Показываются только детали с указанными параметрами. Неизвестные характеристики, справочные и сохранённые офлайн позиции не считаются совпадениями.</span>
+        {technicalActive&&<button className="btn ghost small" onClick={()=>{setTechnical(emptyTechnical());setPage(0);}}>Сбросить технические фильтры</button>}
+      </details>
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
@@ -292,7 +328,7 @@ export function Shop() {
           </details>
         ))}
       </div>
-      {!search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
+      {!technicalActive && !search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">
           <span className="note">Нет связи с каталогом. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
           {(local.data ?? []).map((p) => <div key={p.id} className="card" style={{ padding: 12 }}>
@@ -316,6 +352,8 @@ export function Shop() {
                 <b>{p.name}</b>
                 {(p.brand || p.article) && <span className="note">{[p.brand, p.article].filter(Boolean).join(' · ')}</span>}
                 {p.spec && <span className="note">{p.spec}</span>}
+                <button className="btn ghost small" aria-expanded={expandedTechnical===p.id} onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики и комплектность</button>
+                {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
                 <span className="row" style={{ gap: 8 }}><b>{rub(p.price)}</b><span className={`pill ${p.inStock ? 'good' : ''}`}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span></span>
               </div>
               <button className="bell" aria-label={`Добавить: ${p.name}`} onClick={() => add(p.id)}>{cart[p.id] ? cart[p.id] : '+'}</button>
@@ -323,7 +361,7 @@ export function Shop() {
           ))}
         </div>
       )}
-      {(references.data?.items?.length ?? 0) > 0 && <div className="stack">
+      {!technicalActive && (references.data?.items?.length ?? 0) > 0 && <div className="stack">
         <b>Ещё детали из справочника</b>
         <span className="note">Найдены по номеру или названию, но цена и наличие пока не подтверждены. Эти позиции нельзя заказать без проверки поставщика.</span>
         {references.data.items.map((p: any) => <div key={p.id} className="card" style={{ padding: 12 }}>
