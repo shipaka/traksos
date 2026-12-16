@@ -8,6 +8,7 @@ const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHR
 const screenshots = process.env.TRAKBOT_COMPOSER_SCREENSHOTS;
 const assert = (ok, why) => { if (!ok) throw new Error(why); };
 const sizes = [
+  { width: 320, height: 568 }, { width: 568, height: 320 },
   { width: 320, height: 640 }, { width: 360, height: 720 },
   { width: 390, height: 844 }, { width: 412, height: 915 },
   { width: 640, height: 360 }, { width: 768, height: 850 }, { width: 1440, height: 900 },
@@ -184,6 +185,8 @@ try {
     assert(geometry.galleryCount===0, width+'×'+height+': large 30-sticker gallery visible in mini-chat');
     assert(geometry.scrollWidth<=geometry.vw+wiggle,
       width+'×'+height+': page horizontal overflow '+geometry.scrollWidth+'/'+geometry.vw+' offenders '+JSON.stringify(geometry.overflowingNodes));
+    assert(geometry.messageHeights?.client>=40,
+      width+'×'+height+': history needs room to render, not just scrollHeight overflow');
     assert(geometry.scrollableMessages,
       width+'×'+height+': long messages should scroll inside chat, not enlarge panel '+JSON.stringify(geometry.messageHeights));
 
@@ -211,6 +214,29 @@ try {
       throw failure;
     }
     await page.locator('.trakbot-message--bot').filter({hasText:'Не продолжай движение'}).waitFor({timeout:5000});
+    if(height<600){
+      const reply=page.locator('.trakbot-message--new .b');
+      const firstLineVisible=()=>reply.evaluate(text=>{
+        const area=text.closest('.msgs'), body=text.closest('.trakbot-compact-body');
+        if(!area||!body)return false;
+        const range=document.createRange();range.selectNodeContents(text);
+        const first=range.getClientRects()[0];
+        if(!first)return false;
+        const a=area.getBoundingClientRect(),b=body.getBoundingClientRect();
+        return first.top>=Math.max(a.top,b.top)-1 && first.bottom<=Math.min(a.bottom,b.bottom)+1;
+      });
+      assert(await firstLineVisible(),
+        width+'×'+height+': first line of the newly received reply is clipped');
+      if(screenshots) await page.screenshot({path:screenshots+'/compact-reply-'+width+'.png'});
+      const parts=dialog.getByRole('button',{name:'Подобрать запчасть',exact:true});
+      await parts.click();
+      const lookup=dialog.getByRole('textbox',{name:'Название детали или артикул'});
+      await lookup.waitFor({state:'visible'});
+      await lookup.press('Escape');
+      await parts.waitFor({state:'visible',timeout:5000});
+      assert(await lookup.count()===0,'optional parts lookup must close without replacing the chat');
+      assert(await reply.count()===1,'opening parts must preserve the reply');
+    }
     const safety = await page.locator('.trakbot-message--bot').last().locator('.trakbot-mascot--stop').count();
     assert(safety===1,width+'×'+height+': brake advice must show stop/safety expression');
     const last = await page.evaluate(() => {

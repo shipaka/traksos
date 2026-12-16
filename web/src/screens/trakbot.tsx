@@ -193,9 +193,24 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit, inb
   useLayoutEffect(() => {
     const prev=prependScroll.current;
     prependScroll.current=null;
-    if(msgBox.current)msgBox.current.scrollTop=prev
-      ?prev.top+msgBox.current.scrollHeight-prev.height:msgBox.current.scrollHeight;
-  },[messages,working]);
+    const box=msgBox.current;
+    if(!box)return;
+    if(prev){
+      box.scrollTop=prev.top+box.scrollHeight-prev.height;
+      return;
+    }
+    // A short mini-chat can only show a few lines at once. Start the newest
+    // message at its first line, rather than cutting off the start of a reply.
+    if(compact&&!working&&window.matchMedia('(max-width:899px) and (max-height:660px)').matches){
+      const bodies=box.querySelectorAll<HTMLElement>('.msg .b');
+      const body=bodies.item(bodies.length-1);
+      if(body){
+        box.scrollTop+=body.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientTop;
+        return;
+      }
+    }
+    box.scrollTop=box.scrollHeight;
+  },[compact,messages,working]);
   useLayoutEffect(()=>{
     const from=olderFocusFrom.current;
     if(!from||olderLoading||!olderResult)return;
