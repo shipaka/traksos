@@ -1,4 +1,4 @@
-import {calendarDisplayDays,isCalendarContinuation} from './clientCalendarDisplayDays.ts';
+import {calendarDisplayDays,isCalendarContinuation,parseCalendarInstant} from './clientCalendarDisplayDays.ts';
 import { useEffect,useRef,useState } from 'react';
 import { get } from '../api.ts';
 import { SERVICES } from '../dict.ts';
@@ -51,7 +51,7 @@ function shift(day:string,amount:number){return new Date(Date.parse(day+'T00:00:
 function dateLabel(day:string){return dayFormatter.format(new Date(day+'T00:00:00Z'));}
 function intervalLabel(instant:string|null){
   if(!instant)return '';
-  const d=new Date(instant);
+  const d=new Date(parseCalendarInstant(instant));
   return Number.isFinite(d.getTime())?intervalFormatter.format(d):'';
 }
 const stateNames:Record<CalendarItem['confirmation'],string>={
@@ -78,6 +78,7 @@ function cancellationLabel(item:CalendarItem){
 }
 function timeLabel(item:CalendarItem){
   if(item.kind==='roadside'){
+    if(!(parseCalendarInstant(item.ends_at)>parseCalendarInstant(item.starts_at)))return 'Время не указано';
     const from=intervalLabel(item.starts_at),to=intervalLabel(item.ends_at);
     return from&&to?(item.confirmation==='confirmed'?'Резерв: ':'Интервал: ')+from+' — '+to:'Время не указано';
   }
