@@ -13,7 +13,7 @@ test('HTTP/PG: concurrent support message retries preserve exactly one message a
   const requestKey='1a111111-1111-4111-8111-111111111111';
   const payload={body:'Проверка повторной отправки',requestKey};
   const results=await Promise.all(Array.from({length:4},()=>t.api('POST',path,payload,owner.token)));
-  for(const r of results)assert.equal(r.status,200);
+  for(const r of results){assert.equal(r.status,200);assert.deepEqual(r.body.messageReceipt,{ticketId:th.id,requestKey});}
   const thread=ok(await t.api('GET','/api/support/'+th.id,undefined,owner.token));
   assert.equal(thread.messages.filter((m:any)=>m.body===payload.body).length,1);
   const count=await t.db.one<{n:number}>(`select count(*)::int as n from notifications where user_id=$1
@@ -25,7 +25,9 @@ test('HTTP/PG: concurrent support message retries preserve exactly one message a
   // Same UUID by another authorized sender is a different operation.
   ok(await t.api('POST',path,{...payload,body:'Ответ специалиста'},admin.token));
   ok(await t.api('POST','/api/support/'+th.id+'/close',{},owner.token));
-  assert.equal((await t.api('POST',path,payload,owner.token)).status,200);
+  const replay=ok(await t.api('POST',path,payload,owner.token));
+  assert.deepEqual(replay.messageReceipt,{ticketId:th.id,requestKey});
+  assert.equal(replay.status,'closed');
   assert.equal((await t.api('POST',path,{...payload,requestKey:'2a222222-2222-4222-8222-222222222222'},owner.token)).status,409);
   const closed=ok(await t.api('GET','/api/support/'+th.id,undefined,owner.token));
   assert.equal(closed.status,'closed');
