@@ -5,6 +5,7 @@ import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '.
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
+import { confirmsShopCheckout } from '../shopCheckoutAcknowledgement.ts';
 import { canOpenHistoryAnalog, isHistoryAnalogOpen, toggleHistoryAnalog, type HistoryAnalogSelection } from '../shopHistoryAnalogSelection.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
@@ -645,7 +646,7 @@ export function ShopCart() {
       // successful server insert and stock reservation.
       const created=await run(()=>post('/api/shop/orders',payload),null);
       if(latestOwner.current!==actor||getToken()!==token)return;
-      if(created){
+      if(confirmsShopCheckout(created,payload)){
         setCart({});
         // Preserve the approved post-checkout navigation.
         go('shop');
