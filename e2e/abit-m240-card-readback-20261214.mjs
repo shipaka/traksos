@@ -52,7 +52,9 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]])for(const audi
  await pane.getByText(c.reviewSavedDataRu,{exact:false}).waitFor();
  assert.equal(await pane.getByText('Общий поиск по коду: применимость к вашей машине не подтверждена.',{exact:true}).count(),1);
  assert.equal(await pane.getByText('Привязка к конкретной модели не подтверждена.',{exact:true}).count(),1);
- assert.equal(await pane.getByText('Источник: '+cata.source.url,{exact:true}).count(),1);
+ // Keep editorial provenance in the fixture, but do not expose it on reader cards.
+  assert.ok(['http:','https:'].includes(new URL(cata.source.url).protocol));
+  assert.ok(!(await pane.innerText()).includes(cata.source.url),'editorial source URL must not be shown to readers');
  const article=pane.getByRole('article').filter({hasText:c.meaningRu});
  assert.equal(await article.count(),1);
  assert.equal(await article.locator('a, img, svg, figure').count(),0,'an editorial code cannot masquerade as an in-card diagram');
