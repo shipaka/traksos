@@ -5,6 +5,15 @@ export function mskToday(at=new Date()):string{
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(at);
   return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');
 }
+/** Wake on the next minute boundary; Moscow midnight is also a minute boundary.
+ * Recompute from the current clock each time, so clock adjustments do not
+ * leave a long-lived countdown scheduled against a stale timestamp.
+ */
+export function mskDayRefreshDelay(at:number):number{
+  if(!Number.isFinite(at))return 60_000;
+  const elapsed=((at%60_000)+60_000)%60_000;
+  return 60_000-elapsed;
+}
 // Count calendar dates, not elapsed local hours; do not infer a legal interval
 // or a reminder threshold that the owner has not configured.
 export function maintenanceDueLabel(dueOn:unknown,today:unknown):string {
