@@ -65,7 +65,18 @@ export function TechFigureZoom({children,kind='diagram'}:{children:ReactNode;kin
    {!active&&children}
    <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>{guide?'Увеличить памятку':'Увеличить схему'}</button>
    {active&&<dialog ref={dialog} className="tech-figure-zoom-dialog" aria-labelledby={title} aria-describedby={hint}
-     onClose={()=>{setActive(false);requestAnimationFrame(()=>{if(launch.current?.isConnected)launch.current.focus();});}}>
+     onClose={event=>{
+       const closed=event.currentTarget;
+       setActive(false);
+       requestAnimationFrame(()=>{
+         const trigger=launch.current,focused=document.activeElement;
+         if(!trigger?.isConnected||focused===trigger)return;
+         // A faster Tab/click may already have moved focus outside the dialog.
+         if(!focused||focused===document.body||!focused.isConnected||closed.contains(focused)){
+           trigger.focus({preventScroll:true});
+         }
+       });
+     }}>
      <div className="tech-figure-zoom-toolbar">
        <strong id={title}>{guide?'Увеличенная памятка':'Увеличенная схема'}</strong>
        <button ref={back} type="button" className="btn ghost small" onClick={()=>dialog.current?.close()}>{guide?'Назад к памятке':'Назад к схеме'}</button>

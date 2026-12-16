@@ -127,9 +127,28 @@ try{
      const zoom=reader.getByRole('button',{name:'Увеличить схему'});
      await zoom.press('Enter');
      await p.getByRole('dialog',{name:'Увеличенная схема'}).waitFor();
-     await p.keyboard.press('Escape');
-     await p.getByRole('dialog',{name:'Увеличенная схема'}).waitFor({state:'hidden'});
-     assert.ok(await zoom.evaluate(el=>document.activeElement===el));
+     // Reproduce slow-frame ordering: the next keyboard focus must win.
+     await p.evaluate(()=>{
+      window.qaZoomFrames=[];
+      window.qaZoomOriginalFrame=window.requestAnimationFrame;
+      window.requestAnimationFrame=callback=>{window.qaZoomFrames.push(callback);return window.qaZoomFrames.length;};
+     });
+     try{
+      await p.keyboard.press('Escape');
+      await p.getByRole('dialog',{name:'Увеличенная схема'}).waitFor({state:'hidden'});
+      assert.ok(await zoom.evaluate(el=>document.activeElement===el));
+      await p.waitForFunction(()=>window.qaZoomFrames.length>0,undefined,{polling:25});
+      await open.focus();
+     }finally{
+      await p.evaluate(()=>{
+       window.requestAnimationFrame=window.qaZoomOriginalFrame;
+       const callbacks=window.qaZoomFrames.splice(0);
+       delete window.qaZoomFrames;
+       delete window.qaZoomOriginalFrame;
+       for(const callback of callbacks)callback(performance.now());
+      });
+     }
+     assert.ok(await open.evaluate(el=>document.activeElement===el),'closing zoom must not steal a newer keyboard focus');
     }
     await openSeparate();
     await reader.waitFor({state:'hidden'});
