@@ -235,7 +235,31 @@ const k = await mk();
 await login(k, '+79991112233', 'client');
 // Регистрация после выбора выездной помощи открывает нужный раздел SOS.
 await k.waitForURL(/#\/sos/);
+await k.getByRole('button', { name: /Выездной мастер/ }).waitFor();
+// A new customer must still reach SOS, then complete the actual first tour
+// before returning to regular home. Do not seed or bypass the tour flag.
 await k.goto(BASE + '/#/');
+const firstTour = k.locator('.trakbot-onboarding');
+await firstTour.waitFor();
+if(await firstTour.getByRole('link',{name:'Нужна срочная помощь'}).getAttribute('href')!=='#/sos')
+  throw Error('First tour hid the SOS entry');
+const onboardingWrites=[];
+const trackOnboardingWrites=request=>{
+  const {pathname}=new URL(request.url());
+  if(request.method()!=='GET'&&/^\/api\/(?:orders|bookings|shop\/orders)(?:\/|$)/.test(pathname))onboardingWrites.push(pathname);
+};
+k.on('request',trackOnboardingWrites);
+try{
+  for(const [i,count] of [3,4,3,4].entries()){
+    const advance=firstTour.getByRole('button',{name:i===3?'Завершить обзор':'Дальше',exact:true});
+    const buttons=firstTour.getByRole('group',{name:'Учебные кнопки'}).getByRole('button');
+    if(await buttons.count()!==count||!await advance.isDisabled())throw Error('Incorrect first-tour step '+(i+1));
+    for(let n=0;n<count;n++)await buttons.nth(n).click();
+    await advance.click();
+  }
+  await firstTour.waitFor({state:'detached'});
+  if(onboardingWrites.length)throw Error('First tour submitted an order: '+onboardingWrites.join(', '));
+}finally{k.off('request',trackOnboardingWrites);}
 await k.locator('.and19-client .and19-services > a[href="#/sos"]').first().waitFor();
 await assertDashboardTheme(k, 'client');
 await checkCabinetMenu(k, ['История заявок', 'Мой гараж', 'Мой автопарк', 'Оферта', 'Профиль и настройки']);
