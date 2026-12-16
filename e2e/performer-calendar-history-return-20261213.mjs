@@ -27,7 +27,11 @@ async function run(role,[width,height]){
    if(q.method()!=='GET'){writes.push(path);return r.abort();}
    if(path==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
    if(path==='/api/me')return ok({id:'qa-'+role,name:'Учебный участник',roles:[role],...(performer?{performer:{kind:role,id:'qa-performer',active:true}}:{})});
-   if(path.endsWith('/calendar'))return ok({timezone:'Europe/Moscow',from:u.searchParams.get('from'),to:u.searchParams.get('to'),truncated:false,items:[]});
+   if(path.endsWith('/calendar'))return ok({timezone:'Europe/Moscow',from:u.searchParams.get('from'),to:u.searchParams.get('to'),truncated:false,items:[{
+     id:'planned-reservation',order_id:url('05'),number:80105,kind:'roadside',service:'electric',day,brand:'DAF',model:'XF',confirmation:'confirmed',
+     starts_at:day+(performer?'T07:30:00Z':'T08:00:00Z'),ends_at:day+(performer?'T10:20:00Z':'T10:00:00Z'),
+     work_starts_at:day+'T08:00:00Z',work_ends_at:day+'T10:00:00Z',
+   }]});
    if(path===orderPath){
     const view=u.searchParams.get('view'),n=Number(u.searchParams.get('page')),search=u.searchParams.get('q');
     reads.push({view,n,search});
@@ -44,6 +48,11 @@ async function run(role,[width,height]){
   await p.goto(base+'/'+calendar+day);
   const tabs=p.getByRole('tablist',{name:'Разделы заявок'}),cal=tabs.getByRole('tab',{name:'Календарь'});
   const other=tabs.getByRole('tab',{name:performer?'История':'Сейчас'});
+  const appointment=p.getByRole('link',{name:/80105/});
+  await appointment.getByText(/Согласованное окно работ.*11:00.*13:00/).waitFor();
+  assert.equal(await appointment.getAttribute('href'),'#/order/'+url('05'));
+  if(performer)await appointment.getByText(/Резерв:.*10:30.*13:20/).waitFor();
+  else assert.equal(await appointment.getByText(/Резерв|10:30|13:20/).count(),0);
   await cal.waitFor();assert.equal(await tabs.locator('[tabindex="0"]').count(),1);
   assert.equal(await cal.getAttribute('tabindex'),'0');assert.equal(await other.getAttribute('tabindex'),'-1');
   await cal.press('ArrowLeft');assert.equal(await other.evaluate(e=>document.activeElement===e),true);

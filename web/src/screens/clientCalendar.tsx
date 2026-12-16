@@ -14,6 +14,7 @@ type CalendarItem={
   day:string; brand:string|null; model:string|null;
   requested_time:string|null; confirmed_time:string|null;
   starts_at:string|null; ends_at:string|null; cancelled_at?:string|null; order_id:string|null;
+  work_starts_at?:string; work_ends_at?:string;
   confirmation:'pending'|'confirmed'|'in_progress'|'ready'|'invoiced'|'disputed'|'cancelled'|'declined'|'completed';
 };
 type MaintenanceDate={id:string;vehicle_id:string;kind:'maintenance'|'inspection';day:string;brand:string|null;model:string|null;source:'owner_confirmed'};
@@ -76,8 +77,14 @@ function cancellationLabel(item:CalendarItem){
   const time=intervalLabel(item.cancelled_at??null);
   return time?'Отмена: '+time+' (МСК)':'Время отмены не зафиксировано';
 }
-function timeLabel(item:CalendarItem){
+function plannedWorkLabel(item:CalendarItem){
+  const start=intervalLabel(item.work_starts_at??null),end=intervalLabel(item.work_ends_at??null);
+  return start&&end?'Согласованное окно работ: '+start+' — '+end+' МСК':'';
+}
+function timeLabel(item:CalendarItem,performer:boolean){
   if(item.kind==='roadside'){
+    const scheduled=plannedWorkLabel(item);
+    if(!performer&&scheduled)return scheduled;
     const from=intervalLabel(item.starts_at),to=intervalLabel(item.ends_at);
     return from&&to?(item.confirmation==='confirmed'?'Резерв: ':'Интервал: ')+from+' — '+to:'Время не указано';
   }
@@ -230,7 +237,8 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
             <div className="stack" style={{gap:4,minWidth:0,overflowWrap:'anywhere'}}>
               <b>№{item.number} · {item.kind==='service'?'СТО: '+(NEEDS[item.service]??'Ремонт'):(SERVICES[item.service]?.name??'Выезд')}</b>
               <span className="note">{[item.brand,item.model].filter(Boolean).join(' ')||'Автомобиль не указан'}</span>
-              <span>{timeLabel(item)}</span>
+              <span>{timeLabel(item,performer)}</span>
+              {performer&&plannedWorkLabel(item)&&<span className="note">{plannedWorkLabel(item)}</span>}
               {isCalendarContinuation(item,day)&&<span className="note">Продолжение с предыдущего дня</span>}
               {cancellationLabel(item)&&<span className="note">{cancellationLabel(item)}</span>}
             </div>

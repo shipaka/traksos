@@ -82,16 +82,16 @@ export class ReservationAgreement {
     await q.query(`insert into performer_reservation_alerts(event_id,reservation_id,user_id,agreement_version)
       values($1::bigint,$2,$3,$4)`,[event.id,row.id,recipient,row.agreement_version]);
   }
-  private async locked<T>(id:string,actor:Actor,side:'client'|'performer'|'either',work:(q:Queryable,row:Row)=>Promise<T>,linkedOnly=false):Promise<T>{
+  private async locked<T>(id:string,actor:Actor,side:'client'|'performer'|'either',work:(q:Queryable,row:Row)=>Promise<T>,linkedOnly=false,includeBooked=false):Promise<T>{
     identifier(id);identifier(actor.id);
     return this.db.tx(async q=>{
       const pre=await q.one<Row>('select * from performer_time_reservations where id=$1',[id]);
-      if(!pre||pre.agreement_version===0||pre.order_id!==null||(linkedOnly&&!pre.planned_intent_id))throw notFound('Запись не найдена');
+      if(!pre||pre.agreement_version===0||(!includeBooked&&pre.order_id!==null)||(linkedOnly&&!pre.planned_intent_id))throw notFound('Запись не найдена');
       if((side==='client'&&actor.id!==pre.client_id)||(side==='performer'&&actor.id!==pre.performer_id)||
         (side==='either'&&actor.id!==pre.client_id&&actor.id!==pre.performer_id))throw forbidden();
       await this.lockProfile(q,pre.performer_id);
       const row=await q.one<Row>('select * from performer_time_reservations where id=$1 for update',[id]);
-      if(!row||row.order_id!==null||row.agreement_version===0||row.performer_id!==pre.performer_id||row.client_id!==pre.client_id||(linkedOnly&&row.planned_intent_id!==pre.planned_intent_id))
+      if(!row||(!includeBooked&&row.order_id!==null)||row.agreement_version===0||row.performer_id!==pre.performer_id||row.client_id!==pre.client_id||(linkedOnly&&row.planned_intent_id!==pre.planned_intent_id))
         throw conflict('reservation_changed','Обновите запись');
       return work(q,row);
     });
@@ -501,8 +501,40 @@ export class ReservationAgreement {
         canCreateOrder:false,bookingConfirmed:false,orderCreated:false,financialConsent:false,livePaymentReady:false};
     },true);
   }
+  private async currentPlannedCheckout(q:Queryable,row:Row,expected:number,priceId:string,
+    settings:Pick<SettingsService,'plannedCheckoutSnapshot'>,
+    offers:Pick<OffersService,'plannedCheckoutTerms'|'current'>,orders:Pick<OrdersService,'fleetGate'>){
+    await this.parties(q,row.client_id,row.performer_id);
+    const all=await settings.plannedCheckoutSnapshot(q);
+    const ctx=await this.priceContext(q,row,expected,{all:async()=>all});
+    const stored=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}>(
+      'select id,proposal,proposed_by,reviewed_by from planned_visit_scope_prices where id=$1 and scope_id=$2 for share',[priceId,ctx.scope.id]);
+    if(!stored)throw notFound('Предложение цены не найдено');
+    const view=await this.priceView(q,row,ctx,stored);
+    const intent=await this.intentFor(q,row.planned_intent_id!,row.client_id,row.performer_id);
+    const at=this.now();
+    const terms=await offers.plannedCheckoutTerms(q,row.client_id,row.performer_id,at);
+    if(!view.reviewed||view.capacity.overlap||view.capacity.activeJob||
+      !terms.published||!terms.ownerAccepted||!terms.performerAccepted)
+      throw conflict('planned_draft_blocked','Согласуйте цену, действующие документы и доступность исполнителя');
+    const documents:Record<string,string>={};
+    for(const audience of ['client','performer','privacy']){
+      const doc=await offers.current(audience,q,at);
+      if(!doc||typeof doc.id!=='string')throw conflict('planned_draft_blocked','Действующие документы недоступны');
+      documents[audience]=doc.id;
+    }
+    const driverOrigin=intent.created_by!==row.client_id;
+    const approvalReason=driverOrigin?await orders.fleetGate({id:intent.created_by,owner_id:row.client_id},intent.service,view.proposal.amount.callOut,q):null;
+    const snapshot={schema:1,reservationId:row.id,version:expected,priceId,ownerId:row.client_id,performerId:row.performer_id,
+      intentId:intent.id,vehicleId:intent.vehicle_id,createdBy:intent.created_by,service:intent.service,
+      workStartsAt:new Date(row.starts_at).toISOString(),workEndsAt:new Date(row.ends_at).toISOString(),
+      proposal:view.proposal,estimate:ctx.snapshot,description:ctx.scope.description,documents,driverOrigin,approvalReason,
+      financialConsent:false,bookingConfirmed:false,orderCreated:false,livePaymentReady:false};
+    return {snapshot,at,view};
+  }
+
   /** Internal-only immutable preparation. Neither the draft nor its hash
-   * is payment consent. No HTTP route or production scheduler calls this.
+   * is payment consent. Only the isolated sandbox may expose it over HTTP.
    * All evidence is checked under the existing reservation/profile, tariff
    * and offer locks; a future checkout must recheck it again atomically. */
   async preparePlannedCheckoutDraft(actor:Actor,id:string,expected:number,priceId:string,requestKey:string,
@@ -513,31 +545,7 @@ export class ReservationAgreement {
     if(typeof requestKey!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(requestKey))
       throw bad('bad_planned_key','Нужен ключ повторного запроса');
     return this.locked(id,actor,'client',async(q,row)=>{
-      const all=await settings.plannedCheckoutSnapshot(q);
-      const ctx=await this.priceContext(q,row,expected,{all:async()=>all});
-      const stored=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}>(
-        'select id,proposal,proposed_by,reviewed_by from planned_visit_scope_prices where id=$1 and scope_id=$2 for share',[priceId,ctx.scope.id]);
-      if(!stored)throw notFound('Предложение цены не найдено');
-      const view=await this.priceView(q,row,ctx,stored);
-      const intent=await this.intentFor(q,row.planned_intent_id!,row.client_id,row.performer_id);
-      const at=this.now();
-      const terms=await offers.plannedCheckoutTerms(q,row.client_id,row.performer_id,at);
-      if(!view.reviewed||view.capacity.overlap||view.capacity.activeJob||
-        !terms.published||!terms.ownerAccepted||!terms.performerAccepted)
-        throw conflict('planned_draft_blocked','Согласуйте цену, действующие документы и доступность исполнителя');
-      const documents:Record<string,string>={};
-      for(const audience of ['client','performer','privacy']){
-        const doc=await offers.current(audience,q,at);
-        if(!doc||typeof doc.id!=='string')throw conflict('planned_draft_blocked','Действующие документы недоступны');
-        documents[audience]=doc.id;
-      }
-      const driverOrigin=intent.created_by!==row.client_id;
-      const approvalReason=driverOrigin?await orders.fleetGate({id:intent.created_by,owner_id:row.client_id},intent.service,view.proposal.amount.callOut,q):null;
-      const snapshot={schema:1,reservationId:id,version:expected,priceId,ownerId:row.client_id,performerId:row.performer_id,
-        intentId:intent.id,vehicleId:intent.vehicle_id,createdBy:intent.created_by,service:intent.service,
-        workStartsAt:new Date(row.starts_at).toISOString(),workEndsAt:new Date(row.ends_at).toISOString(),
-        proposal:view.proposal,estimate:ctx.snapshot,description:ctx.scope.description,documents,driverOrigin,approvalReason,
-        financialConsent:false,bookingConfirmed:false,orderCreated:false,livePaymentReady:false};
+      const {snapshot,at,view}=await this.currentPlannedCheckout(q,row,expected,priceId,settings,offers,orders);
       const fingerprint=checkoutDraftFingerprint(snapshot);
       const expiry=checkoutDraftExpiry(at,view.proposal.interval.startsAt);
       type Draft={id:string;reservation_id:string;reservation_version:number;price_id:string;owner_id:string;fingerprint:string;snapshot:unknown;created_at:Date|string;expires_at:Date|string};
@@ -563,6 +571,103 @@ export class ReservationAgreement {
       const result=draft??await read();if(!result)throw Error('Checkout draft not persisted');
       return receipt(result);
     },true);
+  }
+
+  /** Read the committed sandbox reservation without replaying confirmation.
+   * Keep the original negotiated times and order ID when its lifecycle advances. */
+  async readPlannedSandboxBooking(actor:Actor,id:string){
+    identifier(id);identifier(actor.id);
+    const row=await this.db.one<{id:string;order_id:string|null;status:string|null;work_starts_at:Date|string|null;work_ends_at:Date|string|null}>(
+      `select r.id,o.id as order_id,o.status,s.work_starts_at,s.work_ends_at
+       from performer_time_reservations r
+       join planned_order_intents i on i.id=r.planned_intent_id and i.owner_id=r.client_id
+       join vehicles v on v.id=i.vehicle_id and v.owner_id=r.client_id
+       join users a on a.id=$2 and a.status='active' and a.deleted_at is null
+       left join planned_order_schedules s on s.reservation_id=r.id and s.order_id=r.order_id
+         and exists(select 1 from performer_time_reservation_events e
+           where e.reservation_id=r.id and e.actor_id=r.client_id and e.event_type='planned_sandbox_confirmed'
+             and e.details->>'orderId'=r.order_id::text)
+       left join orders o on o.id=s.order_id and o.client_id=r.client_id
+         and o.performer_id=r.performer_id and o.vehicle_id=i.vehicle_id and not o.is_sos
+       where r.id=$1 and
+         ((r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles))) or
+          (r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
+            and p.kind in ('master','tow') and p.kind=any(a.roles))))`,[id,actor.id]);
+    if(!row)throw notFound('Запись не найдена');
+    const booking=row.order_id&&row.status&&row.work_starts_at&&row.work_ends_at?{
+      orderId:row.order_id,status:row.status,startsAt:new Date(row.work_starts_at).toISOString(),
+      endsAt:new Date(row.work_ends_at).toISOString()}:null;
+    return {kind:'sandbox_planned_booking_readback' as const,reservationId:id,booking};
+  }
+
+  /** Creates a real scheduled row only on the isolated sandbox route.
+   * Payment mode is required by the existing DB contract, but no payment
+   * object, provider call, offer broadcast or dispatch is created. */
+  async confirmPlannedSandbox(actor:Actor,id:string,expected:number,draftId:string,
+    settings:Pick<SettingsService,'plannedCheckoutSnapshot'>,
+    offers:Pick<OffersService,'plannedCheckoutTerms'|'current'>,orders:Pick<OrdersService,'fleetGate'>){
+    version(expected);identifier(draftId);
+    if(this.db.driver!=='pg')throw notFound();
+    try{
+      return await this.locked(id,actor,'client',async(q,row)=>{
+        await this.parties(q,row.client_id,row.performer_id);
+        await this.intentFor(q,row.planned_intent_id!,row.client_id,row.performer_id);
+        const draft=await q.one<{price_id:string;fingerprint:string;snapshot:unknown;expires_at:Date|string}>(
+          'select price_id,fingerprint,snapshot,expires_at from planned_checkout_drafts where id=$1 and reservation_id=$2 and reservation_version=$3 and owner_id=$4 for share',
+          [draftId,id,expected,actor.id]);
+        if(!draft)throw notFound('Подготовленная запись не найдена');
+        const result=(x:{id:string;work_starts_at:Date|string;work_ends_at:Date|string})=>({
+          kind:'sandbox_planned_booking' as const,orderId:x.id,reservationId:id,version:expected+1,
+          startsAt:new Date(x.work_starts_at).toISOString(),endsAt:new Date(x.work_ends_at).toISOString(),
+          bookingConfirmed:true,orderCreated:true,sandbox:true,paymentCreated:false,dispatchStarted:false});
+        if(row.order_id!==null){
+          const saved=await q.one<{id:string;work_starts_at:Date|string;work_ends_at:Date|string}>(`
+            select o.id,s.work_starts_at,s.work_ends_at from orders o
+            join planned_order_schedules s on s.order_id=o.id and s.reservation_id=$2 and s.price_id=$3
+            where o.id=$1 and o.client_id=$4 and o.status='scheduled' and exists(
+              select 1 from performer_time_reservation_events e where e.reservation_id=$2 and e.actor_id=$4
+                and e.event_type='planned_sandbox_confirmed' and e.details->>'draftId'=$5)`,
+            [row.order_id,id,draft.price_id,actor.id,draftId]);
+          if(!saved)throw conflict('planned_booking_changed','Запись уже изменилась');
+          return result(saved);
+        }
+        const {snapshot,view,at}=await this.currentPlannedCheckout(q,row,expected,draft.price_id,settings,offers,orders);
+        if(row.status!=='selected'||row.selected_by!==row.performer_id||new Date(draft.expires_at)<=at||
+          checkoutDraftFingerprint(draft.snapshot)!==draft.fingerprint||checkoutDraftFingerprint(snapshot)!==draft.fingerprint)
+          throw conflict('planned_draft_changed','Черновик истёк или условия изменились. Подготовьте новый черновик');
+        // Reserve actual capacity in the same transaction as the order.
+        // All ordinary transitions and external effects remain blocked.
+        const {site,tariff}=snapshot.estimate;
+        const {amount,interval,feePct}=view.proposal;
+        const vehicle=await q.one<{brand:string;model:string|null}>('select brand,model from vehicles where id=$1 and owner_id=$2 for share',[snapshot.vehicleId,row.client_id]);
+        if(!vehicle)throw conflict('planned_vehicle_changed','Обновите данные машины');
+        const order=await q.one<{id:string}>(`insert into orders
+          (client_id,created_by,vehicle_id,service,is_sos,performer_id,status,description,address,zone_id,
+          tier,night,estimate,call_out_amount,client_fee_pct,payment_method,location_region,brand,model)
+          values($1,$2,$3,$4,false,$5,'scheduled',$6,$7,$8,$9,$10,$11::jsonb,$12,$13,'online',$14,$15,$16)
+          returning id`,[row.client_id,snapshot.createdBy,snapshot.vehicleId,snapshot.service,row.performer_id,
+          snapshot.description,site.address,site.zoneId,site.tier,tariff.night,JSON.stringify({...tariff,hour:amount.hour}),
+          amount.callOut,feePct,site.regionId,vehicle.brand,vehicle.model]);
+        if(!order)throw Error('Scheduled order not persisted');
+        const reserved=await q.one<Row>(`update performer_time_reservations
+          set order_id=$2,status='confirmed',starts_at=$3,ends_at=$4,decided_by=$5,decision_at=$6,updated_at=$6,
+          agreement_version=agreement_version+1 where id=$1 returning *`,
+          [id,order.id,interval.startsAt,interval.endsAt,actor.id,at]);
+        if(!reserved)throw Error('Planned capacity not persisted');
+        await q.query(`insert into planned_order_schedules
+          (order_id,reservation_id,price_id,work_starts_at,work_ends_at,activation_at,reserved_until)
+          values($1,$2,$3,$4,$5,$6,$7)`,[order.id,id,draft.price_id,snapshot.workStartsAt,snapshot.workEndsAt,interval.startsAt,interval.endsAt]);
+        // A lab confirmation writes an audit event, not an outbound alert.
+        await q.query(`insert into performer_time_reservation_events
+          (reservation_id,actor_id,event_type,before_status,after_status,details)
+          values($1,$2,'planned_sandbox_confirmed','selected','confirmed',$3::jsonb)`,
+          [id,actor.id,JSON.stringify({draftId,orderId:order.id,version:reserved.agreement_version})]);
+        return result({id:order.id,work_starts_at:snapshot.workStartsAt,work_ends_at:snapshot.workEndsAt});
+      },true,true);
+    }catch(error){
+      if((error as {code?:string})?.code==='23P01')throw conflict('reservation_overlap','Слот уже занят');
+      throw error;
+    }
   }
 
   // Final client confirmation of EXACTLY the version selected by the master.
