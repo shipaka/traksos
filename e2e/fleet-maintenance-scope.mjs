@@ -54,6 +54,7 @@ try{
  await settle('GET',b,0,dates('2','2032-03-04'));await date.waitFor();
  assert.equal(await date.inputValue(),'2032-03-04');
  await saveSettings.click();await wait('PUT',r,1);
+ assert.deepEqual(await page.evaluate(p=>window.calls.find(c=>c.method==='PUT'&&c.path===p).body,r),{leadDays:[14,0],expectedLeadDays:[30,7]});
  await page.evaluate(()=>window.setOwner('owner-B'));await wait('GET',b,2);await wait('GET',r,2);
  assert.equal(await date.count(),0);assert.equal(await reminder.count(),0);
  assert.equal(await aborted('PUT',r,0),true);
@@ -81,6 +82,27 @@ try{
  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));await tick();
  await settle('PUT',b,2,{ok:true});await tick();
  assert.equal(await count('GET',b),4);assert.equal(await date.count(),0);assert.equal(await reminder.count(),0);
- assert.equal(await aborted('PUT',b,2),true);assert.deepEqual(errors,[]);
+ assert.equal(await aborted('PUT',b,2),true);
+ // A fresh session with concurrent settings changes: preserve draft, block stale
+ // submission, require explicit rebase, then confirm by read-back.
+ await page.evaluate(()=>window.setOwner('owner-C'));await wait('GET',b,5);await wait('GET',r,3);
+ await settle('GET',b,4,dates('5',null));await settle('GET',r,2,{leadDays:[30,7]});
+ await reminder.waitFor();await reminder.fill('14, 0');
+ await page.getByRole('button',{name:'Обновить интервалы напоминаний'}).click();await wait('GET',r,4);
+ await settle('GET',r,3,{leadDays:[21,3]});await reminder.waitFor();
+ assert.equal(await reminder.inputValue(),'14, 0');
+ await page.getByText('Интервалы на сервере изменились',{exact:false}).waitFor();
+ assert.equal(await saveSettings.isDisabled(),true);
+ await reminder.evaluate(node=>node.form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ await tick();assert.equal(await count('PUT',r),1,'Stale draft must not submit');
+ await page.getByRole('button',{name:'Применить черновик к новым интервалам'}).click();
+ assert.equal(await saveSettings.isEnabled(),true);
+ await saveSettings.click();await wait('PUT',r,2);
+ assert.deepEqual(await page.evaluate(p=>window.calls.filter(c=>c.method==='PUT'&&c.path===p)[1].body,r),{leadDays:[14,0],expectedLeadDays:[21,3]});
+ await settle('PUT',r,1,{leadDays:[14,0]});await wait('GET',r,5);
+ await settle('GET',r,4,{leadDays:[14,0]});await reminder.waitFor();
+ await page.getByText('Настройка сохранена и проверена.',{exact:true}).waitFor();
+ assert.equal(await saveSettings.isDisabled(),true);
+ assert.deepEqual(errors,[]);
  console.log('PASS: maintenance scope, revision, uncertain write, no-op settings and auth fencing');
 }finally{await browser.close();}

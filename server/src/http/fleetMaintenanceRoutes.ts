@@ -9,7 +9,8 @@ const dateEdit=z.object({
   dueOn:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   expectedRevisionId:z.string().regex(/^[1-9][0-9]{0,18}$/).nullable(),
 }).strict();
-const reminderEdit=z.object({leadDays:z.array(z.number().int().min(0).max(366)).max(12)}).strict();
+const reminderDays=z.array(z.number().int().min(0).max(366)).max(12);
+const reminderEdit=z.object({leadDays:reminderDays,expectedLeadDays:reminderDays.optional()}).strict();
 
 /** Existing garage and fleet namespace; owner identity is never a body field. */
 export function registerFleetMaintenanceRoutes(r:Router,db:Db) {
@@ -24,6 +25,6 @@ export function registerFleetMaintenanceRoutes(r:Router,db:Db) {
     ({leadDays:await getFleetReminderDays(db,c.user.id)}));
   r.put('/api/fleet/maintenance-reminders',['client'],async(c:AuthedCtx)=>{
     const b=parse(reminderEdit,c.body);
-    return {leadDays:await setFleetReminderDays(db,c.user.id,b.leadDays)};
+    return {leadDays:await setFleetReminderDays(db,c.user.id,b.leadDays,b.expectedLeadDays)};
   });
 }

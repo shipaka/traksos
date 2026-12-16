@@ -1,5 +1,5 @@
 import type { Db } from '../db/index.ts';
-import { bad, forbidden } from '../http/router.ts';
+import { bad, conflict, forbidden } from '../http/router.ts';
 
 const activeOwner = "status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles))";
 const moscowToday = "(now() at time zone 'Europe/Moscow')::date";
@@ -7,14 +7,28 @@ const moscowToday = "(now() at time zone 'Europe/Moscow')::date";
 /** Owner identity comes from the authenticated session, never request data.
  * No stored preferences = disabled; [] explicitly disables future notices.
  */
-export async function setFleetReminderDays(db:Db, actorId:string, days:unknown) {
+function normalizeDays(days:unknown):number[] {
   if (!Array.isArray(days) || days.length>12 ||
       days.some(n=>!Number.isInteger(n)||n<0||n>366))
     throw bad('bad_reminder_days','Выберите до 12 сроков от 0 до 366 дней');
-  const leadDays=[...new Set<number>(days)].sort((a,b)=>b-a);
+  return [...new Set<number>(days)].sort((a,b)=>b-a);
+}
+
+export async function setFleetReminderDays(db:Db, actorId:string, days:unknown, expectedDays?:unknown) {
+  const leadDays=normalizeDays(days);
+  const expected=expectedDays===undefined?undefined:normalizeDays(expectedDays);
   return db.tx(async q=>{
     const actor=await q.one(`select id from users where id=$1 and ${activeOwner} for update`,[actorId]);
     if(!actor)throw forbidden('Напоминания настраивает владелец автопарка');
+    // Compare the last read values while holding the same owner lock as every
+    // preference writer. Legacy clients omit the optional precondition.
+    if(expected!==undefined){
+      const current=await q.one<{lead_days:number[]}>(`select lead_days from fleet_maintenance_reminder_preferences where owner_id=$1`,[actorId]);
+      const currentDays=normalizeDays(current?.lead_days??[]);
+      if(JSON.stringify(currentDays)!==JSON.stringify(expected))
+        throw conflict('stale_maintenance_reminder_days','Интервалы изменились. Обновите настройки напоминаний.');
+      if(JSON.stringify(currentDays)===JSON.stringify(leadDays))return currentDays;
+    }
     await q.query(`insert into fleet_maintenance_reminder_preferences(owner_id,lead_days) values($1,$2::int[])
       on conflict(owner_id) do update set lead_days=excluded.lead_days,updated_at=now()`,[actorId,leadDays]);
     return leadDays;

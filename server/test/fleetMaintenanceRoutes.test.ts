@@ -48,3 +48,26 @@ test('reminder preferences are explicit and isolated to current owner', {timeout
     assert.deepEqual(ok(await t.api('GET',path,undefined,a.token)),{leadDays:[]});
   }finally{await t.close();}
 });
+
+test('reminder conditional edits serialize under the owner lock and retain the winning settings', {timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996663921'),b=await t.login('+79996663922'),driver=await t.login('+79996663923','driver');
+    const path='/api/fleet/maintenance-reminders';
+    assert.deepEqual(ok(await t.api('GET',path,undefined,a.token)),{leadDays:[]});
+    assert.equal((await t.api('PUT',path,{leadDays:[7],expectedLeadDays:[367]},a.token)).status,400);
+    assert.equal((await t.api('PUT',path,{leadDays:[7],expectedLeadDays:[]},driver.token)).status,403);
+    const pair=await Promise.all([
+      t.api('PUT',path,{leadDays:[7],expectedLeadDays:[]},a.token),
+      t.api('PUT',path,{leadDays:[14],expectedLeadDays:[]},a.token),
+    ]);
+    assert.deepEqual(pair.map(r=>r.status).sort(),[200,409]);
+    const winning=ok(await t.api('GET',path,undefined,a.token)).leadDays;
+    assert.deepEqual(winning, pair[0].status===200?[7]:[14]);
+    assert.equal((await t.api('PUT',path,{leadDays:[],expectedLeadDays:[]},a.token)).status,409);
+    assert.deepEqual(ok(await t.api('GET',path,undefined,a.token)),{leadDays:winning});
+    assert.deepEqual(ok(await t.api('PUT',path,{leadDays:[30,0],expectedLeadDays:winning},a.token)),{leadDays:[30,0]});
+    assert.deepEqual(ok(await t.api('PUT',path,{leadDays:[],expectedLeadDays:[0,30,30]},a.token)),{leadDays:[]});
+    assert.deepEqual(ok(await t.api('GET',path,undefined,b.token)),{leadDays:[]});
+  }finally{await t.close();}
+});
