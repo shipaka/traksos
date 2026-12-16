@@ -109,6 +109,15 @@ try{
     await reader.getByText('Применимость к 2013 году не подтверждена.',{exact:true}).waitFor();
     assert.equal(await reader.getByRole('region',{name:'Подтверждённые характеристики'}).count(),0);
     const open=reader.getByRole('link',{name:'Открыть отдельной страницей'});
+    const separatePath='#/techbase/master/material/'+c.id+'/r1';
+    const openSeparate=async()=>{
+      assert.equal(await open.getAttribute('href'),separatePath);
+      await open.focus();
+      await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Открыть отдельной страницей');
+      await p.keyboard.press('Enter');
+      await p.waitForFunction(hash=>location.hash===hash,separatePath);
+      await reader.waitFor({state:'hidden'});
+    };
     const tabs=reader.getByRole('group',{name:'Разделы карточки'});
     const selectedSection=w===390||w===568?'Параметры':'Схема';
     const sectionButton=tabs.getByRole('button',{name:selectedSection,exact:true});
@@ -122,8 +131,7 @@ try{
      await p.getByRole('dialog',{name:'Увеличенная схема'}).waitFor({state:'hidden'});
      assert.ok(await zoom.evaluate(el=>document.activeElement===el));
     }
-    await open.press('Enter');
-    await p.waitForURL(u=>u.hash.includes('/material/'));
+    await openSeparate();
     await reader.waitFor({state:'hidden'});
     await p.getByRole('heading',{name:c.title,exact:true}).waitFor();
     await p.goBack();
@@ -137,12 +145,16 @@ try{
     assert.equal(await sectionButton.getAttribute('aria-pressed'),'true');
     assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(history.state)),/parameters|diagram|A1 F1/);
     if(w===390){
-     await open.press('Enter');
-     await p.waitForURL(u=>u.hash.includes('/material/'));
+     await openSeparate();
      await p.getByRole('heading',{name:c.title,exact:true}).waitFor();
      parametersUnavailable=true;
+     const restoredResponse=p.waitForResponse(r=>new URL(r.url()).pathname===dir+'/materials/'+c.id+'/r1'&&r.status()===200);
      await p.goBack();
+     await p.waitForFunction(()=>location.hash==='#/techbase/master');
+     const fresh=await (await restoredResponse).json();
+     assert.equal(fresh.materialParameters,undefined);
      await reader.getByRole('heading',{name:c.title,exact:true}).waitFor();
+     await reader.locator('button:disabled').getByText('Параметры',{exact:true}).waitFor();
      assert.equal(await sectionButton.isDisabled(),true);
      assert.equal(await tabs.getByRole('button',{name:'Обзор',exact:true}).getAttribute('aria-pressed'),'true');
      parametersUnavailable=false;
@@ -155,8 +167,7 @@ try{
     await row.press('Enter');
     await reader.getByRole('heading',{name:c.title,exact:true}).waitFor();
     assert.equal(await tabs.getByRole('button',{name:'Обзор',exact:true}).getAttribute('aria-pressed'),'true');
-    await open.press('Enter');
-    await p.waitForURL(u=>u.hash.includes('/material/'));
+    await openSeparate();
     await reader.waitFor({state:'hidden'});
     await p.getByRole('heading',{name:c.title,exact:true}).waitFor();
     await p.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
