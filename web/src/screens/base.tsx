@@ -1578,6 +1578,8 @@ function BookingPagePanel({ id }: { id: string }) {
     if(target)keepQueueControlVisible(target);
   },[actionFocus,busy,b.loading]);
   const d=b.data;
+  // Never carry an answer drafted for an old clarification into a new one.
+  useLayoutEffect(()=>{setAnswer('');},[d?.clarifyQ]);
   useEffect(()=>{
     // A later validated WebSocket refresh may settle an earlier lost answer.
     if(!d||!intent||busy||b.error||b.loading||clientBookingReceipt(d,intent)==='pending')return;
@@ -1618,7 +1620,7 @@ function BookingPagePanel({ id }: { id: string }) {
     const anchor=document.activeElement,token=getToken(),epoch=getSessionEpoch();
     const active=()=>alive.current&&getToken()===token&&getSessionEpoch()===epoch;
     const pending:BookingIntent={path:action,before:d.status,expected:action==='cancel'?'cancelled':action==='answer'?'new':body.agree?'closed':'disputed',
-      ...(action==='answer'?{answer:String(body.text).trim()}:{}),okText};
+      ...(action==='answer'?{answer:String(body.text).trim(),expectedQuestion:String(body.expectedQuestion)}:{}),okText};
     acting.current=true;setBusy(true);setNotice('Отправляем и сверяем результат…');
     try{
       const latest=readClientBooking(await basePost<unknown>(`${path}/${action}`,body),id);
@@ -1673,7 +1675,7 @@ function BookingPagePanel({ id }: { id: string }) {
           <b>Сервис уточняет: «{d.clarifyQ}»</b>
           <textarea className="field" value={answer} maxLength={500} disabled={!editable} onChange={(e) => setAnswer(e.target.value)} placeholder="Ответ сервису" />
           <span className="note">Ответ: {answer.length}/500 символов.</span>
-          <button className="btn" disabled={!editable || answer.trim().length < 2 || answer.length>500} onClick={()=>void act('answer',{text:answer},'Ответ отправлен')}>Ответить</button>
+          <button className="btn" disabled={!editable || typeof d.clarifyQ!=='string' || !d.clarifyQ.trim() || answer.trim().length < 2 || answer.length>500} onClick={()=>void act('answer',{text:answer,expectedQuestion:d.clarifyQ},'Ответ отправлен')}>Ответить</button>
         </div>
       )}
       {d.status==='new'&&d.clarifyQ&&d.clientAnswer&&<section className="card stack" aria-label="Уточнение записи">
