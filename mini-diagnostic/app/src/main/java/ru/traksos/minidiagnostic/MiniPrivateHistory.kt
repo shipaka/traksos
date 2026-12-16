@@ -159,7 +159,35 @@ object MiniPrivateHistory {
         sharedTechBaseRead(c,maker,model,"/api/mini/techbase/materials/"+choice.id+"/"+choice.version,choice.id)
             .also{require(it.svg.isNotEmpty())}
 
-    private fun sharedTechBaseRead(c:Context,maker:String,model:String,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
+    internal fun sharedTechBaseCodes(c:Context,query:MiniDtcQuery,page:Int):MiniDtcResults {
+        require(page in 1..10000&&query.valid())
+        val credential=sharedReaderCredential(c)
+        val params=android.net.Uri.Builder().apply {
+            query.fields().forEach{(field,value)->appendQueryParameter(field,value)}
+            appendQueryParameter("page",page.toString())
+        }.build().encodedQuery
+        val response=request("/api/mini/techbase/dtc?"+params,credential.first,maxResponse=256_000)
+        require(response.getString("accountId")==credential.second&&response.getInt("page")==page)
+        return readMiniDtcResults(response).also{requireSharedReaderCredential(c,credential)}
+    }
+
+    internal fun sharedTechBaseCodeMaterial(c:Context,id:String,version:String):MiniSharedTechBaseMaterial {
+        require(MiniSharedTechBaseMaterialRules.id.matches(id)&&version=="r1")
+        return sharedTechBaseRead(c,null,null,"/api/mini/techbase/materials/"+id+"/"+version,id)
+    }
+
+    internal fun sharedTechBaseStructure(c:Context):MiniFolderCatalog {
+        val credential=sharedReaderCredential(c)
+        val response=request("/api/mini/techbase/structure",credential.first,maxResponse=2_000_000)
+        require(response.getString("accountId")==credential.second)
+        return readMiniFolderCatalog(response).also{requireSharedReaderCredential(c,credential)}
+    }
+
+    internal fun sharedTechBaseFolderMaterial(c:Context,choice:MiniFolderMaterial):MiniSharedTechBaseMaterial {
+        return sharedTechBaseCodeMaterial(c,choice.id,choice.version)
+    }
+
+    private fun sharedTechBaseRead(c:Context,maker:String?,model:String?,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
         val credential=sharedReaderCredential(c)
         fun current()=requireSharedReaderCredential(c,credential)
         val response=request(resource,credential.first,maxResponse=16384)
@@ -168,9 +196,11 @@ object MiniPrivateHistory {
         val id=m.getString("id")
         require(expectedId==null||expectedId==id)
         require(MiniSharedTechBaseMaterialRules.id.matches(id)&&m.getString("audience")=="master"&&m.getString("version")=="r1")
-        require(MiniSharedTechBaseMaterialRules.sameCatalogName(m.getString("vehicleMake"),maker))
-        val models=m.getJSONArray("models")
-        require(models.length()<=64&&(0 until models.length()).any{MiniSharedTechBaseMaterialRules.sameCatalogName(models.getString(it),model)})
+        if(maker!=null&&model!=null){
+            require(MiniSharedTechBaseMaterialRules.sameCatalogName(m.getString("vehicleMake"),maker))
+            val models=m.getJSONArray("models")
+            require(models.length()<=64&&(0 until models.length()).any{MiniSharedTechBaseMaterialRules.sameCatalogName(models.getString(it),model)})
+        }else require(expectedId!=null)
         val figure=m.getJSONObject("illustratedMaterial")
         require(figure.getString("status")=="approved"&&figure.getString("version")=="r1")
         val path=figure.getJSONArray("path")

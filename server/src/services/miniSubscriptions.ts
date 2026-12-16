@@ -3,8 +3,10 @@ import { z } from 'zod';
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
+import { searchTechBaseDtc } from '../http/techBaseDtcRoutes.ts';
 import { registerMiniSharing } from './miniSharing.ts';
-import { techBaseAudience, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
+import { makeTechFolderDirectory } from '../domain/techBaseFolderRegistry.ts';
+import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
 import {readMiniTechBaseIllustration} from '../domain/miniSharedTechBaseIllustration.ts';
 import {resolveMiniSharedFault} from '../domain/miniSharedTechBase.ts';
 import {listMiniSharedOrientations} from '../domain/miniSharedTechBaseOrientations.ts';
@@ -179,7 +181,7 @@ export function registerMiniSubscriptions(r:Router,db:Db){
   });
   // Explicit opt-in, read-only pilot. A subscription alone does not grant professional access.
   // Read the same versioned material used by the web; never duplicate content or invent a DTC.
-  const withTechBaseMaster=async<T>(c:Ctx,read:(roles:readonly string[],sub:Subscription)=>T)=>{
+  const withTechBaseMaster=async<T>(c:Ctx,read:(roles:string[],sub:Subscription,q:Queryable)=>T)=>{
     requireEnabled();
     if(!materialPilotEnabled())throw forbidden('Mini TechBase pilot disabled');
     return db.tx(async(q)=>{
@@ -187,9 +189,35 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       if(!active(sub))throw forbidden('Нет действующей подписки');
       const user=await q.one<{roles:string[]}>("select roles from users where id::text=$1 and status='active' and deleted_at is null",[sub.owner_id]);
       if(!user||!Array.isArray(user.roles)||!techBaseAudience(user.roles).includes('master'))throw forbidden();
-      return read(user.roles,sub);
+      return read(user.roles,sub,q);
     });
   };
+  r.get('/api/mini/techbase/structure',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
+    if(!miniSharedTechBaseEnabled())throw notFound('Структура ТехБазы ещё недоступна');
+    if([...c.query.keys()].length)throw bad('Структура не принимает параметры');
+    const entries=techBaseDirectoryForRoles(roles,'master');
+    const directory=makeTechFolderDirectory(entries);
+    const titles=new Map(entries.map(entry=>[entry.id,entry.title]));
+    return {accountId:sub.account_id,...directory,placements:directory.placements.map(placement=>({
+      ...placement,title:titles.get(placement.ref.id),
+    }))};
+  }));
+  r.get('/api/mini/techbase/dtc',false,async(c:Ctx)=>withTechBaseMaster(c,async(roles,sub,dbq)=>{
+    if(!miniSharedTechBaseEnabled())throw notFound('Поиск кодов ТехБазы ещё недоступен');
+    const allowed=new Set(['code','spn','fmi','kind','make','model','year','generation','variant','page']);
+    if([...c.query.keys()].some(key=>!allowed.has(key))||
+      !['code','spn'].some(key=>c.query.get(key)?.trim()))
+      throw bad('validation','Укажите точный код или SPN');
+    const q=new URLSearchParams(c.query);
+    q.set('audience','master');
+    const payload=await searchTechBaseDtc(dbq,roles,q);
+    return {accountId:sub.account_id,page:payload.page,hasMore:payload.hasMore,total:payload.total,
+      records:payload.records.map(record=>({
+        protocol:record.protocol,make:record.make,ecu:record.ecu,code:record.code,
+        title:record.title_ru??record.title_en,
+        materials:(record.relatedMaterials??[]).filter(m=>m.version==='r1'),
+      }))};
+  }));
   r.get('/api/mini/techbase/materials/:id/:version',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
     const legacy=c.params.id==='maz-dch8167-1-can-reference'&&c.params.version==='r1';
     if(!legacy&&!miniSharedTechBaseEnabled())throw notFound('Материал этой версии недоступен');

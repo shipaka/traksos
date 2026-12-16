@@ -1,0 +1,48 @@
+package ru.traksos.minidiagnostic
+
+import org.json.JSONObject
+
+internal data class MiniDtcQuery(val bySpn:Boolean=true,val value:String="",val fmi:String="",
+    val filterVehicle:Boolean=false,val kind:String="truck",val make:String="",val model:String="",val year:String="") {
+    private fun validNumber(text:String,max:Int,maxLength:Int)=text.length in 1..maxLength&&
+        text.all{it in '0'..'9'}&&(text.toIntOrNull()?:-1) in 0..max
+    fun valid():Boolean =
+        (if(bySpn)validNumber(value.trim(),524287,6)&&(fmi.isBlank()||validNumber(fmi.trim(),31,2))
+         else checkedText(value,120))&&
+        (!filterVehicle||(kind=="truck"||kind=="trailer")&&checkedText(make,120)&&checkedText(model,120)&&
+            (year.isBlank()||year.length==4&&year.all{it in '0'..'9'}&&(year.toIntOrNull()?:0) in 1900..2100))
+
+    fun fields():Map<String,String> = buildMap{
+        require(valid())
+        if(bySpn){
+            put("spn",value.trim().toInt().toString())
+            if(fmi.isNotBlank())put("fmi",fmi.trim().toInt().toString())
+        }else put("code",value.trim())
+        if(filterVehicle){
+            put("kind",kind);put("make",make.trim());put("model",model.trim())
+            if(year.isNotBlank())put("year",year)
+        }
+    }
+}
+private fun checkedText(text:String,max:Int)=text.isNotBlank()&&text.length<=max&&text.none{it.isISOControl()}
+internal data class MiniDtcLink(val id:String,val version:String,val title:String)
+internal data class MiniDtcCandidate(val protocol:String,val make:String,val ecu:String,val code:String,val title:String,val links:List<MiniDtcLink>)
+internal data class MiniDtcResults(val items:List<MiniDtcCandidate>,val hasMore:Boolean,val total:Int)
+private fun JSONObject.text(key:String,max:Int)=getString(key).also{require(checkedText(it,max))}
+internal fun readMiniDtcResults(data:JSONObject):MiniDtcResults{
+    val items=data.getJSONArray("records")
+    require(items.length()<=50)
+    val rows=(0 until items.length()).map{i->
+        val r=items.getJSONObject(i)
+        val materials=r.getJSONArray("materials")
+        require(materials.length()<=200)
+        val links=(0 until materials.length()).map{j->
+            val m=materials.getJSONObject(j)
+            val id=m.getString("id");val version=m.getString("version")
+            require(Regex("[a-z0-9][a-z0-9-]{0,95}").matches(id)&&version=="r1")
+            MiniDtcLink(id,version,m.text("label",350))
+        }
+        MiniDtcCandidate(r.text("protocol",40),r.text("make",120),r.text("ecu",120),r.text("code",120),r.text("title",500),links)
+    }
+    return MiniDtcResults(rows,data.getBoolean("hasMore"),data.getInt("total").also{require(it>=rows.size)})
+}
