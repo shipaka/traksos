@@ -23,3 +23,19 @@ export const shopTechnicalAttributes=z.object({
  return !(v.excludedItems??[]).some(x=>included.has(x.toLowerCase()));
 },'Одна деталь не может одновременно входить и не входить в комплект');
 export type ShopTechnicalAttributes=z.infer<typeof shopTechnicalAttributes>;
+
+export const shopTechnicalFilter=z.object({
+ voltage:z.number().finite().positive().max(1000).optional(),
+ contactCount:z.number().int().min(1).max(256).optional(),
+ connection:z.enum(['connector','bare_wires','screw_terminals','other']).optional(),
+ side:z.enum(['left','right','both','center','not_applicable']).optional(),
+}).strict();
+export type ShopTechnicalFilter=z.infer<typeof shopTechnicalFilter>;
+export function technicalFilterPredicate(filter:ShopTechnicalFilter,params:unknown[]){
+ const attributes:Record<string,unknown>={};
+ if(filter.voltage!==undefined)attributes.voltages=[filter.voltage];
+ for(const k of ['contactCount','connection','side'] as const)if(filter[k]!==undefined)attributes[k]=filter[k];
+ if(!Object.keys(attributes).length)return null;
+ params.push(JSON.stringify(attributes));
+ return `exists(select 1 from shop_product_technical_specs technical where technical.product_id=shop_products.id and technical.attributes @> $${params.length}::jsonb)`;
+}
