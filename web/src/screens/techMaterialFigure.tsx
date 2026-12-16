@@ -101,12 +101,14 @@ export function validIllustratedMaterial(value:unknown):value is IllustratedMate
     }) : a.relayAssignments===undefined)&&
   (a.part===undefined||!!a.part&&label(a.part.manufacturer,72)&&typeof a.part.article==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(a.part.article)&&['confirmed','unverified'].includes(a.part.fit));
 }
-export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
+export function TechMaterialFigure({material,zoomApprovedReference=false}:{material:IllustratedMaterial;zoomApprovedReference?:boolean}){
  const [copied,setCopied]=useState('');
  const {part,path}=material;
  const demo=material.status==='demo',review=material.status==='review';
  const notes=material.notes;
  const indicatorGuide=isMaz5440SBrakePanel(material.placementSketch);
+ const referenceZoom=zoomApprovedReference&&material.status==='approved'&&!material.placementSketch;
+ const pathList=(<ol aria-label={indicatorGuide?'Позиции в памятке':material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>);
  async function copy(){
   if(!part)return;
   try{await navigator.clipboard.writeText(part.article);setCopied('Артикул скопирован');}
@@ -210,7 +212,7 @@ export function TechMaterialFigure({material}:{material:IllustratedMaterial}){
      {material.relayAssignments.map(row=><b key={row}>{row}</b>)}
      <small className="note">Артикул и заменители не подтверждены. Обозначение относится только к указанному блоку.</small>
    </section>}
-   <ol aria-label={indicatorGuide?'Позиции в памятке':material.placementSketch?'Ориентиры расположения':'Маршрут по схеме'}>{path.map((label,i)=><li key={i}><span className="tech-material-node" aria-hidden="true">{review?<MaterialNode step={i}/>:('0'+(i+1))}</span><b>{label}</b></li>)}</ol>
+   {referenceZoom?<div className="tech-material-reference-zoom"><TechFigureZoom preserveTextLayout>{pathList}</TechFigureZoom></div>:pathList}
    <figcaption>{material.caption}</figcaption>
   </figure>
   {notes&&<div className="tech-material-notes">

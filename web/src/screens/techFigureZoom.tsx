@@ -42,7 +42,7 @@ function followZoomTarget(port:HTMLDivElement){
  };
 }
 
-export function TechFigureZoom({children,kind='diagram'}:{children:ReactNode;kind?:'diagram'|'guide'}){
+export function TechFigureZoom({children,kind='diagram',preserveTextLayout=false}:{children:ReactNode;kind?:'diagram'|'guide';preserveTextLayout?:boolean}){
  const guide=kind==='guide';
  const [active,setActive]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null), launch=useRef<HTMLButtonElement>(null), back=useRef<HTMLButtonElement>(null);
@@ -73,7 +73,12 @@ export function TechFigureZoom({children,kind='diagram'}:{children:ReactNode;kin
    };
  },[active]);
  return <div className="tech-figure-zoom">
-   {!active&&children}
+   {preserveTextLayout?(
+     // Plain text routes have no SVG identifiers or focusable descendants.
+     // Keep their footprint while the dialog is open, otherwise a short
+     // viewport can clamp document scroll before focus returns to the launcher.
+     <div aria-hidden={active||undefined} style={active?{visibility:'hidden'}:undefined}>{children}</div>
+   ):!active&&children}
    <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>{guide?'Увеличить памятку':'Увеличить схему'}</button>
    {active&&<dialog ref={dialog} className="tech-figure-zoom-dialog" aria-labelledby={title} aria-describedby={hint}
      onClose={event=>{
