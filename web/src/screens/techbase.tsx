@@ -7,6 +7,7 @@ import { techMaterialPath } from './techMaterialVersion.tsx';
 import {catalogYearGroup,catalogModelMatches,materialSearchMatches,type TechScope,type MaterialDiagnosticKey} from './techBaseSearchPresentation20261209.ts';
 import type {TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {hasExactTechMaterial,TechBaseNavigator,type TechReaderPosition} from './techBaseNavigator20261215.tsx';
+import {useTechBaseRecent} from './techBaseRecent.ts';
 import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
 
 type Audience = 'driver' | 'master';
@@ -75,6 +76,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const activeAudienceLink=useRef<HTMLAnchorElement>(null);
   const audienceFocusPending=useRef(incoming?.keyboard&&incoming.to===audience);
   const [payload,setPayload] = useState<Payload|null>(null);
+  const recentRefs=useTechBaseRecent(audience);
+  const recentMaterials=!initialVehicleId&&me?.id&&payload?.audiences.includes(audience)?recentRefs.flatMap(ref=>{
+    const d=payload.documents.find(item=>item.applicability!=='vin'&&item.id===ref.id&&item.illustratedRef?.id===ref.id&&item.illustratedRef.version===ref.version);
+    const href=techMaterialPath(audience,ref.id,ref.version);
+    return d&&href?[{d,href}]:[];
+  }):[];
   const [vehicles,setVehicles] = useState<GarageVehicle[]>([]);
   const [verifiedGarageScope,setVerifiedGarageScope] = useState<string|null>(null);
   const [vehicleId,setVehicleId] = useState(initialVehicleId);
@@ -362,6 +369,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <button type="button" className="btn ghost" aria-pressed={view==='codes'} onClick={()=>setView('codes')}>Коды</button>
       <button type="button" className="btn ghost" onClick={()=>{setView('materials');setModelFocus(n=>n+1);}}>По модели</button>
     </nav>
+    {!!recentMaterials.length&&<section className="card stack" aria-label="Недавно открывали">
+      <h2>Недавно открывали</h2>
+      <ul>{recentMaterials.map(({d,href})=><li key={href}>
+        <a className="btn ghost small" aria-label={'Повторно открыть: '+d.title} href={href}>{d.title}</a>
+        <span className="note"> {[d.vehicleMake||d.componentMake,...d.models,d.system].filter(Boolean).join(' · ')}</span>
+      </li>)}</ul>
+    </section>}
     {unverifiedVehicle&&<section className="card stack" aria-label="Контекст машины из гаража">
       <p className="note" tabIndex={-1} ref={garageContext} role={vehicleError?'alert':'status'}>{vehicleError
         ?'Не удалось проверить машину из гаража. Результаты не привязаны к этой машине.'

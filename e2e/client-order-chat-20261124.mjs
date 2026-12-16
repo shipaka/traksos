@@ -416,12 +416,29 @@ try{
   await wait(retryPath,1);
   const empty={...order(retryId,1902),status:'no_performer',absenceReason:'not_connected'};
   await settle(retryPath,0,empty);
-  await page.getByRole('button',{name:'Искать ещё раз'}).click();
+  const card=page.locator('.traksos-no-performer');
+  const help=card.getByRole('link',{name:'Поддержка по этой заявке'});
+  if(await help.getAttribute('href')!=='#/support/new?order='+retryId||
+     await card.locator('.traksos-no-performer-actions > *').first().textContent()!=='Поддержка по этой заявке')
+    throw Error('Wrong no-partner primary action or context');
+  await card.getByRole('button',{name:'Искать ещё раз'}).click();
   await page.waitForFunction(p=>window.__orderMock.posts.some(x=>x.path===p+'/retry'),retryPath);
-  await page.evaluate(p=>window.__orderMock.posts.find(x=>x.path===p+'/retry').resolve({ok:true}),retryPath);
+  await page.evaluate(p=>window.__orderMock.posts.find(x=>x.path===p+'/retry').reject(Error('response lost')),retryPath);
   await wait(retryPath,2);
   await settle(retryPath,1,empty);
+  const check=card.getByRole('button',{name:'Проверить статус'});
+  await check.waitFor();
+  if(await card.getByRole('button',{name:'Искать ещё раз'}).count())
+    throw Error('Missing reply exposed a second write');
+  await check.click();
+  await wait(retryPath,3);
+  const confirmed={...empty,events:[{type:'retry',created_at:empty.createdAt}]};
+  await settle(retryPath,2,confirmed);
+  await wait(retryPath,4);
+  await settle(retryPath,3,confirmed);
   await page.getByText('Проверили ещё раз: по этому направлению пока нет партнёров.',{exact:false}).waitFor();
+  if(await page.evaluate(p=>window.__orderMock.posts.filter(x=>x.path===p+'/retry').length,retryPath)!==1)
+    throw Error('Repeat search was automatically replayed');
 
   const roadRequests=await page.evaluate(()=>[...window.__orderMock.gets,...window.__orderMock.posts].filter(x=>x.path.includes('/road-connectivity')));
   if(roadRequests.length)throw Error('Disabled road feature made API requests');

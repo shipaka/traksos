@@ -8,6 +8,7 @@ import {useEffect,useId,useRef,useState,type MouseEventHandler} from 'react';
 import {ApiError,get} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {openedTechBaseReference,techBaseRecentKey} from './techBaseRecent.ts';
 import {readMaterialParameters,readMaterialPneumaticPorts,readMaterialStructure,type MaterialParameter,type MaterialPneumaticPort,type TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {TechMaterialFigure,validIllustratedMaterial} from './techMaterialFigure.tsx';
 
@@ -28,6 +29,7 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
 }){
   const {me}=useMe();
   const valid=exact(id,version);
+  const recentKey=techBaseRecentKey(audience);
   const title=useRef<HTMLHeadingElement>(null);
   const retryFocus=useRef(false);
   const resource=usePrivateRead(async()=>{
@@ -47,13 +49,16 @@ export function TechMaterialVersion({id,version,audience,embedded=false,section=
       if(error instanceof ApiError&&(error.status===401||error.status===403))return {item:null,missing:false,denied:true};
       throw error;
     }
-  },JSON.stringify([me?.id,audience,id,version]));
+  },JSON.stringify([me?.id,audience,id,version,recentKey]));
   useEffect(()=>{
     if(!resource.data?.item||!retryFocus.current)return;
     retryFocus.current=false;
     if(document.activeElement===document.body)title.current?.focus({preventScroll:true});
   },[resource.data]);
   const d=resource.data?.item;
+  useEffect(()=>{
+    if(me?.id&&d)openedTechBaseReference(audience,recentKey,d);
+  },[me?.id,d,audience,recentKey]);
   const Container=embedded?'div':'main';
   const Title=embedded?'h4':'h1';
   return <Container className={embedded?'stack':'stack techbase-page'}>
