@@ -59,6 +59,24 @@ try{
  const volvoFigure=await get(full+volvoFuse+'/r1/illustration',master);
  assert.equal(volvoFigure.status,200);
  assert.match((await volvoFigure.json()).svg[0],/data-volvo-fh4-aux="volvo-fh4-aux-ka-f45"/);
+ const ford='/api/mini/techbase/orientations?make=Ford%20Trucks&model=';
+ const fordIndex=await get(ford+'F-LINE',master);
+ assert.equal(fordIndex.status,200);
+ const fordItems=(await fordIndex.json()).items;
+ assert.equal(fordItems.length,44);
+ for(const [group,count] of [['Малый блок предохранителей',3],['Большой блок предохранителей',41]]){
+  assert.equal(fordItems.filter(item=>item.system===group).length,count);
+ }
+ assert.equal((await get(ford+'F-LINE',driver)).status,403);
+ assert.deepEqual((await (await get(ford+'F-LINE%209L',master)).json()).items,[]);
+ for(const [key,board,rating] of [['wiper-motor','small','20'],['air-conditioner-control','large','5']]){
+  const item=full+'ford-fline-electrical-'+key+'/r1';
+  const d=await get(item,master),figure=await get(item+'/illustration',master);
+  assert.equal(d.status,200);assert.equal(figure.status,200);
+  assert.ok((await d.json()).material.materialParameters?.rows.some(row=>row.label==='F19'&&row.value===rating&&row.unit==='А'));
+  const [svg]=(await figure.json()).svg;
+  assert.ok(svg.includes('data-fline-board="'+board+'"')&&svg.includes('data-fline-slot="F19"'));
+ }
  assert.equal((await get('/api/mini/subscription',master)).status,200);
  assert.equal((await get('/api/mini/subscription',driver)).status,200);
  assert.equal((await get(full+ids[0]+'/r1',driver)).status,403);

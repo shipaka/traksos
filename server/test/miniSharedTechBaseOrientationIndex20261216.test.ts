@@ -7,12 +7,13 @@ import type {Db} from '../src/db/index.ts';
 
 test('approved no-code index lists exact variant r1 only when the server SVG exists',
  {skip:process.env.QA_REQUIRE_MINI_FIGURES!=='1'},async()=>{
- for(const [make,model,count] of [['Iveco','Eurocargo Euro VI',8],['IVECO','Stralis  Euro VI',8],['Renault','T',16],['Renault','T High',16],['Volvo','Volvo FH4',81],['Volvo','FH (4)',81],['Volvo','FH4',23],['Ford Trucks','F-MAX',22]] as const){
+ for(const [make,model,count] of [['Iveco','Eurocargo Euro VI',8],['IVECO','Stralis  Euro VI',8],['Renault','T',16],['Renault','T High',16],['Volvo','Volvo FH4',81],['Volvo','FH (4)',81],['Volvo','FH4',23],['Ford Trucks','F-MAX',22],['Ford Trucks','F-LINE',44],['МАЗ','5440С5',22],['МАЗ','5440С9',22],['МАЗ','5440С5-8520-000',12]] as const){
   const found=await listMiniSharedOrientations(['master'],{make,model});
   assert.equal(found.length,count);
   assert.ok(found.length<=96,'would exceed the Android orientation list cap');
   if(make==='Volvo'&&count===81)assert.equal(new Set(found.map(row=>row.system)).size,13);
   assert.equal(new Set(found.map(row=>row.id)).size,count);
+  if(model==='F-LINE')assert.equal(new Set(found.map(row=>row.system)).size,2);
   for(const row of found){
    assert.equal(row.version,'r1');
    assert.deepEqual(Object.keys(row).sort(),['id','system','title','version']);
@@ -20,7 +21,7 @@ test('approved no-code index lists exact variant r1 only when the server SVG exi
   }
   assert.deepEqual(await listMiniSharedOrientations(['driver'],{make,model}),[]);
  }
- for(const [make,model] of [['Iveco','Stralis Euro V'],['Iveco','Eurocargo'],['Renault','Premium'],['Volvo','T High'],['Volvo','FH3'],['Ford Trucks','F-LINE'],['Ford Trucks','F-MAX MCA']]){
+ for(const [make,model] of [['Iveco','Stralis Euro V'],['Iveco','Eurocargo'],['Renault','Premium'],['Volvo','T High'],['Volvo','FH3'],['Ford Trucks','F-LINE 9L'],['МАЗ','5440В9'],['МАЗ','5440С5-9999-000'],['Ford Trucks','F-MAX MCA']]){
   assert.deepEqual(await listMiniSharedOrientations(['master'],{make,model}),[]);
  }
 });

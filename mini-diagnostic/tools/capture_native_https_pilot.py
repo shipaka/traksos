@@ -152,6 +152,7 @@ DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
 IVECO_VECTOR=(bytes.fromhex("173447"),bytes.fromhex("aecde0"))
 VOLVO_KA_VECTOR=(bytes.fromhex("294559"),bytes.fromhex("1a3043"))
 FORD_FMAX_CAB_VECTOR=(bytes.fromhex("e1e9ed"),bytes.fromhex("f8e9cf"))
+FORD_FLINE_VECTOR=(bytes.fromhex("16293a"),bytes.fromhex("ffca70"))
 
 PNG=b"\x89PNG\r\n\x1a\n"
 OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
@@ -710,6 +711,25 @@ def main():
         reveal_reader(ORIENTATIONS_EMPTY)
         save(evidence,"master-ford-fmax-mca-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,ford_label))
 
+        field("Ford Trucks","Марка из ТехБазы",evidence)
+        field("F-LINE","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        boards=(
+            ("Малый блок предохранителей · 3","wiper-motor","F-LINE · Мотор стеклоочистителей","F19: 20 А"),
+            ("Большой блок предохранителей · 41","air-conditioner-control","F-LINE · Компоненты кондиционера","F19: 5 А"),
+        )
+        for (board,key,title,rating) in boards:
+            tap(board)
+            tap_orientation("traksos_mini_orientation_ford-fline-electrical-"+key,title)
+            save_loaded(evidence,"master-fline-"+key,FORD_FLINE_VECTOR)
+            reveal_reader("Подтверждённые характеристики")
+            save(evidence,"master-fline-"+key+"-rating",rating)
+            tap("К списку схем")
+            tap("К списку систем")
+        field("F-LINE 9L","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        reveal_reader(ORIENTATIONS_EMPTY)
+        save(evidence,"master-fline-other-model",ORIENTATIONS_EMPTY,forbidden=(FIGURE,boards[0][2],boards[1][2]))
 
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
@@ -735,6 +755,9 @@ def main():
         assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1/illustration")
+        for key in ("wiper-motor","air-conditioner-control"):
+            stem="ford-fline-electrical-"+key+"/r1"
+            assert has("master",200,stem) and has("master",200,stem+"/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
     except Exception:
