@@ -1,3 +1,4 @@
+import { ACTROS_MP3_BODY } from './techbaseActrosMp3Body.ts';
 import {VOLVO_FH4_CAB_IO,type VolvoFh4CabIoSketchKey} from './techbaseVolvoFh4CabIo.ts';
 import {VOLVO_FH4_COMFORT,type VolvoFh4ComfortSketchKey} from './techbaseVolvoFh4Comfort.ts';
 import {MAZ_5440_S_FRONT_SERVICE,type Maz5440SFrontServiceSketchKey} from './techbaseMaz5440SFrontService.ts';
@@ -137,6 +138,7 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...ACTROS_MP3_BODY,
   ...VOLVO_FH4_CLIMATE,
   ...VOLVO_FH4_COMFORT,
   ...VOLVO_FH4_CAB_IO,
