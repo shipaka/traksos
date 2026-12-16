@@ -639,13 +639,15 @@ export class ReservationAgreement {
         // All ordinary transitions and external effects remain blocked.
         const {site,tariff}=snapshot.estimate;
         const {amount,interval,feePct}=view.proposal;
+        const vehicle=await q.one<{brand:string;model:string|null}>('select brand,model from vehicles where id=$1 and owner_id=$2 for share',[snapshot.vehicleId,row.client_id]);
+        if(!vehicle)throw conflict('planned_vehicle_changed','Обновите данные машины');
         const order=await q.one<{id:string}>(`insert into orders
           (client_id,created_by,vehicle_id,service,is_sos,performer_id,status,description,address,zone_id,
-          tier,night,estimate,call_out_amount,client_fee_pct,payment_method,location_region)
-          values($1,$2,$3,$4,false,$5,'scheduled',$6,$7,$8,$9,$10,$11::jsonb,$12,$13,'online',$14)
+          tier,night,estimate,call_out_amount,client_fee_pct,payment_method,location_region,brand,model)
+          values($1,$2,$3,$4,false,$5,'scheduled',$6,$7,$8,$9,$10,$11::jsonb,$12,$13,'online',$14,$15,$16)
           returning id`,[row.client_id,snapshot.createdBy,snapshot.vehicleId,snapshot.service,row.performer_id,
           snapshot.description,site.address,site.zoneId,site.tier,tariff.night,JSON.stringify({...tariff,hour:amount.hour}),
-          amount.callOut,feePct,site.regionId]);
+          amount.callOut,feePct,site.regionId,vehicle.brand,vehicle.model]);
         if(!order)throw Error('Scheduled order not persisted');
         const reserved=await q.one<Row>(`update performer_time_reservations
           set order_id=$2,status='confirmed',starts_at=$3,ends_at=$4,decided_by=$5,decision_at=$6,updated_at=$6,

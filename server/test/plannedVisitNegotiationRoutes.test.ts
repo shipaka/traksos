@@ -404,6 +404,22 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     assert.deepEqual(await counts(),[baseline[0]+1,baseline[1],baseline[2]]);
     assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),true);
     assert.equal((await t.db.one<{status:string}>('select status from orders where id=$1',[one.orderId]))!.status,'scheduled');
+    const from=windows.startsAt.slice(0,10),qs='?from='+from+'&to='+from;
+    const find=async(route:string,token:string)=>{
+      const result=await fetch(host+route+qs,{headers:{authorization:'Bearer '+token}});
+      assert.equal(result.status,200);
+      return (await result.json()).items.filter((x:any)=>x.order_id===one.orderId);
+    };
+    const [clientItem]=await find('/api/client/calendar',owner.token);
+    const [masterItem]=await find('/api/performer/calendar',master.token);
+    assert.deepEqual([clientItem.brand,clientItem.model],['DAF','XF']);
+    assert.equal(clientItem.starts_at,windows.startsAt);
+    assert.equal(clientItem.ends_at,windows.endsAt);
+    assert.equal(masterItem.work_starts_at,windows.startsAt);
+    assert.equal(masterItem.work_ends_at,windows.endsAt);
+    assert.equal(masterItem.starts_at,pr.proposal.interval.startsAt);
+    assert.equal(masterItem.ends_at,pr.proposal.interval.endsAt);
+    assert.deepEqual(await find('/api/performer/calendar',other.token),[]);
     assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1 and event_type='planned_sandbox_confirmed'",[r.id]))!.n,1);
   }finally{
     config.sandboxInstance=oldSandbox;
