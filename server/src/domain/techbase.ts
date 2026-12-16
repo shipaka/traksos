@@ -1,3 +1,4 @@
+import { ACTROS_MP3_BODY } from './techbaseActrosMp3Body.ts';
 import {MAZ_5440_S_FAST_GEAR,type Maz5440SFastGearKey} from './techbaseMaz5440SFastGear.ts';
 import {VOLVO_FH4_BODY_LIGHTS,type VolvoFh4BodyLightsSketchKey} from './techbaseVolvoFh4BodyLights.ts';
 import {MAZ_5440_S_CAB_POWER,type Maz5440SCabPowerSketchKey} from './techbaseMaz5440SCabPower.ts';
@@ -140,6 +141,7 @@ export type TechDocument = {
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...ACTROS_MP3_BODY,
   ...VOLVO_FH4_CLIMATE,
   ...VOLVO_FH4_COMFORT,
   ...VOLVO_FH4_CAB_IO,
