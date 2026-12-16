@@ -53,13 +53,14 @@ function BotBubble({ message, newest = false, onNavigate, onConsult, canConsult 
 }
 
 /** Remount private state when the account or its permissions change. */
-export function TrakBotChat(props: { compact?: boolean; onNavigate?: () => void; onComposerSubmit?: () => void } = {}) {
+type TrakBotChatProps={compact?:boolean;onNavigate?:()=>void;onComposerSubmit?:()=>void;inbox?:{count:number;delivered:boolean}};
+export function TrakBotChat(props: TrakBotChatProps = {}) {
   const { me } = useMe();
   const identity = [me?.id ?? 'guest', (me?.roles ?? []).join(','), me?.performer?.verification ?? ''].join(':');
   return <TrakBotChatSession key={identity} {...props} />;
 }
 
-function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: { compact?: boolean; onNavigate?: () => void; onComposerSubmit?: () => void } = {}) {
+function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit, inbox }: TrakBotChatProps = {}) {
   const { me } = useMe();
   const [messages, setMessages] = useState<BotMessage[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
@@ -363,6 +364,10 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   return <Frame className={compact ? 'trakbot-compact-body' : undefined}>
     {!compact && <Back to="help" />}
     {compact ? <h2 className="trakbot-compact-title">TrakBot</h2> : <div className="trakbot-chat-title"><TrakBotGuideMascot reactTo="hello" size="small" ambient/><h1>TrakBot</h1></div>}
+    {!compact&&me&&inbox&&inbox.count>0&&<div className="trakbot-full-inbox">
+      {inbox.delivered&&<b>Почту привёз!</b>}
+      <a href="#/notifications">Открыть уведомления <span aria-hidden="true">({inbox.count>99?'99+':inbox.count})</span></a>
+    </div>}
     {!compact && <details className="card flat stack">
       <summary>Как работает ТракБот</summary>
       <p><b>Помощник TrakSOS для водителей и мастеров.</b> Подсказывает, где найти нужный раздел, помогает

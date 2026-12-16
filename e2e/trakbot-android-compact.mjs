@@ -60,10 +60,13 @@ try {
     await page.route('**/api/me/notifications/read', route => route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({ok:true}),
     }));
-    await page.route(url=>url.pathname==='/api/me/notifications'&&(!url.search||url.search==='?limit=1'), route => route.fulfill({
-      status:200,contentType:'application/json',
-      body:JSON.stringify({unread:0,items:[]}),
-    }));
+    const fakeNotice=(id,read_at=null)=>({id,read_at,title:'Учебное уведомление '+id,body:'Учебная почта',kind:'general',created_at:'2026-11-25T00:00:00Z'});
+    let mailbox=width===390?{unread:1,items:[fakeNotice(101)]}:{unread:0,items:[]};
+    let mailboxReads=0;
+    await page.route(url=>url.pathname==='/api/me/notifications'&&(!url.search||url.search==='?limit=1'), route => {
+      if(new URL(route.request().url()).search==='?limit=1')mailboxReads++;
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mailbox)});
+    });
     await page.route('**/api/auth/realtime-ticket', route => route.fulfill({
       status:200,contentType:'application/json',
       body:JSON.stringify({ticket:'mock-ephemeral-websocket-ticket'}),
@@ -207,6 +210,54 @@ try {
     await closeButton.click();
     assert(await page.locator('.trakbot-dock-panel').count()===0,
       width+'×'+height+': close blocked');
+    if(width===390){
+      await page.emulateMedia({reducedMotion:'reduce'});
+      const dock=page.getByRole('complementary',{name:'Помощник TrakBot'});
+      const badge=dock.locator('.trakbot-dock-unread');
+      const status=dock.getByRole('status', {includeHidden:true});
+      await badge.filter({hasText:/^1$/}).waitFor();
+      assert(await status.textContent()==='', 'Initial unread notices are not a new delivery');
+      const refresh=async()=>{
+        const before=mailboxReads;
+        await Promise.all([
+          page.waitForEvent('response',{predicate:r=>new URL(r.url()).pathname==='/api/me/notifications'&&new URL(r.url()).search==='?limit=1'}),
+          page.evaluate(()=>window.dispatchEvent(new Event('focus'))),
+        ]);
+        assert(mailboxReads===before+1,'One inbox read, shared by launcher and bell');
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      };
+      // Another count alone is not proof of a new row on legacy API responses.
+      mailbox={unread:3};await refresh();
+      assert(await badge.textContent()==='3'&&await status.textContent()==='', 'Counts alone do not announce a delivery');
+      mailbox={unread:2,items:[fakeNotice(102),fakeNotice(101)]};
+      await refresh();
+      await dock.getByText('TrakBot: почту привёз.',{exact:true}).waitFor();
+      assert(await dock.getByRole('dialog').count()===0,'Mail must not auto-open TrakBot');
+      assert(await page.getByRole('link',{name:'Уведомления: 2 новых'}).count()===1,'Existing bell changes with the same snapshot');
+      await refresh(); // Same snapshot: still only one badge/status, no automatic action.
+      assert(await status.count()===1 && await page.evaluate(()=>location.hash)==='#/menu','Replayed refresh opened an inbox');
+      // The standalone bot (used by the native menu and inline workspaces)
+      // has the same existing inbox action, even when no dock is mounted.
+      await page.evaluate(()=>location.hash='/trakbot');
+      await page.getByRole('main').getByRole('link',{name:'Открыть уведомления'}).waitFor();
+      assert(await page.getByRole('main').getByText('Почту привёз!',{exact:true}).isVisible(),
+        'Confirmed arrival disappeared when moving to the full bot');
+      assert(await page.locator('.trakbot-dock').count()===0,'Full bot must not gain a floating launcher');
+      await page.evaluate(()=>location.hash='/menu');
+      await launch.waitFor();
+      const oldAnswers=interceptedAnswers;
+      const writesBefore=requests.filter(r=>/^POST \/api\/me\/notifications/.test(r)).length;
+      await launch.click();
+      const openInbox=dock.getByRole('link',{name:'Открыть уведомления'});
+      await openInbox.waitFor();
+      assert(await dock.getByText('Почту привёз!',{exact:true}).isVisible(),'Fresh mail text is visible inside the bot');
+      await openInbox.click();
+      await page.waitForURL('**/#/notifications');
+      await page.getByRole('button',{name:/Учебное уведомление 102/}).waitFor();
+      assert(interceptedAnswers===oldAnswers,'Mail cannot be sent to chat');
+      assert(requests.filter(r=>/^POST \/api\/me\/notifications/.test(r)).length===writesBefore,'Opening the inbox did not mark notices read');
+      assert(await page.locator('.trakbot-dock').count()===0,'Inbox keeps its existing uncluttered mobile route');
+    }
     assert(!errors.length, width+'×'+height+': runtime errors '+errors.join(' | '));
     console.log('OK TrakBot Android compact '+width+'x'+height+
       ', avatar '+Math.round(geometry.avatar.width)+'px, panel '+Math.round(geometry.panel.height)+'px');

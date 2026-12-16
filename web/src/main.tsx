@@ -123,6 +123,7 @@ import { ScenarioLesson } from './screens/scenarioEncyclopedia.tsx';
 import { TrakBotChat, TechCodes } from './screens/trakbot.tsx';
 import { DriverAir } from './screens/driverAir.tsx';
 import { TrakBotDock } from './trakbotDock.tsx';
+import { useNotificationInboxSummary } from './useNotificationInboxSummary.ts';
 import { firstRoleTourRequiredHere, isFirstRoleTourCustomer } from './screens/firstRoleTour.ts';
 import { TrakBotGuideMascot } from './trakbotGuideMascot.tsx';
 import { TrakBotParts } from './screens/trakbotParts.tsx';
@@ -142,7 +143,7 @@ import { Privacy } from './screens/privacy.tsx';
 import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
 import { AdminTestCenter } from './screens/adminTestCenter.tsx';
-import { SupportList, SupportNew, SupportThread, Notifications, useUnread } from './screens/support.tsx';
+import { SupportList, SupportNew, SupportThread, Notifications } from './screens/support.tsx';
 import { classifyDiagnosticOrigin, diagnosticOriginQuery, type DiagnosticOrigin } from './screens/supportDiagnosticOrigin.ts';
 import { InsurerCabinet, InsurerChats } from './screens/insurer.tsx';
 import { CourierDesk, CourierDelivery } from './screens/courier.tsx';
@@ -228,6 +229,8 @@ function App() {
   const reportOriginRef=useRef<ReportOriginMemory|null>(null);
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
+  // The inbox high-water mark survives route-keyed Shell recreation, never an auth epoch.
+  const inbox = useNotificationInboxSummary(me?.id ?? null, route[0]==='notifications');
   useLayoutEffect(()=>{
     const sync=()=>applyTrakBotStill(readTrakBotStill(me?.id));
     sync();
@@ -663,7 +666,7 @@ function App() {
     case 'help': screen = b === 'case' && route[2] ? <ScenarioLesson id={route[2]} /> : <Help />; break;
     case 'economics': screen = <EconomicsPage />; break;
     case 'learn': screen = <PlatformIntro />; break;
-    case 'trakbot': screen = <TrakBotChat />; break;
+    case 'trakbot': screen = <TrakBotChat inbox={inbox} />; break;
     case 'air': screen = <DriverAir />; break;
     case 'techbase': screen = (b === 'master'
       ? me.roles.some(r => ['master','service','admin','moderator'].includes(r))
@@ -705,7 +708,7 @@ function App() {
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
       <PerformerGpsProvider routeSection={a}>
       <ScreenErrorBoundary key={(a==='new' && isCustomer ? standaloneMasterFormFamily(b??'electric',location.hash) : null) ?? route.join('/')}>
-        <Shell mode={effMode} selectedMode={allowedMode} me={me} reportOriginRef={reportOriginRef}>{effMode==='client'&&isFirstRoleTourCustomer(me.roles)&&firstRoleTourRequiredHere(firstTourPending,a)?<main><FirstRoleTour /></main>:screen}</Shell>
+        <Shell mode={effMode} selectedMode={allowedMode} me={me} inbox={inbox} reportOriginRef={reportOriginRef}>{effMode==='client'&&isFirstRoleTourCustomer(me.roles)&&firstRoleTourRequiredHere(firstTourPending,a)?<main><FirstRoleTour /></main>:screen}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>
@@ -714,7 +717,7 @@ function App() {
   );
 }
 
-function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mode; selectedMode: Mode; me: Me | null; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
+function Shell({ mode, selectedMode, me, children, reportOriginRef, inbox={count:0,delivered:false} }: { mode: Mode; selectedMode: Mode; me: Me | null; inbox?:{count:number;delivered:boolean}; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
   const route = useRoute();
   const platformStaffLink=usePlatformStaffLink(me && 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? me.id : null);
   const fleetStaffLink = useFleetStaffLink(me && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true && me.roles.some(r=>r==='client'||r==='driver') ? me.id : null);
@@ -1043,7 +1046,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                 : <a href="#/as/moderator" aria-label="Модератор" aria-current={mode === 'moderator' ? 'page' : undefined}>Модер.</a>}
             </nav>}
           {me && <a href="#/help" className="bell" aria-label="Справка">?</a>}
-          {me && <Bell />}
+          {me && <Bell n={inbox.count} />}
           {me && <AccountMenuDetails key={here}>
             <summary aria-label="Открыть меню кабинета"><span className="account-menu-desktop-glyph" aria-hidden="true">☰</span><span className="account-menu-desktop-label">Меню</span><span className="account-menu-mobile-glyph" aria-hidden="true"><NavGlyph glyph="◉" /></span></summary>
             <nav aria-label="Все разделы кабинета" className={native.isApp?undefined:"web-cabinet-menu"}>
@@ -1166,12 +1169,12 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {approvedInnerRoute && <ApprovedInnerRail mode={browserInnerRole} route={route}/>} 
           {inspectionHasInlineHelper&&<div className="inspection-inline-helper-row">
             <button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" aria-haspopup="dialog"
-              onClick={e=>requestTrakBotOpen(e.currentTarget)}>
-              <TrakBotGuideMascot pose="idle" size="small" ambient/><span>TrakBot</span>
+              onClick={e=>requestTrakBotOpen(e.currentTarget)} aria-description={inbox.count?`Непрочитанных уведомлений: ${inbox.count}`:undefined}>
+              <TrakBotGuideMascot pose="idle" size="small" ambient/><span>TrakBot</span>{inbox.count>0&&<b className="trakbot-inline-unread" aria-hidden="true">{inbox.count>99?'99+':inbox.count}</b>}
             </button>
           </div>}
           {me && route[0] === 'menu'
-            ? <MobileRoleMenu mode={mode} clientRole={browserInnerRole==='driver'?'driver':browserInnerRole==='owner'?'owner':'client'} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} />
+            ? <MobileRoleMenu mode={mode} clientRole={browserInnerRole==='driver'?'driver':browserInnerRole==='owner'?'owner':'client'} quick={mobileTabs} account={accountLinks} help={helpLinks} onLogout={safeLogout} trakBotUnread={inbox.count} />
             : children}
           {/* Website legal/footer blocks belong to the browser, not beneath
               the signed-in Android app's persistent bottom menu. The same
@@ -1196,7 +1199,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} showLauncher={!performerHasInlineHelper&&!inspectionHasInlineHelper} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && !stationHasInlineHelper && <TrakBotDock authenticated={!!me} inbox={inbox} showLauncher={!performerHasInlineHelper&&!inspectionHasInlineHelper} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );
@@ -1291,8 +1294,7 @@ function SiteFooter({ standalone = false }: { standalone?: boolean } = {}) {
   );
 }
 
-function Bell() {
-  const n = useUnread();
+function Bell({n}:{n:number}) {
   return (
     <a href="#/notifications" className="bell" aria-label={n ? `Уведомления: ${n} новых` : 'Уведомления'}>
       <NavGlyph glyph="bell" />{n > 0 && <span className="badge">{n > 99 ? '99+' : n}</span>}
