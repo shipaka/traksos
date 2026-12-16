@@ -1587,7 +1587,10 @@ export function createApp(d: Deps) {
     if(!scope||scope.party!==(booking.mine?'station':'customer'))return booking;
     return {...booking,stoNightAgreementEnabled:true};
   });
-  r.post('/api/bookings/:id/answer', true, (c: AuthedCtx) => centers.answer(c.user, c.params.id, parse(z.object({ text: z.string().min(2).max(500) }), c.body).text));
+  r.post('/api/bookings/:id/answer', true, (c: AuthedCtx) => {
+    const input = parse(z.object({ text: z.string().min(2).max(500), expectedQuestion: z.string().min(1).max(300).optional() }), c.body);
+    return centers.answer(c.user, c.params.id, input.text, input.expectedQuestion);
+  });
   r.post('/api/bookings/:id/cancel', true, (c: AuthedCtx) => centers.cancel(c.user, c.params.id));
   r.post('/api/bookings/:id/confirm', true, (c: AuthedCtx) => centers.confirm(c.user, c.params.id, parse(z.object({
     agree: z.boolean(), stars: z.number().int().min(1).max(5).optional(), text: z.string().max(1000).optional(), why: z.string().max(1000).optional(),
