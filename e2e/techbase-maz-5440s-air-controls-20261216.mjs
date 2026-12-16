@@ -28,7 +28,7 @@ try{
  }
  assert.equal((await t.api('GET',dir+'/materials/maz-5440-s-air-suspension-remote/r1?audience=master',undefined,client.token)).status,403);
  browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM??process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
- for(const [w,h] of [[1440,900],[390,844]]){
+ for(const [w,h] of [[1440,900],[390,844],[320,568],[568,320]]){
   const context=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   try{
    await context.addInitScript(()=>{localStorage.setItem('traksos.token','qa-session');localStorage.setItem('traksos.mode','master');localStorage.setItem('traksos.cookie','1');});
@@ -53,8 +53,8 @@ try{
     return r.fulfill({status:404,body:''});
    });
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
-   const selected=w===390?cards:cards.filter(c=>/-(remote|fault|travel|enable|transport)$/.test(c.id));
-   assert.equal(selected.length,w===390?11:5);
+   const selected=cards;
+   assert.equal(selected.length,11);
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
@@ -113,15 +113,19 @@ try{
     const visible=await scroll.evaluate(port=>{
      const mark=port.querySelector('[data-tech-zoom-target="true"]');
      if(!mark||port.querySelectorAll('[data-tech-zoom-target="true"]').length!==1)return false;
-     const r=mark.getBoundingClientRect(),v=port.getBoundingClientRect();
+     const label=mark.querySelector('[data-ecas-zoom-label="true"]');
+     if(!label||!label.textContent.trim())return false;
+     const r=mark.getBoundingClientRect(), l=label.getBoundingClientRect(),v=port.getBoundingClientRect();
      const left=v.left+port.clientLeft,top=v.top+port.clientTop;
-     return r.left>=left-1&&r.right<=left+port.clientWidth+1&&r.top>=top-1&&r.bottom<=top+port.clientHeight+1;
+     return [r,l].every(b=>b.left>=left-1&&b.right<=left+port.clientWidth+1&&b.top>=top-1&&b.bottom<=top+port.clientHeight+1);
     });
-    assert.ok(visible,`zoom must reveal ${c.id} without manual scrolling at ${w}×${h}`);
+    assert.ok(visible,`zoom must reveal ${c.id} and its label without manual scrolling at ${w}×${h}`);
     const back=dialog.getByRole('button',{name:guide?'Назад к памятке':'Назад к схеме'});
     assert.ok(await back.evaluate(e=>document.activeElement===e));
+    if(/-(remote|travel|enable)$/.test(c.id)&&process.env.QA_SHOTS){
+     await dialog.screenshot({path:resolve(process.env.QA_SHOTS,c.id+'-zoom-'+w+'.png')});
+    }
     if(c===selected[0]){
-     if(process.env.QA_SHOTS)await dialog.screenshot({path:resolve(process.env.QA_SHOTS,'zoom-'+w+'.png')});
      if(w<900){
       await scroll.evaluate(e=>{e.scrollLeft=0;e.scrollTop=0;});
       await p.waitForTimeout(70);

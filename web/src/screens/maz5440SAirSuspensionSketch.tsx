@@ -35,12 +35,12 @@ export function Maz5440SAirSuspensionSketch({kind}:{kind:Maz5440SAirSuspensionSk
     <circle cx="484" cy="283" r="11" fill={mantle} stroke={line}/>
     {keys.map(([id,x,y,symbol,label])=>{
        const yes=id===key,stroke=yes?gold:line;
-       return <g key={id} data-selected={yes||undefined}>
-       {yes&&<rect x={x-43} y={y-29} width="86" height="62" rx="10" fill={active} stroke={gold} strokeWidth="2" data-tech-zoom-target="true"/>}
+       return <g key={id} data-selected={yes||undefined} data-tech-zoom-target={yes||undefined}>
+       {yes&&<rect x={x-43} y={y-29} width="86" height="62" rx="10" fill={active} stroke={gold} strokeWidth="2"/>}
        {id==='enabled-lamp'?<circle cx={x} cy={y-5} r="12" fill={gold} stroke={stroke} strokeWidth="2"/>:
         <circle cx={x} cy={y-5} r="18" fill={id==='stop'?'#9c3438':id==='transport'?'#185750':mantle} stroke={stroke} strokeWidth="2"/>}
        {id!=='enabled-lamp'&&<text x={x} y={y} textAnchor="middle" fill={light} fontSize={id==='stop'?11:16} fontWeight="700">{symbol}</text>}
-       <text x={x} y={y+23} textAnchor="middle" fill={yes?gold:light} fontSize="13">{label}</text>
+       <text x={x} y={y+23} textAnchor="middle" fill={yes?gold:light} fontSize="13" data-ecas-zoom-label="true">{label}</text>
        </g>;
     })}
     <text x="24" y="390" fill={light} fontSize="15">Пульт 090100300 · положение кнопок, не контакты</text>
@@ -49,10 +49,10 @@ export function Maz5440SAirSuspensionSketch({kind}:{kind:Maz5440SAirSuspensionSk
     <rect x="117" y="117" width="406" height="172" rx="18" fill={mantle} stroke={line}/>
     {([['fault',162,'Неисправность','#ff8276'],['travel',233,'Транспортный уровень',gold]] as const).map(([id,y,label,color])=>{
         const yes=id===key;
-        return <g key={id} data-selected={yes||undefined}>
-          {yes&&<rect x="266" y={y-34} width="108" height="66" rx="10" fill={active} stroke={gold} strokeWidth="2" data-tech-zoom-target="true"/>}
+        return <g key={id} data-selected={yes||undefined} data-tech-zoom-target={yes||undefined}>
+          {yes&&<rect x="266" y={y-34} width="108" height="66" rx="10" fill={active} stroke={gold} strokeWidth="2"/>}
           <Truck x={320} y={y} color={color}/>
-          <text x="387" y={y+8} fill={light} fontSize="15">{label}</text>
+          <text x="380" y={y+8} fill={light} fontSize="13" data-ecas-zoom-label="true">{label}</text>
         </g>;
     })}
     <text x="24" y="357" fill={light} fontSize="15">Образец 090100100 · два разных сигнала щитка</text>
@@ -61,10 +61,12 @@ export function Maz5440SAirSuspensionSketch({kind}:{kind:Maz5440SAirSuspensionSk
     <path d="M355 125h98l22 28v111h-39l-15-51h-66z" fill={mantle} stroke={line} strokeWidth="4"/>
     <path d="M438 260h83v22H302v-22h77" fill={mantle} stroke={line} strokeWidth="4"/>
     <path d="M246 141q-39 16-23 47l22 31" fill="none" stroke={line} strokeWidth="4"/>
-    <rect x="199" y="189" width="115" height="84" rx="11" fill={active} stroke={gold} strokeWidth="2" data-tech-zoom-target="true" data-selected="true"/>
+    <g data-tech-zoom-target="true" data-selected="true">
+    <rect x="199" y="189" width="115" height="84" rx="11" fill={active} stroke={gold} strokeWidth="2"/>
     <rect x="233" y="202" width="44" height="56" rx="7" fill={mantle} stroke={gold} strokeWidth="2"/>
     <path d="M248 219h14m-14 9h14m-14 9h14" fill="none" stroke={gold} strokeWidth="3"/>
-    <text x="155" y="305" fill={light} fontSize="15">Пульт у кресла</text>
+    <text x="256" y="311" textAnchor="middle" fill={light} fontSize="15" data-ecas-zoom-label="true">Пульт у кресла</text>
+    </g>
     <text x="418" y="305" fill={light} fontSize="15">Кресло водителя</text>
     <text x="24" y="357" fill={light} fontSize="15">Пример 090100200 · держатель и сторону сверяйте</text>
   </>}
