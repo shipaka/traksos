@@ -88,7 +88,11 @@ export function WarrantyClaimPage({id}:{id:string}){
 function WarrantyClaimSession({id}:{id:string}){
   const {me,mode}=useMe();
   const url='/api/warranty-claims/'+encodeURIComponent(id);
-  const info=usePrivateRead<Claim>(()=>get(url),'warranty-claim:'+me?.id+':'+id,e=>e.type==='connection_restored'||(e.type==='warranty'&&e.claimId===id));
+  const info=usePrivateRead<Claim>(async()=>{
+    const result=await get<Claim>(url);
+    if(!result||result.id!==id||!Array.isArray(result.events))throw Error('Не удалось подтвердить карточку этой претензии');
+    return result;
+  },'warranty-claim:'+me?.id+':'+id,e=>e.type==='connection_restored'||(e.type==='warranty'&&e.claimId===id));
   const {busy,run}=useAction();
   const [drafts,setDrafts]=useState<Partial<Record<WarrantyAction,string>>>({}),[position,setPosition]=useState('needs_evidence');
   const [pending,setPending]=useState<Pending|null>(null),[receipt,setReceipt]=useState('');
@@ -99,9 +103,15 @@ function WarrantyClaimSession({id}:{id:string}){
   const dirty=Object.values(drafts).some(v=>!!v?.trim());
   useDraftWarning(dirty);
   useLayoutEffect(()=>{
-    if(info.error){noteFocused.current=false;setDrafts({});return;}
+    if(info.error){
+      if(!info.retryableError){
+        noteFocused.current=false;setDrafts({});setPending(null);setReceipt('');
+        setAction('evidence');setPosition('needs_evidence');setDecision('needs_external_review');
+      }
+      return;
+    }
     if(c&&noteFocused.current&&document.activeElement===document.body)noteField.current?.focus({preventScroll:true});
-  },[c,info.error]);
+  },[c,info.error,info.retryableError]);
   useEffect(()=>{
     if(!pending||!c||!me?.id)return;
     if(eventMatches(c.events,me.id,pending.action,pending.note,pending.choice)>pending.previous){
@@ -111,7 +121,10 @@ function WarrantyClaimSession({id}:{id:string}){
   const staff=mode==='admin'||mode==='moderator';
   const back=mode==='admin'?'admin':mode==='moderator'?'moderation':mode==='performer'?'work/jobs':'orders';
   if(!c)return <main className="stack"><h1>Претензия к качеству</h1><Loading error={info.error}/>
-    {info.error&&<button className="btn ghost" onClick={()=>void info.reload()}>Повторить загрузку претензии</button>}
+    {info.error&&<>
+      {info.retryableError&&dirty&&<p className="note" role="status">Черновик не отправлен. Вернём текст после проверки этой претензии; не закрывайте страницу.</p>}
+      <button className="btn ghost" onClick={()=>void info.reload()}>Повторить загрузку претензии</button>
+    </>}
     <a className="btn ghost" href={'#/'+back}>В рабочий раздел</a></main>;
   const performer=c.performerId===me?.id;
   const involved=c.clientId===me?.id||performer;
