@@ -888,8 +888,11 @@ function BaseSetupPanel() {
     setSaveNotice(Object.keys(remaining).length?'Карточка сверена. Некоторые отправленные поля отличаются от сохранённых. Проверьте оставшийся черновик перед повтором.':'Карточка сверена: отправленные изменения сохранены.');
   },[cab.data,cab.loading,cab.error,pending]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!f||!baseline) return <main><StationLoading error={cab.error} reload={cab.reload} /></main>;
-  const first = !cab.data?.center;
-  const locked=busy||saving||!!pending;
+  // A missing snapshot during a retry is not proof that the station is new.
+  const confirmed=!!cab.data&&!cab.loading&&!cab.error;
+  const first = confirmed&&cab.data.center===null;
+  const verification=confirmed?cab.data.center?.verification:null;
+  const locked=busy||saving||!!pending||!confirmed;
   const set = (k: string, v: any) => {if(!locked)setF((old:any)=>({...old,[k]:v}));};
   const invalidInn=!!f.inn&&!/^(?:\d{10}|\d{12})$/.test(f.inn);
   const cannotClearInn=!!baseline.inn&&!f.inn;
@@ -933,6 +936,17 @@ function BaseSetupPanel() {
         <h1>Карточка сервиса</h1>
         <div className="sub">Один раз отметьте, что принимаете, кто у вас есть и условия. Цены не нужны: итог зависит от осмотра.</div>
       </div>
+      <section className="card stack" aria-label="Статус проверки СТО">
+        <b>Проверка СТО</b>
+        <span role="status" className={'pill '+(verification==='approved'?'good':verification==='rejected'?'bad':'warn')}>
+          {cab.loading?'Проверяем актуальный статус…':cab.error?'Не удалось подтвердить актуальный статус проверки':first?'СТО ещё не зарегистрирована':
+            verification==='approved'?'СТО проверена':verification==='rejected'?'Проверка СТО не пройдена':
+            verification==='pending'?'СТО ожидает проверки':'Статус проверки уточняется'}
+        </span>
+        <small className="note">Проверка СТО для работы не заменяет проверку адреса и согласие на публикацию точки на карте.</small>
+        <button type="button" className="btn ghost small" disabled={cab.loading||busy||saving||!!pending}
+          onClick={()=>void cab.reload()}>Обновить статус проверки</button>
+      </section>
       {saveNotice&&<div role="status" className="note">{saveNotice}</div>}
       {pending&&<div className="card stack" role="status">Проверяем результат сохранения. {cab.error&&<><span>{cab.error}</span><button type="button" className="btn ghost small" onClick={()=>void cab.reload()}>Сверить карточку</button></>}</div>}
       <fieldset disabled={locked} style={{display:'contents',border:0,padding:0,margin:0,minWidth:0}}>

@@ -216,6 +216,7 @@ jobs:
           node e2e/client-order-sections.mjs e2e/shots
           # Verified production private-read hook, real customer account-switch UI and order chat.
           node e2e/client-private-read-20261124.mjs
+          node e2e/warranty-draft-recovery-20261214.mjs
           node e2e/client-account-switch-20261124.mjs
           node e2e/inn-profile-input.mjs
           node --test web/test/orderSearchRetry.test.mjs web/test/adminTechBaseGapFocus.test.mjs
