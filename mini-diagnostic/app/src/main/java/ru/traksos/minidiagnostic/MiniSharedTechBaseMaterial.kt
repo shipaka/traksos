@@ -43,6 +43,8 @@ internal enum class MiniSharedPowerShiftNode(val label:String,private val key:St
     }
 }
 
+internal fun miniNeedsOrientationSystemChoice(items:Int,systems:Int)=items>24&&systems>1
+
 internal data class MiniSharedOrientation(val id:String,val version:String,val title:String,val system:String){
     init {
         fun label(value:String,max:Int)=value.isNotBlank()&&value.length<=max&&value.none{it.isISOControl()}
