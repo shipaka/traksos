@@ -31,7 +31,7 @@ const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,''
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
   мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',ренотракс:'renault',renaulttrucks:'renault',
-  ивеко:'iveco',камаз:'kamaz',маз:'maz',ford:'fordtrucks',форд:'fordtrucks',фордтракс:'fordtrucks',
+  ивеко:'iveco',камаз:'kamaz',маз:'maz',ford:'fordtrucks',форд:'fordtrucks',фордтракс:'fordtrucks',фордтрак:'fordtrucks',
 };
 const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
 function sourceAction(d:TechDoc) {

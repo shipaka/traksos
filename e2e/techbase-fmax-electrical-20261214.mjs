@@ -52,6 +52,20 @@ try{
    });
    const p=await context.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
    const selected=w===390?cards:cards.filter(c=>/(cab-kl30|chassis-kl30|roof-park|fms-can|trailer-stop)$/.test(c.id));
+   await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
+   const aliasForm=p.getByRole('region',{name:'Поиск технических материалов'});
+   const mark=aliasForm.getByLabel('Марка техники'),model=aliasForm.getByLabel('Модель',{exact:true});
+   const maxLinks=p.locator('a[href*="/material/ford-fmax-"]');
+   const lineLinks=p.locator('a[href*="/material/ford-fline-"]');
+   await model.fill('F-MAX');
+   for(const name of ['Ford','Форд','Форд Тракс','Форд Трак']){
+    await mark.fill(name); await model.fill('F-MAX'); assert.equal(await maxLinks.count(),22,name+' should find exact model');
+    assert.equal(await lineLinks.count(),0,name+' should not mix models');
+   }
+   await mark.fill('Форд Трак'); await model.fill('F-LINE');
+   assert.ok(await lineLinks.count()>0); assert.equal(await maxLinks.count(),0);
+   await mark.fill('Форд Трак Неизвестный');
+   assert.equal(await lineLinks.count(),0,'nearby unknown make stays unmatched');
    for(const c of selected){
     await p.goto(base+'/#/techbase/master',{waitUntil:'domcontentloaded'});
     const form=p.getByRole('region',{name:'Поиск технических материалов'});
