@@ -70,6 +70,24 @@ export function createMiniPilotArtifactReader(root?:string){
 }
 const readDefault=createMiniPilotArtifactReader(process.env.MINI_PILOT_RELEASE_DIR);
 export const currentMiniPilotArtifact=readDefault;
+// Compare decimals as text before converting: valid offsets can exceed the JS
+// integer range, which must not turn a reversed range into an unsatisfiable one.
+function compareDecimal(a:string,b:string):number{
+  return a.length-b.length||(a===b?0:a<b?-1:1);
+}
+function miniByteRange(header:string|undefined,size:number):[number,number]|null|undefined{
+  const match=header?.match(/^bytes=(\d*)-(\d*)$/i);
+  if(!match||(!match[1]&&!match[2]))return undefined;
+  const first=match[1].replace(/^0+(?=\d)/,''),last=match[2].replace(/^0+(?=\d)/,'');
+  const limit=String(size);
+  if(!first){
+    if(last==='0')return null;
+    return [compareDecimal(last,limit)>=0?0:size-Number(last),size-1];
+  }
+  if(last&&compareDecimal(last,first)<0)return undefined;
+  if(compareDecimal(first,limit)>=0)return null;
+  return [Number(first),!last||compareDecimal(last,limit)>=0?size-1:Number(last)];
+}
 export async function serveMiniPilotDownload(req:IncomingMessage,res:ServerResponse,sandbox:boolean,
   read=readDefault){
   const path=(req.url??'').split('?')[0];
@@ -81,8 +99,23 @@ export async function serveMiniPilotDownload(req:IncomingMessage,res:ServerRespo
     res.writeHead(404,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
     res.end(method==='HEAD'?undefined:'Not found');return;
   }
-  res.writeHead(200,{'content-type':'application/vnd.android.package-archive','content-length':artifact.metadata.size,
+  const size=artifact.metadata.size,etag='"'+artifact.metadata.sha256+'"';
+  const headers={'content-type':'application/vnd.android.package-archive',
     'content-disposition':'attachment; filename="traksos-mini.apk"','cache-control':'public, max-age=86400, immutable',
-    'x-content-type-options':'nosniff','etag':'"'+artifact.metadata.sha256+'"'});
+    'x-content-type-options':'nosniff','etag':etag,'accept-ranges':'bytes'};
+  // The download advertises no Last-Modified; only the exact strong digest can match.
+  const ifRange=req.headers['if-range'];
+  const range=method==='GET'&&(ifRange===undefined||ifRange===etag)
+    ?miniByteRange(req.headers.range,size):undefined;
+  if(range===null){
+    res.writeHead(416,{...headers,'cache-control':'no-store','content-range':'bytes */'+size,'content-length':0});
+    res.end();return;
+  }
+  if(range){
+    const [start,end]=range;
+    res.writeHead(206,{...headers,'content-range':'bytes '+start+'-'+end+'/'+size,'content-length':end-start+1});
+    res.end(artifact.bytes.subarray(start,end+1));return;
+  }
+  res.writeHead(200,{...headers,'content-length':size});
   res.end(method==='HEAD'?undefined:artifact.bytes);
 }
