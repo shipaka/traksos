@@ -292,17 +292,23 @@ function CourierDeliveryForJob({id}:{id:string}){
   useEffect(()=>onEvent(e=>{
     // A shop event identifies the order, not the courier delivery. A new
     // assignment on the same route must not lock this order's handoff form.
-    if(e.type==='connection_restored'||(e.type==='shop'&&
+    // The first socket open is not a reconnection. This card already starts
+    // its initial GET; queuing a duplicate can outrun an explicit retry.
+    if((e.type==='connection_restored'&&e.reconnected!==false)||(e.type==='shop'&&
       (!shopOrderId||e.shopOrderId==null||e.shopOrderId===shopOrderId)))void refresh(true);
   }),[d.reload,shopOrderId]);
   useEffect(()=>{
     const offline=()=>{staleRef.current=true;setStale(true);};
     const online=()=>{if(staleRef.current)void refresh(true);};
+    let httpWasOffline=false;
     const connection=(e:Event)=>{
-      if((e as CustomEvent).detail?.online===false)offline();
-      // The response to this GET also announces HTTP connectivity. Do not
-      // enqueue another GET behind it; native online and WS remain separate.
-      else if(navigator.onLine&&!refreshLock.current)online();
+      const onlineSignal=(e as CustomEvent).detail?.online;
+      if(onlineSignal===false){httpWasOffline=true;offline();return;}
+      if(onlineSignal!==true||!httpWasOffline)return;
+      // Consume the transition even during a held read. Later HTTP responses
+      // from unrelated screens are not a second restore, even after a 503.
+      httpWasOffline=false;
+      if(navigator.onLine&&!refreshLock.current)online();
     };
     window.addEventListener('offline',offline);window.addEventListener('online',online);
     window.addEventListener('traksos-connection',connection);

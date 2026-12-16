@@ -4,15 +4,17 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {onEvent} from '../api.ts';
 
-type ReadState<T>={key:string;data:T|null;error:string|null;loading:boolean};
+type ReadState<T>={key:string;data:T|null;error:string|null;loading:boolean;retryableError?:boolean};
 export function usePrivateRead<T>(
   fetchCurrent:()=>Promise<T>,key:string,refreshOn?:(event:any)=>boolean,
-  retainWhileChecking=false
+  retainWhileChecking=false,isRetryable?:(cause:unknown)=>boolean
 ){
   const fetchRef=useRef(fetchCurrent);
   fetchRef.current=fetchCurrent;
   const eventRef=useRef(refreshOn);
   eventRef.current=refreshOn;
+  const retryRef=useRef(isRetryable);
+  retryRef.current=isRetryable;
   const requestRef=useRef(0);
   const [snapshot,setSnapshot]=useState<ReadState<T>>({
     key,data:null,error:null,loading:true,
@@ -29,7 +31,8 @@ export function usePrivateRead<T>(
         setSnapshot({key,data,error:null,loading:false});
     }catch(error){
       if(serial===requestRef.current)
-        setSnapshot({key,data:null,error:error instanceof Error?error.message:'Ошибка загрузки',loading:false});
+        setSnapshot({key,data:null,error:error instanceof Error?error.message:'Ошибка загрузки',loading:false,
+          retryableError:retryRef.current?.(error)===true});
     }
   },[key,retainWhileChecking]);
 
@@ -47,5 +50,5 @@ export function usePrivateRead<T>(
   // A changed key hides a previous account's response even before the effects
   // run, so no one-frame leak occurs during a React route/session switch.
   const view=snapshot.key===key?snapshot:null;
-  return {data:view?.data??null,error:view?.error??null,loading:view?.loading??true,reload};
+  return {data:view?.data??null,error:view?.error??null,loading:view?.loading??true,retryableError:view?.retryableError??false,reload};
 }

@@ -1,4 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {garageTrailerMatches} from "./garageTrailerLookup20261217.ts";
 import {api,ApiError,onEvent} from '../api.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {TrailerTimeline} from './miniTimeline.tsx';
@@ -102,8 +103,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
 
  const inFlight=useRef<AbortController|null>(null),active=useRef(false),[fresh,setFresh]=useState(false),[sessionEnded,setSessionEnded]=useState(false);
  const eligibleRows=rows.filter(t=>archived||!t.archived_at||(!readOnly&&t.id===focusTrailerId));
- const normalizedQuery=query.trim().toLocaleLowerCase('ru-RU');
- const visibleRows=eligibleRows.filter(t=>!normalizedQuery||[t.brand,t.model,t.plate].join(' ').toLocaleLowerCase('ru-RU').includes(normalizedQuery));
+ const visibleRows=eligibleRows.filter(t=>garageTrailerMatches(t,query));
  const linkedTrailer=focusTrailerId?eligibleRows.find(t=>t.id===focusTrailerId):null;
  const missingLinkedTrailer=!!focusTrailerId&&loaded&&fresh&&!linkedTrailer;
  const missingLinkStatus=useRef<HTMLElement|null>(null);
@@ -127,7 +127,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    }
   });
   return()=>cancelAnimationFrame(frame);
- },[focusTrailerId,fresh,linkedTrailer,missingLinkedTrailer,normalizedQuery]);
+ },[focusTrailerId,fresh,linkedTrailer,missingLinkedTrailer,query.trim()]);
  // A failed refresh must not be mistaken for an empty garage or invite a
  // second write against a snapshot whose revision is no longer confirmed.
  async function load(signal:AbortSignal,afterWrite=false){
@@ -245,13 +245,13 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
   {loaded&&!fresh&&!listReading&&!listNotice&&<p role="status">Состояние прицепов не подтверждено. Обновите список.</p>}
   {couplingConflict&&<p role="alert">Сцепка изменилась. Прежний выбор не отправлен; откройте карточку заново после отмены.</p>}
   {couplingConflict&&!visibleRows.some(t=>t.id===coupling?.id)&&<button type="button" className="btn ghost small" onClick={cancelCoupling}>Отменить прежний выбор сцепки</button>}
-  <label>Поиск прицепов<input ref={search} type="search" className="field" placeholder="Марка, модель или госномер"
+  <label>Поиск прицепов<input ref={search} type="search" className="field" placeholder="Марка, модель, госномер или год"
     value={query} onChange={e=>setQuery(e.target.value)}/></label>
   {archiveNotice&&<p ref={archiveStatus} tabIndex={-1} role="status">{archiveNotice}</p>}
   {missingLinkedTrailer&&<div className="card stack"><p ref={missingLinkStatus} tabIndex={-1} role="status">Прицеп по ссылке не найден в доступном списке.</p>
     <a className="btn ghost small" href="#/garage">К списку в гараже</a></div>}
   {!loaded&&busy&&<p role="status">Загрузка прицепов…</p>}
-  {loaded&&fresh&&!visibleRows.length&&<p role="status">{normalizedQuery&&eligibleRows.length?'Прицепы по этому запросу не найдены.':rows.length?'Активных прицепов нет.':'Прицепы ещё не добавлены.'}</p>}
+  {loaded&&fresh&&!visibleRows.length&&<p role="status">{query.trim()&&eligibleRows.length?'Прицепы по этому запросу не найдены.':rows.length?'Активных прицепов нет.':'Прицепы ещё не добавлены.'}</p>}
   {visibleRows.map(t=>{const history=histories[t.id];return <div key={t.id} id={'garage-trailer-'+t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
     {t.archived_at&&t.id===focusTrailerId&&!archived&&<p className="note">Архивная карточка открыта по прямой ссылке. Остальные архивные прицепы скрыты.</p>}
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)} aria-label={'История диагностик прицепа '+[t.brand,t.model,t.plate].filter(Boolean).join(' ')}>История диагностик прицепа</a>

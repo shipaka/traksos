@@ -350,3 +350,23 @@ html.traksos-reduced-motion .app:not(.guest-app)> .trakbot-dock .trakbot-dock-la
  0%,100%{transform:none;box-shadow:none}
  48%{transform:scale(1.13);box-shadow:0 0 0 4px #ffd97840}
 }
+
+/* On short mobile viewports keep a usable conversation below the optional tools.
+   If a tool is expanded, the outer scrollport keeps both the tool and composer
+   reachable rather than clipping either; the history keeps its own scrollport. */
+@media(max-width:899px){
+  .trakbot-compact-body {
+    overflow-y:auto;gap:4px;padding:5px;
+  }
+  .trakbot-dock-head { padding-block:4px; }
+  .trakbot-compact-body .trakbot-compact-footer { line-height:1.15; }
+  .trakbot-compact-body .trakbot-advice-compact { padding-block:2px; }
+  .trakbot-compact-body .trakbot-vehicle:not([open]) { padding-block:3px; }
+  .trakbot-compact-body .trakbot-parts-inline { padding:0!important;border:0;background:transparent;gap:4px;box-shadow:none; }
+  .trakbot-compact-body .trakbot-parts-inline > button { min-height:44px;padding-block:4px; }
+  .trakbot-compact-body .trakbot-parts-inline > .stack { padding:5px;max-height:33dvh;overflow-y:auto; }
+  .trakbot-compact-body .trakbot-dialog {
+    min-height:100px;padding:5px!important;gap:4px!important;
+  }
+  .trakbot-compact-body .trakbot-dialog .msgs { min-height:44px!important; }
+}

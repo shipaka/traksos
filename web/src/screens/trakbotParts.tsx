@@ -64,7 +64,7 @@ export function TrakBotParts({onNavigate,surface='chat'}:{onNavigate?:()=>void;s
     </div>
     {open&&<div className="trakbot-shop-workspace"><TrakBotPartsLookup id={panel} onNavigate={onNavigate}/></div>}
   </section>;
-  return <section className="card flat stack" aria-label="Подбор запчастей" onKeyDown={escape}>
+  return <section className="card flat stack trakbot-parts-inline" aria-label="Подбор запчастей" onKeyDown={escape}>
     <button ref={toggle} className="btn ghost small" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
       onClick={()=>setOpen(!open)}>{open?'Скрыть подбор запчасти':'Подобрать запчасть'}</button>
     {open&&<TrakBotPartsLookup id={panel} onNavigate={onNavigate}/>}
