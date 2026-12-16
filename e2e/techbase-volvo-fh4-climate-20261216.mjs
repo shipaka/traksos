@@ -68,8 +68,8 @@ try{
    await links.first().waitFor({state:'attached'});
    assert.equal(await links.count(),11,'model-only query keeps all FH4 cards');
    for(const [terms,id] of [
-    ['F3',null],['F8',null],['B24',null],['XC14',null],['Volvo FH3 F38',null],
-    ['Volvo FH4 F38','f38'],['Volvo FH4 F80','f80'],['F 38','f38'],['FH (4) XC 144','xc144'],['Вольво FH4 A 170','a170'],
+    ['F3',null],['F8',null],['B24',null],['XC14',null],['A34',null],['A34C',null],['Volvo FH3 F38',null],
+    ['Volvo FH4 F38','f38'],['Volvo FH4 F80','f80'],['F 38','f38'],['FH (4) XC 144','xc144'],['Вольво FH4 A 170','a170'],['Volvo FH4 A34B','a34b'],['FH (4) A 34 B','a34b'],
    ]){
     await q.fill(terms);
     if(id)await p.locator('a[href*="/material/volvo-fh4-climate-'+id+'/r1"]').waitFor({state:'attached'});
