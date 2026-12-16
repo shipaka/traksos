@@ -392,7 +392,7 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
         <strong>{a.is_sos ? 'SOS · ' : ''}{SERVICES[a.service]?.name || 'Заявка'} · {a.brand || 'Грузовой транспорт'}</strong>
         <p>{a.address || a.estimate?.zoneName || 'Адрес уточняется'}</p>
         {a.description && <p>{a.description}</p>}
-        <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} onDone={reloadAuctions} />
+        <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price} onDone={reloadAuctions} />
       </div>)}</PerformerQueueFilters>
     </section>}
     {balance?.cash_debt > 0 && <a href="#/work/me/money" className="and19-row-link">

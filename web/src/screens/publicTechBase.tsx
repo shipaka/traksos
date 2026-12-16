@@ -3,6 +3,7 @@ import { API_URL } from '../api.ts';
 import './publicTechBase.css';
 import { renderPublicActrosPlacement } from './publicActrosPlacement.tsx';
 import { TechFigureZoom } from './techFigureZoom.tsx';
+import { openedTechBaseReference,useTechBaseRecent } from './techBaseRecent.ts';
 
 type Summary = { id: string; version: string; title: string; make: string | null; models: string[]; system: string; codes: string[] };
 type Card = Summary & {
@@ -46,6 +47,9 @@ export function PublicTechBase() {
   const [input, setInput] = useState('');
   const [query, setQuery] = useState({ value: '' });
   const [list, setList] = useState<Summary[] | null>(null);
+  const [catalog,setCatalog]=useState<Summary[]>([]);
+  const recent = useTechBaseRecent('public');
+  const recentCards = recent.flatMap(ref=>catalog.filter(item=>item.id===ref.id&&item.version===ref.version));
   const [listError, setListError] = useState(false);
   const [selected, setSelected] = useState<Summary | null>(null);
   const [card, setCard] = useState<Card | null>(null);
@@ -67,7 +71,7 @@ export function PublicTechBase() {
   useEffect(() => {
     const abort = new AbortController();
     void readPublic<{ cards: Summary[] }>('/api/public/techbase?q=' + encodeURIComponent(query.value), abort.signal)
-      .then(result => { if (!abort.signal.aborted) setList(result.cards); })
+      .then(result => { if (!abort.signal.aborted) {setList(result.cards);if(!query.value)setCatalog(result.cards);} })
       .catch(() => { if (!abort.signal.aborted) setListError(true); });
     return () => abort.abort();
   }, [query]);
@@ -81,6 +85,7 @@ export function PublicTechBase() {
         if (abort.signal.aborted) return;
         if (!result || result.id !== selected.id || result.version !== selected.version) throw new Error('Public material revision mismatch');
         setCard(result);
+        openedTechBaseReference('public','public',result);
       })
       .catch(() => { if (!abort.signal.aborted) setCardError(true); });
     return () => abort.abort();
@@ -99,6 +104,11 @@ export function PublicTechBase() {
     });
   }
 
+  function openCard(item:Summary,button:HTMLButtonElement) {
+    lastResult.current=button;
+    setCard(null);setCardError(false);setSelected({...item});
+  }
+
   function search(value: string) {
     closeCard(); setVehicleKey(''); setSystemLabel(''); setList(null);
     setListError(false); setQuery({ value: value.trim() });
@@ -113,6 +123,13 @@ export function PublicTechBase() {
       <input id="public-techbase-query" type="search" maxLength={100} value={input} onChange={event => setInput(event.target.value)} />
       <button className="btn" type="submit">Найти</button>
     </form>
+    {!!recentCards.length&&<section aria-label="Недавно открывали" className="public-techbase-system">
+      <h2>Недавно открывали</h2>
+      <ul>{recentCards.map(item=><li key={item.id+'-'+item.version}>
+        <button type="button" className="btn ghost" aria-label={'Повторно открыть: '+item.title}
+          onClick={event=>openCard(item,event.currentTarget)}>{item.title}<br/><small>{[item.make,...item.models,item.system].filter(Boolean).join(' · ')}</small></button>
+      </li>)}</ul>
+    </section>}
     {listError ? <p role="alert">Не удалось открыть список. Повторите поиск.</p>
       : !list ? <p role="status">Загружаем карточки…</p>
       : list.length === 0 ? <p role="status">В открытом разделе пока нет карточек по этому запросу.</p>
@@ -146,10 +163,7 @@ export function PublicTechBase() {
               <ul>{system.items.map(item => <li key={item.id + ':' + item.version}>
                 <button className="btn ghost" type="button"
                   aria-expanded={selected?.id === item.id && selected?.version === item.version}
-                  onClick={event => {
-                    lastResult.current = event.currentTarget;
-                    setCard(null); setCardError(false); setSelected({ ...item });
-                  }}>{item.title}</button>
+                  onClick={event=>openCard(item,event.currentTarget)}>{item.title}</button>
               </li>)}</ul>
             </details>)}
           </section>;

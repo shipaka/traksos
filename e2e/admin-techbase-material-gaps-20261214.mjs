@@ -55,8 +55,13 @@ try{
    await click('Следующие 25');await p.getByText('qa-brand · qa-model-25',{exact:true}).waitFor();
    assert.equal((await calls()).length,2);
    await click('Следующая часть журнала');await wait(3,url+'?offset=500');
-   await settle(2,{items:[row(999)],nextOffset:null});
-   await p.getByText('qa-brand · qa-model-999',{exact:true}).waitFor();
+   await settle(2,{items:[row(998),row(999),{...row(999),service:'air'},{...row(999),service:'pneumatic'}],nextOffset:null});
+   await p.getByText('qa-brand · qa-model-999',{exact:true}).first().waitFor();
+   await p.getByLabel('Порядок').selectOption('coverage');
+   assert.match(await list.getByRole('listitem').first().textContent(),/qa-model-999.*Видов работ с пробелами: 2/);
+   await p.getByLabel('Вид работы').selectOption('Пневматика');
+   assert.equal(await list.getByRole('listitem').count(),2);
+   assert.equal((await calls()).length,3);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    await click('Скачать CSV этой части');await wait(4,url+'/export?offset=500');
    await settle(3,'blob:synthetic/csv-a');
