@@ -70,6 +70,12 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
     const b=parse(selection,c.body);
     return receipt(await svc.select(c.user,parse(id,c.params.id),b.version,{startsAt:b.startsAt,endsAt:b.endsAt},true));
   });
+  r.get(root+'/:id/time-check',parties,async(c:AuthedCtx)=>{
+    const revisions=c.query.getAll('version');
+    if(revisions.length!==1||Array.from(c.query.keys()).some(k=>k!=='version')||!/^[1-9][0-9]{0,9}$/.test(revisions[0]))
+      throw bad('bad_planned_query','Укажите точную версию предложения');
+    return svc.inspectPlannedTime(c.user,parse(id,c.params.id),parse(version,Number(revisions[0])));
+  });
   r.post(root+'/:id/estimate',['client'],async(c:AuthedCtx)=>{
     const b=parse(quoteRequest,c.body),reservationId=parse(id,c.params.id);
     const quote=await svc.quotePlanned(c.user,reservationId,b.version,b.site,settings);

@@ -4,7 +4,7 @@ import {SERVICES} from '../dict.ts';
 import {Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {PlannedVisitScopePanel} from './plannedVisitScopePanel.tsx';
-import {checkAction,checkCandidates,checkInvitation,checkNegotiationPage,localMoscow,selectionSpan,selectionIssue,negotiationTimeLabel,type Negotiation,type Side} from './plannedVisitNegotiationValidation.ts';
+import {checkAction,checkCandidates,checkInvitation,checkNegotiationPage,checkPlannedTime,localMoscow,selectionSpan,selectionIssue,negotiationTimeLabel,type Negotiation,type Side,type TimeCheck} from './plannedVisitNegotiationValidation.ts';
 const root='/api/planned-visits/negotiations';
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const names={proposed:'Ожидает ответа мастера',selected:'Мастер предложил время — не бронь',cancelled:'Переговоры отменены'};
@@ -72,6 +72,31 @@ function CandidateForm({userId,intentId,startsAt,endsAt,onSent,onClose}:{userId:
     {!online&&<p role="status">Нет сети</p>}
   </div>;
 }
+function PlannedTimeCheck({row,disabled}:{row:Negotiation;disabled:boolean}){
+  const [snapshot,setSnapshot]=useState<TimeCheck|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const attempt=useRef(0),running=useRef(false);
+  useEffect(()=>{
+    const reset=()=>{attempt.current++;running.current=false;setSnapshot(null);setBusy(false);setError('');};
+    window.addEventListener('traksos-auth-session-change',reset);
+    window.addEventListener('offline',reset);
+    return ()=>{attempt.current++;window.removeEventListener('traksos-auth-session-change',reset);window.removeEventListener('offline',reset);};
+  },[]);
+  async function check(){
+    if(disabled||running.current||!navigator.onLine)return;
+    const generation=++attempt.current;
+    running.current=true;setBusy(true);setError('');setSnapshot(null);
+    try{
+      const data=checkPlannedTime(await get(root+'/'+encodeURIComponent(row.id)+'/time-check?version='+row.version),row);
+      if(attempt.current===generation&&navigator.onLine)setSnapshot(data);
+    }catch{if(attempt.current===generation)setError('Проверка календаря не подтверждена. Обновите переговоры или повторите проверку.');}
+    finally{if(attempt.current===generation){running.current=false;setBusy(false);}}
+  }
+  return <section className="stack" aria-label="Проверка предложенного интервала">
+    <button className="btn ghost small" type="button" disabled={disabled||busy} onClick={()=>void check()}>{busy?'Проверяем календарь…':'Проверить пересечения в календаре'}</button>
+    {error&&<p role="alert">{error}</p>}
+    {snapshot&&<p role="status">{snapshot.overlap?'Есть пересечение с подтверждённой записью. Предложите другое время.':'Подтверждённых пересечений в календаре не найдено.'}{snapshot.activeJob?' У мастера сейчас открыт выезд; время его окончания не подтверждено.':''} Проверено в {fmt.format(new Date(snapshot.checkedAt))} МСК. Время не забронировано.</p>}
+  </section>;
+}
 type Action={row:Negotiation;type:'select'|'cancel';body:{version:number;startsAt?:string;endsAt?:string;reason?:string}};
 function NegotiationActions({row,busy,onAction}:{row:Negotiation;busy:boolean;onAction:(a:Action)=>void}){
   const [start,setStart]=useState(()=>localMoscow(row.startsAt)),[end,setEnd]=useState(()=>localMoscow(row.endsAt)),[reason,setReason]=useState('');
@@ -101,7 +126,13 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
       checkAction(await post(root+'/'+encodeURIComponent(action.row.id)+'/'+action.type,action.body),
         {id:action.row.id,intentId:action.row.intentId,performerId:action.row.performerId,version:action.body.version,status:action.type==='select'?'selected':'cancelled',startsAt:action.body.startsAt,endsAt:action.body.endsAt});
       if(alive.current){setPending(null);setNotice(action.type==='select'?'Предложение времени сохранено. Брони нет.':'Отмена подтверждена.');await list.reload();}
-    }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Результат не подтверждён');}
+    }catch(e){
+      if(alive.current){
+        if(action.type==='select'&&e&&typeof e==='object'&&'status' in e&&e.status===409&&'code' in e&&e.code==='reservation_overlap'){
+          setPending(null);setError('Этот интервал пересекается с подтверждённой записью. Выберите другое время.');
+        }else setError(e instanceof Error?e.message:'Результат не подтверждён');
+      }
+    }
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
   return <section className="card stack" aria-label="Согласование выездов">
@@ -121,6 +152,7 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
         <span>Желаемое: {fmt.format(new Date(row.requestedStartsAt))} — {fmt.format(new Date(row.requestedEndsAt))} МСК</span>
         <span>{negotiationTimeLabel(row)}</span>
         {row.status==='selected'&&<span>Предложение: {fmt.format(new Date(row.startsAt))} — {fmt.format(new Date(row.endsAt))} МСК</span>}
+        {row.status==='selected'&&<PlannedTimeCheck row={row} disabled={busy||!!pending||!online}/>}
         {row.status==='selected'&&<PlannedVisitScopePanel row={row} userId={userId} disabled={busy||!!pending||!online}/>}
         <NegotiationActions row={row} busy={busy||!!pending||!online} onAction={a=>void send(a)}/>
       </article>)}

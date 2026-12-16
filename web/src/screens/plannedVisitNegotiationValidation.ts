@@ -17,6 +17,15 @@ export function checkNegotiation(value:unknown):Receipt{
     !span(value.startsAt,value.endsAt)||!span(value.requestedStartsAt,value.requestedEndsAt)||value.bookingConfirmed!==false||value.orderCreated!==false)return invalid();
   return value as Receipt;
 }
+export type TimeCheck={kind:'planned_time_check';reservationId:string;version:number;startsAt:string;endsAt:string;
+ checkedAt:string;overlap:boolean;activeJob:boolean;availabilityVerified:false;slotReserved:false};
+export function checkPlannedTime(value:unknown,row:Receipt):TimeCheck{
+  if(!object(value)||value.kind!=='planned_time_check'||row.status!=='selected'||value.reservationId!==row.id||value.version!==row.version||
+    !instant(value.startsAt)||!instant(value.endsAt)||!instant(value.checkedAt)||Date.parse(value.startsAt)!==Date.parse(row.startsAt)||
+    Date.parse(value.endsAt)!==Date.parse(row.endsAt)||Date.parse(value.checkedAt)>=Date.parse(row.startsAt)||
+    typeof value.overlap!=='boolean'||typeof value.activeJob!=='boolean'||value.availabilityVerified!==false||value.slotReserved!==false)return invalid();
+  return value as TimeCheck;
+}
 export function checkNegotiationPage(value:unknown,page:number,side:Side):Page{
   if(!object(value)||value.kind!=='planned_negotiations'||value.page!==page||value.pageSize!==30||typeof value.hasMore!=='boolean'||!Array.isArray(value.items)||value.items.length>30||(value.hasMore&&value.items.length!==30))return invalid();
   const ids=new Set<string>();
