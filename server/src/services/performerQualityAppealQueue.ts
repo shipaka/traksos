@@ -3,6 +3,13 @@ import { bad, forbidden, type AuthUser } from '../http/router.ts';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const timestamp=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/;
+// Date.parse normalizes some impossible calendar dates. Compare the canonical
+// millisecond prefix without discarding the original microseconds for PostgreSQL.
+function validRecordedAt(value:string):boolean {
+  if(!timestamp.test(value)||value.startsWith('0000-'))return false;
+  const parsed=new Date(value);
+  return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,23)===value.slice(0,23);
+}
 export type QualityAppealCursor={recordedAt:string;causeId:string};
 type QueueRow={
   cause_id:string; performer_id:string|null; revision:number;
@@ -11,7 +18,7 @@ type QueueRow={
 };
 async function requireStaff(q:Queryable,actor:AuthUser) {
   if(!uuid.test(actor.id)||actor.status!=='active'||!actor.roles.some(r=>r==='admin'||r==='moderator'))throw forbidden();
-  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[actor.id]))throw forbidden();
+  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[actor.id]))throw forbidden();
 }
 
 /** Internal queue. Not a decision authorization, evidence clearance or frozen export.
@@ -24,7 +31,7 @@ export class PerformerQualityAppealQueue {
     const limit=opts.limit??50, after=opts.after;
     if(!Number.isInteger(limit)||limit<1||limit>200||
       (after!==undefined&&(!after||!uuid.test(after.causeId)||typeof after.recordedAt!=='string'||
-      !timestamp.test(after.recordedAt)||!Number.isFinite(Date.parse(after.recordedAt)))))throw bad('quality_invalid_queue_filter');
+      !validRecordedAt(after.recordedAt))))throw bad('quality_invalid_queue_filter');
     return this.db.tx(async q=>{
       await requireStaff(q,actor);
       const rows=await q.query<QueueRow>(
