@@ -166,31 +166,36 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
             if(orientations!=null)OutlinedButton(onClick={result=null;error=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                 Text("К списку схем")
             }
-            Text(item.title,style=MaterialTheme.typography.titleLarge)
-            Text("Версия "+item.version,style=MaterialTheme.typography.labelMedium)
-            Text(item.warning)
-            if(item.svg.isEmpty())Text("Рисунок этой версии недоступен. Ниже только ориентиры и проверки.")
-            else {
-                // A visible native label remains available even if Android omits
-                // the embedded WebView node from an accessibility dump.
-                Text("Иллюстрация из ТехБазы", modifier=Modifier.semantics { heading() },
-                    style=MaterialTheme.typography.titleMedium)
-                item.svg.forEachIndexed{index,vector->key(item.id,index){SharedServerVector(vector)}}
-            }
-            item.labels.forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
-            Text(item.caption,style=MaterialTheme.typography.bodySmall)
-            if(item.parameters.isNotEmpty()){
-                Text("Подтверждённые характеристики",style=MaterialTheme.typography.titleMedium)
-                item.parameters.forEach{p->
-                    Text(p.label+": "+p.value+" "+p.unit)
-                    Text(p.condition,style=MaterialTheme.typography.bodySmall)
-                }
-            }
-            listOf("Назначение","Где искать","Сигналы","Что проверить").zip(item.notes).forEach{(label,value)->
-                Text(label,style=MaterialTheme.typography.titleMedium)
-                Text(value)
-            }
+            MiniTechBaseMaterialDetails(item)
         }
+    }
+}
+
+@Composable
+internal fun MiniTechBaseMaterialDetails(item:MiniSharedTechBaseMaterial){
+    Text(item.title,style=MaterialTheme.typography.titleLarge)
+    Text("Версия "+item.version,style=MaterialTheme.typography.labelMedium)
+    Text(item.warning)
+    if(item.svg.isEmpty())Text("Рисунок этой версии недоступен. Ниже только ориентиры и проверки.")
+    else {
+        // A visible native label remains available even if Android omits
+        // the embedded WebView node from an accessibility dump.
+        Text("Иллюстрация из ТехБазы", modifier=Modifier.semantics { heading() },
+            style=MaterialTheme.typography.titleMedium)
+        item.svg.forEachIndexed{index,vector->key(item.id,index){SharedServerVector(vector)}}
+    }
+    item.labels.forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
+    Text(item.caption,style=MaterialTheme.typography.bodySmall)
+    if(item.parameters.isNotEmpty()){
+        Text("Подтверждённые характеристики",style=MaterialTheme.typography.titleMedium)
+        item.parameters.forEach{p->
+            Text(p.label+": "+p.value+" "+p.unit)
+            Text(p.condition,style=MaterialTheme.typography.bodySmall)
+        }
+    }
+    listOf("Назначение","Где искать","Сигналы","Что проверить").zip(item.notes).forEach{(label,value)->
+        Text(label,style=MaterialTheme.typography.titleMedium)
+        Text(value)
     }
 }
 
