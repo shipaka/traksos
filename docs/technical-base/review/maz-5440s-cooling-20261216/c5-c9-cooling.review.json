@@ -1,0 +1,244 @@
+[
+  {
+    "id": "maz-5440-s-cooling-tank-cap",
+    "state": "source-review",
+    "publish": false,
+    "title": "Пробка и клапаны бачка",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-01",
+    "authored_figure": "figures/maz-cooling-tank.svg",
+    "purpose": "Разделяет удержание давления и компенсацию разрежения. Позволяет не путать горловину с торцевой пробкой.",
+    "check": "Сверять тип пробки на остывшем автомобиле. Не открывать горячую систему.",
+    "limitations": "Уставки клапанов остаются вне каталога до проверки точного листа и исполнения.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-tank-level",
+    "state": "source-review",
+    "publish": false,
+    "title": "Контроль уровня в бачке",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-01",
+    "authored_figure": "figures/maz-cooling-tank.svg",
+    "purpose": "Уровень жидкости оценивается отдельно от температуры: заливная горловина за решёткой показана в части 1.",
+    "check": "Ручная проверка только по руководству, на остывшем автомобиле.",
+    "limitations": "Не отменять сигнал только из-за показаний температуры. Не назначать универсальный уровень в миллиметрах.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-warning-low",
+    "state": "source-review",
+    "publish": false,
+    "title": "Предупреждение низкого уровня",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-01",
+    "authored_figure": "figures/maz-cooling-indications.svg",
+    "purpose": "В РЭ это отдельный сигнал, отличающийся от предупреждения о перегреве.",
+    "check": "Фиксировать предупреждение и проверять фактический уровень после остывания.",
+    "limitations": "Не выводить распиновку, адрес CAN или диагноз датчика по одной лампе.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-gauge-temp",
+    "state": "source-review",
+    "publish": false,
+    "title": "Указатель температуры ОЖ",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-02",
+    "authored_figure": "figures/maz-cooling-indications.svg",
+    "purpose": "Указатель температурный, не указатель объёма жидкости.",
+    "check": "Сверить исполнение щитка и вид индикации, а не искать номер на похожей панели.",
+    "limitations": "Не применять общий температурный диапазон без сверки двигателя, нагрузки и условий.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-warning-hot",
+    "state": "source-review",
+    "publish": false,
+    "title": "Предупреждение перегрева",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-02",
+    "authored_figure": "figures/maz-cooling-indications.svg",
+    "purpose": "Предупреждение о перегреве связано с температурой и отделено от сигнала уровня.",
+    "check": "Не игнорировать предупреждение и не вскрывать горячую систему.",
+    "limitations": "Порог и физическое место лампы на произвольной панели не подтверждены.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-outlet-tank",
+    "state": "source-review",
+    "publish": false,
+    "title": "Торцевая пробка бачка",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-03",
+    "authored_figure": "figures/maz-cooling-tank.svg",
+    "purpose": "Для показанного исполнения торцевая пробка резервной полости отделена от заливной горловины.",
+    "check": "Сверить исполнение бачка; карта обозначает различие, а не порядок слива.",
+    "limitations": "Без переноса на иной бачок или другую модель.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-outlet-radiator",
+    "state": "source-review",
+    "publish": false,
+    "title": "Нижний бачок радиатора",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-03",
+    "authored_figure": "figures/maz-cooling-drains.svg",
+    "purpose": "Руководство называет пробку у нижнего бачка радиатора как отдельную точку.",
+    "check": "Сверять нижнюю часть радиатора, не принимать её за трубу теплообменника.",
+    "limitations": "Не утверждать сторону, крепёж, объём или нижний доступ без визуальной сверки.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-outlet-exchanger",
+    "state": "source-review",
+    "publish": false,
+    "title": "Труба водомасляного теплообменника",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      },
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 43.11-03",
+    "authored_figure": "figures/maz-cooling-drains.svg",
+    "purpose": "Ориентир в правой нижней части двигателя, отдельно от радиатора.",
+    "check": "Перед выбором точки проверить шильдик двигателя и рисунок трубы в экземпляре РЭ.",
+    "limitations": "Без подтверждённой трассировки, схемы подключения или операции под давлением.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-volume-c5",
+    "state": "source-review",
+    "publish": false,
+    "title": "Справочный объём системы ЯМЗ-53603.10",
+    "vehicle_scope": [
+      {
+        "model": "5440С5-8580-031",
+        "engine": "ЯМЗ-53603.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 52.01-02",
+    "authored_figure": "figures/maz-cooling-volumes.svg",
+    "purpose": "Для указанного двигателя таблица различает комплект с ПЖД и без него.",
+    "check": "Проверить маркировку двигателя и фактическое наличие предпускового жидкостного подогревателя.",
+    "limitations": "Не использовать число как доливку. Выдачу чисел в каталог заблокировать до сверки независимого листа, модели, ПЖД.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  },
+  {
+    "id": "maz-5440-s-cooling-volume-c9",
+    "state": "source-review",
+    "publish": false,
+    "title": "Справочный объём системы ЯМЗ-653.10",
+    "vehicle_scope": [
+      {
+        "model": "5440С9-570-031",
+        "engine": "ЯМЗ-653.10"
+      }
+    ],
+    "system": "Охлаждение двигателя",
+    "evidence_locator": "5440С9-3902002 РЭ, ч. 2, 52.01-02",
+    "authored_figure": "figures/maz-cooling-volumes.svg",
+    "purpose": "Для ЯМЗ-653.10 в таблице выделена собственная строка.",
+    "check": "Искать строку своего двигателя; не переносить значения ЯМЗ-53603.10.",
+    "limitations": "Не использовать число как доливку. Выдачу в каталог заблокировать до сверки независимого листа и исполнения.",
+    "pinout": null,
+    "article": null,
+    "verified_parameters": []
+  }
+]
