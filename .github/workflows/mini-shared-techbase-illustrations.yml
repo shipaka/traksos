@@ -31,4 +31,4 @@ jobs:
       - name: Проверить точную ревизию, права и реальные SVG
         env:
           QA_REQUIRE_MINI_FIGURES: '1'
-        run: node --import tsx --test server/test/miniSharedTechBaseIllustration20261215.test.ts server/test/miniSharedTechBase20261215.test.ts server/test/miniTechbaseMaterialPilot20261214.test.ts
+        run: node --import tsx --test server/test/miniSharedTechBaseIllustration20261215.test.ts server/test/miniSharedTechBase20261215.test.ts server/test/miniTechbaseMaterialPilot20261214.test.ts server/test/miniSharedTechBaseOrientationExport20261216.test.ts
