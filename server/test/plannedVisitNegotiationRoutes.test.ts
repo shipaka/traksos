@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,ok} from './helpers.ts';
 import {ReservationAgreement} from '../src/services/reservationAgreement.ts';
+import {IncomingMessage} from 'node:http';
+import {Socket} from 'node:net';
 import {Router,type AuthedCtx} from '../src/http/router.ts';
 import {registerPlannedVisitNegotiationRoutes} from '../src/http/plannedVisitNegotiationRoutes.ts';
 import type {Queryable} from '../src/db/index.ts';
@@ -347,7 +349,15 @@ test('pilot keeps negotiation separate and the sandbox confirms exactly one slot
     ok(await t.api('POST',base+'/scope/decision',{...rev,scopeId:sc.scopeId,accept:true},master.token));
     const pr=ok(await t.api('POST',base+'/price',{...rev,scopeId:sc.scopeId,callOut:price.proposal.amount.callOut,buffers:{prepMinutes:price.proposal.interval.prepMinutes,travelMinutes:price.proposal.interval.travelMinutes,afterMinutes:price.proposal.interval.afterMinutes}},master.token));
     ok(await t.api('POST',base+'/price/review',{...rev,priceId:pr.priceId},owner.token));
-    const lab=(path:string,payload:unknown)=>sandboxRouter.match('POST',base+path)!.route.handler({user:owner,params:{id:r.id},body:payload} as AuthedCtx) as Promise<any>;
+    const lab=(path:string,payload:unknown)=>{
+      const req=new IncomingMessage(new Socket());
+      const matched=sandboxRouter.match('POST',base+path)!;
+      assert.deepEqual(matched.route.auth,['client']);
+      const ctx:AuthedCtx={req,params:matched.params,query:new URLSearchParams(),body:payload,
+        user:{id:owner.id,roles:['client'],phone:'+79997812102',name:null,status:'active',owner_id:null},
+        ip:'127.0.0.1',rawBody:JSON.stringify(payload),headers:req.headers};
+      return matched.route.handler(ctx) as Promise<any>;
+    };
     const open=await lab('/sandbox-checkout-draft',{...rev,priceId:pr.priceId,requestKey:'sandbox_checkout_003'});
     const confirm={...rev,draftId:open.draftId};
     assert.equal((await t.api('POST',base+'/sandbox-confirm',confirm,owner.token)).status,404);
