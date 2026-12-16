@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import {resolve,extname} from 'node:path';
+import {chromium,devices} from 'playwright';
+
+const base='http://before-departure-fixture.invalid';
+const root=resolve(process.env.QA_WEB_DIST??'web/dist');
+const assets=resolve('web/public');
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png'};
+const id='1973e4af-1d9e-4e16-b263-1e0a849937fd',viewer='b650435d-d62b-4c12-90c0-270f44244721';
+const app=await chromium.launch({executablePath:process.env.QA_CHROMIUM??process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
+try{
+ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
+  const c=await app.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  const writes=[],errors=[],requests=[];
+  let status='accepted',you='performer',assignee=viewer,canonicalId=id,role='master';
+  try{
+   await c.addInitScript(()=>{localStorage.setItem('traksos.token','fixture-only');localStorage.setItem('traksos.mode','performer');localStorage.setItem('traksos.cookie','1');});
+   await c.routeWebSocket('**/ws?*',()=>{});
+   await c.route('**/*',async r=>{
+    const q=r.request(),u=new URL(q.url()),p=u.pathname;
+    if(u.origin!==base)return r.abort();
+    if(q.method()==='POST'&&p==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'fixture-only'}});
+    if(q.method()!=='GET'){writes.push(p);return r.abort();}
+    if(p==='/api/me')return r.fulfill({json:{id:viewer,name:'Учебный мастер',roles:[role],performer:{kind:'master',line_status:'online'}}});
+    if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:'fixture'}});
+    if(p==='/api/orders/'+id){
+     requests.push(p);
+     return r.fulfill({json:{id:canonicalId,number:54321,service:'electric',you,status,statusLabel:'Фикстура · '+status,events:[],actions:[],
+      paymentMethod:'cash',performer:{id:assignee,kind:'master',name:'Учебный мастер'},
+      createdAt:new Date().toISOString(),acceptedAt:new Date().toISOString(),address:'Учебная улица, дом '+ '7'.repeat(70),
+      description:'Не заводится WDB9634031L123456. '+ 'ТЕСТ'.repeat(90),vehicle:{brand:'КамАЗ',model:'5490',year:2020,vin:'WDB9634031L123456',plate:'ФИКСТУРА-НОМЕР'},
+      site:{when:'time',time:'19:45'},estimate:{zoneName:'Учебный район'},money:{callOut:0,work:0,fee:0,total:0}}});
+    }
+    if(p.startsWith('/api/'))return r.fulfill({json:[]});
+    for(const dir of [root,assets]){
+     const f=resolve(dir,p==='/'?'index.html':'.'+p);if(!f.startsWith(dir+'/'))continue;
+     try{return await r.fulfill({path:f,contentType:mime[extname(f)]});}catch{}
+    }
+    return r.fulfill({status:404,body:''});
+   });
+   const p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));
+   const card=p.getByRole('region',{name:'Перед выездом',exact:true});
+   const read=async()=>{const n=requests.length;await p.goto(base+'/#/order/'+id);await p.reload();
+    await p.getByRole('heading',{name:'№54321 · Электрик',exact:true}).waitFor();assert.ok(requests.length>n);};
+   await read();
+   assert.match(await card.innerText(),/Учебная улица/);
+   assert.match(await card.innerText(),/КамАЗ 5490 2020/);
+   assert.match(await card.innerText(),/VIN скрыт/);
+   assert.match(await card.innerText(),/Время прибытия не подтверждено/);
+   assert.doesNotMatch(await card.innerText(),/WDB9634031L123456|ФИКСТУРА-НОМЕР|19:45/);
+   assert.equal(await card.locator('button,a,input').count(),0);
+   assert.ok(await card.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth+1));
+   status='en_route';await read();assert.equal(await card.count(),0);
+   status='accepted';assignee='another-user';await read();assert.equal(await card.count(),0);
+   assignee=viewer;canonicalId='adjacent-order';await read();assert.equal(await card.count(),0);
+   canonicalId=id;you='client';role='client';await read();assert.equal(await card.count(),0);
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log(width,height,'assigned-only pre-departure summary, no writes');
+  }finally{await c.close();}
+ }
+}finally{await app.close();}

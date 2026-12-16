@@ -2,7 +2,7 @@ import {supported,utc} from './plannedVisitIntentValidation.ts';
 export type Side='owner'|'performer';
 export type Status='proposed'|'selected'|'cancelled';
 export type Receipt={kind:'planned_negotiation';id:string;intentId:string;performerId:string;status:Status;version:number;startsAt:string;endsAt:string;requestedStartsAt:string;requestedEndsAt:string;bookingConfirmed:false;orderCreated:false};
-export type Negotiation=Receipt&{side:Side;service:string};
+export type Negotiation=Receipt&{side:Side;service:string;deadline?:'elapsed'|'expired'|null};
 export type Page={kind:'planned_negotiations';page:number;pageSize:30;hasMore:boolean;items:Negotiation[]};
 export type Candidate={id:string;name:string|null;kind:'master'|'tow';favorite:boolean};
 export type Candidates={kind:'planned_known_candidates';intentId:string;items:Candidate[];truncated:boolean;availabilityVerified:false};
@@ -17,12 +17,22 @@ export function checkNegotiation(value:unknown):Receipt{
     !span(value.startsAt,value.endsAt)||!span(value.requestedStartsAt,value.requestedEndsAt)||value.bookingConfirmed!==false||value.orderCreated!==false)return invalid();
   return value as Receipt;
 }
+export type TimeCheck={kind:'planned_time_check';reservationId:string;version:number;startsAt:string;endsAt:string;
+ checkedAt:string;overlap:boolean;activeJob:boolean;availabilityVerified:false;slotReserved:false};
+export function checkPlannedTime(value:unknown,row:Receipt):TimeCheck{
+  if(!object(value)||value.kind!=='planned_time_check'||row.status!=='selected'||value.reservationId!==row.id||value.version!==row.version||
+    !instant(value.startsAt)||!instant(value.endsAt)||!instant(value.checkedAt)||Date.parse(value.startsAt)!==Date.parse(row.startsAt)||
+    Date.parse(value.endsAt)!==Date.parse(row.endsAt)||Date.parse(value.checkedAt)>=Date.parse(row.startsAt)||
+    typeof value.overlap!=='boolean'||typeof value.activeJob!=='boolean'||value.availabilityVerified!==false||value.slotReserved!==false)return invalid();
+  return value as TimeCheck;
+}
 export function checkNegotiationPage(value:unknown,page:number,side:Side):Page{
   if(!object(value)||value.kind!=='planned_negotiations'||value.page!==page||value.pageSize!==30||typeof value.hasMore!=='boolean'||!Array.isArray(value.items)||value.items.length>30||(value.hasMore&&value.items.length!==30))return invalid();
   const ids=new Set<string>();
   for(const x of value.items){
     const row=checkNegotiation(x);
     if(!object(x)||x.side!==side||!id(x.performerId)||typeof x.service!=='string'||!supported.includes(x.service)||ids.has(row.id))return invalid();
+    if(x.deadline!=null&&(row.status==='cancelled'?x.deadline!=='expired':x.deadline!=='elapsed'))return invalid();
     ids.add(row.id);
   }
   return value as Page;
@@ -68,6 +78,13 @@ export function selectionIssue(start:string,end:string,now=Date.now()):string|nu
   if(Date.parse(b)<=Date.parse(a))return 'Конец должен быть позже начала.';
   if(Date.parse(b)-Date.parse(a)>48*3600000)return 'Интервал не должен превышать 48 часов.';
   return null;
+}
+export function planningDeadlineLabel(row:Pick<Negotiation,'deadline'|'side'>):string|null {
+  if(row.deadline==null)return null;
+  const state=row.deadline==='expired'?'Срок предложения истёк.':'Время предложения уже наступило.';
+  return state+' Брони нет. '+(row.side==='owner'
+    ?'Если выезд ещё нужен, создайте новый запрос с будущим временем.'
+    :'Если выезд ещё нужен, владелец может создать новый запрос.');
 }
 export function negotiationTimeLabel(row:Receipt):string {
   if(row.status==='proposed')return 'Мастер ещё не ответил';

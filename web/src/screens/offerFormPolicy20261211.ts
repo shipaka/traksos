@@ -1,3 +1,13 @@
+import {SERVICES} from '../dict.ts';
+
+/** Use the same price caption in the customer review and performer preview. */
+export function offerReviewPriceLabel(service:unknown):string|null {
+  if(typeof service!=='string'||!Object.hasOwn(SERVICES,service))return null;
+  if(service==='consult')return 'Консультация';
+  if(service==='tow')return 'Перевозка';
+  return 'Выезд';
+}
+
 // List readback can confirm offer freshness, not performer eligibility.
 // Prices, eligibility and authorization remain server-owned.
 export function offerConflictRequiresReadback(status: number, code: string): boolean {

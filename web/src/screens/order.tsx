@@ -3,8 +3,9 @@ import './noPerformerApproved20261123.css';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { RecommendService } from './base.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
+import {OrderBeforeDeparture} from './orderBeforeDepartureCard20261216.tsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, rub, fmtTime, getToken } from '../api.ts';
+import { get, post, rub, fmtTime, getToken, getSessionEpoch, ApiError } from '../api.ts';
 import {chatRecoveryKey,chatRecoveryDigest,readChatRecovery,writeChatRecovery,clearChatRecovery,type ChatRecovery} from '../chatRecovery.ts';
 import { SERVICES, STATUS, STEPS, STEP_NAMES, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
 import { go } from '../ui.tsx';
@@ -33,6 +34,7 @@ import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 import { WarrantyOrderPanel } from './warrantyClaims.tsx';
 import { WORKS_TEXT_MAX, CONTEST_TEXT_MAX, validOrderFeedback, readOpenOrderTicket, paymentDate } from './orderRecoveryQa20261210.ts';
+import { retryEventCount, retryReadback } from './orderSearchRetry.ts';
 import {newConfirmDraft,newEmergencyDraft,appliedPoints,orderDecisionReadback} from './orderActionsQa20261210.ts';
 
 type ConfirmMode=null|'menu'|'extras'|'not_done'|'refuse';
@@ -158,6 +160,11 @@ function OrderForSession({id,initialTab,userId}:{
   const isCurrentDeparture=()=>departureMounted.current&&getToken()===departureSession.current;
   const toast=useToast();
   const [retriedSearch,setRetriedSearch]=useState(false);
+  useEffect(()=>setRetriedSearch(false),[id,userId]);
+  const searchRetry=useSearchRetry(id,o.data?.events,confirmed=>{
+    if(confirmed)setRetriedSearch(true);
+    void o.reload();
+  });
   useEffect(()=>{
     const sync=()=>{setOnline(navigator.onLine);if(navigator.onLine&&departure==='uncertain')void o.reload();};
     window.addEventListener('online',sync);window.addEventListener('offline',sync);
@@ -298,10 +305,11 @@ function OrderForSession({id,initialTab,userId}:{
               departure==='uncertain'?<><p role="status">Не удалось подтвердить отметку выезда. Проверьте статус перед повтором.</p><button className="btn ghost" type="button" onClick={()=>void verifyDeparture()}>Проверить статус</button></>:
               <button className="btn" type="button" disabled={departure==='sending'} onClick={()=>void depart()}>{departure==='sending'?'Отправляем…':departure==='checked'?'Повторить отметку выезда':'Выехал'}</button>}
           </>}
+          {d.status==='accepted'&&<OrderBeforeDeparture detail={d} orderId={id} accountId={userId} current={online&&!o.loading&&!o.error&&(departure==='idle'||departure==='checked')}/>}
           {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>{d.status==='en_route'?'К отметке прибытия':d.status==='arrived'?'К началу работ':'К действиям по работе'}</button>}
           <button type="button" className="btn ghost small" onClick={()=>{setPtab('chat');setChatOpen(true);}}>Связаться по заявке</button>
         </div>}
-      {d.status==='no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} retried={retriedSearch} onDone={()=>{setRetriedSearch(true);void o.reload();}}/>}
+      {d.status==='no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} retried={retriedSearch} control={searchRetry}/>}
       {mode==='client' && d.you==='client' && !isConsult && d.roadConnectivityAvailable===true &&
         <RoadConnectivityEntry accountId={userId} orderId={id} sharingAvailable={d.roadConnectivitySharingAvailable===true}/>}
       {mode==='performer' && isPerformer && !isConsult && d.roadConnectivitySharingAvailable===true &&
@@ -1295,8 +1303,71 @@ function ConsultHintCard({ from, title }: { from: any; title?: string }) {
   );
 }
 
-function Retry({ id, reason, retried, onDone }: { id: string; reason?: string; retried:boolean; onDone: () => void }) {
-  const { busy, run } = useAction();
+function useSearchRetry(id: string, events: unknown, onDone: (confirmed: boolean)=>void) {
+  const session=getSessionEpoch();
+  const identityKey=JSON.stringify([id,session]);
+  const [mode,setMode]=useState<'ready'|'sending'|'checking'|'uncertain'>('ready');
+  const [notice,setNotice]=useState('');
+  const pending=useRef(false);
+  const started=useRef<number|null>(null);
+  const identity=useRef(identityKey);
+  identity.current=identityKey;
+  useEffect(()=>{
+    pending.current=false;started.current=null;setMode('ready');setNotice('');
+  },[identityKey]);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const current=()=>mounted.current&&identity.current===identityKey&&session===getSessionEpoch();
+  const path='/api/orders/'+encodeURIComponent(id);
+  async function check() {
+    try {
+      const fresh=await get(path);
+      if(!current())return;
+      const result=retryReadback(fresh,id,started.current);
+      if(result==='retried'){
+        setMode('ready');setNotice('');onDone(true);
+      }else if(result==='changed'){
+        // A different order stage is real, but does not prove that our POST ran.
+        setMode('ready');setNotice('');onDone(false);
+      }else{
+        setMode('uncertain');setNotice('Повторный поиск пока не подтверждён. Проверьте статус этой же заявки: новый поиск не запустится.');
+      }
+    }catch{
+      if(current()){setMode('uncertain');setNotice('Не удалось проверить статус. Когда связь восстановится, проверьте его ещё раз.');}
+    }
+  }
+  async function act() {
+    if(pending.current||!current())return;
+    if(!navigator.onLine){setNotice('Нет связи. Подключитесь к интернету и попробуйте снова.');return;}
+    pending.current=true;
+    setNotice('');
+    const checking=mode==='uncertain';
+    setMode(checking?'checking':'sending');
+    try{
+      if(checking){await check();return;}
+      started.current=retryEventCount(events);
+      try{
+        const result=await post(path+'/retry');
+        if(!current())return;
+        const outcome=retryReadback(result,id,started.current);
+        if(outcome==='uncertain'){setMode('checking');await check();return;}
+        setMode('ready');onDone(outcome==='retried');
+      }catch(error){
+        if(!current())return;
+        if(error instanceof ApiError&&[400,401,403,404,422].includes(error.status)){
+          setMode('ready');setNotice(error.message);return;
+        }
+        setMode('checking');
+        await check();
+      }
+    }finally{if(current())pending.current=false;}
+  }
+  return {mode,notice,act};
+}
+function Retry({ id, reason, retried, control }: {
+  id: string; reason?: string; retried: boolean; control: ReturnType<typeof useSearchRetry>;
+}) {
+  const {mode,notice,act}=control;
   const messages: Record<string, [string, string]> = {
     not_connected: [
       'По этому направлению пока нет партнёров',
@@ -1327,13 +1398,17 @@ function Retry({ id, reason, retried, onDone }: { id: string; reason?: string; r
         <h2>{heading}</h2>
         {retried&&<p role="status">Проверили ещё раз: {heading.toLowerCase()}. Можно выбрать другой вариант помощи.</p>}
         <p>{description}</p>
+        {notice&&<p role="status">{notice}</p>}
         <div className="traksos-no-performer-actions">
-          <button type="button" className="btn" disabled={busy}
-            onClick={() => run(() => post(`/api/orders/${id}/retry`),null).then((r) => r && onDone())}>
-            Искать ещё раз
+          {reason==='not_connected'&&mode==='ready'&&
+            <a className="btn" href={`#/support/new?order=${encodeURIComponent(id)}`}>Поддержка по этой заявке</a>}
+          <button type="button" className={reason==='not_connected'&&mode==='ready'?'btn ghost':'btn'}
+            disabled={mode==='sending'||mode==='checking'} onClick={()=>void act()}>
+            {mode==='uncertain'?'Проверить статус':mode==='checking'?'Проверяем статус…':mode==='sending'?'Повторяем поиск…':'Искать ещё раз'}
           </button>
           <a className="btn ghost" href="#/sos">Другая помощь</a>
-          <a className="btn ghost" href={`#/support/new?order=${id}`}>Поддержка</a>
+          {(reason!=='not_connected'||mode!=='ready')&&
+            <a className="btn ghost" href={`#/support/new?order=${encodeURIComponent(id)}`}>Поддержка по этой заявке</a>}
         </div>
       </div>
       <div className="traksos-no-performer-art" aria-hidden="true">

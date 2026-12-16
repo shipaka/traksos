@@ -150,7 +150,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
                 {a.distance_km != null && <span className="pill">{a.distance_km.toFixed(1)} км</span>}
               </div>
               <span className="note">{a.address ?? a.estimate?.zoneName}{a.destination ? ` → ${a.destination}` : ''}{a.description ? ` · ${a.description}` : ''}</span>
-              <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} onDone={auctions.reload} />
+              <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price} onDone={auctions.reload} />
             </div>
           ))}</PerformerQueueFilters>
         </div>
@@ -453,7 +453,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
         <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
         <MobileOfferBrief description={a.description}/>
-        <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
+        <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price}
           onDone={onOfferDone}/></div>)}</PerformerQueueFilters>
     </section>}
     {awaiting.length>0 && <section className="work-mobile-list" aria-label="Сданные работы на проверке">
@@ -882,7 +882,7 @@ function AuctionCallScreen({ call, onClose }: { call: any; onClose: () => void }
         {call.description && <div className="note" style={{ fontSize: 14 }}>{call.description}</div>}
       </div>
       <div className="stack" style={{ gap: 12 }}>
-        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} onConflict={() => { stopRing(); setSilent(true); }} />
+        <OfferForm orderId={call.orderId} service={call.service} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} onConflict={() => { stopRing(); setSilent(true); }} />
         <button className="btn ghost" onClick={() => { stopRing(); onClose(); }}>Позже — заявка останется в «Заявки рядом»</button>
       </div>
     </div>

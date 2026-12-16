@@ -1,3 +1,4 @@
+import {canReportCourierPickupIssue,readCourierPickupReason} from './courierPickupSupport20261216.ts';
 import { NotificationHistory } from './notificationHistory.tsx';
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
@@ -44,14 +45,16 @@ export function SupportNew() {
   const orderId = query.get('order') ?? undefined;
   const deliveryId = query.get('delivery') ?? undefined;
   const deliveryContext = deliveryId !== undefined;
+  const pickupIssue = readCourierPickupReason(query.get('pickupIssue'));
+  const invalidPickupIssue = query.has('pickupIssue') && (!deliveryContext || !pickupIssue || query.getAll('pickupIssue').length!==1);
   const validDelivery = deliveryContext && !query.has('order') && mode==='courier' && !!me?.roles.includes('courier') && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(deliveryId??'');
   // Reject malformed or mixed context instead of silently creating an unrelated ticket.
-  if(deliveryContext&&!validDelivery)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
+  if((deliveryContext&&!validDelivery)||invalidPickupIssue)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
   const origin=orderId||deliveryContext?null:readDiagnosticOrigin(location.hash);
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (origin ?? '')} orderId={orderId} deliveryId={deliveryId} origin={origin} />;
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (pickupIssue?.id ?? '') + ':' + (origin ?? '')} orderId={orderId} deliveryId={deliveryId} pickupDraft={pickupIssue?.draft} origin={origin} />;
 }
 
-function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;deliveryId?: string;origin:DiagnosticOrigin|null }) {
+function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?: string;deliveryId?: string;pickupDraft?:string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(async () => {
     const value = await get<unknown>('/api/support/topics');
@@ -60,8 +63,9 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
   }, []);
   const capability = useLoad(() => orderId||deliveryId ? Promise.resolve({enabled:false}) :
     get<{enabled:boolean}>('/api/support/technical-capability'), [orderId,deliveryId]);
-  const delivery=useLoad(()=>deliveryId?get<{id:string;orderNumber:number}>('/api/courier/jobs/'+encodeURIComponent(deliveryId)):Promise.resolve(null),[deliveryId]);
+  const delivery=useLoad(()=>deliveryId?get<{id:string;orderNumber:number;status?:string}>('/api/courier/jobs/'+encodeURIComponent(deliveryId)):Promise.resolve(null),[deliveryId]);
   const confirmedDelivery=!!deliveryId&&!delivery.error&&delivery.data?.id===deliveryId&&Number.isSafeInteger(delivery.data?.orderNumber)&&Number(delivery.data?.orderNumber)>0;
+  const pickupStageConfirmed = !pickupDraft || canReportCourierPickupIssue(delivery.data?.status,confirmedDelivery&&!delivery.loading);
   const sessionToken = useRef(getToken());
   const pending = useRef<{reportKey:string;text:string}|null>(null);
   const [uncertain,setUncertain] = useState(false);
@@ -72,7 +76,8 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
   const [topic, setTopic] = useState(deliveryId?'Проблема с доставкой':origin?'Не работает приложение':'');
-  const [text, setText] = useState('');
+  const [draftText, setText] = useState<string|null>(null);
+  const text = draftText ?? (pickupStageConfirmed?pickupDraft ?? '':'');
   const technical = !orderId && !deliveryId && topic==='Не работает приложение';
   const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
   return (
@@ -84,6 +89,7 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
           <span>{delivery.error||delivery.data?'Не удалось подтвердить доступ к доставке. Отправка недоступна.':'Проверяем доставку…'}</span>
           {(delivery.error||delivery.data)&&<button type="button" className="btn ghost small" onClick={()=>void delivery.reload()}>Повторить проверку доставки</button>}
         </div>)}
+      {pickupDraft&&confirmedDelivery&&!pickupStageConfirmed&&!delivery.loading&&<p role="alert">Этап доставки изменился. Вернитесь к карточке и проверьте её статус перед обращением.</p>}
       {topics.error && <div className="stack" role="alert">
         <span className="note">Не удалось загрузить темы обращений: {topics.error}</span>
         <button type="button" className="btn ghost small" onClick={() => void topics.reload()}>Повторить загрузку тем</button>
@@ -91,15 +97,15 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
       {!topics.data && !topics.error && <span className="note" role="status">Получаем доступные темы поддержки…</span>}
       <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
         <button type="button" key={t} className="chip" disabled={busy || uncertain} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
-      <textarea className="field" aria-label="Описание проблемы" disabled={busy || uncertain} maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea className="field" aria-label="Описание проблемы" disabled={busy || uncertain || !pickupStageConfirmed} maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
       {technical && !capabilityKnown && !uncertain && <div className="stack" role="status">
         <span className="note">Проверяем доступность безопасной отправки.</span>
         {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}
       </div>}
       {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
-        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;
+      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !pickupStageConfirmed || !sessionToken.current || getToken()!==sessionToken.current) return;
         sendingRef.current = true;
         setLocalError('');
         try {
