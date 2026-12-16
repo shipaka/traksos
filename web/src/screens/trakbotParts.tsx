@@ -1,5 +1,6 @@
-import {useEffect,useId,useLayoutEffect,useRef,useState,type FormEvent} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState,type FormEvent,type KeyboardEvent} from 'react';
 import {api,getSessionEpoch} from '../api.ts';
+import './trakbotParts.css';
 
 type Part={article:string;manufacturer:string;title:string;make:string;model:string;referenceOnly:boolean};
 type Lookup={status:'match'|'clarify'|'not_found';message:string;items:Part[]};
@@ -39,14 +40,32 @@ export function TrakBotParts({onNavigate,surface='chat'}:{onNavigate?:()=>void;s
   },[]);
   if(dismissed)return null;
   const shop=surface==='shop';
-  return <section className="card flat stack" aria-label="Подбор запчастей"
-    onKeyDown={event=>{if(open&&event.key==='Escape'){event.preventDefault();setOpen(false);toggle.current?.focus();}}}>
-    {shop&&!open&&<div className="row" style={{justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
-      <span className="note"><b>ТракБот</b> · Помочь найти деталь?</span>
-      <button className="btn ghost small" type="button" onClick={()=>setDismissed(true)} aria-label="Скрыть подсказку ТракБота">Не сейчас</button>
-    </div>}
+  const escape=(event:KeyboardEvent<HTMLElement>)=>{
+    if(open&&event.key==='Escape'){event.preventDefault();setOpen(false);toggle.current?.focus();}
+  };
+  if(shop)return <section className="trakbot-shop-card" aria-label="Подбор запчастей" onKeyDown={escape}>
+    <div className="trakbot-shop-hero">
+      <div className="trakbot-shop-stage" aria-hidden="true">
+        <img src="/trakbot-approved-hello.webp" alt="" width="128" height="128" decoding="async" />
+      </div>
+      <div className="trakbot-shop-copy">
+        <span className="trakbot-shop-kicker">TRAKSOS · ТРАКБОТ</span>
+        <h2>Помочь найти деталь?</h2>
+        <p>Напишите название или артикул. ТракБот проверит справочник.</p>
+        <span className="trakbot-shop-example">Например: «Датчик скорости на Scania»</span>
+      </div>
+      <div className="trakbot-shop-actions">
+        <button ref={toggle} className="trakbot-shop-primary" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
+          onClick={()=>setOpen(!open)}>{open?'Скрыть подбор запчасти':'Давай найдём'}<span aria-hidden="true">{open?'↑':'→'}</span></button>
+        {!open&&<button className="trakbot-shop-dismiss" type="button" onClick={()=>setDismissed(true)}
+          aria-label="Скрыть подсказку ТракБота">Не сейчас</button>}
+      </div>
+    </div>
+    {open&&<div className="trakbot-shop-workspace"><TrakBotPartsLookup id={panel} onNavigate={onNavigate}/></div>}
+  </section>;
+  return <section className="card flat stack" aria-label="Подбор запчастей" onKeyDown={escape}>
     <button ref={toggle} className="btn ghost small" type="button" aria-expanded={open} aria-controls={open?panel:undefined}
-      onClick={()=>setOpen(!open)}>{open?'Скрыть подбор запчасти':shop?'Давай найдём':'Подобрать запчасть'}</button>
+      onClick={()=>setOpen(!open)}>{open?'Скрыть подбор запчасти':'Подобрать запчасть'}</button>
     {open&&<TrakBotPartsLookup id={panel} onNavigate={onNavigate}/>}
   </section>;
 }
