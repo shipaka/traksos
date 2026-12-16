@@ -76,3 +76,16 @@ test('destination completion is fenced after a new action, point replacement or 
   guard.invalidate();guard.activate();const next=guard.begin();assert.equal(next(),true);
   guard.invalidate();assert.equal(next(),false);
 });
+
+
+test('invalid API addresses fail closed without breaking the card or guessing a route',()=>{
+  for(const raw of [42,{},[],true,'\uD800','КПП\uDC00','\uD800А']) {
+    assert.equal(addressMapLinks(raw as string),null);
+  }
+  const address='КПП 🚚 / склад № 2 & вход';
+  const links=addressMapLinks(address);
+  assert.ok(links);
+  assert.equal(new URL(links.searchUrl).searchParams.get('text'),address);
+  assert.equal(new URL(links.routeUrl).searchParams.get('rtext'),'~'+address);
+  assert.equal(destinationActions({lat:59,lng:30,address:'\uD800'})?.mapsUrl,'https://yandex.ru/maps/?rtext=~59,30&rtt=auto');
+});
