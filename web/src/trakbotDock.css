@@ -284,11 +284,7 @@
    --bot-size:65px;width:65px;height:65px;
    animation:none!important;
  }
- .app:not(.guest-app)> .trakbot-dock .trakbot-dock-launcher .trakbot-mascot-original{
-   border-radius:50%;box-shadow:none;
-   -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0 58%,rgba(0,0,0,.85) 65%,transparent 80%);
-   mask-image:radial-gradient(circle at 50% 50%,#000 0 58%,rgba(0,0,0,.85) 65%,transparent 80%);
- }
+
  .app:not(.guest-app)> .trakbot-dock .trakbot-dock-label{display:none}
  .app:not(.guest-app)> .trakbot-dock .trakbot-dock-launcher:focus-visible{
    outline:3px solid #ff9d58;outline-offset:3px;border-radius:12px;

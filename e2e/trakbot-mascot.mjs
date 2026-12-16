@@ -42,16 +42,17 @@ for (const r of BOT_REACTIONS) {
   assert(/--trak-guide-frame:(?:0%|50%|100%) (?:0%|100%)/.test(html), r.id + ': missing approved model-02 frame coordinates');
   assert(html.includes('aria-hidden="true"'), r.id + ': illustration must stay decorative');
 }
-const sprite = await readFile('web/public/trakbot-approved-30.webp');
-assert.equal(sprite.length, 4130, 'approved 30-frame sprite file size changed');
-assert.equal(createHash('sha256').update(sprite).digest('hex'),
-  'd986b5c42c2487dcb594ac67bbbf0288eb327670369b0bac2cfb141e3d295bda',
-  'approved sprite must remain the exact owner-selected 30-pose variant, no redraw');
-const greeting = await readFile('web/public/trakbot-approved-hello.webp');
-assert.equal(greeting.length, 1540, 'the approved greeting is no longer the correct image');
-assert.equal(createHash('sha256').update(greeting).digest('hex'),
-  '41bc2764273d153b885b2b900ecf553d8a5b3f9f65ca4e83e765b8845d28c2fc',
-  'approved greeting must come from the original technician mascot');
+for(const retired of ['trakbot-approved-30.webp','trakbot-approved-hello.webp']){
+  await assert.rejects(readFile('web/public/'+retired),{code:'ENOENT'},'retired artwork must not be distributed');
+}
+const pwa=await readFile('web/dist/sw.js','utf8').catch(error=>{
+  if(error.code!=='ENOENT'||process.env.GITHUB_ACTIONS==='true')throw error;
+  return '';
+});
+if(pwa){
+  assert(pwa.includes('/trakbot-model02-atlas.webp'),'PWA precaches model 02');
+  assert(!/trakbot-approved-(30|hello)\.webp/.test(pwa),'PWA must not precache either retired sprite');
+}
 const atlas=await readFile('web/public/trakbot-model02-atlas.webp');
 assert.equal(atlas.length,195976,'approved model 02 compressed artwork must be exact');
 assert.equal(createHash('sha256').update(atlas).digest('hex'),'cb92541fe03b3794b0115fe8eaaf895fd31dc295950b0d4c7d5660df35141944');

@@ -7,6 +7,21 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:8080';
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
+async function visibleModel02(el){
+  const style=getComputedStyle(el), image=style.backgroundImage, path='/trakbot-model02-atlas.webp';
+  if(!image.includes(path))return {ok:false,image};
+  const response=await fetch(path);
+  if(!response.ok||!response.headers.get('content-type')?.includes('image/'))return {ok:false,status:response.status,image};
+  const bitmap=await createImageBitmap(await response.blob()).catch(()=>null);
+  if(!bitmap||bitmap.width!==1152||bitmap.height!==768)return {ok:false,image};
+  const canvas=document.createElement('canvas');canvas.width=1152;canvas.height=768;
+  const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);
+  const corners=[0,384,768].flatMap(x=>[0,384].map(y=>ctx.getImageData(x,y,1,1).data[3]));
+  const b=el.getBoundingClientRect();
+  return {ok:corners.every(alpha=>alpha===0)&&b.width>20&&b.height>20&&style.backgroundColor==='rgba(0, 0, 0, 0)',
+    corners,width:bitmap.width,height:bitmap.height,image};
+}
+
 try {
   for (const width of [360, 390, 768, 1440, 1672]) {
     const context = await browser.newContext({ viewport: { width, height: width === 1672 ? 941 : 844 }, locale: 'ru-RU' });
@@ -84,32 +99,24 @@ try {
       assert(await page.locator('.trakbot-dock-panel').count()===0,'Quick TrakBot remained open');
       const bot=page.getByRole('button',{name:'Открыть TrakBot'});
       assert(await bot.isVisible(), 'Final PC TrakBot must be user-opened');
-      assert(await bot.locator('.trakbot-mascot-original').count()===1,'Owner-approved truck mascot missing');
-      const mascot=await bot.locator('.trakbot-mascot-original').evaluate(async el=>{
-        const value=getComputedStyle(el).backgroundImage;
-        const path='/trakbot-approved-hello.webp';
-        if(!value.includes(path))return {ok:false,value};
-        const response=await fetch(path);
-        if(!response.ok||!response.headers.get('content-type')?.includes('image/'))return {ok:false,status:response.status,value};
-        const bmp=await createImageBitmap(await response.blob()).catch(()=>null);
-        return {ok:!!bmp&&bmp.width>20&&bmp.height>20,value,width:bmp?.width,height:bmp?.height};
-      });
+      assert(await bot.locator('.trakbot-mascot-truck.trakbot-guide-frame').count()===1,'Owner-approved truck mascot missing');
+      const mascot=await bot.locator('.trakbot-mascot-truck.trakbot-guide-frame').evaluate(visibleModel02);
       assert(mascot.ok,'TrakBot must display the exact loaded approved mascot, not a blank tile: '+JSON.stringify(mascot));
       // The owner-approved desktop no longer shrinks the technician to a
       // 40px square with an exposed orange ring. Verify computed CSS, not
       // an obsolete static declaration overridden downstream.
       const botGeometry=await bot.evaluate(el=>{
         const r=el.getBoundingClientRect(), c=getComputedStyle(el);
-        const mascot=el.querySelector('.trakbot-mascot-original');
+        const mascot=el.querySelector('.trakbot-mascot-truck.trakbot-guide-frame');
         const frame=mascot?getComputedStyle(mascot):null;
         return {width:r.width,height:r.height,position:getComputedStyle(el.closest('.trakbot-dock')).position,
-          border:c.borderTopWidth,background:c.backgroundColor,mask:frame?.maskImage||frame?.webkitMaskImage,
+          border:c.borderTopWidth,background:c.backgroundColor,
           art:frame?.backgroundImage};
       });
       assert(botGeometry.width >= (width < 1200 ? 75 : 90) &&
         botGeometry.height >= (width < 1200 ? 75 : 90) &&
         botGeometry.position==='fixed' && botGeometry.border==='0px' &&
-        botGeometry.mask && botGeometry.mask!=='none',
+        botGeometry.art?.includes('trakbot-model02-atlas.webp'),
         width+'px: desktop guest TrakBot reverted to tiny square/ring '+JSON.stringify(botGeometry));
       // The lower-right helper stays in place while the document scrolls.
       // Add test-only height so this assertion still works on tall desktop displays.
@@ -149,10 +156,8 @@ try {
     assert(await botLauncher.isVisible(), width + 'px: TrakBot entry not visible');
     assert(await botLauncher.locator('.trakbot-mascot-truck').count() === 1,
       width + 'px: approved truck technician missing from launcher');
-    const mascotMask = await botLauncher.locator('.trakbot-mascot-original')
-      .evaluate(el => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage);
-    assert(mascotMask?.includes('radial-gradient'),
-      width + 'px: TrakBot still appears as a rectangular raster sticker: ' + mascotMask);
+    const art=await botLauncher.locator('.trakbot-mascot-truck.trakbot-guide-frame').evaluate(visibleModel02);
+    assert(art.ok,width+'px: launcher must render the real transparent model 02: '+JSON.stringify(art));
     assert(await page.locator('.trakbot-dock-panel').count() === 0,
       width + 'px: TrakBot opened automatically');
     await botLauncher.click();
