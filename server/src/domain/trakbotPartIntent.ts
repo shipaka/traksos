@@ -1,3 +1,4 @@
+import { isTrailerTransferCable, TRAILER_TRANSFER_CABLE_LABEL } from './shopSearchTerms.ts';
 // Parses a bounded shopper phrase. Results are search hints, never fitment or stock evidence.
 const MAX_QUERY = 240;
 const MAKES: Readonly<Record<string, readonly string[]>> = {
@@ -19,7 +20,7 @@ const NAMES = [
 ] as const;
 type Part = (typeof NAMES)[number];
 export type TrakBotPartIntent =
-  | { kind: 'part-name'; category: Part['id']; label: string; make: string | null }
+  | { kind: 'part-name'; category: Part['id']|'trailer-transfer-cable'; label: string; make: string | null }
   | { kind: 'article'; article: string; make: string | null }
   | { kind: 'clarify'; field: 'part'|'vehicle'|'article'; message: string }
   | { kind: 'unrecognized' };
@@ -58,15 +59,18 @@ export function parseTrakBotPartIntent(raw: string): TrakBotPartIntent {
   if (/\bOEM\b|(?:^|\s)артикул(?:\s|[:№]|$)/i.test(input)) return clarify('article','Укажите точный артикул с детали.');
   // Exact species head required; allow one slip only in the descriptive words.
   // This is restricted to shop intent, not the general diagnostic chat.
+  const transferCable=isTrailerTransferCable(words);
   const partMatches=NAMES.filter(n=>n.patterns.some(p=>words.some((_,i)=>
     i+p.length<=words.length && p.every((w,j)=>j===0?w===words[i]:oneEdit(w,words[i+j]))
   )));
-  if (partMatches.length>1) return clarify('part','Какую из перечисленных деталей ищете?');
+  if(transferCable&&partMatches.length===0)
+    return {kind:'part-name',category:'trailer-transfer-cable',label:TRAILER_TRANSFER_CABLE_LABEL,make};
+  if (partMatches.length>1||transferCable) return clarify('part','Какую из перечисленных деталей ищете?');
   if (partMatches.length===1) {
     const part=partMatches[0];
     return {kind:'part-name',category:part.id,label:part.label,make};
   }
-  if (words.some(w=>w==='датчик'||w==='фильтр'||w==='розетка'||w==='деталь'))
+  if (words.some(w=>w==='датчик'||w==='фильтр'||w==='розетка'||w==='деталь'||w.startsWith('перекидк')))
     return clarify('part','Как называется деталь? Если не знаете, укажите, где она стоит, или напишите маркировку.');
   return {kind:'unrecognized'};
 }

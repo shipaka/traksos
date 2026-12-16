@@ -1,7 +1,9 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
+import { shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
+import type { PartVehicleContext } from './trakbotParts.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
@@ -147,7 +149,7 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
-export function Shop() {
+export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:PartVehicleContext|undefined,key:string)=>ReactNode}={}) {
   const params = partsContext();
   const contextBookingId = params.get('bookingId');
   const contextTrailerId = contextBookingId ? null : params.get('trailerId');
@@ -187,8 +189,20 @@ export function Shop() {
   const rawArticle = params.get('article') ?? '';
   const article = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{1,39}$/.test(rawArticle) ? rawArticle : '';
   const example = params.get('example') === '1' && !!article;
+  // The contextual read above is keyed to the current account and route.
+  // Never reuse a VIN, plate, booking identifier or supplier field in chat.
+  const textPart=(x:unknown)=>typeof x==='string'&&!shopSearchContainsVin(x)?x.trim().slice(0,60):'';
+  const garagePartVehicle:PartVehicleContext|undefined=!contextTrailerId&&!contextBookingId&&vehicle&&contextVehicleId&&
+    textPart(vehicle.brand)&&textPart(vehicle.model)?{
+      make:textPart(vehicle.brand),model:textPart(vehicle.model),
+      year:/^\d{4}$/.test(String(vehicle.year??''))?String(vehicle.year):'',
+    }:undefined;
+  const assistant=!params.has('article')&&renderPartsAssistant?.(
+    garagePartVehicle,JSON.stringify([contextVehicleId,contextTrailerId,contextBookingId,garagePartVehicle]));
   const [term, setTerm] = useState(article);
   const [debouncedTerm, setDebouncedTerm] = useState(article);
+  const vinTyped=shopSearchContainsVin(term);
+  const safeSearch=!vinTyped&&!shopSearchContainsVin(debouncedTerm);
   useEffect(() => { setTerm(article);setDebouncedTerm(article);setPage(0); }, [article]);
   const [page, setPage] = useState(0);
   const [offlineVersion, setOfflineVersion] = useState(0);
@@ -198,19 +212,19 @@ export function Shop() {
     const t = setTimeout(() => { setDebouncedTerm(term); setPage(0); }, 280);
     return () => clearTimeout(t);
   }, [term]);
-  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example
+  const search = useShopPrivateLoad<any>(() => c.data?.enabled && !example && safeSearch
     ? get(`/api/shop/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}&page=${page}`)
     : Promise.resolve({ items: [], total: 0, page: 0, limit: 24 }),
-    [c.data?.enabled, cat, debouncedTerm, page, example], (e) => e.type === 'shop');
-  const local = useLoad(() => searchOfflineParts(debouncedTerm, cat), [debouncedTerm, cat, offlineVersion]);
-  const localRefs = useLoad(() => searchOfflineReferences(debouncedTerm, cat), [debouncedTerm, cat, offlineVersion]);
+    [c.data?.enabled, cat, debouncedTerm, page, example,safeSearch], (e) => e.type === 'shop');
+  const local = useLoad(() => safeSearch?searchOfflineParts(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
+  const localRefs = useLoad(() => safeSearch?searchOfflineReferences(debouncedTerm, cat):Promise.resolve([]), [debouncedTerm, cat, offlineVersion,safeSearch]);
   // A separate small result set for reviewed reference entries without live pricing.
   // Do not fetch it before a search/category selection or while the shop is closed.
   const references = useShopPrivateLoad<any>(() =>
-    c.data?.enabled && !example && (debouncedTerm.trim() || cat !== 'all')
+    c.data?.enabled && !example && safeSearch && (debouncedTerm.trim() || cat !== 'all')
       ? get(`/api/shop/catalog/search?q=${encodeURIComponent(debouncedTerm)}&category=${encodeURIComponent(cat)}`)
       : Promise.resolve({ enabled: false, items: [], total: 0 }),
-    [c.data?.enabled, debouncedTerm, cat, example]);
+    [c.data?.enabled, debouncedTerm, cat, example,safeSearch]);
   if(example) return <main className="track-shop-home"><section className="card hi" aria-label="Учебный переход в магазин"><h1>Проверка поиска по артикулу</h1><p>Учебный артикул: <code>{article}</code></p><p>Это пример. Наличие и цена не запрашиваются.</p><a className="btn ghost small" href="#/techbase/master">Назад в ТехБазу</a></section></main>;
   const d = c.data;
   if (!d) return <main><Loading error={c.error} />
@@ -227,6 +241,7 @@ export function Shop() {
         <a className="linkrow" href={historyHref}><span><b>История покупок</b><small>{hasGarageContext ? contextTrailerId ? 'Покупки по этому прицепу' : 'Покупки по этой машине' : 'Просмотреть предыдущие заказы'}</small></span><span aria-hidden="true">›</span></a>
       </section>
       {contextualBanner}
+      {assistant}
     </main>
   );
   const kits = d.products.filter((p: any) => p.isKit);
@@ -236,6 +251,7 @@ export function Shop() {
     <main className="track-shop-home">
       <div className="track-shop-hero"><span className="track-shop-eyebrow">TRAKSOS · ЗАПЧАСТИ ДЛЯ ГРУЗОВИКОВ</span><h1>Найдём нужную деталь</h1><p>Удобный поиск по названию и артикулу, наличие, аналоги и история покупок.</p><span className="track-shop-gear" aria-hidden="true"/></div>
       {contextualBanner}
+      {!contextVehicleId&&!contextTrailerId&&!contextBookingId&&<a className="note" href="#/garage">Выбрать машину в гараже</a>}
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div><h1>Магазин</h1><div className="sub">{d.note}</div></div>
         <button className="bell" aria-label={`Корзина, товаров: ${count}`} onClick={() => go('shop/cart' + contextSuffix)} style={{ position: 'relative' }}>
@@ -244,7 +260,9 @@ export function Shop() {
       </div>
       <input className="field" type="search" aria-label="Поиск запчастей по названию или артикулу"
         placeholder="Название, артикул или производитель" value={term} onChange={(e) => setTerm(e.target.value)} />
-      <span className="note">Поиск по названию и номеру детали. Можно выбрать категорию, не вводя артикул.</span>
+      {vinTyped?<p className="note" role="status">Для поиска по машине <a href="#/garage">выберите её в гараже</a>. VIN не отправляется как название детали.</p>:
+      <span className="note">Ищите по названию и номеру детали. Например, «перекидка». Можно выбрать категорию без артикула.</span>}
+      {assistant}
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
