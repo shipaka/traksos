@@ -35,9 +35,13 @@ export function destinationActions(point: DestinationPoint) {
 /** Distinct address search and route. The user must verify a geocoded address
  * in the external map; an address is not an authoritative destination pin. */
 export function addressMapLinks(address:string|null|undefined) {
-  const value=address?.trim();
+  // API data can violate the declared type. A malformed address must not
+  // break the order card or silently navigate to a different address.
+  if(typeof address!=='string')return null;
+  const value=address.trim();
   if(!value)return null;
-  const encoded=encodeURIComponent(value);
+  let encoded:string;
+  try{encoded=encodeURIComponent(value);}catch{return null;}
   return {address:value,searchUrl:'https://yandex.ru/maps/?text='+encoded,routeUrl:'https://yandex.ru/maps/?rtext=~'+encoded+'&rtt=auto'};
 }
 export function externalNavigationProps(nativeApp:boolean):{target?:string;rel?:string} {
