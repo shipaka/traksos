@@ -673,6 +673,8 @@ export class ServiceCenters {
       throw bad('bad_day','Выберите действительную дату записи');
     if (p.day < msk(this.now())) throw bad('past', 'Выберите сегодня или позже');
     if ((c.closed_days ?? []).some((d: any) => msk(new Date(d)) === p.day)) throw bad('closed', 'В этот день сервис не работает');
+    const requestedTime=p.time?.trim()||null;
+    if(requestedTime!==null&&!validBookingClock(requestedTime))throw bad('bad_time','Укажите время в формате ЧЧ:ММ (00:00–23:59) или оставьте поле пустым');
     const clientId = user.owner_id ?? user.id;
     if (user.owner_id) {
       const f = (await this.db.one<any>('select fleet from users where id=$1', [user.owner_id]))?.fleet;
@@ -788,7 +790,7 @@ export class ServiceCenters {
        select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
          (select jsonb_build_object('brand',brand,'model',model,'year',year,'plate',plate) from trailer_choice)
        where $14::uuid is null or exists(select 1 from trailer_choice) returning *`,
-      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, p.time?.trim() || null, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null]
+      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, requestedTime, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null]
     ).catch((e: any) => {
       if(e?.code==='23505' && e?.constraint==='service_booking_recommendation_once')
         throw conflict('continuation_exists','Эта рекомендация уже оформлена как запись на СТО');
@@ -799,7 +801,7 @@ export class ServiceCenters {
     if(!b)throw forbidden('Прицеп недоступен или сцепка изменилась');
     const noticeVehicle=b.trailer_snapshot??vehicle;
     await this.notifier.notify([c.owner_id], { type: 'booking', bookingId: b.id, status: 'new' },
-      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${p.time ? `, к ${p.time}` : ''}`, data: { bookingId: b.id } });
+      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${requestedTime ? `, к ${requestedTime}` : ''}`, data: { bookingId: b.id } });
     return this.booking(user, b.id);
   }
 
