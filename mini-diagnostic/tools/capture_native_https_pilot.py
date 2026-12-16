@@ -15,19 +15,16 @@ def owns_visible_home(root):
     return any(n.get("package")==PACKAGE and point(n) and
                "Войти" in (n.get("text"),n.get("content-desc")) for n in root.iter("node"))
 
-def app_has_focus():
-    raw=adb("shell","dumpsys","window","windows",timeout=10).decode(errors="replace")
-    return any("mCurrentFocus" in line and PACKAGE+"/" in line for line in raw.splitlines())
-
 def await_fresh_home(timeout=80):
-    """No tap or swipe on a launcher, a null root, or another application."""
+    """No login input until a fresh hierarchy owns the visible Mini button."""
     deadline=time.monotonic()+timeout
     while time.monotonic()<deadline:
         try:
-            if app_has_focus():
-                root,_=hierarchy()
-                if owns_visible_home(root):
-                    return
+            root,_=hierarchy()
+            # Some Android 35 builds omit focus fields from dumpsys window
+            # even for a visible activity. The fresh UI tree is the gate.
+            if owns_visible_home(root):
+                return
         except (subprocess.SubprocessError,ET.ParseError):
             pass
         time.sleep(1)
@@ -50,14 +47,17 @@ def startup(evidence):
     # This point is before the account key is typed. Export only a bounded crash
     # buffer and the focused component, never host files or subscription values.
     lines=["Launch errors: "+", ".join(errors)]
-    for cmd in (("shell","dumpsys","window","windows"),("logcat","-b","crash","-d","-t","70")):
+    for cmd in (("shell","dumpsys","activity","activities"),
+                ("shell","dumpsys","window","displays"),
+                ("logcat","-b","crash","-d","-t","70")):
         try:
             text=adb(*cmd,timeout=10).decode(errors="replace")
             if cmd[0]=="shell":
-                text="\n".join(line for line in text.splitlines() if "mCurrentFocus" in line or "mFocusedApp" in line)
-            lines.append(text[-12000:])
+                fields=("mCurrentFocus", "mFocusedApp", "topResumedActivity", "mResumedActivity")
+                text="\n".join(line.strip() for line in text.splitlines() if any(field in line for field in fields))
+            lines.append(" ".join(cmd)+": "+(text[-12000:] or "(no matching fields)"))
         except subprocess.SubprocessError:
-            lines.append("Unavailable emulator diagnostic")
+            lines.append("Unavailable emulator diagnostic: "+" ".join(cmd))
     (evidence/"startup-diagnostics.txt").write_text("\n".join(lines))
     raw=adb("exec-out","screencap","-p",timeout=10)
     if raw.startswith(b"\x89PNG\r\n\x1a\n"):
