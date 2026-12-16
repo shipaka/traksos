@@ -331,26 +331,35 @@ export class ShopService {
     const rows = await this.db.query<any>(
       `select p.*, a.source from shop_product_analogs a
        join shop_products p on p.id=case when a.product_id=$1 then a.analog_id else a.product_id end
+       join shop_products original on original.id=$1
        where (a.product_id=$1 or a.analog_id=$1) and a.verified=true and p.active=true
+         and p.category=original.category and p.is_kit=original.is_kit
        order by p.price, p.name limit 30`, [id]);
     return { enabled: true, items: rows.map((p: any) => ({ ...view(p), analogSource: p.source ?? null })),
       compatibilityConfirmed: false };
   }
 
   async linkAnalog(actor: AuthUser, productId: string, analogId: string, source: string, verified = false) {
-    if (productId === analogId) throw bad('same_part', 'Одна и та же деталь не является аналогом самой себя');
-    const parts = await this.db.query<{ id: string }>(
-      'select id from shop_products where id=any($1::uuid[])', [[productId, analogId]]);
-    if (parts.length !== 2) throw notFound('Одна из деталей не найдена');
-    const [first, second] = [productId, analogId].sort();
-    await this.db.query(
-      `insert into shop_product_analogs(product_id, analog_id, source, verified)
-       values ($1,$2,$3,$4)
-       on conflict (product_id, analog_id) do update set source=excluded.source, verified=excluded.verified`,
-      [first, second, source.trim(), verified]);
-    await this.db.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)',
-      [actor.id, 'shop.analog_link', first, { second, source, verified }]);
-    return { ok: true };
+    const [first, second] = [productId.toLowerCase(), analogId.toLowerCase()].sort();
+    if (first === second) throw bad('same_part', 'Одна и та же деталь не является аналогом самой себя');
+    const note=source.trim();
+    if(note.length<3)throw bad('missing_provenance','Укажите источник проверки аналога');
+    return this.db.tx(async q=>{
+      // Lock in deterministic order, serialize with product category edits.
+      const parts=await q.query<{id:string;category:string;is_kit:boolean}>(
+        'select id,category,is_kit from shop_products where id=any($1::uuid[]) order by id for update',[[first,second]]);
+      if(parts.length!==2)throw notFound('Одна из деталей не найдена');
+      if(verified&&(parts[0].category!==parts[1].category||parts[0].is_kit!==parts[1].is_kit))
+        throw bad('analog_type_mismatch','Нельзя подтвердить аналог между разными категориями или набором и отдельной деталью');
+      await q.query(
+        `insert into shop_product_analogs(product_id, analog_id, source, verified)
+         values ($1,$2,$3,$4)
+         on conflict (product_id, analog_id) do update set source=excluded.source, verified=excluded.verified`,
+        [first, second, note, verified]);
+      await q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)',
+        [actor.id, 'shop.analog_link', first, { second, source:note, verified }]);
+      return {ok:true};
+    });
   }
 
   /** Vehicle binding is optional, but always checked against the buyer's fleet. */
