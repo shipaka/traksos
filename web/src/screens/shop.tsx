@@ -1,6 +1,6 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
 import { useEffect, useRef, useState } from 'react';
-import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '../api.ts';
+import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
@@ -1032,11 +1032,11 @@ function AdminTechnicalSpecs({productId,identityDirty}:{productId:string;identit
   try{payload=serializeTechnicalDraft(draft,clear);}catch(e){setError(e instanceof Error?e.message:'Проверьте характеристики');return;}
   if(clear&&!confirm('Отозвать все опубликованные характеристики до повторной проверки?'))return;
   lock.current=true;
-  const token=getToken();
+  const token=getToken(),epoch=getSessionEpoch();
   setError('');setMessage('');
   try{
    const response=await run(()=>put<{item:TechnicalRecord|null}>(path,{expectedRevision:revision,...payload}),null);
-   if(!mounted.current||getToken()!==token)return;
+   if(!mounted.current||getToken()!==token||getSessionEpoch()!==epoch)return;
    if(!response?.item?.revision){setError('Сохранение не подтверждено. Обновите сведения с сервера перед повторной записью.');data.reload();return;}
    setDraft(null);setRevision(null);setMessage(clear?'Характеристики отозваны':'Характеристики записаны. Связанные аналоги требуют повторной проверки.');data.reload();
   }finally{lock.current=false;}
