@@ -133,6 +133,9 @@ try{
     else await back.click();
     await dialog.waitFor({state:'hidden'});
     if(guide&&w===390){
+     // A native dialog can be hidden before React has restored its inline SVG.
+     await sketch.waitFor({state:'visible'});
+     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить памятку');
      await trigger.press('Enter');
      await dialog.waitFor();
      const bridge=()=>window.dispatchEvent(new CustomEvent('traksos-native-back',{cancelable:true}));
