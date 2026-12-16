@@ -96,12 +96,15 @@ class NativePilotEvidence(unittest.TestCase):
              patch.object(pilot,"save",side_effect=lambda d,name,label:calls.append((name,label))), \
              patch.object(pilot,"hierarchy",return_value=(reader_tree(),b"")), \
              patch.object(pilot,"reader_figure_region",return_value=((15,80,40,400),(0,0,50,450))), \
-             patch.object(pilot,"vector_pixels",return_value=(100,50)),patch.object(pilot,"adb"):
-            pilot.save_loaded(Path(work),"master-A5")
-            self.assertTrue((Path(work)/"master-A5-pixels.json").is_file())
+             patch.object(pilot,"vector_pixels",return_value=(300,200)),patch.object(pilot,"adb",return_value=b"same PNG") as adb:
+            d=Path(work)
+            pilot.save_loaded(d,"master-A5")
+            self.assertTrue((d/"master-A5-pixels.json").is_file())
+            self.assertEqual((d/"master-A5.png").read_bytes(),b"same PNG")
         self.assertEqual(calls,[
             ("reveal","Версия r1"),("master-A5-version","Версия r1"),
-            ("reveal",pilot.FIGURE),("master-A5",pilot.FIGURE)])
+            ("reveal",pilot.FIGURE)])
+        adb.assert_called_once_with("exec-out","screencap","-p",timeout=10)
 
     def test_reader_region_requires_native_text_not_only_web_description(self):
         t=reader_tree()
@@ -111,20 +114,55 @@ class NativePilotEvidence(unittest.TestCase):
         child=list(viewport)[0];child.set("text",pilot.FIGURE)
         self.assertEqual(pilot.reader_figure_region(t),((34,1062,976,1730),(10,120,1000,2200)))
 
+    def test_airplane_mode_requires_disabled_server_action_and_restores_network(self):
+        for enabled in ("false","true"):
+            t=ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" enabled="{enabled}" bounds="[20,30][80,90]"/></hierarchy>')
+            with self.subTest(enabled=enabled), patch.object(pilot,"adb") as adb, \
+                 patch.object(pilot,"reveal_reader"),patch.object(pilot,"save") as save, \
+                 patch.object(pilot,"locate",return_value=(50,60)),patch.object(pilot,"hierarchy",return_value=(t,b"")):
+                if enabled=="true":
+                    with self.assertRaises(RuntimeError):
+                        pilot.prove_offline(Path("."))
+                else:
+                    pilot.prove_offline(Path("."))
+                self.assertEqual(adb.call_args_list[0].args[-1],"enable")
+                self.assertEqual(adb.call_args_list[-1].args[-1],"disable")
+                self.assertIn(pilot.FIGURE,save.call_args.kwargs["forbidden"])
+
     def test_pixels_require_two_exact_colours_below_the_heading(self):
-        import struct
+        import struct,zlib
         width,height=30,30
-        def pixel(x,y):
-            if y<10:return pilot.GEAR_VECTOR[0]+b"\xff"
-            if y<21:return pilot.GEAR_VECTOR[1]+b"\xff"
-            return b"\x10\x1d\x2e\xff"
-        payload=b"".join(pixel(x,y) for y in range(height) for x in range(width))
-        for header in [struct.pack("<III",width,height,1),struct.pack("<IIII",width,height,1,0)]:
-            self.assertEqual(pilot.vector_pixels(header+payload,(0,0,30,30),pilot.GEAR_VECTOR),(40,30))
-            self.assertEqual(pilot.vector_pixels(header+payload,(0,10,30,30),pilot.GEAR_VECTOR),(0,40))
-            self.assertEqual(pilot.vector_pixels(header+payload,(0,0,30,30),pilot.DOOR_VECTOR),(0,0))
+        def chunk(name,payload):
+            crc=zlib.crc32(payload,zlib.crc32(name))
+            return struct.pack(">I",len(payload))+name+payload+struct.pack(">I",crc)
+        def screenshot(channels):
+            raw=bytearray()
+            old=b"\0"*(width*channels)
+            for y in range(height):
+                colour=pilot.GEAR_VECTOR[0] if y<10 else pilot.GEAR_VECTOR[1] if y<21 else b"\x10\x1d\x2e"
+                rgba=colour+(b"\xff" if channels==4 else b"")
+                row=rgba*width
+                mode=y%5
+                raw.append(mode)
+                for i,v in enumerate(row):
+                    a=row[i-channels] if i>=channels else 0
+                    c=old[i-channels] if i>=channels else 0
+                    base=(0,a,old[i],(a+old[i])//2,pilot.paeth(a,old[i],c))[mode]
+                    raw.append((v-base)&255)
+                old=row
+            hdr=struct.pack(">IIBBBBB",width,height,8,2 if channels==3 else 6,0,0,0)
+            return pilot.PNG+chunk(b"IHDR",hdr)+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
+        for channels in (3,4):
+            png=screenshot(channels)
+            self.assertEqual(pilot.vector_pixels(png,(0,0,30,30),pilot.GEAR_VECTOR),(300,330))
+            self.assertEqual(pilot.vector_pixels(png,(0,10,30,30),pilot.GEAR_VECTOR),(0,330))
+            self.assertEqual(pilot.vector_pixels(png,(0,0,30,30),pilot.DOOR_VECTOR),(0,0))
             with self.assertRaises(ValueError):
-                pilot.vector_pixels(header+payload,(0,0,31,30),pilot.GEAR_VECTOR)
+                pilot.vector_pixels(png,(0,0,31,30),pilot.GEAR_VECTOR)
+            with self.assertRaises(ValueError):
+                pilot.vector_pixels(png[:-5],(0,0,30,30),pilot.GEAR_VECTOR)
+            with self.assertRaises(ValueError):
+                pilot.vector_pixels(png[:44]+bytes([png[44]^1])+png[45:],(0,0,30,30),pilot.GEAR_VECTOR)
 
 if __name__=="__main__":
     unittest.main()

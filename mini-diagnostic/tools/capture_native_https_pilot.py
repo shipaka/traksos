@@ -5,6 +5,7 @@ import re
 import subprocess
 import struct
 import time
+import zlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from capture_android_ui import adb, back, bounds, hierarchy, narrow_tile_action, point, save, wait_for
@@ -116,26 +117,85 @@ def save_failure(root,evidence):
 GEAR_VECTOR=(bytes.fromhex("20354b"),bytes.fromhex("83b9d1"))
 DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
 
-def vector_pixels(raw,region,palette):
-    """Count sampled colours in ADB's raw RGBA/RGBX framebuffer."""
-    if len(raw)<12:
-        raise ValueError("Invalid framebuffer header")
-    width,height,fmt=struct.unpack_from("<III",raw)
-    if fmt not in (1,2) or not (1<=width<=4096 and 1<=height<=4096):
-        raise ValueError("Unsupported screenshot pixel format")
-    offset=len(raw)-width*height*4
-    if offset not in (12,16):
-        raise ValueError("Unexpected screenshot byte count")
+PNG=b"\x89PNG\r\n\x1a\n"
+OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
+
+def paeth(a,b,c):
+    p=a+b-c
+    da,db,dc=abs(p-a),abs(p-b),abs(p-c)
+    return a if da<=db and da<=dc else b if db<=dc else c
+
+def vector_pixels(png,region,palette):
+    """Sample exact RGB values in the saved Android screenshot, not a second capture."""
+    if not png.startswith(PNG):
+        raise ValueError("Invalid Android PNG signature")
+    pos=8
+    width=height=channels=0
+    data=[]
+    done=False
+    while pos+12<=len(png):
+        size,kind=struct.unpack_from(">I4s",png,pos)
+        stop=pos+8+size
+        if stop+4>len(png):
+            raise ValueError("Truncated Android PNG chunk")
+        payload=png[pos+8:stop]
+        if zlib.crc32(payload,zlib.crc32(kind))!=struct.unpack_from(">I",png,stop)[0]:
+            raise ValueError("Corrupt Android PNG chunk")
+        if kind==b"IHDR":
+            if pos!=8 or size!=13:
+                raise ValueError("Invalid Android PNG header")
+            width,height,depth,colour,method,filtering,interlace=struct.unpack(">IIBBBBB",payload)
+            if depth!=8 or colour not in (2,6) or any((method,filtering,interlace)) or not (1<=width<=4096 and 1<=height<=4096):
+                raise ValueError("Unsupported Android PNG format")
+            channels=3 if colour==2 else 4
+        elif kind==b"IDAT" and channels:
+            data.append(payload)
+        elif kind==b"IEND" and size==0:
+            done=True
+            break
+        pos=stop+4
+    if not done or not data:
+        raise ValueError("Incomplete Android PNG")
     x1,y1,x2,y2=region
-    if not (0<=x1<x2<=width and 0<=y1<y2<=height):
+    if not(0<=x1<x2<=width and 0<=y1<y2<=height):
         raise ValueError("Invalid vector evidence region")
+    stride=width*channels
+    expected=(stride+1)*height
+    decoder=zlib.decompressobj()
+    try:
+        raw=decoder.decompress(b"".join(data),expected+1)
+    except zlib.error as exc:
+        raise ValueError("Invalid Android PNG compression") from exc
+    if len(raw)!=expected or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+        raise ValueError("Unexpected Android PNG pixel count")
+    prior=bytearray(stride)
     hits=dict.fromkeys(palette,0)
-    for y in range(y1,y2,3):
-        for x in range(x1,x2,3):
-            off=offset+4*(y*width+x)
-            rgb=raw[off:off+3]
-            if rgb in hits:
-                hits[rgb]+=1
+    for y in range(y2):
+        start=y*(stride+1)
+        mode=raw[start]
+        row=bytearray(raw[start+1:start+1+stride])
+        if mode==1:
+            for i in range(channels,stride):
+                row[i]=(row[i]+row[i-channels])&255
+        elif mode==2:
+            row=bytearray((a+b)&255 for a,b in zip(row,prior))
+        elif mode==3:
+            for i in range(stride):
+                row[i]=(row[i]+(((row[i-channels] if i>=channels else 0)+prior[i])//2))&255
+        elif mode==4:
+            for i in range(stride):
+                left=row[i-channels] if i>=channels else 0
+                above_left=prior[i-channels] if i>=channels else 0
+                row[i]=(row[i]+paeth(left,prior[i],above_left))&255
+        elif mode!=0:
+            raise ValueError("Unsupported Android PNG row filter")
+        if y>=y1:
+            for x in range(x1,x2):
+                off=x*channels
+                rgb=bytes(row[off:off+3])
+                if rgb in hits and (channels==3 or row[off+3]==255):
+                    hits[rgb]+=1
+        prior=row
     return tuple(hits[colour] for colour in palette)
 
 def reader_figure_region(tree):
@@ -161,16 +221,25 @@ def save_loaded(evidence,name,palette=GEAR_VECTOR):
     reveal_reader(FIGURE)
     last=()
     for attempt in range(7):
-        tree,_=hierarchy()
+        tree,xml=hierarchy()
         observed=reader_figure_region(tree)
         if observed:
             region,view=observed
             if region[3]-region[1]>=220:
-                last=vector_pixels(adb("exec-out","screencap",timeout=10),region,palette)
-                if min(last)>=12:
-                    save(evidence,name,FIGURE)
-                    (evidence/(name+"-pixels.json")).write_text(json.dumps({"region":region,"counts":last}))
-                    return
+                png=adb("exec-out","screencap","-p",timeout=10)
+                try:
+                    last=vector_pixels(png,region,palette)
+                except ValueError as exc:
+                    last=(str(exc),)
+                else:
+                    if min(last)>=108:
+                        if KEY_LIKE.search(xml) or any(n.get("password")=="true" or
+                            "inputmethod" in n.get("package","").lower() for n in tree.iter("node")):
+                            raise RuntimeError("Unsafe screenshot evidence context")
+                        (evidence/(name+".png")).write_bytes(png)
+                        (evidence/(name+".xml")).write_bytes(xml)
+                        (evidence/(name+"-pixels.json")).write_text(json.dumps({"region":region,"counts":last}))
+                        return
             elif attempt<6:
                 left,top,right,bottom=view
                 # A shallow swipe inside the parent view, not on the vector.
@@ -252,6 +321,22 @@ def reader():
         tap(label)
     wait_for(READER)
 
+def prove_offline(evidence):
+    # This pilot requires a single disposable emulator before any command.
+    # Airplane mode must invalidate an already rendered online card.
+    adb("shell","cmd","connectivity","airplane-mode","enable")
+    try:
+        reveal_reader(OFFLINE)
+        save(evidence,"master-offline",OFFLINE,
+             forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики"))
+        pos=locate("Загрузить из ТехБазы")
+        tree,_=hierarchy()
+        if not any(n.get("package")==PACKAGE and point(n)==pos and n.get("enabled")=="false"
+                   for n in tree.iter("node")):
+            raise RuntimeError("Server material action must be disabled offline")
+    finally:
+        adb("shell","cmd","connectivity","airplane-mode","disable")
+
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
     if len(devices)!=1 or len(devices[0])<2 or devices[0][1]!="device" or not devices[0][0].startswith("emulator-"):
@@ -282,6 +367,9 @@ def main():
         tap("Загрузить из ТехБазы")
         wait_for("Для выбранного запроса подробная карточка недоступна")
         save(evidence,"master-fault-wrong-ecu","Для выбранного запроса подробная карточка недоступна",forbidden=("Иллюстрация из ТехБазы",))
+        tap("A5 · управление КПП")
+        reveal_reader(FIGURE)
+        prove_offline(evidence)
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
         reader()
