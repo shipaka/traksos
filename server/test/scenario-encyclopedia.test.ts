@@ -549,3 +549,20 @@ test('STO verification notice training stays in the service cabinet and never gu
     });
   }
 });
+
+
+test('STO specialty training separates refrigeration and truck wash and teaches confirmed scope',()=>{
+  for(const role of ['owner','driver','service'] as const){
+    const item=allowedScenario(role,'sto-refrigeration-truck-wash');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.equal(item.link,'/help');
+    const correct=item.steps.map(s=>s.choices.find(c=>c.recommended)?.feedback??'').join(' ');
+    assert.match(correct,/холодильных установок/);
+    assert.match(correct,/Марку установки знать необязательно/);
+    assert.match(correct,/Мойка не означает ремонт двигателя/);
+    assert.match(correct,/отклоняется сервером/);
+  }
+  for(const role of ['master','tow','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'sto-refrigeration-truck-wash'),null);
+});

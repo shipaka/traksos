@@ -130,7 +130,17 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       const r=await api<{items:Report[],next:Cursor|null}>('GET','/api/me/mini-reports?'+params);
       if(!r||!Array.isArray(r.items)||!r.items.every(x=>x&&typeof x.id==='string'&&x.payload&&Array.isArray(x.payload.details)&&x.payload.details.every(d=>typeof d==='string'))||!(r.next===null||(r.next&&typeof r.next.beforeAt==='string'&&typeof r.next.beforeId==='string')))throw new Error('Invalid private report page');
       if(alive.current&&n===historySeq.current&&filter===filterRef.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setHistoryLoaded(true);setLastPage(!!cursor&&!r.next);}
-    }catch(error){if(alive.current&&n===historySeq.current&&filter===filterRef.current){setHistoryError('Не удалось загрузить историю диагностик');setFailedCursor(cursor??null);}throw error;}
+    }catch(error){
+      if(alive.current&&n===historySeq.current&&filter===filterRef.current){
+        const temporary=error instanceof ApiError&&error.status>=500&&error.status<600;
+        // An authorization, missing resource or malformed response must not
+        // keep private report details from the previous successful read.
+        if(!temporary){setRows([]);setNext(null);setHistoryLoaded(false);setLastPage(false);}
+        setHistoryError('Не удалось загрузить историю диагностик');
+        setFailedCursor(temporary?cursor??null:null);
+      }
+      throw error;
+    }
     finally{if(alive.current&&n===historySeq.current)setHistoryBusy(false);}
   }
   const retryHistory=()=>{void load(failedCursor??undefined).catch(()=>{});};
