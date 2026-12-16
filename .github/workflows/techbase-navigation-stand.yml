@@ -31,6 +31,7 @@ on:
       - 'e2e/techbase-maz-5440s-brake-indicators-20261216.mjs'
       - 'e2e/techbase-maz-5440s-air-controls-20261216.mjs'
       - 'e2e/techbase-maz-5440s-cab-visibility-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-fifth-wheel-20261216.mjs'
       - 'server/src/domain/techbaseMaz5440SBrakeIndicators.ts'
       - 'web/src/screens/maz5440SBrakeIndicatorSketch.tsx'
       - 'server/src/domain/techbaseMaz5440SLowerCarrier.ts'
@@ -94,6 +95,7 @@ jobs:
           node --import tsx e2e/techbase-maz-5440s-brake-indicators-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-air-controls-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-cab-visibility-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-fifth-wheel-20261216.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
