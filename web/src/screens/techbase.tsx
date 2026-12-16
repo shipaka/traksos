@@ -9,6 +9,7 @@ import type {TechMaterialStructure} from './techMaterialStructure20261215.ts';
 import {hasExactTechMaterial,TechBaseNavigator,type TechReaderPosition} from './techBaseNavigator20261215.tsx';
 import {useTechBaseRecent} from './techBaseRecent.ts';
 import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
+import {TechBaseFolderTree} from './techBaseFolderTree.tsx';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -86,6 +87,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [preferResults,setPreferResults]=useState(!!returning?.listId);
   const [scopedTreeKey,setScopedTreeKey]=useState<string|null>(returning?.scopedKey??null);
   const [view,setView] = useState<'materials'|'codes'>('materials');
+  const [folderOpen,setFolderOpen]=useState(false);
   const codesEntry = useRef<HTMLDivElement>(null);
   const moveToCodes = useRef(false);
   const [codeScopeRequest, setCodeScopeRequest] = useState(0);
@@ -388,11 +390,18 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>
     </section>}
     <div hidden={view!=='materials'}>
-      {isMaster&&!manualScope&&hasExactTechMaterial(knownDocs,audience)&&<div className="row">
+      {!initialVehicleId&&!vehicleId&&<div className="row">
+        <button type="button" className={folderOpen?"btn ghost small":"btn small"} aria-expanded={folderOpen}
+          onClick={()=>setFolderOpen(x=>!x)}>{folderOpen?'Свернуть структуру техники':'Структура техники'}</button>
+      </div>}
+      {folderOpen&&!initialVehicleId&&!vehicleId&&<TechBaseFolderTree key={transferSession+':'+audience}
+        audience={audience} session={transferSession} documents={payload?.documents??[]}
+        onCodes={v=>{updateCodeScope(v);moveToCodes.current=true;setCodeScopeRequest(n=>n+1);setView('codes')}}/>}
+      {!folderOpen&&isMaster&&!manualScope&&hasExactTechMaterial(knownDocs,audience)&&<div className="row">
         <button type="button" className="btn ghost small" aria-pressed={showTree}
           onClick={()=>setPreferResults(!preferResults)}>{showTree?'Показать список результатов':'Открыть каталог по разделам'}</button>
       </div>}
-      {showTree&&<TechBaseNavigator key={transferSession} entries={knownDocs} audience={audience}
+      {!folderOpen&&showTree&&<TechBaseNavigator key={transferSession} entries={knownDocs} audience={audience}
         returnPosition={takeReaderPosition(null)} onOpenFullPage={pos=>rememberCatalogReader(pos,null)}/>}
     <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
       {!isMaster && !unverifiedVehicle && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
@@ -479,13 +488,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
-      {canBrowseScoped&&<button type="button" className="btn ghost small" aria-pressed={showScopedTree}
+      {!folderOpen&&canBrowseScoped&&<button type="button" className="btn ghost small" aria-pressed={showScopedTree}
         onClick={()=>setScopedTreeKey(showScopedTree?null:scopeKey)}>{showScopedTree?'Показать список результатов':'Открыть отфильтрованный каталог по разделам'}</button>}
-      {showScopedTree&&<TechBaseNavigator key={scopeKey} entries={docs} audience={audience}
+      {!folderOpen&&showScopedTree&&<TechBaseNavigator key={scopeKey} entries={docs} audience={audience}
         year={selectedYear} startMake={canonicalMake} startModel={selectedModel}
         returnPosition={takeReaderPosition(scopeKey)} onOpenFullPage={pos=>rememberCatalogReader(pos,scopeKey)}/>}
       <div className="stack" ref={listLinks}>
-      {!showTree&&!showScopedTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
+      {!folderOpen&&!showTree&&!showScopedTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
