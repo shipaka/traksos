@@ -14,7 +14,7 @@ type Audience = 'driver' | 'master';
 type TechDoc = {
   id:string; title:string; audience:Audience; kind:'truck'|'trailer'|'component';
   vehicleMake:string|null; models:string[]; modelYearFrom?:number; modelYearTo?:number; componentMake:string|null;
-  system:string; type:string; language:string; source:string; url?:string;
+  system:string; type:string; language:string; source:string; url?:string; catalogOnly?:true;
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
   relatedTruckMakes?:readonly string[];
@@ -35,12 +35,6 @@ const MAKE_ALIASES:Record<string,string> = {
   ивеко:'iveco',камаз:'kamaz',маз:'maz',ford:'fordtrucks',форд:'fordtrucks',фордтракс:'fordtrucks',фордтрак:'fordtrucks',
 };
 const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
-function sourceAction(d:TechDoc) {
-  if(/копи/i.test(d.source))return 'Открыть стороннюю копию';
-  if(/вторич/i.test(d.source))return 'Открыть сторонний справочник';
-  if(d.access==='portal')return 'Открыть портал (возможен вход)';
-  return 'Открыть источник';
-}
 const yearValue=(s:string)=>/^\d{4}$/.test(s)&&Number(s)>=1900&&Number(s)<=2100?Number(s):null;
 
 type AudienceFilters={kind:keyof typeof KIND_LABELS;make:string;model:string;year:string};
@@ -189,6 +183,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
             typeof designation.label!=='string'||!designation.label.trim()||designation.label.length>72||
             !Array.isArray(designation.keys)||designation.keys.length<1||designation.keys.length>8||
             designation.keys.some(key=>typeof key!=='string'||!/^([FRJ])[0-9]{1,3}$/.test(key))))return false;
+          if(d.catalogOnly===true)return d.url===undefined&&!d.illustratedRef&&!d.illustratedMaterial;
           if(d.url===undefined)return d.illustratedRef?.id===d.id&&!!techMaterialPath(audience,d.id,d.illustratedRef.version);
           if(typeof d.url!=='string')return false;
           try { const url=new URL(d.url); return url.protocol==='https:'||url.protocol==='http:'; }
@@ -254,6 +249,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     focusInView(field?.disabled?garageSelect.current:field);
   },[modelFocus]);
   const matchingScope = useMemo(() => (payload?.documents ?? []).filter(d => {
+    if(d.catalogOnly)return false;
     if (kind !== 'all' && d.kind !== kind) return false;
     if (documentType && d.type !== documentType) return false;
     // Never treat a component reference as validated for the selected truck.
@@ -267,7 +263,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
   const docs=matchingScope.filter(d=>!system||d.system===system);
-  const relatedComponents=isMaster?relatedTruckComponents(payload?.documents??[],{kind,make:selectedMake,documentType,system,query},makeKey):[];
+  const relatedComponents=isMaster?relatedTruckComponents((payload?.documents??[]).filter(d=>!d.catalogOnly),{kind,make:selectedMake,documentType,system,query},makeKey):[];
   const knownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
   const manualScope=!!(selectedMake||selectedModel||selectedYear||year||query||system||documentType||kind!=='all');
@@ -477,6 +473,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       {selectedYear&&unknownDocs.length>0&&<p className="note">По указанному году: {knownDocs.length} с указанным диапазоном · {unknownDocs.length} с неполным или неизвестным диапазоном. Применимость последних нужно проверить отдельно.</p>}
       {docs.length===0 && <div className="card stack">
         <p>{error?'В полученной части каталога подходящих материалов нет. Повторите загрузку, чтобы проверить полный список.':'Для выбранных условий пока нет подтверждённых материалов. Мы не показываем схемы другой машины как подходящие.'}</p>
+        {!selectedMake&&<button type="button" className="btn ghost small" onClick={()=>{moveToCodes.current=true;setView('codes');}}>Перейти к поиску кодов</button>}
         {system&&<button type="button" className="btn ghost small" onClick={e=>recoverMaterials('system',e)}>Снять фильтр системы</button>}
         <button type="button" className="btn ghost small" onClick={e=>recoverMaterials('all',e)}>Сбросить все фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
@@ -492,7 +489,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
-        <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.url?(d.language+' · '+(d.access==='portal'?'Портал':'Открытый источник')):d.source}</span></div>
+        <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.source}</span></div>
         <h3>{d.title}</h3>
         {d.catalogDesignation&&<p className="note">{d.catalogDesignation.block==='small'?'Малый блок':'Большой блок'} · {d.catalogDesignation.label}</p>}
         {unknownIds.has(d.id)&&<p className="note" data-year-applicability="unconfirmed"><strong>Применимость к {selectedYear} году не подтверждена.</strong> Сверьте маркировку и комплектацию.</p>}
@@ -504,7 +501,6 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
               href={techMaterialPath(audience,d.id,d.illustratedRef.version)!} data-list-material={d.id}
               onClick={e=>openListMaterial(e,d.id)}>Открыть иллюстрацию</a>
           : validIllustratedMaterial(d.illustratedMaterial)&&<TechMaterialFigure material={d.illustratedMaterial} />}
-        {d.url&&<div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>}
       </article>)}
         </div>
       </details>)}
@@ -536,6 +532,6 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           </button>
         </div>:<p role="status">Проверяем доступ к ТехБазе…</p>}
     </div>
-    <div className="techbase-footer-note">В этом разделе пока представлены справочные материалы и ссылки на источники, в том числе сторонние. TrakSOS не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
+    <div className="techbase-footer-note">Материалы открываются внутри ТехБазы. Если карточки для выбранного исполнения нет, попробуйте поиск по коду и уточните маркировку ЭБУ. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
   </main>;
 }

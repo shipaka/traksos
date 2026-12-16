@@ -1,3 +1,4 @@
+import {techBaseReaderDirectory} from './domain/techBaseReaderDirectory.ts';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -27,7 +28,7 @@ import { SANDBOX_ROLES, issueSandboxTicket, exchangeSandboxTicket, switchSandbox
 import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sandboxCompatibility.ts';
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
-import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from './domain/techbase.ts';
+import { techBaseAudience, techBaseIllustratedVersionForRoles } from './domain/techbase.ts';
 import { registerPublicTechBaseRoutes } from './http/publicTechBaseRoutes.ts';
 import { registerTechBaseDtcDiscussionRoutes } from './http/techBaseDtcDiscussionRoutes.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
@@ -273,7 +274,7 @@ export function createApp(d: Deps) {
       throw bad('audience', 'Неизвестный раздел ТехБазы');
     if (requested && !allowed.includes(requested as 'driver' | 'master'))
       throw forbidden();
-    return { audiences: allowed, documents: techBaseDirectoryForRoles(c.user.roles, requested ?? undefined) };
+    return { audiences: allowed, documents: techBaseReaderDirectory(c.user.roles, requested ?? undefined) };
   });
   r.get('/api/techbase/materials/:id/:version', true, (c: AuthedCtx) => {
     const audience=parse(z.enum(['driver','master']),c.query.get('audience'));

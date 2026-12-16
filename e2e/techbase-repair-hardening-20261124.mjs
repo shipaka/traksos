@@ -138,13 +138,8 @@ try{
   await page.getByRole('heading',{name:'Документ владельца A'}).waitFor();
   for (const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]) {
     await page.setViewportSize({width,height});
-    for (const [title,url] of [['Документ владельца A','https://example.org/manual'],['Другое руководство Scania','https://example.org/other-manual']]) {
-      const link=page.getByRole('link',{name:'Открыть источник: '+title,exact:true});
-      await link.waitFor();
-      ensure(await link.getAttribute('href')===url && await link.getAttribute('target')==='_blank' &&
-        (await link.getAttribute('rel')).split(/\s+/).includes('noopener'),'Wrong source link: '+title+' '+width);
-      ensure((await link.innerText()).trim()==='Открыть источник ↗','Changed visible source caption '+width);
-    }
+    ensure(await page.locator('.techbase-page a[href^="http"]').count()===0,'External source links must not be rendered '+width);
+    await page.getByRole('heading',{name:'Другое руководство Scania'}).waitFor();
   }
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
@@ -168,10 +163,10 @@ try{
   await page.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
   await page.getByRole('region',{name:'Поиск технических материалов'}).getByLabel('Год выпуска',{exact:true}).fill('2023');
   await page.getByRole('heading',{name:'Renault 2022+'}).waitFor();
-  await page.getByRole('link',{name:/Открыть сторонний справочник/}).waitFor();
+  ensure(await page.locator('.techbase-page a[href^="http"]').count()===0,'Secondary source must not open off-site');
   await page.getByRole('button',{name:'Отдельные агрегаты',exact:true}).click();
   await page.getByRole('heading',{name:'Carrier отдельно'}).waitFor();
-  await page.getByRole('link',{name:/Открыть стороннюю копию/}).waitFor();
+  ensure(await page.locator('.techbase-page a[href^="http"]').count()===0,'Manufacturer copy must not open off-site');
   await page.getByRole('button',{name:'Сбросить фильтры',exact:true}).click();
   await page.getByRole('option',{name:/А111АА/}).waitFor({state:'attached'});
   await page.getByRole('combobox',{name:'Машина из моего гаража'}).selectOption('vehicle-A');
