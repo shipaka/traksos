@@ -16,6 +16,10 @@ function movements(raw:unknown):Movements{
  const x=object(raw),m={} as Movements;
  for(const key of moneyKeys)m[key]=text(x[key],amount);
  m.entries=text(x.entries,count);m.otherEntries=text(x.otherEntries,count);
+ const entries=BigInt(m.entries),otherEntries=BigInt(m.otherEntries),zero=BigInt(0);
+ const sum=moneyKeys.filter(key=>key!=='net').reduce((total,key)=>total+BigInt(m[key]),zero);
+ if(sum!==BigInt(m.net)||otherEntries>entries||(otherEntries===zero&&BigInt(m.other)!==zero)
+    ||(entries===zero&&moneyKeys.some(key=>BigInt(m[key])!==zero)))throw Error('inconsistent movements');
  return m;
 }
 function scope(x:Record<string,unknown>,from:string|null,until:string|null){
@@ -39,11 +43,15 @@ export function decodeOrderPage(raw:unknown,query:string):OrderPage{
  if(!Array.isArray(x.groups)||x.groups.length>20)throw Error('invalid groups');
  const group=(raw:unknown,unallocated:boolean):Group=>{const g=object(raw);if(unallocated&&g.orderId!==null)throw Error('invalid unallocated');return {...movements(g),orderId:unallocated?null:text(g.orderId,uuid)};};
  const groups=x.groups.map(g=>group(g,false)),ids=groups.map(g=>g.orderId!.toLowerCase());
+ if(BigInt(totalOrderGroups)<BigInt(groups.length)||groups.some(g=>BigInt(g.entries)===BigInt(0)))throw Error('inconsistent groups');
  const after=p.get('afterOrderId')?.toLowerCase()??'';
  if(ids.some((id,i)=>id<=(i?ids[i-1]:after)))throw Error('invalid cursor order');
  const nextAfterOrderId=x.nextAfterOrderId===null?null:text(x.nextAfterOrderId,uuid);
  if(nextAfterOrderId!==null&&(groups.length!==20||nextAfterOrderId.toLowerCase()!==ids[ids.length-1]))throw Error('invalid next cursor');
- return {totalOrderGroups,unallocated:x.unallocated===null?null:group(x.unallocated,true),groups,nextAfterOrderId};
+ if(nextAfterOrderId!==null&&BigInt(totalOrderGroups)<=BigInt(groups.length))throw Error('inconsistent next cursor');
+ const unallocated=x.unallocated===null?null:group(x.unallocated,true);
+ if(unallocated&&BigInt(unallocated.entries)===BigInt(0))throw Error('empty unallocated group');
+ return {totalOrderGroups,unallocated,groups,nextAfterOrderId};
 }
 export function periodLabel(p:Pick<Report,'fromDate'|'untilDate'>){
  const start=Date.parse(p.fromDate+'T00:00:00Z'),end=Date.parse(p.untilDate+'T00:00:00Z');
