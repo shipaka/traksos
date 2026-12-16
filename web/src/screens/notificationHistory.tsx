@@ -3,17 +3,19 @@ import {get,post,fmtTime,onEvent,ApiError,getSessionEpoch} from '../api.ts';
 import {Back,go,Loading,useMe,useToast} from '../ui.tsx';
 import {flagNoticeReadFailure,markNoticeTarget,noticeReadFailureEvent,noticeReturnScope,readNoticeReturn,saveNoticeReturn} from './notificationHistoryReturn20261213.ts';
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
+import {fleetMaintenanceNoticeRoute} from './fleetMaintenanceNoticeRoute.ts';
 import {shopNoticeRoute} from './ledgerShopHistoryPresentation20261209.ts';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;claimId?:string;caseId?:string;handoffId?:string;shopOrderId?:string;courierDeliveryId?:string;vehicleId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 const exactId=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(x);
 const recordId=(x:unknown):x is string=>typeof x==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(x);
 const serviceBookingTitles=new Set(['Новый запрос в сервис','Клиент ответил','Клиент отменил запись',
   'Клиент подтвердил работы','Клиент не согласен с работами','Выплата отправлена']);
-function noticeDestination(n:Notice,roles:readonly string[]):{path?:string;courier?:true;unavailable?:string}{
+function noticeDestination(n:Notice,roles:readonly string[],ownerId?:string|null):{path?:string;courier?:true;unavailable?:string}{
   const d=n.data;
+  if(n.kind==='fleet_maintenance_due')return fleetMaintenanceNoticeRoute(d?.vehicleId,roles,ownerId);
   if(d?.caseId){
     if(exactId(d.caseId)&&(roles.includes('admin')||roles.includes('moderator')))return {path:'admin/case/'+d.caseId};
     return {unavailable:'Дело модерации недоступно в вашем кабинете.'};
@@ -175,7 +177,7 @@ function NotificationPage({before,pageNumber,scope,cursors,returning,returnKey,o
   };
   const open=async(n:Notice)=>{
     if(readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
-    const target=noticeDestination(n,me?.roles??[]);
+    const target=noticeDestination(n,me?.roles??[],me?.owner_id);
     setReadError('');setBulkResult('');
     if(target.unavailable){setReadError(target.unavailable);return;}
     readLock.current=true;

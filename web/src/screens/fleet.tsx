@@ -10,6 +10,7 @@ import { Login } from './login.tsx';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
 import { FleetMaintenanceDatesPanel, FleetMaintenanceReminderPanel } from './fleetMaintenancePanel.tsx';
 import { InsuranceReminderSettings } from './insuranceReminderSettings.tsx';
+import {fleetMaintenanceNoticeVehicle} from './fleetMaintenanceNoticeRoute.ts';
 import {fleetSettingsDirty} from './fleetGarageQa20261210.ts';
 
 const ALLOW: [string, string, string][] = [
@@ -40,10 +41,10 @@ function fleetReturn(scope:string):FleetReturn|null {
   const value=history.state?.fleetReturn;
   return value?.scope===scope&&typeof value.carId==='string'&&typeof value.entryId==='string'?value:null;
 }
-export function Fleet() {
+export function Fleet({focusVehicleId}:{focusVehicleId?:string}={}) {
   const {me}=useMe();
   const scope=(me?.id??'signed-out')+':'+getSessionEpoch();
-  return <ScopedFleet key={scope} scope={scope}/>;
+  return <ScopedFleet key={JSON.stringify([scope,focusVehicleId??null])} scope={scope} focusVehicleId={focusVehicleId}/>;
 }
 type FleetSnapshot = { data:any; error:string|null; checking:boolean; checkedAt:string|null };
 function useFleetOverview() {
@@ -83,7 +84,7 @@ function useFleetOverview() {
     :old);
   return {...snapshot,reload,setData,fresh};
 }
-function ScopedFleet({scope}:{scope:string}) {
+function ScopedFleet({scope,focusVehicleId}:{scope:string;focusVehicleId?:string}) {
   const f=useFleetOverview();
   const fleetHeading=useRef<HTMLHeadingElement>(null);
   const pendingHeading=useRef<HTMLHeadingElement>(null);
@@ -196,8 +197,20 @@ function ScopedFleet({scope}:{scope:string}) {
     finally{edoLock.current=false;setEdoBusy(false);}
   }
   const [qrFor, setQrFor] = useState<string | null>(null);
-  const [returnTo]=useState(()=>fleetReturn(scope));
+  const [returnTo]=useState(()=>focusVehicleId===undefined?fleetReturn(scope):null);
   const [expandedCar, setExpandedCar] = useState<string | null>(returnTo?.carId??null);
+  const noticeTarget=useRef(false);
+  const targetId=focusVehicleId===undefined?null:fleetMaintenanceNoticeVehicle(focusVehicleId,f.data?.cars);
+  const targetReady=!!targetId&&!f.checking&&!f.error&&f.fresh.current;
+  useLayoutEffect(()=>{
+    if(noticeTarget.current||!targetReady||!s||!targetId)return;
+    noticeTarget.current=true;
+    setExpandedCar(targetId);
+    const target=document.getElementById('fleet-notice-vehicle-'+targetId);
+    if(target&&document.activeElement===document.body){
+      target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'auto'});
+    }
+  },[targetReady,targetId,s]);
   const initialEdo=useRef(false);
   useEffect(() => {
     if(!f.data||busy)return;
@@ -297,8 +310,9 @@ function ScopedFleet({scope}:{scope:string}) {
     </section>}
     <section className="fleet-mobile-block">
       <div className="fleet-mobile-block-title"><h2>Моя техника</h2><a href="#/garage">В гараж ›</a></div>
+      {focusVehicleId!==undefined&&!f.checking&&!f.error&&!targetId&&<p className="note" role="status">Машина из уведомления недоступна в вашем автопарке. Проверьте текущий список техники.</p>}
       {!d.cars.length&&<p>Автомобилей пока нет. <a href="#/garage">Добавьте машину</a>.</p>}
-      {d.cars.map((c:any)=><article key={c.id} className="fleet-mobile-car">
+      {d.cars.map((c:any)=><article key={c.id} className="fleet-mobile-car" id={'fleet-notice-vehicle-'+c.id} tabIndex={-1}>
         <a className="fleet-mobile-car-link" href={`#/garage/${c.id}`}
            aria-label={`История и документы автомобиля ${[c.brand,c.model,c.plate||c.vin||c.year||c.id].filter(Boolean).join(' ')}`}>
           <div className="fleet-mobile-photo">

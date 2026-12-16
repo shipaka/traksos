@@ -632,7 +632,7 @@ function App() {
     case 'booking': screen = <BookingPage id={b} />; break;
     case 'platform-staff': screen = 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? <PlatformStaffPilot accountId={me.id}/> : <UnavailableRole label="Нет доступа к рабочему кабинету TrakSOS" />; break;
     case 'fleet-staff': screen = isCustomer && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true ? <FleetStaffPilot accountId={me.id} /> : <UnavailableRole label="Нет доступа к рабочему кабинету автопарка" />; break;
-    case 'fleet': screen = isCustomer && !me.owner_id && !me.roles.includes('driver') ? <Fleet /> : <main><div className="empty">Парком управляет владелец</div></main>; break;
+    case 'fleet': screen = isCustomer && !me.owner_id && !me.roles.includes('driver') ? <Fleet focusVehicleId={b} /> : <main><div className="empty">Парком управляет владелец</div></main>; break;
     case 'inspections': screen = (isInspection || isInsurer) ? (b ? <InsurerCabinet inspectionOnly /> : <ApprovedPcDesk role="inspection" fallback={<InsurerCabinet inspectionOnly />} />) : <main><div className="empty">Нет прав оператора техосмотра</div></main>; break;
     case 'courier': screen = !isCourier
       ? <main><div className="empty">Кабинет курьера доступен только назначенному курьеру.</div></main>
