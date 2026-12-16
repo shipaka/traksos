@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {api,ApiError} from '../api.ts';
-import {dateLabel,mskToday,maintenanceDueLabel,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview,revisionChanged} from './fleetMaintenancePresentation20261209.ts';
+import {dateLabel,mskToday,mskDayRefreshDelay,maintenanceDueLabel,maintenanceReceiptMatches,reminderReceiptMatches,reminderPreview,revisionChanged} from './fleetMaintenancePresentation20261209.ts';
 import {Field,useMe} from '../ui.tsx';
 import {decodeMaintenanceDates,decodeReminderDays,maintenanceDateEdit,maintenanceKinds,maintenanceDateMin,maintenanceDateMax,
   type MaintenanceDate,type MaintenanceKind} from './fleetMaintenanceView.ts';
@@ -107,14 +107,24 @@ function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
   // Only dirty input is retained across the protected re-read. No stale server
   // snapshot survives it, and nothing is automatically replayed.
   const [draft,setDraft]=useState<Partial<Record<MaintenanceKind,DateDraft>>>({});
-  const [,setLastVisibleDay]=useState(()=>mskToday());
-  const today=mskToday();
+  const [today,setLastVisibleDay]=useState(()=>mskToday());
   useEffect(()=>{
-    // Refresh local presentation when returning to the panel, without polling or another API read.
-    const refresh=()=>{if(!document.hidden)setLastVisibleDay(mskToday());};
+    // Recompute the visible day at each minute boundary, including Moscow
+    // midnight. Never poll the server or keep a timer on a hidden screen.
+    let timer:number|undefined;
+    let disposed=false;
+    const stop=()=>{if(timer!==undefined){window.clearTimeout(timer);timer=undefined;}};
+    const refresh=()=>{
+      stop();
+      if(disposed||document.hidden)return;
+      const now=Date.now();
+      setLastVisibleDay(mskToday(new Date(now)));
+      timer=window.setTimeout(refresh,mskDayRefreshDelay(now));
+    };
     window.addEventListener('focus',refresh);
     document.addEventListener('visibilitychange',refresh);
-    return ()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+    refresh();
+    return ()=>{disposed=true;stop();window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
   },[]);
   const heading=useRef<HTMLElement>(null),restoreFocus=useRef(false);
   useEffect(()=>{if(!state.busy&&restoreFocus.current){restoreFocus.current=false;heading.current?.focus();}},[state.busy]);
