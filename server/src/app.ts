@@ -735,10 +735,11 @@ export function createApp(d: Deps) {
       return support.openTechnicalReport(c.user,c.body);
     });
   }
+  r.get('/api/support/create-capability', true, () => ({standaloneCreateKeys:d.db.driver==='pg'}));
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
-    topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(), deliveryId: z.string().uuid().optional(),
+    topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(), deliveryId: z.string().uuid().optional(), createKey:z.string().uuid().optional(),
   }), c.body)));
   r.get('/api/support/page', true, (c: AuthedCtx) => {
     const p=parse(z.object({status:z.enum(['open','closed']).default('open'),
