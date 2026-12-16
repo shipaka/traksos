@@ -31,7 +31,7 @@
   min-height:44px;min-width:44px;border-radius:12px;padding:8px 13px;font-weight:750;
 }
 .tr-network-viewport{
-  position:relative;flex:1;min-height:180px;overflow:hidden;touch-action:none;
+  position:relative;flex:1;min-height:180px;overflow:hidden;overflow:clip;touch-action:none;
   cursor:grab;outline-offset:-3px;background:#102e39;
   background-image:linear-gradient(90deg,#143b43 1px,transparent 1px),
                    linear-gradient(0deg,#143b43 1px,transparent 1px);
