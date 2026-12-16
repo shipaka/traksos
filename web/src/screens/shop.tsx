@@ -4,6 +4,9 @@ import { get, post, put, del, rub, fmtTime, API_URL, getToken, onEvent } from '.
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
+import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
+import { confirmsShopCheckout } from '../shopCheckoutAcknowledgement.ts';
+import { canOpenHistoryAnalog, isHistoryAnalogOpen, toggleHistoryAnalog, type HistoryAnalogSelection } from '../shopHistoryAnalogSelection.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
@@ -248,21 +251,17 @@ export function Shop() {
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
-            const products = await syncOfflineParts();
-            const references = await syncOfflineReferences();
-            return { products, references };
+            setOfflineNote('');
+            return syncShopOfflineIndexes(syncOfflineParts, syncOfflineReferences);
           }, null);
-          if (result) {
+          if (result !== undefined) {
+            // Even a failed later page can leave earlier durable pages available.
             setOfflineVersion((n) => n + 1);
-            const { products, references } = result;
-            setOfflineNote(products.unchanged && references.unchanged
-              ? 'Локальный каталог уже актуален'
-              : `Товары: обновлено ${products.added}, справочные номера: ${references.added}; удалено устаревших: ${products.removed + references.removed}.`
-                + (!products.complete || !references.complete ? ' Нажмите ещё раз для продолжения.' : ''));
+            setOfflineNote(result);
           }
         }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
       </div>
-      {offlineNote && <span className="note">{offlineNote}</span>}
+      {offlineNote && <span className="note" role="status">{offlineNote}</span>}
       {kits.map((p: any) => (
         <div key={p.id} className="card hi">
           <span className="label" style={{ color: 'var(--accent)' }}>Набор</span>
@@ -415,7 +414,8 @@ function CustomerCourierReceipt({orderId,reload}:{orderId:string;reload:()=>void
 
 function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () => void; canOrder: boolean }) {
   const [cart, setCart] = useCart();
-  const [openAnalog, setOpenAnalog] = useState<string | null>(null);
+  const [openAnalog, setOpenAnalog] = useState<HistoryAnalogSelection>(null);
+  useEffect(() => { if (!canOrder) setOpenAnalog(null); }, [canOrder]);
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
   return (
     <div className="stack">
@@ -428,11 +428,11 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
           {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
           {o.items.map((i: any) => <div key={i.productId} className="stack" style={{ gap: 6 }}>
             <span className="note">{i.name}{i.article ? ` · ${i.article}` : ''} × {i.qty}</span>
-            {canOrder && o.status !== 'cancelled' && <div className="row" style={{ gap: 6 }}>
+            {canOpenHistoryAnalog(canOrder, o.status) && <div className="row" style={{ gap: 6 }}>
               <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'); }}>Повторить</button>
-              <button className="btn ghost small" aria-expanded={openAnalog === i.productId} onClick={() => setOpenAnalog(openAnalog === i.productId ? null : i.productId)}>Найти аналоги</button>
+              <button className="btn ghost small" aria-expanded={isHistoryAnalogOpen(openAnalog, o.id, i.productId)} onClick={() => setOpenAnalog(previous => toggleHistoryAnalog(previous, o.id, i.productId))}>Найти аналоги</button>
             </div>}
-            {openAnalog === i.productId && <HistoryAnalogs productId={i.productId} add={addItem} />}
+            {canOpenHistoryAnalog(canOrder, o.status) && isHistoryAnalogOpen(openAnalog, o.id, i.productId) && <HistoryAnalogs productId={i.productId} add={addItem} />}
           </div>)}
           {o.adminNote && <span>{o.adminNote}</span>}
           {o.delivery==='delivery' && o.canConfirmCourierReceipt &&
@@ -513,7 +513,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
         Повторить загрузку истории</button>}
     </div> : <>
       {history.data.items.length === 0 ? <div className="empty">{page>0?'На этой странице покупок больше нет. Вернитесь назад.':vehicleId ? 'Покупок по выбранной технике пока нет' : 'Покупок пока нет'}</div> :
-        <MyShopOrders orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
+        <MyShopOrders key={JSON.stringify([me?.id, vehicleId, page])} orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
       {(page > 0 || history.data.hasMore) && <div className="between">
         <button className="btn ghost small" disabled={page === 0} onClick={() => changePage(page-1)}>Назад</button>
         <span className="note">Страница {page + 1}</span>
@@ -531,7 +531,7 @@ export function ShopNoticeOrder({orderId}:{orderId:string}){
     <Back to="shop/history" label="История покупок"/>
     <h1>Заказ запчастей из уведомления</h1>
     {!order.data?<><Loading error={order.error}/>{order.error&&<button type="button" className="btn ghost small" onClick={order.reload}>Повторить загрузку заказа</button>}</>:
-      <MyShopOrders orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
+      <MyShopOrders key={orderId} orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
   </main>;
 }
 
@@ -646,7 +646,7 @@ export function ShopCart() {
       // successful server insert and stock reservation.
       const created=await run(()=>post('/api/shop/orders',payload),null);
       if(latestOwner.current!==actor||getToken()!==token)return;
-      if(created){
+      if(confirmsShopCheckout(created,payload)){
         setCart({});
         // Preserve the approved post-checkout navigation.
         go('shop');
