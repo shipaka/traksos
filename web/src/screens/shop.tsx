@@ -6,6 +6,7 @@ import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
+import {technicalDraft,serializeTechnicalDraft,technicalTextLimits,type TechnicalForm} from '../shopTechnicalEditor.ts';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
 import {shopHistoryPage,shopHistoryRoute,confirmedCourierReceipt,receiptReadCurrent} from './ledgerShopHistoryPresentation20261209.ts';
 
@@ -980,6 +981,7 @@ function ProductForm({ p, products, categories, onDone }: { p: any; products: an
         <button className="btn" disabled={busy || photoBusy || f.name.trim().length < 2 || f.price == null} onClick={save}>Сохранить</button>
         <button className="btn ghost" onClick={onDone}>Назад</button>
       </div>
+      {p.id && <AdminTechnicalSpecs key={p.id} productId={p.id} identityDirty={['category','name','brand','article','isKit','spec','description'].some(k=>(f[k]??'')!==(p[k]??''))}/>}
       {p.id && <SupplierMapping productId={p.id} />}
       {p.id && <div className="stack" style={{ gap: 8 }}>
         <b>Связать с аналогом из каталога</b>
@@ -1001,6 +1003,74 @@ function ProductForm({ p, products, categories, onDone }: { p: any; products: an
       {p.id && <button className="btn ghost small" disabled={busy} onClick={async () => { if (await run(() => del(`/api/admin/shop/products/${p.id}`), 'Товар скрыт')) onDone(); }}>Скрыть из магазина</button>}
     </div>
   );
+}
+
+type TechnicalRecord={revision:string;attributes:Record<string,unknown>|null;sourceNote:string|null;updatedAt:string};
+function AdminTechnicalSpecs({productId,identityDirty}:{productId:string;identityDirty:boolean}){
+ const path='/api/admin/shop/products/'+encodeURIComponent(productId)+'/technical-specs';
+ const [opened,setOpened]=useState(false);
+ const data=useShopPrivateLoad<{item:TechnicalRecord|null}>(()=>opened?get(path):Promise.resolve({item:null}),[productId,opened]);
+ const {busy,run}=useAction();
+ const [draft,setDraft]=useState<TechnicalForm|null>(null);
+ const [revision,setRevision]=useState<string|null>(null);
+ const [error,setError]=useState('');
+ const [message,setMessage]=useState('');
+ const mounted=useRef(false),lock=useRef(false);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;}},[]);
+ const loadDraft=()=>{
+  if(!data.data)return;
+  const item=data.data.item;
+  setDraft(technicalDraft(item?.attributes??null,item?.sourceNote??null));
+  setRevision(item?.revision??null);setError('');setMessage('');
+ };
+ const change=(key:keyof TechnicalForm,value:string)=>{setDraft(x=>x?{...x,[key]:value}:x);setError('');setMessage('');};
+ const currentRevision=data.data?.item?.revision??null;
+ const stale=!!draft&&!!data.data&&currentRevision!==revision;
+ async function save(clear=false){
+  if(!draft||!data.data||stale||identityDirty||lock.current||!getToken())return;
+  let payload:ReturnType<typeof serializeTechnicalDraft>;
+  try{payload=serializeTechnicalDraft(draft,clear);}catch(e){setError(e instanceof Error?e.message:'Проверьте характеристики');return;}
+  if(clear&&!confirm('Отозвать все опубликованные характеристики до повторной проверки?'))return;
+  lock.current=true;
+  const token=getToken();
+  setError('');setMessage('');
+  try{
+   const response=await run(()=>put<{item:TechnicalRecord|null}>(path,{expectedRevision:revision,...payload}),null);
+   if(!mounted.current||getToken()!==token)return;
+   if(!response?.item?.revision){setError('Сохранение не подтверждено. Обновите сведения с сервера перед повторной записью.');data.reload();return;}
+   setDraft(null);setRevision(null);setMessage(clear?'Характеристики отозваны':'Характеристики записаны. Связанные аналоги требуют повторной проверки.');data.reload();
+  }finally{lock.current=false;}
+ }
+ return <div className="card stack" style={{gap:8}}>
+  <button type="button" className="btn ghost small" aria-expanded={opened} onClick={()=>setOpened(x=>!x)}>Технические характеристики и комплектность {opened?'▴':'▾'}</button>
+  {opened&&<>
+   <span className="note">Заполняйте только известные параметры по проверенному источнику. Это не подтверждение применимости по VIN. Сохранение отдельно от цены и остатков.</span>
+   {identityDirty&&<div className="banner warn">Сначала сохраните основные изменения товара и откройте его заново. Иначе характеристики могут относиться к другой детали.</div>}
+   {message&&<span className="note" role="status">{message}</span>}
+   {!data.data?<><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Повторить загрузку</button>}</>:!draft?<><span className="note">{data.data.item?.attributes?'Есть технические сведения':'Характеристики неизвестны или отозваны'}</span><button className="btn ghost small" disabled={identityDirty} onClick={loadDraft}>Заполнить / проверить сведения</button></>:<>
+    {stale&&<div className="banner warn">Ревизия изменилась. Старый черновик нельзя сохранить. Сверьте данные с актуальной карточкой.</div>}
+    <fieldset disabled={busy||identityDirty||stale||!data.data} style={{border:0,padding:0,margin:0,minWidth:0}}>
+     <div className="grid2">
+      <Field label="Напряжения, В" hint="Через точку с запятой: 12; 24"><input className="field" value={draft.voltages} onChange={e=>change('voltages',e.target.value)}/></Field>
+      <Field label="Количество контактов"><input className="field" inputMode="numeric" value={draft.contactCount} onChange={e=>change('contactCount',e.target.value)}/></Field>
+      <Field label="Подключение"><select className="field" value={draft.connection} onChange={e=>change('connection',e.target.value)}><option value="">Неизвестно</option>{Object.entries(technicalConnections).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
+      <Field label="Сторона"><select className="field" value={draft.side} onChange={e=>change('side',e.target.value)}><option value="">Неизвестно</option>{Object.entries(technicalSides).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
+      {([['lengthMm','Длина, мм'],['widthMm','Ширина, мм'],['heightMm','Высота, мм'],['mountingPitchMm','Межосевое расстояние, мм']] as const).map(([key,label])=><Field key={key} label={label}><input className="field" inputMode="decimal" value={draft[key]} onChange={e=>change(key,e.target.value)}/></Field>)}
+     </div>
+     {([['connectorType','Тип разъёма'],['standard','Стандарт'],['mounting','Крепление'],['matingConnector','Ответный разъём'],['notes','Примечание']] as const).map(([key,label])=><Field key={key} label={label}><input className="field" maxLength={technicalTextLimits[key]} value={draft[key]} onChange={e=>change(key,e.target.value)}/></Field>)}
+     <Field label="В комплекте" hint="Один элемент на строку"><textarea className="field" value={draft.includedItems} onChange={e=>change('includedItems',e.target.value)}/></Field>
+     <Field label="Не входит в комплект" hint="Один элемент на строку"><textarea className="field" value={draft.excludedItems} onChange={e=>change('excludedItems',e.target.value)}/></Field>
+     <Field label="Источник сверки / причина отзыва"><textarea className="field" maxLength={500} value={draft.sourceNote} onChange={e=>change('sourceNote',e.target.value)}/></Field>
+    </fieldset>
+    {error&&<div className="banner warn" role="alert">{error}</div>}
+    <div className="row">
+     <button className="btn small" disabled={busy||identityDirty||stale||!data.data} onClick={()=>save()}>Сохранить характеристики</button>
+     <button className="btn ghost small" disabled={busy||identityDirty||stale||!data.data||!data.data.item?.attributes} onClick={()=>save(true)}>Отозвать сведения</button>
+     <button className="btn ghost small" disabled={busy} onClick={()=>{if(confirm('Отбросить черновик и загрузить актуальные данные?')){setDraft(null);setError('');data.reload();}}}>Обновить с сервера</button>
+    </div>
+   </>}
+  </>}
+ </div>;
 }
 
 /** Internal procurement mapping: supplier SKUs never appear in public product cards. */
