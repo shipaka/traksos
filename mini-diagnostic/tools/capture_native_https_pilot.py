@@ -288,6 +288,8 @@ def focus_snapshot(tree,label,stage):
         fields[name]={"visible":editor is not None,"focused":editor is not None and editor.get("focused")=="true",
                       "bounds":list(bounds(editor)) if editor is not None else None}
     return {"field":READER_FIELDS[label],"stage":stage,"readerVisible":owner,
+            "taggedViewportVisible":any(n.get("package")==PACKAGE and n.get("resource-id")==READER_PORT_TAG and point(n)
+                                      for n in tree.iter("node")),
             "keyboardInUiTree":ime_is_visible(tree),"editors":fields,
             "focusedMiniEditCount":sum(n.get("package")==PACKAGE and n.get("class")=="android.widget.EditText"
                     and n.get("focused")=="true" for n in tree.iter("node"))}
@@ -311,8 +313,42 @@ def visible_editor_target(tree,label):
     return point(n) if n is not None else None
 
 
+READER_TAG_PREFIX="traksos_mini_shared_"
+READER_PORT_TAG=READER_TAG_PREFIX+"reader"
+
+
+def editor_is_usable(node):
+    return (node.get("package")==PACKAGE and node.get("class")=="android.widget.EditText" and
+            node.get("enabled")=="true" and node.get("clickable")=="true" and
+            node.get("focusable")=="true" and node.get("password")!="true" and point(node) is not None)
+
+
+def tagged_reader_editor(tree,label):
+    """Require the requested editor inside the exact, visible Mini reader viewport."""
+    key=READER_FIELDS.get(label)
+    if not key:
+        return None
+    own=[n for n in tree.iter("node") if n.get("package")==PACKAGE]
+    ports=[n for n in own if n.get("resource-id")==READER_PORT_TAG]
+    fields=[n for n in own if n.get("resource-id")==READER_TAG_PREFIX+key]
+    if len(ports)!=1 or len(fields)!=1:
+        return None
+    port,node=ports[0],fields[0]
+    if (port.get("class")!="android.widget.ScrollView" or port.get("scrollable")!="true" or
+            not bounds(port) or not any(n is node for n in port.iter("node")) or not editor_is_usable(node)):
+        return None
+    left,top,right,bottom=bounds(port)
+    x,y=point(node)
+    return node if left+4<=x<=right-4 and top+8<=y<=bottom-8 else None
+
+
 def visible_editor_node(tree,label):
     """Pick a unique real editor, not the floating label on its outline."""
+    if any(n.get("package")==PACKAGE and n.get("resource-id","").startswith(READER_TAG_PREFIX)
+           for n in tree.iter("node")):
+        # Never fall back to a positional label when a tagged viewport or field
+        # is ambiguous, off-screen or from a different window.
+        return tagged_reader_editor(tree,label)
     if not owns_reader(tree):
         return None
     ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
@@ -352,7 +388,7 @@ def locate(value, check=False, reader_only=False, top_first=False, editable=Fals
             except (subprocess.SubprocessError,ET.ParseError):
                 time.sleep(.8)
                 continue
-            if reader_only and not owns_reader(root):
+            if reader_only and not owns_reader(root) and not (editable and tagged_reader_editor(root,value) is not None):
                 time.sleep(.35)
                 continue
             if editable:

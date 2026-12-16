@@ -8,15 +8,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialCode:String?=null,onBack:()->Unit){
     val context=LocalContext.current
@@ -57,13 +61,15 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
             delay(1000)
         }
     }
-    MiniReferenceScreen("Код в общей ТехБазе",onBack){
+    MiniReferenceScreen("Код в общей ТехБазе",onBack,
+        contentModifier=Modifier.testTag("traksos_mini_shared_reader").semantics{testTagsAsResourceId=true}
+    ){
         Text(maker,style=MaterialTheme.typography.titleLarge)
         OutlinedTextField(exactMake,{invalidate();exactMake=it.take(64)},label={Text("Марка из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth())
         Text("Требуются точная модель из каталога, обозначение ЭБУ и исходный код. Без сети воспользуйтесь кратким офлайн-справочником.")
-        OutlinedTextField(model,{invalidate();model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth())
+        OutlinedTextField(model,{invalidate();model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_model"))
+        OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_ecu"))
+        OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_code"))
         val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
         if(!online)Text("Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике.")
         else if(!active)Text("Для подробностей нужна действующая подписка мастера.")

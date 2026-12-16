@@ -173,6 +173,49 @@ class NativePilotEvidence(unittest.TestCase):
                 "text":label,"bounds":f"[40,{y+4}][600,{y+50}]"})
         return t
 
+    def tagged_form(self, focus='code'):
+        t=self.form(focus)
+        t.remove(list(t.iter('node'))[0])  # header absent in the UI tree after focus
+        port=list(t.iter('node'))[0]
+        port.set('resource-id','traksos_mini_shared_reader')
+        for editor,key in zip(list(port),('model','ecu','code')):
+            editor.set('resource-id','traksos_mini_shared_'+key)
+        return t,port
+
+    def test_tagged_form_disambiguates_code_without_the_header_or_label(self):
+        tree,port=self.tagged_form()
+        editor=list(port)[2]
+        editor.remove(list(editor)[0])  # floating label may be absent from the exposed tree
+        self.assertFalse(pilot.owns_reader(tree)) # still not an allowed raw screenshot context
+        self.assertIs(pilot.visible_editor_node(tree,'Точный код'),editor)
+        with patch.object(pilot,"hierarchy",return_value=(tree,b"")):
+            self.assertIs(pilot.guarded_reader_edit('Точный код','40F0E3'),tree)
+
+    def test_tagged_editor_cannot_escape_its_reader_or_get_guessed(self):
+        tree,port=self.tagged_form()
+        code=list(port)[2]
+        other=ET.SubElement(tree,'node',dict(code.attrib))
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+        tree.remove(other)
+        port.set('resource-id','foreign_container')
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+        port.set('resource-id','traksos_mini_shared_reader')
+        code.set('package','other.app')
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+        code.set('package',pilot.PACKAGE)
+        code.set('bounds','[30,1770][1020,1780]')
+        self.assertIsNone(pilot.visible_editor_node(tree,'Точный код'))
+
+    def test_tag_does_not_replace_the_exact_focus_and_value_guard(self):
+        before,_=self.tagged_form('ecu')
+        after,port=self.tagged_form('code')
+        wrong,_=self.tagged_form('code')
+        list(list(wrong.iter('node'))[0])[2].set('text','Different code')
+        with patch.object(pilot,"hierarchy",side_effect=[(before,b""),(wrong,b""),(after,b"")]), \
+             patch.object(pilot.time,"sleep") as pause:
+            self.assertIs(pilot.guarded_reader_edit('Точный код','40F0E3'),after)
+            self.assertEqual(pause.call_count,2)
+
     def test_guard_demands_focused_requested_editor_not_another_edit_with_matching_value(self):
         t1=self.form("model")
         pilot.visible_editor_node(t1,"Модель из ТехБазы").set("text","A16")
