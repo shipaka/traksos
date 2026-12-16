@@ -1,5 +1,6 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
+import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
 import type { Db } from '../db/index.ts';
 import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
@@ -241,7 +242,8 @@ export class ShopService {
     }
     // Words can appear in any order across the part name, article, brand and synonyms.
     // Deliberately bound each term: no user supplied SQL wildcards or expressions.
-    const terms = q.trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 8);
+    const {terms,requiredCategory}=shopSearchPlan(q);
+    if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
     for (const term of terms) {
       params.push(term);
       const p = '$' + params.length;
