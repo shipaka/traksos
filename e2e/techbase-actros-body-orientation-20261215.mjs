@@ -7,7 +7,9 @@ import {ACTROS_MP4_AIR_SUSPENSION as air} from '../server/src/domain/techbaseAct
 import {ACTROS_MP4_EXTERIOR_LIGHTING as light} from '../server/src/domain/techbaseActrosMp4ExteriorLighting.ts';
 import {ACTROS_MP4_HVAC as climate} from '../server/src/domain/techbaseActrosMp4Hvac.ts';
 import {ACTROS_MP4_B3H as retarder} from '../server/src/domain/techbaseActrosMp4B3h.ts';
-const cards=[...cab,...air,...light,...climate,...retarder].filter(c=>c.illustratedMaterial.placementSketch?.startsWith('actros-body-'));
+const earlyIcuc='mercedes-actros-mp4-cabin-interface-a1-icuc';
+const cards=[...[...cab,...air,...light,...climate,...retarder].filter(c=>c.illustratedMaterial.placementSketch?.startsWith('actros-body-')),
+ ...cab.filter(c=>c.id===earlyIcuc)];
 // #1765 explicitly released only these three cards from this suite for guests.
 // A26 and Knorr EAPU are covered by the separate guest-discovery suite.
 const publishedBody=new Map([
@@ -28,10 +30,31 @@ const t=await setup();let browser;
 try{
  const master=await t.login('+79995553530','master'),client=await t.login('+79995553531','client');
  assert.ok(cards.every(c=>c.illustratedMaterial.path.every(label=>label.length<=38)),'labels must fit the authored map');
- const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,12);
+ const ids=new Set(cards.map(c=>c.id));assert.equal(ids.size,13);
  for(const id of publishedBody.keys())assert.ok(ids.has(id),id+' covered');
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
- assert.equal(found.length,12);
+ assert.equal(found.length,13);
+ // #1752/#1755/#1758: only the verified original references graduated from
+ // the editorial bundle. Keep the product IDs and each variant-specific
+ // warning explicit, rather than treating all BM963 trucks as equivalent.
+ const originalFollowups=[
+  [cab,/ICUC\/MSF/, [earlyIcuc,'mercedes-actros-mp4-cabin-interface-a43-msf','mercedes-actros-mp4-cabin-interface-a48-a49-roof']],
+  [light,/A7 SCA и A8 SCH/,['headlamps','fog-drl','rear-lamp-units','side-markers'].map(id=>'mercedes-actros-mp4-exterior-lighting-'+id)],
+  [climate,/A12b/,['a12b-panel','b929-evaporator'].map(id=>'mercedes-actros-mp4-hvac-'+id)],
+  [retarder,/B3H/,['mercedes-actros-mp4-b3h-a11-rcm']],
+ ];
+ for(const [group,scope,expectedIds] of originalFollowups){
+  assert.deepEqual(group.map(c=>c.id),expectedIds);
+  for(const id of expectedIds){
+   const doc=found.find(c=>c.id===id);
+   assert.ok(doc,id+' enrolled');
+   assert.match(doc.warning,scope);
+  }
+ }
+ for(const id of ['mercedes-actros-mp4-hvac-m13-blower','mercedes-actros-mp4-b3h-b933-temperature']){
+  assert.equal((await t.api('GET',dir+'/materials/'+id+'/r1?audience=master',undefined,master.token)).status,404,id+' unconfirmed legacy location');
+  assert.equal((await t.api('GET','/api/public/techbase/materials/'+id+'/r1')).status,404,id+' not public');
+ }
  for(const c of found){
   assert.equal(c.url,undefined);
   assert.match(c.warning,/963/);
@@ -39,7 +62,7 @@ try{
   assert.deepEqual(c.illustratedRef,{id:c.id,version:'r1'});assert.equal(c.illustratedMaterial,undefined);
   assert.equal((await t.api('GET',dir+'/materials/'+c.id+'/r2?audience=master',undefined,master.token)).status,404);
  }
- assert.equal((await t.api('GET',dir+'/materials/'+cards[0].id+'/r1?audience=master',undefined,client.token)).status,403);
+ for(const id of ids)assert.equal((await t.api('GET',dir+'/materials/'+id+'/r1?audience=master',undefined,client.token)).status,403,id);
  browser=await chromium.launch({executablePath:process.env.QA_CHROMIUM??process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
  for(const [w,h] of [[1440,900],[390,844],[320,568],[568,320]]){
   const context=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
@@ -134,7 +157,19 @@ try{
     await link.press('Enter');
     const figure=p.getByRole('figure');await figure.waitFor();
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
-    await figure.locator('svg[data-body-sketch="'+c.illustratedMaterial.placementSketch+'"]').waitFor();
+    const instrument=figure.getByRole('region',{name:'Ориентиры приборной панели A1 ICUC'});
+    if(c.id===earlyIcuc){
+     await instrument.waitFor();
+     assert.ok(await instrument.getByRole('img',{name:'Слева p2 — скорость, по центру p1 — экран, справа p5 — тахометр'}).isVisible());
+     assert.ok(await instrument.getByText('Ранний Actros Type 963, пример 09/2011. Схематично, не в масштабе. Состав и исполнение панели зависят от опций.',{exact:true}).isVisible());
+     assert.deepEqual(await instrument.getByRole('listitem').allTextContents(),[
+      'p2 · слева. Указатель скорости.','p1 · по центру. Многофункциональный экран.','p5 · справа. Тахометр.',
+     ]);
+     assert.ok(await instrument.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'instrument orientation must fit');
+    }else{
+     await figure.locator('svg[data-body-sketch="'+c.illustratedMaterial.placementSketch+'"]').waitFor();
+     assert.equal(await instrument.count(),0,'ICUC diagram must not replace another confirmed sketch');
+    }
     const publicPath='/api/public/techbase/materials/'+c.id;
     const guest=await t.api('GET',publicPath+'/r1');
     assert.equal(guest.status,publishedBody.has(c.id)?200:404,c.id+' explicit publication');
