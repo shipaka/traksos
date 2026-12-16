@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium,devices} from 'playwright';
 const stubs={
- '../api.ts':`export function onEvent(fn){return window.__stand.subscribe(fn)}
+ '../api.ts':`export function getSessionEpoch(){return 0};export function onEvent(fn){return window.__stand.subscribe(fn)}
  export function get(path){return window.__stand.get(path)};export function post(path,body){return window.__stand.post(path,body)};`,
  '../ui.tsx':`export function Loading(){return <span role="status">Загрузка</span>}`,
  '../dict.ts':`export const SERVICES={diag:{name:'Диагностика'}};`,
