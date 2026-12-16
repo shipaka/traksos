@@ -1,3 +1,4 @@
+import {notifyTrakBotMotion,readTrakBotStill,saveTrakBotStill} from '../trakbotMotion.ts';
 import {MyWarrantyClaims} from './warrantyClaims.tsx';
 import {clearGaragePending,garageIntentHash,keepGaragePending,readGaragePending,type GarageCreatePayload} from './garageCreatePending20261213.ts';
 import './knownPerformerInvite20261212.css';
@@ -2389,11 +2390,13 @@ function ProfileForAccount({tourSettings}:{tourSettings?:ReactNode}) {
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [appLock, setAppLock] = useState(() => native.appLockEnabled());
+  const [trakBotStill,setTrakBotStill]=useState(()=>readTrakBotStill(me?.id));
   const [reducedMotion, setReducedMotion] = useState(() => localStorage.getItem('traksos.reduceMotion') === '1');
   const toggleMotion = (enabled: boolean) => {
     setReducedMotion(enabled);
     localStorage.setItem('traksos.reduceMotion', enabled ? '1' : '0');
     document.documentElement.classList.toggle('traksos-reduced-motion', enabled);
+    notifyTrakBotMotion();
   };
   if (!me) return null;
   const isPerformer = me.roles.some((r) => r === 'master' || r === 'tow');
@@ -2556,6 +2559,11 @@ function ProfileForAccount({tourSettings}:{tourSettings?:ReactNode}) {
       <div className="card stack">
         <b>Настройки приложения</b>
         {tourSettings}
+        <label className="row">
+          <input type="checkbox" checked={trakBotStill} onChange={e=>{setTrakBotStill(e.target.checked);saveTrakBotStill(me.id,e.target.checked);}} />
+          <span>ТракБот без анимации</span>
+        </label>
+        <span className="note">ТракБот останется на месте. Чат и уведомления продолжат работать.</span>
         <label className="row">
           <input type="checkbox" checked={reducedMotion} onChange={e => toggleMotion(e.target.checked)} />
           <span>Уменьшить анимацию</span>

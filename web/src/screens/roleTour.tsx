@@ -266,7 +266,7 @@ export function FirstRoleTour() {
   const active=picked?.step===state.step?picked.item:null;
   return <section className="card stack trakbot-onboarding" aria-labelledby="tr-first-role-tour-title">
     <div className="row">
-      <TrakBotGuideMascot key={step.pose} pose={step.pose} size="large"/>
+      <TrakBotGuideMascot pose={step.pose} size="large"/>
       <div>
         <span className="label">TrakBot · первый обзор · шаг {state.step+1} из {firstCustomerSteps.length}</span>
         <h2 id="tr-first-role-tour-title" ref={titleRef} tabIndex={-1}>{step.title}</h2>

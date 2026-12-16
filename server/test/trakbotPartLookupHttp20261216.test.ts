@@ -7,6 +7,7 @@ test('TrakBot parts: customer-only, reviewed exact article, no model/supplier ca
  const originalFetch=globalThis.fetch;
  try{
   const c=await t.login('+79997774501','client');
+  const master=await t.login('+79997774502','master');
   const admin=await t.login('+79990000001');
   const path='/api/trakbot/parts/lookup';
   const ask=(body:unknown,token=c.token)=>t.api('POST',path,body,token);

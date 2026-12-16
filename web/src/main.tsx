@@ -1,3 +1,4 @@
+import {applyTrakBotStill,readTrakBotStill} from './trakbotMotion.ts';
 import { publicOperatorContacts } from './publicOperatorContacts.ts';
 import './publicOperatorContacts.css';
 import {GuestPartnerMapScope} from './screens/guestPartnerMapScope20261211.tsx';
@@ -227,6 +228,13 @@ function App() {
   const reportOriginRef=useRef<ReportOriginMemory|null>(null);
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
+  useLayoutEffect(()=>{
+    const sync=()=>applyTrakBotStill(readTrakBotStill(me?.id));
+    sync();
+    const onStorage=(evt:StorageEvent)=>{if(evt.key===null||evt.key==='traksos.trakbotStill:'+me?.id)sync();};
+    window.addEventListener('storage',onStorage);
+    return ()=>window.removeEventListener('storage',onStorage);
+  },[me?.id]);
   const firstTourPending=useRoleTourPending(me?.id);
   const [ready, setReady] = useState(false);
   const [profileUnverified, setProfileUnverified] = useState(false);
