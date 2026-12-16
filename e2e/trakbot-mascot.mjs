@@ -39,7 +39,7 @@ for (const r of BOT_REACTIONS) {
   const html = renderToStaticMarkup(React.createElement(TrakBotMascot, { reaction: r.id, size: 'small' }));
   assert(html.includes('trakbot-mascot-truck'), r.id + ': missing common mascot');
   assert(html.includes('data-reaction="' + r.id + '"'), r.id + ': wrong approved reaction frame');
-  assert(html.includes('background-position:'), r.id + ': missing sprite frame coordinates');
+  assert(/--trak-guide-frame:(?:0%|50%|100%) (?:0%|100%)/.test(html), r.id + ': missing approved model-02 frame coordinates');
   assert(html.includes('aria-hidden="true"'), r.id + ': illustration must stay decorative');
 }
 const sprite = await readFile('web/public/trakbot-approved-30.webp');
@@ -52,4 +52,13 @@ assert.equal(greeting.length, 1540, 'the approved greeting is no longer the corr
 assert.equal(createHash('sha256').update(greeting).digest('hex'),
   '41bc2764273d153b885b2b900ecf553d8a5b3f9f65ca4e83e765b8845d28c2fc',
   'approved greeting must come from the original technician mascot');
-console.log('TrakBot: all 30 correctly cropped original poses and the approved greeting OK');
+const atlas=await readFile('web/public/trakbot-model02-atlas.webp');
+assert.equal(atlas.length,195976,'approved model 02 compressed artwork must be exact');
+assert.equal(createHash('sha256').update(atlas).digest('hex'),'cb92541fe03b3794b0115fe8eaaf895fd31dc295950b0d4c7d5660df35141944');
+assert.match(atlas.toString('ascii',0,16),/^RIFF....WEBPVP8X/s);
+assert.equal(atlas[20]&16,16,'model 02 must retain a real WebP alpha channel');
+const ambient=renderToStaticMarkup(React.createElement(TrakBotMascot,{reaction:'hello',ambient:true}));
+assert(ambient.includes('trakbot-guide-mascot--ambient')&&ambient.includes('trakbot-guide-parking-mark'));
+const motion=await readFile('web/src/trakbotGuideMascot.css','utf8');
+for(const rule of ['prefers-reduced-motion:no-preference','trak-guide-return','trak-guide-wake','trak-guide-lights'])assert(motion.includes(rule));
+console.log('TrakBot: all 30 reaction IDs, approved model 02 alpha and reduced-motion variants OK');

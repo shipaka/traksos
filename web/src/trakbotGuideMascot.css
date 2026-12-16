@@ -1,0 +1,62 @@
+.trakbot-guide-mascot{
+  position:relative;display:inline-grid;place-items:center;isolation:isolate;overflow:hidden;
+}
+.trakbot-guide-scene{position:absolute;inset:0;transform-origin:50% 82%}
+.trakbot-guide-mascot .trakbot-guide-frame{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  background:transparent url('/trakbot-model02-atlas.webp') var(--trak-guide-frame,0% 0%)/300% 200% no-repeat;
+  border:0;border-radius:0;box-shadow:none;filter:none;pointer-events:none;
+}
+.trakbot-guide-mascot .trakbot-guide-frame--sleep{background-position:50% 0%;opacity:0}
+.trakbot-guide-mascot .trakbot-guide-frame--arrive{background-position:100% 100%;opacity:0}
+.trakbot-guide-parking-mark{
+ position:absolute;inset:auto 0 12%;margin-inline:auto;width:max-content;border:1px solid #ffc779a6;
+ padding:3px 8px;border-radius:9px;color:#ffd994;background:#142338;opacity:0;font:inherit;font-size:.85rem;font-weight:800;line-height:1.1;pointer-events:none;
+}
+.trakbot-guide-glint{position:absolute;inset:60% 19% 23% 60%;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse,#ffe0a2b3,transparent 71%);mix-blend-mode:screen}
+.trakbot-dock .trakbot-dock-launcher .trakbot-guide-mascot .trakbot-guide-frame{
+  transform:none;transform-origin:50% 78%;
+}
+@media (prefers-reduced-motion:no-preference){
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient .trakbot-guide-scene{
+  transition:transform .82s cubic-bezier(.27,.75,.3,1), opacity .55s ease;
+ }
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient .trakbot-guide-frame{
+  transition:opacity .42s ease;
+ }
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="awake"] .trakbot-guide-scene{
+  animation:trak-guide-breathe 17s ease-in-out infinite;
+ }
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="asleep"] .trakbot-guide-scene{
+  transform:translate(1px,4px) rotate(-5deg) scale(.96);
+ }
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="asleep"] .trakbot-guide-frame:first-child{opacity:0}
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="asleep"] .trakbot-guide-frame--sleep{opacity:1}
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="parked"] .trakbot-guide-scene{
+  transform:perspective(220px) translateX(-120%) rotateY(-15deg) scale(.83);opacity:0;
+ }
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="parked"] .trakbot-guide-parking-mark{opacity:1;transition:opacity .32s ease .42s}
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="waking"] .trakbot-guide-scene{animation:trak-guide-wake .64s cubic-bezier(.28,.65,.3,1) both}
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="returning"] .trakbot-guide-scene{animation:trak-guide-return .82s cubic-bezier(.2,.72,.26,1) both}
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="returning"] .trakbot-guide-frame:first-child{animation:trak-guide-frame-ready .82s ease both}
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient[data-presence="returning"] .trakbot-guide-frame--arrive{animation:trak-guide-frame-drive .82s ease both}
+ html:not(.traksos-reduced-motion) .trakbot-guide-mascot--ambient:is([data-presence="returning"],[data-presence="waking"]) .trakbot-guide-glint{animation:trak-guide-lights .68s ease both}
+ html:not(.traksos-reduced-motion) .trakbot-onboarding .trakbot-guide-mascot{animation:trak-guide-enter .38s cubic-bezier(.2,.8,.2,1) both}
+}
+@keyframes trak-guide-breathe{0%,80%,100%{transform:none}88%,96%{transform:translateY(-1px) scale(1.015)}}
+@keyframes trak-guide-wake{
+ 0%{transform:translate(1px,4px) rotate(-5deg) scale(.96)}
+ 58%{transform:translateY(-2px) rotate(2deg) scale(1.015)}100%{transform:none}}
+@keyframes trak-guide-return{
+ 0%{transform:perspective(220px) translateX(-120%) rotateY(-15deg) scale(.83);opacity:0}
+ 66%{transform:perspective(220px) translateX(3px) rotateY(3deg) scale(1.025);opacity:1}
+ 83%{transform:translateX(-1px)}100%{transform:none;opacity:1}}
+@keyframes trak-guide-frame-ready{0%,38%{opacity:0}100%{opacity:1}}
+@keyframes trak-guide-frame-drive{0%,38%{opacity:1}100%{opacity:0}}
+@keyframes trak-guide-lights{0%,100%{opacity:0}56%{opacity:.52}}
+@keyframes trak-guide-enter{from{transform:translateX(-12px);opacity:.3}to{transform:none;opacity:1}}
+.trakbot-onboarding-steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.trakbot-onboarding-hint{min-height:2.4em}
+.trakbot-onboarding .trakbot-guide-mascot{--bot-size:clamp(70px,13vw,112px)}
+.trakbot-shop-stage .trakbot-guide-mascot{--bot-size:90%}

@@ -122,6 +122,9 @@ import { ScenarioLesson } from './screens/scenarioEncyclopedia.tsx';
 import { TrakBotChat, TechCodes } from './screens/trakbot.tsx';
 import { DriverAir } from './screens/driverAir.tsx';
 import { TrakBotDock } from './trakbotDock.tsx';
+import { firstRoleTourRequiredHere, isFirstRoleTourCustomer } from './screens/firstRoleTour.ts';
+import { TrakBotGuideMascot } from './trakbotGuideMascot.tsx';
+import { TrakBotParts } from './screens/trakbotParts.tsx';
 import { requestTrakBotOpen } from './trakbotEvents.ts';
 import { TrakAppPhone } from './trakAppPhone.tsx';
 import { APPROVED_VISUALS } from './approvedVisuals.ts';
@@ -130,7 +133,7 @@ import { Training } from './screens/training.tsx';
 import { TrainingPractice } from './screens/roleTrainingPractice.tsx';
 import { ContextHelp } from './screens/contextHelp.tsx';
 import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
-import { RoleTour, requestRoleTour } from './screens/roleTour.tsx';
+import { FirstRoleTour, FirstRoleTourSettings, RoleTour, requestRoleTour, useRoleTourMenuVisible, useRoleTourPending } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
 import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
 import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
@@ -224,6 +227,7 @@ function App() {
   const reportOriginRef=useRef<ReportOriginMemory|null>(null);
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
+  const firstTourPending=useRoleTourPending(me?.id);
   const [ready, setReady] = useState(false);
   const [profileUnverified, setProfileUnverified] = useState(false);
   const [revisionRetry, setRevisionRetry] = useState(0);
@@ -602,7 +606,7 @@ function App() {
     case 'warranty': screen = <WarrantyClaimPage key={me.id+':'+(b??'')} id={b??''}/>; break;
     case 'orders': screen = isCustomer ? <Orders as="client" clientTab={b==='history'?'hist':b==='masters'?'my':b==='blacklist'?'black':'now'} calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
     case 'garage': screen = isCustomer ? <Garage focusVehicleId={b} /> : <main><div className="empty">Нет доступа к гаражу</div></main>; break;
-    case 'profile': screen = <Profile />; break;
+    case 'profile': screen = <Profile tourSettings={<FirstRoleTourSettings />} />; break;
     case 'mini-diagnostic': screen = <MiniCabinet key={me.id+':'+(b??'')} initialVehicleId={b??''} />; break;
     case 'menu': screen = <main className="tr-mobile-menu-route" />; break;
     case 'invite': screen = <Invite />; break;
@@ -671,7 +675,11 @@ function App() {
       : (isCustomer||isPerformer||isService) ? <ShopNoticeOrder key={me.id+':'+b} orderId={b??''}/>
       : <UnavailableRole label="Заказ магазина недоступен текущему кабинету"/>; break;
     case 'shop': screen = ((effMode === 'client' && isCustomer) || (effMode === 'performer' && isPerformer) || (effMode === 'service' && isService))
-      ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> : <Shop />)
+      ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> : <>
+        {effMode==='client'&&isCustomer&&!b&&!new URLSearchParams(location.hash.split('?')[1]??'').has('article')&&
+          <TrakBotParts key={me.id+':'+getSessionEpoch()+':shop'} surface="shop"/>}
+        <Shop />
+      </>)
       : <main><div className="empty">Магазин доступен в клиентском кабинете или кабинете исполнителя.</div></main>; break;
     case 'privacy': screen = <Privacy />; break;
     case 'qr': screen = <QrJoin code={b} />; break;
@@ -689,7 +697,7 @@ function App() {
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
       <PerformerGpsProvider routeSection={a}>
       <ScreenErrorBoundary key={(a==='new' && isCustomer ? standaloneMasterFormFamily(b??'electric',location.hash) : null) ?? route.join('/')}>
-        <Shell mode={effMode} selectedMode={allowedMode} me={me} reportOriginRef={reportOriginRef}>{screen}</Shell>
+        <Shell mode={effMode} selectedMode={allowedMode} me={me} reportOriginRef={reportOriginRef}>{effMode==='client'&&isFirstRoleTourCustomer(me.roles)&&firstRoleTourRequiredHere(firstTourPending,a)?<main><FirstRoleTour /></main>:screen}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>
@@ -716,6 +724,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     sync();
     return () => media.removeEventListener('change', sync);
   }, []);
+  const showRoleTourMenu = useRoleTourMenuVisible(me?.id);
   const isAuthEntry = !me && ['login', 'register', 'join', 'reset', 'activate'].includes(route[0] ?? '');
   const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore' && !(route.length === 2 && route[1] === 'tech');
   // One coherent public menu. The full catalogue, fees and learning remain
@@ -1035,7 +1044,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                 ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
               ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
                 <span className="account-menu-heading">{label}</span>
-                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
+                {label==='Помощь'&&showRoleTourMenu&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                 {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
               </Fragment>):webCabinetMenuGroups(menuGroups,mode==='admin').map(group=><details key={group.key}
                 name="traksos-web-cabinet-menu" className="web-cabinet-menu-group" data-group={group.key}
@@ -1051,7 +1060,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                   <span>{group.label}</span><span className="web-cabinet-menu-arrow" aria-hidden="true">⌄</span>
                 </summary>
                 <div className="web-cabinet-menu-links">
-                  {group.key==='guidance'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
+                  {group.key==='guidance'&&showRoleTourMenu&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                   {group.links.map(([href,text])=><a key={href} href={shellHref(href)} aria-current={here===href?'page':undefined}>{text}</a>)}
                 </div>
               </details>)}
@@ -1150,7 +1159,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {inspectionHasInlineHelper&&<div className="inspection-inline-helper-row">
             <button type="button" className="inspection-inline-helper" aria-label="Открыть TrakBot" aria-haspopup="dialog"
               onClick={e=>requestTrakBotOpen(e.currentTarget)}>
-              <img src="/trakbot-approved-hello.webp" width={34} height={34} alt="" /><span>TrakBot</span>
+              <TrakBotGuideMascot pose="idle" size="small" ambient/><span>TrakBot</span>
             </button>
           </div>}
           {me && route[0] === 'menu'

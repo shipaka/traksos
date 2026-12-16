@@ -2353,11 +2353,11 @@ function confirmDelete() {
 
 // Профиль -------------------------------------------------------------------
 
-export function Profile() {
+export function Profile({tourSettings}:{tourSettings?:ReactNode}={}) {
   const {me}=useMe();
-  return <ProfileForAccount key={me?.id??'guest'}/>;
+  return <ProfileForAccount key={me?.id??'guest'} tourSettings={tourSettings}/>;
 }
-function ProfileForAccount() {
+function ProfileForAccount({tourSettings}:{tourSettings?:ReactNode}) {
   const { me, reload, mode } = useMe();
   const [name, setName] = useState(me?.name ?? '');
   const [company, setCompany] = useState(me?.company_name ?? '');
@@ -2555,6 +2555,7 @@ function ProfileForAccount() {
       </div>
       <div className="card stack">
         <b>Настройки приложения</b>
+        {tourSettings}
         <label className="row">
           <input type="checkbox" checked={reducedMotion} onChange={e => toggleMotion(e.target.checked)} />
           <span>Уменьшить анимацию</span>

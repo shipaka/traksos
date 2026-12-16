@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { TrakBotChat } from './screens/trakbot.tsx';
-import { TrakBotMascot } from './trakbotMascot.tsx';
+import { TrakBotGuideMascot } from './trakbotGuideMascot.tsx';
 import { TRAKBOT_OPEN_EVENT } from './trakbotEvents.ts';
 
 /** A user-opened side assistant, never a popup on its own. No public-feed activity. */
@@ -122,7 +122,7 @@ export function TrakBotDock({ authenticated, showLauncher=true }: { authenticate
       {open && <div className={'trakbot-dock-panel' + (!authenticated ? ' trakbot-dock-panel--guest' : '')}
         role="dialog" aria-label="TrakBot — личный помощник" aria-modal="false">
         <header className="trakbot-dock-head">
-          <div className="trakbot-dock-brand"><TrakBotMascot reaction="hello" size="small" ambient />
+          <div className="trakbot-dock-brand"><TrakBotGuideMascot pose="smile" size="small" />
             <span><b>TrakBot</b><small>Технический помощник TrakSOS</small></span></div>
           <button ref={closeRef} type="button" className="trakbot-dock-close" onClick={close} aria-label="Закрыть TrakBot">×</button>
         </header>
@@ -130,7 +130,7 @@ export function TrakBotDock({ authenticated, showLauncher=true }: { authenticate
           onComposerSubmit={() => setInputFocused(false)} /> :
           <div className="trakbot-dock-guest">
             <div className="trakbot-dock-guest-mascot">
-              <TrakBotMascot reaction="hello" size="small" ambient />
+              <TrakBotGuideMascot pose="smile" size="small" />
               <p><b>Привет! Я TrakBot.</b>
                 <span>Помощник TrakSOS. Хочешь познакомиться? Войди или зарегистрируйся.</span>
               </p>
@@ -145,7 +145,7 @@ export function TrakBotDock({ authenticated, showLauncher=true }: { authenticate
         aria-label={open ? 'Закрыть TrakBot' : 'Открыть TrakBot'} aria-expanded={open}
         onClick={() => { if (open) close(); else setOpen(true); }}>
         {/* The launcher is a stable control, not a chat reaction. Keep the HQ greeting crop in both states. */}
-        <TrakBotMascot reaction="hello" size="small" ambient />
+        <TrakBotGuideMascot pose={open?'smile':'idle'} size="small" ambient={!open} />
         <span className="trakbot-dock-label">{open ? 'Закрыть' : authenticated ? 'TrakBot' : 'Наш ИИ-помощник'}</span>
       </button>}
     </aside>
