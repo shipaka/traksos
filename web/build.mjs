@@ -2,6 +2,7 @@
 import { build, context } from 'esbuild';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import {buildMiniTechBaseIllustrations} from './buildMiniTechBaseIllustrations.mjs';
 
 const watch = process.argv.includes('--watch');
 const opts = {
@@ -39,6 +40,7 @@ if (watch) {
   console.log('Слежу за изменениями…');
 } else {
   await build(opts);
+  await buildMiniTechBaseIllustrations();
   // Service worker precaches ONLY static files. APIs, protected documents, messages
   // and authenticated responses are never stored in CacheStorage.
   const files = (await readdir('dist')).filter((name) =>

@@ -21,6 +21,7 @@ object MiniPrivateHistory {
     fun linked(c:Context)=prefs(c).getString("account","").orEmpty().isNotEmpty()
     fun pending(c:Context)=synchronized(lock){outbox(c).length()}
     private fun outbox(c:Context)=JSONArray(prefs(c).getString("outbox","[]")?:"[]")
+    internal class MiniHttpFailure(val status:Int):IllegalStateException("Mini subscription request failed")
     private fun request(path:String,key:String,body:JSONObject?=null,maxResponse:Int=4096):JSONObject {
         check(BuildConfig.MINI_API_URL.isNotBlank())
         val conn=URL(BuildConfig.MINI_API_URL+path).openConnection() as HttpURLConnection
@@ -33,7 +34,8 @@ object MiniPrivateHistory {
                 conn.setFixedLengthStreamingMode(bytes.size)
                 conn.outputStream.use{it.write(bytes)}
             }
-            if(conn.responseCode!=200)throw IllegalStateException("Mini subscription request failed")
+            val status=conn.responseCode
+            if(status!=200)throw MiniHttpFailure(status)
             return conn.inputStream.use{stream->
                 val out=java.io.ByteArrayOutputStream();val b=ByteArray(512)
                 while(true){val n=stream.read(b);if(n<0)break;if(n==0||out.size()+n>maxResponse)throw IllegalArgumentException("response");out.write(b,0,n)}
@@ -111,6 +113,56 @@ object MiniPrivateHistory {
                 expiry(c)>System.currentTimeMillis())
         }
         return material
+    }
+    internal fun sharedTechBaseFault(c:Context,maker:String,model:String,ecu:String,code:String):MiniSharedTechBaseMaterial{
+        require(maker.length in 1..64 && model.length in 1..64)
+        require(MiniSharedTechBaseMaterialRules.ecu.matches(ecu)&&MiniSharedTechBaseMaterialRules.code.matches(code))
+        val query=android.net.Uri.Builder().appendQueryParameter("make",maker).appendQueryParameter("model",model)
+            .appendQueryParameter("ecu",ecu).appendQueryParameter("code",code).appendQueryParameter("version","r1").build().encodedQuery
+        return sharedTechBaseRead(c,maker,model,"/api/mini/techbase/fault?"+query)
+    }
+    internal fun sharedPowerShiftNode(c:Context,node:MiniSharedPowerShiftNode):MiniSharedTechBaseMaterial =
+        sharedTechBaseRead(c,MiniSharedPowerShiftNode.MAKE,MiniSharedPowerShiftNode.MODEL,
+            "/api/mini/techbase/materials/"+node.materialId+"/r1",node.materialId)
+
+    private fun sharedTechBaseRead(c:Context,maker:String,model:String,resource:String,expectedId:String?=null):MiniSharedTechBaseMaterial{
+        require(BuildConfig.MINI_PILOT_BUILD && BuildConfig.MINI_API_URL.startsWith("https://"))
+        val credential=synchronized(lock){
+            require(expiry(c)>System.currentTimeMillis())
+            prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()
+        }
+        require(credential.first.matches(Regex("[0-9a-f]{64}"))&&credential.second.isNotEmpty())
+        fun current()=synchronized(lock){require(expiry(c)>System.currentTimeMillis()&&
+            prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)}
+        val response=request(resource,credential.first,maxResponse=16384)
+        require(response.getString("accountId")==credential.second)
+        val m=response.getJSONObject("material")
+        val id=m.getString("id")
+        require(expectedId==null||expectedId==id)
+        require(MiniSharedTechBaseMaterialRules.id.matches(id)&&m.getString("audience")=="master"&&m.getString("version")=="r1")
+        require(MiniSharedTechBaseMaterialRules.sameCatalogName(m.getString("vehicleMake"),maker))
+        val models=m.getJSONArray("models")
+        require(models.length()<=64&&(0 until models.length()).any{MiniSharedTechBaseMaterialRules.sameCatalogName(models.getString(it),model)})
+        val figure=m.getJSONObject("illustratedMaterial")
+        require(figure.getString("status")=="approved"&&figure.getString("version")=="r1")
+        val path=figure.getJSONArray("path")
+        require(path.length()==3)
+        val notes=figure.getJSONObject("notes")
+        val parameters=miniSharedParameters(m)
+        current()
+        val svg=if(!figure.isNull("placementSketch")&&figure.optString("placementSketch").isNotBlank()){
+            try{
+                val image=request("/api/mini/techbase/materials/"+id+"/r1/illustration",credential.first,maxResponse=80000)
+                require(image.getString("accountId")==credential.second&&image.getString("id")==id&&
+                    image.getString("version")=="r1"&&image.getString("format")=="svg-panels-v1")
+                val parts=image.getJSONArray("svg")
+                require(parts.length() in 1..4)
+                (0 until parts.length()).map{parts.getString(it)}.also{require(it.all(MiniSharedTechBaseMaterialRules::validVector))}
+            }catch(e:MiniHttpFailure){if(e.status==404)emptyList() else throw e}
+        }else emptyList()
+        current()
+        return MiniSharedTechBaseMaterial(id,"r1",m.getString("title"),m.getString("warning"),figure.getString("caption"),
+            (0 until 3).map{path.getString(it)},listOf("purpose","placement","signal","checks").map{notes.getString(it)},svg,parameters)
     }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false
