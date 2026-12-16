@@ -9,7 +9,13 @@ on:
       - 'e2e/techbase-year-system-20261215.mjs'
       - 'e2e/techbase-maz-v9-engine-20261215.mjs'
       - 'e2e/techbase-renault-t-options-20261215.mjs'
+      - 'e2e/techbase-from-assigned-order-20261214.mjs'
+      - 'web/src/screens/orderTechBaseContext.tsx'
+      - 'web/src/screens/techBaseDtc.tsx'
       - 'e2e/techbase-maz-5440s-fastgear-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-battery-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SBattery.ts'
+      - 'web/src/screens/maz5440SBatterySketch.tsx'
       - 'server/src/domain/techbaseMaz5440SFastGear.ts'
       - 'web/src/screens/maz5440SFastGearSketch.tsx'
       - 'e2e/techbase-maz-5440s-config-20261215.mjs'
@@ -97,7 +103,10 @@ jobs:
           node --import tsx e2e/techbase-year-system-20261215.mjs
           node --import tsx e2e/techbase-maz-v9-engine-20261215.mjs
           node --import tsx e2e/techbase-renault-t-options-20261215.mjs
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'create database traksos_order_tech_stand'
+          TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_order_tech_stand node --import tsx e2e/techbase-from-assigned-order-20261214.mjs
           node --import tsx e2e/techbase-maz-5440s-fastgear-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-battery-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-config-20261215.mjs
           node --import tsx e2e/techbase-maz-5440s-brake-cab-20261215.mjs
           node --import tsx e2e/techbase-maz-5440s-lower-carrier-20261216.mjs
