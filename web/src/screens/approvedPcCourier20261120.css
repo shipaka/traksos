@@ -150,7 +150,7 @@
 .courier-pc-bot>div{display:flex;gap:7px;flex-direction:column;max-width:60%}
 .courier-pc-bot strong{font-size:23px;color:#ff9b39}
 .courier-pc-bot span{font-size:12px;color:#e0ebef}
-.courier-pc-bot img{max-width:38%;height:112px;object-fit:contain;filter:drop-shadow(0 0 9px #fe7e2a7d)}
+.courier-pc-bot>.trakbot-guide-mascot{--bot-size:112px;max-width:38%;height:auto;aspect-ratio:1;filter:drop-shadow(0 0 9px #fe7e2a7d)}
 @media(max-width:1380px){
  .courier-pc-grid{grid-template-columns:minmax(0,1fr) minmax(290px,.82fr)}
  .courier-pc-trip-hero{grid-template-columns:minmax(0,1fr)}

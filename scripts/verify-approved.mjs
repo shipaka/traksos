@@ -117,7 +117,7 @@ const allowedPublicVisuals = new Set([
   'tracksos-approved-hero-owner-20261119.webp',
   // Specific checked retouch of the SAME approved source, not a new truck.
   'tracksos-approved-hero-owner-20261119-retouched.webp',
-  'trakbot-approved-30.webp','trakbot-approved-hello.webp',
+  'trakbot-model02-atlas.webp',
   'owner20-artwork-sprite.webp',
   'owner20-photo-background-approved.webp',
   'owner20-photo-background-approved-retouched.webp',
@@ -128,6 +128,12 @@ const allowedPublicVisuals = new Set([
   // Explicitly approved nationwide map for the administrator PC (Russia, not SPb-only).
   'traksos-russia-outline.svg',
 ]);
+
+// Дмитрий selected model 02 (16 December); pin exactly the reviewed atlas.
+const approvedTrakBotAtlas=await readFile('web/public/trakbot-model02-atlas.webp').catch(()=>null);
+expect(approvedTrakBotAtlas?.length===195976 &&
+  createHash('sha256').update(approvedTrakBotAtlas).digest('hex')==='cb92541fe03b3794b0115fe8eaaf895fd31dc295950b0d4c7d5660df35141944',
+  'owner-approved TrakBot model 02: exact transparent atlas bytes');
 const visualRootEntries = await readdir('web/public',{withFileTypes:true});
 const unexpectedVisuals = visualRootEntries.filter(entry =>
   entry.isFile() && /\.(?:png|webp|svg|jpg|jpeg|avif|gif)$/i.test(entry.name) &&
@@ -139,13 +145,19 @@ expect(unexpectedVisuals.length===0,
 // unretouched manufacturer marks. The original assets remain byte-locked as
 // archival references, but no running web component may point to them.
 const staleSharedTruckReferences = [];
+const staleTrakBotReferences = [];
 for (const relative of await readdir('web/src', { recursive: true })) {
   if (!/\.(?:css|tsx?|jsx?|mjs)$/.test(relative)) continue;
   const source = await read('web/src/' + relative);
+  if (/trakbot-approved-(?:30|hello)\.webp|trakbot-mascot-original|APPROVED_VISUALS\.trakbot(?:Hello|Reactions)/.test(source)) {
+    staleTrakBotReferences.push(relative);
+  }
   if (/tracksos-approved-hero-owner-20261119\.webp|owner20-artwork-sprite\.webp|owner20-photo-background-approved\.webp/.test(source)) {
     staleSharedTruckReferences.push(relative);
   }
 }
+expect(staleTrakBotReferences.length === 0, 'retired TrakBot art and fallback absent from all live web sources' +
+  (staleTrakBotReferences.length ? ': '+staleTrakBotReferences.join(', ') : ''));
 expect(staleSharedTruckReferences.length === 0,
   'all guest, auth, PC, Android WebView and archived role styles load retouched exact originals; old marked photos absent from active source' +
   (staleSharedTruckReferences.length ? ': ' + staleSharedTruckReferences.join(', ') : ''));
@@ -175,7 +187,9 @@ const unifiedClient = await read('web/src/screens/client.tsx');
 const unifiedMobile = await read('web/src/screens/androidWorkspaces.tsx');
 const unifiedSceneComponent = await read('web/src/approvedServiceIllustration.tsx');
 const unifiedShell = await read('web/src/main.tsx');
-const unifiedBot = await read('web/src/trakbotMascot.css');
+const unifiedBot = await read('web/src/trakbotGuideMascot.css');
+const sharedBotAtlas = await read('web/src/trakbotGuideMascot.tsx');
+const courierBot = await read('web/src/screens/approvedPcCourier20261120.tsx');
 const unifiedOrderPhoto = await read('web/src/approvedOrderTruck.tsx');
 const unifiedSceneStyle = await read('web/src/approvedEmptyScene.css');
 const unifiedServiceSceneStyle = await read('web/src/approvedServiceScene.css');
@@ -226,7 +240,10 @@ expect(!ownerPcUiContract.includes('.owner20-feature-illustration') &&
 const botDockContract=await read('web/src/trakbotDock.css');
 expect(ownerPcUiContract.includes('UI CONTRACT 21.11: canonical desktop guest mascot') &&
   ownerPcUiContract.includes('owner20-feature::before') &&
-  ownerPcUiContract.includes('radial-gradient(ellipse at 50% 53%') &&
+  !ownerPcUiContract.includes('trakbot-mascot-original') &&
+  unifiedBot.includes('background:transparent var(--trak-guide-atlas,none)') &&
+  sharedBotAtlas.includes('url("/trakbot-model02-atlas.webp")') &&
+  unifiedPerformerEntry.includes('<TrakBotGuideMascot pose="idle" size="small" ambient />') &&
   !ownerPcUiContract.includes('width:40px!important;min-width:40px!important;') &&
   !botDockContract.includes('a full-width cyan-edged launcher'),
   'single desktop guest TrakBot/cinematic tile contract, not conflicting old pill or 40px fallback');
@@ -239,8 +256,8 @@ expect(roleSidebarSource.includes('<NavGlyph glyph={ic}/>') &&
   'signed-in desktop navigation shares consistent approved vector pictograms with mobile');
 const ownerPcHeader = await read('web/src/screens/ownerDesktopHome20261120.tsx');
 expect(unifiedVisuals.includes("logo: '/traksos-brand-logo-approved-618.png'") &&
-  unifiedVisuals.includes("trakbotHello: '/trakbot-approved-hello.webp'") &&
-  unifiedVisuals.includes("trakbotReactions: '/trakbot-approved-30.webp'") &&
+
+
   unifiedVisuals.includes("serviceScenes: '/traksos-service-scenes-shared.webp'") &&
   unifiedVisuals.includes("desktopServiceScenes: '/traksos-service-scenes-desktop-hq.webp'") &&
   unifiedShell.includes('src={APPROVED_VISUALS.logo}') &&
@@ -248,8 +265,9 @@ expect(unifiedVisuals.includes("logo: '/traksos-brand-logo-approved-618.png'") &
   unifiedMobile.includes('ApprovedServiceIllustration') &&
   unifiedClient.includes('ApprovedEmptyScene') &&
   unifiedMobile.includes('ApprovedEmptyScene') &&
-  unifiedBot.includes('trakbot-approved-30.webp') &&
-  unifiedBot.includes('trakbot-approved-hello.webp'),
+  unifiedBot.includes('var(--trak-guide-atlas,none)') &&
+  sharedBotAtlas.includes('url("/trakbot-model02-atlas.webp")') &&
+  courierBot.includes('<TrakBotMascot reaction="hello" size="large" ambient />'),
   'Desktop, mobile browser and Android WebView must use same branded art, approved bot and truthful empty scenes');
 expect(!unifiedShell.includes('<span className="logo">Trak<b>Sos</b></span>') &&
   !unifiedMobile.includes('src="/tracksos-approved-hero-owner-20261119.webp"'),
