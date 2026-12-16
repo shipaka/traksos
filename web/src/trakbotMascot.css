@@ -176,3 +176,27 @@ html.traksos-reduced-motion .trakbot-message--new .trakbot-mascot {animation:non
     transform-origin:50% 50%;
   }
 }
+
+/* A local control: cabinet button themes do not paint the shared composer. */
+.card.trakbot-dialog .compose > button.trakbot-send {
+  transition:none;
+  flex:0 0 auto;
+  min-height:44px;
+  padding:0 14px;
+  border:1px solid #ffae57;
+  border-radius:12px;
+  background:#ffae57;
+  color:#191e23;
+  font-size:14px;
+  font-weight:800;
+}
+.card.trakbot-dialog .compose > button.trakbot-send:disabled {
+  background:#353f48;
+  color:#c6d0d8;
+  border-color:#637684;
+  opacity:1;
+}
+.card.trakbot-dialog .compose > button.trakbot-send:focus-visible {
+  outline:2px solid #ffe0b3;
+  outline-offset:2px;
+}
