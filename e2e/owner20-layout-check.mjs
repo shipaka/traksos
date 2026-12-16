@@ -404,7 +404,7 @@ try {
     const botShortcut=page.locator('.owner20-quick-trakbot');
     if(await botShortcut.count()!==1) throw Error('TrakBot shortcut missing');
     const mascotFits=await botShortcut.evaluate(tile=>{
-      const mascot=tile.querySelector('.trakbot-mascot-original').getBoundingClientRect();
+      const mascot=tile.querySelector('.trakbot-mascot-truck.trakbot-guide-frame').getBoundingClientRect();
       const title=document.createRange();
       title.selectNodeContents(tile.querySelector('b'));
       return mascot.left>=tile.getBoundingClientRect().left && mascot.right<=title.getBoundingClientRect().left;
@@ -413,20 +413,20 @@ try {
     const launcher=page.locator('.trakbot-dock-launcher');
     const launcherArt=()=>launcher.evaluate(button=>{
       const mascot=button.querySelector('.trakbot-mascot');
-      const art=mascot.querySelector('.trakbot-mascot-original');
+      const art=mascot.querySelector('.trakbot-mascot-truck.trakbot-guide-frame');
       const style=getComputedStyle(art);
       const b=mascot.getBoundingClientRect(), a=art.getBoundingClientRect();
-      return {reaction:mascot.dataset.reaction, image:style.backgroundImage,
+      return {pose:mascot.dataset.pose, image:style.backgroundImage,
         size:style.backgroundSize, animation:style.animationName,
         contained:a.left>=b.left-.5&&a.right<=b.right+.5&&a.top>=b.top-.5&&a.bottom<=b.bottom+.5};
     });
     const beforeArt=await launcherArt();
-    if(beforeArt.reaction!=='hello'||!beforeArt.image.includes('trakbot-approved-hello.webp')||!beforeArt.contained)
-      throw Error(width+': launcher must use the contained HQ greeting: '+JSON.stringify(beforeArt));
+    if(beforeArt.pose!=='idle'||!beforeArt.image.includes('trakbot-model02-atlas.webp')||!beforeArt.contained)
+      throw Error(width+': launcher must use the contained model 02: '+JSON.stringify(beforeArt));
     await botShortcut.click();
     await page.getByRole('dialog',{name:'TrakBot — личный помощник'}).waitFor();
     const openArt=await launcherArt();
-    if(openArt.reaction!==beforeArt.reaction||openArt.image!==beforeArt.image||openArt.size!==beforeArt.size||!openArt.contained)
+    if(openArt.pose!=='smile'||openArt.image!==beforeArt.image||openArt.size!==beforeArt.size||!openArt.contained)
       throw Error(width+': opening the dock changed its artwork or bounds: '+JSON.stringify(openArt));
     if(!page.url().endsWith('/#/')) throw Error('TrakBot shortcut navigated off 617 landing');
     if(await page.locator('.trakbot-dock-panel').count()!==1) throw Error('Duplicate TrakBot panels');

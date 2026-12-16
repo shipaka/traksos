@@ -41,6 +41,8 @@ import { EcuHandoffService } from './services/ecuHandoff.ts';
 import { OrderContinuationService } from './services/orderContinuation.ts';
 import { OrderSlaService } from './services/orderSla.ts';
 import { ChatService } from './services/chat.ts';
+import { techBaseForRoles } from './domain/techbase.ts';
+import { combineTrakBotPartReferences, confirmedTechBaseParts, createTrakBotPartPlan, lookupResult } from './domain/trakbotPartLookup.ts';
 import { TrakBotService } from './services/trakbot.ts';
 import { DriverAirService } from './services/driverAir.ts';
 import { providerReady } from './services/trakbotProvider.ts';
@@ -650,8 +652,32 @@ export function createApp(d: Deps) {
       transport: config.trakbot.llmTransport === 'local' ? 'local' : 'api',
       localUrl: config.trakbot.llmLocalUrl,
     }),
+    aiQuota: config.trakbot.llmEnabled ? await trakbot.aiQuota(c.user) : null,
     aiTransport: config.trakbot.llmTransport === 'local' ? 'local' : 'api',
   }));
+  r.post('/api/trakbot/parts/lookup', true, async (c: AuthedCtx) => {
+    if (!c.user.roles.some(role=>role==='client'||role==='driver')) throw forbidden();
+    const body = parse(z.object({
+      query:z.string().trim().min(2).max(240),
+      make:z.string().trim().max(60).optional(),
+      model:z.string().trim().max(60).optional(),
+      year:z.number().int().min(1980).max(2100).optional(),
+    }).strict(), c.body);
+    const plan=createTrakBotPartPlan(body);
+    if(plan.clarify)return lookupResult('clarify',plan.clarify);
+    const ent=plan.intent;
+    if(ent.kind!=='article'&&ent.kind!=='part-name')return lookupResult('clarify','Уточните название или артикул.');
+    const tech=confirmedTechBaseParts(techBaseForRoles(c.user.roles,'driver'),plan,body.year);
+    const reference=ent.kind==='article'?await partCatalog.reviewedExactArticle(ent.article):
+      (await partCatalog.search(ent.label,'all')).items;
+    const items=combineTrakBotPartReferences(tech,reference,ent.kind==='article'?ent.article:undefined);
+    if(!items.length)return lookupResult('not_found',
+      'В доступных справочниках ничего не нашли. Проверьте маркировку, модель и год. Наличие не проверено.');
+    const message = items.every(i=>i.referenceOnly)
+      ? 'Номера найдены в справочнике. Совместимость с вашей машиной, наличие и цена не подтверждены.'
+      : 'Есть подтверждённые справочные позиции для указанной модели. Для установки сверьте комплектацию и маркировку. Наличие не проверено.';
+    return lookupResult('match',message,items);
+  });
   r.post('/api/trakbot/answer', true, (c: AuthedCtx) => {
     const body = parse(z.object({
       message: z.string().min(1).max(700),
@@ -2197,6 +2223,7 @@ export function createApp(d: Deps) {
       try { d.technicalHttpMetrics.observeResponse(res); } catch { /* telemetry unavailable */ }
     }
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
+    if (url.pathname.startsWith('/api/trakbot/')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     // Only registered route metadata may enter diagnostic storage/logs.

@@ -107,12 +107,16 @@ test('support UI guard: real topics and 60-minute policy; unread state resets pe
   assert.match(code, /Повторить загрузку тем/);
   assert.match(code, /maxLength=\{2000\}/,
     'UI must match the server 2000-character limit');
-  assert.match(code, /setCount\(\{actor,n:0\}\)/,
-    'unread badge must reset when the user identity changes');
-  assert.match(code, /return count\.actor===actor\?count\.n:0/,
-    'badge must hide a previous actor count before the effect runs');
-  assert.match(code, /generation/,
-    'a stale previous-account response must not repopulate unread badges');
+  const badge=readFileSync(new URL('../../web/src/useNotificationInboxSummary.ts', import.meta.url), 'utf8');
+  assert.match(badge, /const summary=actor&&last\.actor===actor&&last\.epoch===epoch\?last\.summary:initialInbox/,
+    'badge hides another account or login epoch before effects run');
+  assert.match(badge, /active&&getSessionEpoch\(\)===epoch/,
+    'pending replies must belong to the still-current session');
+  assert.match(badge, /!current\(\)\|\|request!==generation/,
+    'a previous read must not repopulate unread badges');
+  const app=readFileSync(new URL('../../web/src/main.tsx', import.meta.url), 'utf8');
+  assert.equal((app.match(/= useNotificationInboxSummary\(/g)??[]).length,1,
+    'bell and TrakBot must share one read source');
   assert.match(code, /<SupportListSession key=\{me\?\.id\s*\?\?\s*'guest'\}/,
     'personal ticket list must remount on actual account identity change');
   assert.match(code, /<SupportPagedList key=\{\(me\?\.id\s*\?\?\s*'guest'\)\s*\+\s*':'\s*\+\s*mode\} staff/,

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { TrakBotChat } from './screens/trakbot.tsx';
-import { TrakBotMascot } from './trakbotMascot.tsx';
+import { TrakBotGuideMascot } from './trakbotGuideMascot.tsx';
 import { TRAKBOT_OPEN_EVENT } from './trakbotEvents.ts';
 
 /** A user-opened side assistant, never a popup on its own. No public-feed activity. */
-export function TrakBotDock({ authenticated, showLauncher=true }: { authenticated: boolean; showLauncher?: boolean }) {
+export function TrakBotDock({ authenticated, showLauncher=true, inbox }: { authenticated: boolean; showLauncher?: boolean; inbox?:{count:number;delivered:boolean} }) {
+  const unread=authenticated?(inbox?.count??0):0;
+  const delivered=unread>0&&inbox?.delivered===true;
   const [open, setOpen] = useState(false);
   const shortcutRef = useRef<HTMLElement | null>(null);
   // A shortcut opens this single existing dock; it never creates another chat.
@@ -119,18 +121,24 @@ export function TrakBotDock({ authenticated, showLauncher=true }: { authenticate
           }
         }, 220);
       }}>
+      {authenticated&&<span className="trakbot-dock-mail-announcement" role="status" aria-atomic="true">{delivered?'TrakBot: почту привёз.':''}</span>}
       {open && <div className={'trakbot-dock-panel' + (!authenticated ? ' trakbot-dock-panel--guest' : '')}
         role="dialog" aria-label="TrakBot — личный помощник" aria-modal="false">
         <header className="trakbot-dock-head">
-          <div className="trakbot-dock-brand"><TrakBotMascot reaction="hello" size="small" ambient />
+          <div className="trakbot-dock-brand"><TrakBotGuideMascot pose="smile" size="small" />
             <span><b>TrakBot</b><small>Технический помощник TrakSOS</small></span></div>
           <button ref={closeRef} type="button" className="trakbot-dock-close" onClick={close} aria-label="Закрыть TrakBot">×</button>
         </header>
-        {authenticated ? <TrakBotChat compact onNavigate={dismiss}
-          onComposerSubmit={() => setInputFocused(false)} /> :
+        {authenticated ? <>
+          {unread>0&&<div className="trakbot-dock-mail">
+            {delivered&&<b>Почту привёз!</b>}
+            <a href="#/notifications" onClick={dismiss}>Открыть уведомления <span aria-hidden="true">({unread>99?'99+':unread})</span></a>
+          </div>}
+          <TrakBotChat compact onNavigate={dismiss} onComposerSubmit={() => setInputFocused(false)} />
+        </> :
           <div className="trakbot-dock-guest">
             <div className="trakbot-dock-guest-mascot">
-              <TrakBotMascot reaction="hello" size="small" ambient />
+              <TrakBotGuideMascot pose="smile" size="small" />
               <p><b>Привет! Я TrakBot.</b>
                 <span>Помощник TrakSOS. Хочешь познакомиться? Войди или зарегистрируйся.</span>
               </p>
@@ -142,10 +150,11 @@ export function TrakBotDock({ authenticated, showLauncher=true }: { authenticate
           </div>}
       </div>}
       {showLauncher&&<button ref={triggerRef} type="button" className="trakbot-dock-launcher"
-        aria-label={open ? 'Закрыть TrakBot' : 'Открыть TrakBot'} aria-expanded={open}
+        aria-label={open ? 'Закрыть TrakBot' : 'Открыть TrakBot'} aria-expanded={open} aria-description={unread>0?`Непрочитанных уведомлений: ${unread}`:undefined}
         onClick={() => { if (open) close(); else setOpen(true); }}>
         {/* The launcher is a stable control, not a chat reaction. Keep the HQ greeting crop in both states. */}
-        <TrakBotMascot reaction="hello" size="small" ambient />
+        <TrakBotGuideMascot pose={open?'smile':'idle'} size="small" ambient={!open} />
+        {unread>0&&<span className="trakbot-dock-unread" data-new-mail={delivered} aria-hidden="true">{unread>99?'99+':unread}</span>}
         <span className="trakbot-dock-label">{open ? 'Закрыть' : authenticated ? 'TrakBot' : 'Наш ИИ-помощник'}</span>
       </button>}
     </aside>
