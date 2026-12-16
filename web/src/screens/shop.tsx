@@ -1027,9 +1027,12 @@ function AdminSuppliers(){
   const registry=useShopPrivateLoad<SupplierRegistry>(()=>get('/api/admin/shop/suppliers'),[]);
   const [selected,setSelected]=useState('');
   const [code,setCode]=useState(''),[name,setName]=useState('');
+  const [comparison,setComparison]=useState('');
   const {busy,run}=useAction();
   const supplier=selected||registry.data?.items[0]?.code||'';
   const stats=useShopPrivateLoad<SupplierStats>(()=>supplier?get('/api/admin/shop/suppliers/'+encodeURIComponent(supplier)+'/fulfilment'):Promise.resolve(null as unknown as SupplierStats),[supplier]);
+  const compareCode=comparison&&comparison!==supplier?comparison:'';
+  const compare=useShopPrivateLoad<SupplierStats>(()=>compareCode?get('/api/admin/shop/suppliers/'+encodeURIComponent(compareCode)+'/fulfilment'):Promise.resolve(null as unknown as SupplierStats),[compareCode]);
   const st=stats.data;
   return <div className="stack">
     <div className="card">
@@ -1053,7 +1056,11 @@ function AdminSuppliers(){
         <b>Среднее по фактическим интервалам</b>
         <dl className="kv">{([['Подтверждение',st.confirmationMinutes,st.confirmationSamples],['Сборка',st.assemblyMinutes,st.assemblySamples],['Межскладское перемещение до готовности',st.transferMinutes,st.transferSamples],['От отправки до готовности',st.readyMinutes,st.readySamples],['Ожидание самовывоза',st.pickupMinutes,st.pickupSamples],['Собственная доставка',st.deliveryMinutes,st.deliverySamples]] as const).map(([label,minutes,samples])=><div key={label} style={{display:'contents'}}><dt>{label}</dt><dd>{supplierDuration(minutes,samples)}</dd></div>)}</dl>
         <span className="note">Все записанные попытки. Показатель готовности не равен комплексному рейтингу и не является прогнозом срока. Отмены не по вине поставщика и ожидание не входят в знаменатель.</span>
-        <button className="btn ghost small" onClick={stats.reload}>Обновить</button>
+        <Field label="Сравнить с поставщиком"><select className="field" value={compareCode} onChange={e=>setComparison(e.target.value)}><option value="">Не сравнивать</option>{registry.data?.items.filter(x=>x.code!==supplier).map(x=><option key={x.code} value={x.code}>{x.name}</option>)}</select></Field>
+        {compareCode&&(!compare.data?<><Loading error={compare.error}/><button className="btn ghost small" onClick={compare.reload}>Повторить сравнение</button></>:<div className="grid2">
+          {[st,compare.data].map(x=><div key={x.supplierCode} className="card" style={{padding:8}}><b>{x.supplierCode}</b><strong>{x.readyRatePct===null?'Нет данных':x.readyRatePct.toLocaleString('ru-RU')+'%'}</strong><small>Выборка: {x.reliabilitySample} попыток</small><span className="note">До готовности: {supplierDuration(x.readyMinutes,x.readySamples)}</span><span className="note">Отмены поставщика: {x.supplierCancelled}</span></div>)}
+        </div>)}
+        <button className="btn ghost small" onClick={()=>{stats.reload();compare.reload();}}>Обновить</button>
       </>}
     </div>}
   </div>;
