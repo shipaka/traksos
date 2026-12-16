@@ -228,6 +228,27 @@
   }
 }
 
+/* The guest assistant stays fixed on the right. Keep the cookie action on
+   the left in its normal footer flow so the assistant cannot intercept it
+   as the banner scrolls past the bottom-right corner. */
+html.traksos-browser .guest-app:not(.guest-home) .site-footer > .banner.col {
+  flex-direction:column !important;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:10px;
+  padding-inline-end:min(22vw, 238px);
+}
+html.traksos-browser .guest-app:not(.guest-home) .site-footer > .banner.col > .btn {
+  align-self:flex-start;
+  width:auto;
+  min-height:44px;
+}
+@media (max-width:899px) {
+  html.traksos-browser .guest-app:not(.guest-home) .site-footer > .banner.col {
+    padding-inline-end:calc(76px + env(safe-area-inset-right));
+  }
+}
+
 /* Legal document is allowed to be absent: do not fabricate an offer or silently
    treat an unpublished version as accepted. Give the state a readable layout. */
 .guest-app .public-offer-page {

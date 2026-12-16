@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import {chromium,devices} from 'playwright';
+import fs from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+
+const base='http://owner-location-qa.invalid',root=resolve('web/dist');
+const rev=process.env.QA_BUILD_REV??process.env.TRAKSOS_BUILD_REV??'unknown';
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
+const id=n=>'11111111-2222-4333-8444-'+String(n).padStart(12,'0');
+const cars=[{id:id(7011),kind:'truck',brand:'DAF',model:'XF105',year:2015},{id:id(7012),kind:'truck',brand:'Volvo',model:'FH',year:2018}];
+for(let i=3;i<=7;i++)cars.push({id:id(7010+i),kind:'truck',brand:'DAF',model:'XF105',year:2015});
+const orders=[
+ {id:id(701),number:840701,service:'electric',status:'working',address:'Учебный адрес A',description:'Учебная заявка A',vehicle:cars[0]},
+ {id:id(702),number:840702,service:'tow',status:'accepted',address:'Учебный адрес B',description:'Учебная заявка B',vehicle:cars[1]},
+];
+const views=[[900,700],[1440,900],[1536,864],[320,568],[390,844],[568,320]];
+const screenshots=process.env.QA_SHOTS;
+if(screenshots)await fs.mkdir(screenshots,{recursive:true});
+async function open(width,height,role='owner',fault=null){
+ const wide=width>=900,ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(wide?{}:{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent})});
+ const page=await ctx.newPage();page.setDefaultTimeout(7500);
+ const writes=[],errors=[],serviceReads=[],fleetReads=[],maintenanceReads=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await ctx.addInitScript(()=>{
+  localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-owner-location');
+  window.qaGpsCalls=0;
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(_yes,no){window.qaGpsCalls++;queueMicrotask(()=>no({code:1,message:'Permission denied (fixture)'}));}}});
+ });
+ await ctx.routeWebSocket('**/ws?*',()=>{});
+ await ctx.route('**/*',async r=>{
+  const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort(); const ok=json=>r.fulfill({json});
+  if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return ok({ticket:'fixture-only'});
+  if(q.method()!=='GET'){writes.push(q.method()+' '+a);return r.abort();}
+  if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
+  if(a==='/api/me')return ok({id:id(role==='owner'?1:2),name:'Учебный пользователь',roles:role==='owner'?['client']:['driver'],owner_id:role==='owner'?null:id(1)});
+  if(a==='/api/orders')return ok(fault==='active'?orders:[]);
+  if(a.startsWith('/api/orders/'))return ok(orders.find(o=>o.id===a.split('/').at(-1))??{});
+  if(a==='/api/fleet'){
+   fleetReads.push(a);
+   return fault==='fleet-retry'&&fleetReads.length===1?r.fulfill({status:503,json:{error:'fixture_only',message:'Учебный сбой'}}):ok({cars,pending:[],settings:{mode:'approve',allow:{},perOrder:null,perMonth:null},company:{}});
+  }
+  if(fault==='maintenance'&&/^\/api\/vehicles\/[^/]+\/maintenance-dates$/.test(a)){
+   maintenanceReads.push(a);
+   if(role!=='owner')return r.fulfill({status:403,json:{error:'forbidden',message:'Учебный запрет'}});
+   return ok({items:a.includes(cars[0].id)?[
+     {id:'7101',kind:'maintenance',dueOn:'2027-01-02',source:'owner_confirmed'},
+     {id:'7102',kind:'inspection',dueOn:'2026-12-30',source:'owner_confirmed'},
+   ]:[]});
+  }
+  if(a==='/api/fleet/maintenance-reminders'&&fault==='maintenance')return ok({leadDays:[]});
+  if(a==='/api/vehicles')return ok(cars);
+  if(a==='/api/services'){serviceReads.push(u.searchParams.toString());return ok([]);}
+  if(a.startsWith('/api/'))return ok([]);
+  const f=resolve(root,a==='/'?'index.html':'.'+a);if(!f.startsWith(root+'/'))return r.abort();
+  return r.fulfill({path:f,contentType:mime[extname(f)]}).catch(()=>r.fulfill({status:404}));
+ });
+ return {page,ctx,writes,errors,serviceReads,fleetReads,maintenanceReads,wide,shot:label=>screenshots&&[390,1440].includes(width)?page.screenshot({path:screenshots+'/'+width+'-'+label+'.png',fullPage:true,animations:'disabled'}):Promise.resolve()};
+}
+const active=el=>el===document.activeElement;
+
+try{for(const [w,h] of [[900,700],[1440,900],[1536,864]]){
+ const {ctx,page:p,writes,errors}=await open(w,h);
+ try{
+  await p.goto(base+'/#/');
+  const pane=p.locator('.approved-pc-fleet-list');
+  const cards=pane.locator('a.approved-pc-fleet-vehicle');await cards.first().waitFor();
+  const lst=await cards.evaluateAll(xs=>xs.map(el=>el.getAttribute('href')));
+  const summary=await p.locator('.approved-pc-pane').filter({has:p.getByRole('heading',{name:'Сводка автопарка',exact:true})}).innerText();
+  const title=await pane.innerText();const label=await pane.locator('a[href="#/fleet"]').innerText();
+  assert.equal(lst.length,5);assert.match(summary,/Машин в автопарке: 7/);
+  assert.match(title,/Показано 5 из 7 машин/);
+  assert.equal(await pane.locator('a[href="#/fleet"]').count(),1);
+  if(screenshots){await pane.scrollIntoViewIfNeeded();await p.screenshot({path:screenshots+'/fleet-'+w+'.png'});}
+  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+  console.log('PASS fleet preview: five of seven, single link',w,h);
+ }finally{await ctx.close();}
+}
+
+ // Real compiled account shell: fixed instant lies on the Moscow calendar date
+ // 31 December regardless of the browser host timezone.
+ for(const [w,h] of [[390,844],[1440,900]]){
+  const owner=await open(w,h,'owner','maintenance');
+  try{
+   const p=owner.page;
+   await p.clock.setFixedTime(new Date('2026-12-30T21:15:00Z'));
+   await p.goto(base+'/#/fleet');
+   const show=async car=>{
+    const row=p.locator('article.fleet-mobile-car').filter({has:p.locator('a[href="#/garage/'+car.id+'"]')});
+    await row.getByRole('button',{name:'Характеристики, ремонты, запчасти'}).click();
+    const card=row.getByRole('region',{name:'Карточка '+car.brand+' '+car.model,exact:true});
+    await card.getByText('Плановое обслуживание',{exact:true}).waitFor();
+    return card;
+   };
+   const first=await show(cars[0]);
+   const to=first.getByLabel('Следующее ТО',{exact:true}).locator('xpath=ancestor::form');
+   const inspection=first.getByLabel('Следующий техосмотр',{exact:true}).locator('xpath=ancestor::form');
+   await to.getByText(/02\.01\.2027.*До срока: 2 дн\. \(МСК\).*Источник: подтверждено владельцем/).waitFor();
+   await inspection.getByText(/30\.12\.2026.*Просрочено на 1 дн\. \(МСК\).*Источник: подтверждено владельцем/).waitFor();
+   const blank=await show(cars[1]);
+   const blankTo=blank.getByLabel('Следующее ТО',{exact:true}).locator('xpath=ancestor::form');
+   await blankTo.getByText(/Срок неизвестен/).waitFor();
+   assert.equal(await blank.getByText(/Источник: подтверждено владельцем/).count(),0);
+   assert.deepEqual(owner.maintenanceReads,cars.slice(0,2).map(car=>'/api/vehicles/'+car.id+'/maintenance-dates'));
+   assert.deepEqual(owner.errors,[]);assert.deepEqual(owner.writes,[]);
+  }finally{await owner.ctx.close();}
+  const driver=await open(w,h,'driver','maintenance');
+  try{
+   await driver.page.goto(base+'/#/fleet');
+   await driver.page.getByText('Парком управляет владелец',{exact:true}).waitFor();
+   assert.equal(await driver.page.getByLabel('Следующее ТО',{exact:true}).count(),0);
+   assert.deepEqual(driver.maintenanceReads,[]);
+   assert.deepEqual(driver.errors,[]);assert.deepEqual(driver.writes,[]);
+  }finally{await driver.ctx.close();}
+  console.log('PASS Moscow maintenance countdown, confirmed source, unknown dates and driver scope',w,h);
+ }
+}finally{await browser.close();}

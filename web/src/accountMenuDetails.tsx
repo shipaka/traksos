@@ -96,8 +96,17 @@ export function AccountMenuDetails({children}:{children:ReactNode}) {
     }}
     onClick={event=>{
       // A same-route link or a button may not remount the shell.
-      if(event.target instanceof Element &&
-        event.target.closest('nav a,nav button'))close();
+      if(!(event.target instanceof Element))return;
+      const action=event.target.closest('nav a,nav button');
+      if(!action)return;
+      const samePage=action instanceof HTMLAnchorElement&&
+        action.getAttribute('href')===window.location.hash&&(!action.target||action.target==='_self')&&
+        !event.defaultPrevented&&event.button===0&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey;
+      close();
+      if(samePage){
+        event.preventDefault();
+        event.currentTarget.querySelector<HTMLElement>(':scope > summary')?.focus({preventScroll:true});
+      }
     }}>
     {children}
   </details>;

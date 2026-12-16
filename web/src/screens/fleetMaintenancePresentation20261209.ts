@@ -1,9 +1,17 @@
-import {decodeMaintenanceDates,decodeReminderDays,parseReminderDays,type MaintenanceDate} from './fleetMaintenanceView.ts';
+import {decodeMaintenanceDates,decodeReminderDays,parseReminderDays,validMaintenanceDate,type MaintenanceDate} from './fleetMaintenanceView.ts';
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 export function dateLabel(date?:string|null):string{return date?date.split('-').reverse().join('.'):'не указан';}
 export function mskToday(at=new Date()):string{
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(at);
   return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');
+}
+// Count calendar dates, not elapsed local hours; do not infer a legal interval
+// or a reminder threshold that the owner has not configured.
+export function maintenanceDueLabel(dueOn:unknown,today:unknown):string {
+  if(!validMaintenanceDate(dueOn)||!validMaintenanceDate(today))return 'Срок неизвестен.';
+  const days=(Date.parse(dueOn+'T00:00:00.000Z')-Date.parse(today+'T00:00:00.000Z'))/86_400_000;
+  if(days===0)return 'Срок сегодня (МСК).';
+  return days>0?'До срока: '+days+' дн. (МСК).':'Просрочено на '+(-days)+' дн. (МСК).';
 }
 export function revisionChanged(base:string|null,current:string|null):boolean{return base!==current;}
 export function maintenanceReceiptMatches(body:unknown,receipt:unknown,current:MaintenanceDate[]):boolean{

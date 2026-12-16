@@ -1,0 +1,66 @@
+name: ТехБаза — внутренние связи кодов
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-dtc-internal-links.yml'
+      - 'server/src/domain/techbase.ts'
+      - 'server/src/http/techBaseDtcRoutes.ts'
+      - 'server/src/http/techBaseDtcDiscussionRoutes.ts'
+      - 'server/src/services/techBaseDtcDiscussion.ts'
+      - 'server/src/app.ts'
+      - 'server/migrations/*technical_dtc_discussion*.sql'
+      - 'server/test/techBaseDtcDiscussionRoutes.test.ts'
+      - 'e2e/techbase-discussion*-20261214.mjs'
+      - 'web/src/screens/techDtcDiscussion.tsx'
+      - 'e2e/techbase-dtc-version-link-20261214.mjs'
+      - 'web/src/screens/techBaseDtc.tsx'
+      - 'web/src/screens/techMaterial*.tsx'
+permissions:
+  contents: read
+jobs:
+  exact-dtc-refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_dtc_link_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_dtc_link_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Открыть карточки из обычного поиска
+        env:
+          NODE_ENV: test
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_dtc_link_stand
+          QA_SHOTS: e2e/shots/dtc-refs
+          QA_BUILD_REV: ${{ github.sha }}
+        run: |
+          mkdir -p "$QA_SHOTS"
+          node --import tsx e2e/techbase-dtc-version-link-20261214.mjs
+      - name: Проверить обсуждение на изолированном PostgreSQL
+        env:
+          NODE_ENV: test
+          TRAKSOS_DISCUSSION_BROWSER: '1'
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_test_discussion_browser
+        run: |
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'create database traksos_test_discussion_browser'
+          node e2e/techbase-discussion-card-20261214.mjs
+          node --import tsx --test server/test/techBaseDtcDiscussionRoutes.test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dtc-refs-card-390
+          path: e2e/shots/dtc-refs/*.png
+          if-no-files-found: ignore

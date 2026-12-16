@@ -12,7 +12,7 @@ async function run([width,height],audience){
  const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await context.newPage();page.setDefaultTimeout(7500);
- const requested=[],writes=[],errors=[];
+ const requested=[],writes=[],errors=[],scopedReads=[];
  let mode='hit';
  let release=null;
  try{
@@ -37,9 +37,25 @@ async function run([width,height],audience){
       const code=u.searchParams.get('code'),pageNum=Number(u.searchParams.get('page'));
       const group=u.searchParams.get('group')||'',outcome=mode;
       requested.push([code,pageNum,group]);
+      if(outcome==='scoped'||outcome==='scoped-shrunk'){
+        scopedReads.push([code,pageNum,group,u.searchParams.get('kind'),u.searchParams.get('make'),u.searchParams.get('model'),u.searchParams.get('year'),u.searchParams.get('audience')]);
+        const rel=(id,vehicle_make,vehicle_model,system_name,year_from=2020,year_to=2023)=>({id,vehicle_kind:'truck',vehicle_make,vehicle_model,system_name,generation:'',component_variant:'',year_from,year_to});
+        const applicability=[
+          rel('same','Scania','R450','Двигатель'),
+          rel('other-system','Scania','R450','Трансмиссия'),
+          rel('other-vehicle','Volvo','FH','Двигатель'),
+          rel('other-model','Scania','R500','Двигатель'),
+          rel('other-year','Scania','R450','Двигатель',2015,2018),
+        ];
+        const rec={id:'exact-qa',revision:'QA',code,title_ru:'Проверка применимости',make:'Scania',ecu:'EMS',protocol:'OEM',applicability};
+        const total=outcome==='scoped-shrunk'?1:group==='engine'?51:52;
+        const records=pageNum===2&&total===1?[]:[rec];
+        return ok({records,groups:[{id:'engine',system:'Двигатель',make:'Scania',ecu:'EMS',protocol:'OEM',variant:null,count:total}],page:pageNum,total,unfilteredTotal:total,hasMore:pageNum===1&&total>50});
+      }
       if(release)await release.promise;
       if(outcome==='offline')return r.fulfill({status:503,json:{error:'Учебный сбой'}});
-      const total=outcome==='shrunk'?50:54;
+      if(outcome==='denied')return r.fulfill({status:403,json:{error:'forbidden',message:'Учебный отказ доступа'}});
+      const total=outcome==='zero-late'&&pageNum===2?0:outcome==='shrunk'?50:54;
       const n=Math.max(0,Math.min(50,total-(pageNum-1)*50));
       const records=Array.from({length:n},(_,i)=>({id:pageNum+'-'+i,revision:'QA',code,title_ru:'Учебная ошибка после проверки — '+(pageNum*100+i),make:'Scania',ecu:'EMS',protocol:'OEM',source_url:'https://example.invalid/manual',applicability:[]}));
       return ok({records,groups:[{id:'one',system:'Топливная аппаратура, подача и нормы контроля',make:'Scania',ecu:'EMS',protocol:'OEM',variant:null,count:total}],page:pageNum,total,unfilteredTotal:total,hasMore:pageNum*50<total});
@@ -118,6 +134,67 @@ async function run([width,height],audience){
   assert.deepEqual(requested.slice(-2),[['P0087',1,''],['P0087',1,'']]);
   console.log('PASS failure handoff and same-page retry',audience,width,height);
 
+  // The old page's cursor is available on a transient failure, never its records or counts.
+  mode='offline';
+  await next.press('Enter');
+  const revisit=button('Перечитать предыдущую страницу 1');
+  await revisit.waitFor();
+  assert.equal(await region.getByRole('article').count(),0);
+  await region.getByText('Предыдущая страница не показана.',{exact:false}).waitFor();
+  mode='hit';
+  await revisit.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+  assert.deepEqual(requested.slice(-2),[['P0087',2,''],['P0087',1,'']]);
+
+  // A failed block filter is not an "earlier page" of the failed selection:
+  // the previous confirmed cursor had no block restriction.
+  const blocks=region.getByRole('combobox',{name:'Система / электронный блок'});
+  const oldFilter=button('Перечитать страницу 1 с прежним фильтром');
+  const anyRecovery=region.getByRole('button',{name:/^(Перечитать|Снять фильтр блока)/});
+  mode='offline';
+  await blocks.selectOption('one');
+  await oldFilter.waitFor();
+  await button('Снять фильтр блока').waitFor();
+  assert.equal(await revisit.count(),0,'Group recovery must not use the page-only label');
+  assert.equal(await region.getByRole('article').count(),0);
+  assert.deepEqual(requested.at(-1),['P0087',1,'one']);
+  mode='hit';
+  await oldFilter.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+  assert.deepEqual(requested.at(-1),['P0087',1,'']);
+
+  // New criteria cannot borrow the previous query's cursor, even when its own read also fails.
+  mode='offline';
+  await blocks.selectOption('one');
+  await oldFilter.waitFor();
+  const beforeEdit=requested.length;
+  await code.fill('P0191');
+  await oldFilter.waitFor({state:'hidden'});
+  assert.equal(await anyRecovery.count(),0);
+  assert.equal(requested.length,beforeEdit,'Editing criteria must not silently issue a request');
+  await search.press('Enter');
+  await retry.waitFor();
+  assert.deepEqual(requested.at(-1),['P0191',1,'']);
+  assert.equal(await anyRecovery.count(),0,'A failed fresh query cannot recover another query');
+  mode='hit';
+  await code.fill('P0087');
+  await search.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+
+  // An access denial is not transient and exposes neither prior cursor nor filter bypass.
+  mode='denied';
+  await blocks.selectOption('one');
+  await retry.waitFor();
+  assert.deepEqual(requested.at(-1),['P0087',1,'one']);
+  assert.equal(await anyRecovery.count(),0,'No prior search controls on an access denial');
+  assert.equal(await blocks.count(),0,'Do not expose cached group choices after access denial');
+  assert.equal(await region.getByRole('article').count(),0);
+  mode='hit';
+  await search.press('Enter');
+  await region.getByText('Страница 1',{exact:true}).waitFor();
+  assert.deepEqual(requested.at(-1),['P0087',1,'']);
+  console.log('PASS group-specific recovery, fresh criteria isolation, and access denial',audience,width,height);
+
   await next.press('Enter');await region.getByText('Страница 2',{exact:true}).waitFor();
   await checkVisibleFocus(heading(54));
   await back.press('Enter');await region.getByText('Страница 1',{exact:true}).waitFor();
@@ -128,6 +205,45 @@ async function run([width,height],audience){
   await button('Вернуться на первую страницу').press('Enter');
   await region.getByText('Страница 1',{exact:true}).waitFor();
   assert.deepEqual(requested.slice(-2),[['P0087',2,''],['P0087',1,'']]);
+  mode='hit';
+  await search.press('Enter');await checkVisibleFocus(heading(54));
+  mode='zero-late';
+  await next.press('Enter');await checkVisibleFocus(heading(0));
+   await region.getByText(/Опубликованных расшифровок для этого запроса пока нет/).waitFor();
+   assert.equal(await button('Вернуться на первую страницу').count(),0);
+   assert.match(await status.textContent(),/результатов: 0/);
+  assert.deepEqual(requested.at(-1),['P0087',2,'']);
+  console.log('PASS late zero accurately distinguished',audience,width,height);
+
+  // A real count change invalidates page 2 without dropping the selected vehicle or block.
+  mode='scoped';
+  await scopeFilter.check();
+  await region.locator('input[list="techbase-code-makes"]').fill('Scania');
+  await region.locator('input[list="techbase-code-models"]').fill('R450');
+  await region.getByLabel('Год выпуска',{exact:true}).fill('2022');
+  await search.press('Enter');await heading(52).waitFor();
+  await blocks.selectOption('engine');await heading(51).waitFor();
+  const read=(n,group='engine',year='2022')=>['P0087',n,group,'truck','Scania','R450',year,audience];
+  assert.deepEqual(scopedReads.slice(-2),[read(1,''),read(1)]);
+  const source=region.locator('article summary').filter({hasText:'Применимость по источнику'});
+  await source.press('Enter');
+  for(const label of [
+    'Совпадает с моделью и выбранной системой: Scania R450 · Двигатель · 2020–2023',
+    'Совпадает с моделью; другая система: Scania R450 · Трансмиссия · 2020–2023',
+    'Другая применимость: Volvo FH · Двигатель · 2020–2023',
+    'Другая применимость: Scania R500 · Двигатель · 2020–2023',
+    'Другая применимость: Scania R450 · Двигатель · 2015–2018',
+  ])await region.getByText(label,{exact:true}).waitFor();
+  assert.equal(await region.getByText(/^Совпадает с моделью и выбранной системой:/).count(),1);
+  mode='scoped-shrunk';
+  await next.press('Enter');await region.getByText(/Эта страница больше недоступна/).waitFor();
+  assert.equal(await region.getByText(/Опубликованных расшифровок.*пока нет/).count(),0);
+  await button('Вернуться на первую страницу').press('Enter');
+  await region.getByRole('heading',{name:/P0087 — Проверка применимости/}).waitFor();
+  assert.deepEqual(scopedReads.slice(-2),[read(2),read(1)]);
+  assert.equal(await blocks.inputValue(),'engine');
+  assert.equal(await code.inputValue(),'P0087');
+  console.log('PASS exact model/system/year applicability and scoped return to first page',audience,width,height);
   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   console.log('PASS successful paging and existing unavailable-page recovery',audience,width,height);
 

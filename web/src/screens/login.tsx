@@ -1,6 +1,7 @@
 import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.tsx';
 import { TrakAppPhone } from '../trakAppPhone.tsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {rememberNativeGuestTile,takeNativeGuestTile} from './nativeGuestTileReturn20261211.ts';
 import { native } from '../native.ts';
 import { nativeNoticeDestination } from '../nativeNoticeRoute.ts';
 import { post, setToken, ApiError } from '../api.ts';
@@ -121,6 +122,19 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const { busy, run } = useAction();
   const [intent, setIntent] = useState<Intent | null>(driver ? 'login' : entry ?? null);
   const [heroSlide, setHeroSlide] = useState(0);
+  const nativeServicesRef=useRef<HTMLDetailsElement>(null);
+  useLayoutEffect(()=>{
+    if(!native.isApp||entry||intent||!nativeServicesRef.current||!['','#','#/'].includes(location.hash))return;
+    const id=takeNativeGuestTile();
+    if(!id)return;
+    const drawer=nativeServicesRef.current;
+    const tile=Array.from(drawer.querySelectorAll<HTMLAnchorElement>('a[data-native-service]')).find(el=>el.dataset.nativeService===id);
+    if(!tile)return;
+    // Restore the native disclosure on Back; subsequent clicks use its native toggle.
+    drawer.open=true;
+    tile.focus({preventScroll:true});
+    tile.scrollIntoView({block:'nearest'});
+  },[entry,intent]);
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
@@ -289,7 +303,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // have no effect after a previous visit to the same unchanged hash.
   const backToPublic = () => {
     authGeneration.current += 1;
-    setIntent(null);
+    // Routed native forms must return through the actual home route. Do not mount
+    // a transient landing in the auth component and consume its one-shot checkpoint.
+    if (!native.isApp || !entry) setIntent(null);
     setStep('phone');
     setCode('');
     setDevCode(null);
@@ -662,13 +678,16 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
 
 
 
-        {!(window as any).TrakSOSNative && <aside className="public-app-card">
-          <div className="public-section-kicker">TRAKSOS В ТЕЛЕФОНЕ</div>
-          <h2>Мобильное приложение <em>TrakSOS</em></h2>
+        {!(window as any).TrakSOSNative && <aside className="public-app-card" aria-label="Приложение TrakSOS — информация о публикации">
+          <div className="traksos-app-preview-copy">
+            <span className="traksos-app-preview-kicker">Предпросмотр приложения</span>
+            <h2>Приложение <em>TrakSOS</em></h2>
+            <p>Заявки и связь с мастером в одном приложении.</p>
+            <span className="traksos-app-preview-store">Скоро в RuStore</span>
+            <small className="owner20-app-note">Ссылка на скачивание появится после публикации.</small>
+            <a className="owner20-app-info traksos-app-preview-link" href="#/company" aria-label="Приложение TrakSOS — информация о публикации">Подробнее о приложении <span aria-hidden="true">→</span></a>
+          </div>
           <TrakAppPhone className="public-app-phone"/>
-          <p>Заявки, специалисты, документы и связь с мастером — в одном приложении.</p>
-          <span className="public-rustore-soon">Скоро в RuStore</span>
-          <small>Ссылка на скачивание появится после публикации приложения.</small>
         </aside>}
       </div>
 
@@ -770,11 +789,12 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         </div>
         <small>TrakSOS — платформа для всей России. Выездная помощь зависит от подключения партнёров в регионе.</small>
       </section>
-      <details className="tr-native-welcome-services" id="public-services">
-        <summary>Услуги TrakSOS <span>Показать все <span aria-hidden="true">⌄</span></span></summary>
+      <details className="tr-native-welcome-services" id="public-services" ref={nativeServicesRef}>
+        <summary>Услуги TrakSOS <span><span className="tr-native-services-show">Показать все</span><span className="tr-native-services-hide">Свернуть</span> <span className="tr-native-services-arrow" aria-hidden="true">⌄</span></span></summary>
         <nav className="tr-native-welcome-service-list" aria-label="Услуги TrakSOS">
           {PUBLIC_HOME_TILES.map(({id,title,href}) => (
-            <a key={id} href={href} className={'public-service-tile tr-native-welcome-service-'+id}>
+            <a key={id} href={href} data-native-service={id} className={'public-service-tile tr-native-welcome-service-'+id}
+              onClick={event=>{if(!event.defaultPrevented&&event.button===0&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey)rememberNativeGuestTile(id,href);}}>
               <span className="public-service-icon" aria-hidden="true"><PublicTileIcon id={id}/></span>
               <strong>{title}</strong><span aria-hidden="true">›</span>
             </a>

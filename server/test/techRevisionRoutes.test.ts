@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Db, Queryable } from '../src/db/index.ts';
 import { Router, type Ctx } from '../src/http/router.ts';
 import { registerTechRevisionRoutes,parseTechCatalogAudience,techRevisionActor } from '../src/http/techRevisionRoutes.ts';
-import { TECHBASE_CATALOG } from '../src/domain/techbase.ts';
+import { TECHBASE_CATALOG, type TechDocument } from '../src/domain/techbase.ts';
 import { TechRevisionReadGate } from '../src/services/techRevisionReadGate.ts';
 
 const userId='12345678-1234-1234-1234-123456789abc';
@@ -58,8 +58,9 @@ test('strict single audience and genuine server bearer binding',()=>{
 test('empty revision histories do not fall back to static links; locks sorted',async()=>{
   const f=fixture();f.enable();
   assert.deepEqual(await f.get('/api/techbase'),{audiences:['driver'],documents:[]});
-  assert.deepEqual(f.locks,TECHBASE_CATALOG.map(d=>'tech-revision:'+d.id).sort());
-  assert.equal(f.reads(),TECHBASE_CATALOG.filter(d=>d.audience==='driver').length);
+  const linkOnly=TECHBASE_CATALOG.filter(d=>!d.illustratedMaterial);
+  assert.deepEqual(f.locks,linkOnly.map(d=>'tech-revision:'+d.id).sort());
+  assert.equal(f.reads(),linkOnly.filter(d=>d.audience==='driver').length);
 });
 test('foreign audience or revoked session fails without history disclosure',async()=>{
   const f=fixture();f.enable();
@@ -87,4 +88,28 @@ test('list rejects total history budget even when all revisions are unavailable'
   const db={driver:'pg',tx:async(fn:(q:Queryable)=>Promise<unknown>)=>fn(q)} as unknown as Db;
   const gate=new TechRevisionReadGate(db,{roles:async()=>['client'],authorizeCurrent:async()=>true});
   await assert.rejects(gate.list({userId,sessionId:'a'.repeat(64)}),/catalog history limit/);
+});
+
+test('inline cards do not consume external link locks or fall back through the legacy reader',async()=>{
+  const catalog=TECHBASE_CATALOG as TechDocument[];
+  const legacy=catalog.find(d=>d.audience==='driver'&&!d.illustratedMaterial)!;
+  const inline:TechDocument={...legacy,id:'qa-inline-record',illustratedMaterial:{status:'approved',version:'r1',caption:'Test',path:['A','B','C']}};
+  catalog.push(inline);
+  try{
+    const f=fixture();f.enable();
+    assert.deepEqual(await f.get('/api/techbase'),{audiences:['driver'],documents:[]});
+    assert.ok(!f.locks.includes('tech-revision:'+inline.id));
+    const priorReads=f.reads();
+    await assert.rejects(f.get('/api/techbase/documents/'+inline.id),(e:any)=>e.status===404);
+    assert.equal(f.reads(),priorReads);
+  }finally{catalog.pop();}
+});
+test('external link budget stays capped at 128 before locks',async()=>{
+  const catalog=TECHBASE_CATALOG as TechDocument[];
+  const n=catalog.length,legacy=catalog.find(d=>!d.illustratedMaterial)!;
+  const count=129-catalog.filter(d=>!d.illustratedMaterial).length;
+  assert.ok(count>0);
+  for(let i=0;i<count;i++)catalog.push({...legacy,id:'qa-external-budget-'+i});
+  try{const f=fixture();f.enable();await assert.rejects(f.get('/api/techbase'),/invalid TechBase catalog scope/);assert.deepEqual(f.locks,[]);}
+  finally{catalog.splice(n);}
 });

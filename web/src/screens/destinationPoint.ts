@@ -43,3 +43,17 @@ export function addressMapLinks(address:string|null|undefined) {
 export function externalNavigationProps(nativeApp:boolean):{target?:string;rel?:string} {
   return nativeApp?{}:{target:'_blank',rel:'noopener noreferrer'};
 }
+
+/** Fence asynchronous copy/share completion to one visible destination and auth epoch.
+ * An already-dispatched OS action cannot be recalled; only subsequent effects are fenced. */
+export function createDestinationActionGuard(readSession:()=>unknown) {
+  let generation=0, active=false;
+  return {
+    activate(){generation++;active=true;},
+    invalidate(){generation++;active=false;},
+    begin(){
+      const started=++generation, session=readSession();
+      return ()=>active&&generation===started&&Object.is(readSession(),session);
+    },
+  };
+}

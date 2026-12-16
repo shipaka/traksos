@@ -25,6 +25,7 @@ try{
    ...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
   const p=await c.newPage();p.setDefaultTimeout(7500);
   const writes=[],errors=[],reportFilters=[],fail={subscription:true,reports:true,vehicles:true,trailers:true},read={},hold={};
+  let reportFault=null;
   try{
    p.on('pageerror',e=>errors.push(e.message));
    await c.addInitScript(()=>{localStorage.setItem('traksos.token','qa-mini');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.cookie','1');});
@@ -45,6 +46,9 @@ try{
      read[key]=(read[key]??0)+1;
      if(key==='reports')reportFilters.push(u.searchParams.get('vehicleId'));
      if(hold[key])await hold[key].promise;
+     if(key==='reports'&&reportFault==='denied')return r.fulfill({status:403,json:{error:'fixture_access_denied'}});
+     if(key==='reports'&&reportFault==='missing')return r.fulfill({status:404,json:{error:'fixture_vehicle_missing'}});
+     if(key==='reports'&&reportFault==='malformed')return ok({items:null,next:null});
      if(fail[key])return r.fulfill({status:503,json:{error:'Временная учебная ошибка'}});
      return ok(payload[key]);
     }
@@ -122,6 +126,7 @@ try{
    hold.vehicles.release();delete hold.vehicles;await vehicleResponse;
    await history.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
    assert.equal(read.reports,reportCount,'no report read while trailer request is still pending');
+   payload.reports.next={beforeAt:date,beforeId:id};
    const finalRead=p.waitForResponse(q=>new URL(q.url()).pathname==='/api/me/mini-reports');
    hold.trailers.release();delete hold.trailers;await finalRead;
    await refresh.locator('xpath=self::*[not(@disabled)]').waitFor();
@@ -129,6 +134,43 @@ try{
    assert.equal(reportFilters.at(-1),id,'preserve selected truck');
    assert.equal(await filter.inputValue(),id);
    console.log('PASS QA24H-01-15 single scoped history read',w,h);
+   const row=history.getByText(/Блок A · учебный/);
+   await row.waitFor();
+   const more=history.getByRole('button',{name:'Ещё мои диагностики',exact:true});
+   const retryPage=history.getByRole('button',{name:'Повторить загрузку моих диагностик',exact:true});
+   const retryReports=history.getByRole('button',{name:names.reports,exact:true});
+   const stale=history.getByText('Последний полученный список. Актуальность не подтверждена.',{exact:true});
+   const response=status=>p.waitForResponse(r=>reportRequest(r.request())&&r.status()===status);
+   fail.reports=true;
+   const pageUnavailable=response(503);
+   await more.press('Enter');await pageUnavailable;await retryPage.waitFor();
+   assert.ok(await row.isVisible(),'same-scope 503 while paging may retain the prior confirmed page');
+   fail.reports=false;reportFault='denied';
+   const denied=response(403);
+   await retryPage.press('Enter');await denied;
+   await row.waitFor({state:'detached'});
+   await history.getByRole('alert').getByText('Не удалось загрузить историю диагностик').waitFor();
+   assert.equal(await retryPage.count(),0,'a denied page cannot be retried using the prior cursor');
+   assert.equal(await stale.count(),0,'access refusal removes the previous private list');
+   assert.equal(await filter.inputValue(),id);
+   reportFault=null;fail.reports=true;
+   const unavailable=response(503);
+   await retryReports.press('Enter');await unavailable;
+   await retryReports.locator('xpath=self::*[@aria-disabled="false"]').waitFor();
+   assert.equal(await row.count(),0,'later 503 must not bring back results cleared by 403');
+   assert.equal(await stale.count(),0);
+   fail.reports=false;await retryReports.press('Enter');await row.waitFor();
+   reportFault='missing';
+   const missing=response(404);
+   await more.press('Enter');await missing;await row.waitFor({state:'detached'});
+   reportFault=null;await retryReports.press('Enter');await row.waitFor();
+   reportFault='malformed';
+   const malformed=response(200);
+   await more.press('Enter');await malformed;await row.waitFor({state:'detached'});
+   assert.equal(await history.getByText('Пока нет синхронизированных записей.',{exact:true}).count(),0);
+   assert.equal(await stale.count(),0);
+   assert.equal(reportFilters.at(-1),id,'failure does not silently broaden the history scope');
+   console.log('PASS Mini history fails closed on denied/malformed read, retains confirmed page on 503 only',w,h);
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   }finally{for(const pending of Object.values(hold))pending.release();await c.close();}
  }

@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
+import { ApiError, api, getToken, get, post, put, rub, onEvent } from '../api.ts';
 import { createCallSnapshotSync } from '../callSnapshotSync.ts';
 import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } from './performerGpsSender.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
 import { requestTrakBotOpen } from '../trakbotEvents.ts';
+import {rememberWorkContext,takeWorkContext} from './performerWorkReturn.ts';
 import { OfferForm } from './search.tsx';
 import { WorkerNotices } from './ops.tsx';
 import { useToast } from '../ui.tsx';
@@ -15,6 +16,7 @@ import './performerMobileWork.css';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { AndroidPerformerWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { PerformerHub } from './performerCabinet.tsx';
+import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
@@ -75,7 +77,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
     <WorkerNotices />
     <AndroidPerformerWorkspace performer={p} active={active} auctions={auctions.data ?? []} online={online}
       busy={busy} balance={balance.data} reloadAuctions={auctions.reload}
-      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length} accountRating={me}/>
+      reloadJobs={jobs.reload} offersError={!!auctions.error} offersLoading={!auctions.data&&!auctions.error} todayCount={todayCount} pendingReview={toReview.length} accountRating={me}/>
     <LiveStrip who={p.kind === 'tow' ? 'tow' : 'master'} />
     {online && <LocationSharing />}
   </main>;
@@ -138,19 +140,19 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
           <span className="note">Физическая работа завершена. Расчёт ещё не утверждён и не означает оплату. Открыть историю и чат →</span>
         </a>)}
       </section>}
-      {(auctions.data ?? []).length > 0 && (
+      {((!background&&online)||(auctions.data??[]).length>0) && (
         <div className="stack">
           <span className="label">Заявки рядом · торги</span>
-          {auctions.data!.map((a: any) => (
+          <PerformerQueueFilters items={auctions.data??[]} error={!!auctions.error} loading={!auctions.data&&!auctions.error}>{items=>items.map((a: any) => (
             <div key={a.order_id} className="card">
               <div className="between">
                 <b>{a.is_sos ? 'SOS · ' : ''}{SERVICES[a.service]?.name} · {a.brand ?? 'грузовик'}</b>
                 {a.distance_km != null && <span className="pill">{a.distance_km.toFixed(1)} км</span>}
               </div>
               <span className="note">{a.address ?? a.estimate?.zoneName}{a.destination ? ` → ${a.destination}` : ''}{a.description ? ` · ${a.description}` : ''}</span>
-              <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} onDone={auctions.reload} />
+              <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price} onDone={auctions.reload} />
             </div>
-          ))}
+          ))}</PerformerQueueFilters>
         </div>
       )}
 
@@ -184,14 +186,27 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
   jobs:any[]; incoming:any[]; jobsError:string|null; offersError:string|null; jobsLoading:boolean; offersLoading:boolean;
   intent:{scope:'incoming'|'mine'|'archive';count:number};
 }) {
-  const [expanded,setExpanded] = useState(false);
-  const [query,setQuery] = useState('');
-  const [scope,setScope] = useState<'mine'|'incoming'|'archive'>('mine');
+  const [returned,setReturned]=useState(()=>takeWorkContext('search'));
+  const [expanded,setExpanded] = useState(!!returned);
+  const [query,setQuery] = useState(returned?.query??'');
+  const [scope,setScope] = useState<'mine'|'incoming'|'archive'>(returned?.scope??'mine');
+  const restoredRef=useRef<HTMLAnchorElement>(null),searchRef=useRef<HTMLInputElement>(null);
+  const returnDone=useRef(false);
   const [shown,setShown]=useState<{key:string;limit:number}|null>(null);
   const newResult=useRef<HTMLElement|null>(null);
   const focusNewResult=useRef(false);
   const focusedIntent=useRef(0);
   const incomingResults=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    // Landscape can keep the work screen mounted under the order window.
+    // Clearing the saved navigation snapshot alone does not clear this state.
+    const reset=()=>{
+      setReturned(null);setQuery('');setScope('mine');setExpanded(false);setShown(null);
+      returnDone.current=true;focusNewResult.current=false;
+    };
+    window.addEventListener('traksos-auth-session-change',reset);
+    return()=>window.removeEventListener('traksos-auth-session-change',reset);
+  },[]);
   useEffect(()=>{
     if(!intent.count) return;
     setScope(intent.scope);
@@ -236,10 +251,20 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
       target.scrollIntoView({block:'center',behavior:'auto'});
     }
   },[limit]);
+  useLayoutEffect(()=>{
+    if(!returned||returnDone.current||readLoading||readError)return;
+    const target=restoredRef.current??searchRef.current;
+    returnDone.current=true;
+    if(document.activeElement===document.body&&target){
+      target.focus({preventScroll:true});
+      if(target.getBoundingClientRect().top<80||target.getBoundingClientRect().bottom>window.innerHeight-64)
+        target.scrollIntoView({block:'center',behavior:'instant'});
+    }
+  },[returned,readLoading,readError,selected.length]);
   return <section id="work-mobile-search" className="work-mobile-search" aria-label="Поиск заявок мастера">
     <div className="work-mobile-searchbar">
       <span aria-hidden="true" className="work-mobile-search-icon">⌕</span>
-      <input type="search" aria-label="Поиск по своим заявкам, номеру, госномеру или адресу"
+      <input ref={searchRef} type="search" aria-label="Поиск по своим заявкам, номеру, госномеру или адресу"
         placeholder="Номер, госномер, адрес…" autoComplete="off"
         value={query} onChange={e=>{setQuery(e.target.value);setExpanded(true)}}
         onFocus={()=>setExpanded(true)}/>
@@ -277,7 +302,8 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
                 }}>К отклику</button>
               </article>
             : <a key={o.id} href={`#/order/${o.id}`} className="work-mobile-search-result"
-                ref={index===moreFrom?newResult as React.Ref<HTMLAnchorElement>:undefined}>
+                onClick={event=>rememberWorkContext(event,String(o.id),{kind:'search',query,scope})}
+                ref={index===moreFrom?newResult as React.Ref<HTMLAnchorElement>:String(o.id)===returned?.orderId?restoredRef:undefined}>
                 <b>№{o.number} · {SERVICES[o.service]?.name??o.service}</b>
                 <span>{o.v_plate || o.v_model || o.brand || 'Грузовой транспорт'}</span>
                 <span className="note">{o.address || 'Адрес в заявке'} · {o.status==='completed'?'Завершена':
@@ -420,15 +446,15 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         <strong>№{o.number} · {SERVICES[o.service]?.name || o.service}</strong>
         <span>{stage[o.status] || o.status} ›</span></a>)}
     </section>}
-    {incoming.length>0 && <section className="work-mobile-list" aria-label="Новые предложения">
-      <h2 ref={incomingHeading} tabIndex={-1}>Новые предложения · {incoming.length}</h2>
-      {incoming.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
+    {(online||incoming.length>0) && <section className="work-mobile-list" aria-label="Новые предложения">
+      <h2 ref={incomingHeading} tabIndex={-1}>Новые предложения</h2>
+      <PerformerQueueFilters items={incoming} error={!!offersError} loading={offersLoading}>{items=>items.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
         <div className="between"><b>{offerLabel(a)}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
         <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
         <MobileOfferBrief description={a.description}/>
-        <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price}
-          onDone={onOfferDone}/></div>)}
+        <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price}
+          onDone={onOfferDone}/></div>)}</PerformerQueueFilters>
     </section>}
     {awaiting.length>0 && <section className="work-mobile-list" aria-label="Сданные работы на проверке">
       <h2>Сданные работы на проверке · {awaiting.length}</h2>
@@ -654,6 +680,9 @@ export function IncomingCall() {
 function IncomingCallForAccount({token}:{token:string}) {
   const toast = useToast();
   const [calls,setCalls]=useState<any[]>([]);
+  const [pinned,setPinned]=useState<any|null>(null);
+  const pinnedRef=useRef<any|null>(null);
+  const pin=(value:any|null)=>{pinnedRef.current=value;setPinned(value);};
   const syncRef=useRef<ReturnType<typeof createCallSnapshotSync>|null>(null);
   const isCurrent=()=>syncRef.current?.current()===true;
 
@@ -687,7 +716,7 @@ function IncomingCallForAccount({token}:{token:string}) {
       }
       if(e.type==='order'&&e.status==='lost')toast('Клиент выбрал другого исполнителя');
       if(e.type==='order'&&e.status==='accepted'&&!location.hash.includes(e.orderId)){
-        toast('Клиент выбрал вас');go(`order/${e.orderId}`);
+        toast('Клиент выбрал вас');if(!pinnedRef.current)go(`order/${e.orderId}`);
       }
       if(e.type==='call_missed'||(e.type==='order'&&e.status!=='searching')){
         remove(e.orderId);
@@ -724,16 +753,17 @@ function IncomingCallForAccount({token}:{token:string}) {
     };
   },[token]);
 
-  const call=calls[0];
+  const call=pinned??calls[0];
   if(!call||getToken()!==token)return null;
   const close=()=>{
     if(!isCurrent())return;
     syncRef.current?.invalidate();
+    pin(null);
     setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
   };
   return call.type==='auction'
     ? <AuctionCallScreen key={call.orderId} call={call} onClose={close}/>
-    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent}/>;
+    : <CallScreen key={call.orderId} call={call} onClose={close} isCurrent={isCurrent} onPin={active=>pin(active?call:null)}/>;
 }
 
 function fromIncoming(r: any) {
@@ -741,19 +771,68 @@ function fromIncoming(r: any) {
     distanceKm: r.distance_km, brand: r.brand, callOut: r.estimate?.callOut, ringUntil: r.ring_until, description: r.description };
 }
 
-function CallScreen({ call, onClose, isCurrent }: { call: any; onClose: () => void; isCurrent:()=>boolean }) {
-  const { busy, run } = useAction();
-  const left = useCountdown(call.ringUntil);
-  const stopRing = useRinging();
-  useEffect(() => { if (left <= 0) { stopRing(); onClose(); } }, [left]); // eslint-disable-line
-
-  async function answer(action: 'accept' | 'decline') {
-    if(!isCurrent())return;
-    stopRing();
-    const r = await run(() => post(`/api/orders/${call.orderId}/${action}`), action === 'accept' ? 'Заявка ваша' : 'Отклонено');
-    if(!isCurrent())return;
+function CallScreen({ call, onClose, isCurrent, onPin }: {
+  call:any;onClose:()=>void;isCurrent:()=>boolean;onPin:(active:boolean)=>void;
+}){
+  const left=useCountdown(call.ringUntil);
+  const stopRing=useRinging();
+  const toast=useToast();
+  const locked=useRef(false);
+  const request=useRef<{action:'accept'|'decline';origin:string}|null>(null);
+  const [phase,setPhase]=useState<'sending'|'checking'|'unknown'|'closed'|null>(null);
+  const [notice,setNotice]=useState('');
+  useEffect(()=>{if(left<=0){stopRing();if(!request.current)onClose();}},[left]); // eslint-disable-line
+  const path='/api/orders/'+encodeURIComponent(String(call.orderId));
+  const isAssignment=(o:any)=>o?.id===call.orderId&&o.you==='performer'&&
+    ['accepted','en_route','arrived','working','awaiting_confirmation'].includes(o.status);
+  const finishAssignment=()=>{
+    const origin=request.current?.origin;
     onClose();
-    if (r && action === 'accept') go(`order/${call.orderId}`);
+    if(location.hash===origin)go('order/'+call.orderId);
+    else toast('Заявка закреплена за вами. Откройте её в рабочем столе.');
+  };
+  async function reconcile(){
+    if(!isCurrent())return;
+    setPhase('checking');
+    try{
+      if(request.current?.action==='accept'){
+        let exact;
+        try{exact=await get(path);}
+        catch(error){if(!(error instanceof ApiError)||![403,404].includes(error.status))throw error;}
+        if(!isCurrent())return;
+        if(isAssignment(exact)){finishAssignment();return;}
+        // A malformed or mismatched order is not authority to retry.
+        if(exact&&exact.id!==call.orderId)throw new Error('В ответе другая заявка');
+      }
+      const list=await get('/api/performer/incoming');
+      if(!isCurrent())return;
+      if(!Array.isArray(list)||list.some(row=>typeof row?.order_id!=='string'||
+        !Number.isFinite(Date.parse(row.ring_until))))throw new Error('Не удалось сверить входящие');
+      const now=Date.now();
+      if(Date.parse(call.ringUntil)>now&&list.some(row=>row.order_id===call.orderId&&Date.parse(row.ring_until)>now)){
+        request.current=null;onPin(false);setNotice('Вызов ещё активен. Можно ответить заново.');setPhase(null);
+      }else setPhase('closed');
+    }catch{if(isCurrent())setPhase('unknown');}
+  }
+  async function answer(action:'accept'|'decline'){
+    if(!isCurrent()||locked.current||request.current||left<=0)return;
+    locked.current=true;request.current={action,origin:location.hash};
+    onPin(true);setPhase('sending');setNotice('');stopRing();
+    try{
+      try{
+        const result=await post(path+'/'+action);
+        if(!isCurrent())return;
+        if(action==='accept'&&isAssignment(result)){finishAssignment();return;}
+        if(action==='decline'&&result?.ok===true){onClose();toast('Вызов отклонён');return;}
+      }catch{ /* The change may already be committed. Only read until state is known. */ }
+      await reconcile();
+    }finally{locked.current=false;}
+  }
+  async function retryCheck(){
+    if(locked.current||!request.current||!isCurrent())return;
+    locked.current=true;
+    try{await reconcile();}
+    finally{locked.current=false;}
   }
 
   return (
@@ -770,10 +849,16 @@ function CallScreen({ call, onClose, isCurrent }: { call: any; onClose: () => vo
       </div>
       <div className="stack" style={{ gap: 16 }}>
         <div className="timer">{left}</div>
-        <div className="acts">
-          <button className="btn bad" disabled={busy} onClick={() => answer('decline')}>Отклонить</button>
-          <button className="btn good" disabled={busy} onClick={() => answer('accept')}>Беру</button>
-        </div>
+        {(phase||notice)&&<p role="status">{phase==='sending'?'Отправляем ответ…':
+          phase==='checking'?'Уточняем результат…':phase==='unknown'?'Ответ сервера не получен. Проверьте вызов, не отправляя решение повторно.':
+          phase==='closed'?'Этот вызов больше не активен. Назначение не подтверждено.':notice}</p>}
+        {phase==='unknown'||phase==='closed'?<div className="acts">
+          {phase==='unknown'&&<button type="button" className="btn ghost" onClick={()=>void retryCheck()}>Проверить вызов</button>}
+          <button type="button" className="btn ghost" onClick={onClose}>Закрыть</button>
+        </div>:<div className="acts">
+          <button type="button" className="btn bad" disabled={!!phase||left<=0} onClick={()=>void answer('decline')}>Отклонить</button>
+          <button type="button" className="btn good" disabled={!!phase||left<=0} onClick={()=>void answer('accept')}>Беру</button>
+        </div>}
       </div>
     </div>
   );
@@ -797,7 +882,7 @@ function AuctionCallScreen({ call, onClose }: { call: any; onClose: () => void }
         {call.description && <div className="note" style={{ fontSize: 14 }}>{call.description}</div>}
       </div>
       <div className="stack" style={{ gap: 12 }}>
-        <OfferForm orderId={call.orderId} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} onConflict={() => { stopRing(); setSilent(true); }} />
+        <OfferForm orderId={call.orderId} service={call.service} limits={{ usual: call.usual, floor: call.floor, ceil: call.ceil }} compact onDone={() => { stopRing(); onClose(); }} onConflict={() => { stopRing(); setSilent(true); }} />
         <button className="btn ghost" onClick={() => { stopRing(); onClose(); }}>Позже — заявка останется в «Заявки рядом»</button>
       </div>
     </div>

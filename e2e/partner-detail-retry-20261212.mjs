@@ -37,7 +37,7 @@ try {
      localStorage.setItem('traksos.cookie','1');
    },f.mode);
    await c.routeWebSocket('**/ws?*',()=>{});
-   let status=503, gate=null, reads=0;
+   let status=503, gate=null, reads=0, onRead=()=>{};
    const writes=[],errors=[];
    await c.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),p=u.pathname;
@@ -45,8 +45,8 @@ try {
     if(q.method()==='POST'&&p==='/api/auth/realtime-ticket')return r.fulfill({json:{ticket:'synthetic'}});
     if(q.method()!=='GET'){writes.push(p);return r.abort();}
     if(p===f.endpoint){
-      ++reads;if(gate)await gate;
-      return status===503?r.fulfill({status:503,json:{error:'Учебный сбой'}}):r.fulfill({json:f.data});
+      ++reads;onRead();if(gate)await gate;
+      return status===200?r.fulfill({json:f.data}):r.fulfill({status,json:{error:'fixture_only',message:'Учебный ответ'}});
     }
     if(p==='/api/health')return r.fulfill({json:{ok:true,sandbox:true,buildRevision:rev}});
     if(p==='/api/me')return r.fulfill({json:{id:'qa-'+f.role,roles:[f.role],name:'Учебная роль'}});
@@ -76,6 +76,20 @@ try {
    let release=await startHeld();await release();
    await p.waitForFunction(()=>document.activeElement?.getAttribute('aria-disabled')==='false');
    assert.ok(await retry.evaluate(focusVisible),'repeat 503 keeps visible retry focus');
+   if(f.mode==='courier'){
+     const before=reads;
+     const finish=await startHeld();
+     // A transport failure can mark the connection stale while this GET is
+     // pending. The completed retry itself announces HTTP connectivity again.
+     await p.evaluate(()=>window.dispatchEvent(new CustomEvent('traksos-connection',{detail:{online:false}})));
+     const duplicate=new Promise(resolve=>{onRead=()=>resolve('duplicate');});
+     await finish();
+     const idle=p.waitForFunction(()=>document.activeElement?.getAttribute('aria-disabled')==='false').then(()=>'idle');
+     assert.equal(await Promise.race([duplicate,idle]),'idle','the retry response must not trigger a second delivery GET');
+     onRead=()=>{};
+     assert.equal(reads,before+1);
+     assert.ok(await retry.evaluate(focusVisible),'transport recovery keeps the retry button visibly focused');
+   }
    status=200;
    await retry.press('Enter');await title.waitFor();
    assert.ok(await title.evaluate(focusVisible),'success focuses the visible card title');
@@ -90,6 +104,30 @@ try {
    assert.ok(await back.evaluate(e=>document.activeElement===e),'late result does not steal focus');
    await p.reload();await title.waitFor();
    assert.ok(await title.evaluate(e=>document.activeElement!==e),'initial load does not move focus');
+   if(f.mode==='courier'){
+     const gone=p.getByRole('heading',{name:'Доставка больше недоступна',exact:true});
+     const list=p.getByRole('link',{name:'Открыть мои доставки',exact:true});
+     const code=p.getByRole('textbox',{name:'Шестизначный код вручения'});
+     status=503;
+     const readStatus=code=>p.waitForResponse(r=>new URL(r.url()).pathname===f.endpoint&&
+       r.request().method()==='GET'&&r.status()===code);
+     await Promise.all([readStatus(503),p.reload()]);
+     await p.getByRole('button',{name:'Повторить загрузку',exact:true,disabled:false}).waitFor();
+     // Do not advance to 404 until a focused user retry actually owns the
+     // pending read. Otherwise an automatic read can consume the fixture's
+     // 404 and detach the button before the keyboard action occurs.
+     const finishUnavailable=await startHeld();
+     const unavailableResponse=readStatus(404);
+     status=404;await finishUnavailable();
+     await unavailableResponse;await gone.waitFor();
+     assert.ok(await gone.evaluate(focusVisible),'failed assignment lookup returns keyboard focus to the new heading');
+     assert.equal(await list.getAttribute('href'),'#/courier/jobs');
+     assert.equal(await retry.count(),0);assert.equal(await title.count(),0);assert.equal(await code.count(),0);
+     status=403;await p.reload();await gone.waitFor();
+     assert.equal(await retry.count(),0);assert.equal(await title.count(),0);assert.equal(await code.count(),0);
+     await list.press('Enter');await p.waitForURL(base+'/#/courier/jobs');
+     console.log('PASS unavailable courier delivery, 503 to 404 and 403',width,height);
+   }
    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
    console.log('PASS direct card retry',f.mode,width,height);
   } finally {await c.close();}

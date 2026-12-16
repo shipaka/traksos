@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="542" viewBox="0 0 360 542" role="img" aria-labelledby="t d">
+<title id="t">Scania: отдельно двигатель EMS и пневматика APS</title>
+<desc id="d">Схема навигации. Уточнить машину, выбрать систему, затем точный вариант ЭБУ и код. Ни одна запись этой подборки не опубликована.</desc>
+<rect width="360" height="542" rx="18" fill="#081b25"/>
+<g font-family="system-ui, sans-serif" fill="#eefaff">
+<text x="20" y="34" font-size="21" font-weight="700">Scania · путь к карточке</text>
+<text x="20" y="56" font-size="13" fill="#a9c5d0">Навигация редактора, не схема ремонта</text>
+<rect x="20" y="76" width="320" height="56" rx="9" fill="#123643" stroke="#47788a"/>
+<text x="36" y="100" font-size="16" font-weight="700">1. Модель и год</text>
+<text x="36" y="120" font-size="13">При сомнении — уточнить шасси</text>
+<path d="M180 133v17m-4-4 4 4 4-4" stroke="#f6aa57" fill="none" stroke-width="2"/>
+<rect x="20" y="156" width="320" height="129" rx="9" fill="#123643" stroke="#47788a"/>
+<text x="36" y="180" font-size="16" font-weight="700">2. Выбор системы</text>
+<text x="36" y="207" font-size="14">Двигатель → EMS · 72 записи</text>
+<text x="36" y="229" font-size="14">Пневматика → APS · 32 записи</text>
+<text x="36" y="253" font-size="13" fill="#f3c07d">Воздух двигателя — не система APS.</text>
+<text x="36" y="272" font-size="13" fill="#a9c5d0">Похожие номера не объединять.</text>
+<path d="M180 286v17m-4-4 4 4 4-4" stroke="#f6aa57" fill="none" stroke-width="2"/>
+<rect x="20" y="310" width="320" height="81" rx="9" fill="#123643" stroke="#47788a"/>
+<text x="36" y="334" font-size="16" font-weight="700">3. Вариант ЭБУ и код OEM</text>
+<text x="36" y="354" font-size="13">Без точного блока — запрос уточнения.</text>
+<text x="36" y="374" font-size="13">Не преобразовывать код в SPN/FMI.</text>
+<path d="M180 392v17m-4-4 4 4 4-4" stroke="#f6aa57" fill="none" stroke-width="2"/>
+<rect x="20" y="416" width="320" height="103" rx="9" fill="#112d37" stroke="#f6aa57"/>
+<text x="36" y="441" font-size="16" font-weight="700">4. Редакторская проверка</text>
+<text x="36" y="463" font-size="13">Точное шасси, источник, права.</text>
+<text x="36" y="484" font-size="13">Пока не подтверждено — не показывать</text>
+<text x="36" y="503" font-size="13">как техническую карточку клиента.</text>
+</g>
+</svg>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { customerStageFor, practiceKindFor, practiceStages } from '../../web/src/screens/trainingDemoModel.ts';
 import {
   scenarioLibrary, scenariosForRole, allowedScenario, chooseScenarioOption,
-  type CourseRole,
+  type CourseRole, type ScenarioChoice, type ScenarioStep,
 } from '../../web/src/screens/scenarioLibrary.ts';
 
 const roles:CourseRole[]=['owner','driver','master','tow','service','insurer','inspection','courier','moderator','admin'];
@@ -165,12 +165,14 @@ test('calendar training separates pending proposals, reservations and actual ava
   for(const role of ['owner','driver','master','tow'] as const){
     const item=allowedScenario(role,'calendar-reservation-conflict');
     assert.ok(item);
-    assert.equal(item.steps.length,3);
+    assert.equal(item.steps.length,4);
     const text=item.steps.map(step=>step.situation+' '+step.why+' '+step.choices.map(c=>c.feedback).join(' ')).join(' ');
     assert.match(text,/желаемое время не обещает/);
     assert.match(text,/блокирует отправку и оплату/);
     assert.match(text,/неистёкший подтверждённый резерв/);
     assert.match(text,/пустой календарь не гарантирует/);
+    assert.match(text,/одна заявка в обоих днях/);
+    assert.match(text,/закончился ровно в полночь/);
     assert.equal(item.link,'/help','course must not link a performer to a customer-only calendar');
   }
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
@@ -512,4 +514,38 @@ test('insurance recovery teaches readback and same-intent retry only to intended
   const correct=step.choices.find(c=>c.recommended);
   assert.match(correct?.label??'',/Сверить переписку без новой отправки/);
   assert.match(correct?.feedback??'',/тот же ключ/);
+});
+
+test('station catalogue training separates verified place, ranking and booking for both client roles',()=>{
+  const id='sto-catalog-place-and-sort';
+  for(const role of ['owner','driver'] as const){
+    const course=allowedScenario(role,id);
+    assert.ok(course);
+    assert.equal(course.link,'/services');
+    assert.equal(course.steps.length,3);
+    const correct=course.steps.map(step=>step.choices.filter(x=>x.recommended));
+    assert.deepEqual(correct.map(x=>x.length),[1,1,1]);
+    assert.match(correct[0][0].label,/Повторить.*район/);
+    assert.match(correct[1][0].label,/Свободнее.*расстояние/);
+    assert.match(correct[2][0].feedback,/не обещает партнёрство.*не создаёт запись/);
+  }
+  assert.equal(allowedScenario('master',id),null);
+});
+
+test('STO verification notice training stays in the service cabinet and never guesses older results',()=>{
+  const item=allowedScenario('service','station-verification-notice');
+  assert.ok(item);
+  assert.deepEqual(item.roles,['service']);
+  assert.ok(scenariosForRole('service','результат проверки').includes(item));
+  for(const role of roles.filter(role=>role!=='service'))assert.equal(allowedScenario(role,item.id),null);
+  const fragments=[/только при действующем доступе к кабинету СТО/,/карточку СТО или документы мастера/,/не подтверждает адрес и не публикует точку автоматически/];
+  for(const [stage,pattern] of fragments.entries()){
+    const step:ScenarioStep=item.steps[stage];
+    const good:number=step.choices.findIndex((choice:ScenarioChoice)=>choice.recommended);
+    assert.equal(chooseScenarioOption(item,stage,good).finished,stage===fragments.length-1);
+    assert.match(chooseScenarioOption(item,stage,good).feedback,pattern);
+    step.choices.forEach((choice:ScenarioChoice,index:number)=>{
+      if(!choice.recommended)assert.equal(chooseScenarioOption(item,stage,index).nextStage,stage);
+    });
+  }
 });

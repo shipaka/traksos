@@ -1,3 +1,4 @@
+import {COURIER_PICKUP_REASONS,canReportCourierPickupIssue,courierPickupHelpHref} from './courierPickupSupport20261216.ts';
 import {normalizeHandoffCode} from './warrantyCourierQa20261210.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {useExplicitQueueRetry} from './explicitQueueRetry20261213.ts';
@@ -10,7 +11,7 @@ import {addressMapLinks} from './destinationPoint.ts';
  * codes, locations, contact numbers, payments or customer receipt.
  */
 import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type RefObject} from 'react';
-import {get,put,post,onEvent} from '../api.ts';
+import {get,put,post,onEvent,ApiError} from '../api.ts';
 import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
 import {useReturnedQueueFocus,type QueueReturnFocus} from './partnerQueueNavigation20261210.tsx';
 import {rememberCourierQueueReturn,takeCourierQueueReturn} from '../courierQueueReturn20261213.ts';
@@ -52,8 +53,8 @@ function CourierParcelGlyph(){
   </svg>;
 }
 function CourierProgress({status}:{status:CourierStatus}){
-  if(status==='cancelled')return <ol className="courier-progress" aria-label="Этапы доставки"><li className="current" aria-current="step"><span aria-hidden="true">—</span><small>Отменено</small></li></ol>;
-  const stages:CourierStatus[]=['picked_up','en_route','arrived','code_verified','received'];
+  if(status==='cancelled')return <ol className="courier-progress courier-progress--terminal" aria-label="Этапы доставки"><li className="current" aria-current="step"><span aria-hidden="true">—</span><small>Отменено</small></li></ol>;
+  const stages:CourierStatus[]=['assigned','picked_up','en_route','arrived','code_verified','received'];
   const index=stages.indexOf(status);
   return <ol className="courier-progress" aria-label="Этапы доставки">
     {stages.map((step,i)=><li key={step}
@@ -242,18 +243,17 @@ function CourierDeskHome({section}:{section:'home'|'chat'}){
       {section==='home'&&<div className="courier-overview">
         <a href="#/courier/jobs"><small>Мои доставки</small><strong>{activeCount??'—'}</strong></a>
         <a href="#/courier/jobs"><small>Посылки</small><strong>{packages??'—'}</strong></a>
-        <a href="#/courier/jobs"><small>Остановки</small><strong>{activeCount??'—'}</strong></a>
       </div>}
       {retryMessage??(!tasks.data?<section className="courier-trip" role="status"><b>Загружаем текущие доставки…</b></section>:
         current
           ? <><CourierJobLink job={current} focus/>
              {(activeCount??0)>1&&<a className="courier-list-row" href="#/courier/jobs">
-               Ещё остановки · {(activeCount??0)-1} <span aria-hidden="true">›</span></a>}</>
+               Другие доставки · {(activeCount??0)-1} <span aria-hidden="true">›</span></a>}</>
           : <section className="courier-trip"><b>Назначенных доставок нет</b>
               <p>Новые доставки появятся здесь после назначения диспетчером. Нет выдуманных маршрутов без назначенной доставки.</p></section>)}
       {current&&section==='home'&&directions(current.deliveryAddress)&&
         <div className="courier-main-actions">
-          <AddressNavigation address={current.deliveryAddress} className="courier-navigation"/>
+          <AddressNavigation key={current.id} address={current.deliveryAddress} className="courier-navigation"/>
         </div>}
     </>}
   </main>;
@@ -264,10 +264,18 @@ export function CourierDelivery({id}:{id:string}){
   // and any late async GET response for that order.
   return <CourierDeliveryForJob key={(me?.id??'guest')+':'+id} id={id}/>;
 }
+type CourierDeliveryRead={kind:'found';job:CourierJob}|{kind:'unavailable'};
 function CourierDeliveryForJob({id}:{id:string}){
-  const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id]);
+  const d=useLoad<CourierDeliveryRead>(async()=>{
+    try{return {kind:'found',job:await get<CourierJob>('/api/courier/jobs/'+encodeURIComponent(id))};}
+    catch(e){
+      if(e instanceof ApiError&&(e.status===403||e.status===404))return {kind:'unavailable'};
+      throw e;
+    }
+  },[id]);
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
+  const verifyingCode=useRef(false);
   const [stale,setStale]=useState(()=>!navigator.onLine);
   const staleRef=useRef(!navigator.onLine);
   const [refreshing,setRefreshing]=useState(false);
@@ -280,7 +288,7 @@ function CourierDeliveryForJob({id}:{id:string}){
     try{do{refreshQueued.current=false;await d.reload();}while(alive.current&&refreshQueued.current);}
     finally{refreshLock.current=false;if(alive.current)setRefreshing(false);}
   };
-  const shopOrderId=d.data?.shopOrderId;
+  const shopOrderId=d.data?.kind==='found'?d.data.job.shopOrderId:undefined;
   useEffect(()=>onEvent(e=>{
     // A shop event identifies the order, not the courier delivery. A new
     // assignment on the same route must not lock this order's handoff form.
@@ -290,15 +298,23 @@ function CourierDeliveryForJob({id}:{id:string}){
   useEffect(()=>{
     const offline=()=>{staleRef.current=true;setStale(true);};
     const online=()=>{if(staleRef.current)void refresh(true);};
-    const connection=(e:Event)=>{if((e as CustomEvent).detail?.online===false)offline();else if(navigator.onLine)online();};
+    const connection=(e:Event)=>{
+      if((e as CustomEvent).detail?.online===false)offline();
+      // The response to this GET also announces HTTP connectivity. Do not
+      // enqueue another GET behind it; native online and WS remain separate.
+      else if(navigator.onLine&&!refreshLock.current)online();
+    };
     window.addEventListener('offline',offline);window.addEventListener('online',online);
     window.addEventListener('traksos-connection',connection);
     return ()=>{window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('traksos-connection',connection);};
   },[d.reload]);
-  useEffect(()=>{if(d.data&&!d.error&&navigator.onLine){staleRef.current=false;setStale(false);}},[d.data,d.error]);
-  const job=d.error?null:d.data;
-  const caseRetry=useDetailRetryFocus(id,refreshing,!!job,!!d.error);
+  useEffect(()=>{if(d.data?.kind==='found'&&!d.error&&navigator.onLine){staleRef.current=false;setStale(false);}},[d.data,d.error]);
+  const job=!d.error&&d.data?.kind==='found'?d.data.job:null;
+  const unavailable=!d.error&&d.data?.kind==='unavailable';
+  const caseRetry=useDetailRetryFocus(id,refreshing,!!job||unavailable,!!d.error);
   const next=job&&NEXT[job.status];
+  const codeAttemptsExhausted=job?.codeAttemptsRemaining===0;
+  const codeControlsLocked=busy||stale||refreshing||codeAttemptsExhausted;
   const nav=job&&!stale&&!refreshing&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
     if(!job||stale||refreshing)return;
@@ -311,7 +327,11 @@ function CourierDeliveryForJob({id}:{id:string}){
   };
   return <main className="courier-android courier-detail" aria-label="Карточка курьерской доставки">
     <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
-    {!job?<section className="courier-trip" role={d.error?'alert':'status'}>
+    {unavailable?<section className="courier-trip" aria-labelledby="courier-unavailable-title">
+      <h1 id="courier-unavailable-title" ref={caseRetry.title} tabIndex={-1}>Доставка больше недоступна</h1>
+      <p>Проверьте актуальные задания в своём списке доставок.</p>
+      <a className="courier-primary" href="#/courier/jobs">Открыть мои доставки</a>
+    </section>:!job?<section className="courier-trip" role={d.error?'alert':'status'}>
       <b>{d.error?'Не удалось обновить назначенную доставку':'Загружаем назначенную доставку…'}</b>
       {d.error&&<><button className="courier-primary" type="button" aria-disabled={refreshing} onFocus={e=>keepQueueControlVisible(e.currentTarget)} onClick={e=>{
         if(refreshLock.current)return;
@@ -327,16 +347,26 @@ function CourierDeliveryForJob({id}:{id:string}){
         <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
         <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
           autoComplete="one-time-code" aria-label="Шестизначный код вручения"
-          placeholder="• • • • • •" value={code} onFocus={e=>keepQueueControlVisible(e.currentTarget)}
+          placeholder="• • • • • •" value={code} disabled={codeControlsLocked}
+          aria-describedby={codeAttemptsExhausted?'courier-code-exhausted':undefined}
+          onFocus={e=>keepQueueControlVisible(e.currentTarget)}
           onChange={e=>setCode(normalizeHandoffCode(e.target.value))}/>
-        <button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing||code.length!==6||job.codeAttemptsRemaining===0}
+        <button className="courier-primary courier-wide" type="button" disabled={codeControlsLocked||code.length!==6}
           onClick={async()=>{
-            if(stale||refreshing)return;
-            await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
-              'Код проверен — ожидаем подтверждение получателя');
-            setCode('');staleRef.current=true;setStale(true);await refresh(true);
+            if(codeControlsLocked||staleRef.current||refreshLock.current||verifyingCode.current||code.length!==6)return;
+            verifyingCode.current=true;
+            try{
+              await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
+                'Код проверен — ожидаем подтверждение получателя');
+            }finally{
+              try{
+                if(alive.current){setCode('');staleRef.current=true;setStale(true);await refresh(true);}
+              }finally{verifyingCode.current=false;}
+            }
           }}>Проверить код вручения</button>
-        <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
+        {codeAttemptsExhausted
+          ? <small id="courier-code-exhausted" role="status">Попытки исчерпаны. Обратитесь в поддержку по этой доставке.</small>
+          : <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>}
       </section>}
       {job.status==='code_verified'&&<section className="courier-trip courier-waiting">
         <strong>Код проверен</strong>
@@ -355,7 +385,12 @@ function CourierDeliveryForJob({id}:{id:string}){
       </section>
       {next&&<button className="courier-primary courier-wide" type="button" disabled={busy||stale||refreshing}
         onClick={()=>advance(next.status)}>{next.label}</button>}
-      {nav&&<AddressNavigation address={job.deliveryAddress} className="courier-navigation"/>}
+      {canReportCourierPickupIssue(job.status,!stale&&!refreshing)&&<details className="courier-trip">
+        <summary>Не удалось забрать отправление</summary>
+        <p>Выберите причину. Откроется черновик обращения в поддержку по этой доставке. Пока отправление у склада, не отмечайте, что забрали его.</p>
+        <div className="row">{COURIER_PICKUP_REASONS.map(reason=><a key={reason.id} className="btn ghost small" href={courierPickupHelpHref(job.id,reason.id)}>{reason.label}</a>)}</div>
+      </details>}
+      {nav&&<AddressNavigation key={job.id} address={job.deliveryAddress} className="courier-navigation"/>}
       {job.status==='received'&&<section className="courier-trip courier-waiting">
         <strong>Вручение подтверждено покупателем</strong>
         <p>Доставка закрыта. Подтверждение сохранено в истории заказа.</p>

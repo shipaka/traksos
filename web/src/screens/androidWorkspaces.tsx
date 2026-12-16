@@ -1,3 +1,4 @@
+import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 /* Android workspaces approved 19.11.2026. Only real API-backed values. */
 import { useEffect, useState } from 'react';
 import { native } from '../native.ts';
@@ -273,9 +274,9 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
 }
 
 export function AndroidPerformerWorkspace({ performer, active, auctions, online, busy, balance,
-  reloadAuctions, reloadJobs, todayCount=0, pendingReview=0, reviewOnly=false, accountRating }: {
+  reloadAuctions, reloadJobs, todayCount=0, pendingReview=0, reviewOnly=false, accountRating, offersError=false, offersLoading=false }: {
   performer: any; active: any[]; auctions: any[]; online: boolean; busy: boolean;
-  balance: any; reloadAuctions: () => void;
+  balance: any; reloadAuctions: () => void; offersError?:boolean; offersLoading?:boolean;
   reloadJobs?: () => void; todayCount?: number; pendingReview?: number; reviewOnly?:boolean; accountRating?:OwnRating|null;
 }) {
   const tow = performer.kind === 'tow';
@@ -385,14 +386,14 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
           <strong>{Number.isFinite(current.money.payout)?rub(current.money.payout):'—'}</strong></span>
       </a>}
     {pendingReview > 0 && <a className="and19-row-link" href="#/work/jobs">Работы завершены физически, ожидают решения клиента: {pendingReview} ›</a>}
-    {auctions.length > 0 && <section className="and19-auctions">
-      <h2>Новые подходящие заявки ({auctions.length})</h2>
-      {auctions.map((a: any) => <div className="and19-panel" key={a.order_id}>
+    {(online||auctions.length>0) && <section className="and19-auctions">
+      <h2>Новые подходящие заявки</h2>
+      <PerformerQueueFilters items={auctions} error={offersError} loading={offersLoading}>{items=>items.map((a: any) => <div className="and19-panel" key={a.order_id}>
         <strong>{a.is_sos ? 'SOS · ' : ''}{SERVICES[a.service]?.name || 'Заявка'} · {a.brand || 'Грузовой транспорт'}</strong>
         <p>{a.address || a.estimate?.zoneName || 'Адрес уточняется'}</p>
         {a.description && <p>{a.description}</p>}
-        <OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} onDone={reloadAuctions} />
-      </div>)}
+        <OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price} onDone={reloadAuctions} />
+      </div>)}</PerformerQueueFilters>
     </section>}
     {balance?.cash_debt > 0 && <a href="#/work/me/money" className="and19-row-link">
       Исторические расчёты по старым заявкам <strong>{rub(balance.cash_debt)} ›</strong>

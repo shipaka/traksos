@@ -108,3 +108,74 @@ test('malformed explicit acceptance and backwards clock cannot confirm fresh GPS
   assert.equal(f.states.at(-1),'ok');
   f.advance(-6000);f.sender.tick();assert.equal(f.states.at(-1),'stale');
 });
+
+
+test('wall clock rollback resets sampling cadence and allows fresh location without waiting for old clock',async()=>{
+  const f=fixture(),p=f.sample();
+  f.sends[0].resolve({ok:true});await p;
+  f.advance(-3600000);
+  f.sender.tick();
+  assert.equal(f.states.at(-1),'stale');
+  assert.equal(f.sender.needsRefresh(),false);
+  await f.sample();
+  assert.equal(f.sends.length,1);
+  f.advance(29999);assert.equal(f.sender.needsRefresh(),false);
+  f.advance(1);assert.equal(f.sender.needsRefresh(),true);
+  const next=f.sample();
+  assert.equal(f.sends.length,2);
+  f.sends[1].resolve({ok:true,accepted:true});await next;
+  assert.equal(f.states.at(-1),'ok');
+});
+
+test('clock rollback cancels an outstanding location and rejects previous epoch samples',async()=>{
+  const f=fixture(),p=f.sample();
+  f.advance(-3600000);
+  f.sender.tick();
+  assert.equal(f.sends[0].signal.aborted,true);
+  f.sends[0].resolve({ok:true,accepted:true});await p;
+  assert.equal(f.states.at(-1),'stale');
+  f.advance(30000);
+  await f.sample({at:1_800_000_000_000});
+  await f.sample({at:1_800_000_000_000-3600001});
+  assert.equal(f.sends.length,1);
+  const next=f.sample();
+  f.sends[1].resolve({ok:true,accepted:true});await next;
+  assert.equal(f.states.at(-1),'ok');
+});
+
+test('a clock correction noticed on the response itself cannot confirm an old fix',async()=>{
+  const f=fixture(),p=f.sample();
+  f.advance(-3600000);
+  f.sends[0].resolve({ok:true});await p;
+  assert.equal(f.sends[0].signal.aborted,true);
+  assert.equal(f.states.at(-1),'stale');
+  f.advance(30000);
+  assert.equal(f.sender.needsRefresh(),true);
+});
+
+test('small clock rollback cannot replay the previous sample and a late failure cannot affect the new request',async()=>{
+  const f=fixture(),oldTime=1_800_000_000_000,old=f.sample();
+  f.advance(-20_000);
+  f.sender.tick();
+  assert.equal(f.sends[0].signal.aborted,true);
+  f.advance(30_000);
+  await f.sample({at:oldTime});
+  assert.equal(f.sends.length,1,'an old captured sample in the new time window is not sent again');
+  const current=f.sample();
+  assert.equal(f.sends.length,2);
+  f.sends[0].reject(Error('obsolete'));await old;
+  assert.equal(f.states.at(-1),'sending');
+  f.sends[1].resolve({ok:true,accepted:true});await current;
+  assert.equal(f.states.at(-1),'ok');
+});
+
+test('clock rollback discovered through a rejected request starts a new cadence, not a network replay',async()=>{
+  const f=fixture(),old=f.sample();
+  f.advance(-60_000);
+  f.sends[0].reject(Error('obsolete'));await old;
+  assert.equal(f.sends[0].signal.aborted,true);
+  assert.equal(f.states.at(-1),'stale');
+  f.advance(30_000);
+  assert.equal(f.sender.needsRefresh(),true);
+  assert.equal(f.sends.length,1);
+});

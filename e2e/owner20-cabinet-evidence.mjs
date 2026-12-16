@@ -329,6 +329,7 @@ try{
        const notice=page.locator('footer.site-footer > .banner');
        await notice.waitFor({state:'visible'});
        const dismiss=notice.getByRole('button',{name:'Понятно'});
+       await dismiss.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
        const buttonRect=await dismiss.boundingBox();
        const tabRect=await page.locator('.tabbar').boundingBox();
        if(!buttonRect||!tabRect||buttonRect.y+buttonRect.height>=tabRect.y-4)

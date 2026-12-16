@@ -1,18 +1,27 @@
+import {TechBaseRepairDetail} from './techBaseRepairDetail.tsx';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import { ApiError, get } from '../api.ts';
+import { techMaterialPath } from './techMaterialVersion.tsx';
+import { Discussion, discussionForCard } from './techDtcDiscussion.tsx';
 import {clearTechScope,exactSpnFmi,techSearchHint,dtcAssociationPrefix,type TechScope} from './techBaseSearchPresentation20261209.ts';
 type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
-type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]};
+type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;applicability:Association[]; discussion?:unknown; relatedMaterials?:{id:string;version:string;label:string}[]};
 type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
 type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
-export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,scopeRequest=0,onScopeChange,optionsFor,canonicalMake,garageContextLabel}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;scopeRequest?:number;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string;garageContextLabel?:string}){
+// Provenance remains in the catalogue for review, not as the reader's answer.
+const readerText=(value:string|null|undefined)=>(value??'')
+  .replace(/\[([^\]\n]+)\]\(https?:\/\/[^)\s]+\)/gi,'$1')
+  .replace(/(?:https?:\/\/|\bwww\.)[^\s<>]+/gi,'')
+  .replace(/[ \t]+$/gm,'').trim();
+
+export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,initialKind='truck',scope,scopeRequest=0,onScopeChange,optionsFor,canonicalMake,garageContextLabel,fixedOrderVehicle=false}:{audience:Audience;initialMake:string;initialModel:string;initialYear?:number|null;initialKind?:Kind;scope?:TechScope;scopeRequest?:number;onScopeChange?:(s:TechScope)=>void;optionsFor?:(kind:Kind,make:string)=>{makes:string[];models:string[]};canonicalMake?:(make:string)=>string;garageContextLabel?:string;fixedOrderVehicle?:boolean}){
   const [code,setCode]=useState('');
   const [codeMode,setCodeMode]=useState<'exact'|'spn'>('exact'),[spn,setSpn]=useState(''),[fmi,setFmi]=useState('');
   const [localScope,setLocalScope]=useState<TechScope>({kind:initialKind,make:initialMake,model:initialModel,year:initialYear?String(initialYear):''});
-  const current=scope??localScope;
+  const current:TechScope=fixedOrderVehicle?{kind:initialKind,make:initialMake,model:initialModel,year:initialYear?String(initialYear):''}:scope??localScope;
   const {kind,make,model,year}=current;
   const [extra,setExtra]=useState({key:'',generation:'',variant:''});
   const contextKey=JSON.stringify([kind,make,model]);
@@ -37,6 +46,8 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   useEffect(()=>{if(make.trim())setFilterVehicle(true);},[kind,make,model,year]);
   const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
   const [data,setData]=useState<Result|null>(null);
+  const lastConfirmedPage=useRef<{query:string;page:number;group:string}|null>(null);
+  const [transientReadFailed,setTransientReadFailed]=useState(false);
   const [groupSnapshot,setGroupSnapshot]=useState<{query:string;groups:Group[];unfilteredTotal:number}|null>(null);
   const resultFocus=useRef<HTMLHeadingElement>(null), retryFocus=useRef<HTMLButtonElement>(null), groupFocus=useRef<HTMLSelectElement>(null);
   const pendingFocus=useRef<'result'|'group'|null>(null);
@@ -64,18 +75,27 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     setFilterVehicle(true);setScopeNotice('');
     setExtra({key:'',generation:'',variant:''});
     pendingFocus.current=null;pendingSubmit.current=null;pagingOrigin.current=null;setPageCarry(null);
-    setGroupSnapshot(null);setSearch(null);setData(null);setError('');setLoading(false);
+    lastConfirmedPage.current=null;setTransientReadFailed(false);setGroupSnapshot(null);setSearch(null);setData(null);setError('');setLoading(false);
   },[scopeRequest]);
   useEffect(()=>{
     if(!search)return;
     let active=true;
     const params=new URLSearchParams(search.query);params.set('page',String(search.page));if(search.group)params.set('group',search.group);
-    setLoading(true);setError('');setData(null);
+    setLoading(true);setError('');setData(null);setTransientReadFailed(false);
     get('/api/techbase/dtc?'+params.toString()).then((r:Result)=>{
       if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||!Number.isInteger(r.unfilteredTotal)||!Array.isArray(r.groups)||r.groups.some(g=>!g||typeof g.id!=='string'||(g.system!==null&&typeof g.system!=='string')||!Number.isInteger(g.count))||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
-      if(active){setData(r);setGroupSnapshot({query:search.query,groups:r.groups,unfilteredTotal:r.unfilteredTotal});}
+      if(active){
+        setData(r);
+        setGroupSnapshot({query:search.query,groups:r.groups,unfilteredTotal:r.unfilteredTotal});
+        if(r.page===search.page&&(r.page===1||r.records.length>0))
+          lastConfirmedPage.current={query:search.query,page:r.page,group:search.group};
+      }
     }).catch(cause=>{if(active){
-      if(!(cause instanceof ApiError&&cause.status>=500&&cause.status<=599))setGroupSnapshot(null);
+      const serverFailure=cause instanceof ApiError&&cause.status>=500&&cause.status<=599;
+      const connectionFailure=cause instanceof ApiError&&cause.status===0&&cause.code==='network';
+      setTransientReadFailed(serverFailure||connectionFailure);
+      if(!serverFailure)setGroupSnapshot(null);
+      if(!serverFailure&&!connectionFailure)lastConfirmedPage.current=null;
       setError('Не удалось получить расшифровки. Повторите поиск.');
     }})
       .finally(()=>{if(active)setLoading(false);});
@@ -84,7 +104,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function queryParams(){
     const p=new URLSearchParams({audience});
     if(exactCode)p.set('code',exactCode);
-    if(filterVehicle){
+    if(fixedOrderVehicle||filterVehicle){
       p.set('kind',kind);p.set('make',(canonicalMake?.(make)??make).trim());p.set('model',model.trim());
       if(year.trim())p.set('year',year.trim());
       if(generation.trim())p.set('generation',generation.trim());
@@ -134,7 +154,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   // Keep the full published record and revision intact. Only label the
   // associations satisfying this submitted scope; other variants are separate.
   function associationMatches(a:Association){
-    if(!search||!filterVehicle)return true;
+    if(!search||(!fixedOrderVehicle&&!filterVehicle))return true;
     const p=new URLSearchParams(search.query);
     const same=(x:string,y:string|null)=>!!y&&x.toLowerCase()===y.toLowerCase();
     const y=p.get('year'),g=p.get('generation'),v=p.get('variant');
@@ -145,6 +165,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   function submit(origin:HTMLElement|null){
     pendingFocus.current=null;pendingSubmit.current=origin;pagingOrigin.current=null;setPageCarry(null);
     setGroupSnapshot(null);setData(null);setError('');setLoading(true);
+    lastConfirmedPage.current=null;setTransientReadFailed(false);
     setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
   function prepare(target:'result'|'group'){
@@ -172,17 +193,25 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
   }
   function selectGroup(group:string){prepare('group');setSearch(old=>old?{...old,group,page:1}:null);}
   function retry(){prepare('result');setSearch(old=>old?{...old,attempt:old.attempt+1}:null);}
+  const confirmed=lastConfirmedPage.current;
+  const recovery=error&&!loading&&!dirty&&transientReadFailed&&search&&confirmed?.query===search.query&&
+    (confirmed.page!==search.page||confirmed.group!==search.group)?confirmed:null;
+  function recoverConfirmedPage(){
+    if(!recovery)return;
+    prepare('result');
+    setSearch(old=>old?{...old,page:recovery.page,group:recovery.group,attempt:old.attempt+1}:null);
+  }
   const selectedSystem=search?.group?data?.groups.find(g=>g.id===search.group)?.system:undefined;
-  const pageOutOfRange=!!data&&data.page>1&&!data.records.length;
+  const pageOutOfRange=!!data&&data.page>1&&data.total>0&&!data.records.length;
   const pagination=!dirty?(data??pageCarry):null;
 
   const validYear=!year||(/^\d{4}$/.test(year)&&Number(year)>=1900&&Number(year)<=2100);
-  const hint=techSearchHint(filterVehicle,make,model,validYear,exactCode);
+  const hint=fixedOrderVehicle&&!exactCode?'Введите полный код с экрана диагностики.':techSearchHint(fixedOrderVehicle||filterVehicle,make,model,validYear,exactCode);
   const valid=!hint&&!malformedPair;
-  const submitLabel=filterVehicle&&!exactCode&&!pairStarted?'Показать коды модели':'Найти расшифровку';
+  const submitLabel=!fixedOrderVehicle&&filterVehicle&&!exactCode&&!pairStarted?'Показать коды модели':'Найти расшифровку';
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
-    <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
+    <p className="note">{fixedOrderVehicle?'Ищем по машине из заявки: '+[make,model,year].join(' · ')+'. Сверьте блок в результате.':'Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.'}</p>
     <form className="stack" onSubmit={e=>{
       e.preventDefault();
       const pointer=submitByPointer.current;submitByPointer.current=false;
@@ -194,29 +223,33 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       {codeMode==='exact'?<label className="stack"><b>Код ошибки</b><input className="field" ref={queryFocus} maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>:<div className="grid2"><label className="stack"><b>SPN</b><input className="field" ref={queryFocus} inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi(spn,"0")} aria-describedby="dtc-pair-hint" value={spn} onChange={e=>setSpn(e.target.value)}/></label><label className="stack"><b>FMI</b><input className="field" inputMode="numeric" aria-invalid={malformedPair&&!exactSpnFmi("0",fmi)} aria-describedby="dtc-pair-hint" value={fmi} onChange={e=>setFmi(e.target.value)}/></label><p id="dtc-pair-hint" className={malformedPair?'err':'note'} role={malformedPair?'status':undefined}>
         {malformedPair?'SPN: до 6 цифр (0–524287); FMI: до 2 (0–31). Запрос не отправлен.'
           :exactCode?'Точный код: '+exactCode+'. Проверьте протокол в результате.'
-          :filterVehicle?'Оставьте оба поля пустыми для поиска по модели или введите SPN и FMI.'
+          :filterVehicle&&!fixedOrderVehicle?'Оставьте оба поля пустыми для поиска по модели или введите SPN и FMI.'
           :'Для точного поиска введите SPN (0–524287) и FMI (0–31).'}
       </p></div>}
-      <label><input type="checkbox" checked={filterVehicle} onChange={e=>setFilterVehicle(e.target.checked)}/> Поиск по модели техники</label>
-      {filterVehicle&&<div className="grid2">
-        <label className="stack"><b>Тип техники</b><select className="field" value={kind} onChange={e=>update(clearTechScope(current,e.target.value as Kind))}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option><option value="component">Агрегат</option></select></label>
+      {!fixedOrderVehicle&&<label><input type="checkbox" checked={filterVehicle} onChange={e=>setFilterVehicle(e.target.checked)}/> Поиск по модели техники</label>}
+      {(fixedOrderVehicle||filterVehicle)&&<div className="grid2">
+        {!fixedOrderVehicle&&<><label className="stack"><b>Тип техники</b><select className="field" value={kind} onChange={e=>update(clearTechScope(current,e.target.value as Kind))}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option><option value="component">Агрегат</option></select></label>
         <label className="stack"><b>Марка</b><input className="field" list="techbase-code-makes" maxLength={120} value={make} onChange={e=>update({...current,make:e.target.value,model:'',year:''})}/><datalist id="techbase-code-makes">{options.makes.map(v=><option key={v} value={v}/>)}</datalist></label>
         <label className="stack"><b>Модель</b><input className="field" list="techbase-code-models" maxLength={120} value={model} onChange={e=>changeModel(e.target.value)}/><datalist id="techbase-code-models">{options.models.map(v=><option key={v} value={v}/>)}</datalist></label>
-        <label className="stack"><b>Год выпуска</b><input className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!validYear} onChange={e=>update({...current,year:e.target.value})}/></label>
+        <label className="stack"><b>Год выпуска</b><input className="field" inputMode="numeric" maxLength={4} value={year} aria-invalid={!validYear} onChange={e=>update({...current,year:e.target.value})}/></label></>}
         <label className="stack"><b>Поколение (если известно)</b><input className="field" maxLength={120} value={generation} onChange={e=>setExtra({key:contextKey,generation:e.target.value,variant})}/></label>
         <label className="stack"><b>Вариант ЭБУ (если известен)</b><input className="field" maxLength={120} value={variant} onChange={e=>setExtra({key:contextKey,generation,variant:e.target.value})}/></label>
         {garageContextLabel&&<p className="note">Выбрано из гаража: {garageContextLabel}. Если изменить параметры машины, поиск станет ручным.</p>}
         {scopeNotice&&<p className="note" role="status">{scopeNotice}</p>}
-        <p className="note">При изменении года введённые поколение и вариант ЭБУ сохраняются; проверьте, относятся ли они к новому году. При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
+        <p className="note">{fixedOrderVehicle?'Марка, модель и год зафиксированы по заявке. Если поколение или ЭБУ неизвестны, найденные записи остаются вариантами для сверки.':'При изменении года введённые поколение и вариант ЭБУ сохраняются; проверьте, относятся ли они к новому году. При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.'}</p>
       </div>}
       {hint&&<p className="note" role="status">{hint}</p>}
-      {filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
+      {!fixedOrderVehicle&&filterVehicle&&exactCode&&(!make.trim()||!model.trim()||!validYear)&&<button type="button" className="btn ghost small" onClick={()=>setFilterVehicle(false)}>Искать этот код без модели</button>}
       <button type="submit" className="btn techbase-search-submit" disabled={!valid} aria-disabled={loading&&!dirty||undefined}
         onClick={e=>{submitByPointer.current=e.detail>0;}}>{submitLabel}</button>
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. {valid?'Нажмите «'+submitLabel+'», чтобы обновить результаты.':'Исправьте ввод, чтобы обновить результаты.'}</p>}
-    <p className={loading&&!dirty&&!pageCarry?undefined:'techbase-code-announcement'} role="status" aria-atomic="true">{!dirty&&!pageCarry&&(loading?'Ищем в ТехБазе…':data?data.page>1&&!data.records.length?'Результаты изменились, откройте первую страницу.':'Поиск завершён, результатов: '+data.total+'.':'')}</p>
-    {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" ref={retryFocus} className="btn ghost small" onClick={retry}>Повторить поиск</button></div>}
+    <p className={loading&&!dirty&&!pageCarry?undefined:'techbase-code-announcement'} role="status" aria-atomic="true">{!dirty&&!pageCarry&&(loading?'Ищем в ТехБазе…':data?pageOutOfRange?'Результаты изменились, откройте первую страницу.':'Поиск завершён, результатов: '+data.total+'.':'')}</p>
+    {error&&!dirty&&<div role="alert" className="banner warn">{error}<button type="button" ref={retryFocus} className="btn ghost small" onClick={retry}>Повторить поиск</button>
+      {recovery&&<button type="button" className="btn ghost small" onClick={recoverConfirmedPage}>{recovery.group===search?.group?'Перечитать предыдущую страницу '+recovery.page:'Перечитать страницу '+recovery.page+' с прежним фильтром'}</button>}
+      {transientReadFailed&&!loading&&search?.group&&<button type="button" className="btn ghost small" onClick={()=>selectGroup('')}>Снять фильтр блока</button>}
+      {recovery&&<p className="note">Предыдущая страница не показана. Кнопка заново запросит её с фильтром блока, который был у этой страницы.</p>}
+    </div>}
       {groupData&&(groupData.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
         <select ref={groupFocus} aria-busy={loading} className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
           <option value="">Все коды ({groupData.unfilteredTotal})</option>
@@ -231,15 +264,30 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
       {pageOutOfRange?<div className="banner warn stack" role="status">Эта страница больше недоступна: выдача изменилась.
         <button type="button" className="btn ghost small" onClick={()=>page(1)}>Вернуться на первую страницу</button>
       </div>:!data.records.length&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
-      {data.records.map(r=><article key={r.id} className="card stack techbase-document">
-        <h3>{r.code} — {r.title_ru||r.title_en}</h3>
+      {data.records.map(r=>{
+        const title=readerText(r.title_ru)||readerText(r.title_en)||'Описание не добавлено';
+        const detail=readerText(r.detail_ru)||readerText(r.detail_en);
+        const links=new Map<string,string>();
+        for(const ref of Array.isArray(r.relatedMaterials)?r.relatedMaterials:[]){
+          if(!ref||typeof ref.label!=='string'||ref.label.length>250)continue;
+          const href=techMaterialPath(audience,ref.id,ref.version),label=readerText(ref.label);
+          if(href&&label&&!links.has(href))links.set(href,label);
+        }
+        return <article key={r.id} className="card stack techbase-document">
+        <h3>{r.code} — {title}</h3>
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
-        {(r.detail_ru||r.detail_en)&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.detail_ru||r.detail_en}</p>}
+        {detail?<div className="stack"><b>Описание и проверки</b><TechBaseRepairDetail detail={detail}/></div>:<p className="note">Для этого кода пока нет проверенных шагов диагностики.</p>}
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
           {r.applicability.map(a=><p key={a.id}>{dtcAssociationPrefix(filterVehicle,associationMatches(a),a.system_name,!!search?.group,selectedSystem)}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
-        <span className="note">Источник: {r.source_url}</span>
-      </article>)}
+        {links.size>0?<section className="stack" aria-label="Связанные узлы и схемы ТехБазы">
+          <b>Связанные узлы и схемы</b>
+          {[...links].map(([href,label])=><a key={href} className="btn ghost small" href={href} aria-label={'Связанная схема: '+label}>{label}</a>)}
+        </section>:<p className="note">Связанные узлы и схемы пока не добавлены.</p>}
+        {(()=>{const enabled=discussionForCard(r.discussion,{audience,recordId:r.id,revision:r.revision,code:r.code,associationIds:r.applicability.map(a=>a.id)});return enabled?
+          <Discussion key={JSON.stringify(enabled.scope)} offer={enabled}/> : null;})()}
+      </article>;
+      })}
     </div>}
     {pagination&&<nav aria-label="Страницы кодов неисправностей" className="techbase-code-pagination">
       <button type="button" className="btn ghost small" disabled={pagination.page<=1&&!pageCarry} aria-disabled={!!pageCarry||undefined}

@@ -70,6 +70,54 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   await p.waitForFunction(()=>document.activeElement?.classList.contains('tr-network-list-trigger'));
   await zoom.waitFor();assert.ok(await zoom.evaluate(centerHit));
   assert.ok(await dialog.locator('.tr-network-marker').count()>0);
+  // QA24H-34-05: project a verified station into the clustering margin,
+  // outside the actual clipped viewport, and bring it back by real controls.
+  await zoom.press('Enter');
+  const surface=dialog.locator('.tr-network-viewport');
+  const mapWidth=await surface.evaluate(e=>e.clientWidth);
+  const edge={id:'training-edge',kind:'service',name:'Край карты — учебная СТО',lat:60,
+    lng:93+(-30-mapWidth/2)*360/2048};
+  const partlyVisible={...edge,lng:93+(-12-mapWidth/2)*360/2048};
+  const label='СТО '+edge.name;
+  const edgePin=dialog.locator('.tr-network-marker[aria-label="'+label+'"]');
+  const visiblePin=dialog.getByRole('button',{name:label,exact:true});
+  const expectEdge=async visible=>{
+    await p.waitForFunction(({label,visible})=>{
+      const node=document.querySelector('.tr-network-viewport');
+      const marker=Array.from(node?.querySelectorAll('.tr-network-marker')??[]).find(e=>e.getAttribute('aria-label')===label);
+      if(!marker||!node)return false;
+      const a=node.getBoundingClientRect(),r=marker.getBoundingClientRect(),left=a.left+node.clientLeft;
+      const intersects=r.right>left&&r.left<left+node.clientWidth&&r.bottom>a.top+node.clientTop&&r.top<a.top+node.clientTop+node.clientHeight;
+      return intersects===visible&&marker.tabIndex===(visible?0:-1)&&marker.getAttribute('aria-hidden')===(visible?null:'true');
+    },{label,visible});
+    assert.equal(await visiblePin.count(),visible?1:0);
+  };
+  await refresh([north,edge]);
+  await expectEdge(false);
+  assert.equal(await edgePin.count(),1,'offscreen pin remains a real projected point');
+  await surface.focus();
+  for(let n=0;n<12;n++){
+    await p.keyboard.press('Tab');
+    assert.equal(await edgePin.evaluate(active),false,'Tab cannot enter a clipped marker');
+  }
+  await surface.focus();
+  await p.keyboard.press('ArrowLeft');
+  await expectEdge(true);
+  await p.keyboard.press('ArrowRight');
+  await expectEdge(false);
+  // A partially visible pin is still reachable; a feed update that moves
+  // its same grid cell out of view transfers focus before hiding it from AT.
+  await refresh([north,partlyVisible]);await expectEdge(true);
+  await visiblePin.focus();
+  await refresh([north,edge]);await expectEdge(false);
+  assert.equal(await surface.evaluate(active),true,'focus moves to the map when its pin is clipped');
+  await trigger.press('Enter');
+  await search.fill(edge.name);
+  await list.getByRole('button',{name:edge.name,exact:true}).press('Enter');
+  const edgeCard=dialog.getByRole('complementary',{name:'Карточка партнёра'});
+  await edgeCard.getByText(edge.name,{exact:true}).waitFor();
+  assert.equal(await edgeCard.getByRole('link',{name:'Войти для выбора сервиса'}).getAttribute('href'),'#/explore/sto/'+edge.id);
+  console.log('PASS QA24H-34-05 clipped map markers',width,height);
   assert.deepEqual(errors,[]);
   console.log('PASS public map directory',width,height);
  }finally{await c.close();}
@@ -142,6 +190,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
 // #432 QA24H-69-01/02: guest keyboard continuity without any server writes.
 await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,height])=>{
  const c=await browser.newContext({viewport:{width,height},isMobile:width<900,hasTouch:width<900,
+  timezoneId:width===1440?'Pacific/Honolulu':width===390?'Asia/Vladivostok':width===568?'UTC':'Europe/Moscow',
   userAgent:width<900?devices['Pixel 7'].userAgent:undefined,locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block'});
  const p=await c.newPage();p.setDefaultTimeout(8500);
  await c.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
@@ -157,7 +206,7 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
    await ready;return r.fulfill({json:{source:'verified_stationary_opt_in',points}});
   }
   if(u.pathname==='/api/offers/current/privacy')return r.fulfill({json:{
-   audience:'privacy',version:'QA-69',effective_at:'2026-12-10T00:00:00Z',body:'# Учебная политика QA-69'}});
+   audience:'privacy',version:'QA-69',effective_at:'2026-11-30T21:15:00Z',body:'# Учебная политика QA-69'}});
   return r.continue();
  });
  const focus=e=>e===document.activeElement;
@@ -194,13 +243,19 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
   await card.focus();
   await p.keyboard.press('Enter');
   await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();
+  // It is already December 1 in Moscow while still November 30
+  // for two of these browser time zones. Keep date, time and МСК together.
+  // Chromium builds may render the short Russian year as 26 or 2026.
+  // The actual Moscow day, month, hour/minute and zone must still match.
+  const edition=p.locator('.offer-text .note').filter({hasText:/^Редакция QA-69 · с 01\.12\.(?:20)?26,?\s+00:15 МСК$/});
+  await edition.waitFor();
   for(let n=0;n<2;n++){
    await p.goBack();await card.waitFor();
    await p.waitForFunction(el=>{
     const b=el.getBoundingClientRect();
     return el===document.activeElement&&b.top>=0&&b.bottom<=innerHeight;
    },await card.elementHandle());
-   if(n===0){await shot('document-back');await p.goForward();await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();}
+   if(n===0){await shot('document-back');await p.goForward();await p.getByRole('heading',{name:'Учебная политика QA-69'}).waitFor();await edition.waitFor();}
   }
   await p.keyboard.press('Tab');
   assert.ok(await p.locator('.guest-info-grid a[href="#/offer/insurer"]').evaluate(focus));
@@ -208,7 +263,7 @@ await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([width,he
   await p.goto(base+'/#/');await p.goto(base+'/#/offers');await card.waitFor();
   assert.equal(await card.evaluate(focus),false);
   assert.deepEqual(errors,[]);
-  console.log('PASS guest map and document keyboard continuity',width,height);
+  console.log('PASS guest map and document keyboard continuity + Moscow effective date',width,height);
  }finally{release();await c.close();}
 }));}finally{await browser.close();}
 

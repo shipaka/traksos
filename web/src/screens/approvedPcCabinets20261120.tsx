@@ -1,3 +1,4 @@
+import { PerformerQueueFilters } from './performerQueueFilters.tsx';
 /**
  * Desktop workspaces based on owner-approved PC cabinets, 20 Nov 2026.
  * No fabricated orders, locations, prices or online statuses. Each action
@@ -19,6 +20,7 @@ import {TrakServiceIcon, type TrakServiceIconKind} from '../trakServiceIcon.tsx'
 import {TrakBotMascot} from '../trakbotMascot.tsx';
 import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
+import {rememberWorkContext,takeWorkContext} from './performerWorkReturn.ts';
 import {OfferForm} from './search.tsx';
 import {isSubmittedPerformerReview,performerReviewLabel,performerOfferPlace} from './performerReviewSearch20261211.ts';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
@@ -224,10 +226,33 @@ function RealCase({o,owner=false,headingRef}:{o:any;owner?:boolean;headingRef?:R
 }
 function CustomerDesk({owner}:{owner:boolean}){
   const {me}=useMe();
-  const orders=useLoad(()=>get<any[]>('/api/orders'),[],e=>e.type==='order');
+  const orders=useLoad(async()=>{
+    const result=await get<any[]>('/api/orders');
+    if(!Array.isArray(result))throw new Error('Не удалось прочитать список заявок');
+    return result;
+  },[me?.id],e=>e.type==='order'||e.type==='connection_restored');
+  const confirmed=orders.error?null:orders.data;
+  const needsRetry=!!orders.error;
+  const retryFocus=useRef(false);
+  const retryLock=useRef(false);
+  const [retrying,setRetrying]=useState(false);
+  const helpRef=useRef<HTMLAnchorElement>(null);
+  useLayoutEffect(()=>{
+    if(!needsRetry&&retryFocus.current){
+      if(document.activeElement===document.body)helpRef.current?.focus({preventScroll:true});
+      retryFocus.current=false;
+    }
+  },[needsRetry]);
+  const retryOrders=async()=>{
+    if(retryLock.current)return;
+    retryLock.current=true;
+    setRetrying(true);
+    try{await orders.reload();}
+    finally{retryLock.current=false;setRetrying(false);}
+  };
   const fleet=useLoad(()=>owner?get<any>('/api/fleet'):Promise.resolve(null),[owner],e=>e.type==='fleet'||e.type==='order');
-  const active=(orders.data||[]).filter((o:any)=>activeStates.has(o.status));
-  const pendingOwner=(orders.data||[]).filter((o:any)=>o.status==='awaiting_owner');
+  const active=(confirmed||[]).filter((o:any)=>activeStates.has(o.status));
+  const pendingOwner=(confirmed||[]).filter((o:any)=>o.status==='awaiting_owner');
   const [chosen,setChosen]=useState<string>('');
   const selected=active.find((o:any)=>String(o.id)===chosen)||active.find((o:any)=>o.status!=='searching')||active[0];
   const selectedId=String(selected?.id||'');
@@ -245,37 +270,49 @@ function CustomerDesk({owner}:{owner:boolean}){
     setDetailJump(null);
   },[detailJump,selectedId]);
   const cars=owner?(fleet.data?.cars||[]):[];
+  const sidebar=<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
+        {owner?<><p>Машин в автопарке: <strong>{fleet.data?cars.length:'—'}</strong></p>
+          <p>Ждут решения владельца: <strong>{fleet.data?fleet.data.pending?.length||0:'—'}</strong></p></>
+          :<><a className="approved-pc-small-link" href="#/orders">Заявки и история →</a><a className="approved-pc-small-link" href="#/garage">Моя техника →</a></>}
+      </Pane><Bot message={owner?'Помогу с историей техники и заявками.':'Помогу с неисправностью или заявкой.'}/></>;
   return <main className="approved-pc approved-pc-client">
     <Heading title={owner?'Владелец автопарка':'Водитель'} roleArt={owner?'owner':'driver'} description={owner?'Заявки, ремонт и состояние техники вашего автопарка':'Вся информация о помощи по выбранной заявке, без лишних сервисов'}/>
     <div className="approved-pc-active-order-nav">
       <div className="approved-pc-order-heading"><span>Активные заявки</span>
-        <strong>{orders.data?active.length:'—'}</strong></div>
+        <strong>{confirmed?active.length:'—'}</strong></div>
       {active.length>0&&<Tabs active={String(selected?.id||'')} onChange={setChosen}
         items={active.map((o:any)=>[String(o.id),'№'+text(o.number||o.id)+' · '+(SERVICES[o.service]?.name||text(o.service)),null])}/>}
     </div>
-    {selected&&<a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть заявку №{text(selected.number||selected.id)} →</a>}
+    <div className="approved-pc-case-actions">
+      <a ref={helpRef} className={selected?'approved-pc-small-link':'approved-pc-primary'} href="#/sos">Вызвать специалиста</a>
+      {selected&&<a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть заявку №{text(selected.number||selected.id)} →</a>}
+    </div>
+    <div role="status" aria-live="polite">
+      {needsRetry ? <div className="approved-pc-empty">
+        <strong>Не удалось обновить заявки.</strong>{' '}
+        {orders.data?'Последний статус не подтверждён.':'Пока неизвестно, есть ли активные заявки.'}{' '}
+        <button type="button" className="approved-pc-retry" aria-disabled={retrying}
+          onFocus={()=>{retryFocus.current=true;}} onBlur={()=>{retryFocus.current=false;}}
+          onClick={()=>{void retryOrders();}}>{retrying?'Проверяем заявки…':'Повторить загрузку заявок'}</button>
+      </div> : !confirmed ? <Empty>Загружаем заявки…</Empty> : null}
+    </div>
     <OwnerPendingOrders orders={pendingOwner} owner={owner}/>
-    {orders.error&&<LoadingBlock error={orders.error} retry={orders.reload}/>}
-    <WorkLayout left={<>
+    {confirmed ? <WorkLayout left={<>
       <Pane title="Мои заявки">
-        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:active.length?
+        {active.length?
           active.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description, statusName(o))}
             active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={statusName(o)} v={transport(o)}/>)
-          :pendingOwner.length ? null : <Empty>Нет активных заявок. Создать новую можно через меню.</Empty>}
+          :pendingOwner.length ? null : <Empty>Нет активных заявок. Начать новую можно кнопкой «Вызвать специалиста».</Empty>}
       </Pane>
     </>} center={selected?<RealCase key={selectedId} o={selected} owner={owner} headingRef={owner?selectedHeading:undefined}/>:<Pane title="Рабочий стол">
-        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:<><h3>Помощь грузовому транспорту</h3><p>{pendingOwner.length ? 'Ожидающие подтверждения заявки показаны отдельно.' : 'Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.'}</p>
-        <div className="approved-pc-case-actions"><a className="approved-pc-primary" href="#/sos">Вызвать специалиста</a>
-          <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders/history">История заявок</a></div></>}
+        <h3>Помощь грузовому транспорту</h3><p>{pendingOwner.length ? 'Ожидающие подтверждения заявки показаны отдельно.' : 'Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.'}</p>
+        <div className="approved-pc-case-actions">
+          <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders/history">История заявок</a></div>
       </Pane>}
-      right={<><Pane title={owner?'Сводка автопарка':'Быстрые переходы'}>
-        {owner?<><p>Машин в автопарке: <strong>{fleet.data?cars.length:'—'}</strong></p>
-          <p>Ждут решения владельца: <strong>{fleet.data?fleet.data.pending?.length||0:'—'}</strong></p></>
-          :<><a className="approved-pc-small-link" href="#/orders">Заявки и история →</a><a className="approved-pc-small-link" href="#/garage">Моя техника →</a></>}
-      </Pane><Bot message={owner?'Помогу с историей техники и заявками.':'Помогу с неисправностью или заявкой.'}/></>}/>
+      right={sidebar}/> : <section className="approved-pc-fleet-footer-grid" aria-label="Другие разделы кабинета">{sidebar}</section>}
     {owner&&<div className="approved-pc-fleet-footer">
-      <Pane title={'Все активные заявки автопарка · '+(orders.data?active.length:'—')}>
-        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:active.length?<div className="approved-pc-table-wrap"><table className="approved-pc-order-table">
+      {active.length>0&&<Pane title={'Все активные заявки автопарка · '+active.length}>
+        <div className="approved-pc-table-wrap"><table className="approved-pc-order-table">
           <thead><tr><th>Заявка</th><th>Транспорт</th><th>Водитель / клиент</th><th>Неисправность</th><th>Статус</th><th>Действие</th></tr></thead>
           <tbody>{active.map((o:any)=><tr key={o.id} className={selected?.id===o.id?'selected':''}>
             <td>№{text(o.number||o.id)}</td><td>{vehicleLabel(transport(o))}</td>
@@ -284,8 +321,8 @@ function CustomerDesk({owner}:{owner:boolean}){
             <td><button type="button" aria-label={'Открыть заявку №'+text(o.number||o.id)} aria-controls="owner-desk-selected-order-panel"
               onClick={()=>{const id=String(o.id);setChosen(id);setDetailJump({id});}}>Открыть ›</button></td>
           </tr>)}</tbody>
-        </table></div>:<Empty>Активных ремонтов сейчас нет. Здесь появятся заявки по автопарку после их создания.</Empty>}
-      </Pane>
+        </table></div>
+      </Pane>}
       <Pane title="Техника автопарка" className="approved-pc-fleet-list">
         {!fleet.data?<LoadingBlock error={fleet.error} retry={fleet.reload}/>:cars.length?
           <div className="approved-pc-fleet-vehicle-row">{cars.slice(0,5).map((c:any)=>
@@ -295,6 +332,7 @@ function CustomerDesk({owner}:{owner:boolean}){
               <span>История и документы ›</span>
             </a>)}
           </div>:<Empty>Машины ещё не добавлены в автопарк.</Empty>}
+        {cars.length>5&&<p className="approved-pc-caveat">Показано 5 из {cars.length} машин</p>}
         <a className="approved-pc-small-link" href="#/fleet">Весь автопарк и доступ водителей →</a>
       </Pane>
       <div className="approved-pc-fleet-footer-grid">
@@ -458,14 +496,32 @@ function PerformDesk({tow}:{tow:boolean}){
   const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order'||e.type==='connection_restored');
   const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order'||e.type==='connection_restored');
   const [mode,setMode]=useState<'work'|'offers'>('work');
-  const [chosen,setChosen]=useState('');
+  const [returned,setReturned]=useState(()=>takeWorkContext('desktop'));
+  const [chosen,setChosen]=useState(returned?.orderId??'');
+  const [preserveReturn,setPreserveReturn]=useState(!!returned);
+  const returnDone=useRef(false);
+  const returnTarget=useRef<HTMLAnchorElement>(null),returnStatus=useRef<HTMLParagraphElement>(null);
+  useEffect(()=>{
+    const reset=()=>{setReturned(null);setChosen('');setPreserveReturn(false);setMode('work');returnDone.current=true;};
+    window.addEventListener('traksos-auth-session-change',reset);
+    return()=>window.removeEventListener('traksos-auth-session-change',reset);
+  },[]);
+  const choose=(id:string)=>{setPreserveReturn(false);setChosen(id);};
   const verifiedJobs=!jobs.error&&jobs.data;
   const all=verifiedJobs||[];
   const review=all.filter(isSubmittedPerformerReview);
   const dispatch=all.filter(o=>!isSubmittedPerformerReview(o));
   const current=dispatch.filter((o:any)=>activeStates.has(o.status) && (!orderDate(o)||orderDate(o)<=todayISO()));
   const planned=dispatch.filter((o:any)=>activeStates.has(o.status)&&orderDate(o)>todayISO());
-  const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||current[0]||planned[0];
+  const selected=[...current,...planned].find((o:any)=>String(o.id)===chosen)||(!preserveReturn?(current[0]||planned[0]):undefined);
+  const returnMissing=preserveReturn&&!!verifiedJobs&&!selected;
+  useLayoutEffect(()=>{
+    if(returnDone.current||!returned||!preserveReturn||!verifiedJobs)return;
+    const target=returnTarget.current??returnStatus.current;
+    if(!target)return;
+    returnDone.current=true;
+    if(document.activeElement===document.body)target.focus({preventScroll:true});
+  },[returned,preserveReturn,verifiedJobs,selected]);
   const offers=auctions.error?[]:auctions.data||[];
   return <main className="approved-pc approved-pc-performer">
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
@@ -476,39 +532,42 @@ function PerformDesk({tow}:{tow:boolean}){
       <button type="button" className="btn ghost small" onClick={jobs.reload}>Повторить загрузку моих заявок</button>
     </section>}
     {mode==='work'&&current.length>0&&selected&&current.includes(selected)&&
-      <a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть текущую заявку №{text(selected.number||selected.id)} →</a>}
+      <a className="approved-pc-primary desk-priority-action" ref={returnTarget} href={'#/order/'+selected.id}
+        onClick={event=>rememberWorkContext(event,String(selected.id),{kind:'desktop'})}>Открыть текущую заявку №{text(selected.number||selected.id)} →</a>}
+    {returnMissing&&<p ref={returnStatus} role="status" tabIndex={-1}>Прежней заявки больше нет в текущем списке. Выберите другую явно.</p>}
     {mode==='offers'?<WorkLayout left={<Pane title="Параметры и доступность">
       <PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/>
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
       <a className="approved-pc-small-link" href="#/work/me">Мои параметры →</a></Pane>}
       center={<Pane title={'Новые предложения · '+(auctions.data&&!auctions.error?offers.length:'—')}>
-        {!auctions.data||auctions.error?<LoadingBlock error={auctions.error} retry={auctions.reload}/>:offers.length?
-          offers.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
+        {auctions.error&&<LoadingBlock error={auctions.error} retry={auctions.reload}/>}
+        <PerformerQueueFilters items={offers} error={!!auctions.error} loading={!auctions.data&&!auctions.error}>{items=>
+          items.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
             <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
               <p>{performerOfferPlace(a)}</p>
               {a.my_price!=null&&<b>Отклик отправлен. Ожидаем выбора клиента.</b>}
-              {a.limits?<OfferForm orderId={a.order_id} limits={a.limits} myPrice={a.my_price} compact onDone={auctions.reload}/>
+              {a.limits?<OfferForm orderId={a.order_id} service={a.service} limits={a.limits} myPrice={a.my_price} compact onDone={auctions.reload}/>
                 :<a className="approved-pc-small-link" href={'#/order/'+a.order_id}>Подробнее →</a>}
             </div>
-          </article>):<Empty>Новых подходящих предложений пока нет.</Empty>}
+          </article>)}</PerformerQueueFilters>
       </Pane>}
       right={<>{!jobs.error&&<Calendar items={planned}/>}<Bot message={tow?'Помогу с заказом и документами эвакуации.':'Помогу с заявкой и ТехБазой.'}/></>}/>
       :<WorkLayout left={<><Pane title={'В работе сегодня · '+(verifiedJobs?current.length:'—')}>
         {jobs.error?null:!jobs.data?<LoadingBlock/>:current.length?current.map((o:any)=>
         <RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description,statusName(o))} v={transport(o)}
-          badge={statusName(o)} active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))}/>)
+          badge={statusName(o)} active={selected?.id===o.id} onClick={()=>choose(String(o.id))}/>)
         :<Empty>На сегодня принятых работ нет.</Empty>}
       </Pane><Pane title={'Запланировано · '+(verifiedJobs?planned.length:'—')}>
         {planned.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={orderDate(o)} v={transport(o)}
-          onClick={()=>setChosen(String(o.id))} badge={statusName(o)}/>)}
+          onClick={()=>choose(String(o.id))} badge={statusName(o)}/>)}
         {verifiedJobs&&!planned.length&&<Empty>Записей на следующие дни нет.</Empty>}
       </Pane>{review.length>0&&<Pane title={'Сданные работы на проверке · '+review.length}>
         {review.map((o:any)=><RowItem key={o.id} label={'Заявка №'+text(o.number||o.id)}
           info={performerReviewLabel(o)} href={'#/order/'+o.id}/>)}
       </Pane>}</>}
       center={selected?<SelectedPerformerCase key={selected.id} order={selected} tow={tow}/>:<Pane title={tow?'Рабочая эвакуация':'Рабочая смена'} className="approved-pc-shift-empty">
-        {jobs.error?null:!jobs.data?<LoadingBlock/>:
+        {jobs.error||returnMissing?null:!jobs.data?<LoadingBlock/>:
           <div className="approved-pc-shift-empty-body" data-orders="0">
             <div className="approved-pc-shift-empty-copy">
               <strong>{tow?'Готовы к следующей эвакуации':'Готовы к следующему выезду'}</strong>

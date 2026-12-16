@@ -633,7 +633,7 @@ export class ServiceCenters {
     return rows
       .filter((c: any) => !p.need || (Object.hasOwn(NEEDS,p.need) && (p.need==='other'||c.staff?.[p.need]==='own'||c.staff?.[p.need]==='invite')))
       .map((c: any) => ({
-        id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: c.staff,
+        id: c.id, name: c.name, address: c.address, lat: c.lat, lng: c.lng, hours: c.hours, brands: c.brands, staff: c.staff, verification: c.verification,
         conditions: c.conditions, accepts: c.accepts, rating: c.rating, reviews: c.reviews_n, load: c.load_n,
         popularity: c.closed_n === 0 ? 'new' : c.closed_n / max > 0.66 ? 'top' : c.closed_n / max > 0.33 ? 'often' : 'rare',
         closedToday: (c.closed_days ?? []).some((d: any) => msk(new Date(d)) === today),
@@ -801,7 +801,7 @@ export class ServiceCenters {
     if(!b)throw forbidden('Прицеп недоступен или сцепка изменилась');
     const noticeVehicle=b.trailer_snapshot??vehicle;
     await this.notifier.notify([c.owner_id], { type: 'booking', bookingId: b.id, status: 'new' },
-      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${p.time ? `, к ${p.time}` : ''}`, data: { bookingId: b.id } });
+      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${requestedTime ? `, к ${requestedTime}` : ''}`, data: { bookingId: b.id } });
     return this.booking(user, b.id);
   }
 
@@ -1002,7 +1002,7 @@ export class ServiceCenters {
       { kind: 'normal', title: decision === 'approved' ? 'Сервис проверен' : 'Проверка не пройдена',
         body: decision === 'approved'
           ? 'СТО одобрена для работы. Публичная карта требует отдельной проверки адреса и вашего согласия.'
-          : 'Напишите в поддержку', data: {} });
+          : 'Напишите в поддержку', data: {serviceVerification:decision} });
     return c;
   }
 

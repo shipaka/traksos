@@ -7,7 +7,10 @@ import {readFile} from 'node:fs/promises';
 const stubs={
   '../api.ts':`
     export class ApiError extends Error{constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data;}}
-    export function getSessionEpoch(){return 0;}
+    export function getToken(){return window.__techMock.token;}
+    export function getSessionEpoch(){return window.__techMock.epoch;}
+    const listeners=new Set();
+    export function onEvent(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
     export function get(path){
       const m=window.__techMock;
       m.calls.push({method:'GET',path});
@@ -40,11 +43,19 @@ const bundle=await build({
       import {TestContext} from './web/src/ui.tsx';
       import {TechBase} from './web/src/screens/techbase.tsx';
       import {RepairCases,TechnicalCasesReview} from './web/src/screens/technicalCases.tsx';
-      window.__techMock={calls:[],pending:[]};
+      window.__techMock={calls:[],pending:[],token:'fixture-owner-A',epoch:0};
       function App(){
         const [view,setView]=useState('techbase');
         const [me,setMe]=useState({id:'owner-A',roles:['client'],performer:null});
-        window.__setTechView=setView;window.__setTechMe=setMe;
+        window.__setTechView=setView;
+        window.__setTechMe=next=>{
+          const m=window.__techMock,token=next?.id?'fixture-'+next.id:null;
+          if(m.token!==token){
+            m.token=token;m.epoch++;
+            window.dispatchEvent(new Event('traksos-auth-session-change'));
+          }
+          setMe(next);
+        };
         return <TestContext.Provider value={{me}}>
           {view==='techbase'?<TechBase audience="driver"/>:
             view==='repair'?<RepairCases/>:<TechnicalCasesReview/>}

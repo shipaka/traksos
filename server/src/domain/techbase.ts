@@ -1,3 +1,89 @@
+import {IVECO_EUROCARGO_BODY,type IvecoEurocargoOrientationId} from './techbaseIvecoEurocargoBody.ts';
+import {IVECO_STRALIS_BODY,type IvecoStralisOrientationId} from './techbaseIvecoStralisBody.ts';
+import { ACTROS_MP3_BODY } from './techbaseActrosMp3Body.ts';
+import {MAZ_5440_S_BATTERY,type Maz5440SBatteryKey} from './techbaseMaz5440SBattery.ts';
+import {MAZ_5440_S_FAST_GEAR,type Maz5440SFastGearKey} from './techbaseMaz5440SFastGear.ts';
+import {VOLVO_FH4_CAB_TILT_BODY_BUILDER,type VolvoFh4CabTiltBodyBuilderKey} from './techbaseVolvoFh4CabTiltBodyBuilder.ts';
+import {VOLVO_FH4_BODY_LIGHTS,type VolvoFh4BodyLightsSketchKey} from './techbaseVolvoFh4BodyLights.ts';
+import {MAZ_5440_S_CAB_POWER,type Maz5440SCabPowerSketchKey} from './techbaseMaz5440SCabPower.ts';
+import {VOLVO_FH4_CAB_IO,type VolvoFh4CabIoSketchKey} from './techbaseVolvoFh4CabIo.ts';
+import {VOLVO_FH4_COMFORT,type VolvoFh4ComfortSketchKey} from './techbaseVolvoFh4Comfort.ts';
+import {MAZ_5440_S_FRONT_SERVICE,type Maz5440SFrontServiceSketchKey} from './techbaseMaz5440SFrontService.ts';
+import {VOLVO_FH4_DOORS,type VolvoFh4DoorSketchKey} from './techbaseVolvoFh4Doors.ts';
+import {MAZ_5440_S_FIFTH_WHEEL,type Maz5440SFifthWheelSketchKey} from './techbaseMaz5440SFifthWheel.ts';
+import {MAZ_5440_S_CAB_VISIBILITY,type Maz5440SCabVisibilitySketchKey} from './techbaseMaz5440SCabVisibility.ts';
+import {MAZ_5440_S_AIR_SUSPENSION_CONTROLS,type Maz5440SAirSuspensionSketchKey} from './techbaseMaz5440SAirSuspensionControls.ts';
+import {VOLVO_FH4_CLIMATE,type VolvoFh4ClimateSketchKey} from './techbaseVolvoFh4Climate.ts';
+import {MAZ_5440_S_LOWER_POWER,type Maz5440SLowerPowerKey} from './techbaseMaz5440SLowerPower.ts';
+import {MAZ_5440_S_LAMPS,type Maz5440SLampSketchKey} from './techbaseMaz5440SLamps.ts';
+import {VOLVO_FH4_WIPER,type VolvoFh4WiperSketchKey} from './techbaseVolvoFh4Wiper.ts';
+import {MAZ_5440_S_HVAC_DISPLAY,type Maz5440SHvacDisplaySketchKey} from './techbaseMaz5440SHvacDisplay.ts';
+import {MAZ_5440_S_HVAC,type Maz5440SHvacSketchKey} from './techbaseMaz5440SHvac.ts';
+import {MAZ_5440_S_BRAKE_INDICATORS,type Maz5440SBrakeIndicatorKey} from './techbaseMaz5440SBrakeIndicators.ts';
+import {MAZ_5440_S_LOWER_CARRIER,type Maz5440SLowerCarrierKey} from './techbaseMaz5440SLowerCarrier.ts';
+import {MAZ_5440_S_BRAKE_CAB,type Maz5440SBrakeCabKey} from './techbaseMaz5440SBrakeCab.ts';
+import {RENAULT_T_CAB_LIGHT} from './techbaseRenaultCabLight.ts';
+import {RENAULT_T_TRAILER} from './techbaseRenaultTrailer.ts';
+import type {RenaultTKey} from './techbaseRenaultTStructure.ts';
+import {MAZ_5440_S_CONFIGS,type Maz5440SConfigSketch} from './techbaseMaz5440SConfig.ts';
+import {MAZ_5440V9_PANEL,type MazV9PanelKey} from './techbaseMaz5440V9Panel.ts';
+import {MAZ_5440V9_ENGINE,type MazV9EngineSketchKey} from './techbaseMaz5440V9Engine.ts';
+import {ACTROS_963_TCM_SENSOR_DTC} from './techbaseActros963TcmSensorDtc.ts';
+import {ACTROS_963_CPC_PEDAL,type ActrosCpcPedalMode} from './techbaseActros963CpcPedal.ts';
+import {ACTROS_963_ROLL_CONTROL,type ActrosRollControlKey} from './techbaseActros963RollControl.ts';
+import {ACTROS_963_EAPU_FUNCTIONS,type ActrosEapuFunctionKey} from './techbaseActros963EapuFunctions.ts';
+import {ACTROS_963_TCM_SINGLE_VALVES,ACTROS_963_TCM_SHIFT_VALVES,ACTROS_963_TCM_LAST_VALVES,type ActrosTcmSingleValveGroup} from './techbaseActros963TcmSingleValves.ts';
+import {ACTROS_963_ESP,type ActrosEspKey} from './techbaseActros963Esp.ts';
+import {ACTROS_963_RETARDER_DTC,type ActrosRetarderDtcMode} from './techbaseActros963RetarderDtc.ts';
+import {ACTROS_963_RETARDER_NODES,type ActrosRetarderNodeKey} from './techbaseActros963RetarderNodes.ts';
+import {ACTROS_963_TCM_VALVES,type ActrosTcmValveGroup} from './techbaseActros963TcmValves.ts';
+import {ACTROS_963_Y900_AIR,type ActrosY900AirKey} from './techbaseActros963Y900Air.ts';
+import {ACTROS_963_SHIFT_NODES,type ActrosShiftNodeKey} from './techbaseActros963ShiftNodes.ts';
+import {ACTROS_963_ITH_DTC} from './techbaseActros963IthDtc.ts';
+import {ACTROS_963_WATER_HEATER,type ActrosWaterHeaterKey} from './techbaseActros963WaterHeater.ts';
+import {ACTROS_963_IAC_DTC,type ActrosIacDtcKey} from './techbaseActros963IacDtc.ts';
+import {ACTROS_963_CLIMATE_AUXILIARY,type ActrosClimateAuxiliaryKey} from './techbaseActros963ClimateAuxiliary.ts';
+import {ACTROS_963_HVAC_REMAINING,type ActrosHvacRemainingKey} from './techbaseActros963HvacRemaining.ts';
+import {ACTROS_963_CLIMATE_LOCATIONS,type ActrosClimateLocationKey} from './techbaseActros963ClimateLocations.ts';
+import {ACTROS_963_HVAC_DTC,type ActrosHvacDtcKey} from './techbaseActros963HvacDtc.ts';
+import {ACTROS_963_HVAC_PARTS,type ActrosHvacPartKey} from './techbaseActros963HvacComponents.ts';
+import {ACTROS_963_DOOR_DTC,type ActrosDoorDtcKey} from './techbaseActros963DoorDtc.ts';
+import {ACTROS_963_CAB_DOORS,type ActrosDoorKey} from './techbaseActros963CabDoors.ts';
+import {ACTROS_963_SCA_FRONT_DTC,type ActrosScaFrontDtcKey} from './techbaseActros963ScaFrontDtc.ts';
+import {ACTROS_963_ADAS,type ActrosAdasKey} from './techbaseActros963Adas.ts';
+import {ACTROS_963_ASA,type ActrosAsaKey} from './techbaseActros963Asa.ts';
+import {ACTROS_963_CGW_NETWORK_DTC,ACTROS_963_CGW_TARGET_DTC,type ActrosCgwNetworkDtcKey,type ActrosCgwTargetDtcKey} from './techbaseActros963CgwNetworkDtc.ts';
+import {ACTROS_963_DRIVING_SIGNALS,type ActrosDrivingSignalKey} from './techbaseActros963DrivingSignals.ts';
+import {ACTROS_963_TCM_DTC,type ActrosTcmDtcKey} from './techbaseActros963TcmDtc.ts';
+import {ACTROS_963_CLCS_VALVE_DTC,type ActrosClcsValveDtcKey} from './techbaseActros963ClcsValveDtc.ts';
+import {ACTROS_963_CLCS_PARTS,type ActrosClcsPartKey} from './techbaseActros963ClcsParts.ts';
+import {ACTROS_963_CONTROL_DTC,type ActrosControlDtcKey} from './techbaseActros963ControlDtc.ts';
+import {ACTROS_963_CAB_VISIBILITY,type ActrosCabVisibilityKey} from './techbaseActros963CabVisibility.ts';
+import {ACTROS_963_BODY_DTC,type ActrosBodyDtcKey} from './techbaseActros963BodyDtc.ts';
+import {ACTROS_963_CONNECTION_MAPS,type ActrosConnectionKey} from './techbaseActros963ConnectionMaps.ts';
+import {ACTROS_963_EBS_COMPONENTS,type ActrosEbsComponentCode} from './techbaseActros963EbsComponents.ts';
+import {ACTROS_963_CAB_DTC,type ActrosCabDtcCode} from './techbaseActros963CabDtc.ts';
+import {ACTROS_963_START_CHARGE,type StartChargeSketch} from './techbaseActros963StartCharge.ts';
+import {ACTROS_963_OM471_THERMAL,type Om471ThermalZone} from './techbaseActros963Thermal.ts';
+import {ACTROS_963_OM471_EATU,type Om471EatuCode} from './techbaseActros963Eatu.ts';
+import {ACTROS_963_HALDEX,type HaldexEapuCode} from './techbaseActros963Haldex.ts';
+import { ACTROS_MP4_EXTERIOR_LIGHTING } from './techbaseActrosMp4ExteriorLighting.ts';
+import { ACTROS_MP4_HVAC } from './techbaseActrosMp4Hvac.ts';
+import { ACTROS_MP4_B3H } from './techbaseActrosMp4B3h.ts';
+import { ACTROS_963_RELAYS } from './techbaseActros963Relays.ts';
+import {ACTROS_963_AUX_FUSES} from './techbaseActros963AuxFuses.ts';
+import { ACTROS_963_GM } from './techbaseActros963Gm.ts';
+import { ACTROS_963_OM471,type Om471SketchCode } from './techbaseActros963Om471.ts';
+import { ACTROS_MP4_CABIN_INTERFACE } from './techbaseActrosMp4CabinInterface.ts';
+import { ACTROS_MP4_CAB_FRAME } from './techbaseActrosMp4CabFrame.ts';
+import { ACTROS_MP4_AIR_SUSPENSION } from './techbaseActrosMp4AirSuspension.ts';
+import { ACTROS_MP4_EAPU } from './techbaseActrosMp4Eapu.ts';
+import { ACTROS_MP4_POWERSHIFT } from './techbaseActrosMp4Powershift.ts';
+import { ACTROS_MP4_EBS_LOCATION } from './techbaseActrosMp4EbsLocation.ts';
+import { ACTROS_MP4_POWERTRAIN } from './techbaseActrosMp4Powertrain.ts';
+import { FORD_FLINE_ELECTRICAL } from './techbaseFordFline.ts';
+import { FORD_FMAX_ELECTRICAL } from './techbaseFordFmax.ts';
+
 /**
  * Curated *links* to manufacturer publications, not hosted copies of the documents.
  * Component records are not vehicle-specific: the technician must verify the
@@ -19,14 +105,134 @@ export type TechDocument = {
   type: 'operation' | 'maintenance' | 'diagnostics' | 'wiring' | 'parts' | 'service';
   language: string;
   source: string;
-  url: string;
+  url?: string;
   access: 'open' | 'portal';
   applicability: 'brand' | 'model' | 'component' | 'vin';
   warning: string;
   reviewedOn: string;
+  // Exact editorial search terms for this card, not DTCs or part numbers.
+  catalogSearchAliases?: readonly string[];
+  catalogLiteralCode?: string;
+  catalogDesignation?: {block:'small'|'main'; label:string; keys:readonly string[]};
+  // Explicit catalogue lookup, never derived from notes, linked targets or loose code text.
+  materialDiagnosticKey?: {ecu:'A12b'|'A14'|'A13'|'A5'|'A11'|'A16'|'A17'|'A3';code:string};
+  materialStructure?: {
+    version: string;
+    block: {id:string;label:string};
+    component: {id:string;label:string};
+    coverage: {location:'confirmed'|'unconfirmed';diagram:'functional'|'physical';parameters:'confirmed'|'unconfirmed'};
+  };
+  // Confirmed values are explicit and belong to one approved revision only.
+  materialParameters?: {version:string; rows:readonly {label:string; value:string; unit:string; condition:string}[]};
+  materialPneumaticPorts?: {version:string; rows:readonly {port:string; purpose:string}[]};
+  // Only versions approved for distribution belong in the runtime catalog.
+  illustratedMaterial?: {
+    status: 'approved'; caption: string; path: [string, string, string];
+    placementSketch?: IvecoEurocargoOrientationId|IvecoStralisOrientationId|Maz5440SFrontServiceSketchKey|VolvoFh4ComfortSketchKey|VolvoFh4CabIoSketchKey|VolvoFh4BodyLightsSketchKey|VolvoFh4CabTiltBodyBuilderKey|VolvoFh4DoorSketchKey|Maz5440SFifthWheelSketchKey|Maz5440SCabPowerSketchKey|Maz5440SBatteryKey|Maz5440SFastGearKey|Maz5440SCabVisibilitySketchKey|Maz5440SAirSuspensionSketchKey|VolvoFh4ClimateSketchKey|Maz5440SBrakeIndicatorKey|Maz5440SLowerPowerKey|Maz5440SLampSketchKey|VolvoFh4WiperSketchKey|Maz5440SHvacDisplaySketchKey|Maz5440SHvacSketchKey|Maz5440SLowerCarrierKey|Maz5440SBrakeCabKey|Maz5440SConfigSketch|`renault-t-map-${RenaultTKey}`|'ford-fline-fuse-small'|'ford-fline-fuse-large'|`maz-v9-engine-${MazV9EngineSketchKey}`|`maz-v9-panel-${MazV9PanelKey}`|`ford-fmax-${'cab'|'chassis'|'roof'|'fms'|'trailer'}`|'actros-9634-a26'|'actros-963-ebs-front'|'actros-963-ebs-rear'|'actros-early-963-icuc'
+      |'actros-963-715-a5'|'actros-963-715-y900'|'actros-963-715-b505'|`actros-963-shift-node-${ActrosShiftNodeKey}`|`actros-963-y900-air-${ActrosY900AirKey}`|`actros-963-tcm-valve-branch-${ActrosTcmValveGroup|ActrosTcmSingleValveGroup}`|`actros-eapu-fn-${ActrosEapuFunctionKey}`|`actros-roll-control-${ActrosRollControlKey}`|`actros-esp-${ActrosEspKey}`|`actros-963-b3h-node-${ActrosRetarderNodeKey}`|`actros-963-rcm-dtc-${ActrosRetarderDtcMode}`|`actros-963-cpc-pedal-${ActrosCpcPedalMode}`
+      |'actros-963-ebs-front-modulator'|'actros-963-ebs-rear-modulator'|'actros-9634-eapu-knorr'|'actros-963-gm-carrier'|'actros-963-aux-carrier'|'actros-963-relay-gm'|'actros-963-relay-a31'|'actros-963-relay-a32'|`haldex-eapu-${HaldexEapuCode}`|`om471-${Lowercase<Om471SketchCode>}`|`om471-eatu-${Om471EatuCode}`|`om471-thermal-${Om471ThermalZone}`|`actros-start-charge-${StartChargeSketch}`|`actros-cab-dtc-${ActrosCabDtcCode}`|`actros-ebs-component-${ActrosEbsComponentCode}`|`actros-connect-${ActrosConnectionKey}`|`actros-visibility-${ActrosCabVisibilityKey}`|`actros-control-dtc-${ActrosControlDtcKey}`|`actros-driving-signal-${ActrosDrivingSignalKey}`|`actros-cgw-network-dtc-${ActrosCgwNetworkDtcKey|ActrosCgwTargetDtcKey}`|`actros-asa-location-${ActrosAsaKey}`|`actros-adas-reference-${ActrosAdasKey}`|`actros-sca-front-dtc-${ActrosScaFrontDtcKey}`|`actros-cab-door-${ActrosDoorKey}`|`actros-door-dtc-${ActrosDoorDtcKey}`|`actros-clcs-part-${ActrosClcsPartKey}`|`actros-clcs-valve-dtc-${ActrosClcsValveDtcKey}`|`actros-tcm-dtc-${ActrosTcmDtcKey}`|`actros-body-dtc-${ActrosBodyDtcKey}`|`actros-hvac-part-${ActrosHvacPartKey}`|`actros-hvac-dtc-${ActrosHvacDtcKey}`|`actros-hvac-remaining-${ActrosHvacRemainingKey}`|`actros-climate-node-${ActrosClimateLocationKey}`|`actros-climate-aux-${ActrosClimateAuxiliaryKey}`|`actros-iac-dtc-${ActrosIacDtcKey}`|`actros-water-heater-${ActrosWaterHeaterKey}`
+      |`actros-body-${'cab-center'|'cab-roof'|'climate-panel'|'climate-evap'|'light-head'|'light-fog'|'light-rear'|'light-side'|'air-front'|'air-bellows'|'air-level'|'retarder'}`;
+    relayAssignments?:readonly string[];
+    gmFuses?: readonly {architecture:'SCA'|'single SAM';position:string;ratingA:number;terminal:string|null}[];
+    version?: string;
+    // Explicit editor opt-in for order browsing by model without a confirmed
+    // ECU or VIN. Never use for variant-specific wiring or pinouts.
+    orderReferenceServices?: readonly string[];
+    relatedDtc?: readonly {recordId:string;recordRevision:string;applicabilityId:string}[];
+    notes?: { purpose: string; placement: string; signal: string; checks: string };
+    part?: { manufacturer: string; article: string; fit: 'confirmed' | 'unverified' };
+  };
 };
 
 export const TECHBASE_CATALOG: readonly TechDocument[] = [
+  ...IVECO_EUROCARGO_BODY,
+  ...IVECO_STRALIS_BODY,
+  ...ACTROS_MP3_BODY,
+  ...VOLVO_FH4_CLIMATE,
+  ...VOLVO_FH4_COMFORT,
+  ...VOLVO_FH4_CAB_IO,
+  ...VOLVO_FH4_BODY_LIGHTS,
+  ...VOLVO_FH4_CAB_TILT_BODY_BUILDER,
+  ...VOLVO_FH4_DOORS,
+  ...VOLVO_FH4_WIPER,
+  ...MAZ_5440_S_LAMPS,
+  ...MAZ_5440_S_LOWER_POWER,
+  ...MAZ_5440_S_LOWER_CARRIER,
+  ...MAZ_5440_S_HVAC,
+  ...MAZ_5440_S_HVAC_DISPLAY,
+  ...MAZ_5440_S_BRAKE_CAB,
+  ...MAZ_5440_S_AIR_SUSPENSION_CONTROLS,
+  ...MAZ_5440_S_CAB_POWER,
+  ...MAZ_5440_S_BATTERY,
+  ...MAZ_5440_S_FAST_GEAR,
+  ...MAZ_5440_S_CAB_VISIBILITY,
+  ...MAZ_5440_S_FRONT_SERVICE,
+  ...MAZ_5440_S_FIFTH_WHEEL,
+  ...MAZ_5440_S_BRAKE_INDICATORS,
+  ...RENAULT_T_CAB_LIGHT,
+  ...RENAULT_T_TRAILER,
+  ...MAZ_5440_S_CONFIGS,
+  ...MAZ_5440V9_PANEL,
+  ...MAZ_5440V9_ENGINE,
+  ...ACTROS_963_GM,
+  ...ACTROS_963_HALDEX,
+  ...ACTROS_963_AUX_FUSES,
+  ...ACTROS_963_RELAYS,
+  ...ACTROS_963_OM471,
+  ...ACTROS_963_OM471_EATU,
+  ...ACTROS_963_OM471_THERMAL,
+  ...ACTROS_963_START_CHARGE,
+  ...ACTROS_963_CPC_PEDAL,
+  ...ACTROS_963_CAB_DTC,
+  ...ACTROS_963_EBS_COMPONENTS,
+  ...ACTROS_963_CONNECTION_MAPS,
+  ...ACTROS_963_CAB_VISIBILITY,
+  ...ACTROS_963_CONTROL_DTC,
+  ...ACTROS_963_CLCS_PARTS,
+  ...ACTROS_963_CLCS_VALVE_DTC,
+  ...ACTROS_963_TCM_DTC,
+  ...ACTROS_963_TCM_VALVES,
+  ...ACTROS_963_TCM_SINGLE_VALVES,
+  ...ACTROS_963_TCM_SHIFT_VALVES,
+  ...ACTROS_963_TCM_LAST_VALVES,
+  ...ACTROS_963_TCM_SENSOR_DTC,
+  ...ACTROS_963_DRIVING_SIGNALS,
+  ...ACTROS_963_CGW_NETWORK_DTC,
+  ...ACTROS_963_CGW_TARGET_DTC,
+  ...ACTROS_963_ASA,
+  ...ACTROS_963_ADAS,
+  ...ACTROS_963_SCA_FRONT_DTC,
+  ...ACTROS_963_CAB_DOORS,
+  ...ACTROS_963_DOOR_DTC,
+  ...ACTROS_963_HVAC_PARTS,
+  ...ACTROS_963_HVAC_DTC,
+  ...ACTROS_963_CLIMATE_LOCATIONS,
+  ...ACTROS_963_HVAC_REMAINING,
+  ...ACTROS_963_CLIMATE_AUXILIARY,
+  ...ACTROS_963_WATER_HEATER,
+  ...ACTROS_963_ITH_DTC,
+  ...ACTROS_963_IAC_DTC,
+  ...ACTROS_963_BODY_DTC,
+  ...ACTROS_MP4_CABIN_INTERFACE,
+  ...ACTROS_MP4_EXTERIOR_LIGHTING,
+  ...ACTROS_MP4_HVAC,
+  ...ACTROS_MP4_B3H,
+  ...ACTROS_963_ESP,
+  ...ACTROS_963_ROLL_CONTROL,
+  ...ACTROS_963_EAPU_FUNCTIONS,
+  ...ACTROS_963_RETARDER_NODES,
+  ...ACTROS_963_RETARDER_DTC,
+  ...ACTROS_MP4_CAB_FRAME,
+  ...ACTROS_MP4_AIR_SUSPENSION,
+  ...ACTROS_MP4_EAPU,
+  ...ACTROS_MP4_POWERSHIFT,
+  ...ACTROS_963_SHIFT_NODES,
+  ...ACTROS_963_Y900_AIR,
+  ...ACTROS_MP4_EBS_LOCATION,
+  ...ACTROS_MP4_POWERTRAIN,
+  ...FORD_FMAX_ELECTRICAL,
+  ...FORD_FLINE_ELECTRICAL,
+  {"id":"maz-dch8167-1-can-reference","materialParameters":{"version":"r1","rows":[{"label":"Номинальное питание","value":"24","unit":"В","condition":"Паспортное значение блока ДЧ8167-1; не диапазон для измерения на контактах."},{"label":"Потребляемая мощность","value":"до 0,25","unit":"Вт","condition":"Значение по каталогу для блока ДЧ8167-1; применимость к автомобилю по маркировке."}]},"title":"МАЗ — ДЧ8167-1 CAN: нет индикации давления обоих контуров","audience":"master","kind":"component","vehicleMake":null,"componentMake":"ВЗЭП","models":["ДЧ8167-1","1ПМ.292.011-01"],"system":"Пневматические тормоза / индикация","type":"diagnostics","language":"RU","source":"МонтоДор — вторичный технический каталог","url":"https://www.montodor.ru/product/blok-datchikov-davleniya-vozduha-dch8167-1/","access":"open","applicability":"component","warning":"24 В, до 0,25 Вт, два пневмовхода, CAN. При отсутствии обоих показаний подтвердить фактическое давление, проверить питание, массу и обмен по подтверждённой схеме; не эксплуатировать автомобиль до восстановления контроля давления и проверки тормозов. Каталог противоречив по числу контактов; номера пинов, место установки и предохранитель конкретного МАЗ не подтверждены. Не применять схему другой модификации.","reviewedOn":"2026-12-14","illustratedMaterial":{"status":"approved","version":"r1","caption":"Авторская функциональная карта по каталожному описанию. Не заводская схема, не вид разъёма и не распиновка. Физическая топология и применимость к автомобилю не подтверждены.","path":["Два пневматических контура","ДЧ8167-1 · питание и масса","CAN → комбинация приборов"],"notes":{"purpose":"ДЧ8167-1 измеряет давление двух контуров и передаёт значения по CAN. Номинальное питание 24 В; потребляемая мощность до 0,25 Вт. В обоих входах предусмотрены сетчатые фильтры.","placement":"Точное место установки и предохранитель конкретного МАЗ не установлены. Сверить маркировку блока и монтажную схему автомобиля; искать по двум пневмовходам и электроразъёму без разгерметизации.","signal":"Функционально: +24 В, масса, CAN-H и CAN-L. Источник противоречив по числу контактов. Нумерацию пинов, CAN-ID, скорость и топологию не считать установленными.","checks":"Не выезжать до проверки фактического давления и тормозов. Мастеру: подтвердить давление обоих контуров, проверить питание и массу по схеме, разъёмы и обмен CAN. При исправных цепях проверить сообщения датчика и их приём панелью."}}},
   {"audience":"master","kind":"component","vehicleMake":null,"componentMake":"АБИТ","system":"Двигатель","type":"diagnostics","language":"RU","access":"open","applicability":"component","reviewedOn":"2026-12-06","id":"kamaz-m240-aec0705119-dtc","title":"АБИТ М240 — коды AEC 07.05.119 (11.04.2018)","models":["M240"],"source":"АБИТ, документ изготовителя","url":"https://abit.spb.ru/files/m240_code.pdf","warning":"Сверить точную редакцию. Пара 639:19 имеет два соответствия в таблице; требуется исходный P-код. Не универсальные нормы."},
   {"audience":"master","kind":"component","vehicleMake":null,"componentMake":"Bosch","system":"Двигатель","type":"diagnostics","language":"RU","access":"open","applicability":"component","reviewedOn":"2026-12-06","id":"kamaz-dg6p-p702-sensor","title":"КАМАЗ 740 — датчики Bosch DG6P / EDC7UC31 P702","models":["DG6P","EDC7UC31"],"source":"Публичная копия руководства, редакция не подтверждена","url":"https://ru.scribd.com/document/898737794/Kamaz-740-74-420-%D0%A0%D0%B0%D1%81%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD","warning":"В копии расходятся обозначения 740.74-420/440. Сверить артикул датчика и заводскую документацию; угол осциллограмм не процент рассогласования сканера."},
   {"audience":"master","kind":"component","vehicleMake":null,"componentMake":"Bosch","system":"Двигатель","type":"diagnostics","language":"RU","access":"open","applicability":"component","reviewedOn":"2026-12-06","id":"kamaz-edc7-p702v141-reference","title":"КАМАЗ 740 V8 — EDC7UC31 P702V141","models":["EDC7UC31","P702V141"],"source":"Публичная копия таблицы EDC7 ErrorHandBook","url":"https://ru.scribd.com/document/670256400/EDC7-ErrorHandBook-p702V141-Ru","warning":"Выборочные проверенные строки, версия ПО P702V141. Не переносить на М240 и другие версии EDC7. Один SPN/FMI может иметь несколько P-кодов. Не заводская схема измерений."},
@@ -145,7 +351,7 @@ export const TECHBASE_CATALOG: readonly TechDocument[] = [
   {"id":"shacman-dms-nbr-reference","title":"SHACMAN — мониторинг состояния водителя DMS","audience":"master","kind":"component","vehicleMake":null,"models":["DMS"],"componentMake":"SHACMAN (точный изготовитель ЭБУ не определён)","system":"Мониторинг водителя","type":"diagnostics","language":"RU","source":"НБР — сервисный справочник","url":"https://nbru.ru/diagnostika/sistemy/monitoring-sostoyaniya-voditelya/","access":"open","applicability":"component","warning":"Предварительная таблица НБР; только полные DTC/SPN/FMI по указанному семейству. Аппаратная версия, ПО и применимость к автомобилю не подтверждены. Значения FMI и категории неисправностей приведены по источнику, не как общая классификация.","reviewedOn":"2026-12-01"},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-4hk1-ecm-v1602","title":"Isuzu N-Series 4HK1 — ECM, P0401 / V1602","models":["N series","NPRHD","NPRXD","NQR","NRR"],"modelYearFrom":2016,"modelYearTo":2016,"system":"Двигатель","source":"Isuzu CB16-J-001 / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2016/MC-10183884-9999.pdf","warning":"США/Канада, конкретные автомобили 2016 MY. Проверить VIN и калибровку; не все N-Series."},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-4hk1-gpcm-u0106","title":"Isuzu N-Series 4HK1 — GPCM, U0106","models":["N series"],"modelYearFrom":2011,"modelYearTo":2018,"system":"Двигатель","source":"Isuzu SB18-N-001A / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2019/MC-10162991-9999.pdf","warning":"Проверка разъёмов GPCM E-64/E-65 и жгута по руководству. Только указанное североамериканское исполнение."},
-  {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-4hk1-nox-v1403","title":"Isuzu N-Series 4HK1 — SCR, датчик NOx №1","models":["N series"],"modelYearFrom":2011,"modelYearTo":2011,"system":"Доочистка выхлопа","source":"Isuzu CB14-L-001 / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf","warning":"Североамериканские 4HK1 SCR; код не доказывает неисправность датчика."},
+  {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"RU","access":"open","applicability":"model","reviewedOn":"2026-12-14","id":"isuzu-n-4hk1-nox-v1403","title":"Isuzu N-Series (2011, 4HK1) — датчик NOx №1","models":["N series"],"modelYearFrom":2011,"modelYearTo":2011,"system":"Доочистка выхлопа","source":"Isuzu CB14-L-001 / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2014/SB-10056376-6665.pdf","warning":"Только североамериканский N-Series 2011 модельного года, 4HK1 5,2 л с SCR. Сам код не подтверждает поломку датчика. Для другой комплектации карточка не применима.","illustratedMaterial":{"status":"approved","version":"r1","caption":"Функциональная связь для указанной комплектации, не трасса проводки. Источники: Isuzu CB14-L-001, стр. 1–2, и SB14-L-002A, стр. 1. Контакты, цвета и нормы измерений не подтверждены.","path":["Датчик NOx №1","Связь по CAN","Блок управления DEF (DCU)"],"notes":{"purpose":"Датчик №1 относится к системе SCR. U029D означает потерю связи с датчиком №1; U029E относится к датчику №2.","placement":"Физическое место установки, разъёмы и маршрут жгута бюллетени для этого исполнения не подтверждают.","signal":"Isuzu указывает, что P2201, P2206 или P2207 в блоке DEF сопровождаются P20C9 в блоке двигателя. Сопутствующий код не подтверждает отдельную неисправность.","checks":"Сверьте двигатель 4HK1, модельный год и SCR. Запишите точный код и блок, который его выдал. Для U029D проверяйте цепь связи по заводской схеме этого исполнения; не меняйте датчик только по коду."},"part":{"manufacturer":"Isuzu","article":"8-98231-391-1","fit":"unverified"}},"materialStructure":{"version":"r1","block":{"id":"def-dcu","label":"Блок управления DEF (DCU)"},"component":{"id":"nox-1","label":"Датчик NOx №1"},"coverage":{"location":"unconfirmed","diagram":"functional","parameters":"unconfirmed"}}},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-4hk1-dcu-p20ee","title":"Isuzu N-Series 4HK1 — DCU, P20EE","models":["N series"],"modelYearFrom":2016,"modelYearTo":2019,"system":"Доочистка выхлопа","source":"Isuzu SB18-L-002C / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2024/MC-11001117-0001.pdf","warning":"Североамериканские 4HK1; проверка калибровки после штатной диагностики. Не инструкция для прошивки Mini."},
   {"audience":"master","kind":"truck","vehicleMake":"Isuzu","componentMake":"Isuzu","type":"diagnostics","language":"EN","access":"open","applicability":"model","reviewedOn":"2026-12-06","id":"isuzu-n-f-ida-2023","title":"Isuzu N/F-Series — перечень DTC системы IDA","models":["N series","F series"],"system":"Диагностика ECM/DCU","source":"Isuzu IB18-X-001F / NHTSA","url":"https://static.nhtsa.gov/odi/tsbs/2023/MC-10238685-0001.pdf","warning":"Область применения различается по двигателю, году и блоку. Индекс кодов, не полная расшифровка; штатный IDA требует авторизованного доступа."},
   {"audience":"master","kind":"component","vehicleMake":null,"componentMake":"Denso","system":"Двигатель","type":"diagnostics","language":"EN","access":"open","applicability":"component","reviewedOn":"2026-12-06","id":"hino-j05d-j08e-denso-00400041eb","title":"Hino J05D/J08E — Denso CRS 00400041EB","models":["J05D","J08E"],"source":"Denso, 05.2010 (публичная копия)","url":"https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf","warning":"Североамериканские исполнения 2004/2007 и 2010 имеют разные таблицы. Проверять ECU, двигатель и рынок; не автоматически применять к российской 500."},
@@ -168,4 +374,63 @@ export function techBaseForRoles(roles: readonly string[], requested?: string) {
   if (requested && requested !== 'driver' && requested !== 'master') return [];
   return TECHBASE_CATALOG.filter(doc => allowed.includes(doc.audience) &&
     (!requested || doc.audience === requested));
+}
+
+const illustratedVersion = /^r[1-9][0-9]{0,5}$/;
+function hasIllustratedVersion(doc: TechDocument) {
+  const value=doc.illustratedMaterial;
+  return value?.status==='approved' && typeof value.version==='string' && illustratedVersion.test(value.version);
+}
+// Explicit discovery links, not vehicle fitment. No DTC/order applicability is inferred.
+const relatedTruckMakesByComponent = new Map<string, readonly string[]>([
+  ['maz-dch8167-1-can-reference', ['МАЗ']],
+]);
+export function techBaseDirectoryForRoles(roles: readonly string[], requested?: string) {
+  return techBaseForRoles(roles,requested).map(doc=>{
+    const makes=doc.kind==='component'&&doc.vehicleMake===null?relatedTruckMakesByComponent.get(doc.id):undefined;
+    const directoryDoc=makes?{...doc,relatedTruckMakes:makes}:doc;
+    const {materialStructure,materialParameters:_,materialPneumaticPorts:__,...directory}=directoryDoc;
+    if(doc.illustratedMaterial?.version===undefined&&!doc.illustratedMaterial?.relatedDtc?.length)return directory;
+    const {illustratedMaterial,...summary}=directory;
+    return hasIllustratedVersion(doc)
+      ? {...summary,illustratedRef:{id:doc.id,version:illustratedMaterial!.version!},
+          ...(materialStructure?.version===illustratedMaterial!.version?{materialStructure}:{})}
+      : summary;
+  });
+}
+export function techBaseIllustratedVersionForRoles(roles: readonly string[], audience: TechAudience, id: string, version: string) {
+  if(!illustratedVersion.test(version))return null;
+  const doc = techBaseForRoles(roles,audience).find(d=>d.id===id);
+  if(!doc||!hasIllustratedVersion(doc)||doc.illustratedMaterial?.version!==version)return null;
+  // Never guess a nearby revision or a version for a different audience.
+  const {title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial,materialStructure,materialParameters,materialPneumaticPorts}=doc;
+  const {relatedDtc:_,orderReferenceServices:__,...material}=illustratedMaterial;
+  return {id,version,audience,title,vehicleMake,models,modelYearFrom,modelYearTo,componentMake,system,warning,illustratedMaterial:material,
+    ...(materialStructure?.version===version?{materialStructure}:{}),
+    ...(materialParameters?.version===version&&materialParameters.rows.length>0?{
+      materialParameters:{version,rows:materialParameters.rows.map(({label,value,unit,condition})=>({label,value,unit,condition}))},
+    }:{}),
+    ...(materialPneumaticPorts?.version===version&&materialPneumaticPorts.rows.length>0?{
+      materialPneumaticPorts:{version,rows:materialPneumaticPorts.rows.map(({port,purpose})=>({port,purpose}))},
+    }:{})};
+}
+
+export function techBaseDtcLinkCandidates(roles: readonly string[], audience: TechAudience) {
+  return techBaseForRoles(roles,audience).flatMap(doc=>{
+    const material=doc.illustratedMaterial;
+    if(!hasIllustratedVersion(doc)||!material?.version||!material.relatedDtc?.length)return [];
+    return [{doc,version:material.version,bindings:material.relatedDtc}];
+  });
+}
+
+
+export function techBaseModelReferencesForOrder(make:string,model:string,year:number,service:string){
+  const eq=(a:string,b:string)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+  return techBaseForRoles(['master'],'master').flatMap(doc=>{
+    if(doc.kind!=='truck'||doc.applicability!=='model'||doc.type==='wiring'||!hasIllustratedVersion(doc)||
+       !doc.illustratedMaterial?.orderReferenceServices?.includes(service)||doc.illustratedMaterial.relatedDtc?.length||
+       !eq(doc.vehicleMake??'',make)||!doc.models.some(candidate=>eq(candidate,model))||
+       doc.modelYearFrom===undefined||doc.modelYearTo===undefined||year<doc.modelYearFrom||year>doc.modelYearTo)return [];
+    return [{id:doc.id,version:doc.illustratedMaterial.version!,title:doc.title,system:doc.system}];
+  }).slice(0,20);
 }

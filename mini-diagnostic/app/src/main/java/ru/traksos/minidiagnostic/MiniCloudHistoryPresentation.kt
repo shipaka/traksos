@@ -5,7 +5,7 @@ internal enum class MiniCloudHistoryCategory(val scope:String,val title:String){
     TRAILERS("trailerId","Мои прицепы"),
     ORDERS("orderId","Мои заявки")
 }
-internal data class MiniHistoryChoice(val scope:String,val id:String,val label:String)
+internal data class MiniHistoryChoice(val scope:String,val id:String,val label:String,val make:String="",val model:String="")
 
 internal fun miniCloudHistoryChoices(choices:List<MiniHistoryChoice>,scope:String,query:String):List<MiniHistoryChoice> =
     choices.filter{it.scope==scope && miniSelectionMatches(it.label,query)}

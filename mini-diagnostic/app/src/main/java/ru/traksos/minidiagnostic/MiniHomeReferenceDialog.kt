@@ -4,11 +4,32 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 internal enum class MiniReferencePage { FAULTS, REFERENCES, TRUCK_CODES, TRAILER_CODES, GUIDE, TRUCK_PARTS, TRAILER_PARTS, MODULES, ENCYCLOPEDIA_VEHICLES, ENCYCLOPEDIA_ECUS }
+
+// The menu only reorganizes entry points; it never broadens offline coverage.
+internal fun miniReferencePageGroups(page:MiniReferencePage):Pair<List<MiniReferencePage>,List<MiniReferencePage>> = when(page){
+    MiniReferencePage.FAULTS -> listOf(MiniReferencePage.TRUCK_CODES,MiniReferencePage.TRAILER_CODES) to emptyList()
+    MiniReferencePage.REFERENCES -> listOf(MiniReferencePage.ENCYCLOPEDIA_VEHICLES,MiniReferencePage.ENCYCLOPEDIA_ECUS) to listOf(
+        MiniReferencePage.GUIDE,MiniReferencePage.MODULES,MiniReferencePage.TRUCK_PARTS,MiniReferencePage.TRAILER_PARTS)
+    else -> emptyList<MiniReferencePage>() to emptyList()
+}
+
+private fun miniReferenceEntryTitle(target:MiniReferencePage)=when(target){
+    MiniReferencePage.TRUCK_CODES -> "Коды грузовиков"
+    MiniReferencePage.TRAILER_CODES -> "Коды прицепов"
+    MiniReferencePage.ENCYCLOPEDIA_VEHICLES -> "По машине"
+    MiniReferencePage.ENCYCLOPEDIA_ECUS -> "По блоку управления"
+    MiniReferencePage.GUIDE -> "Разъёмы, кабели и подключение"
+    MiniReferencePage.MODULES -> "Модуляторы прицепов"
+    MiniReferencePage.TRUCK_PARTS -> "Артикулы ЭБУ грузовиков"
+    MiniReferencePage.TRAILER_PARTS -> "Артикулы ЭБУ прицепов"
+    else -> error("Not a reference menu entry")
+}
 
 @Composable
 internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniReferencePage)->Unit,onClose:()->Unit){
@@ -25,44 +46,38 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
         }
         MiniReferencePage.FAULTS,MiniReferencePage.REFERENCES -> MiniReferenceScreen(
             if(page==MiniReferencePage.FAULTS)"База ошибок" else "Справочники",onClose){
-                    Text("Работает без подключения к адаптеру.")
-                    val entries=if(page==MiniReferencePage.FAULTS)listOf(
-                        MiniReferencePage.TRUCK_CODES to "Коды грузовиков",
-                        MiniReferencePage.TRAILER_CODES to "Коды прицепов")
-                    else listOf(
-                        MiniReferencePage.ENCYCLOPEDIA_VEHICLES to "Энциклопедия по машинам",
-                        MiniReferencePage.ENCYCLOPEDIA_ECUS to "Энциклопедия по блокам ЭБУ",
-                        MiniReferencePage.GUIDE to "Разъёмы, кабели и подключение",
-                        MiniReferencePage.MODULES to "Каталог модуляторов прицепов",
-                        MiniReferencePage.TRUCK_PARTS to "Грузовики — артикулы ЭБУ",
-                        MiniReferencePage.TRAILER_PARTS to "Прицепы — артикулы ЭБУ")
-                    val columns=miniAdaptiveColumns()
-                    entries.chunked(columns).forEach{items->
-                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                            items.forEach{(target,title)->
-                                val art=when(target){
-                                    MiniReferencePage.TRUCK_CODES -> "TRUCK_DTC"
-                                    MiniReferencePage.TRAILER_CODES -> "TRAILER_DTC"
-                                    MiniReferencePage.GUIDE -> "CONNECT"
-                                    MiniReferencePage.MODULES -> "MODULES"
-                                    MiniReferencePage.TRUCK_PARTS,MiniReferencePage.TRAILER_PARTS -> "PARTS"
-                                    else -> "REFERENCES"
-                                }
-                                val label=when(target){
-                                    MiniReferencePage.TRUCK_CODES,MiniReferencePage.TRAILER_CODES -> "DTC"
-                                    MiniReferencePage.GUIDE -> "Разъёмы"
-                                    MiniReferencePage.MODULES -> "EBS"
-                                    MiniReferencePage.TRUCK_PARTS -> "ГРУЗОВИКИ"
-                                    MiniReferencePage.TRAILER_PARTS -> "ПРИЦЕПЫ"
-                                    else -> "REF"
-                                }
-                                OutlinedCard(onClick={onNavigate(target)},modifier=Modifier.weight(1f).fillMaxHeight()){
-                                    MiniIllustratedTile(label,title,art=art,compact=true)
-                                }
-                            }
-                            if(columns==2&&items.size==1)Spacer(Modifier.weight(1f))
+            val (primary,extra)=miniReferencePageGroups(page)
+            var showExtra by rememberSaveable(page){mutableStateOf(false)}
+            Text(if(page==MiniReferencePage.FAULTS)
+                "Найдите знакомый код. Подключать адаптер для поиска не нужно."
+                else "Откройте справочник по машине или блоку. Состав материалов зависит от выбранного исполнения.")
+            val columns=miniAdaptiveColumns()
+            primary.chunked(columns).forEach{items->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                    items.forEach{target->
+                        val art=when(target){
+                            MiniReferencePage.TRUCK_CODES -> "TRUCK_DTC"
+                            MiniReferencePage.TRAILER_CODES -> "TRAILER_DTC"
+                            else -> "REFERENCES"
+                        }
+                        val label=if(page==MiniReferencePage.FAULTS)"Коды" else "Энциклопедия"
+                        OutlinedCard(onClick={onNavigate(target)},modifier=Modifier.weight(1f).fillMaxHeight()){
+                            MiniIllustratedTile(label,miniReferenceEntryTitle(target),art=art,compact=true)
                         }
                     }
+                    if(columns==2&&items.size==1)Spacer(Modifier.weight(1f))
+                }
+            }
+            if(extra.isNotEmpty()){
+                OutlinedButton(onClick={showExtra=!showExtra},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(showExtra)"Свернуть: разъёмы и каталоги" else "Разъёмы и каталоги · ещё")
+                }
+                if(showExtra)extra.forEach{target->
+                    TextButton(onClick={onNavigate(target)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text(miniReferenceEntryTitle(target))
+                    }
+                }
+            }
         }
     }
 }

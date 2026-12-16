@@ -1,0 +1,245 @@
+name: ТехБаза — системы и навигация Actros 963
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-actros-ebs-connectors-body-20261215.yml'
+      - 'e2e/techbase-actros-ebs-components-20261215.mjs'
+      - 'e2e/techbase-actros-connectors-20261215.mjs'
+      - 'e2e/techbase-actros-body-dtc-20261215.mjs'
+      - 'e2e/techbase-catalog-return-20261215.mjs'
+      - 'e2e/techbase-related-return-focus-20261215.mjs'
+      - 'server/src/domain/techbaseActros963EbsComponents.ts'
+      - 'server/src/domain/techbaseActros963ConnectionMaps.ts'
+      - 'server/src/domain/techbaseActros963BodyDtc.ts'
+      - 'server/src/domain/techbase.ts'
+      - 'web/src/screens/actrosEbsComponentSketch.tsx'
+      - 'web/src/screens/actrosConnectionSketch.tsx'
+      - 'web/src/screens/actrosBodyDtcSketch.tsx'
+      - 'web/src/screens/techMaterial*.tsx'
+      - 'web/src/screens/techbase.tsx'
+      - 'web/src/screens/techBaseNavigator20261215.tsx'
+      - 'e2e/techbase-actros-esp-20261215.mjs'
+      - 'e2e/techbase-actros-roll-control-20261215.mjs'
+      - 'server/src/domain/techbaseActros963RollControl.ts'
+      - 'web/src/screens/actrosRollControlSketch.tsx'
+      - 'e2e/techbase-actros-eapu-functions-20261215.mjs'
+      - 'server/src/domain/techbaseActros963EapuFunctions.ts'
+      - 'web/src/screens/actrosEapuFunctionSketch.tsx'
+      - 'e2e/techbase-actros-tcm-single-valves-20261215.mjs'
+      - 'e2e/techbase-actros-tcm-shift-valves-20261215.mjs'
+      - 'e2e/techbase-actros-tcm-last-valves-20261215.mjs'
+      - 'server/src/domain/techbaseActros963Esp.ts'
+      - 'server/src/domain/techbaseActros963TcmSingleValves.ts'
+      - 'web/src/screens/actrosEspSketch.tsx'
+      - 'web/src/screens/actrosTcmValveBranchSketch.tsx'
+      - 'e2e/techbase-actros-cab-visibility-20261215.mjs'
+      - 'e2e/techbase-actros-control-dtc-20261215.mjs'
+      - 'e2e/techbase-actros-clcs-parts-20261215.mjs'
+      - 'server/src/domain/techbaseActros963CabVisibility.ts'
+      - 'server/src/domain/techbaseActros963ControlDtc.ts'
+      - 'server/src/domain/techbaseActros963ClcsParts.ts'
+      - 'web/src/screens/actrosVisibilitySketch.tsx'
+      - 'web/src/screens/actrosControlDtcSketch.tsx'
+      - 'web/src/screens/actrosClcsPartSketch.tsx'
+      - 'e2e/techbase-actros-cpc-pedal-20261215.mjs'
+      - 'server/src/domain/techbaseActros963CpcPedal.ts'
+      - 'web/src/screens/actrosCpcPedalSketch.tsx'
+      - 'e2e/techbase-actros-tcm-sensor-20261215.mjs'
+      - 'server/src/domain/techbaseActros963TcmSensorDtc.ts'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-readback:
+    name: EBS / кузов / CLCS / TCM / TPM / CGW / ASA
+    runs-on: ubuntu-latest
+    timeout-minutes: 145
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand
+      QA_BUILD_REV: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+        id: build
+      - run: npx playwright install --with-deps chromium
+        id: chrome
+      - name: Компоненты, схемы, роли и версии
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-ebs-components-20261215.mjs
+      - name: Разъёмы, ориентиры, роли и версии
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-connectors-20261215.mjs
+      - name: Коды, схемы, роли и версии
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-body-dtc-20261215.mjs
+      - name: Возврат к выбранной вкладке и сброс сеанса
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-catalog-return-20261215.mjs
+      - name: Обзорность, стеклоочистители и сигналы
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cab-visibility-20261215.mjs
+      - name: Коды CLCS и RCM
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-control-dtc-20261215.mjs
+      - name: Узлы CLCS и применимые параметры
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-clcs-parts-20261215.mjs
+      - name: Коды клапанов CLCS и карты узлов
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-clcs-valve-dtc-20261215.mjs
+      - name: Коды A5 TCM и карты узлов
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-dtc-20261215.mjs
+      - name: Давление в шинах и сигналы пробега
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-driving-signals-20261215.mjs
+      - name: Коды сети и питания CGW
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cgw-network-dtc-20261215.mjs
+      - name: Рулевое управление и ASA
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-asa-20261215.mjs
+      - name: Связанные блоки CGW и разграничение вариантов
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cgw-targets-20261215.mjs
+      - name: Камера и радары раннего Actros
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-adas-20261215.mjs
+      - name: Коды переднего освещения A7 SCA
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-sca-front-dtc-20261215.mjs
+      - name: Дверная электроника и точные связи CGW
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-door-electronics-20261215.mjs
+      - name: A16/A17 — дверные коды и применимые узлы
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-door-dtc-20261215.mjs
+      - name: Карты климатических контуров и D6H
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-hvac-components-20261215.mjs
+      - name: Коды датчиков и приводов A12b
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-hvac-dtc-20261215.mjs
+      - name: Карты датчиков и приводов климата
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-hvac-locations-20261215.mjs
+      - name: Коды питания и сигналов A12b
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-hvac-remaining-20261215.mjs
+      - name: Стояночный климат и жидкостный отопитель
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-hvac-auxiliary-20261215.mjs
+      - name: Точные коды IAC A14 и переходы по узлам D6H
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-iac-dtc-20261215.mjs
+      - name: Карты жидкостного отопителя D6M и D6N
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-water-heater-20261215.mjs
+      - name: Коды жидкостного отопителя ITH A13
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-ith-dtc-20261215.mjs
+      - name: Карты узлов коробки PowerShift 3
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-shift-nodes-20261215.mjs
+      - name: Общие цепи TCM и обратные переходы к кодам
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-node-links-20261215.mjs
+      - name: Карты пневматических ветвей PowerShift Y900
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-y900-air-20261215.mjs
+      - name: Коды общих ветвей клапанов A5 TCM
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-valve-branches-20261215.mjs
+      - name: Карты узлов водяного ретардера Actros B3H
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-b3h-nodes-20261215.mjs
+      - name: Коды датчиков и сообщений ретардера A11 RCM
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-b3h-rcm-dtc-20261215.mjs
+      - name: Карты ESP Wabco и Knorr
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-esp-20261215.mjs
+      - name: Индивидуальные клапаны Y900
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-single-valves-20261215.mjs
+      - name: Подготовка воздуха EAPU Actros 963
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-eapu-functions-20261215.mjs
+      - name: Индивидуальные клапаны делителя и передачи Y900
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-shift-valves-20261215.mjs
+      - name: Ориентиры и резерв амортизаторов S1F
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-roll-control-20261215.mjs
+      - name: Точные неполные группы клапанов Y900
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-last-valves-20261215.mjs
+      - name: Возврат фокуса на связанные материалы климата и дверей
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-related-return-focus-20261215.mjs
+
+      - name: A3 CPC · B44, цепочки сигналов и зона педали
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-cpc-pedal-20261215.mjs
+
+      - name: A5 TCM · датчики хода Y900, B503 и B504
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chrome.outcome == 'success' }}
+        timeout-minutes: 9
+        run: node --import tsx e2e/techbase-actros-tcm-sensor-20261215.mjs

@@ -9,7 +9,9 @@ const id='31b40000-0000-4000-8000-000000000311',path='/api/orders/'+id,number=73
 const hold=()=>{let go;return {p:new Promise(r=>go=r),go:()=>go()}};
 const done=[],shots=process.env.QA_SHOTS;if(shots)await fs.mkdir(shots,{recursive:true});
 for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
-await Promise.all(['electric','consult'].map(async service=>{
+// Isolate each initial render. This fixture checks readback and keyboard state,
+// not concurrent rendering; the two independent contexts share the CI runner.
+for(const service of ['electric','consult']){
  const c=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await c.newPage();p.setDefaultTimeout(7500);const sockets=[],reads=[],simulated=[],unexpected=[],errors=[];
  const metrics={service,width,height,reads,simulated,unexpected,errors};let mode='ok',held=null,entered=null,status='accepted',putEntered=null,putHeld=null,writeMode='lost';
@@ -111,7 +113,7 @@ await Promise.all(['electric','consult'].map(async service=>{
  }catch(e){metrics.error=String(e);metrics.body=(await p.locator('body').innerText()).slice(0,2400);}
  finally{held?.go();putHeld?.go();await c.close();}
  if(metrics.error)console.error(JSON.stringify(metrics));done.push(metrics);
-}));
+}
 }
 await browser.close();
 assert.equal(done.filter(x=>x.finished).length,8);

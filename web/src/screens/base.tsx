@@ -182,7 +182,7 @@ function StationLoading({error,reload,retryButton}: {error:string|null;reload:()
 // ═══════════════════════ Кабинет рембазы ═══════════════════════
 
 /** Счёт рембазы: по желанию погасить баллами часть комиссии TrakSOS (не больше половины) */
-function InvoicePoints({ amount, value, onChange }: { amount: number | null; value: number | null; onChange: (v: number | null) => void }) {
+function InvoicePoints({ amount, value, onChange, disabled=false }: { amount: number | null; value: number | null; onChange: (v: number | null) => void; disabled?:boolean }) {
   const a = useBaseLoad(() => (amount ? baseGet(`/api/base/points?amount=${amount}`) : Promise.resolve(null)), [amount]);
   const max: number = a.data?.max ?? 0;
   if (!amount) return null;
@@ -194,9 +194,9 @@ function InvoicePoints({ amount, value, onChange }: { amount: number | null; val
   const on = value != null && value > 0;
   return (
     <div className="card flat" style={{ gap: 6 }}>
-      <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked ? max : null)} style={{ marginTop: 3 }} />
+      <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" disabled={disabled} checked={on} onChange={(e) => onChange(e.target.checked ? max : null)} style={{ marginTop: 3 }} />
         <span>Погасить комиссию баллами — у вас {Math.round(a.data.balance / 100).toLocaleString('ru-RU')}, в этом счёте можно до {Math.round(max / 100).toLocaleString('ru-RU')}</span></label>
-      {on && <Field label="Сколько баллов"><RubInput value={value} onChange={(v) => onChange(v == null ? null : Math.min(v, max))} /></Field>}
+      {on && <Field label="Сколько баллов"><RubInput disabled={disabled} value={value} onChange={(v) => onChange(v == null ? null : Math.min(v, max))} /></Field>}
     </div>
   );
 }
@@ -794,22 +794,23 @@ function BaseCarPanel({ id }: { id: string }) {
           {d.notes.length ? d.notes.map((n: any, i: number) => <div key={i} className="note" style={{ color: 'var(--fg)' }}>{fmtTime(n.at)} · {n.text}</div>)
             : <span className="note">Пока пусто. Например: «заказали синхронизатор, будет в четверг».</span>}
           <div className="row" style={{ flexWrap: 'nowrap' }}>
-            <input className="field" placeholder="Дописать…" value={note} onChange={(e) => setNote(e.target.value)} />
-            <button className="btn small" disabled={busy || !note.trim()} onClick={async () => { if (await act('note', { text: note }, 'Заметка добавлена')) setNote(''); }}>Добавить</button>
+            <input className="field" placeholder="Дописать…" aria-label="Заметка по машине" value={note} maxLength={500} disabled={busy} onChange={(e) => setNote(e.target.value)} />
+            <button className="btn small" disabled={busy || !note.trim() || note.length>500} onClick={async () => { if (await act('note', { text: note.trim() }, 'Заметка добавлена')) setNote(''); }}>Добавить</button>
           </div>
-          <label className="agree"><input type="checkbox" checked={d.notesPublic} onChange={(e) => act('note', { notesPublic: e.target.checked }, e.target.checked ? 'Клиент видит заметки' : 'Заметки скрыты от клиента')} /><span>Показывать заметки клиенту</span></label>
+          <span className="note">Заметка: {note.length}/500 символов.</span>
+          <label className="agree"><input type="checkbox" disabled={busy} checked={d.notesPublic} onChange={(e) => act('note', { notesPublic: e.target.checked }, e.target.checked ? 'Клиент видит заметки' : 'Заметки скрыты от клиента')} /><span>Показывать заметки клиенту</span></label>
         </div>
       )}
 
-      {inRepair && works === null && <button className="btn" onClick={() => setWorks(d.works?.length ? d.works : [])}>Машина готова — оформить работы</button>}
+      {inRepair && works === null && <button className="btn" disabled={busy} onClick={() => setWorks(d.works?.length ? d.works : [])}>Машина готова — оформить работы</button>}
       {inRepair && works !== null && (
         <div className="card">
           <b>Что делали — коротко</b>
-          <div className="row">{WORKS.map((w) => <button key={w} type="button" className="chip" aria-pressed={works.includes(w)} onClick={() => setWorks(toggle(works, w))}>{w}</button>)}</div>
+          <div className="row">{WORKS.map((w) => <button key={w} type="button" className="chip" aria-pressed={works.includes(w)} disabled={busy} onClick={() => setWorks(toggle(works, w))}>{w}</button>)}</div>
           <span className="note">Галочки вместо описаний. Подробности — в заметках, по желанию. Клиент сверит перечень.</span>
           <div className="grid2">
             <button className="btn" disabled={busy || !works.length} onClick={async () => { if (await act('ready', { works }, 'Готово — клиент сверит работы')) setWorks(null); }}>Машина готова</button>
-            <button className="btn ghost" onClick={() => setWorks(null)}>Назад</button>
+            <button className="btn ghost" disabled={busy} onClick={() => setWorks(null)}>Назад</button>
           </div>
         </div>
       )}
@@ -817,15 +818,16 @@ function BaseCarPanel({ id }: { id: string }) {
         <div className="card">
           <b>Выставить счёт</b>
           <span className="note">Работы: {d.works.join(', ')}</span>
-          <Field label="Общая сумма работ и материалов"><RubInput value={amount} onChange={v => {setAmount(v);setInvPts(null);}} placeholder="например, 12 000 ₽" /></Field>
+          <Field label="Общая сумма работ и материалов" hint="От 1 до 1 000 000 ₽."><RubInput disabled={busy} value={amount} onChange={v => {setAmount(v);setInvPts(null);}} placeholder="например, 12 000 ₽" /></Field>
           <Field label="Из неё запчасти и материалы (в рублях, если есть)">
-            <RubInput value={partsAmount} onChange={v => {setPartsAmount(v);setInvPts(null);}} placeholder="например, 3 000 ₽" />
+            <RubInput disabled={busy} value={partsAmount} onChange={v => {setPartsAmount(v);setInvPts(null);}} placeholder="например, 3 000 ₽" />
           </Field>
           {amount!=null && <span className="note">База для комиссии — только работы: {rub(Math.max(0,amount-(partsAmount??0)))}. Запчасти в этот расчёт 5% не включаются. Клиент получит отдельную разбивку своего сбора.</span>}
           {amount!=null && (partsAmount??0)>amount && <span className="err">Стоимость запчастей не может превышать общий счёт.</span>}
           <span className="note">Счёт и акт с юридически корректными реквизитами требуют отдельного подключения платёжных и документооборотных сервисов. До этого админ сверяет платёж вручную.</span>
-          <InvoicePoints amount={amount == null ? null : Math.max(0,amount-(partsAmount??0))} value={invPts} onChange={setInvPts} />
-          <button className="btn" disabled={busy || !amount || (partsAmount??0)>amount || (invPts != null && (amount-(partsAmount??0)) <= 0)} onClick={() => act('invoice',
+          {amount!==null&&(!Number.isSafeInteger(amount)||amount<100||amount>100_000_000)&&<span className="err" role="status">Введите общую сумму от 1 до 1 000 000 ₽.</span>}
+          <InvoicePoints disabled={busy} amount={amount!==null&&Number.isSafeInteger(amount)&&amount>=100&&amount<=100_000_000&&(partsAmount??0)<=amount?Math.max(0,amount-(partsAmount??0)):null} value={invPts} onChange={setInvPts} />
+          <button className="btn" disabled={busy || !amount || !Number.isSafeInteger(amount) || amount<100 || amount>100_000_000 || (partsAmount??0)>amount || (invPts != null && (amount-(partsAmount??0)) <= 0)} onClick={() => act('invoice',
             { amount, partsAmount:partsAmount??0, points: invPts ?? 0 }, 'Счёт выставлен — клиенту отправлен итог')}>Выставить счёт</button>
         </div>
       )}
@@ -1156,30 +1158,57 @@ function ServicesListPanel() {
   },[pickPlace]);
   const {pos:gps,failed:gpsFailed} = useGps(s.place === 'gps');
   const cars = useBaseLoad(() => get('/api/vehicles'), []);
-  const source = useBaseLoad(() => caseOrderId ? get('/api/orders/'+caseOrderId) : Promise.resolve(null),[caseOrderId]);
+  const source=useBaseLoad(async()=>{
+    if(!caseOrderId||s.place!=='incident')return null;
+    try{
+      const data=await get('/api/orders/'+caseOrderId);
+      if(!data||typeof data!=='object'||!['string','number'].includes(typeof data.number)
+          ||!String(data.number).trim())throw new Error('Место заявки не подтверждено');
+      return {order:data as {number:string|number;lat?:number|null;lng?:number|null;brand?:string;address?:string;vehicle?:{brand?:string}}};
+    }catch(error){
+      if(error instanceof ApiError&&[401,403,404].includes(error.status))return {order:null};
+      throw error;
+    }
+  },[caseOrderId,s.place==='incident']);
+  const incident=source.data?.order;
+  const placeReadback=useRef<HTMLSpanElement>(null), placeRetry=useRef<HTMLButtonElement>(null);
+  const retryFocusRequested=useRef(false);
+  useLayoutEffect(()=>{
+    if(!retryFocusRequested.current||source.loading)return;
+    retryFocusRequested.current=false;
+    const active=document.activeElement;
+    if(s.place==='incident'&&!source.error&&(active===document.body||active===placeRetry.current))
+      placeReadback.current?.focus({preventScroll:true});
+  },[source.loading,source.error,s.place]);
   // In a linked case the truck's position, not the fleet owner's phone GPS,
   // determines distances. Never geocode an address by guesswork.
-  const brand = caseOrderId ? (source.data?.brand ?? source.data?.vehicle?.brand ?? '')
+  const brand = caseOrderId ? (incident?.brand ?? incident?.vehicle?.brand ?? '')
     : (cars.data?.[0]?.brand ?? '');
   const preset = PLACES.find((p) => p.id === s.place);
-  const incidentPoint=source.data && Number.isFinite(source.data.lat) && Number.isFinite(source.data.lng)
-    ? {lat:source.data.lat,lng:source.data.lng} : null;
+  const incidentPoint=incident&&typeof incident.lat==='number'&&Number.isFinite(incident.lat)&&Math.abs(incident.lat)<=90
+      &&typeof incident.lng==='number'&&Number.isFinite(incident.lng)&&Math.abs(incident.lng)<=180
+    ? {lat:incident.lat,lng:incident.lng} : null;
   const point = s.place === 'incident' ? incidentPoint :
     s.place === 'gps' ? gps : preset ?? null;
   const list = useBaseLoad(() => get(`/api/services?${new URLSearchParams({ ...(point ? { lat: String(point.lat), lng: String(point.lng) } : {}), ...(s.need ? { need: s.need } : {}), ...(brand ? { brand } : {}) })}`), [point?.lat, point?.lng, s.need, brand]);
-  const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (s.myBrand ? 1 : 0);
+  // A saved brand preference is dormant until the current vehicle brand is known.
+  // In particular, denied/failed incident reads must not silently empty the catalogue.
+  const brandFilterActive = s.myBrand && !!brand;
+  const nFilters = (s.open ? 1 : 0) + s.cond.length + s.accepts.length + (brandFilterActive ? 1 : 0);
   const all: any[] = list.data ?? [];
   const knownDistance = (c:any) => typeof c.distanceKm==='number' && Number.isFinite(c.distanceKm);
+  const distanceRank=(c:any)=>knownDistance(c)?c.distanceKm:Number.MAX_SAFE_INTEGER;
+  const compareDistance=(a:any,b:any)=>distanceRank(a)-distanceRank(b);
   const inRadius = (c:any) => !s.radius || !point || !knownDistance(c) || c.distanceKm <= s.radius;
   const matching = all
     .filter(c=>!s.need || c.staff?.[s.need]==='own' || c.staff?.[s.need]==='invite')
     .filter((c) => !s.open || c.openNow)
     .filter((c) => s.cond.every((k) => (c.conditions ?? []).includes(k)))
     .filter((c) => s.accepts.every((k) => (c.accepts ?? []).includes(k)))
-    .filter((c) => !s.myBrand || c.knowsBrand)
-    .sort((a, b) => s.sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0)
-      : s.sort === 'free' ? (a.load ?? 0) - (b.load ?? 0) || (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9)
-      : (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
+    .filter((c) => !brandFilterActive || c.knowsBrand === true)
+    .sort((a, b) => s.sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0) || compareDistance(a,b)
+      : s.sort === 'free' ? (a.load ?? Number.MAX_SAFE_INTEGER) - (b.load ?? Number.MAX_SAFE_INTEGER) || compareDistance(a,b)
+      : compareDistance(a,b));
   const shown=matching.filter(inRadius);
   const outside=matching.filter(c=>!inRadius(c)).length;
   const known=shown.filter(knownDistance);
@@ -1191,7 +1220,7 @@ function ServicesListPanel() {
       <Back to="" label="Главная" />
       <div>
         <h1>Найти рембазу</h1>
-        <div className="sub">Каталог грузовых СТО. Проверка и партнёрство отмечаются отдельно; сведения о сторонних сервисах могут требовать уточнения.</div>
+        <div className="sub">Каталог грузовых СТО. Отметка подтверждает проверку СТО, а не партнёрство.</div>
       </div>
       {from && <div className="banner col"><b>По совету мастера — скидка в сервисе</b><span className="note">Запишитесь отсюда — скидка применится в счёте сама.</span></div>}
 
@@ -1202,16 +1231,27 @@ function ServicesListPanel() {
         <span className="label">Где машина</span>
         <div className="between">
           <b id="sto-search-selected-place">{s.place==='incident'
-   ? (source.data ? 'Место обращения №'+source.data.number : 'Проверяем место обращения…')
+   ? (incident ? 'Место обращения №'+incident.number : source.loading ? 'Проверяем место обращения…' : 'Место обращения не подтверждено')
    : s.place==='gps' ? (gps ? 'Рядом со мной' : gpsFailed ? 'Местоположение недоступно' : 'Определяю место…')
    : (preset?.name ?? 'Выберите место')}</b>
           <button type="button" className="btn ghost small" ref={placeToggle} aria-expanded={pickPlace} aria-controls="sto-search-place-options" aria-describedby="sto-search-selected-place" onClick={()=>pickPlace?closePlace():setPickPlace(true)}>{pickPlace ? 'Готово' : gpsFailed&&s.place==='gps' ? 'Выбрать район' : 'Изменить'}</button>
         </div>
         {s.place === 'gps' && gpsFailed && !pickPlace && <span className="note" role="status">Не удалось определить место. Выберите район вручную — повторного запроса GPS не будет.</span>}
-        {s.place==='incident' && source.data && <span className="note">
-          Адрес грузовика: {source.data.address || 'не указан'}.
-          {!incidentPoint && ' Точных координат нет, расстояния не рассчитаны; при необходимости выберите район.'}
-        </span>}
+        {s.place==='incident'&&<div className="stack">
+          <span ref={placeReadback} tabIndex={-1} role="status" className="note">
+            {incident ? <>Адрес грузовика: {incident.address||'не указан'}.
+              {!incidentPoint&&' Точных координат нет, расстояния не рассчитаны; при необходимости выберите район.'}</>
+              : source.loading ? 'Читаем место из той же заявки. Пока расстояния не рассчитаны.'
+              : source.error ? 'Не удалось прочитать место из заявки. Повторите проверку или выберите район вручную.'
+              : 'Заявка недоступна. Выберите район вручную; точка и адрес из заявки не показаны.'}
+          </span>
+          {(source.error||(source.loading&&retryFocusRequested.current))&&
+            <button type="button" ref={placeRetry} className="btn ghost small" aria-disabled={source.loading||undefined}
+              onClick={()=>{
+                if(source.loading||retryFocusRequested.current)return;
+                retryFocusRequested.current=true;void source.reload();
+              }}>{source.loading?'Проверяем место…':'Повторить проверку места'}</button>}
+        </div>}
         <div id="sto-search-place-options" role="group" aria-label="Откуда искать СТО" className="row" hidden={!pickPlace} style={{ gap: 6, display:pickPlace?undefined:'none' }}>
           {caseOrderId && <button type="button" className="chip" aria-pressed={s.place==='incident'}
             onClick={() => {setS({place:'incident'});closePlace();}}>У машины из заявки</button>}
@@ -1268,7 +1308,7 @@ function ServicesListPanel() {
           </div>
         ) : (
           <div className="stack">
-            {[...known,...unknown].map((c: any) => (
+            {shown.map((c: any) => (
               <a key={c.id} href={`#/services/${c.id}${[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).length?'?'+[linkSuffix,s.need?'need='+encodeURIComponent(s.need):''].filter(Boolean).join('&'):''}`} className="card" style={{ textDecoration: 'none', color: 'inherit', gap: 6 }}>
                 <div className="between" style={{ alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
@@ -1371,7 +1411,7 @@ function CenterPagePanel({ id }: { id: string }) {
         <button className="btn ghost" onClick={() => prefillOrder('tow', { destination: `${d.name}, ${d.address}` })}>Везти сюда эвакуатором</button>
         <button className="btn ghost" onClick={() => prefillOrder('electric', { address: `${d.name}, ${d.address}` })}>Вызвать мастера сюда</button>
       </div>
-      <DestinationCard point={{ lat: d.lat, lng: d.lng, name: d.name, address: d.address }} title="Как добраться до СТО" />
+      <DestinationCard key={id} point={{ lat: d.lat, lng: d.lng, name: d.name, address: d.address }} title="Как добраться до СТО" />
       <div className="stack">
         <span className="label">Отзывы · сначала подробные</span>
         {d.reviews.length ? d.reviews.map((r: any, i: number) => (
@@ -1518,6 +1558,7 @@ function BookingPagePanel({ id }: { id: string }) {
   const [mode,setMode]=useState<''|'agree'|'dispute'>('');
   const [stars,setStars]=useState(0);
   const [text,setText]=useState('');
+  const [disputeText,setDisputeText]=useState('');
   const [busy,setBusy]=useState(false);
   const [intent,setIntent]=useState<BookingIntent|null>(null);
   const [notice,setNotice]=useState('');
@@ -1547,7 +1588,7 @@ function BookingPagePanel({ id }: { id: string }) {
     if(!d||!intent||busy||b.error||b.loading||clientBookingReceipt(d,intent)==='pending')return;
     if(document.activeElement===focusRefs.retry.current)
       focusAfter(intent.path==='confirm'?'receipt':'status');
-    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');
+    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');setDisputeText('');
     setNotice('Показан подтверждённый статус записи.');
   },[d,intent,busy,b.error,b.loading]);
   if(!d)return <main><Back to="orders" label="Заявки"/><StationLoading error={b.error} reload={b.reload}/></main>;
@@ -1559,7 +1600,7 @@ function BookingPagePanel({ id }: { id: string }) {
   const confirmed=(receipt:NonNullable<typeof d>,pending:BookingIntent,anchor:Element|null)=>{
     const state=clientBookingReceipt(receipt,pending);
     if(state==='pending')return false;
-    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');
+    setIntent(null);setMode('');setCancelOpen(false);setAnswer('');setStars(0);setText('');setDisputeText('');
     setNotice(state==='confirmed'&&pending.path==='answer'?pending.okText:
       state==='changed'?'Запись обновилась. Показан подтверждённый статус.':'');
     focusAfter(state==='confirmed'&&pending.path==='confirm'?'receipt':'status',anchor);
@@ -1635,8 +1676,9 @@ function BookingPagePanel({ id }: { id: string }) {
       {d.status === 'clarify' && (
         <div className="card">
           <b>Сервис уточняет: «{d.clarifyQ}»</b>
-          <textarea className="field" value={answer} disabled={!editable} onChange={(e) => setAnswer(e.target.value)} placeholder="Ответ сервису" />
-          <button className="btn" disabled={!editable || answer.trim().length < 2} onClick={()=>void act('answer',{text:answer},'Ответ отправлен')}>Ответить</button>
+          <textarea className="field" value={answer} maxLength={500} disabled={!editable} onChange={(e) => setAnswer(e.target.value)} placeholder="Ответ сервису" />
+          <span className="note">Ответ: {answer.length}/500 символов.</span>
+          <button className="btn" disabled={!editable || answer.trim().length < 2 || answer.length>500} onClick={()=>void act('answer',{text:answer},'Ответ отправлен')}>Ответить</button>
         </div>
       )}
       {d.status==='new'&&d.clarifyQ&&d.clientAnswer&&<section className="card stack" aria-label="Уточнение записи">
@@ -1646,7 +1688,7 @@ function BookingPagePanel({ id }: { id: string }) {
         <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{stoReplyClock(d,true)}</b>
         <span className="note">Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>
         {destinationActions({lat:d.center.lat,lng:d.center.lng})
-          ? <DestinationCard point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
+          ? <DestinationCard key={id} point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
           : <><p className="note">Точные координаты не указаны. Уточните въезд у СТО.</p>{d.center.address&&<button type="button" className="btn ghost" onClick={async()=>{try{await navigator.clipboard.writeText(d.center.address);}catch{window.prompt('Скопируйте адрес:',d.center.address);}}}>Скопировать адрес</button>}</>}
       </section>}
       {d.stoNightAgreementEnabled===true&&<StoNightAgreementPanel bookingId={id} party="customer" status={d.status}/>}
@@ -1666,7 +1708,7 @@ function BookingPagePanel({ id }: { id: string }) {
             {d.partsAmount > 0 && <><dt>Запчасти и материалы</dt><dd>{rub(d.partsAmount)}</dd></>}
             {d.clientFee > 0 && <><dt>Сервисный сбор TrakSOS ({d.clientFeePct}%, но не больше 5 000 ₽)</dt><dd>+ {rub(d.clientFee)}</dd></>}
             {d.discount > 0 && <><dt>Скидка по совету мастера</dt><dd>− {rub(d.discount)}</dd></>}
-            <dt>К оплате</dt><dd><b>{rub(d.toPay)}</b></dd>
+            <dt>{d.paymentStatus==='received'?'Сумма счёта (оплата подтверждена)':d.paymentStatus==='partial'?'Полная сумма счёта':'К оплате'}</dt><dd><b>{rub(d.toPay)}</b></dd>
           </dl>
           {d.paymentStatus === 'received' && <span className="note">Поступление оплаты подтверждено администратором.</span>}
           {d.paymentStatus === 'partial' && <span className="note">Часть оплаты получена; до полного расчёта выплата СТО не проводится.</span>}
@@ -1681,16 +1723,18 @@ function BookingPagePanel({ id }: { id: string }) {
             <div className="stack">
               <b className="label" ref={focusRefs.agree} tabIndex={-1}>Оцените сервис · необязательно</b>
               <div className="stars">{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`${n} из 5`} aria-pressed={stars >= n} disabled={busy||!!intent} onClick={() => setStars(n)}>★</button>)}</div>
-              <textarea className="field" value={text} disabled={busy||!!intent} onChange={(e) => setText(e.target.value)} placeholder="Что понравилось или нет — по желанию" />
-              <button className="btn" disabled={!editable} onClick={() => act('confirm', { agree: true, stars:stars||undefined, text: stars?text||undefined:undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
+              <textarea className="field" value={text} maxLength={1000} disabled={busy||!!intent||!stars} onChange={(e) => setText(e.target.value)} placeholder="Что понравилось или нет — по желанию" />
+              <span className="note">Отзыв сохраняется вместе с оценкой. Для отзыва выберите звёзды. {text.length}/1000 символов.</span>
+              <button className="btn" disabled={!editable||text.length>1000} onClick={() => act('confirm', { agree: true, stars:stars||undefined, text: stars?text||undefined:undefined }, 'Спасибо — работы подтверждены')}>Подтвердить работы</button>
               <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('','choices')}>Назад к сверке</button>
-              <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>{setText('');showMode('dispute','dispute');}}>Не согласен</button>
+              <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('dispute','dispute')}>Не согласен</button>
             </div>
           )}
           {mode === 'dispute' && (
             <div className="stack">
-              <textarea className="field" value={text} ref={focusRefs.dispute} aria-label="Причина возражения по счёту" disabled={busy||!!intent} onChange={(e) => setText(e.target.value)} placeholder="Что не так: каких работ не было, что сделали без согласования" />
-              <button className="btn bad" disabled={!editable || text.trim().length < 5} onClick={() => act('confirm', { agree: false, why: text }, 'Спор открыт, модератор свяжется с обеими сторонами')}>Открыть спор</button>
+              <textarea className="field" value={disputeText} maxLength={1000} ref={focusRefs.dispute} aria-label="Причина возражения по счёту" disabled={busy||!!intent} onChange={(e) => setDisputeText(e.target.value)} placeholder="Что не так: каких работ не было, что сделали без согласования" />
+              <span className="note">Причина спора: от 5 до 1000 символов ({disputeText.length}/1000).</span>
+              <button className="btn bad" disabled={!editable || disputeText.trim().length < 5 || disputeText.length>1000} onClick={() => act('confirm', { agree: false, why: disputeText.trim() }, 'Спор открыт, модератор свяжется с обеими сторонами')}>Открыть спор</button>
               <button type="button" className="btn ghost" disabled={busy||!!intent} onClick={()=>showMode('','choices')}>Назад</button>
             </div>
           )}

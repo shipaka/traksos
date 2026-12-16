@@ -44,17 +44,19 @@ async function run(role,[width,height]){
  const road=region.locator('a[href="#/order/79010000-0000-4000-8000-000000000033"]'),station=region.locator('a[href="#/booking/service-fixture"]');
  const inspection=region.locator('a[href="#/garage/qa-volvo"]'),maintenance=region.locator('a[href="#/garage/qa-scania"]');
  const count=n=>region.getByText('Найдено в загруженных записях: '+n+' из 4.',{exact:true});
- const show=async (...rows)=>{for(const r of rows)await r.waitFor();};
+ const show=async (...rows)=>{for(const r of rows)await r.first().waitFor();};
  const hide=async (...rows)=>{for(const r of rows)assert.equal(await r.count(),0);};
  try{
   await page.goto(fake+'/#/orders/calendar/'+day);await show(road,station,inspection,maintenance);
+  assert.equal(await road.count(),2,'one actual booking is displayed on both Moscow dates');
+  assert.equal(await road.filter({hasText:'Продолжение с предыдущего дня'}).count(),1);
   assert.equal(await query.isVisible(),false);await disclosure.press('Enter');await query.waitFor();
   await query.focus(); await page.keyboard.press('Tab');
   await page.waitForFunction(()=>{const e=document.activeElement,r=e?.getBoundingClientRect();return e?.id==='calendar-filter-kind-control'&&r&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>{const e=document.activeElement,r=e?.getBoundingClientRect();return e?.id==='calendar-filter-status-control'&&r&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
   const requests=reads.length;
-  await query.fill('№ 083301');await count(1).waitFor();await show(road);await hide(station,inspection,maintenance);
+  await query.fill('№ 083301');await count(1).waitFor();await show(road);assert.equal(await road.count(),2);await hide(station,inspection,maintenance);
   await query.fill('vOLVo fh');await count(2).waitFor();await show(station,inspection);await hide(road,maintenance);
   await kind.selectOption('inspection');await state.selectOption('planned');await count(1).waitFor();await show(inspection);await hide(station,road,maintenance);
   await state.selectOption('pending');await count(0).waitFor();await hide(road,station,inspection,maintenance);

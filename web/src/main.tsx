@@ -23,6 +23,7 @@ import './mobileBrowser.css';
 import './androidApproved20261119.css';
 import './trakbotDock.css';
 import './techbase.css';
+import './screens/techFigureZoom.css';
 import './trainingPractice.css';
 import './scenarioCourses.css';
 // Approved public design is loaded last: previous role/guest CSS may not overwrite it.
@@ -67,7 +68,7 @@ import './trakServicePremium20261123.css';
 import './mobileCookieSafeArea20261123.css';
 import './screens/supportThreadActions20261213.css';
 import { createRoot } from 'react-dom/client';
-import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { get, post, getToken, getSessionEpoch, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -92,7 +93,7 @@ import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
 import { GuestCompany, GuestNotFound, GuestOffers } from './screens/guestInfo.tsx';
 
-import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
+import { SiteQuickSearch, guestTechBase } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
 import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection, TaxSection, MoneySection, FilterSection, LevelSection } from './screens/performerCabinet.tsx';
 import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
@@ -113,6 +114,8 @@ import { BaseHome, BaseCar, BaseSetup, BaseMoney, AdminServicePayouts, ServicesL
 import { Fleet, QrJoin } from './screens/fleet.tsx';
 import { Help } from './screens/help.tsx';
 import { TechBase } from './screens/techbase.tsx';
+import { PublicTechBase } from './screens/publicTechBase.tsx';
+import { TechMaterialVersion } from './screens/techMaterialVersion.tsx';
 import { PlatformIntro } from './screens/platformIntro.tsx';
 import { EconomicsPage } from './screens/economicsGuide.tsx';
 import { ScenarioLesson } from './screens/scenarioEncyclopedia.tsx';
@@ -127,7 +130,7 @@ import { Training } from './screens/training.tsx';
 import { TrainingPractice } from './screens/roleTrainingPractice.tsx';
 import { ContextHelp } from './screens/contextHelp.tsx';
 import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
-import { RoleTour } from './screens/roleTour.tsx';
+import { RoleTour, requestRoleTour } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
 import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
 import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
@@ -201,6 +204,20 @@ const knownGuestWebRoots = new Set([
   'notifications',
 ]);
 
+function WebsiteStart({status,title,children}:{
+  status?:string; title?:string; children?:ReactNode;
+}) {
+  return <main className="traksos-web-start">
+    <section className="traksos-web-start-card" aria-labelledby="traksos-first-heading">
+      <p className="traksos-web-start-brand">Trak<span>SOS</span></p>
+      <h1 id="traksos-first-heading">{title??'Помощь грузовикам в дороге'}</h1>
+      {!title&&<p className="traksos-web-start-copy">Выездной мастер, эвакуация и грузовые СТО.</p>}
+      {status&&<p className="traksos-web-start-status" role="status">{status}</p>}
+      {children}
+    </section>
+  </main>;
+}
+
 function App() {
   const route = useRoute();
   // Survive the keyed screen error boundary, but never persist across reloads.
@@ -212,6 +229,7 @@ function App() {
   const [revisionRetry, setRevisionRetry] = useState(0);
   const revisionRetryButton=useRef<HTMLButtonElement|null>(null);
   const restoreRevisionRetryFocus=useRef(false);
+  const revisionUpdateInFlight=useRef(false);
   const [revisionUpdating, setRevisionUpdating] = useState(false);
   const [revisionUpdateError, setRevisionUpdateError] = useState('');
   // A stale PWA/service-worker bundle must NEVER quietly render yesterday's
@@ -221,15 +239,50 @@ function App() {
     native.isApp || !/^[a-f0-9]{40}$/.test(BROWSER_BUILD_REV) ? 'ok' : 'checking');
   const guestPath = route.join('/');
   const previousGuestPath = useRef<string|null>(null);
+  const guestHomeActionOrigin=useRef<{path:string;index:number;desktop:boolean}|null>(null);
+  const guestHomeActionSelector='#public-home a[href], #public-home button.public-button-partner';
+  const guestHomeHref=(control:HTMLElement)=>control.tagName==='BUTTON'?'#/join':control.getAttribute('href')??'';
+  useEffect(()=>{
+    if(native.isApp||me)return;
+    const remember=(e:MouseEvent)=>{
+      if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['','#/'].includes(location.hash))return;
+      const a=e.target instanceof Element?e.target.closest<HTMLElement>(guestHomeActionSelector):null;
+      const href=a?guestHomeHref(a):'';
+      if(!a||!(href==='#/join'||/^#\/explore\/[a-z-]+$/.test(href)))return;
+      const links=Array.from(document.querySelectorAll<HTMLElement>(guestHomeActionSelector))
+        .filter(link=>guestHomeHref(link)===href);
+      guestHomeActionOrigin.current={path:href.slice(2),index:links.indexOf(a),desktop:matchMedia('(min-width: 900px)').matches};
+    };
+    const reset=()=>{guestHomeActionOrigin.current=null;};
+    document.addEventListener('click',remember,true);
+    window.addEventListener('traksos-auth-session-change',reset);
+    return()=>{
+      document.removeEventListener('click',remember,true);
+      window.removeEventListener('traksos-auth-session-change',reset);
+      reset();
+    };
+  },[me]);
   useLayoutEffect(()=>{
     const previous=previousGuestPath.current;
     previousGuestPath.current=guestPath;
+    const origin=guestHomeActionOrigin.current;
+    if(origin&&guestPath!==''&&guestPath!==origin.path)guestHomeActionOrigin.current=null;
     if(!ready||browserRevision!=='ok'||me||native.isApp||guestPath!==''||document.activeElement!==document.body)return;
-    const target=previous==='login'
+    let actionTarget:HTMLElement|null=null;
+    if(origin&&previous===origin.path&&origin.desktop===matchMedia('(min-width: 900px)').matches){
+      const links=Array.from(document.querySelectorAll<HTMLElement>(guestHomeActionSelector))
+        .filter(link=>guestHomeHref(link)==='#/'+origin.path);
+      const link=links[origin.index];
+      const details=link?.closest('details');
+      // When the source was a submenu, its closed disclosure is the same visible return point.
+      actionTarget=(details&&(!details.open||origin.path==='join') ? details.querySelector<HTMLElement>('summary') : link)??null;
+      if(actionTarget&&!actionTarget.getClientRects().length)actionTarget=null;
+    }
+    const target=actionTarget??(previous==='login'
       ? document.querySelector<HTMLElement>('.owner20-signin, .guest-header-actions a[href="#/login"]')
       : previous==='offer/privacy'&&history.state?.traksosHomePrivacyReturn===true
         ? document.querySelector<HTMLElement>('.site-footer a[data-home-privacy]')
-        : null;
+        : null);
     if(!target)return;
     const frame=requestAnimationFrame(()=>{
       if(!target.isConnected||document.activeElement!==document.body)return;
@@ -372,7 +425,8 @@ function App() {
   useEffect(() => {
     // Real service deep links keep their selection until sign-in, but retired
     // catalogue links must NEVER reuse the previous service from this tab.
-    const knownExplore = route[0] === 'explore' && guestCustomerDestination(route[1]) !== null;
+    const publicTech = !native.isApp && route.length === 2 && route[0] === 'explore' && route[1] === 'tech';
+    const knownExplore = !publicTech && route[0] === 'explore' && guestCustomerDestination(route[1]) !== null;
     if (!ready || profileUnverified || me || knownExplore ||
         ['login','register','reset','activate'].includes(route[0] ?? '')) return;
     try {
@@ -448,40 +502,43 @@ function App() {
     if (e.type === 'order' && e.status === 'accepted' && modeRef.current !== 'performer' && !location.hash.startsWith('#/work')) toast('Исполнитель найден');
   }), [reload, toast]);
 
-  if (!ready || browserRevision === 'checking')
-    return <div className="traksos-start-loading" role="status" aria-label="Проверка версии интерфейса">
+  if (!ready || browserRevision === 'checking') {
+    // The native launcher retains its own artwork; do not make a second
+    // website-style splash in an installed app. No account data before either check.
+    if(native.isApp)return <div className="traksos-start-loading" role="status" aria-label="Проверка версии интерфейса">
       <span className="traksos-start-loading-line" aria-hidden="true" />
     </div>;
-  if (browserRevision === 'unverified') return <main className="stack" role="status"><h1>Версия интерфейса не проверена</h1><p>Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.</p><button ref={revisionRetryButton} className="btn" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button></main>;
-  if (browserRevision === 'stale') return <div className="app" style={{minHeight:'100vh',padding:'10vh 16px 24px'}}> 
-    <main className="stack" style={{margin:'0 auto',maxWidth:590,padding:24,
-      background:'linear-gradient(145deg,#163849,#081e2c)',border:'1px solid #4e8190',borderRadius:18,
-      color:'#f3faff',boxShadow:'0 18px 40px #0007'}}> 
-      <span className="pill accent">TRAKSOS · ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</span>
-      <h1 style={{fontSize:26}}>На сайте вышла новая версия</h1>
-      <p>Этот браузер сохранил предыдущую сборку. Чтобы не открыть старый интерфейс
-        и не смешать данные разных версий, текущий экран заблокирован.</p>
-      <button className="btn" type="button" disabled={revisionUpdating} onClick={async () => {
-        if(revisionUpdating)return;
-        setRevisionUpdating(true);setRevisionUpdateError('');
-        const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),6000);
-        try {
-          const health=await fetch('/api/health',{cache:'no-store',signal:abort.signal});
-          if(!health.ok)throw Error('health');
-          if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map(reg => reg.update()));
-          }
-          if(!navigator.onLine)throw Error('offline');
-          // Keep the previous static cache until the worker installs its replacement.
-          location.reload();
-        } catch {setRevisionUpdateError('Не удалось проверить обновление. Прежние файлы сохранены; повторите при восстановлении связи.');}
-        finally{clearTimeout(timeout);setRevisionUpdating(false);}
-      }}>{revisionUpdating?'Проверяем обновление…':'Загрузить актуальный интерфейс'}</button>
-      {revisionUpdateError&&<p role="alert">{revisionUpdateError}</p>}
-      <small style={{color:'#abc7d6'}}>Текущая сборка: {BROWSER_BUILD_REV.slice(0,12)}. Ничего из аккаунта не удалено.</small>
-    </main>
-  </div>;
+    return <WebsiteStart status={browserRevision==='checking'?'Проверяем версию сайта…':'Проверяем вход…'}/>;
+  }
+  if (browserRevision === 'unverified') return <WebsiteStart title="Версия интерфейса не проверена"
+    status="Сервер пока недоступен. Повторите проверку, чтобы не смешивать данные разных версий.">
+    <button ref={revisionRetryButton} className="btn traksos-start-action" onClick={()=>{restoreRevisionRetryFocus.current=true;setBrowserRevision('checking');setRevisionRetry(n=>n+1);}}>Повторить проверку версии</button>
+  </WebsiteStart>;
+  if (browserRevision === 'stale') return <WebsiteStart title="На сайте вышла новая версия">
+    <p className="traksos-web-start-copy">Этот браузер сохранил предыдущую сборку. Чтобы не открыть старый интерфейс
+      и не смешать данные разных версий, текущий экран заблокирован.</p>
+    <button className="btn traksos-start-action" type="button" aria-disabled={revisionUpdating} onClick={async () => {
+      // A focused button stays in the tab order during retry.
+      if(revisionUpdateInFlight.current)return;
+      revisionUpdateInFlight.current=true;
+      setRevisionUpdating(true);setRevisionUpdateError('');
+      const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),6000);
+      try {
+        const health=await fetch('/api/health',{cache:'no-store',signal:abort.signal});
+        if(!health.ok)throw Error('health');
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(reg => reg.update()));
+        }
+        if(!navigator.onLine)throw Error('offline');
+        // Keep the previous static cache until the worker installs its replacement.
+        location.reload();
+      } catch {setRevisionUpdateError('Не удалось проверить обновление. Прежние файлы сохранены; повторите при восстановлении связи.');}
+      finally{clearTimeout(timeout);revisionUpdateInFlight.current=false;setRevisionUpdating(false);}
+    }}>{revisionUpdating?'Проверяем обновление…':'Загрузить актуальный интерфейс'}</button>
+    {revisionUpdateError&&<p className="traksos-web-start-error" role="alert">{revisionUpdateError}</p>}
+    <small className="traksos-web-start-build">Текущая сборка: {BROWSER_BUILD_REV.slice(0,12)}. Ничего из аккаунта не удалено.</small>
+  </WebsiteStart>;
   if (profileUnverified && getToken()) return <main className="stack"><h1>Состояние профиля не подтверждено</h1><p role="status">Не удалось проверить текущую сессию и права доступа. Вход не сброшен. Рабочие данные скрыты до успешной проверки.</p><button className="btn" onClick={()=>void reload()}>Повторить проверку профиля</button></main>;
   // Handoff takes place on the separate sandbox origin. The ticket is not a
   // production login and never reaches normal application API endpoints.
@@ -497,7 +554,7 @@ function App() {
     const unknownGuestRoot=!native.isApp && !!route[0] && !knownGuestWebRoots.has(route[0]);
     const guestShell=(
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
-        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{unknownGuestRoot ? <GuestNotFound key={route.join('/')} /> : (route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
+        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{unknownGuestRoot ? <GuestNotFound key={route.join('/')} /> : (route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : !native.isApp && route.length === 2 && route[0] === 'explore' && route[1] === 'tech' ? <PublicTechBase /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} mapStationId={route.length===3?route[2]:undefined} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
     // Keep one map instance across desktop/mobile; discard it on real navigation.
@@ -599,7 +656,10 @@ function App() {
     case 'techbase': screen = (b === 'master'
       ? me.roles.some(r => ['master','service','admin','moderator'].includes(r))
       : me.roles.some(r => ['client','driver','master','tow','service','admin','moderator'].includes(r)))
-      ? <TechBase key={b + ':' + (route[2] ?? '')} audience={b === 'master' ? 'master' : 'driver'} initialVehicleId={route[2]} />
+      ? route[2]==='material'
+        ? <TechMaterialVersion key={JSON.stringify([me.id,getToken(),b,route[3],route[4]])}
+            audience={b === 'master' ? 'master' : 'driver'} id={route[3]} version={route[4]} />
+        : <TechBase key={b + ':' + (route[2] ?? '')} audience={b === 'master' ? 'master' : 'driver'} initialVehicleId={route[2]} />
       : <main><div className="empty">Нет доступа к этому разделу ТехБазы</div></main>; break;
     case 'tech': screen = b === 'codes' ? <TechCodes /> : b === 'cases' ? <RepairCases /> : b === 'review' && isAdmin ? <TechnicalCasesReview /> : <Help />; break;
     case 'training': screen = <Training chapter={b} />; break;
@@ -657,7 +717,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     return () => media.removeEventListener('change', sync);
   }, []);
   const isAuthEntry = !me && ['login', 'register', 'join', 'reset', 'activate'].includes(route[0] ?? '');
-  const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore';
+  const isGuestServiceLogin = !me && !native.isApp && route[0] === 'explore' && !(route.length === 2 && route[1] === 'tech');
   // One coherent public menu. The full catalogue, fees and learning remain
   // accessible after login instead of exposing legacy guest detail screens.
   const guestServiceLinks = [
@@ -665,6 +725,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     {title:'Эвакуация', href:'#/explore/tow'},
     {title:'СТО и ремонт', href:'#/explore/sto'},
     {title:'Специалисты ЭБУ', href:'#/explore/ecu'},
+    {title:guestTechBase.title, href:'#'+guestTechBase.route},
     {title:'Консультация', href:'#/explore/consult'},
     {title:'Запчасти', href:'#/explore/parts'},
     {title:'Страхование', href:'#/explore/insurance'},
@@ -974,7 +1035,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                 ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
               ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
                 <span className="account-menu-heading">{label}</span>
-                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                 {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
               </Fragment>):webCabinetMenuGroups(menuGroups,mode==='admin').map(group=><details key={group.key}
                 name="traksos-web-cabinet-menu" className="web-cabinet-menu-group" data-group={group.key}
@@ -990,7 +1051,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                   <span>{group.label}</span><span className="web-cabinet-menu-arrow" aria-hidden="true">⌄</span>
                 </summary>
                 <div className="web-cabinet-menu-links">
-                  {group.key==='guidance'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                  {group.key==='guidance'&&<button type="button" className="account-menu-tour" onClick={e=>requestRoleTour(e.currentTarget)}>Показать, где какие кнопки</button>}
                   {group.links.map(([href,text])=><a key={href} href={shellHref(href)} aria-current={here===href?'page':undefined}>{text}</a>)}
                 </div>
               </details>)}
@@ -1229,11 +1290,13 @@ function localStorageSet(k: string, v: string) { try { localStorage.setItem(k, v
 // are already bundled, and the browser service worker must not be installed.
 if (!(window as any).TrakSOSNative && 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
+  const registerOfflineShell=() => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       // The site remains usable online if offline-cache initialization fails.
     });
-  }, { once: true });
+  };
+  if(document.readyState==='complete')registerOfflineShell();
+  else window.addEventListener('load', registerOfflineShell, { once: true });
 }
 
 createRoot(document.getElementById('root')!).render(

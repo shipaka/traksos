@@ -185,7 +185,10 @@ const performerEmptyStyle=await read('web/src/approvedPcCabinets20261120.css');
 expect(performerEmptySource.includes('<ApprovedEmptyScene kind="shift"/>') &&
   performerEmptySource.includes('data-orders="0"') &&
   performerEmptySource.includes('const verifiedJobs=!jobs.error&&jobs.data;') &&
-  performerEmptySource.split('jobs.error?null:!jobs.data?<LoadingBlock/>:').length===3 &&
+  performerEmptySource.split('jobs.error?null:!jobs.data?<LoadingBlock/>:').length===2 &&
+  performerEmptySource.split('jobs.error||returnMissing?null:!jobs.data?<LoadingBlock/>:').length===2 &&
+  performerEmptySource.includes('const returnMissing=preserveReturn&&!!verifiedJobs&&!selected;') &&
+  performerEmptySource.includes('Прежней заявки больше нет в текущем списке. Выберите другую явно.') &&
   performerEmptySource.includes('aria-label="Состояние моих заявок"') &&
   performerEmptySource.includes('Следующие действия скрыты до успешной проверки.') &&
   performerEmptySource.includes('const review=all.filter(isSubmittedPerformerReview);') &&

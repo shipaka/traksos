@@ -1,16 +1,28 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { get,getSessionEpoch } from '../api.ts';
 import { useMe } from '../ui.tsx';
+import { TechMaterialFigure,validIllustratedMaterial,type IllustratedMaterial } from './techMaterialFigure.tsx';
 import { TechBaseDtc } from './techBaseDtc.tsx';
-import {catalogYearGroup,materialSearchMatches,type TechScope} from './techBaseSearchPresentation20261209.ts';
+import { techMaterialPath } from './techMaterialVersion.tsx';
+import {catalogYearGroup,catalogModelMatches,materialSearchMatches,type TechScope,type MaterialDiagnosticKey} from './techBaseSearchPresentation20261209.ts';
+import type {TechMaterialStructure} from './techMaterialStructure20261215.ts';
+import {hasExactTechMaterial,TechBaseNavigator,type TechReaderPosition} from './techBaseNavigator20261215.tsx';
+import {useTechBaseRecent} from './techBaseRecent.ts';
+import {relatedTruckComponents} from './techBaseRelatedComponents20261214.ts';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
   id:string; title:string; audience:Audience; kind:'truck'|'trailer'|'component';
   vehicleMake:string|null; models:string[]; modelYearFrom?:number; modelYearTo?:number; componentMake:string|null;
-  system:string; type:string; language:string; source:string; url:string;
+  system:string; type:string; language:string; source:string; url?:string;
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
-  warning:string; reviewedOn:string;
+  warning:string; reviewedOn:string; illustratedMaterial?:IllustratedMaterial; illustratedRef?:{id:string;version:string};
+  relatedTruckMakes?:readonly string[];
+  catalogSearchAliases?:readonly string[];
+  catalogLiteralCode?:string;
+  catalogDesignation?:{block:'small'|'main';label:string;keys:readonly string[]};
+  materialStructure?:TechMaterialStructure;
+  materialDiagnosticKey?:MaterialDiagnosticKey;
 };
 type Payload = { audiences: Audience[]; documents: TechDoc[] };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
@@ -19,8 +31,8 @@ const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация
 const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'');
 const MAKE_ALIASES:Record<string,string> = {
   скания:'scania',сканиа:'scania',вольво:'volvo',мерседес:'mercedesbenz',
-  мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',
-  ивеко:'iveco',камаз:'kamaz',маз:'maz',
+  мерседесбенц:'mercedesbenz',даф:'daf',ман:'man',рено:'renault',ренотракс:'renault',renaulttrucks:'renault',
+  ивеко:'iveco',камаз:'kamaz',маз:'maz',ford:'fordtrucks',форд:'fordtrucks',фордтракс:'fordtrucks',фордтрак:'fordtrucks',
 };
 const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
 function sourceAction(d:TechDoc) {
@@ -34,8 +46,15 @@ const yearValue=(s:string)=>/^\d{4}$/.test(s)&&Number(s)>=1900&&Number(s)<=2100?
 type AudienceFilters={kind:keyof typeof KIND_LABELS;make:string;model:string;year:string};
 type AudienceTransfer={session:string;from:Audience;to:Audience;filters:AudienceFilters;keyboard:boolean};
 let audienceTransfer:AudienceTransfer|null=null;
+type CatalogReturn={
+  marker:string;session:string;audience:Audience;route:string;scopedKey:string|null;
+  filters:AudienceFilters;system:string;documentType:string;query:string;position?:TechReaderPosition;listId?:string;
+};
+// Only the opaque key goes into browser history; all typed filters stay in memory.
+let catalogReturn:CatalogReturn|null=null;
+let nextCatalogMarker=0;
 if(typeof window!=='undefined'){
-  window.addEventListener('traksos-auth-session-change',()=>{audienceTransfer=null;});
+  window.addEventListener('traksos-auth-session-change',()=>{audienceTransfer=null;catalogReturn=null;});
   window.addEventListener('hashchange',()=>{
     if(!/^#\/techbase\/(driver|master)(?:[/?].*)?$/.test(location.hash))audienceTransfer=null;
   });
@@ -48,16 +67,30 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const transfer=me?.id&&audienceTransfer?.session===transferSession&&
     (audienceTransfer.to===audience||audienceTransfer.from===audience)?audienceTransfer:null;
   const [incoming]=useState(()=>initialVehicleId?null:transfer);
+  const [returning]=useState(()=>{
+    const saved=catalogReturn;
+    return !initialVehicleId&&me?.id&&saved&&saved.session===transferSession&&saved.audience===audience
+      &&saved.route===location.hash&&history.state?.traksosTechCatalogReturn===saved.marker?saved:null;
+  });
+  const initialFilters=returning?.filters??incoming?.filters;
   const activeAudienceLink=useRef<HTMLAnchorElement>(null);
   const audienceFocusPending=useRef(incoming?.keyboard&&incoming.to===audience);
   const [payload,setPayload] = useState<Payload|null>(null);
+  const recentRefs=useTechBaseRecent(audience);
+  const recentMaterials=!initialVehicleId&&me?.id&&payload?.audiences.includes(audience)?recentRefs.flatMap(ref=>{
+    const d=payload.documents.find(item=>item.applicability!=='vin'&&item.id===ref.id&&item.illustratedRef?.id===ref.id&&item.illustratedRef.version===ref.version);
+    const href=techMaterialPath(audience,ref.id,ref.version);
+    return d&&href?[{d,href}]:[];
+  }):[];
   const [vehicles,setVehicles] = useState<GarageVehicle[]>([]);
   const [verifiedGarageScope,setVerifiedGarageScope] = useState<string|null>(null);
   const [vehicleId,setVehicleId] = useState(initialVehicleId);
-  const [kind,setKind] = useState<AudienceFilters['kind']>(incoming?.filters.kind??(initialVehicleId?'truck':'all'));
-  const [make,setMake] = useState(incoming?.filters.make??'');
-  const [model,setModel] = useState(incoming?.filters.model??'');
-  const [year,setYear] = useState(incoming?.filters.year??'');
+  const [kind,setKind] = useState<AudienceFilters['kind']>(initialFilters?.kind??(initialVehicleId?'truck':'all'));
+  const [make,setMake] = useState(initialFilters?.make??'');
+  const [model,setModel] = useState(initialFilters?.model??'');
+  const [year,setYear] = useState(initialFilters?.year??'');
+  const [preferResults,setPreferResults]=useState(!!returning?.listId);
+  const [scopedTreeKey,setScopedTreeKey]=useState<string|null>(returning?.scopedKey??null);
   const [view,setView] = useState<'materials'|'codes'>('materials');
   const codesEntry = useRef<HTMLDivElement>(null);
   const moveToCodes = useRef(false);
@@ -70,9 +103,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     target?.scrollIntoView({block:'start',behavior:'instant'});
   },[view]);
   const [modelFocus,setModelFocus] = useState(0);
-  const [system,setSystem] = useState('');
-  const [documentType,setDocumentType] = useState('');
-  const [query,setQuery] = useState('');
+  const [system,setSystem] = useState(returning?.system??'');
+  const [documentType,setDocumentType] = useState(returning?.documentType??'');
+  const [query,setQuery] = useState(returning?.query??'');
+  const returnToReader=useRef(returning?.position);
+  const returnToList=useRef(returning?.listId);
+  const listLinks=useRef<HTMLDivElement>(null);
   const [materialRecovery,setMaterialRecovery]=useState<'all'|'system'|null>(null);
   const materialFocus=useRef<{kind:'all'|'system';keyboard:boolean;scope:string;source:HTMLButtonElement}|null>(null);
   const materialRecoveryStatus=useRef<HTMLParagraphElement>(null);
@@ -137,13 +173,24 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         const documents = data.documents.filter(d => {
           if(!d || d.audience!==audience || !Array.isArray(d.models) ||
             d.models.some(m=>typeof m!=='string') ||
-            ['id','title','system','source','url','type','kind','access','applicability','language','warning','reviewedOn'].some(k=>typeof (d as any)[k]!=='string') ||
+            ['id','title','system','source','type','kind','access','applicability','language','warning','reviewedOn'].some(k=>typeof (d as any)[k]!=='string') ||
             [d.vehicleMake,d.componentMake].some(v=>v!==null&&typeof v!=='string') ||
             !['truck','trailer','component'].includes(d.kind) ||
             !['open','portal'].includes(d.access) ||
             !['brand','model','component','vin'].includes(d.applicability) ||
             [d.modelYearFrom,d.modelYearTo].some(v=>v!==undefined&&(!Number.isInteger(v)||v<1900||v>2100)) ||
             (d.modelYearFrom!==undefined&&d.modelYearTo!==undefined&&d.modelYearFrom>d.modelYearTo)) return false;
+          const aliases=d.catalogSearchAliases;
+          if(aliases!==undefined&&(!Array.isArray(aliases)||aliases.length>16||
+            aliases.some(alias=>typeof alias!=='string'||!alias.trim()||alias.length>96)))return false;
+          if(d.catalogLiteralCode!==undefined&&(typeof d.catalogLiteralCode!=='string'||!/^([A-Z]{1,2})[0-9]{1,3}$/.test(d.catalogLiteralCode)&&!(d.vehicleMake==='Volvo'&&/^([A-Z]{1,2})[0-9]{1,3}[A-Z]$/.test(d.catalogLiteralCode))))return false;
+          const designation=d.catalogDesignation;
+          if(designation!==undefined&&(!designation||!['small','main'].includes(designation.block)||
+            typeof designation.label!=='string'||!designation.label.trim()||designation.label.length>72||
+            !Array.isArray(designation.keys)||designation.keys.length<1||designation.keys.length>8||
+            designation.keys.some(key=>typeof key!=='string'||!/^([FRJ])[0-9]{1,3}$/.test(key))))return false;
+          if(d.url===undefined)return d.illustratedRef?.id===d.id&&!!techMaterialPath(audience,d.id,d.illustratedRef.version);
+          if(typeof d.url!=='string')return false;
           try { const url=new URL(d.url); return url.protocol==='https:'||url.protocol==='http:'; }
           catch { return false; }
         });
@@ -161,11 +208,14 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     setVehicles([]);setVerifiedGarageScope(null);
     setVehicleId(initialVehicleId);
     setVehicleError('');
-    const filters=incoming?.session===transferSession&&!initialVehicleId?incoming.filters:null;
-    setMake(filters?.make??''); setModel(filters?.model??''); setYear(filters?.year??''); setSystem(''); setDocumentType('');
-    setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(''); setView('materials');
-    setMaterialRecovery(null);materialFocus.current=null;
-  }, [transferSession,initialVehicleId,incoming]);
+    const resume=returning?.session===transferSession&&!initialVehicleId&&returning.audience===audience?returning:null;
+    const filters=resume?.filters??(incoming?.session===transferSession&&!initialVehicleId?incoming.filters:null);
+    setMake(filters?.make??''); setModel(filters?.model??''); setYear(filters?.year??'');
+    setSystem(resume?.system??''); setDocumentType(resume?.documentType??'');
+    setKind(filters?.kind??(initialVehicleId?'truck':'all')); setQuery(resume?.query??''); setView('materials');
+    setMaterialRecovery(null);setPreferResults(false);setScopedTreeKey(resume?.scopedKey??null);materialFocus.current=null;
+    if(!resume){returnToReader.current=undefined;returnToList.current=undefined;}
+  }, [transferSession,initialVehicleId,incoming,returning,audience]);
   useEffect(() => {
     if (isMaster) return;
     let active = true;
@@ -209,7 +259,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     // Never treat a component reference as validated for the selected truck.
     if (selectedMake && d.kind === 'component' && kind !== 'component') return false;
     if (selectedMake && makeKey(d.vehicleMake||d.componentMake||'') !== makeKey(selectedMake)) return false;
-    if (selectedModel && d.models.length && !d.models.some(m=>normalize(m)===normalize(selectedModel))) return false;
+    if (selectedModel && d.models.length && !d.models.some(m=>catalogModelMatches(d.vehicleMake,m,selectedModel))) return false;
     if (selectedYear && d.modelYearFrom && selectedYear < d.modelYearFrom) return false;
     if (selectedYear && d.modelYearTo && selectedYear > d.modelYearTo) return false;
     if (!materialSearchMatches(query,d)) return false;
@@ -217,10 +267,49 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   }),[payload,kind,documentType,query,selectedMake,selectedModel,selectedYear]);
   const systems = [...new Set(matchingScope.map(d=>d.system))].sort();
   const docs=matchingScope.filter(d=>!system||d.system===system);
+  const relatedComponents=isMaster?relatedTruckComponents(payload?.documents??[],{kind,make:selectedMake,documentType,system,query},makeKey):[];
   const knownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='confirmed');
   const unknownDocs=docs.filter(d=>catalogYearGroup(selectedYear,d.modelYearFrom,d.modelYearTo)==='unknown');
-  const groups = [...new Set(knownDocs.map(d=>d.system))].sort().map(name => ({name,entries:knownDocs.filter(d=>d.system===name)}));
-  if(unknownDocs.length)groups.push({name:'Год применимости не подтверждён',entries:unknownDocs});
+  const manualScope=!!(selectedMake||selectedModel||selectedYear||year||query||system||documentType||kind!=='all');
+  const showTree=isMaster&&!manualScope&&!preferResults&&hasExactTechMaterial(knownDocs,audience);
+  const unknownIds=new Set(unknownDocs.map(d=>d.id));
+  const scopeKey=JSON.stringify([transferSession,kind,selectedMake,selectedModel,selectedYear,year,system,documentType,query]);
+  const canBrowseScoped=isMaster&&manualScope&&hasExactTechMaterial(docs,audience);
+  const showScopedTree=canBrowseScoped&&scopedTreeKey===scopeKey;
+  function rememberCatalogReader(position:TechReaderPosition|undefined,scopedKey:string|null,listId?:string){
+    if(!me?.id||vehicleId||initialVehicleId)return;
+    const marker=String(++nextCatalogMarker);
+    try{
+      history.replaceState({...history.state,traksosTechCatalogReturn:marker},'');
+      catalogReturn={marker,session:transferSession,audience,route:location.hash,scopedKey,
+        filters:{kind,make,model,year},system,documentType,query,position,listId};
+    }catch{ /* Opening the material remains available without history support. */ }
+  }
+  function takeReaderPosition(scopedKey:string|null){
+    return returning?.scopedKey===scopedKey?returnToReader.current:undefined;
+  }
+  useEffect(()=>{
+    if(!returnToReader.current||!(showTree||showScopedTree))return;
+    returnToReader.current=undefined;
+  },[showTree,showScopedTree]);
+  function openListMaterial(e:MouseEvent<HTMLAnchorElement>,id:string){
+    if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    rememberCatalogReader(undefined,null,id);
+  }
+  useLayoutEffect(()=>{
+    const id=returnToList.current,root=listLinks.current;
+    if(!id||!root||!payload||showTree||showScopedTree)return;
+    const link=Array.from(root.querySelectorAll<HTMLAnchorElement>('a[data-list-material]')).find(el=>el.dataset.listMaterial===id);
+    if(!link)return;
+    returnToList.current=undefined;
+    const panel=link.closest('details');
+    if(panel)panel.open=true;
+    if(document.activeElement===document.body)focusInView(link);
+  },[payload,showTree,showScopedTree,scopeKey]);
+  // Incomplete applicability travels with the material, not an artificial system.
+  const groups=[...new Set(docs.map(d=>d.system))].sort().map(name=>({
+    name,entries:[...knownDocs.filter(d=>d.system===name),...unknownDocs.filter(d=>d.system===name)],
+  }));
   const clearVehicle=()=>{setMaterialRecovery(null);setVehicleId('');setMake('');setModel('');setYear('');setSystem('');};
   function recoverMaterials(kind:'all'|'system',e:MouseEvent<HTMLButtonElement>){
     restartFocus.current=null;
@@ -280,6 +369,13 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       <button type="button" className="btn ghost" aria-pressed={view==='codes'} onClick={()=>setView('codes')}>Коды</button>
       <button type="button" className="btn ghost" onClick={()=>{setView('materials');setModelFocus(n=>n+1);}}>По модели</button>
     </nav>
+    {!!recentMaterials.length&&<section className="card stack" aria-label="Недавно открывали">
+      <h2>Недавно открывали</h2>
+      <ul>{recentMaterials.map(({d,href})=><li key={href}>
+        <a className="btn ghost small" aria-label={'Повторно открыть: '+d.title} href={href}>{d.title}</a>
+        <span className="note"> {[d.vehicleMake||d.componentMake,...d.models,d.system].filter(Boolean).join(' · ')}</span>
+      </li>)}</ul>
+    </section>}
     {unverifiedVehicle&&<section className="card stack" aria-label="Контекст машины из гаража">
       <p className="note" tabIndex={-1} ref={garageContext} role={vehicleError?'alert':'status'}>{vehicleError
         ?'Не удалось проверить машину из гаража. Результаты не привязаны к этой машине.'
@@ -296,6 +392,12 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>
     </section>}
     <div hidden={view!=='materials'}>
+      {isMaster&&!manualScope&&hasExactTechMaterial(knownDocs,audience)&&<div className="row">
+        <button type="button" className="btn ghost small" aria-pressed={showTree}
+          onClick={()=>setPreferResults(!preferResults)}>{showTree?'Показать список результатов':'Открыть каталог по разделам'}</button>
+      </div>}
+      {showTree&&<TechBaseNavigator key={transferSession} entries={knownDocs} audience={audience}
+        returnPosition={takeReaderPosition(null)} onOpenFullPage={pos=>rememberCatalogReader(pos,null)}/>}
     <section className="card stack techbase-filter" aria-label="Поиск технических материалов">
       {!isMaster && !unverifiedVehicle && (vehicleError||garageRetrying) && <div className={'banner '+(garageRetrying?'info':'warn')} role={garageRetrying?'status':'alert'}>
         {garageRetrying?'Перечитываем машины из гаража…':vehicleError}
@@ -347,7 +449,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         </label>
         <label className="stack"><b id="techbase-material-search-label">Название, модель или система</b>
           <input className="field" value={query} placeholder="Например, Scania, BPW или EBS" aria-labelledby="techbase-material-search-label" aria-describedby="techbase-material-search-hint" onChange={e=>setQuery(e.target.value)} />
-          <small id="techbase-material-search-hint" className="note">Можно ввести марку техники или производителя агрегата.</small>
+          <small id="techbase-material-search-hint" className="note">Можно ввести марку техники, производителя агрегата или точное обозначение, например Ford F-LINE F19 или маркировку фонаря 4462.3431-05.</small>
         </label>
       </div>
       <p ref={materialRecoveryStatus} id="techbase-material-recovery" role="status" aria-atomic="true" tabIndex={-1} className="note" style={materialRecoveryText?undefined:{position:'absolute'}}>{materialRecoveryText}</p>
@@ -380,19 +482,47 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
       {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
-      {groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
+      {canBrowseScoped&&<button type="button" className="btn ghost small" aria-pressed={showScopedTree}
+        onClick={()=>setScopedTreeKey(showScopedTree?null:scopeKey)}>{showScopedTree?'Показать список результатов':'Открыть отфильтрованный каталог по разделам'}</button>}
+      {showScopedTree&&<TechBaseNavigator key={scopeKey} entries={docs} audience={audience}
+        year={selectedYear} startMake={canonicalMake} startModel={selectedModel}
+        returnPosition={takeReaderPosition(scopeKey)} onOpenFullPage={pos=>rememberCatalogReader(pos,scopeKey)}/>}
+      <div className="stack" ref={listLinks}>
+      {!showTree&&!showScopedTree&&groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
         {group.entries.map(d=><article className="card stack techbase-document" key={d.id}>
-        <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.language} · {d.access==='portal'?'Портал':'Открытый источник'}</span></div>
+        <div className="between"><span className="pill">{TYPE_LABELS[d.type]||d.type}</span><span className="note">{d.url?(d.language+' · '+(d.access==='portal'?'Портал':'Открытый источник')):d.source}</span></div>
         <h3>{d.title}</h3>
+        {d.catalogDesignation&&<p className="note">{d.catalogDesignation.block==='small'?'Малый блок':'Большой блок'} · {d.catalogDesignation.label}</p>}
+        {unknownIds.has(d.id)&&<p className="note" data-year-applicability="unconfirmed"><strong>Применимость к {selectedYear} году не подтверждена.</strong> Сверьте маркировку и комплектацию.</p>}
         <span className="note">{d.vehicleMake||d.componentMake||'Компонент'}{d.models.length?' / '+d.models.join(', '):''} · {d.system}</span>
         <span className="note">{d.modelYearFrom||d.modelYearTo?'Годы: '+(d.modelYearFrom??'не указан')+' — '+(d.modelYearTo??'не указан'):'Точный год источником не подтверждён'} · {d.kind==='component'?'Проверьте маркировку агрегата':'Справочный материал'}</span>
         <p className="techbase-warning">{d.warning}</p>
-        <div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>
+        {d.illustratedRef?.id===d.id&&techMaterialPath(audience,d.id,d.illustratedRef.version)
+          ? <a className="btn ghost small" aria-label={'Открыть иллюстрацию: '+d.title}
+              href={techMaterialPath(audience,d.id,d.illustratedRef.version)!} data-list-material={d.id}
+              onClick={e=>openListMaterial(e,d.id)}>Открыть иллюстрацию</a>
+          : validIllustratedMaterial(d.illustratedMaterial)&&<TechMaterialFigure material={d.illustratedMaterial} />}
+        {d.url&&<div className="between"><span className="note">{d.source}</span><a className="btn ghost small" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={sourceAction(d)+': '+d.title}>{sourceAction(d)} ↗</a></div>}
       </article>)}
         </div>
       </details>)}
+      </div>
+      {relatedComponents.length>0&&<section className="card stack" aria-label="Связанные агрегаты — применимость не подтверждена">
+        <h3>Связанные агрегаты — применимость не подтверждена</h3>
+        <p className="note">Справочные материалы по выбранной марке, отдельно от совпадений по модели и году. Сверьте маркировку установленного блока. Не включены в число подтверждённых материалов.</p>
+        {relatedComponents.map(d=>{
+          const material=d.illustratedRef?.id===d.id?techMaterialPath(audience,d.id,d.illustratedRef.version):null;
+          return <article className="card stack techbase-document" key={d.id}>
+            <h4>{d.title}</h4>
+            <p className="note">{d.componentMake} · {d.models.join(', ')} · {d.system}</p>
+            <p className="techbase-warning">{d.warning}</p>
+            {material?<a className="btn ghost small" aria-label={'Открыть иллюстрацию связанного агрегата: '+d.title} href={material}>Открыть иллюстрацию</a>:
+              <button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');setMake(d.componentMake??'');setQuery(d.models[0]??d.title);}}>Найти в справочнике агрегатов</button>}
+          </article>;
+        })}
+      </section>}
     </div>}
     </div>
     <div hidden={view!=='codes'} ref={codesEntry} className="techbase-codes-entry" role="group" aria-label="Поиск кодов для техники" tabIndex={-1}>

@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises';
 
 const BASE=process.env.BASE_URL??'http://127.0.0.1:8080';
 if(!['127.0.0.1','localhost'].includes(new URL(BASE).hostname))throw Error('Local CI only');
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {});
 const fail=(message)=>{throw new Error(message)};
 const check=(condition,message)=>{if(!condition)fail(message)};
 const target=(key)=>'#/explore/'+key;
@@ -25,6 +25,23 @@ async function guestAuth(page,key,selector,landing) {
     key+': obsolete guest tour appeared');
   check(await modal.getByText('Вы выбрали:',{exact:false}).isVisible(),
     key+': selected service context not preserved');
+}
+
+async function guestTechBaseAfterClosingAuth(page,selector,landing) {
+  // The preceding inspection test intentionally leaves the real auth dialog
+  // open. Close it like a guest before trying another service on the page.
+  const modal=page.getByRole('dialog',{name:'Вход по номеру телефона'});
+  await modal.getByRole('button',{name:'Закрыть окно'}).click();
+  await modal.waitFor({state:'hidden'});
+  await page.waitForURL(u=>u.hash==='#/');
+  await page.locator(landing).waitFor({state:'visible'});
+  await page.locator(selector).click();
+  await page.waitForURL(u=>u.hash==='#/explore/tech');
+  await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+  check(await modal.count()===0,'Public TechBase must open without a login dialog');
+  await page.getByRole('link',{name:'На главную',exact:true}).click();
+  await page.waitForURL(u=>u.hash==='#/');
+  await page.locator(landing).waitFor({state:'visible'});
 }
 
 try {
@@ -105,9 +122,10 @@ try {
       for(const key of ['van','tow','sto','consult']){
         await guestAuth(page,key,'.owner20-quick>a[href="'+target(key)+'"]',landing);
       }
-      for(const key of ['tech','ecu','parts','insurance','inspection']){
+      for(const key of ['ecu','parts','insurance','inspection']){
         await guestAuth(page,key,'.owner20-feature-'+key,landing);
       }
+      await guestTechBaseAfterClosingAuth(page,'.owner20-feature-tech',landing);
       for(const key of ['air','club']){
         await guestAuth(page,key,'.owner20-bottom-'+key,landing);
       }
@@ -198,11 +216,12 @@ try {
       check(await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText('Вы выбрали: Страхование',{exact:true}).isVisible(),
         'Secondary mobile insurance CTA lost its selected-service context');
       for(const [key,selector] of [
-        ['parts','.public-track-parts'],['inspection','.public-track-inspection'],
-        ['tech','.public-track-techbase']
+        ['parts','.public-track-parts'],['inspection','.public-track-inspection']
       ]) {
         await guestAuth(page,key,selector,landing);
       }
+
+      await guestTechBaseAfterClosingAuth(page,'.public-track-techbase',landing);
 
       // Browser entry actions stay on the first screen in the header; the
       // hero leads to services without duplicate auth or an old guest guide.

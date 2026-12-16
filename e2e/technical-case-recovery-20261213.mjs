@@ -38,7 +38,8 @@ async function exercise(role,width,height){
     if(a==='/api/me')return r.fulfill({json:{id:'qa-'+role,name:'Учебный '+role,roles:[role],...(role==='master'?{performer:{id:'qa-master',kind:'master',line_status:'online',online:true,approved:true,status:'active',verification:'approved'}}:{})}});
     if(a===endpoint||a==='/api/admin/tech/repair-cases'){
       const q0=u.searchParams.get('q')??'';reads.push([a,q0]);
-      if(fail)return r.fulfill({status:503,json:{error:'Временный учебный сбой'}});
+      if(fail)return r.fulfill({status:503,json:{error:'fixture_unavailable',message:'Временный учебный сбой'}});
+      if(queryMode==='denied')return r.fulfill({status:403,json:{error:'forbidden',message:'Учебный отказ доступа'}});
       if(queryMode==='malformed')return r.fulfill({json:{items:null}});
       return r.fulfill({json:{items:a.startsWith('/api/admin')?fixture.slice(0,2):q0==='нет совпадений'?[]:q0==='Scania R'?fixture.slice(0,1):fixture,requestIdentity:true,...(q0==='старый сервер'?{}:{hasMore:q0==='есть остаток'})}});
     }
@@ -112,6 +113,25 @@ async function exercise(role,width,height){
     await search.fill('Scania R');assert.ok(await p.getByText(/применить новый запрос/).isVisible());
     await submit.click();await p.getByText(/текущей выборке: 1/).waitFor();
     assert.equal(reads.at(-1)[1],'Scania R');criteria.push('применение составного запроса и один результат');
+    const retained=p.getByText('Последняя подтверждённая выборка по этому запросу. Не удалось обновить.',{exact:true});
+    const resultCards=p.locator('details.card');
+    fail=true;
+    await submit.click();await retained.waitFor();
+    assert.equal(reads.at(-1)[1],'Scania R');
+    assert.equal(await resultCards.count(),1,'only previous successful same-query result is retained');
+    fail=false;queryMode='denied';
+    await retry.click();await p.getByRole('alert').filter({hasText:'Учебный отказ доступа'}).waitFor();
+    assert.equal(await resultCards.count(),0,'403 must clear the former result');
+    assert.equal(await retained.count(),0);
+    queryMode='normal';await retry.click();await p.getByText(/текущей выборке: 1/).waitFor();
+    fail=true;
+    await search.fill('другая машина');await submit.click();
+    await p.getByRole('alert').filter({hasText:'Временный учебный сбой'}).waitFor();
+    assert.equal(reads.at(-1)[1],'другая машина');
+    assert.equal(await resultCards.count(),0,'5xx for a different query must not display the old result');
+    assert.equal(await retained.count(),0);
+    fail=false;
+    criteria.push('QA24H-12-28: та же выборка только при 5xx, не при 403 и не для другого запроса');
     await search.fill('нет совпадений');await submit.click();await p.getByText(/Проверенных случаев по запросу пока нет/).waitFor();criteria.push('реально пустая выборка');
     queryMode='malformed';await search.fill('Scania');await submit.click();await p.getByRole('alert').filter({hasText:'Некорректный ответ каталога ремонтов'}).waitFor();criteria.push('ошибка формата не показана пустой выборкой');
     queryMode='normal';

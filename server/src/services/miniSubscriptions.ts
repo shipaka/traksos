@@ -4,12 +4,21 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
+import { techBaseAudience, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
+import {readMiniTechBaseIllustration} from '../domain/miniSharedTechBaseIllustration.ts';
+import {resolveMiniSharedFault} from '../domain/miniSharedTechBase.ts';
 import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
 const enabled=()=>!config.sandboxInstance&&process.env.MINI_SUBSCRIPTIONS_ENABLED==='true';
 const requireEnabled=()=>{if(!enabled())throw forbidden('Mini subscriptions disabled');};
+const miniSharedTechBaseEnabled=()=>process.env.MINI_TECHBASE_SHARED_ENABLED==='true';
+const materialPilotEnabled=()=>process.env.MINI_TECHBASE_MATERIAL_PILOT_ENABLED==='true';
+const selectorFields=['make','model','ecu','code','version'] as const;
+const vehicleSelector=z.string().trim().min(1).max(64).regex(/^[\p{L}\p{N} ._-]+$/u);
+const miniFaultSelector=z.object({make:vehicleSelector,model:vehicleSelector,ecu:z.string().regex(/^[a-z0-9]{1,12}$/i),
+  code:z.string().regex(/^[a-z0-9]{4,12}$/i),version:z.string().regex(/^r[1-9]\d{0,5}$/)}).strict();
 const label=z.string().max(120).refine(v=>!/[\u0000-\u001f\u007f]/.test(v));
 export const privateReport=z.object({
   id:z.string().uuid(),accountId:z.string().uuid(),
@@ -166,6 +175,46 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       return {token,accountId:s.account_id,expiresAt:new Date(s.expires_at).getTime()};
     });
   });
+  // Explicit opt-in, read-only pilot. A subscription alone does not grant professional access.
+  // Read the same versioned material used by the web; never duplicate content or invent a DTC.
+  const withTechBaseMaster=async<T>(c:Ctx,read:(roles:readonly string[],sub:Subscription)=>T)=>{
+    requireEnabled();
+    if(!materialPilotEnabled())throw forbidden('Mini TechBase pilot disabled');
+    return db.tx(async(q)=>{
+      const sub=await credential(q,c);
+      if(!active(sub))throw forbidden('Нет действующей подписки');
+      const user=await q.one<{roles:string[]}>("select roles from users where id::text=$1 and status='active' and deleted_at is null",[sub.owner_id]);
+      if(!user||!Array.isArray(user.roles)||!techBaseAudience(user.roles).includes('master'))throw forbidden();
+      return read(user.roles,sub);
+    });
+  };
+  r.get('/api/mini/techbase/materials/:id/:version',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
+    const legacy=c.params.id==='maz-dch8167-1-can-reference'&&c.params.version==='r1';
+    if(!legacy&&!miniSharedTechBaseEnabled())throw notFound('Материал этой версии недоступен');
+    const material=techBaseIllustratedVersionForRoles(roles,'master',c.params.id,c.params.version);
+    if(!material||material.illustratedMaterial.status!=='approved'||!material.illustratedMaterial.notes)
+      throw notFound('Материал этой версии недоступен');
+    return {accountId:sub.account_id,material};
+  }));
+  r.get('/api/mini/techbase/materials/:id/:version/illustration',false,async(c:Ctx)=>withTechBaseMaster(c,async(roles,sub)=>{
+    if(!miniSharedTechBaseEnabled())throw notFound('Иллюстрация недоступна');
+    const material=techBaseIllustratedVersionForRoles(roles,'master',c.params.id,c.params.version);
+    const figure=material?.illustratedMaterial;
+    if(!material||figure?.status!=='approved'||!figure.placementSketch||!figure.notes)throw notFound('Иллюстрация этой версии недоступна');
+    const svg=await readMiniTechBaseIllustration(figure.placementSketch,material.version);
+    if(!svg)throw notFound('Иллюстрация этой версии недоступна');
+    return {accountId:sub.account_id,id:material.id,version:material.version,format:'svg-panels-v1',svg};
+  }));
+  r.get('/api/mini/techbase/fault',false,async(c:Ctx)=>withTechBaseMaster(c,(roles,sub)=>{
+    if(!miniSharedTechBaseEnabled())throw notFound('Поиск подробностей ещё недоступен');
+    if([...c.query.keys()].some(key=>!selectorFields.some(field=>field===key))||selectorFields.some(key=>c.query.getAll(key).length!==1))
+      throw bad('Укажите одну марку, модель, ЭБУ, код и версию');
+    const selector=parse(miniFaultSelector,Object.fromEntries(selectorFields.map(key=>[key,c.query.get(key)])));
+    const result=resolveMiniSharedFault(roles,selector);
+    if(result.kind==='ambiguous')throw conflict('Найдено несколько точных карточек; проверьте исполнение');
+    if(result.kind==='not-found')throw notFound('Нет подтверждённой карточки для выбранного ЭБУ и версии');
+    return {accountId:sub.account_id,material:result.material};
+  }));
   r.get('/api/mini/subscription',false,async(c:Ctx)=>{
     requireEnabled();
     return db.tx(async(q)=>metadata(await credential(q,c)));

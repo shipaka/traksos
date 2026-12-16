@@ -1,0 +1,378 @@
+{
+  "schema": "editorial-symptom-cards-v1",
+  "batch": "ACTROS-963-SYM-20261215-A",
+  "base": "ecfee99a23ae4748f44514925af3267dadb762b3",
+  "note": "Не импортировать как DTC. Не заменяет OEM-процедуру. Требуется дедупликация, редакционная проверка и привязка к единому каталогу #394. SVG оригинальные; не фотографии и не точные схемы.",
+  "cards": [
+    {
+      "id": "mb-actros-bm963-sym-air-brakes-low",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "Пневмотормоза",
+      "ecu_family": "EBS / пневмосистема",
+      "title": "Низкое давление тормозного контура 1 или 2",
+      "summary": "Недостаточный запас воздуха; тормозная система может быть неработоспособна.",
+      "symptoms": "Красное предупреждение; давление не набирается или падает.",
+      "possible_causes": "Утечка, недостаточная производительность компрессора, нарушение подачи через блок подготовки воздуха; возможна ошибка измерения.",
+      "component_location": "Компрессор, блок подготовки воздуха, ресиверы на раме; расположение по VIN.",
+      "driver_safety": "Остановить и зафиксировать автомобиль; не продолжать движение с предупреждением.",
+      "workshop_checks": "Считать DTC и значения обоих контуров; сравнить показания с контрольным манометром на штатной контрольной точке; искать утечку снаружи; работы на пневмолиниях только после безопасного сброса давления.",
+      "technical_characteristics_and_acceptance": "Давления и время наполнения — по документации конкретного исполнения; проверка герметичности и предупреждений перед выпуском.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Низкое давление тормозного контура 1 или 2</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Низкое давление тормозного контура 1 или 2</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Компрессор</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Подготовка воздуха</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Ресиверы 1 и 2</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Датчики / EBS</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Компрессор → Подготовка воздуха → Ресиверы 1 и 2 → Датчики / EBS"
+      },
+      "internal_sources": [
+        {
+          "url": "https://manuals.daimlertruck.com/truckownermanuals/assets/Actros_963-964/pdf/BADiBA_SFTP_Actros_Antos963_Arocs964_04-14_1_en_GB.pdf",
+          "section": "с. 234–235",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-gearbox-air-low",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "КПП / сцепление",
+      "ecu_family": "PowerShift / TCM",
+      "title": "Недостаточное давление воздуха в контуре КПП",
+      "summary": "Пневматическое управление трансмиссией может потерять возможность переключать передачи.",
+      "symptoms": "Предупреждение о запасе воздуха; переключения недоступны.",
+      "possible_causes": "Общий дефицит воздуха, утечка в ветви КПП, клапан защиты контура, ошибочное измерение.",
+      "component_location": "Ресиверы и ветвь пневмопитания трансмиссии; точка контроля по VIN.",
+      "driver_safety": "Не начинать движение; при появлении в пути безопасно остановиться и зафиксировать машину.",
+      "workshop_checks": "Сравнить давление контуров тормозов и КПП; проверить, набраны ли тормозные контуры; при достаточном давлении и ошибке проверить данные датчика и электропитание по схеме.",
+      "technical_characteristics_and_acceptance": "Контур КПП получает воздух после тормозных контуров 1/2; числовой порог зависит от исполнения. Проверить нормальное переключение на безопасном стенде.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Недостаточное давление воздуха в контуре КПП</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Недостаточное давление воздуха в контуре КПП</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Ресиверы тормозов</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Защита контуров</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Ветвь КПП</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Привод КПП</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Ресиверы тормозов → Защита контуров → Ветвь КПП → Привод КПП"
+      },
+      "internal_sources": [
+        {
+          "url": "https://manuals.daimlertruck.com/truckownermanuals/assets/Actros_963-964/pdf/BADiBA_SFTP_Actros_Antos963_Arocs964_04-14_1_en_GB.pdf",
+          "section": "с. 235, 192",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-air-condensate",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "Подготовка воздуха",
+      "ecu_family": "APM / APS (вариант по VIN)",
+      "title": "Конденсат в ресивере",
+      "summary": "Избыток влаги указывает на проблему подготовки воздуха и угрожает тормозной системе.",
+      "symptoms": "Предупреждение о конденсате; влага в ресивере.",
+      "possible_causes": "Неисправность осушителя, недостаточная регенерация, нарушение герметичности, датчик конденсата.",
+      "component_location": "Осушитель и ресиверы на раме; датчик или сливной клапан в зависимости от оснащения.",
+      "driver_safety": "При большом количестве влаги — прекратить эксплуатацию до проверки специалистом.",
+      "workshop_checks": "Уточнить наличие датчика конденсата; проверить данные и историю регенерации; проверку ресивера и осушителя выполнять по инструкции для исполнения, не разъединяя линии под давлением.",
+      "technical_characteristics_and_acceptance": "Критерии осушения и регенерации из документации осушителя; повторно проверить отсутствие предупреждения и влагу.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Конденсат в ресивере</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Конденсат в ресивере</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Компрессор</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Осушитель</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Ресивер</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Контроль влаги</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Компрессор → Осушитель → Ресивер → Контроль влаги"
+      },
+      "internal_sources": [
+        {
+          "url": "https://manuals.daimlertruck.com/truckownermanuals/assets/Actros_963-964/pdf/BADiBA_SFTP_Actros_Antos963_Arocs964_04-14_1_en_GB.pdf",
+          "section": "с. 235–236",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-coolant-overheat",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "Двигатель / охлаждение",
+      "ecu_family": "MCM (вариант по VIN)",
+      "title": "Повышенная температура охлаждающей жидкости",
+      "summary": "Перегрев может вызвать защитное ограничение мощности.",
+      "symptoms": "Температура повышена; ограничена тяга.",
+      "possible_causes": "Перекрытый радиатор, низкий уровень ОЖ, неисправность вентилятора, термостата или датчика; гипотезы требуют проверки.",
+      "component_location": "Радиатор спереди, вентилятор и датчики в контуре двигателя; точная компоновка по двигателю.",
+      "driver_safety": "Снизить нагрузку, безопасно остановиться при сохраняющемся перегреве; не открывать горячую систему.",
+      "workshop_checks": "После остывания проверить уровень и утечки; осмотреть воздушный тракт; сопоставить показания температуры с независимым измерением; проверить запрос и фактическую работу вентилятора.",
+      "technical_characteristics_and_acceptance": "Порог температуры, тип датчика и управление вентилятором — по двигателю; подтверждение на контролируемом прогреве.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Повышенная температура охлаждающей жидкости</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Повышенная температура охлаждающей жидкости</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Двигатель</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Термостат</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Радиатор</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Вентилятор</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Двигатель → Термостат → Радиатор → Вентилятор"
+      },
+      "internal_sources": [
+        {
+          "url": "https://manuals.daimlertruck.com/truckownermanuals/assets/Actros_963-964/pdf/BADiBA_SFTP_Actros_Antos963_Arocs964_04-14_1_en_GB.pdf",
+          "section": "раздел Engine and cooling system",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-adblue-low",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "SCR / нейтрализация",
+      "ecu_family": "ACM (при оснащении)",
+      "title": "Низкий уровень AdBlue",
+      "summary": "Недостаток реагента может привести к ограничениям двигателя.",
+      "symptoms": "Сообщение о запасе реагента, возможное ограничение мощности.",
+      "possible_causes": "Реальный низкий уровень, неверное измерение уровня, утечка; не путать с ошибкой дозирования.",
+      "component_location": "Бак AdBlue на раме; модуль подачи и датчик уровня — по комплектации.",
+      "driver_safety": "Пополнить подходящим реагентом; не разбавлять и не отключать систему.",
+      "workshop_checks": "Сопоставить отображение уровня с фактическим; осмотреть утечки; считать ошибки и параметры ACM; при расхождении проверить датчик и цепь по OEM-схеме.",
+      "technical_characteristics_and_acceptance": "Пороги в руководстве 2017 года зависят от стадии предупреждения; артикул и электрические нормы только по VIN. Проверить обновление показаний и отсутствие активных ошибок.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Низкий уровень AdBlue</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Низкий уровень AdBlue</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Бак AdBlue</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Датчик уровня</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Модуль подачи</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">SCR</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Бак AdBlue → Датчик уровня → Модуль подачи → SCR"
+      },
+      "internal_sources": [
+        {
+          "url": "https://www.manualslib.com/manual/2192934/Mercedes-Benz-Actros-2017.html",
+          "section": "с. 161–162",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-dpf-regeneration",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "DPF / очистка выхлопа",
+      "ecu_family": "ACM / MCM (при оснащении)",
+      "title": "Требуется регенерация DPF",
+      "summary": "Увеличенная загрузка фильтра; при игнорировании возможны ограничения.",
+      "symptoms": "Предупреждение DPF; регенерация требуется или запрещена.",
+      "possible_causes": "Длительная работа в неблагоприятных режимах, запрет регенерации, неисправность измерения давления/температуры; отличать сажу от золы.",
+      "component_location": "Выпускной модуль на раме, датчики и трубки давления — по варианту выпуска.",
+      "driver_safety": "Следовать инструкции по предупреждению; не инициировать регенерацию рядом с горючими материалами.",
+      "workshop_checks": "Прочитать расчётную загрузку и причины запрета; сопоставить дифференциальное давление и температуры; осмотреть трубки после охлаждения. Сервисную регенерацию выполнять только при выполненных OEM-условиях.",
+      "technical_characteristics_and_acceptance": "Пределы давления/температуры и загрузки по двигателю и ПО; проверить завершение разрешённой регенерации и состояние DPF.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Требуется регенерация DPF</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Требуется регенерация DPF</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Выпуск двигателя</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">DPF</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Датчик ΔP</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Контроль ACM</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Выпуск двигателя → DPF → Датчик ΔP → Контроль ACM"
+      },
+      "internal_sources": [
+        {
+          "url": "https://www.manualslib.com/manual/1930613/Mercedes-Benz-Actros.html?page=133",
+          "section": "раздел Diesel Particulate Filter",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-battery-low",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "Электрооборудование",
+      "ecu_family": "Управление энергией / приборы",
+      "title": "Низкий заряд АКБ",
+      "summary": "Управление энергией может отключать часть потребителей.",
+      "symptoms": "Предупреждение, отключение розеток или других потребителей.",
+      "possible_causes": "Разряд, плохое соединение, неисправность зарядки, паразитная нагрузка или недостоверный сигнал датчика.",
+      "component_location": "Батарейный ящик на раме, генератор на двигателе; датчик АКБ при оснащении.",
+      "driver_safety": "Выключить лишние потребители; не отсоединять АКБ при работающем двигателе.",
+      "workshop_checks": "Измерить напряжение сборки и каждой батареи отдельно; проверить падение напряжения на соединениях под нагрузкой, зарядку и данные датчика. Соблюдать защиту от КЗ.",
+      "technical_characteristics_and_acceptance": "Номинальная бортовая сеть 24 В; напряжение зарядки и критерий SOC — по типу АКБ и управлению зарядом, не универсальная цифра. Проверить заряд и отсутствие предупреждений.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Низкий заряд АКБ</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Низкий заряд АКБ</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">АКБ</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Датчик / масса</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Генератор</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Потребители</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "АКБ → Датчик / масса → Генератор → Потребители"
+      },
+      "internal_sources": [
+        {
+          "url": "https://www.manualslib.com/manual/1930613/Mercedes-Benz-Actros.html?page=336",
+          "section": "раздел Battery charge level",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-exterior-light",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "Освещение",
+      "ecu_family": "SAM / управление освещением (по VIN)",
+      "title": "Неисправность наружного освещения",
+      "summary": "Контролируется работа внешних световых приборов; сообщение указывает на цепь, не всегда на лампу.",
+      "symptoms": "Сообщение об отказе светового прибора.",
+      "possible_causes": "Лампа/LED-модуль, разъём, масса, проводка, выход управления.",
+      "component_location": "Фонарь или фара по сообщению; модуль управления и жгут по схеме.",
+      "driver_safety": "Не эксплуатировать автомобиль с критически неисправным освещением.",
+      "workshop_checks": "Проверить реальную работу указанного прибора, коррозию, массу под нагрузкой; затем выход управляющего модуля по схеме. Не перемыкать выходы и не ставить больший предохранитель.",
+      "technical_characteristics_and_acceptance": "Тип лампы/LED, ток и номер предохранителя по VIN; после устранения выполнить проверку всех режимов.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Неисправность наружного освещения</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Неисправность наружного освещения</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Команда света</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Модуль управления</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Жгут / масса</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Световой прибор</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Команда света → Модуль управления → Жгут / масса → Световой прибор"
+      },
+      "internal_sources": [
+        {
+          "url": "https://www.manualslib.com/manual/2192934/Mercedes-Benz-Actros-2017.html",
+          "section": "с. 176",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-front-wheel-speed",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "ABS / EBS",
+      "ecu_family": "EBS WABCO или Knorr, коды комплектации Z1H/Z1G",
+      "title": "Недостоверная скорость переднего колеса",
+      "summary": "Сигнал скорости может быть нарушен в цепи датчика или при проблеме импульсного кольца.",
+      "symptoms": "Ошибка ABS/EBS, расхождение скорости одного колеса; конкретный DTC не назначен.",
+      "possible_causes": "Повреждение жгута, датчика, крепления, кольца, чрезмерный зазор или люфт ступицы.",
+      "component_location": "B13 — левый передний, B14 — правый передний на поворотных кулаках для указанных исполнений BM963.",
+      "driver_safety": "При неисправности тормозной системы соблюдать предупреждение и организовать безопасную диагностику.",
+      "workshop_checks": "Записать DTC; визуально проверить жгут, крепление и кольцо; сравнить данные колёс на безопасном стенде. Уточнить тип датчика до электрических измерений; не подавать питание на неизвестные контакты.",
+      "technical_characteristics_and_acceptance": "Зазор, сопротивление, форма сигнала и артикул — только для подтверждённого типа датчика. Проверить сигналы и работоспособность тормозов на стенде.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Недостоверная скорость переднего колеса</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Недостоверная скорость переднего колеса</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Кольцо ступицы</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">B13 / B14</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Жгут</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">EBS</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Кольцо ступицы → B13 / B14 → Жгут → EBS"
+      },
+      "internal_sources": [
+        {
+          "url": "https://www.manualshelf.com/manual/mercedes-benz-truck/mercedes-actros-electronic-systems-model-963/user-manual-welsh-english-french.html",
+          "section": "GF42.30-W-4552H, 29.06.2011; дополнительная проверка VIN",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    },
+    {
+      "id": "mb-actros-bm963-sym-ride-height",
+      "record_type": "symptom",
+      "dtc": null,
+      "make": "Mercedes-Benz",
+      "model": "Actros",
+      "generation": "BM963 / MP4, руководство 2014/2017; конкретное оснащение по VIN",
+      "system": "Пневмоподвеска",
+      "ecu_family": "ENR / ECAS (по комплектации)",
+      "title": "Не достигается транспортная высота",
+      "summary": "Высота шасси не соответствует транспортному уровню или не подтверждается системой.",
+      "symptoms": "Шасси поднято/опущено, команда уровня не отрабатывает.",
+      "possible_causes": "Недостаток воздуха, утечка, тяга датчика уровня, клапанный блок, питание или калибровка.",
+      "component_location": "Датчики высоты и тяги возле осей, пневмобаллоны и клапанный блок — по исполнению.",
+      "driver_safety": "Не работать под неподпёртым шасси; не выезжать при неподтверждённой безопасной высоте.",
+      "workshop_checks": "Сравнить заданный и фактический уровень, проверить запас воздуха, тяги и утечки; проверить DTC; калибровка только по штатной процедуре для VIN.",
+      "technical_characteristics_and_acceptance": "Высота, тип датчика, контакты и нормы по конфигурации осей; проверить транспортный уровень и герметичность.",
+      "pinout": null,
+      "part_numbers": [],
+      "alternatives": [],
+      "unknowns": "Точные контакты, артикул и неуказанные численные нормы требуют VIN, OEM-схемы и номера детали. Не публиковать как установленный факт.",
+      "illustration": {
+        "type": "original-functional-svg",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"210\" viewBox=\"0 0 1000 210\" role=\"img\"><title>Не достигается транспортная высота</title><rect width=\"1000\" height=\"210\" rx=\"14\" fill=\"#eff4f7\"/><text x=\"24\" y=\"35\" font-family=\"sans-serif\" font-size=\"21\" font-weight=\"bold\" fill=\"#142d3d\">Не достигается транспортная высота</text><text x=\"24\" y=\"60\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Функциональная карта проверки • не заводская схема / не распиновка</text><rect x=\"24\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"134\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Датчик высоты</text><path d=\"M244 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"268\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"378\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Контроллер уровня</text><path d=\"M488 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"512\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#fff\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"622\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Клапанный блок</text><path d=\"M732 118 h24 m-7 -5 l7 5 -7 5\" stroke=\"#356479\" stroke-width=\"2\" fill=\"none\"/><rect x=\"756\" y=\"82\" width=\"220\" height=\"72\" rx=\"10\" fill=\"#dcebf2\" stroke=\"#356479\" stroke-width=\"2\"/><text x=\"866\" y=\"122\" font-family=\"sans-serif\" font-size=\"14\" text-anchor=\"middle\" fill=\"#142d3d\">Пневмобаллоны</text><text x=\"24\" y=\"185\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#365568\">Проверить исполнение по VIN; стрелки показывают связи проверки, а не физическую трассировку.</text></svg>",
+        "alt": "Датчик высоты → Контроллер уровня → Клапанный блок → Пневмобаллоны"
+      },
+      "internal_sources": [
+        {
+          "url": "https://www.manualslib.com/manual/1930613/Mercedes-Benz-Actros.html?page=204",
+          "section": "раздел Checking the vehicle height",
+          "scope": "Руководство подтверждает симптом или расположение; причины и проверки — редакционные гипотезы, не заводская процедура.",
+          "rights": "Только внутренняя ссылка; без копирования изображений"
+        }
+      ],
+      "status": "editorial_review_required",
+      "publish": false
+    }
+  ]
+}

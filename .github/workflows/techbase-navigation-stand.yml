@@ -1,0 +1,143 @@
+name: ТехБаза — каталог по разделам
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/techbase-navigation-stand.yml'
+      - 'server/src/domain/techbase.ts'
+      - 'web/src/screens/techBaseNavigator20261215.tsx'
+      - 'e2e/techbase-navigation-20261215.mjs'
+      - 'e2e/techbase-year-system-20261215.mjs'
+      - 'e2e/techbase-maz-v9-engine-20261215.mjs'
+      - 'e2e/techbase-renault-t-options-20261215.mjs'
+      - 'e2e/techbase-from-assigned-order-20261214.mjs'
+      - 'web/src/screens/orderTechBaseContext.tsx'
+      - 'web/src/screens/techBaseDtc.tsx'
+      - 'e2e/techbase-maz-5440s-fastgear-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-battery-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SBattery.ts'
+      - 'web/src/screens/maz5440SBatterySketch.tsx'
+      - 'server/src/domain/techbaseMaz5440SFastGear.ts'
+      - 'web/src/screens/maz5440SFastGearSketch.tsx'
+      - 'e2e/techbase-maz-5440s-config-20261215.mjs'
+      - 'e2e/techbase-maz-5440s-brake-cab-20261215.mjs'
+      - 'e2e/techbase-maz-5440s-lower-carrier-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-hvac-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-display-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SHvacDisplay.ts'
+      - 'web/src/screens/maz5440SHvacDisplaySketch.tsx'
+      - 'server/src/domain/techbaseMaz5440SHvac.ts'
+      - 'web/src/screens/maz5440SHvacSketch.tsx'
+      - 'e2e/techbase-volvo-fh4-wiper-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-climate-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-doors-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-ne-nf-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-ka-la-na-nb-20261216.mjs'
+      - 'e2e/techbase-iveco-euro6-orientation-20261216.mjs'
+      - 'server/src/domain/techbaseIvecoEurocargoBody.ts'
+      - 'server/src/domain/techbaseIvecoStralisBody.ts'
+      - 'web/src/screens/techbaseIvecoBodyOrientation20261216.tsx'
+      - 'server/src/domain/techbaseVolvoFh4CabTiltBodyBuilder.ts'
+      - 'web/src/screens/volvoFh4CabTiltBodyBuilderSketch.tsx'
+      - 'e2e/techbase-volvo-fh4-io-ip-20261216.mjs'
+      - 'e2e/techbase-volvo-fh4-comfort-20261216.mjs'
+      - 'server/src/domain/techbaseVolvoFh4Wiper.ts'
+      - 'web/src/screens/volvoFh4WiperSketch.tsx'
+      - 'e2e/techbase-maz-5440s-lamps-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SLamps.ts'
+      - 'web/src/screens/maz5440SLampSketch.tsx'
+      - 'e2e/techbase-maz-5440s-power-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SLowerPower.ts'
+      - 'web/src/screens/maz5440SLowerPowerSketch.tsx'
+      - 'e2e/techbase-maz-5440s-brake-indicators-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-air-controls-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-cab-visibility-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-cab-power-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-front-service-20261216.mjs'
+      - 'e2e/techbase-maz-5440s-fifth-wheel-20261216.mjs'
+      - 'server/src/domain/techbaseMaz5440SBrakeIndicators.ts'
+      - 'web/src/screens/maz5440SBrakeIndicatorSketch.tsx'
+      - 'server/src/domain/techbaseMaz5440SLowerCarrier.ts'
+      - 'web/src/screens/maz5440SLowerCarrierSketch.tsx'
+      - 'server/src/domain/techbaseMaz5440SBrakeCab.ts'
+      - 'web/src/screens/maz5440SBrakeCabSketch.tsx'
+      - 'server/src/domain/techbaseRenault*.ts'
+      - 'server/src/domain/techbaseMaz5440SConfig.ts'
+      - 'web/src/screens/maz5440SConfigSketch.tsx'
+      - 'web/src/screens/renaultTReferenceSketch.tsx'
+      - 'server/src/domain/techbaseMaz5440V9Engine.ts'
+      - 'web/src/screens/mazV9EngineSketch.tsx'
+      - 'web/src/screens/techbase.tsx'
+      - 'web/src/screens/techMaterial*.tsx'
+permissions:
+  contents: read
+# Cancel only the obsolete readback of this same PR and workflow.
+concurrency:
+  group: techbase-navigation-stand-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exact-technical-navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: traksos_techbase_version_stand
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d traksos_techbase_version_stand"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm -w web run build
+      - run: npx playwright install --with-deps chromium
+      - name: Открыть точную карту через каталог в браузере
+        env:
+          NODE_ENV: test
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/traksos_techbase_version_stand
+          QA_SHOTS: e2e/shots/techbase-navigation
+          QA_BUILD_REV: ${{ github.sha }}
+        run: |
+          mkdir -p "$QA_SHOTS"
+          node --import tsx e2e/techbase-navigation-20261215.mjs
+          node --import tsx e2e/techbase-year-system-20261215.mjs
+          node --import tsx e2e/techbase-maz-v9-engine-20261215.mjs
+          node --import tsx e2e/techbase-renault-t-options-20261215.mjs
+          psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c 'create database traksos_order_tech_stand'
+          TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/traksos_order_tech_stand node --import tsx e2e/techbase-from-assigned-order-20261214.mjs
+          node --import tsx e2e/techbase-maz-5440s-fastgear-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-battery-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-config-20261215.mjs
+          node --import tsx e2e/techbase-maz-5440s-brake-cab-20261215.mjs
+          node --import tsx e2e/techbase-maz-5440s-lower-carrier-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-hvac-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-display-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-wiper-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-climate-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-doors-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-ne-nf-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-ka-la-na-nb-20261216.mjs
+          node --import tsx e2e/techbase-iveco-euro6-orientation-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-io-ip-20261216.mjs
+          node --import tsx e2e/techbase-volvo-fh4-comfort-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-lamps-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-power-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-brake-indicators-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-air-controls-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-cab-visibility-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-cab-power-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-front-service-20261216.mjs
+          node --import tsx e2e/techbase-maz-5440s-fifth-wheel-20261216.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: techbase-navigation-card-390
+          path: e2e/shots/techbase-navigation/*.png
+          if-no-files-found: ignore

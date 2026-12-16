@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDestinationActionGuard } from './useDestinationActionGuard.ts';
 import { destinationActions, externalNavigationProps, type DestinationPoint } from './destinationPoint.ts';
 
 export type { DestinationPoint } from './destinationPoint.ts';
@@ -9,20 +10,25 @@ export function DestinationCard({ point, title = 'Точка назначени�
 }) {
   const [notice, setNotice] = useState('');
   const destination = destinationActions(point);
+  const begin = useDestinationActionGuard(destination ? JSON.stringify([title,destination.mapsUrl,destination.shareText]) : null,setNotice);
   if (!destination) return null;
   const { coordinates, name, address, mapsUrl, geoUrl, shareText } = destination;
-  const copy = async (value: string, label: string) => {
+  const copy = async (value: string, label: string, current = begin()) => {
+    if (!current()) return;
     setNotice('');
     try {
       if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(value);
-      setNotice(label + ' скопированы.');
+      if (current()) setNotice(label + ' скопированы.');
     } catch {
+      if (!current()) return;
       setNotice('Автокопирование недоступно. Скопируйте данные вручную.');
       window.prompt('Скопируйте данные:', value);
     }
   };
   const share = async () => {
+    const current = begin();
+    if (!current()) return;
     setNotice('');
     if (typeof navigator.share === 'function') {
       try {
@@ -32,7 +38,7 @@ export function DestinationCard({ point, title = 'Точка назначени�
         if (error instanceof Error && error.name === 'AbortError') return;
       }
     }
-    await copy(shareText, 'Данные точки');
+    if (current()) await copy(shareText, 'Данные точки', current);
   };
   return <section className="stack" aria-label={title}>
     <b>{title}</b>

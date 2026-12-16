@@ -3,8 +3,9 @@ import './noPerformerApproved20261123.css';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { RecommendService } from './base.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
+import {OrderBeforeDeparture} from './orderBeforeDepartureCard20261216.tsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, rub, fmtTime, getToken } from '../api.ts';
+import { get, post, rub, fmtTime, getToken, getSessionEpoch, ApiError } from '../api.ts';
 import {chatRecoveryKey,chatRecoveryDigest,readChatRecovery,writeChatRecovery,clearChatRecovery,type ChatRecovery} from '../chatRecovery.ts';
 import { SERVICES, STATUS, STEPS, STEP_NAMES, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
 import { go } from '../ui.tsx';
@@ -18,6 +19,7 @@ import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
+import { OrderDropControl } from './orderDropControl.tsx';
 import {stageEvidence,clientConfirmed,adminResolved,stageDateLabel,validAdminReason} from './orderStageEvidence20261209.ts';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
@@ -26,11 +28,13 @@ import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { Cancel,useOrderCancelDraft } from './orderCancellation.tsx';
 import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {OrderTechBaseContext} from './orderTechBaseContext.tsx';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 import { WarrantyOrderPanel } from './warrantyClaims.tsx';
 import { WORKS_TEXT_MAX, CONTEST_TEXT_MAX, validOrderFeedback, readOpenOrderTicket, paymentDate } from './orderRecoveryQa20261210.ts';
+import { retryEventCount, retryReadback } from './orderSearchRetry.ts';
 import {newConfirmDraft,newEmergencyDraft,appliedPoints,orderDecisionReadback} from './orderActionsQa20261210.ts';
 
 type ConfirmMode=null|'menu'|'extras'|'not_done'|'refuse';
@@ -48,9 +52,28 @@ export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOr
 function OrderForSession({id,initialTab,userId}:{
   id:string;initialTab:PerformerOrderTab;userId:string;
 }) {
+  const currentClientSearch=useRef(false);
+  const reconnectSearchFocus=useRef(false);
+  const orderView=useRef<HTMLElement>(null);
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
+    (e:any)=>{
+      if(e.type==='connection_restored'){
+        const root=orderView.current;
+        if(currentClientSearch.current&&root&&(
+          root.contains(document.activeElement)&&document.activeElement?.closest('[data-order-search]')||
+          root.querySelector('[data-order-search] dialog[open]')
+        ))reconnectSearchFocus.current=true;
+        return true;
+      }
+      if(e.orderId!==id)return false;
+      // The server explicitly marks availability-only events while searching.
+      // Search reconciles these itself; an order reload would unmount its
+      // keyboard target/dialog before the update can preserve or move focus.
+      if(e.type==='order'&&e.offers===true&&e.status==='searching'&&currentClientSearch.current)return false;
+      return e.type==='order'||e.type==='payment';
+    });
+  currentClientSearch.current=!o.loading&&o.data?.id===id&&o.data?.you==='client'&&o.data?.status==='searching';
   const cancelDraft=useOrderCancelDraft();
   const [cancelDraftNotice,setCancelDraftNotice]=useState('');
   useEffect(()=>{
@@ -70,6 +93,15 @@ function OrderForSession({id,initialTab,userId}:{
   },[id,o.loading,o.data,o.error,cancelDraft.phase,cancelDraft.open]);
   const retryOrderButton=useRef<HTMLButtonElement>(null);
   const retryOrderHeading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{
+    if(o.loading||!reconnectSearchFocus.current)return;
+    reconnectSearchFocus.current=false;
+    if(document.activeElement!==document.body)return;
+    const target=o.data
+      ? orderView.current?.querySelector<HTMLElement>('[data-order-search] .search-title')??retryOrderHeading.current
+      : retryOrderButton.current;
+    target?.focus({preventScroll:true});
+  },[o.loading,o.data]);
   const retryOrderIntent=useRef<{button:HTMLButtonElement;handoff:boolean}|null>(null);
   useEffect(()=>{
     const onFocus=(event:FocusEvent)=>{
@@ -128,6 +160,11 @@ function OrderForSession({id,initialTab,userId}:{
   const isCurrentDeparture=()=>departureMounted.current&&getToken()===departureSession.current;
   const toast=useToast();
   const [retriedSearch,setRetriedSearch]=useState(false);
+  useEffect(()=>setRetriedSearch(false),[id,userId]);
+  const searchRetry=useSearchRetry(id,o.data?.events,confirmed=>{
+    if(confirmed)setRetriedSearch(true);
+    void o.reload();
+  });
   useEffect(()=>{
     const sync=()=>{setOnline(navigator.onLine);if(navigator.onLine&&departure==='uncertain')void o.reload();};
     window.addEventListener('online',sync);window.addEventListener('offline',sync);
@@ -191,7 +228,7 @@ function OrderForSession({id,initialTab,userId}:{
   const completedClientPayment=d.you==='client'&&d.status==='completed'&&d.paymentMethod!=='cash';
 
   return (
-    <main>
+    <main ref={orderView}>
       <Back to={d.you === 'performer' ? 'work/jobs' : d.you === 'candidate' ? 'work' : d.you === 'admin' ? 'admin' : 'orders'} />
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div>
@@ -254,6 +291,10 @@ function OrderForSession({id,initialTab,userId}:{
         {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
       </section>}
       {d.you==='client'&&d.status==='awaiting_owner'&&<p role="status" className="banner warn">Ждём решения владельца. Поиск ещё не запущен.</p>}
+      {d.id===id && d.partsRecommendationsArchiveAvailable===true && d.status==='completed' && (d.you==='client'||isPerformer)
+        && d.service!=='tow' && !isConsult &&
+        <OrderPartsRecommendationPanel enabled={true} archived={true} accountId={userId} role={isPerformer?'master':'client'}
+          orderId={id} vehicleId={d.vehicleId}/>}
       {d.you==='admin'&&d.status==='awaiting_confirmation'&&<a className="btn ghost small" href="#order-admin-resolution" onClick={e=>{e.preventDefault();document.getElementById('order-admin-resolution')?.scrollIntoView({block:'start'});}}>К разбору заявки</a>}
       {d.you==='client'&&!!d.performer&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
         <button className="btn ghost small" type="button" onClick={()=>{setChatOpen(true);requestAnimationFrame(()=>document.getElementById('order-chat')?.scrollIntoView({block:'start'}));}}>Связаться по заявке</button>}
@@ -264,10 +305,11 @@ function OrderForSession({id,initialTab,userId}:{
               departure==='uncertain'?<><p role="status">Не удалось подтвердить отметку выезда. Проверьте статус перед повтором.</p><button className="btn ghost" type="button" onClick={()=>void verifyDeparture()}>Проверить статус</button></>:
               <button className="btn" type="button" disabled={departure==='sending'} onClick={()=>void depart()}>{departure==='sending'?'Отправляем…':departure==='checked'?'Повторить отметку выезда':'Выехал'}</button>}
           </>}
+          {d.status==='accepted'&&<OrderBeforeDeparture detail={d} orderId={id} accountId={userId} current={online&&!o.loading&&!o.error&&(departure==='idle'||departure==='checked')}/>}
           {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>{d.status==='en_route'?'К отметке прибытия':d.status==='arrived'?'К началу работ':'К действиям по работе'}</button>}
           <button type="button" className="btn ghost small" onClick={()=>{setPtab('chat');setChatOpen(true);}}>Связаться по заявке</button>
         </div>}
-      {d.status==='no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} retried={retriedSearch} onDone={()=>{setRetriedSearch(true);void o.reload();}}/>}
+      {d.status==='no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} retried={retriedSearch} control={searchRetry}/>}
       {mode==='client' && d.you==='client' && !isConsult && d.roadConnectivityAvailable===true &&
         <RoadConnectivityEntry accountId={userId} orderId={id} sharingAvailable={d.roadConnectivitySharingAvailable===true}/>}
       {mode==='performer' && isPerformer && !isConsult && d.roadConnectivitySharingAvailable===true &&
@@ -533,7 +575,7 @@ function ClientCard({ d }: { d: any }) {
         {d.description && <><dt>Что случилось</dt><dd>{d.description}</dd></>}
         {d.site && <><dt>Условия</dt><dd><SitePills site={d.site} /></dd></>}
       </dl>
-      {d.service !== 'consult' && <DestinationCard point={{ lat: d.lat, lng: d.lng, address: d.address }} />}
+      {d.service !== 'consult' && <DestinationCard key={d.id} point={{ lat: d.lat, lng: d.lng, address: d.address }} />}
     </div>
   );
 }
@@ -625,9 +667,6 @@ function Money({ d }: { d: any }) {
 /** Offer professional reference only during a real master's arrived/working order.
  * The API is the authoritative source of role access and available documents. */
 function MasterTechbaseShortcut() {
-  const catalog = useLoad<{audiences:string[];documents:{id:string}[]}>(() =>
-    get('/api/techbase?audience=master'), []);
-  if (!catalog.data?.audiences?.includes('master') || !catalog.data.documents?.length) return null;
   return <a className="master-techbase-shortcut" href="#/techbase/master"
     aria-label="ТехБаза мастера — схемы, диагностика и инструкции"
     title="Открыть профессиональную ТехБазу">
@@ -651,8 +690,6 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   const setExtra = (i: number, v: Partial<{ name: string; amount: number | null }>) => setExtras(extras.map((x, j) => (j === i ? { ...x, ...v } : x)));
   const [result, setResult] = useState<string>(d.result ?? 'solved');
   const [note, setNote] = useState(d.resultNote ?? '');
-  const [dropReason, setDropReason] = useState('');
-  const [showDrop, setShowDrop] = useState(false);
   const step = (action: string, text: string) => run(() => post(`/api/orders/${d.id}/step`, { action }), text).then((r) => r && onDone());
   // Never offer master-only links to tow drivers, clients, or before actual arrival.
   const techbaseEligible = d.you === 'performer' && me?.roles?.includes('master') &&
@@ -682,6 +719,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
         {techbaseEligible && <MasterTechbaseShortcut />}
       </div>}
       {d.status === 'working' && techbaseEligible && <div className="master-working-techbase"><MasterTechbaseShortcut /></div>}
+      {techbaseEligible && <OrderTechBaseContext key={d.id} orderId={d.id}/>}
 
       {['working', 'awaiting_confirmation'].includes(d.status) && (
         <div className="card">
@@ -718,15 +756,7 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
 
       {d.status==='awaiting_confirmation' && !d.unilateralClosure && <EmergencyClose d={d} onDone={onDone} />}
       {['arrived', 'working', 'awaiting_confirmation'].includes(d.status) && <ClientRefuses d={d} onDone={onDone} />}
-      {['accepted', 'en_route'].includes(d.status) && (showDrop ? (
-        <div className="card">
-          <b>Не сможете приехать?</b>
-          <span className="note">Заявка уйдёт другим исполнителям. Частые отказы снижают рейтинг.</span>
-          <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
-        </div>
-      ) : <button className="btn bad" onClick={() => setShowDrop(true)}>Не смогу приехать</button>)}
+      {['accepted', 'en_route'].includes(d.status) && <OrderDropControl orderId={d.id} unavailable={busy}/>}
     </div>
   );
 }
@@ -1234,8 +1264,6 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
   const [hints, setHints] = useState<string[]>(d.consultHint?.hints ?? []);
   const [conf, setConf] = useState<string>(d.consultHint?.confidence ?? 'likely');
   const [note, setNote] = useState(d.consultHint?.note ?? '');
-  const [showDrop, setShowDrop] = useState(false);
-  const [dropReason, setDropReason] = useState('');
   if (['completed', 'cancelled'].includes(d.status)) return d.consultHint ? <ConsultHintCard from={{ hint: d.consultHint }} title="Ваша подсказка" /> : null;
   const toggle = (h: string) => setHints(hints.includes(h) ? hints.filter((x) => x !== h) : hints.length >= 3 ? hints : [...hints, h]);
   return (
@@ -1260,14 +1288,7 @@ function ConsultFinish({ d, onDone }: { d: any; onDone: () => void }) {
           {d.status === 'awaiting_confirmation' ? 'Исправить подсказку' : 'Завершить консультацию'}</button>
         {!hints.length && <span className="note">Нужна хотя бы одна галочка — без неё консультацию не закрыть. Ошибка в подсказке не штрафуется.</span>}
       </div>
-      {d.status === 'accepted' && (showDrop ? (
-        <div className="card">
-          <b>Не можете проконсультировать?</b>
-          <input className="field" placeholder="Причина" value={dropReason} onChange={(e) => setDropReason(e.target.value)} />
-          <button className="btn bad" disabled={busy || dropReason.length < 2} onClick={() =>
-            run(() => post(`/api/orders/${d.id}/drop`, { reason: dropReason }), 'Заявка передана другим').then((r) => r && (location.hash = '#/work'))}>Отказаться</button>
-        </div>
-      ) : <button className="btn bad" onClick={() => setShowDrop(true)}>Не могу проконсультировать</button>)}
+      {d.status === 'accepted' && <OrderDropControl orderId={d.id} consult unavailable={busy}/>}
     </div>
   );
 }
@@ -1282,8 +1303,71 @@ function ConsultHintCard({ from, title }: { from: any; title?: string }) {
   );
 }
 
-function Retry({ id, reason, retried, onDone }: { id: string; reason?: string; retried:boolean; onDone: () => void }) {
-  const { busy, run } = useAction();
+function useSearchRetry(id: string, events: unknown, onDone: (confirmed: boolean)=>void) {
+  const session=getSessionEpoch();
+  const identityKey=JSON.stringify([id,session]);
+  const [mode,setMode]=useState<'ready'|'sending'|'checking'|'uncertain'>('ready');
+  const [notice,setNotice]=useState('');
+  const pending=useRef(false);
+  const started=useRef<number|null>(null);
+  const identity=useRef(identityKey);
+  identity.current=identityKey;
+  useEffect(()=>{
+    pending.current=false;started.current=null;setMode('ready');setNotice('');
+  },[identityKey]);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const current=()=>mounted.current&&identity.current===identityKey&&session===getSessionEpoch();
+  const path='/api/orders/'+encodeURIComponent(id);
+  async function check() {
+    try {
+      const fresh=await get(path);
+      if(!current())return;
+      const result=retryReadback(fresh,id,started.current);
+      if(result==='retried'){
+        setMode('ready');setNotice('');onDone(true);
+      }else if(result==='changed'){
+        // A different order stage is real, but does not prove that our POST ran.
+        setMode('ready');setNotice('');onDone(false);
+      }else{
+        setMode('uncertain');setNotice('Повторный поиск пока не подтверждён. Проверьте статус этой же заявки: новый поиск не запустится.');
+      }
+    }catch{
+      if(current()){setMode('uncertain');setNotice('Не удалось проверить статус. Когда связь восстановится, проверьте его ещё раз.');}
+    }
+  }
+  async function act() {
+    if(pending.current||!current())return;
+    if(!navigator.onLine){setNotice('Нет связи. Подключитесь к интернету и попробуйте снова.');return;}
+    pending.current=true;
+    setNotice('');
+    const checking=mode==='uncertain';
+    setMode(checking?'checking':'sending');
+    try{
+      if(checking){await check();return;}
+      started.current=retryEventCount(events);
+      try{
+        const result=await post(path+'/retry');
+        if(!current())return;
+        const outcome=retryReadback(result,id,started.current);
+        if(outcome==='uncertain'){setMode('checking');await check();return;}
+        setMode('ready');onDone(outcome==='retried');
+      }catch(error){
+        if(!current())return;
+        if(error instanceof ApiError&&[400,401,403,404,422].includes(error.status)){
+          setMode('ready');setNotice(error.message);return;
+        }
+        setMode('checking');
+        await check();
+      }
+    }finally{if(current())pending.current=false;}
+  }
+  return {mode,notice,act};
+}
+function Retry({ id, reason, retried, control }: {
+  id: string; reason?: string; retried: boolean; control: ReturnType<typeof useSearchRetry>;
+}) {
+  const {mode,notice,act}=control;
   const messages: Record<string, [string, string]> = {
     not_connected: [
       'По этому направлению пока нет партнёров',
@@ -1314,13 +1398,17 @@ function Retry({ id, reason, retried, onDone }: { id: string; reason?: string; r
         <h2>{heading}</h2>
         {retried&&<p role="status">Проверили ещё раз: {heading.toLowerCase()}. Можно выбрать другой вариант помощи.</p>}
         <p>{description}</p>
+        {notice&&<p role="status">{notice}</p>}
         <div className="traksos-no-performer-actions">
-          <button type="button" className="btn" disabled={busy}
-            onClick={() => run(() => post(`/api/orders/${id}/retry`),null).then((r) => r && onDone())}>
-            Искать ещё раз
+          {reason==='not_connected'&&mode==='ready'&&
+            <a className="btn" href={`#/support/new?order=${encodeURIComponent(id)}`}>Поддержка по этой заявке</a>}
+          <button type="button" className={reason==='not_connected'&&mode==='ready'?'btn ghost':'btn'}
+            disabled={mode==='sending'||mode==='checking'} onClick={()=>void act()}>
+            {mode==='uncertain'?'Проверить статус':mode==='checking'?'Проверяем статус…':mode==='sending'?'Повторяем поиск…':'Искать ещё раз'}
           </button>
           <a className="btn ghost" href="#/sos">Другая помощь</a>
-          <a className="btn ghost" href={`#/support/new?order=${id}`}>Поддержка</a>
+          {(reason!=='not_connected'||mode!=='ready')&&
+            <a className="btn ghost" href={`#/support/new?order=${encodeURIComponent(id)}`}>Поддержка по этой заявке</a>}
         </div>
       </div>
       <div className="traksos-no-performer-art" aria-hidden="true">

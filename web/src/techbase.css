@@ -59,3 +59,53 @@
 .techbase-code-pagination .btn{min-height:44px;max-width:100%;white-space:normal}
 .techbase-code-pagination .btn[aria-disabled=true]{cursor:wait;border-style:dashed}
 .techbase-code-pagination [role=status]{flex-basis:100%;margin:0}
+
+.tech-material{border:1px solid #9a763b65;border-radius:16px;padding:12px;min-width:0}
+.tech-material summary{font-weight:750;cursor:pointer;min-height:44px;align-content:center}
+.tech-material figure{padding:14px;margin:2px 0 12px;border-radius:12px;background:linear-gradient(145deg,#17263b,#0d1523);color:#fff;font-size:14px}
+.tech-material-heading{display:flex;flex-direction:column;gap:4px;color:#ffd98e}
+.tech-material-heading strong{font-size:17px;color:#fff}
+.tech-material ol{display:grid;list-style:none;padding:0;gap:13px;margin:14px 0}
+.tech-material li{display:flex;gap:10px;align-items:center;padding:8px 10px;min-width:0;border:1px solid #f4cd7855;border-radius:8px;position:relative;overflow-wrap:anywhere}
+.tech-material li+li:before{content:'↓';position:absolute;top:-16px;left:15px;color:#ffd98e}
+.tech-material li span{color:#ffd98e;font:600 12px monospace}
+.tech-material figcaption{color:#dbe5f1}
+/* This confirmed functional route is text, not a physical wiring drawing. */
+.tech-material-reference-zoom .tech-figure-zoom-canvas{min-width:0;font-size:clamp(18px,4vw,25px);line-height:1.45}
+.tech-material-reference-zoom .tech-figure-zoom-canvas ol{margin:.25rem 0}
+.tech-material-part{overflow-wrap:anywhere}
+.tech-material-part p{margin:5px 0 9px}
+.tech-material-part [role=status]{display:block;margin-top:3px}
+
+.tech-material-node{flex:0 0 32px;min-width:32px;display:grid;place-items:center}.tech-material-notes details{border-top:1px solid #9a763b55;padding:2px 0}.tech-material-notes p{margin:0 0 9px;overflow-wrap:anywhere}.tech-material-notes{margin-bottom:14px}
+
+/* These are view switches, not global primary actions. Keep the brand amber scoped to the reader. */
+.app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab {
+  min-height: 44px;
+}
+.app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab[aria-pressed="true"] {
+  background: #62431d;
+  border-color: #ffce75;
+  color: #fff3d4;
+  box-shadow: inset 0 -2px 0 #ffce75;
+}
+.app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab:focus-visible {
+  outline: 2px solid #fff3d4;
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .app:not(.guest-app) .techbase-document .tech-material-section-tabs > .tech-material-section-tab[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}
+
+.tech-material-port-list{margin:0}
+.tech-material-port-list>div{
+  display:grid;
+  grid-template-columns:4.5rem minmax(0,1fr);
+  gap:.625rem;
+  padding:.4375rem 0;
+  border-block-end:1px solid rgba(128,128,128,.25);
+}
+.tech-material-port-list dt{font-weight:600}
+.tech-material-port-list dd{margin:0;overflow-wrap:anywhere}

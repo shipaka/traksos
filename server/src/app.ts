@@ -27,7 +27,9 @@ import { SANDBOX_ROLES, issueSandboxTicket, exchangeSandboxTicket, switchSandbox
 import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sandboxCompatibility.ts';
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
-import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
+import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from './domain/techbase.ts';
+import { registerPublicTechBaseRoutes } from './http/publicTechBaseRoutes.ts';
+import { registerTechBaseDtcDiscussionRoutes } from './http/techBaseDtcDiscussionRoutes.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { registerMiniRepairReviewRoutes } from './http/miniRepairReviewRoutes.ts';
 import { registerMiniRepairDownloadRoutes } from './http/miniRepairDownloadRoutes.ts';
@@ -267,9 +269,20 @@ export function createApp(d: Deps) {
       throw bad('audience', 'Неизвестный раздел ТехБазы');
     if (requested && !allowed.includes(requested as 'driver' | 'master'))
       throw forbidden();
-    return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined) };
+    return { audiences: allowed, documents: techBaseDirectoryForRoles(c.user.roles, requested ?? undefined) };
   });
-  registerTechBaseDtcRoutes(r,d.db);
+  r.get('/api/techbase/materials/:id/:version', true, (c: AuthedCtx) => {
+    const audience=parse(z.enum(['driver','master']),c.query.get('audience'));
+    if(!techBaseAudience(c.user.roles).includes(audience))throw forbidden();
+    const id=parse(z.string().regex(/^[a-z0-9][a-z0-9-]{0,95}$/),c.params.id);
+    const version=parse(z.string().regex(/^r[1-9][0-9]{0,5}$/),c.params.version);
+    const material=techBaseIllustratedVersionForRoles(c.user.roles,audience,id,version);
+    if(!material)throw notFound('Материал этой версии недоступен');
+    return material;
+  });
+  registerPublicTechBaseRoutes(r);
+  const dtcDiscussionFixture=process.env.NODE_ENV==='test'&&process.env.TRAKSOS_DTC_DISCUSSION_FIXTURE==='1'&&d.db.driver==='pg';
+  registerTechBaseDtcRoutes(r,d.db,dtcDiscussionFixture);
   registerMiniRepairReviewRoutes(r);
   registerMiniRepairDownloadRoutes(r,process.env,()=>config.sandboxInstance);
   const staff = ['admin', 'moderator'];
@@ -652,6 +665,8 @@ export function createApp(d: Deps) {
     }), c.body);
     return trakbot.reply(c.user, body.message, body.vehicle, body.allowAiProcessing);
   });
+  // Phase-one routes are only reachable in an explicitly enabled test environment.
+  if(dtcDiscussionFixture)registerTechBaseDtcDiscussionRoutes(r,d.db);
   // Repair experience is private to verified specialists until an admin approves it.
   r.get('/api/tech/repair-cases', true, (c: AuthedCtx) =>
     technicalCases.approved(c.user, c.query.get('q') ?? ''));
@@ -1639,9 +1654,11 @@ export function createApp(d: Deps) {
     const view=await orders.view(c.user,c.params.id);
     const partsRole = view.you === 'client' ? 'payer' : view.you === 'performer' ? 'master' : null;
     const partsRecommendationsAvailable = orderPartsRecommendations !== null && partsRole !== null && await orderPartsRecommendations.available(c.user,c.params.id,partsRole);
+    const partsRecommendationsArchiveAvailable = orderPartsRecommendations !== null && partsRole !== null &&
+      view.status === 'completed' && await orderPartsRecommendations.archiveAvailable(c.user,c.params.id);
     // Route availability only, not authorization. Each operation still checks live scope.
     return {...view,
-      ...(orderPartsRecommendations ? {partsRecommendationsAvailable} : {}),
+      ...(orderPartsRecommendations ? {partsRecommendationsAvailable,partsRecommendationsArchiveAvailable} : {}),
       roadConnectivityAvailable:roadConnectivityRegistered&&view.you==='client',
       roadConnectivitySharingAvailable:roadConnectivitySharingRegistered&&(view.you==='client'||view.you==='performer')};
   });
