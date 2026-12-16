@@ -450,3 +450,29 @@ class NativePilotOffline(unittest.TestCase):
             self.assertFalse((Path(temp)/"offline-network-probe.json").exists())
             reveal.assert_not_called()
             self.assertEqual(adb.call_args.args[-1],"disable")
+
+
+class NativeFaultAction(unittest.TestCase):
+    def tree(self,clickable="true",tag=pilot.READER_PORT_TAG,enabled="true"):
+        return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="{tag}" bounds="[20,200][1000,2200]">'
+            f'<node package="{pilot.PACKAGE}" class="android.widget.Button" enabled="{enabled}" clickable="{clickable}" bounds="[48,1305][960,1450]">'
+            f'<node package="{pilot.PACKAGE}" class="android.widget.TextView" enabled="true" bounds="[318,1347][762,1407]" text="Загрузить из ТехБазы"/>'
+            '</node></node></hierarchy>')
+
+    def test_exact_cta_rejects_live_label_on_disabled_or_foreign_button(self):
+        for tree in (self.tree(clickable="false"),self.tree(enabled="false"),self.tree(tag="other")):
+            self.assertIsNone(pilot.live_fault_action(tree))
+        self.assertEqual(pilot.live_fault_action(self.tree()),(504,1377))
+
+    def test_waits_until_two_stable_enabled_hierarchies_before_one_tap(self):
+        off=self.tree(clickable="false")
+        on=self.tree()
+        with patch.object(pilot,"reveal_reader"), patch.object(pilot,"hierarchy",side_effect=[(off,b""),(on,b""),ET.ParseError(),(on,b""),(on,b"")]),              patch.object(pilot.time,"sleep"), patch.object(pilot,"adb") as adb:
+            pilot.tap_live_fault_action()
+        adb.assert_called_once_with("shell","input","tap","504","1377")
+
+    def test_never_taps_when_android_keeps_the_action_offline(self):
+        with patch.object(pilot,"reveal_reader"), patch.object(pilot,"hierarchy",return_value=(self.tree(clickable="false"),b"")),              patch.object(pilot.time,"sleep"), patch.object(pilot,"adb") as adb:
+            with self.assertRaisesRegex(RuntimeError,"no material request"):
+                pilot.tap_live_fault_action(attempts=3)
+        adb.assert_not_called()

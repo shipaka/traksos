@@ -470,6 +470,44 @@ def locate(value, check=False, reader_only=False, top_first=False, editable=Fals
 def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
+def live_fault_action(tree):
+    """The label remains enabled in UIAutomator when its Compose button is disabled."""
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")==READER_PORT_TAG and n.get("class")=="android.widget.ScrollView" and bounds(n)]
+    if len(ports)!=1:
+        return None
+    port=ports[0];left,top,right,bottom=bounds(port)
+    candidates=[]
+    for n in port.iter("node"):
+        if (n.get("package")!=PACKAGE or n.get("class")!="android.widget.Button" or n.get("enabled")!="true"
+                or n.get("clickable")!="true" or not bounds(n)):
+            continue
+        x1,y1,x2,y2=bounds(n)
+        if not(left<=x1<x2<=right and top+8<=y1<y2<=bottom-8):
+            continue
+        matches=sum(child.get("package")==PACKAGE and child.get("text")=="Загрузить из ТехБазы" and
+                    point(child) is not None for child in n.iter("node"))
+        if matches==1:
+            candidates.append(point(n))
+    return candidates[0] if len(candidates)==1 else None
+
+def tap_live_fault_action(attempts=15):
+    reveal_reader("Загрузить из ТехБазы")
+    previous=None
+    for attempt in range(attempts):
+        try:
+            tree,_=hierarchy()
+            target=live_fault_action(tree)
+        except (subprocess.SubprocessError,ET.ParseError):
+            target=None
+        if target and target==previous:
+            adb("shell","input","tap",*map(str,target))
+            return
+        previous=target
+        if attempt+1<attempts:
+            time.sleep(.8)
+    raise RuntimeError("The Android reader did not expose a stable enabled server lookup; no material request was attempted")
+
 def orientation_target(tree, tag):
     """Tap only the enabled tagged button within the native reader viewport."""
     if not owns_reader(tree):
@@ -647,10 +685,10 @@ def main():
         field("Actros MP4","Модель из ТехБазы",evidence)
         field("A16","ЭБУ, например A16",evidence)
         field("40F0E3","Точный код",evidence)
-        tap("Загрузить из ТехБазы")
+        tap_live_fault_action()
         save_loaded(evidence,"master-fault-exact",DOOR_VECTOR)
         field("A99","ЭБУ, например A16",evidence)
-        tap("Загрузить из ТехБазы")
+        tap_live_fault_action()
         wait_for("Для выбранного запроса подробная карточка недоступна")
         save(evidence,"master-fault-wrong-ecu","Для выбранного запроса подробная карточка недоступна",forbidden=("Иллюстрация из ТехБазы",))
         tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
