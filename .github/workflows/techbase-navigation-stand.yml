@@ -32,6 +32,10 @@ on:
       - 'e2e/techbase-volvo-fh4-doors-20261216.mjs'
       - 'e2e/techbase-volvo-fh4-ne-nf-20261216.mjs'
       - 'e2e/techbase-volvo-fh4-ka-la-na-nb-20261216.mjs'
+      - 'e2e/techbase-iveco-euro6-orientation-20261216.mjs'
+      - 'server/src/domain/techbaseIvecoEurocargoBody.ts'
+      - 'server/src/domain/techbaseIvecoStralisBody.ts'
+      - 'web/src/screens/techbaseIvecoBodyOrientation20261216.tsx'
       - 'server/src/domain/techbaseVolvoFh4CabTiltBodyBuilder.ts'
       - 'web/src/screens/volvoFh4CabTiltBodyBuilderSketch.tsx'
       - 'e2e/techbase-volvo-fh4-io-ip-20261216.mjs'
@@ -120,6 +124,7 @@ jobs:
           node --import tsx e2e/techbase-volvo-fh4-doors-20261216.mjs
           node --import tsx e2e/techbase-volvo-fh4-ne-nf-20261216.mjs
           node --import tsx e2e/techbase-volvo-fh4-ka-la-na-nb-20261216.mjs
+          node --import tsx e2e/techbase-iveco-euro6-orientation-20261216.mjs
           node --import tsx e2e/techbase-volvo-fh4-io-ip-20261216.mjs
           node --import tsx e2e/techbase-volvo-fh4-comfort-20261216.mjs
           node --import tsx e2e/techbase-maz-5440s-lamps-20261216.mjs
