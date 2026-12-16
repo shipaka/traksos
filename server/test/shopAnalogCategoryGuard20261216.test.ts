@@ -29,6 +29,14 @@ test('verified cross-category analogs never reach the customer, including legacy
   const result=await alternatives(socket.id);
   assert.deepEqual(result.items.map((p:any)=>p.id),[other.id]);
   assert.equal(result.compatibilityConfirmed,false);
+  // Ordinary retail updates must not discard technical review.
+  ok(await t.api('PUT','/api/admin/shop/products/'+other.id,{price:99000,stock:4},admin.token));
+  assert.deepEqual((await alternatives(socket.id)).items.map((p:any)=>p.id),[other.id]);
+  // Identity changes require a fresh review even within the same category.
+  ok(await t.api('PUT','/api/admin/shop/products/'+other.id,{article:'NEW-ART-1'},admin.token));
+  assert.equal((await alternatives(socket.id)).items.length,0);
+  ok(await link(socket.id,other.id,true));
+  assert.equal((await alternatives(socket.id)).items.length,1);
   // A later catalog correction cannot make a cross-category pair public.
   await t.db.query("update shop_products set category='plug' where id=$1",[other.id]);
   assert.equal((await alternatives(socket.id)).items.length,0);
