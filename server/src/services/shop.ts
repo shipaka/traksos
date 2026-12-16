@@ -111,6 +111,8 @@ export class ShopService {
     // audit or metadata write must never leave half-saved stock/pricing.
     return this.db.tx(async(q)=>{
     let row: any;
+    const previous=id?await q.one<any>(`select ${this.cols} from shop_products where id=$1 for update`,[id]):null;
+    if(id&&!previous)throw notFound('Товар не найден');
     if (!id) {
       if (!p.name?.trim() || p.price == null) throw bad('need_name', 'Укажите название и цену');
       row = await q.one(
@@ -143,6 +145,11 @@ export class ShopService {
            search_terms=case when $6::boolean then $7 else search_terms end, updated_at=now() where id=$1`,
         [row.id, has('brand'), p.brand?.trim() || null, has('article'), p.article?.trim() || null, has('searchTerms'), p.searchTerms?.trim() || null]);
       row = await q.one(`select ${this.cols} from shop_products where id=$1`, [row.id]);
+    }
+    // A changed identity or fitment-relevant description invalidates the
+    // old technical review, not just its visibility. Price/stock edits do not.
+    if(previous&&['category','is_kit','brand','article','name','spec','description'].some(k=>previous[k]!==row[k])){
+      await q.query('update shop_product_analogs set verified=false where (product_id=$1 or analog_id=$1) and verified=true',[row.id]);
     }
     await q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)', [actor.id, id ? 'shop.product_update' : 'shop.product_create', row.id, { name: row.name, price: row.price, stock: row.stock }]);
     return view(row);
