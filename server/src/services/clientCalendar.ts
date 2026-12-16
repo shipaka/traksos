@@ -48,7 +48,8 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
              when b.status='closed' then 'completed'
              when b.status in ('cancelled','declined') then b.status
              else 'pending' end as confirmation,
-        null::uuid as order_id, null::text as order_status
+        null::uuid as order_id, null::text as order_status,
+        null::timestamptz as work_starts_at, null::timestamptz as work_ends_at
       from service_bookings b cross join actor a
       where b.when_day between $2::date and $3::date
         and b.status in ('new','clarify','expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready','invoiced','disputed','closed','cancelled','declined')
@@ -58,15 +59,16 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
       union all
       select 'roadside' as kind, r.id, o.number, r.status, o.service,
         o.vehicle_id, o.brand, o.model,
-        to_char(greatest((r.starts_at at time zone 'Europe/Moscow')::date,$2::date), 'YYYY-MM-DD') as day,
+        to_char(greatest((coalesce(s.work_starts_at,r.starts_at) at time zone 'Europe/Moscow')::date,$2::date), 'YYYY-MM-DD') as day,
         null::text as requested_time, null::text as confirmed_time,
-        r.starts_at, r.ends_at, null::timestamptz as cancelled_at,
+        coalesce(s.work_starts_at,r.starts_at) as starts_at, coalesce(s.work_ends_at,r.ends_at) as ends_at, null::timestamptz as cancelled_at,
         case when r.status='confirmed' then 'confirmed' when r.status in ('cancelled','completed') then r.status else 'pending' end,
-        o.id as order_id, o.status as order_status
+        o.id as order_id, o.status as order_status, s.work_starts_at, s.work_ends_at
       from performer_time_reservations r join orders o on o.id=r.order_id and o.client_id=r.client_id
+      left join planned_order_schedules s on s.order_id=o.id and s.reservation_id=r.id
       cross join actor a
-      where r.starts_at < (($3::date + 1)::timestamp at time zone 'Europe/Moscow')
-        and r.ends_at > ($2::date::timestamp at time zone 'Europe/Moscow')
+      where coalesce(s.work_starts_at,r.starts_at) < (($3::date + 1)::timestamp at time zone 'Europe/Moscow')
+        and coalesce(s.work_ends_at,r.ends_at) > ($2::date::timestamp at time zone 'Europe/Moscow')
         and (o.client_id=a.id or (o.created_by=a.id and 'driver'=any(a.roles) and a.owner_id=o.client_id
           and exists (select 1 from users owner where owner.id=a.owner_id and owner.status='active' and owner.deleted_at is null)
           and exists (select 1 from vehicles v where v.owner_id=a.owner_id and v.driver_id=a.id and v.id=o.vehicle_id)))
@@ -76,9 +78,8 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
     order by day, coalesce(confirmed_time, requested_time, ''), starts_at nulls first, kind, id
     limit 501`, [user.id, from, to]);
   const maintenanceDates = await fleetMaintenanceCalendar(db, user.id, from!, to!);
-  // Keep the existing roadside wire contract identical for both participants.
-  const projected=items.slice(0,500).map(({cancelled_at,...item})=>
-    item.kind==='service'?{...item,cancelled_at}:item);
+  const projected=items.slice(0,500).map(({cancelled_at,work_starts_at,work_ends_at,...item})=>
+    item.kind==='service'?{...item,cancelled_at}:work_starts_at&&work_ends_at?{...item,work_starts_at,work_ends_at}:item);
   return { timezone: 'Europe/Moscow', from, to, items: projected, truncated: items.length > 500, maintenanceDates };
 }
 
@@ -98,9 +99,10 @@ export async function performerCalendar(db:Db,user:AuthUser,from:string|null,to:
       r.starts_at,r.ends_at,
       case when r.status='confirmed' then 'confirmed'
         when r.status in ('cancelled','completed') then r.status else 'pending' end as confirmation,
-      o.id as order_id,o.status as order_status
+      o.id as order_id,o.status as order_status,s.work_starts_at,s.work_ends_at
     from performer_time_reservations r
     join orders o on o.id=r.order_id and o.client_id=r.client_id
+    left join planned_order_schedules s on s.order_id=o.id and s.reservation_id=r.id
     join users u on u.id=r.performer_id and u.status='active' and u.deleted_at is null
     join performer_profiles p on p.user_id=u.id and p.kind in ('master','tow')
     where r.performer_id=$1
@@ -113,5 +115,7 @@ export async function performerCalendar(db:Db,user:AuthUser,from:string|null,to:
       )))
       and (r.status in ('cancelled','completed') or o.status not in ('cancelled','completed','no_performer'))
     order by r.starts_at,r.id limit 501`,[user.id,from,to]);
-  return {timezone:'Europe/Moscow',from,to,items:items.slice(0,500),truncated:items.length>500};
+  const projected=items.slice(0,500).map(({work_starts_at,work_ends_at,...item})=>
+    work_starts_at&&work_ends_at?{...item,work_starts_at,work_ends_at}:item);
+  return {timezone:'Europe/Moscow',from,to,items:projected,truncated:items.length>500};
 }

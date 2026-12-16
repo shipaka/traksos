@@ -116,6 +116,7 @@ function periodic(label: string, interval: number, fn: () => Promise<unknown>, i
 periodic('[tick]', 2_000, () => app.orders.tick());
 periodic('[auction]', 2_000, () => app.auction.tick());
 periodic('[order-sla]', 60_000, () => app.orderSla.tick(), true);
+if(app.plannedSandboxStart)periodic('[planned-sandbox-start]',5_000,app.plannedSandboxStart.tick,true);
 if(incidentDeadlinePilot)
   periodic('[incident-deadline-pilot]',30_000,incidentDeadlinePilot.tick,true);
 periodic('[no-performer-alerts]', 30_000, () => app.auction.flushPendingNoPerformerAlerts(), true);
