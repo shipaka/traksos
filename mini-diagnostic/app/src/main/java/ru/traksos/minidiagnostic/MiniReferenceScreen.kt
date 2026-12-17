@@ -1,5 +1,6 @@
 package ru.traksos.minidiagnostic
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -28,12 +29,12 @@ internal fun Modifier.miniDialogSafeArea():Modifier =
     ).imePadding().padding(bottom=8.dp)
 
 @Composable
-internal fun MiniReferenceScreen(title:String,onBack:()->Unit,contentModifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit){
+internal fun MiniReferenceScreen(title:String,onBack:()->Unit,contentModifier:Modifier=Modifier,scrollState:ScrollState?=null,content:@Composable ColumnScope.()->Unit){
     Dialog(onDismissRequest=onBack,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
             Column(Modifier.fillMaxSize().miniDialogSafeArea()){
                 MiniDialogHeader(title,onBack)
-                val scroll=key(title){rememberScrollState()}
+                val scroll=scrollState?:key(title){rememberScrollState()}
                 Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(scroll).then(contentModifier).padding(16.dp),
                     verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
             }

@@ -27,6 +27,14 @@ class MiniTechBaseDtcCatalogTest {
         assertEquals(mapOf("spn" to "0","fmi" to "0"),MiniDtcQuery(value="0",fmi="0").fields())
         assertEquals(mapOf("spn" to "524286"),q.copy(fmi="",filterVehicle=false).fields())
     }
+    @Test fun reselectingActiveFormatPreservesExactInputAndVehicleScope(){
+        val q=MiniDtcQuery(value="524286",fmi="17",filterVehicle=true,make="Volvo",model="FH4",year="2020")
+        assertSame(q,q.selectFormat(bySpn=true))
+        val exact=q.selectFormat(bySpn=false)
+        assertEquals(q.copy(bySpn=false,value="",fmi=""),exact)
+        assertSame(exact,exact.selectFormat(bySpn=false))
+        assertEquals(q.copy(value="",fmi=""),exact.selectFormat(bySpn=true))
+    }
     @Test fun explicitVehicleFilterDoesNotSendPartialOrOldFields(){
         val q=MiniDtcQuery(value="84",filterVehicle=true,kind="trailer",make="Schmitz",model="S",year="2023")
         assertEquals(mapOf("spn" to "84","kind" to "trailer","make" to "Schmitz","model" to "S","year" to "2023"),q.fields())
