@@ -1,5 +1,6 @@
 // Offline-friendly reference catalog for heavy trucks and trailers.
 // Records have no sale price. Bulk imports are never published automatically.
+import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -284,7 +285,13 @@ export class ShopCatalogService {
       params.push(category);
       filters.push(`category=$${params.length}`);
     }
-    const terms = query.trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 8);
+    const {terms,requiredCategory,nameTerms,anyNameTerms,blockedNameTerms,categories,requiresClarification}=shopSearchPlan(query);
+    if(requiresClarification)return { enabled:true, items:[], total:0, page:0, limit:24 };
+    if(categories){params.push(categories);filters.push(`category=any($${params.length}::text[])`);}
+    for(const word of nameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))>0`);}
+    if(anyNameTerms){params.push(anyNameTerms);filters.push(`exists (select 1 from unnest($${params.length}::text[]) as stem where position(stem in lower(name))>0)`);}
+    if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
+    for(const word of blockedNameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))=0`);}
     for (const term of terms) {
       params.push(term);
       const p = '$' + params.length;

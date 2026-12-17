@@ -1,3 +1,4 @@
+import { shopSearchPlan } from '../../server/src/domain/shopSearchTerms.ts';
 // Approved reference-only part names and articles, stored separately in IndexedDB.
 // Never cache private history, VIN, stock, supplier credentials or prices.
 import { get } from './api.ts';
@@ -145,9 +146,10 @@ export async function syncOfflineReferences(): Promise<SyncSummary> {
 }
 
 export async function searchOfflineReferences(query: string, category = 'all', limit = 24): Promise<OfflinePart[]> {
+  const {terms,requiredCategory,nameTerms,anyNameTerms,blockedNameTerms,categories,requiresClarification}=shopSearchPlan(query);
+  if(requiresClarification)return [];
   let db: IDBDatabase;
   try { db = await open(); } catch { return []; }
-  const terms = query.trim().toLocaleLowerCase('ru-RU').split(/\s+/).filter(Boolean);
   try {
     return await new Promise((resolve, reject) => {
       const found: OfflinePart[] = [];
@@ -159,8 +161,12 @@ export async function searchOfflineReferences(query: string, category = 'all', l
         const part = cursor.value as OfflinePart;
         const searchable = [part.name, part.article, part.brand, part.aliases]
           .filter(Boolean).join(' ').toLocaleLowerCase('ru-RU');
-        if ((category === 'all' || part.category === category) &&
-            terms.every((term) => searchable.includes(term))) found.push(part);
+        if ((category === 'all' || part.category === category) && (!requiredCategory || part.category === requiredCategory) &&
+            (!categories || categories.includes(part.category)) &&
+            (!nameTerms || nameTerms.every(word=>part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
+            (!anyNameTerms || anyNameTerms.some(word=>part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
+            (!blockedNameTerms || blockedNameTerms.every(word=>!part.name.toLocaleLowerCase('ru-RU').includes(word))) &&
+            terms.every((term) => searchable.includes(term.toLocaleLowerCase('ru-RU')))) found.push(part);
         cursor.continue();
       };
       req.onerror = () => reject(req.error);

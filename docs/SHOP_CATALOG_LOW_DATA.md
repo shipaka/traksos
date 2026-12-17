@@ -10,6 +10,8 @@
 ## Customer experience
 
 - Three navigation routes: part name/article/brand, visible categories, and (later, after license) VIN + assembly-level fitment.
+- Vocabulary and model context are independent: “перекидка” searches cable records, not sockets or assumed analogues. The same bounded vocabulary is used by storefront, reviewed references and downloaded search indexes. No price, availability or VIN fitment is inferred by a synonym.
+- A vehicle chosen through the garage supplies make, model and year to the helper. The VIN itself is not sent to chat or as a catalogue URL parameter. VIN-to-fitment lookup remains a separate server-side step requiring verified, licensed vehicle/part data.'"
 - Every purchase may optionally link to a vehicle registered in the customer's Garage; only its owner or assigned driver may link it.
 - Order line snapshots retain the part name/brand/article and the paid price; old orders remain readable even if the product is later hidden.
 - From history, repeat the purchased line or open **verified** catalog cross-references.
@@ -82,3 +84,23 @@ TEST-WABCO;DEMO-002;Тестовый датчик ABS;trailer_ebs;датчик �
 - The supplier SKU mapping and actual Autokontinent sync still require documented API access, terms and credentials. Never expose them in the mobile bundle.
 - Add safe offline search indexes for million-row catalogs instead of scanning IDB cursors; current IDB cursor scan bounds memory but is intended for modest initial catalogs.
 - Test older Android APK compatibility, poor mobile connections, migrations on existing databases, photo placeholders and every click before release.
+
+### Разговорные названия деталей
+
+Словарь не подтверждает применимость, наличие или замену. В первоначальную
+группу входят «перекидка», «энергач», «лягушка» (стоп-сигнал или задний ход),
+«трещотка» (тормозной рычаг или инструмент) и «пневмоподушка» (кабина
+или подвеска). Без уточнения неоднозначный запрос не выводит товары.
+В магазине тип можно выбрать прямо под поиском, ТракБот задаёт короткий вопрос.
+Известные уточнения (например, сторона) остаются условиями поиска; имя и
+категория кандидата должны соответствовать детали, а не только её синониму.
+
+Во второй группе «помпа» уточняет охлаждение или ручную подкачку топлива;
+«сапун» уточняет двигатель, коробку или мост/редуктор; «осушитель» не
+смешивает пневматический узел в сборе, отдельный картридж и кондиционер.
+Без указания системы и исполнения неоднозначные запросы не ведут к товарам.
+
+Кандидаты на отдельную проверку, не включённые как равнозначные: «ленивец» (подъёмная или пассивная ось, не всегда ведущая), «седло» (узел
+или детали ремонта), «гусянка» и «кочерга» (не привязываем без контекста).
+Проверять живые названия отдельно от применимости и не превращать словарь
+в связи «аналог/замена».
