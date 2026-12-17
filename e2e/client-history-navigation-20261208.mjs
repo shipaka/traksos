@@ -183,6 +183,23 @@ try{
           const row=document.querySelector('a[href="#/order/'+id+'"]');
           return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
         },{id:targetId,top:reloadTop});
+        // Change a visible row's position without resizing the monitored boxes.
+        await target.evaluate(a=>{
+          const before=a.getBoundingClientRect().top;
+          const main=a.closest('main'),height=main.offsetHeight;
+          a.style.transform='translateY(36px)';
+          if(Math.abs(a.getBoundingClientRect().top-before)<30||main.offsetHeight!==height)
+            throw Error('Fixture did not move the row without resizing the archive');
+        });
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        await target.evaluate(a=>a.style.removeProperty('transform'));
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
         // Move deliberately, then reflow again. The hold must not fight it.
         await page.mouse.move(Math.floor(width*0.65),400);
         await page.mouse.wheel(0,150);
@@ -269,16 +286,33 @@ try{
               scrollHeight:document.documentElement.scrollHeight,
               saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href==='#/order/'+id}:null};
           },targetId);
+          // Capture what the app actually persisted on the outgoing page, not
+          // only the debounced value seen before reload. Test data only.
+          await target.evaluate(row=>{
+            const capture=()=>{
+              try{
+                const token=history.state?.traksosArchiveEntry20261211;
+                const value=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];
+                sessionStorage.setItem('testArchiveF5Geometry',JSON.stringify({top:row.getBoundingClientRect().top,y:scrollY,
+                  saved:value?{top:value.top,y:value.y,anchorIsTarget:value.href===row.getAttribute('href')}:null}));
+              }catch{}
+            };
+            window.addEventListener('beforeunload',capture,{once:true});
+          });
           await page.reload({waitUntil:'domcontentloaded'});
           await active(routes[0]);
           await retryClaims.waitFor();
+          const atUnload=await page.evaluate(()=>{
+            const value=sessionStorage.getItem('testArchiveF5Geometry');sessionStorage.removeItem('testArchiveF5Geometry');
+            return value?JSON.parse(value):null;
+          });
           try{
             await page.waitForFunction(({id,top})=>{
               const a=document.querySelector('a[href="#/order/'+id+'"]');
               return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
             },{id:targetId,top:whileRetryTop});
           }catch(error){
-            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,afterF5:await archiveGeometry()}));
+            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,atUnload,afterF5:await archiveGeometry()}));
             throw error;
           }
           console.log('PASS CAL-01 reload during claims retry',role,width);
