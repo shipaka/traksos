@@ -80,7 +80,7 @@ export function TechFigureZoom({children,kind='diagram',preserveTextLayout=false
      <div aria-hidden={active||undefined} style={active?{visibility:'hidden'}:undefined}>{children}</div>
    ):!active&&children}
    <button ref={launch} type="button" className="btn ghost small" aria-haspopup="dialog" onClick={()=>setActive(true)}>{guide?'Увеличить памятку':'Увеличить схему'}</button>
-   {active&&<dialog ref={dialog} className="tech-figure-zoom-dialog" aria-labelledby={title} aria-describedby={hint}
+   {active&&<dialog ref={dialog} className="tech-figure-zoom-dialog" data-tech-zoom-kind={kind} aria-labelledby={title} aria-describedby={hint}
      onClose={event=>{
        const closed=event.currentTarget;
        setActive(false);

@@ -11,6 +11,12 @@
 .tech-figure-zoom-canvas{box-sizing:border-box;min-width:640px;padding:.5rem}
 .tech-figure-zoom-canvas svg{width:100%;height:auto;max-width:none!important}
 
+/* Wide screens already fit most of the SVG inline. Give the diagram
+   viewer a readable enlargement without stretching text-only guides. */
+@media (min-width:64rem) and (hover:hover) and (pointer:fine){
+ .tech-figure-zoom-dialog[data-tech-zoom-kind="diagram"] .tech-figure-zoom-canvas{width:128%}
+}
+
 /* In landscape the viewer, not page chrome, should use the spare height. */
 @media (min-height:260px) and (max-height:430px){
  .tech-figure-zoom-dialog[open]{display:flex;flex-direction:column;height:calc(100% - 1rem);height:calc(100dvh - 1rem);padding:.5rem}
