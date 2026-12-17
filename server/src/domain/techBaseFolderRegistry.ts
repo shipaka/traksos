@@ -44,9 +44,9 @@ const systems:readonly System[]=[
  {id:'transmission',label:'Трансмиссия',catalogLabels:['Трансмиссия','КПП','Коробка передач','PowerShift','PowerShift 3'],blocks:[
   block('tcm','Управление КПП и TCM',['actros-tcm-*','actros-y900-*','actros-963-tcm-*'],controls),block('gearbox','Коробка передач и привод',['maz-fastgear-*']),block('clutch','Сцепление'),block('retarder','Ретардер и интардер',['actros-963-control-dtc-rcm'])]},
  {id:'brakes',label:'Тормоза',catalogLabels:['Тормоза','Тормозная система','Пневматические тормоза','Электронная тормозная система','ABS/EBS'],blocks:[
-  block('abs-ebs','ABS и EBS',['actros963-ebs-components-ecu','actros963-ebs-components-request','actros963-ebs-components-wear','actros963-ebs-components-valves','maz-5440-s-abs','maz-5440-s-brake-view-abs','maz-5440-s-brake-view-asr'],controls),block('air','Подготовка воздуха',['actros-963-haldex-a18']),block('parking','Стояночный тормоз',['actros963-ebs-components-parking']),block('trailer','Тормоза прицепа и интерфейс',['actros963-ebs-components-trailer','maz-5440-s-brake-view-trailer'])]},
+  block('abs-ebs','ABS и EBS',['actros963-ebs-components-ecu','actros963-ebs-components-request','actros963-ebs-components-wear','actros963-ebs-components-valves','maz-5440-s-abs','maz-5440-s-brake-view-abs','maz-5440-s-brake-view-asr'],[...controls,l('abs-indicators','Индикация АБС'),l('asr-indicators','Индикация ПБС')]),block('air','Подготовка воздуха',['actros-963-haldex-a18']),block('parking','Стояночный тормоз',['actros963-ebs-components-parking']),block('trailer','Тормоза прицепа и интерфейс',['actros963-ebs-components-trailer','maz-5440-s-brake-view-trailer'])]},
  {id:'suspension',label:'Подвеска и рулевое',catalogLabels:['Подвеска','Пневмоподвеска','Рулевое управление'],blocks:[
-  block('level','Управление уровнем и ECAS',['maz-5440-air-*','actros-clcs-*','actros-963-control-dtc-clcs'],controls),block('steering','Рулевое управление',['actros-963-asa-*']),block('axles','Оси и датчики')]},
+  block('level','Управление уровнем и ECAS',['maz-5440-air-*','actros-clcs-*','actros-963-control-dtc-clcs'],[...controls,l('remote','Пульт управления'),l('indicators','Индикация')]),block('steering','Рулевое управление',['actros-963-asa-*']),block('axles','Оси и датчики')]},
  {id:'electric',label:'Электрика и питание',catalogLabels:['Электрика','Электрооборудование','Электропитание','Наружное освещение','АКБ и выключатель питания','Питание кабины','Предохранители кабины и освещения'],blocks:[
   block('battery','АКБ и выключатель питания',['maz-5440-s-battery-tray','maz-5440-s-battery-wall','maz-5440-s-battery-dash','maz-5440-s-battery-signal','maz-5440-s-battery-timeline'],[l('battery','Батареи'),l('switch','Выключатели')]),
   block('fuses','Предохранители и реле',['actros-gm','actros-963-fuses-*','actros-relay-*','maz-5440-s-lower-carrier','maz-5440-s-electronic-carrier'],[l('small','Малый блок'),l('main','Большой блок')]),
@@ -57,7 +57,7 @@ const systems:readonly System[]=[
  {id:'exhaust',label:'Доочистка выхлопа',catalogLabels:['Доочистка выхлопа','Доочистка выхлопных газов','SCR / AdBlue'],blocks:[
   block('scr','SCR и AdBlue',['om471-m5z-adblue','om471-m5z-eatu'],controls),block('dpf','DPF и регенерация'),block('nox','Датчики NOx и температуры')]},
  {id:'body',label:'Кабина и кузов',catalogLabels:['Кабина','Кузов','Климат','Отопление и вентиляция','Климатическая установка'],blocks:[
-  block('climate','Отопление и климат',['volvo-fh4-climate-*','maz-5440-s-hvac-*','actros-climate-*','actros-water-heater-*','actros-ith-dtc','actros-iac-dtc','actros-body-dtc-hvac']),block('cab','Двери, стеклоочистители и кабина',['volvo-fh4-door-*','volvo-fh4-wiper-*','volvo-fh4-comfort-*','volvo-fh4-ka','maz-5440-s-cabvis-*','actros-door-dtc-*','actros-963-cab-doors-*','actros-cab-visibility-*'],[l('door-a16','A16 · дверь водителя'),l('door-a17','A17 · дверь пассажира')]),block('body-builder','Подключение надстройки',['volvo-fh4-na','volvo-fh4-nb','ford-fmax-zone-*'])]},
+  block('climate','Отопление и климат',['volvo-fh4-climate-*','maz-5440-s-hvac-*','actros-climate-*','actros-water-heater-*','actros-ith-dtc','actros-iac-dtc','actros-body-dtc-hvac'],[l('display','Сообщения дисплея'),l('heater-control','Управление подогревателем')]),block('cab','Двери, стеклоочистители и кабина',['volvo-fh4-door-*','volvo-fh4-wiper-*','volvo-fh4-comfort-*','volvo-fh4-ka','maz-5440-s-cabvis-*','actros-door-dtc-*','actros-963-cab-doors-*','actros-cab-visibility-*'],[l('door-a16','A16 · дверь водителя'),l('door-a17','A17 · дверь пассажира')]),block('body-builder','Подключение надстройки',['volvo-fh4-na','volvo-fh4-nb','ford-fmax-zone-*'])]},
  {id:'chassis',label:'Шасси и сцепка',catalogLabels:['Шасси','Сцепка','Седельно-сцепное устройство'],blocks:[
   block('frame','Рама и навесные узлы',['maz-c5-chassis','maz-c9-chassis','maz-5440-s-front-service-*']),block('fifth-wheel','Седло и сцепка',['maz-5440-s-fifthwheel-*']),block('aux','Вспомогательные агрегаты')]},
  {id:'maintenance',label:'Обслуживание и эксплуатация',catalogLabels:['Эксплуатация','Обслуживание','ТО'],blocks:[block('general','Общие процедуры'),block('inspection','Проверки и интервалы')]},
@@ -108,7 +108,11 @@ export function placeTechFolderEntry(doc:Entry){
     'maz-5440-s-battery-tray':'battery','maz-5440-s-battery-wall':'switch',
     'maz-5440-s-cab-power-cab':'sockets','maz-5440-s-cab-power-frame':'sockets',
     'maz-5440-s-cab-power-dash':'sockets','maz-5440-s-cab-power-converter':'sockets',
-    'maz-5440-s-cab-power-roof':'roof','maz-5440-s-cab-power-radio':'radio','maz-5440-s-cab-power-center':'center'};
+    'maz-5440-s-cab-power-roof':'roof','maz-5440-s-cab-power-radio':'radio','maz-5440-s-cab-power-center':'center',
+    'maz-5440-air-cab':'remote','maz-5440-air-pendant':'remote','maz-5440-air-dash':'indicators',
+    'maz-5440-s-brake-view-abs':'abs-indicators','maz-5440-s-brake-view-asr':'asr-indicators',
+    'maz-5440-s-hvac-display':'display','maz-5440-s-hvac-timer':'heater-control',
+    'maz-5440v9-yamz651-edc7-sensors':'sensors','maz-5440v9-yamz651-edc7-actuators':'actuators'};
   const knownSubtype=blockId?.startsWith('actros-door-dtc-a16-')?'door-a16':
     blockId?.startsWith('actros-door-dtc-a17-')?'door-a17':blockId?subtypes[blockId]:undefined;
   const subtype=block.id==='fuses'&&doc.catalogDesignation?doc.catalogDesignation.block:
