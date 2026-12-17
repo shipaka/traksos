@@ -26,7 +26,7 @@ export function FordFlineFuseSketch({kind,label}:{kind:FordFlineFuseSketchKey;la
  const title=useId(),desc=useId();
  return <svg role="img" aria-labelledby={title} aria-describedby={desc} data-fline-board={small?'small':'large'}
    viewBox="0 0 570 386" width="100%" style={{display:'block',maxWidth:'720px',height:'auto',marginInline:'auto',borderRadius:12}}>
-   <title id={title}>{small?'Малый блок F-LINE':'Большой блок F-LINE'} — {label}</title>
+   <title id={title}>{`${small?'Малый блок F-LINE':'Большой блок F-LINE'} — ${label}`}</title>
    <desc id={desc}>Условный вид сверху. Янтарным отмечены только нужные позиции. Сверьте ориентацию с крышкой. Это не схема проводки.</desc>
    <rect width="570" height="386" rx="12" fill="#101b29"/>
    <g fontFamily="system-ui,sans-serif" fill="#eaf3fa">

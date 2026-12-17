@@ -58,7 +58,7 @@ export async function storeFleetReminderBatch(db:Db,ownerId:string,limit=100) {
   let stored=0;
   for(const c of candidates.slice(0,limit)){
     const inserted=await db.tx(async q=>{
-      const vehicle=await q.one('select id from vehicles where id=$1 and owner_id=$2 for update',[c.vehicleId,ownerId]);
+      const vehicle=await q.one<{id:string;plate:string|null;brand:string|null;model:string|null}>('select id,plate,brand,model from vehicles where id=$1 and owner_id=$2 for update',[c.vehicleId,ownerId]);
       if(!vehicle)return false;
       const actor=await q.one(`select id from users where id=$1 and ${activeOwner} for share`,[ownerId]);
       if(!actor)return false;
@@ -74,8 +74,9 @@ export async function storeFleetReminderBatch(db:Db,ownerId:string,limit=100) {
         values($1,$2) on conflict do nothing returning revision_id`,[c.revisionId,c.leadDays]);
       if(!marker)return false;
       const title=c.kind==='maintenance'?'Срок ТО':'Срок техосмотра';
-      const body=c.leadDays===0?'Сегодня наступает указанный вами срок: '+c.dueOn+'.'
-        :'Указанный вами срок '+c.dueOn+' (осталось дней: '+c.leadDays+').';
+      const label=[vehicle.brand,vehicle.model,vehicle.plate].filter(Boolean).join(' ');
+      const body=(label?'Транспорт: '+label+'. ':'')+(c.leadDays===0?'Сегодня наступает указанный вами срок: '+c.dueOn+'.'
+        :'Указанный вами срок '+c.dueOn+' (осталось дней: '+c.leadDays+').');
       await q.query('insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
         [ownerId,'fleet_maintenance_due',title,body,{vehicleId:c.vehicleId,revisionId:c.revisionId,kind:c.kind,dueOn:c.dueOn,leadDays:c.leadDays}]);
       return true;
@@ -83,4 +84,43 @@ export async function storeFleetReminderBatch(db:Db,ownerId:string,limit=100) {
     if(inserted)stored++;
   }
   return {examined:Math.min(candidates.length,limit),stored,truncated:candidates.length>limit};
+}
+
+/** Bounded, non-overlapping periodic pass through explicitly opted-in owners.
+ * Keyset rotation gives other fleets a turn even when one has many due dates.
+ * The per-revision transaction remains the durable cross-process dedup fence.
+ * No push, no automatic booking and no replay of missed calendar days.
+ */
+export function createFleetMaintenanceReminderTick(db:Db,ownerLimit=20,perOwnerLimit=10) {
+  if(!Number.isInteger(ownerLimit)||ownerLimit<1||ownerLimit>100||
+     !Number.isInteger(perOwnerLimit)||perOwnerLimit<1||perOwnerLimit>100)
+    throw new RangeError('Invalid fleet reminder tick limits');
+  let cursor:string|null=null;
+  let running=false;
+  return async()=>{
+    if(running)return {owners:0,stored:0,failed:0,skipped:true};
+    running=true;
+    try{
+      const owners=await db.query<{owner_id:string}>(`
+        select p.owner_id from fleet_maintenance_reminder_preferences p
+        join users u on u.id=p.owner_id and u.status='active' and u.deleted_at is null
+          and u.delete_requested_at is null and u.admin_preview_until is null and u.owner_id is null
+          and 'client'=any(u.roles) and not ('driver'=any(u.roles))
+        where cardinality(p.lead_days)>0 and ($1::uuid is null or p.owner_id>$1::uuid)
+        order by p.owner_id limit $2`,[cursor,ownerLimit]);
+      let stored=0,failed=0;
+      for(const row of owners){
+        cursor=row.owner_id;
+        try{
+          stored+=(await storeFleetReminderBatch(db,row.owner_id,perOwnerLimit)).stored;
+        }catch{
+          failed++;
+          // Do not log account IDs or the content of private reminders.
+          console.error('[fleet-maintenance-reminders] owner batch failed');
+        }
+      }
+      if(owners.length<ownerLimit)cursor=null;
+      return {owners:owners.length,stored,failed,skipped:false};
+    }finally{running=false;}
+  };
 }
