@@ -660,7 +660,8 @@ def catalog_editor(tree, tag):
     return n if left<=x1<x2<=right and top<=y1<y2<=bottom else None
 
 def catalog_digits(tag, raw):
-    if not re.fullmatch(r"[0-9]{1,6}",raw):
+    fixture_overflow=tag=="traksos_mini_dtc_query" and raw=="5242860"
+    if not re.fullmatch(r"[0-9]{1,6}",raw) and not fixture_overflow:
         raise RuntimeError("Only fixture digits belong in this diagnostic input")
     tree,_=wait_for(DTC_SCREEN)
     node=catalog_editor(tree,tag)
@@ -718,6 +719,16 @@ def catalog_master(evidence, door_title):
         wait_for("ТехБаза · "+title if title!="Справочники" else title)
     back()
     open_catalog_dtc()
+    catalog_digits("traksos_mini_dtc_query","5242860")
+    catalog_digits("traksos_mini_dtc_fmi","170")
+    save(evidence,"catalog-dtc-overflow",DTC_SCREEN,"SPN: от 0 до 524287, до 6 цифр.","FMI: от 0 до 31, до 2 цифр.",
+         forbidden=("524286:17 · J1939 · TESTPAIR",))
+    tree,_=hierarchy()
+    submit=[n for n in tree.iter("node") if n.get("package")==PACKAGE and n.get("resource-id")=="traksos_mini_dtc_submit"]
+    if len(submit)!=1 or submit[0].get("enabled")!="false":
+        raise RuntimeError("The exact diagnostic search button must be disabled after overflow")
+    tap("Точный код")
+    tap("SPN/FMI")
     catalog_digits("traksos_mini_dtc_query","524286")
     catalog_digits("traksos_mini_dtc_fmi","17")
     tap("Найти")
