@@ -613,3 +613,15 @@ test('STO booking recovery teaches readback before another application',()=>{
       assert.equal(chooseScenarioOption(item,stage,index).finished,false);
   }
 });
+
+test('support reply course distinguishes a retry from a new message and checks history after reload',()=>{
+  for(const role of ['owner','driver','master','courier','moderator','admin'] as const){
+    const item=scenariosForRole(role,'').find(v=>v.id==='support-reply-same-attempt');
+    assert.ok(item,role);
+    const copy=JSON.stringify(item);
+    assert.match(copy,/повторить тот же текст/i);
+    assert.match(copy,/перечитать своё обращение/i);
+    assert.match(copy,/после перезагрузки или смены аккаунта/i);
+    assert.equal(item.link,'/support');
+  }
+});

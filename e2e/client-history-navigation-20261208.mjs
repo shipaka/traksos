@@ -212,6 +212,20 @@ try{
           'claims fixture must start at the settled archive anchor: '+JSON.stringify({role,width,preparedTop,reloadTop}));
         // When only the independent claims panel is retrying, the existing
         // orders are still readable and an immediate reload must save their anchor.
+        async function currentArchiveGeometry(){
+          return page.evaluate(id=>{
+            const row=document.querySelector('a[href="#/order/'+id+'"]');
+            const r=row?.getBoundingClientRect();
+            const token=history.state?.traksosArchiveEntry20261211;
+            let stored;
+            try{stored=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+            return {y:window.scrollY,top:r?.top??null,viewport:innerHeight,height:document.documentElement.scrollHeight,
+              hit:r?row.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)):false,
+              visualTop:visualViewport?.offsetTop??null,restoration:history.scrollRestoration,
+              saved:stored?{top:stored.top,y:stored.y,target:stored.href===row?.getAttribute('href')}:null};
+          },targetId);
+        }
+        const beforeClaimsReload=await currentArchiveGeometry();
         claimsUnavailable=true;
         await page.reload({waitUntil:'domcontentloaded'});
         await active(routes[0]);
@@ -219,10 +233,16 @@ try{
         await retryClaims.waitFor();
         // The error button can appear one frame before the existing archive
         // anchor has replayed. Start the new retry from a restored archive.
-        await page.waitForFunction(({id,top})=>{
-          const row=document.querySelector('a[href="#/order/'+id+'"]');
-          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
-        },{id:targetId,top:reloadTop});
+        try{
+          await page.waitForFunction(({id,top})=>{
+            const row=document.querySelector('a[href="#/order/'+id+'"]');
+            return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+          },{id:targetId,top:reloadTop});
+        }catch(error){
+          console.error('CAL-01 archive before independent claims retry',JSON.stringify({role,width,expectedTop:reloadTop,
+            before:beforeClaimsReload,after:await currentArchiveGeometry().catch(()=>null)}));
+          throw error;
+        }
         holdNextClaimsRead=true;
         try{
           await retryClaims.click();
