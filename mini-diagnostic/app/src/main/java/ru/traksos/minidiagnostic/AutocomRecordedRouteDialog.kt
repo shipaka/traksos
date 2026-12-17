@@ -144,17 +144,21 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;fileMessage="";saved=false;saveMessage="";autoMessage="";autoKeys=emptyList()}},
                 label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
-            var inspected by remember(kind,route,format,input){mutableStateOf<MiniCaptureInspectionResult?>(null)}
-            OutlinedButton(onClick={inspected=MiniCaptureInspection.inspect(kind,route,input)},
-                enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Проверить контейнер и адреса")}
-            inspected?.let{check->
-                Text(if(check.valid)"Контейнер проверен" else "Контейнер не принят")
-                check.details.forEach{Text(it)}
-                if(check.candidates.isNotEmpty()){
-                    Text("Возможные форматы — подтвердите по источнику записи:")
-                    check.candidates.forEach{candidate->
-                        TextButton(enabled=!fileBusy,onClick={format=candidate;source="";result=null;fileMessage="";saved=false;privateSaved=false}){
-                            Text(candidate.title)
+            if(format==AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII){
+                Text("Для TXT нажмите «Разобрать». Проверка CAN/K-line-контейнера к этому формату не применяется.")
+            }else{
+                var inspected by remember(kind,route,format,input){mutableStateOf<MiniCaptureInspectionResult?>(null)}
+                OutlinedButton(onClick={inspected=MiniCaptureInspection.inspect(kind,route,input)},
+                    enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Проверить контейнер и адреса")}
+                inspected?.let{check->
+                    Text(if(check.valid)"Контейнер проверен" else "Контейнер не принят")
+                    check.details.forEach{Text(it)}
+                    if(check.candidates.isNotEmpty()){
+                        Text("Возможные форматы — подтвердите по источнику записи:")
+                        check.candidates.forEach{candidate->
+                            TextButton(enabled=!fileBusy,onClick={format=candidate;source="";result=null;fileMessage="";saved=false;privateSaved=false}){
+                                Text(candidate.title)
+                            }
                         }
                     }
                 }
