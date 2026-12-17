@@ -51,4 +51,30 @@ class TruckIsoTpCaptureTest {
         assertTrue(r.details.any{it.contains("CAN 7E8 · кадров: 1; списков DTC: 0; неполных/иных результатов: 1")})
         assertTrue(r.details.any{it.contains("CAN 7E9 · кадров: 1; списков DTC: 0; неполных/иных результатов: 1")})
     }
+    @Test fun physicalAddressPairsAreEvidenceOnly(){
+        val r=TruckIsoTpCapture.review("0 18DAAA55 02 19 02\n1 18DA55AA 03 59 02 FF","18DA55AA")
+        assertEquals(AutocomRecordedOutcome.DECODED,r.outcome)
+        assertTrue(r.details.any{it.contains("обратный адрес (кандидат): кадров 1")})
+        assertTrue(r.details.any{it.contains("совпадение адресов не доказывает")})
+        val missing=TruckIsoTpCapture.review("0 18DAAA55 02 19 02","18DA55AA")
+        assertEquals(AutocomRecordedOutcome.UNRECOGNIZED,missing.outcome)
+        assertTrue(missing.details.any{it.contains("обратный адрес (кандидат): кадров 1")})
+    }
+    @Test fun reciprocalHintDoesNotMixPriorityOrAddressingMode(){
+        val wrong="0 1CDAAA55 02 19 02\n1 18DBAA55 02 19 02\n2 18DA55AA 03 59 02 FF"
+        val r=TruckIsoTpCapture.review(wrong,"18DA55AA")
+        assertTrue(r.details.any{it.contains("обратный адрес (кандидат): кадров 0")})
+        val priority=TruckIsoTpCapture.review("0 1CDAAA55 02 19 02\n1 1CDA55AA 03 59 02 FF","1CDA55AA")
+        assertTrue(priority.details.any{it.contains("обратный адрес (кандидат): кадров 1")})
+        val other=TruckIsoTpCapture.review("0 1F4055AA 03 59 02 FF","1F4055AA")
+        assertFalse(other.details.any{it.contains("обратный адрес")})
+    }
+    @Test fun javaHelperOnlyMatchesExistingValidPhysicalIds(){
+        assertTrue(CdpCanAddressEvidence.swappedPair(0x18DA55AA,true,0x18DAAA55,true))
+        assertFalse(CdpCanAddressEvidence.swappedPair(0x18DA55AA,false,0x18DAAA55,true))
+        assertFalse(CdpCanAddressEvidence.swappedPair(0x18DA55AA,true,0x1CDAAA55,true))
+        assertFalse(CdpCanAddressEvidence.swappedPair(0x18DA5555,true,0x18DA5555,true))
+        assertFalse(CdpCanAddressEvidence.physicalShape(0x38DA55AA,true))
+        assertFalse(CdpCanAddressEvidence.physicalShape(0x18DB55AA,true))
+    }
 }
