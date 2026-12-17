@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
@@ -17,6 +19,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 
@@ -199,7 +203,7 @@ internal fun MiniTechBaseMaterialDetails(item:MiniSharedTechBaseMaterial){
         // the embedded WebView node from an accessibility dump.
         Text("Иллюстрация из ТехБазы", modifier=Modifier.semantics { heading() },
             style=MaterialTheme.typography.titleMedium)
-        item.svg.forEachIndexed{index,vector->key(item.id,index){SharedServerVector(vector)}}
+        item.svg.forEachIndexed{index,vector->key(item.id,item.version,index){SharedServerVectorPreview(vector)}}
     }
     item.labels.forEach{Text(it,style=MaterialTheme.typography.bodyMedium)}
     Text(item.caption,style=MaterialTheme.typography.bodySmall)
@@ -216,23 +220,78 @@ internal fun MiniTechBaseMaterialDetails(item:MiniSharedTechBaseMaterial){
     }
 }
 
+@Composable
+private fun SharedServerVectorPreview(svg:String){
+    var enlarged by remember(svg){mutableStateOf(false)}
+    var restoreFocus by remember(svg){mutableStateOf(false)}
+    val launcher=remember{FocusRequester()}
+    // The preview stays mounted. Closing the modal neither changes the
+    // current card nor causes an extra read of any protected server content.
+    SharedServerVector(svg,Modifier.fillMaxWidth().height(226.dp))
+    OutlinedButton(
+        onClick={enlarged=true},
+        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).focusRequester(launcher),
+    ){Text("Увеличить схему")}
+    if(enlarged)SharedServerVectorDialog(svg){enlarged=false;restoreFocus=true}
+    LaunchedEffect(restoreFocus){
+        if(restoreFocus){
+            launcher.requestFocus()
+            restoreFocus=false
+        }
+    }
+}
+
+@Composable
+private fun SharedServerVectorDialog(svg:String,onClose:()->Unit){
+    val scales=listOf(100,150,200)
+    var step by remember(svg){mutableIntStateOf(1)}
+    val close=remember{FocusRequester()}
+    Dialog(
+        onDismissRequest=onClose,
+        properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnClickOutside=false),
+    ){
+        Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.surface){
+            Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text("Увеличенная схема",Modifier.semantics{heading()},style=MaterialTheme.typography.titleLarge)
+                OutlinedButton(onClick=onClose,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).focusRequester(close)){
+                    Text("К карточке")
+                }
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+                    OutlinedButton(onClick={step--},enabled=step>0,modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Отдалить")}
+                    Text("${scales[step]} %",style=MaterialTheme.typography.labelLarge)
+                    OutlinedButton(onClick={step++},enabled=step<scales.lastIndex,modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Приблизить")}
+                }
+                Text("Прокрутите схему, чтобы рассмотреть детали.",style=MaterialTheme.typography.bodySmall)
+                SharedServerVector(svg,Modifier.fillMaxWidth().weight(1f),scales[step],isDialog=true)
+            }
+        }
+        LaunchedEffect(Unit){close.requestFocus()}
+    }
+}
+
 @Suppress("SetJavaScriptEnabled")
 @Composable
-private fun SharedServerVector(svg:String){
+private fun SharedServerVector(svg:String,modifier:Modifier,scale:Int=100,isDialog:Boolean=false){
     val context=LocalContext.current
-    val view=remember(context,svg){
+    val view=remember(context,svg,scale,isDialog){
         WebView(context).apply{
             settings.javaScriptEnabled=false
             settings.allowFileAccess=false
             settings.allowContentAccess=false
             settings.blockNetworkLoads=true
             settings.domStorageEnabled=false
-            settings.builtInZoomControls=true
+            settings.useWideViewPort=isDialog
+            settings.loadWithOverviewMode=false
+            settings.setSupportZoom(!isDialog)
+            settings.builtInZoomControls=!isDialog
             settings.displayZoomControls=false
             contentDescription="Векторная схема узла"
-            loadDataWithBaseURL(null,"""<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{margin:0;background:#101d2e}svg{display:block;width:100%;height:auto}</style>$svg""","text/html","UTF-8",null)
+            isHorizontalScrollBarEnabled=true
+            isVerticalScrollBarEnabled=true
+            loadDataWithBaseURL(null,"""<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{margin:0;background:#101d2e}svg{display:block;width:${scale}%;height:auto}</style>$svg""","text/html","UTF-8",null)
         }
     }
     DisposableEffect(view){onDispose{view.stopLoading();view.destroy()}}
-    AndroidView(factory={view},modifier=Modifier.fillMaxWidth().height(226.dp))
+    // AndroidView keeps its original factory result until the composable key changes.
+    key(view){AndroidView(factory={view},modifier=modifier)}
 }

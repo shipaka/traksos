@@ -760,6 +760,30 @@ def wait_default_network(expected, attempts=12):
             time.sleep(.8)
     raise RuntimeError(f"Android test network did not stabilize as {expected}")
 
+ZOOM_OPEN="Увеличить схему"
+ZOOM_TITLE="Увеличенная схема"
+ZOOM_CLOSE="К карточке"
+
+def open_diagram_zoom():
+    reveal_reader(ZOOM_OPEN)
+    tap(ZOOM_OPEN)
+    wait_for(ZOOM_TITLE,ZOOM_CLOSE,"150 %")
+
+def prove_diagram_zoom(evidence,stem,*,system_back):
+    open_diagram_zoom()
+    tap("Приблизить")
+    save(evidence,stem+"-zoom-200",ZOOM_TITLE,ZOOM_CLOSE,"200 %")
+    tap("Отдалить")
+    tap("Отдалить")
+    wait_for("100 %")
+    if system_back:
+        back()
+    else:
+        tap(ZOOM_CLOSE)
+    # The same launcher must still be visible: reopening the material or
+    # returning to the form is not acceptable as a test fallback.
+    save(evidence,stem+"-zoom-return",READER,ZOOM_OPEN,forbidden=(ZOOM_TITLE,ZOOM_CLOSE))
+
 def prove_offline(evidence):
     # The outer guard permits only one disposable emulator. Verify actual loss
     # independently of the radio command and do not persist a connectivity dump.
@@ -774,7 +798,7 @@ def prove_offline(evidence):
         # snap it back to the form. The status follows the exact-code editor.
         reveal_reader(OFFLINE,top_first=True)
         save(evidence,"master-offline",OFFLINE,
-             forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики"))
+             forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики",ZOOM_OPEN,ZOOM_TITLE,ZOOM_CLOSE))
         pos=locate("Загрузить из ТехБазы",reader_only=True,top_first=True)
         tree,_=hierarchy()
         if not any(n.get("package")==PACKAGE and point(n)==pos and n.get("enabled")=="false"
@@ -823,6 +847,9 @@ def main():
             if token=="B505":
                 reveal_reader("Подтверждённые характеристики")
                 save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
+        # A visible protected zoom window must be removed on real loss of
+        # default connectivity, not remain as a stale overlay over the reader.
+        open_diagram_zoom()
         prove_offline(evidence)
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
@@ -848,6 +875,7 @@ def main():
         tap(category)
         tap(volvo_fuse)
         save_loaded(evidence,"master-volvo-fh4-ka-f45",VOLVO_KA_VECTOR)
+        prove_diagram_zoom(evidence,"master-volvo-fh4-ka-f45",system_back=True)
         reveal_reader("Подтверждённые характеристики")
         save(evidence,"master-volvo-fh4-ka-f45-rating","Подтверждённые характеристики","30 А")
         tap("К списку схем")
@@ -867,6 +895,7 @@ def main():
         ford_label="F-MAX · Кабина · Габариты надстройки"
         tap_orientation("traksos_mini_orientation_ford-fmax-electrical-cab-park",ford_label)
         save_loaded(evidence,"master-ford-fmax-cab-park",FORD_FMAX_CAB_VECTOR)
+        prove_diagram_zoom(evidence,"master-ford-fmax-cab-park",system_back=False)
         tap("К списку схем")
         field("F-MAX MCA","Модель из ТехБазы",evidence)
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
@@ -887,8 +916,13 @@ def main():
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         denied=ORIENTATIONS_DENIED
         reveal_reader(denied)
-        save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода"))
+        save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода",ZOOM_OPEN,ZOOM_TITLE))
         requests=json.loads((root/"requests.json").read_text())
+        for ident in ("volvo-fh4-aux-ka-f45","ford-fmax-electrical-cab-park"):
+            for suffix in ("/r1","/r1/illustration"):
+                path="/api/mini/techbase/materials/"+ident+suffix
+                hits=[x for x in requests if x["role"]=="master" and x["route"]==path]
+                assert len(hits)==1 and hits[0]["status"]==200, "Zoom must not repeat a protected material read"
         def has(role,status,suffix):
             return any(x["role"]==role and x["status"]==status and x["route"].endswith(suffix) for x in requests)
         for id in ("a5-tcm","y900-positioner","b505-oil-temperature"):
