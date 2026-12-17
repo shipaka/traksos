@@ -122,18 +122,23 @@ export class AuctionService {
       // The performer lock in enlist precedes this order lock. Recheck
       // the exact wave so a cancelled or retried order gets no late rows.
       const sentAt=this.now();
+      // A slow routing provider can return after the stage has expired.
+      // Do not create a dispatch row that prevents this candidate being
+      // considered during the next wave, even when no call would be sent.
+      if(stage&&sentAt.getTime()>=until.getTime())break;
       const notifyUntil=new Date(Math.min(until.getTime(),sentAt.getTime()+all.dispatch.ringSeconds*1000));
       const ok=await this.orders.enlist(r.user_id,
         `with live_order as (
           select id from orders where id=$1 and status='searching'
             and sos_dispatch_stage=$8 and auction_until=$5
-            and (is_sos or not auto_pick or auction_until >= $9) for update
+            and (is_sos or not auto_pick or auction_until >= $9)
+            and (not $11::boolean or auction_until > $9) for update
         )
         insert into order_dispatch(order_id,performer_id,rank,distance_km,status,ring_until,sent_at,road_eta_minutes,auction_notify_until)
         select id,$2,$3,$4,'bidding',$5,$6,$7,$10 from live_order
         on conflict(order_id,performer_id) ${stage?"do nothing":"do update set status='bidding',ring_until=excluded.ring_until,sent_at=excluded.sent_at,auction_notify_until=excluded.auction_notify_until,priority_notify_pending=false where order_dispatch.status in ('queued','cancelled')"}
         returning id`,
-        [orderId,r.user_id,100+i,r.distanceKm,until,sentAt,r.roadEtaMinutes,stageIndex,sentAt,notifyUntil],true);
+        [orderId,r.user_id,100+i,r.distanceKm,until,sentAt,r.roadEtaMinutes,stageIndex,sentAt,notifyUntil,!!stage],true);
       if(ok)invited.push(r);
     }
     const current=await this.db.tx(async q=>{
