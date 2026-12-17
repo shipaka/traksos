@@ -23,7 +23,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const p=await c.newPage(), writes=[],errors=[],reads=[];p.setDefaultTimeout(8500);
  p.on('pageerror',e=>errors.push(String(e)));
- let fail=true,hold=false,release;
+ let fail=true,hold=false,release,heldReady;
  try{
   await c.addInitScript(()=>{localStorage.setItem('traksos.token','qa-admin-pages');localStorage.setItem('traksos.mode','admin');localStorage.setItem('traksos.cookie','1');});
   await c.routeWebSocket('**/ws?*',()=>{});
@@ -42,7 +42,7 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
       reads.push([id,role,offset]);
       if(id===first&&role==='client'&&offset>0){
         if(fail)return r.fulfill({status:503,json:{error:'Временная недоступность'}});
-        if(hold){await new Promise(r=>{release=r});}
+        if(hold){await new Promise(r=>{release=r;heldReady?.();});}
       }
       const total=id===second?0:role==='performer'?1:52;
       const items=total===0?[]:role==='performer'?[item('EXEC','en_route')]:offset>0?[item('51'),item('52')]:
@@ -85,11 +85,27 @@ try{await Promise.all([[320,568],[390,844],[568,320],[1440,900]].map(async([widt
   await prior.press('Enter');await active.waitFor();
   hold=true;
   const delayed=p.waitForRequest(q=>q.url().includes(first+'/orders?role=client&offset=50'));
-  await next.press('Enter');await delayed;
+  const paused=new Promise(r=>{heldReady=r;});
+  let timer;
+  const waitPaused=Promise.race([paused,new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(new Error('The previous account request was not actually held')),8500);
+  })]);
+  try{await Promise.all([next.press('Enter'),delayed,waitPaused]);}finally{clearTimeout(timer);}
   await switchTo(second);
   await p.getByRole('heading',{name:'Учебный пользователь Б'}).waitFor();
-  if(release){release();release=undefined;}
+  // Switching accounts returns to Profile before the operator re-opens Orders.
+  // An early tab click can race this reset, instead of testing stale results.
+  await tab.and(p.locator('[aria-pressed="false"]')).waitFor();
+  assert.equal(await client.count(),0,'previous account orders are not rendered during the switch');
+  const fetchSecond=role=>p.waitForResponse(r=>{
+    const u=new URL(r.url());
+    return u.pathname===`/api/admin/users/${second}/orders`&&
+      u.searchParams.get('role')===role&&u.searchParams.get('offset')==='0'&&r.status()===200;
+  });
+  const secondReads=[fetchSecond('client'),fetchSecond('performer')];
   await tab.click();
+  release();release=undefined;hold=false;
+  await Promise.all(secondReads);
   await client.getByText('Заявок нет.',{exact:true}).waitFor();
   await executor.getByText('Выездов нет.',{exact:true}).waitFor();
   assert.equal(await client.getByRole('link').count(),0);

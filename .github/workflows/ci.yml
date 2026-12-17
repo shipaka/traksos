@@ -391,6 +391,7 @@ jobs:
           node e2e/privacy-deletion-receipt-20261213.mjs
           node e2e/my-appeal-and-review-recovery-20261213.mjs
           node e2e/mod-case-detail-handoff-20261213.mjs
+          node e2e/admin-user-order-pages-20261213.mjs
           node e2e/vehicle-history-response-isolation-20261213.mjs
           node e2e/sto-night-agreement-client-recovery-20261213.mjs
           node e2e/vehicle-policy-renewal-recovery-20261213.mjs

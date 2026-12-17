@@ -89,7 +89,7 @@ try {
         await query.fill(q);
         await tow.waitFor({state:'visible'});
         check(await tow.count()===1,'Guest query should find one tow section: '+q);
-        check(await tow.getAttribute('href')==='#/login','Guest search must preserve tow sign-in gate');
+        check(await tow.getAttribute('href')==='#/explore/tow','Guest search must preserve the selected tow service');
         check(await query.getAttribute('aria-activedescendant')===await tow.getAttribute('id'),'Exact tow result must remain first');
       }
       await query.fill('эвакуация страхование');
@@ -103,6 +103,67 @@ try {
       await query.press('Escape');
       await options.waitFor({state:'hidden'});
       console.log(width+'px guest shared search matches synonyms and rejects unrelated sections');
+    } finally {await ctx.close();}
+  }
+
+  // Search and the service directory must use the same sign-in gate,
+  // keep the selected service, and never submit a request on the guest's behalf.
+  for(const [width,height,hasTouch] of [[390,844,true],[980,740,true],[1440,900,false]]) {
+    const ctx=await browser.newContext({viewport:{width,height},hasTouch,isMobile:width<500,locale:'ru-RU',serviceWorkers:'block'});
+    try {
+      const page=await ctx.newPage();
+      const writes=[];
+      let signedIn=false;
+      const user={id:'ci-search-tow-customer',name:'Учебный клиент',phone:'+79996669900',roles:['client'],owner_id:null,performer:null};
+      await page.route('**/api/**',route=>{
+        const path=new URL(route.request().url()).pathname;
+        const method=route.request().method();
+        if(!['GET','HEAD'].includes(method)){
+          writes.push([method,path]);
+          if(method==='POST'&&path==='/api/auth/login'){
+            signedIn=true;
+            return route.fulfill({json:{token:'CI-TOW-SEARCH-LOGIN',user}});
+          }
+          if(signedIn&&method==='POST'&&path==='/api/auth/realtime-ticket')
+            return route.fulfill({status:503,json:{error:'CI_NO_SOCKET'}});
+          return route.fulfill({status:400,json:{error:'unexpected_write'}});
+        }
+        if(path==='/api/me')return route.fulfill(signedIn?{json:user}:{status:401,json:{error:'unauthorized'}});
+        return route.continue();
+      });
+      const openTow=async()=>{
+        await page.goto(BASE+'/#/explore/tech',{waitUntil:'domcontentloaded'});
+        await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+        const icon=page.locator('.track-site-search-wrap .track-site-search-icon');
+        await (hasTouch?icon.tap():icon.click());
+        const query=page.getByRole('combobox',{name:'Поиск разделов и услуг'});
+        await query.fill('эвакуатор');
+        const result=page.getByRole('option',{name:/^Эвакуатор/});
+        await result.waitFor();
+        if(hasTouch)await result.tap();
+        else await query.press('Enter');
+        await page.waitForURL(u=>u.hash==='#/explore/tow');
+        const dialog=page.getByRole('dialog',{name:'Вход по номеру телефона'});
+        await dialog.getByText('Вы выбрали: Эвакуация',{exact:true}).waitFor();
+        await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')==='tow');
+        return dialog;
+      };
+      const first=await openTow();
+      await first.getByRole('button',{name:'Закрыть окно'}).click();
+      await first.waitFor({state:'hidden'});
+      await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')===null);
+      check(writes.length===0,'Selecting and cancelling tow must not write anything');
+      const second=await openTow();
+      await second.locator('input[type=tel]').fill('+79996669900');
+      await second.locator('input[type=password]').fill('TestPassword123');
+      await second.getByRole('button',{name:'Войти',exact:true}).click();
+      await page.waitForURL(u=>u.hash==='#/new/tow');
+      check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
+        'Successful sign-in must consume the tow intent');
+      check(writes.filter(([m,p])=>m==='POST'&&p==='/api/auth/login').length===1 &&
+        writes.every(([m,p])=>m==='POST'&&['/api/auth/login','/api/auth/realtime-ticket'].includes(p)),
+        'Signing in must not create a tow request or other write: '+JSON.stringify(writes));
+      console.log(width+'px guest tow search preserves service, cancels cleanly and opens the tow form after sign-in');
     } finally {await ctx.close();}
   }
 
