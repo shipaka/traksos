@@ -8,6 +8,7 @@ test('approved station verification travels through list and details, without in
  const reads:string[]=[];
  const db={query:async(sql:string)=>{
    reads.push(sql);
+   if(sql.includes('unnest(c.closed_days)'))return [{day:'2026-12-14'}];
    if(sql.includes('from service_centers'))return [{
      id:'approved-fixture',name:'Учебный СТО',address:'Учебный адрес',lat:59.8,lng:30.3,
      hours:'08:00–21:00',brands:['DAF'],staff:{air:'own'},conditions:[],accepts:[],verification:'approved',
@@ -23,5 +24,7 @@ test('approved station verification travels through list and details, without in
  const card=await stations.center(owner,'approved-fixture');
  assert.equal(card.verification,'approved');
  assert.deepEqual(card.reviews,[]);
+ assert.deepEqual(card.bookingClosedDays,['2026-12-14']);
+ assert.equal(Object.hasOwn(row,'bookingClosedDays'),false);
  assert(reads.filter(s=>s.includes('from service_centers')).every(sql=>sql.includes("c.verification='approved' and not c.paused")));
 });

@@ -656,8 +656,8 @@ export class ServiceCenters {
     // The form must not infer that a day is available from the absence of a closure.
     const closed = await this.db.query<{ day: string }>(
       `select distinct to_char(d.day, 'YYYY-MM-DD') as day
-         from service_centers sc cross join lateral unnest(sc.closed_days) as d(day)
-        where sc.id=$1 and sc.verification='approved' and not sc.paused
+         from service_centers c cross join lateral unnest(c.closed_days) as d(day)
+        where c.id=$1 and c.verification='approved' and not c.paused
           and d.day between $2::date and $2::date + 30
         order by 1`, [id, msk(this.now())]);
     return { ...c, reviews, bookingClosedDays: closed.map((d) => d.day) };
