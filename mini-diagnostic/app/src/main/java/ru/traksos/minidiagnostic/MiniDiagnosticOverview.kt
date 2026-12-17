@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.json.JSONArray
 import java.text.DateFormat
 import java.util.Date
 
@@ -42,35 +41,19 @@ internal fun MiniDiagnosticAreas(selected:MiniDiagnosticArea,enabled:Boolean,onS
     }
 }
 
-private fun readImportedFaults(context:Context,vehicleKey:String):List<MiniFaultObservation>{
-    if(vehicleKey.isBlank())return emptyList()
-    return run {
-        val raw=context.getSharedPreferences("truck_offline_observations_v1",0).getString("entries","[]").orEmpty()
-        require(raw.length<=400000){"Слишком большой журнал"}
-        val a=JSONArray(raw)
-        (0 until minOf(a.length(),20)).flatMap{i->
-            val row=a.optJSONObject(i)?:return@flatMap emptyList()
-            if(row.optString("vehicleKey")!=vehicleKey)return@flatMap emptyList()
-            val system=TruckSystem.entries.firstOrNull{it.name==row.optString("system")}?:return@flatMap emptyList()
-            val pgn=when(row.optString("protocol")){"DM1"->65226;"DM2"->65227;else->return@flatMap emptyList()}
-            val sa=row.optString("source").removePrefix("SA ").toIntOrNull()?:return@flatMap emptyList()
-            val hex=row.optString("rawHex")
-            if(hex.length !in 12..3570 || hex.length%2!=0 || !hex.matches(Regex("[0-9A-Fa-f]+")))return@flatMap emptyList()
-            val dm=TruckJ1939.decode(pgn,sa,hex.chunked(2).map{it.toInt(16).toByte()}.toByteArray())?:return@flatMap emptyList()
-            MiniFaultTimeline.fromDm(vehicleKey,system,row.optString("scanId"),row.optLong("time",-1),dm)
-        }
-    }
-}
+private fun readImportedSnapshots(context:Context,vehicleKey:String):List<MiniDmSnapshot> =
+    MiniTruckObservationStore(context).read().getOrThrow().mapNotNull{MiniDmObservationHistory.snapshot(it,vehicleKey)}
+        .distinctBy{it.scanId}
 
 private fun date(ms:Long)=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(ms))
 
 @Composable
 internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,report:Boolean=false,system:TruckSystem?=null){
     val context=LocalContext.current
-    var loaded by remember(vehicleKey,revision,system){mutableStateOf<List<MiniFaultSummary>?>(null)}
+    var loaded by remember(vehicleKey,revision,system){mutableStateOf<List<MiniDmSnapshot>?>(null)}
     var failure by remember(vehicleKey,revision,system){mutableStateOf(false)}
     LaunchedEffect(vehicleKey,revision,system){
-        val result=withContext(Dispatchers.IO){runCatching{MiniFaultTimeline.summarize(readImportedFaults(context,vehicleKey),vehicleKey,system)}}
+        val result=withContext(Dispatchers.IO){runCatching{readImportedSnapshots(context,vehicleKey).filter{system==null||it.system==system}}}
         loaded=result.getOrNull();failure=result.isFailure
     }
     var filter by remember(vehicleKey,system){mutableStateOf<TruckSystem?>(null)}
@@ -89,8 +72,13 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
         return
     }
     if(failure){Text("Не удалось прочитать локальный журнал. Состояние неисправностей неизвестно.",color=MaterialTheme.colorScheme.error);return}
-    val faults=loaded
-    if(faults==null){MiniLoadingLine();return}
+    val snapshots=loaded
+    if(snapshots==null){MiniLoadingLine();return}
+    val faults=remember(snapshots,vehicleKey,system){
+        MiniFaultTimeline.summarize(snapshots.flatMap{MiniFaultTimeline.fromDm(it.vehicleKey,it.system,it.scanId,it.atMs,it.dm)},vehicleKey,system)
+    }
+    if(system==null)MiniHistoricalBlockMap(snapshots,maker)
+    MiniBeforeAfterPanel(snapshots,maker)
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text("Сохранённые ручные наблюдения · J1939",fontWeight=FontWeight.Bold)
@@ -103,17 +91,20 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
                     val active=faults.count{it.lastActive}
                     Text(active.toString(),style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold,
                         color=if(active>0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-                    Text("Активных при последнем чтении",style=MaterialTheme.typography.labelMedium)
+                    Text("Активных в последнем наблюдении кода",style=MaterialTheme.typography.labelMedium)
                 }
             }
-            Text("Сводка по доступным записям локального журнала (до 20). Даты — время сохранения наблюдений на телефоне, не время возникновения ошибки в ЭБУ.")
+            Text("Сводка по доступным записям локального журнала (до 200). Даты — время сохранения наблюдений на телефоне, не время возникновения ошибки в ЭБУ.")
         }
     }
-    if(faults.isEmpty()){MiniEmptyState("Записей пока нет","Нет сохранённых наблюдений по этой машине. Это не подтверждает отсутствие неисправностей.");return}
+    if(faults.isEmpty()){
+        MiniEmptyState(if(snapshots.isEmpty())"Записей пока нет" else "Нет расшифрованных кодов в сохранённых ответах",
+            "Отсутствие кодов в журнале не подтверждает исправность всей машины.");return
+    }
     if(report){
         val blocks=faults.groupBy{it.key.system}.entries.sortedBy{MiniOemBlockLabels.display(maker,it.key)}
         val lines=blocks.map{(block,items)->
-            MiniOemBlockLabels.display(maker,block)+": "+items.size+" кодов, "+items.count{it.lastActive}+" активных при последнем чтении"
+            MiniOemBlockLabels.display(maker,block)+": "+items.size+" кодов, "+items.count{it.lastActive}+" активных в последнем наблюдении кода"
         }
         var shareFailed by remember(vehicleKey,revision,system){mutableStateOf(false)}
         Text("По блокам",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
@@ -131,13 +122,13 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
                     }
                     LinearProgressIndicator(progress={active.toFloat()/items.size},modifier=Modifier.fillMaxWidth(),
                         color=MaterialTheme.colorScheme.error,trackColor=MaterialTheme.colorScheme.surfaceVariant)
-                    Text("Доля активных кодов в последнем наблюдении, не оценка исправности блока.",
+                    Text("Доля кодов, отмеченных активными при последнем наблюдении самого кода; не оценка исправности блока.",
                         style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
         Button(onClick={
-            val summary=listOf("TrakSOS · ручные наблюдения J1939","Не результат живой диагностики.", "Сводка по сохранённому журналу (до 20 записей).")+lines
+            val summary=listOf("TrakSOS · ручные наблюдения J1939","Не результат живой диагностики.", "Сводка по сохранённому журналу (до 200 записей).")+lines
             val intent=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,summary.joinToString("\n"))
             shareFailed=runCatching{context.startActivity(Intent.createChooser(intent,"Отправить сводку"))}.isFailure
         },modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Отправить сводку")}
@@ -202,6 +193,78 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     MiniReferencePager(safePage,visible.size,20){page=it}
 
 }
+@Composable
+private fun MiniHistoricalBlockMap(snapshots:List<MiniDmSnapshot>,maker:String?){
+    var expanded by remember{mutableStateOf(false)}
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+            val groups=snapshots.groupBy{it.system}
+            Text("Доступность блоков",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("Исторический ответ: "+groups.size+" систем. Живая связь с блоками не установлена.",style=MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth()){Text(if(expanded)"Свернуть карту" else "Показать карту")}
+            if(expanded)TruckSystem.entries.filter{it!=TruckSystem.UNKNOWN}.forEach{block->
+                val latest=groups[block]?.maxByOrNull{it.atMs}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    Text(MiniOemBlockLabels.display(maker,block),modifier=Modifier.weight(1f),fontWeight=FontWeight.Medium)
+                    Text(if(latest==null)"Не проверен" else "Был ответ · SA "+latest.dm.sourceAddress,
+                        style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                latest?.let{Text(date(it.atMs)+" · "+(if(it.dm.kind==TruckDmKind.ACTIVE)"DM1" else "DM2"),style=MaterialTheme.typography.labelSmall)}
+                HorizontalDivider()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniBeforeAfterPanel(snapshots:List<MiniDmSnapshot>,maker:String?){
+    val eligible=remember(snapshots){snapshots.filter{it.comparable()}.sortedByDescending{it.atMs}}
+    var expanded by remember{mutableStateOf(false)}
+    var beforeId by remember{mutableStateOf<String?>(null)}
+    var afterId by remember{mutableStateOf<String?>(null)}
+    var beforeOpen by remember{mutableStateOf(false)}
+    var afterOpen by remember{mutableStateOf(false)}
+    val before=eligible.firstOrNull{it.scanId==beforeId}
+    val later=eligible.filter{before!=null&&MiniDmObservationHistory.canCompare(before,it)}
+    val after=later.firstOrNull{it.scanId==afterId}
+    val comparison=if(before!=null&&after!=null)MiniDmObservationHistory.compare(before,after) else null
+    fun label(s:MiniDmSnapshot)=date(s.atMs)+" · "+MiniOemBlockLabels.display(maker,s.system)+" · SA "+s.dm.sourceAddress+
+        (if(s.dm.kind==TruckDmKind.ACTIVE)" · DM1" else " · DM2")
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Text("До и после ремонта",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("Сравнение сохранённых полных DM-ответов одного источника. Не подтверждает физическую исправность.",style=MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth()){Text(if(expanded)"Свернуть сравнение" else "Сравнить наблюдения")}
+            if(expanded){
+                val choices=eligible.filter{b->eligible.any{MiniDmObservationHistory.canCompare(b,it)}}
+                if(choices.isEmpty())Text("Нужны два полных сохранённых ответа одной машины, блока, SA и вида DM. Неизвестный старый формат не сравнивается.")
+                else{
+                    Box{
+                        OutlinedButton(onClick={beforeOpen=true},modifier=Modifier.fillMaxWidth()){Text(before?.let(::label)?:"Выбрать запись ДО")}
+                        DropdownMenu(expanded=beforeOpen,onDismissRequest={beforeOpen=false},modifier=Modifier.heightIn(max=320.dp)){
+                            choices.forEach{item->DropdownMenuItem(text={Text(label(item))},onClick={beforeId=item.scanId;afterId=null;beforeOpen=false})}
+                        }
+                    }
+                    Box{
+                        OutlinedButton(onClick={afterOpen=true},enabled=later.isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text(after?.let(::label)?:"Выбрать запись ПОСЛЕ")}
+                        DropdownMenu(expanded=afterOpen,onDismissRequest={afterOpen=false},modifier=Modifier.heightIn(max=320.dp)){
+                            later.forEach{item->DropdownMenuItem(text={Text(label(item))},onClick={afterId=item.scanId;afterOpen=false})}
+                        }
+                    }
+                    comparison?.let{c->
+                        listOf("Новые в ответе" to c.added,"По-прежнему в ответе" to c.remained,"Не обнаружены в ответе ПОСЛЕ" to c.notSeenAfter).forEach{(title,codes)->
+                            Text(title+" · "+codes.size,fontWeight=FontWeight.SemiBold)
+                            if(codes.isEmpty())Text("Нет")
+                            else codes.forEach{code->Text("SPN "+code.spn+" / FMI "+code.fmi)}
+                        }
+                        Text("Отсутствие кода в этом полном ответе не заменяет контрольную диагностику. Отсутствие ответа не сравнивается.",style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun MiniOfflineKnowledgePanel(){
     var maker by remember{mutableStateOf<String?>(null)}
