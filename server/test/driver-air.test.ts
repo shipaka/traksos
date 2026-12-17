@@ -129,3 +129,26 @@ test('public air rejects obvious adverts but permits ordinary route and repair d
   assert.equal(repeat.status,400);
   assert.equal(repeat.body.error,'air_duplicate');
 });
+
+
+test('punctuated polite staff requests never expose details to another participant',async()=>{
+  const sender=await t.login('+79997778108','driver');
+  for(const [body,expected] of [
+    ['Позовите, пожалуйста, модератора. Подробность учебного обращения М-42','модератору'],
+    ['Вызовите, пожалуйста, администратора. Подробность учебного обращения А-42','администратору'],
+  ]){
+    const sent=ok(await t.api('POST','/api/air/messages',{body},sender.token));
+    assert.equal(sent.supportSuggested,true);
+    assert.equal(sent.message.body,'Хочу обратиться к '+expected+' через личную поддержку.');
+    assert.match(sent.botMessage.body,/личн/i);
+    const publicView=ok(await t.api('GET','/api/air/messages',undefined,other.token));
+    assert.equal(publicView.messages.find((m:any)=>m.id===sent.message.id)?.body,sent.message.body);
+    assert.doesNotMatch(JSON.stringify(publicView),/Подробность учебного обращения|М-42|А-42/);
+  }
+  const ordinary='Позовите, пожалуйста, механика на стоянку';
+  const sent=ok(await t.api('POST','/api/air/messages',{body:ordinary},sender.token));
+  assert.equal(sent.supportSuggested,false);
+  assert.equal(sent.message.body,ordinary);
+  const tickets=ok(await t.api('GET','/api/support',undefined,sender.token));
+  assert.equal(tickets.length,0,'explicit staff request must not create a ticket automatically');
+});
