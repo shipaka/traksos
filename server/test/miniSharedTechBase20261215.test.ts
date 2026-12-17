@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Router,type Ctx} from '../src/http/router.ts';
 import {registerMiniSubscriptions} from '../src/services/miniSubscriptions.ts';
-import {techBaseIllustratedVersionForRoles} from '../src/domain/techbase.ts';
+import {makeTechFolderDirectory} from '../src/domain/techBaseFolderRegistry.ts';
+import {techBaseDirectoryForRoles,techBaseIllustratedVersionForRoles} from '../src/domain/techbase.ts';
 import {ACTROS_963_DOOR_DTC} from '../src/domain/techbaseActros963DoorDtc.ts';
 import type {Db} from '../src/db/index.ts';
 
@@ -30,13 +31,29 @@ test('Mini reads the same approved exact TechBase revision with active master en
  const code=first.materialDiagnosticKey!.code;
  const detail='/api/mini/techbase/materials/';
  const fault='/api/mini/techbase/fault';
+ const structure='/api/mini/techbase/structure';
+ const browse=(query=new URLSearchParams(),credential=key)=>read(structure,query,credential) as Promise<ReturnType<typeof makeTechFolderDirectory>&{accountId:string}>;
  const lookup=(params=select('A16',code),credential=key)=>read(fault,params,credential);
  try{
   process.env[flags[0]]='true';process.env[flags[1]]='true';delete process.env[flags[2]];
   await assert.rejects(lookup(),{status:404});
+  await assert.rejects(browse(),{status:404});
   await assert.rejects(read(detail+first.id+'/r1',new URLSearchParams()),{status:404});
   assert.ok(await read(detail+'maz-dch8167-1-can-reference/r1',new URLSearchParams()));
   process.env[flags[2]]='true';
+  const directory=await browse();
+  assert.equal(directory.accountId,account);
+  const same=makeTechFolderDirectory(techBaseDirectoryForRoles(roles,'master'));
+  assert.deepEqual(directory.brands,same.brands);
+  assert.deepEqual(directory.systems,same.systems);
+  assert.deepEqual(directory.channels,same.channels);
+  assert.ok(directory.brands.find(v=>v.id==='scania')?.series.some(v=>v.id==='r420'));
+  assert.deepEqual(directory.placements.map(v=>v.ref),same.placements.map(v=>v.ref));
+  assert.equal(directory.placements.find(v=>v.ref.id===first.id)?.subtype,'door-a16');
+  assert.equal(directory.placements.find(v=>v.ref.id===other.id)?.subtype,'door-a17');
+  assert.doesNotMatch(JSON.stringify(directory),/https?:|placementSketch|sourceRef|sourceUrl|<svg/i);
+  await assert.rejects(browse(new URLSearchParams({audience:'driver'})),{status:400});
+  await assert.rejects(browse(new URLSearchParams(),'broken'),{status:403});
   for(const [card,ecu] of [[first,'a16'],[other,'a17']] as const){
    const exact=techBaseIllustratedVersionForRoles(roles,'master',card.id,'r1');
    assert.ok(exact?.illustratedMaterial.placementSketch);
@@ -54,9 +71,9 @@ test('Mini reads the same approved exact TechBase revision with active master en
   const noEcu=select('A16',code);noEcu.delete('ecu');
   await assert.rejects(lookup(noEcu),{status:400});
   await assert.rejects(lookup(select('A16',code),'broken'),{status:403});
-  roles=['driver'];await assert.rejects(lookup(),{status:403});roles=['master'];
+  roles=['driver'];await assert.rejects(lookup(),{status:403});await assert.rejects(browse(),{status:403});roles=['master'];
   expired=true;await assert.rejects(lookup(),{status:403});expired=false;
-  revoked=true;await assert.rejects(lookup(),{status:403});revoked=false;
+  revoked=true;await assert.rejects(lookup(),{status:403});await assert.rejects(browse(),{status:403});revoked=false;
   enabledUser=false;await assert.rejects(lookup(),{status:403});enabledUser=true;
   process.env[flags[1]]='false';await assert.rejects(lookup(),{status:403});
   assert.equal(r.match('POST',fault),null);

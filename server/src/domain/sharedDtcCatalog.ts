@@ -71,6 +71,7 @@ export function vehicleDtc(records: PublishedDtc[], v: VehicleFilter) {
 export interface DtcSearchScope {
   audience:'driver'|'master';
   code?:string;
+  j1939Spn?:number;
   exactKeys?:readonly DtcKey[];
   vehicle?:VehicleFilter;
 }
@@ -90,6 +91,14 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
     if(!techBaseAudience(roles).includes(scope.audience))return [];
     params.push(scope.audience);filters.push('p.audience=$'+params.length);
     if(scope.code){params.push(scope.code.toUpperCase());filters.push('upper(d.code)=$'+params.length);}
+    if(scope.j1939Spn!==undefined){
+      if(!Number.isInteger(scope.j1939Spn)||scope.j1939Spn<0||scope.j1939Spn>524287)return [];
+      filters.push("d.protocol='J1939'");
+      if(!scope.code){
+        params.push(Array.from({length:32},(_,fmi)=>scope.j1939Spn+':'+fmi));
+        filters.push('d.code=any($'+params.length+'::text[])');
+      }
+    }
     if(scope.exactKeys!==undefined){
       if(!scope.exactKeys.length||scope.exactKeys.length>40)return [];
       const slots=scope.exactKeys.map(({protocol,make,ecu,code})=>{
