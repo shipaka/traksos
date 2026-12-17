@@ -145,6 +145,7 @@ import { Privacy } from './screens/privacy.tsx';
 import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
 import { AdminTestCenter } from './screens/adminTestCenter.tsx';
+import { FeedbackPrompt } from './screens/feedbackPrompt.tsx';
 import { SupportList, SupportNew, SupportThread, Notifications } from './screens/support.tsx';
 import { classifyDiagnosticOrigin, diagnosticOriginQuery, type DiagnosticOrigin } from './screens/supportDiagnosticOrigin.ts';
 import { InsurerCabinet, InsurerChats } from './screens/insurer.tsx';
@@ -710,7 +711,10 @@ function App() {
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
       <PerformerGpsProvider routeSection={a}>
       <ScreenErrorBoundary key={(a==='new' && isCustomer ? standaloneMasterFormFamily(b??'electric',location.hash) : null) ?? route.join('/')}>
-        <Shell mode={effMode} selectedMode={allowedMode} me={me} inbox={inbox} reportOriginRef={reportOriginRef}>{effMode==='client'&&isFirstRoleTourCustomer(me.roles)&&firstRoleTourRequiredHere(firstTourPending,a)?<main><FirstRoleTour /></main>:screen}</Shell>
+        <Shell mode={effMode} selectedMode={allowedMode} me={me} inbox={inbox} reportOriginRef={reportOriginRef}>{effMode==='client'&&isFirstRoleTourCustomer(me.roles)&&firstRoleTourRequiredHere(firstTourPending,a)?<main><FirstRoleTour /></main>:<>
+          {screen}
+          {!isStaff && !b && <FeedbackPrompt key={me.id + ':' + a} page={a} />}
+        </>}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>

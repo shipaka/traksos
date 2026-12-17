@@ -15,6 +15,18 @@ import {readDiagnosticOrigin,diagnosticOriginQuery,type DiagnosticOrigin} from '
 import {keepQueueControlVisible} from './queueControlVisibility20261211.ts';
 import {rememberSupportList,restoredSupportList} from './supportListReturn20261213.ts';
 
+/** Older WebViews may expose getRandomValues but not randomUUID. */
+function newSupportReportKey(): string | null {
+  const crypto = globalThis.crypto;
+  if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID();
+  if (typeof crypto?.getRandomValues !== 'function') return null;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 variant
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+
 /** A completed old-session request may not navigate or broadcast in a new one. */
 function useSupportSessionAlive() {
   const alive = useRef(true);
@@ -35,6 +47,7 @@ function SupportListSession() {
     <Back to="profile" />
     <div className="between support-list-header"><h1>Поддержка</h1><button type="button" className="btn small" onClick={()=>go('support/new')}>Написать</button></div>
     <span className="note">Обращение сохраняется в личном кабинете. Первый ответ специалиста — в течение часа; если ответ задерживается, обращение передаётся администратору.</span>
+    <a className="btn ghost" href="#/support/new?idea=1">Предложить улучшение</a>
     <SupportPagedList staff={false}/>
   </main>;
 }
@@ -50,18 +63,20 @@ export function SupportNew() {
   const validDelivery = deliveryContext && !query.has('order') && mode==='courier' && !!me?.roles.includes('courier') && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(deliveryId??'');
   // Reject malformed or mixed context instead of silently creating an unrelated ticket.
   if((deliveryContext&&!validDelivery)||invalidPickupIssue)return <main><Back to="support"/><h1>Написать в поддержку</h1><p role="alert">Не удалось определить доступную доставку. Откройте её карточку повторно.</p><a href="#/courier/jobs">Мои доставки</a></main>;
+  const idea = !orderId && !deliveryContext && query.toString()==='idea=1';
   const origin=orderId||deliveryContext?null:readDiagnosticOrigin(location.hash);
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (pickupIssue?.id ?? '') + ':' + (origin ?? '')} orderId={orderId} deliveryId={deliveryId} pickupDraft={pickupIssue?.draft} origin={origin} />;
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (deliveryId ?? '') + ':' + (pickupIssue?.id ?? '') + ':' + (origin ?? '') + ':' + idea} idea={idea} orderId={orderId} deliveryId={deliveryId} pickupDraft={pickupIssue?.draft} origin={origin} />;
 }
 
-function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?: string;deliveryId?: string;pickupDraft?:string;origin:DiagnosticOrigin|null }) {
+function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { idea:boolean;orderId?: string;deliveryId?: string;pickupDraft?:string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(async () => {
+    if (idea) return ['Предложение по TrakSOS'];
     const value = await get<unknown>('/api/support/topics');
     if (!Array.isArray(value) || !value.every(t => typeof t === 'string')) throw Error('Некорректный список тем');
     return value as string[];
   }, []);
-  const capability = useLoad(() => orderId||deliveryId ? Promise.resolve({enabled:false}) :
+  const capability = useLoad(() => idea||orderId||deliveryId ? Promise.resolve({enabled:false}) :
     get<{enabled:boolean}>('/api/support/technical-capability'), [orderId,deliveryId]);
   const delivery=useLoad(()=>deliveryId?get<{id:string;orderNumber:number;status?:string}>('/api/courier/jobs/'+encodeURIComponent(deliveryId)):Promise.resolve(null),[deliveryId]);
   const confirmedDelivery=!!deliveryId&&!delivery.error&&delivery.data?.id===deliveryId&&Number.isSafeInteger(delivery.data?.orderNumber)&&Number(delivery.data?.orderNumber)>0;
@@ -75,7 +90,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
-  const [topic, setTopic] = useState(deliveryId?'Проблема с доставкой':origin?'Не работает приложение':'');
+  const [topic, setTopic] = useState(idea?'Предложение по TrakSOS':deliveryId?'Проблема с доставкой':origin?'Не работает приложение':'');
   const [draftText, setText] = useState<string|null>(null);
   const text = draftText ?? (pickupStageConfirmed?pickupDraft ?? '':'');
   const technical = !orderId && !deliveryId && topic==='Не работает приложение';
@@ -83,7 +98,7 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
   return (
     <main>
       {deliveryId?<a className="note" href={'#/courier/jobs/'+encodeURIComponent(deliveryId)}>← Вернуться к доставке</a>:<Back to={orderId ? `order/${orderId}` : 'support'} />}
-      <h1>{orderId ? 'Позвать поддержку' : 'Написать в поддержку'}</h1>
+      <h1>{idea ? 'Предложить улучшение' : orderId ? 'Позвать поддержку' : 'Написать в поддержку'}</h1>
       {deliveryId&&(confirmedDelivery?<p className="note">Обращение по доставке №{delivery.data!.orderNumber}</p>:
         <div className="stack" role={delivery.error||delivery.data?'alert':'status'}>
           <span>{delivery.error||delivery.data?'Не удалось подтвердить доступ к доставке. Отправка недоступна.':'Проверяем доставку…'}</span>
@@ -95,9 +110,10 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
         <button type="button" className="btn ghost small" onClick={() => void topics.reload()}>Повторить загрузку тем</button>
       </div>}
       {!topics.data && !topics.error && <span className="note" role="status">Получаем доступные темы поддержки…</span>}
+      {idea ? <p className="note">Что было неудобно или чего не хватило? Команда рассмотрит предложение. Ответ появится в разделе «Поддержка».</p> :
       <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
-        <button type="button" key={t} className="chip" disabled={busy || uncertain} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
-      <textarea className="field" aria-label="Описание проблемы" disabled={busy || uncertain || !pickupStageConfirmed} maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
+        <button type="button" key={t} className="chip" disabled={busy || uncertain} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>}
+      <textarea className="field" aria-label={idea?'Ваше предложение':'Описание проблемы'} disabled={busy || uncertain || !pickupStageConfirmed} maxLength={2000} placeholder={idea?'Что можно улучшить в TrakSOS?':'Что случилось — коротко'} value={text} onChange={(e) => setText(e.target.value)} />
       {technical && !capabilityKnown && !uncertain && <div className="stack" role="status">
         <span className="note">Проверяем доступность безопасной отправки.</span>
         {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}
@@ -109,21 +125,22 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
         sendingRef.current = true;
         setLocalError('');
         try {
-          const useRetry = technical && (pending.current!==null || capability.data?.enabled===true);
+          const useRetry = idea || technical && (pending.current!==null || capability.data?.enabled===true);
           if(technical&&!useRetry&&capability.data?.enabled!==false)return;
           if(useRetry && !pending.current){
-            if(typeof globalThis.crypto?.randomUUID!=='function'){
+            const reportKey = newSupportReportKey();
+            if(!reportKey){
               setLocalError('Безопасная отправка недоступна в этом браузере.');
               return;
             }
-            pending.current={reportKey:globalThis.crypto.randomUUID(),text:text.trim()};
+            pending.current={reportKey,text:text.trim()};
           }
           const payload=pending.current;
           let rejected = false;
           const r = await run(async () => {
             try {
               return await (useRetry && payload
-                ? post('/api/support/technical-report',payload)
+                ? post(idea ? '/api/support/suggestions' : '/api/support/technical-report',payload)
                 : post('/api/support',{topic,text:text.trim(),...(orderId ? {orderId} : {}),...(deliveryId ? {deliveryId} : {})}));
             } catch (error) {
               // A validation rejection is definitive; a lost acknowledgement is not.
@@ -135,14 +152,14 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin }: { orderId?
           if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
             pending.current=null;
             setUncertain(false);
-            location.replace(`#/support/${r.id}`+(useRetry?diagnosticOriginQuery(origin):''));
+            location.replace(`#/support/${r.id}`+(technical && useRetry?diagnosticOriginQuery(origin):''));
           }else if(useRetry && rejected){
             pending.current=null;
             setUncertain(false);
             setLocalError('Запрос отклонён. Исправьте данные и отправьте снова.');
           }else if(useRetry)setUncertain(true);
         } finally { sendingRef.current = false; }
-      }}>{uncertain?'Повторить отправку':'Отправить'}</button>
+      }}>{uncertain?'Повторить отправку':idea?'Отправить предложение':'Отправить'}</button>
     </main>
   );
 }

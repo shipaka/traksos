@@ -42,6 +42,11 @@ export function policyFor(order:{is_sos?:boolean;service?:string},policy:SosSear
   return policy.stages;
 }
 
+function validPoint(point:GeoPoint|null):point is GeoPoint {
+  return !!point && Number.isFinite(point.lat) && Number.isFinite(point.lng) &&
+    Math.abs(point.lat)<=90 && Math.abs(point.lng)<=180 && !(point.lat===0&&point.lng===0);
+}
+
 /** Fail closed when no exact pickup/performer points or verified road ETA. */
 export async function withinStage(
   stage:SosSearchStage,
@@ -51,12 +56,13 @@ export async function withinStage(
   prepMinutes:number,
   roadEta:VerifiedRoadEta|undefined,
 ):Promise<{travelMinutes:number;totalMinutes:number}|null>{
-  if (!pickup||!performer||!roadEta||distanceKm===null||
-      !Number.isFinite(distanceKm)||distanceKm > stage.radiusKm) return null;
+  if (!validPoint(pickup)||!validPoint(performer)||!roadEta||distanceKm===null||
+      !Number.isFinite(distanceKm)||distanceKm<0||distanceKm > stage.radiusKm||
+      !Number.isFinite(prepMinutes)||prepMinutes<0) return null;
   try {
     const travelMinutes=await roadEta(performer,pickup);
     if (travelMinutes===null||!Number.isFinite(travelMinutes)||travelMinutes<0) return null;
-    const totalMinutes=Math.ceil(travelMinutes)+Math.max(0,Math.ceil(prepMinutes));
+    const totalMinutes=Math.ceil(travelMinutes)+Math.ceil(prepMinutes);
     if (totalMinutes>stage.maxRoadEtaMinutes) return null;
     return {travelMinutes:Math.ceil(travelMinutes),totalMinutes};
   }catch{return null}
