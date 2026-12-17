@@ -80,10 +80,14 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
                     FilterChip(query.bySpn,{change(query.copy(bySpn=true,value="",fmi=""))},{Text("SPN/FMI")})
                     FilterChip(!query.bySpn,{change(query.copy(bySpn=false,value="",fmi=""))},{Text("Точный код")})
                 }
-                OutlinedTextField(query.value,{change(query.copy(value=it.take(if(query.bySpn)6 else 120)))},
+                OutlinedTextField(query.value,{change(query.copy(value=miniDtcRetainInvalidInput(it)))},
                     label={Text(if(query.bySpn)"SPN" else "Код как в диагностике")},singleLine=true,
+                    isError=query.value.isNotEmpty()&&!query.codeInputValid(),
+                    supportingText={if(query.value.isNotEmpty()&&!query.codeInputValid())Text(if(query.bySpn)"SPN: от 0 до 524287, до 6 цифр." else "Код: до 120 символов без управляющих знаков.")},
                     keyboardOptions=KeyboardOptions(keyboardType=if(query.bySpn)KeyboardType.Number else KeyboardType.Text),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_dtc_query"))
-                if(query.bySpn)OutlinedTextField(query.fmi,{change(query.copy(fmi=it.take(2)))},label={Text("FMI · необязательно")},
+                if(query.bySpn)OutlinedTextField(query.fmi,{change(query.copy(fmi=miniDtcRetainInvalidInput(it)))},label={Text("FMI · необязательно")},
+                    isError=!query.fmiInputValid(),
+                    supportingText={if(!query.fmiInputValid())Text("FMI: от 0 до 31, до 2 цифр.")},
                     singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth().testTag("traksos_mini_dtc_fmi"))
                 FilterChip(query.filterVehicle,{change(query.copy(filterVehicle=!query.filterVehicle))},{Text("Уточнить по машине")})
                 if(query.filterVehicle){
@@ -91,12 +95,13 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
                         FilterChip(query.kind=="truck",{change(query.copy(kind="truck"))},{Text("Грузовик")})
                         FilterChip(query.kind=="trailer",{change(query.copy(kind="trailer"))},{Text("Прицеп")})
                     }
-                    OutlinedTextField(query.make,{change(query.copy(make=it.take(120)))},label={Text("Марка")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                    OutlinedTextField(query.model,{change(query.copy(model=it.take(120)))},label={Text("Точная модель")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                    OutlinedTextField(query.year,{change(query.copy(year=it.take(4)))},label={Text("Год · необязательно")},singleLine=true,
+                    OutlinedTextField(query.make,{change(query.copy(make=miniDtcRetainInvalidInput(it)))},label={Text("Марка")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                    OutlinedTextField(query.model,{change(query.copy(model=miniDtcRetainInvalidInput(it)))},label={Text("Точная модель")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                    OutlinedTextField(query.year,{change(query.copy(year=miniDtcRetainInvalidInput(it)))},label={Text("Год · необязательно")},singleLine=true,isError=!query.yearInputValid(),
+                        supportingText={if(!query.yearInputValid())Text("Год: 4 цифры от 1900 до 2100.")},
                         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth())
                 }
-                Button(onClick={search(1)},enabled=query.valid(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Найти")}
+                Button(onClick={search(1)},enabled=query.valid(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_dtc_submit")){Text("Найти")}
                 if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
                 else if(requested!=null&&results==null)LinearProgressIndicator(Modifier.fillMaxWidth())
                 results?.let{found->

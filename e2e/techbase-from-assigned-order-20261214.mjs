@@ -25,11 +25,15 @@ const variants=[
 let b;
 try{
  TECHBASE_CATALOG.push(...variants);
- for(const [suffix,model] of [['exact','QA Series'],['other','Other Series']]){
-   const record={protocol:'OEM',make:'Учебный производитель',ecu:'QA-'+suffix,code:'QA321',
-    title_en:'Fixture',title_ru:suffix==='exact'?'Учебная ошибка нужной машины':'Чужая учебная ошибка',
+ for(const [suffix,model,code,title] of [
+  ['exact','QA Series','QA321','Учебная ошибка нужной машины'],
+  ['other','Other Series','QA321','Чужая учебная ошибка'],
+  ['other','QA Series','110:7','Буквальный OEM-код с двоеточием'],
+ ]){
+   const record={protocol:'OEM',make:'Учебный производитель',ecu:'QA-'+suffix,code,
+    title_en:'Fixture',title_ru:title,
     detail_en:null,detail_ru:'Учебный совет: сначала сверить название блока в отчёте.',source_url:'https://example.invalid/',
-    source_license:'Synthetic fixture',review_state:'approved',applicability:[{id:'qa-fit-'+suffix,vehicle_kind:'truck',
+    source_license:'Synthetic fixture',review_state:'approved',applicability:[{id:'qa-fit-'+suffix+'-'+code,vehicle_kind:'truck',
      vehicle_make:'QA Truck',vehicle_model:model,generation:'',year_from:2011,year_to:2011,component_variant:'QA-'+suffix,
      system_name:'Учебная система',evidence_url:'https://example.invalid/fixture'}]};
    const key=[record.protocol,record.make,record.ecu,record.code],a=record.applicability[0];
@@ -131,14 +135,23 @@ try{
    assert.equal(await pane.getByRole('heading',{name:/QA321/}).count(),0);
    assert.deepEqual(codeQueries[1],{...codeQueries[0],variant:'QA-other'});
    assert.equal(codeQueries.length,2,'no silent fallback to a broader search');
+   // The same characters in the literal input resolve a real approved OEM
+   // row. The explicit two-field query must not display that OEM row.
+   await pane.getByLabel('Код ошибки',{exact:true}).fill('110:7');
+   await submit.press('Enter');
+   await pane.getByRole('heading',{name:/110:7.*Буквальный OEM-код с двоеточием/}).waitFor();
+   assert.deepEqual(codeQueries[2],{...codeQueries[1],code:'110:7'});
+
    await pane.getByLabel('Формат поиска кода').selectOption('spn');
    await pane.getByLabel('SPN',{exact:true}).fill('110');
    assert.equal(await submit.isDisabled(),true);
-   assert.equal(codeQueries.length,2,'a partial pair must not fetch the model catalog');
+   assert.equal(codeQueries.length,3,'a partial pair must not fetch the model catalog');
    await pane.getByLabel('FMI',{exact:true}).fill('7');
    await submit.press('Enter');
    await pane.getByText('Поиск завершён, результатов: 0.',{exact:true}).waitFor();
-   assert.deepEqual(codeQueries[2],{...codeQueries[1],code:'110:7'});
+   assert.equal(await pane.getByRole('heading',{name:/Буквальный OEM-код с двоеточием/}).count(),0);
+   assert.deepEqual(codeQueries[3],{...codeQueries[2],protocol:'J1939'});
+   assert.equal(codeQueries.length,4,'no fallback to an ambiguous or broader query');
 
    await area.getByRole('button',{name:'Скрыть поиск кода',exact:true}).press('Enter');
    await pane.waitFor({state:'detached'});

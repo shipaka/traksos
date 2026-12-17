@@ -77,9 +77,10 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    const codeButton=region.getByRole('button',{name:'Найти расшифровку'});
    const spnInput=region.getByLabel('SPN',{exact:true}),fmiInput=region.getByLabel('FMI',{exact:true});
    await spnInput.pressSequentially('110');
+   assert.ok(await codeButton.isEnabled(),'SPN on its own is a valid J1939 search');
+   await fmiInput.pressSequentially('100');
    assert.ok(await codeButton.isDisabled());
    await readableSearch(codeButton,width,'disabled');
-   await fmiInput.pressSequentially('100');
    assert.equal(await fmiInput.inputValue(),'100');
    assert.equal(await fmiInput.getAttribute('aria-invalid'),'true');
    await fmiInput.press('Enter');
