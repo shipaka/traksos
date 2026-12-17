@@ -172,9 +172,11 @@ try {
       if(action==='van'&&!hasTouch){
         // The signed-in header search is a desktop surface. Mobile retains
         // its established guest entry test and its existing cabinet navigation.
-        await page.goto(BASE+'/#/rules',{waitUntil:'domcontentloaded'});
-        await page.waitForURL(u=>u.hash==='#/rules');
-        const query=page.getByRole('combobox',{name:'Поиск разделов и услуг'});
+        await page.evaluate(()=>{location.hash='#/menu';});
+        await page.waitForURL(u=>u.hash==='#/menu');
+        const clientShell=page.locator('.app.role-client');
+        await clientShell.getByText('Меню и разделы',{exact:true}).waitFor();
+        const query=clientShell.getByRole('combobox',{name:'Поиск разделов и услуг'});
         await query.fill(phrase);
         const result=page.getByRole('option').filter({has:page.getByText(title,{exact:true})});
         await result.waitFor();
