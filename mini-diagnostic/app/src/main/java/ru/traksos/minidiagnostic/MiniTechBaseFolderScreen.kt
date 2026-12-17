@@ -47,6 +47,9 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
         var detail by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
         var error by remember{mutableStateOf("")}
         var retry by remember{mutableIntStateOf(0)}
+        var titleQuery by remember(path,year){mutableStateOf("")}
+        var page by remember(path,year,titleQuery){mutableIntStateOf(0)}
+        var onlyAvailable by remember{mutableStateOf(true)}
         LaunchedEffect(retry){
             if(!active)return@LaunchedEffect
             try{catalog=withContext(Dispatchers.IO){MiniPrivateHistory.sharedTechBaseStructure(context)}}
@@ -93,19 +96,37 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
                     }
                     val entries=if(validYear)catalog?.entries(ids,exactYear).orEmpty() else emptyList()
                     val options=catalog?.options(ids).orEmpty()
-                    when{
-                        path.size<7->options.forEach{item->
-                            OutlinedButton(onClick={path=path+item},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(item.label)}
+                    val counts=remember(catalog,ids,exactYear){options.associateWith{catalog?.descendantCount(ids+it.id,exactYear)?:0}}
+                    val visibleOptions=if(onlyAvailable)options.filter{(counts[it]?:0)>0} else options
+                    val filteredEntries=remember(entries,titleQuery){entries.filter{miniReferenceTitleMatches(it.title,titleQuery)}}
+                    if(path.size<7){
+                        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                            Checkbox(checked=onlyAvailable,onCheckedChange={onlyAvailable=it})
+                            Text("Только разделы с материалами")
                         }
+                    }
+                    when{
                         !validYear->Text("Введите четырёхзначный год либо оставьте поле пустым.")
+                        path.size<7->{
+                            if(visibleOptions.isEmpty())Text("Нет материалов в этом разделе для выбранного года или исполнения.")
+                            visibleOptions.forEach{item->
+                                OutlinedButton(onClick={path=path+item},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                                    Text(item.label+" · "+(counts[item]?:0))
+                                }
+                            }
+                        }
                         entries.isEmpty()->Text(if(exactYear!=null)"Нет подтверждённых материалов для указанного года."
                             else "В этом разделе пока нет подтверждённых материалов.")
                         else->{
-                            var page by remember(ids,year){mutableIntStateOf(0)}
-                            entries.drop(page*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{item->
+                            OutlinedTextField(titleQuery,{titleQuery=it.take(100)},label={Text("Поиск по названию материала")},
+                                modifier=Modifier.fillMaxWidth(),singleLine=true)
+                            Text("Найдено: "+filteredEntries.size+" из "+entries.size)
+                            if(filteredEntries.isEmpty())Text("По названию ничего не найдено.")
+                            val safePage=page.coerceIn(0,miniReferenceLastPage(filteredEntries.size))
+                            filteredEntries.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{item->
                                 OutlinedButton(onClick={choice=item},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(item.title)}
                             }
-                            MiniReferencePager(page,entries.size,onPage={page=it})
+                            MiniReferencePager(safePage,filteredEntries.size,onPage={page=it})
                         }
                     }
                 }
