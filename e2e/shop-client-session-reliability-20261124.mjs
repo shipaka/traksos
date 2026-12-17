@@ -28,6 +28,7 @@ const mockApi=[
   "export const authedImage=async()=>{throw new Error('Unexpected private image read in this fixture');};",
   "export const get=(path)=>window.__ciGet(path);",
   "export const post=(path,data)=>window.__ciPost(path,data);",
+  "export const api=(method,path,data,options)=>method==='GET'?window.__ciGet(path,options):window.__ciPost(path,data,options);",
   "export const put=()=>{throw Error('Unexpected PUT')};",
   "export const del=()=>{throw Error('Unexpected DELETE')};",
   "export const rub=n=>String(n)+' ₽';",
@@ -80,9 +81,9 @@ const compiled=await build({
       b.onLoad({filter:/.*/,namespace:'mock-shop'},arg=>({
         contents:arg.path==='api'?mockApi:arg.path==='ui'?mockUI:
           arg.path==='offline'?
-            'export const syncOfflineParts=async()=>({});export const searchOfflineParts=async()=>[];':
+            'export const syncOfflineParts=()=>window.__ciSync(false);export const searchOfflineParts=async()=>[];':
           arg.path==='offlineRef'?
-            'export const syncOfflineReferences=async()=>({});export const searchOfflineReferences=async()=>[];':
+            'export const syncOfflineReferences=()=>window.__ciSync(true);export const searchOfflineReferences=async()=>[];':
             'export const AdminShopCatalog=()=>null;',
         loader:'js',resolveDir:rootDir,
       }));
@@ -109,14 +110,25 @@ try{
     const aCart=Object.fromEntries([[idA,1],...Array.from({length:50},(_,i)=>['zz-ci-old-'+String(i).padStart(2,'0'),1])]);
     localStorage.setItem('traksos.cart.user.A',JSON.stringify(aCart));
     localStorage.setItem('traksos.cart.user.B',JSON.stringify({[idB]:1}));
-    window.__ciOrders=[];window.__ciFailPost=true;
+    window.__ciOrders=[];window.__ciKeys=[];window.__ciSaved={};window.__ciFailPost=true;
     window.__ciHoldASelection=true;
     window.__ciSelectionRequests=[];
-    window.__ciGet=async path=>{
+    window.__ciAnalogReads=[];window.__ciSyncCalls=[];
+    window.__ciSync=async reference=>{
+      window.__ciSyncCalls.push(reference);
+      if(!reference)throw Error('product index temporary offline');
+      return {added:2,removed:0,complete:true,unchanged:false};
+    };
+    window.__ciGet=async (path,options)=>{
       if(path==='/api/shop?light=1')return {
-        enabled:window.__ciShopClosed!==true,closedTitle:'Магазин скоро откроется',closedText:'История доступна',delivery:{pickup:true,pickupAddress:'CI',delivery:false,
+        products:[],categories:[],categoryGroups:[],checkoutIdempotencyVersion:1,enabled:window.__ciShopClosed!==true,closedTitle:'Магазин скоро откроется',closedText:'История доступна',delivery:{pickup:true,pickupAddress:'CI',delivery:false,
           withMaster:true,deliveryPrice:0,deliveryNote:''},
       };
+      if(path==='/api/shop/checkout-receipt'){
+        const requestKey=options?.idempotencyKey,order=window.__ciSaved[requestKey];
+        if(!order)throw Error('not found');
+        return {requestKey,order};
+      }
       if(path==='/api/orders')throw Error('Сеть недоступна для списка заявок');
       if(path==='/api/vehicles')return window.__ciVehicles??[];
       if(path==='/api/me/mini-trailers'){
@@ -133,18 +145,26 @@ try{
         return {products:[{id:idB,name:'Деталь Б',price:12000,
           inStock:true,leadDays:1,hasPhoto:false}]};
       }
+      if(path.endsWith('/analogs')){
+        window.__ciAnalogReads.push(path);return {enabled:true,items:[{id:'one-alternative',name:'Один точный вариант',price:100}]};
+      }
+      if(path.startsWith('/api/shop/search?'))return {items:[],total:0,page:0,limit:24,technicalFilterVersion:1};
       if(path.startsWith('/api/shop/history?')){
-        return {items:[{id:'B-order',number:'B',status:'new',statusName:'Новый',
+        const order={id:'B-order',number:'B',status:'new',statusName:'Новый',
           total:12000,delivery:'pickup',createdAt:'2026-11-24',
-          items:[{productId:idB,name:'Деталь Б',qty:1}]}],hasMore:false};
+          items:[{productId:idB,name:'Деталь Б',qty:1}]};
+        return {items:window.__ciHistoryDuplicates?[order,{...order,id:'copy-order',number:'B2'},{...order,id:'cancelled-order',number:'B3',status:'cancelled'}]:[order],hasMore:false};
       }
       throw Error('Unexpected GET '+path);
     };
-    window.__ciPost=async(path,payload)=>{
+    window.__ciPost=async(path,payload,options)=>{
       if(path!=='/api/shop/orders')throw Error('Unexpected POST '+path);
-      window.__ciOrders.push(payload);
-      if(window.__ciFailPost)throw Error('CI: network response lost');
-      return {id:'created-order',status:'new'};
+      const key=options?.idempotencyKey;
+      window.__ciOrders.push(payload);window.__ciKeys.push(key);
+      if(!/^shop-[0-9a-f]{32}$/.test(key))throw Error('Missing idempotency key');
+      const order=window.__ciSaved[key]??={...payload,id:'00000000-0000-4000-8000-000000000311',status:'new'};
+      if(window.__ciFailPost)throw Error('CI: response lost after commit');
+      return order;
     };
   },{idA,idB});
   await page.evaluate(()=>import('/__ci_shop_private.mjs'));
@@ -190,25 +210,67 @@ try{
   await page.getByRole('button',{name:/Самовывоз/}).click();
   assert.equal(await submit.isDisabled(),false);
   await submit.click();
-  await page.getByText(/Сначала проверьте историю покупок/).waitFor();
-  assert.equal(await submit.isDisabled(),true,
-    'ambiguous POST must never auto-repeat');
-  assert.equal(await page.evaluate(()=>window.__ciOrders.length),1);
-  await page.getByRole('button',{
-    name:'Я проверил историю — разрешить новую отправку',
-  }).click();
-  await page.evaluate(()=>{window.__ciFailPost=false;});
-  await submit.click();
-  await page.waitForFunction(()=>location.hash==='#/shop');
-  assert.equal(await page.evaluate(()=>window.__ciOrders.length),2);
-  assert.deepEqual(await page.evaluate(()=>window.__ciOrders.map(o=>o.items[0].productId)),
-    [idB,idB]);
+  await page.getByText(/Предыдущая отправка требует проверки/).waitFor();
+  await page.getByText(/Не получили подтверждение/).waitFor();
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),1,'ambiguous POST must never auto-repeat');
+  const firstKey=await page.evaluate(()=>window.__ciKeys[0]);
+  assert.match(firstKey,/^shop-[0-9a-f]{32}$/);
+  assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('traksos.shop.pending.v1:B')).key),firstKey);
+  const review=page.getByRole('button',{name:'Проверить отправленный заказ',exact:true});
+  if(process.env.QA_CHECKOUT_MODE==='read'){
+    await page.evaluate(()=>{window.__ciShopClosed=true;window.__ciScreen='history';window.dispatchEvent(new Event('ci-screen-change'));});
+    await page.getByRole('heading',{name:'История покупок'}).waitFor();
+    await page.evaluate(()=>{window.__ciScreen='cart';window.dispatchEvent(new Event('ci-screen-change'));});
+    await page.getByRole('heading',{name:'Магазин закрыт'}).waitFor();
+    await review.click();
+    await page.getByText(/Заказ найден:/).waitFor();
+    assert.equal(await page.evaluate(()=>window.__ciOrders.length),1,'readback does not send POST');
+    await page.getByRole('button',{name:/Подтвердить результат/}).click();
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('traksos.shop.pending.v1:B')),null);
+  }else{
+    await page.getByRole('button',{name:'Больше',exact:true}).click();
+    await page.getByRole('button',{name:'Повторить с теми же параметрами',exact:true}).click();
+    await page.getByText(/Параметры изменились/).waitFor();
+    assert.equal(await page.evaluate(()=>window.__ciOrders.length),1,'a changed cart cannot reuse old identity');
+    await page.getByRole('button',{name:'Меньше',exact:true}).click();
+    await page.evaluate(()=>{window.__ciFailPost=false;});
+    await page.getByRole('button',{name:'Повторить с теми же параметрами',exact:true}).click();
+    await page.waitForFunction(()=>location.hash==='#/shop');
+    assert.equal(await page.evaluate(()=>window.__ciOrders.length),2);
+    assert.deepEqual(await page.evaluate(()=>window.__ciOrders.map(o=>o.items[0].productId)),[idB,idB]);
+    assert.deepEqual(await page.evaluate(()=>window.__ciKeys),[firstKey,firstKey]);
+  }
+  assert.equal(await page.evaluate(()=>Object.keys(window.__ciSaved).length),1);
   await page.evaluate(()=>{
     window.__ciScreen='history';
     window.dispatchEvent(new Event('ci-screen-change'));
   });
   await page.getByRole('heading',{name:'История покупок'}).waitFor();
   await page.getByText(/Заказ №B/).waitFor();
+  await page.evaluate(()=>{
+    window.__ciHistoryDuplicates=true;window.__ciShopClosed=false;window.__ciScreen='shop';
+    window.dispatchEvent(new Event('ci-screen-change'));
+  });
+  const syncOffline=page.getByRole('button',{name:'Сохранить справочник для слабого интернета'});
+  await syncOffline.waitFor();
+  await syncOffline.click();
+  await page.getByText(/Товары: не удалось завершить обновление; Справочные номера: обработано 2/).waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.__ciSyncCalls),[false,true]);
+  await page.evaluate(()=>{window.__ciScreen='history';window.dispatchEvent(new Event('ci-screen-change'));});
+  const analogs=page.getByRole('button',{name:'Найти аналоги',exact:true});
+  await analogs.nth(1).waitFor();
+  assert.equal(await analogs.count(),2,'cancelled order does not offer analogs');
+  await analogs.nth(0).click();
+  await page.getByText('Один точный вариант',{exact:true}).waitFor();
+  assert.equal(await analogs.nth(0).getAttribute('aria-expanded'),'true');
+  assert.equal(await analogs.nth(1).getAttribute('aria-expanded'),'false');
+  assert.equal(await page.evaluate(()=>window.__ciAnalogReads.length),1);
+  await analogs.nth(1).click();
+  assert.equal(await analogs.nth(0).getAttribute('aria-expanded'),'false');
+  assert.equal(await analogs.nth(1).getAttribute('aria-expanded'),'true');
+  await page.getByText('Один точный вариант',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>window.__ciAnalogReads.length),2);
+  console.log('PASS partial offline sync, and repeated product opens in one order only');
   // Closed catalog is truthful and an absent authorized vehicle settles.
   await page.evaluate(()=>{
     window.__ciShopClosed=true;window.__ciScreen='shop';
@@ -275,7 +337,7 @@ try{
   await page.getByRole('button',{name:'Повторить проверку прицепа'}).click();
   await page.getByText('Schmitz S.CS 2021',{exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:/История покупок/}).getAttribute('href'),'#/shop/history/trailer-trailer-ci');
-  assert.equal(await page.evaluate(()=>window.__ciOrders.length),2,'no new order on a closed shop route');
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),process.env.QA_CHECKOUT_MODE==='read'?1:2,'no new order on a closed shop route');
   assert.deepEqual(pageErrors,[],'Unhandled React errors in cart/history');
   console.log('PASS: real ShopCart/ShopHistory React, account A→B, stale selection, failed POST no auto-repeat');
 }catch(error){
