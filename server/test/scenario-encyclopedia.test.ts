@@ -582,3 +582,31 @@ test('Предложение об улучшении отделено от со�
     assert.match(feedback, /без вашего согласия/);
   }
 });
+
+test('support training tells staff to clear assignment filters for an SLA review',()=>{
+  for(const role of ['admin','moderator'] as const){
+    const item=allowedScenario(role,'admin-escalation');
+    assert.ok(item);
+    const step=item.steps.find(s=>s.situation.includes('скоро истекает срок'));
+    assert.ok(step);
+    const advice=step.choices.find(c=>c.recommended)?.feedback??'';
+    assert.match(advice,/Сбросьте фильтр «Мои» или «Без ответственного»/);
+    assert.match(advice,/не назначает ответственного/);
+  }
+  assert.equal(allowedScenario('owner','admin-escalation'),null);
+});
+
+test('STO booking recovery teaches readback before another application',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'sto-booking-civil-day');
+    assert.ok(item);
+    const stage=2,step=item.steps[stage];
+    assert.match(step.where,/Проверить отправку/);
+    const recommended=step.choices.findIndex(choice=>choice.recommended);
+    assert.match(step.choices[recommended].feedback,/сначала откройте историю/);
+    assert.match(step.choices[recommended].feedback,/без изменения полей/);
+    assert.equal(chooseScenarioOption(item,stage,recommended).finished,true);
+    for(const [index,choice] of step.choices.entries())if(!choice.recommended)
+      assert.equal(chooseScenarioOption(item,stage,index).finished,false);
+  }
+});

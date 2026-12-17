@@ -396,10 +396,11 @@ export function SupportQueue() {
 }
 
 type SupportStatus='open'|'closed';
+type SupportAssignment='all'|'mine'|'unassigned';
 type SupportRow={id:string;number:number;topic:string;status:SupportStatus;order_number?:number;
   delivery_number?:number;name?:string;phone?:string;assignee_name?:string;last?:string;
   created_at:string;updated_at:string;sla_deadline_at?:string;first_pending:boolean;overdue:boolean;waiting?:boolean};
-type SupportPage={status:SupportStatus;page:number;pageSize:number;total:number;items:SupportRow[];serverNow:string};
+type SupportPage={status:SupportStatus;page:number;pageSize:number;total:number;items:SupportRow[];serverNow:string;staffFilters?:{assignment:SupportAssignment;assigneeName:string}};
 
 const supportSlaTime = new Intl.DateTimeFormat('ru-RU',{
   timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',
@@ -417,6 +418,10 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
   const [draft,setDraft]=useState(restored?.draft??'');
   const [number,setNumber]=useState(restored?.number??'');
   const [overdue,setOverdue]=useState(restored?.overdue??false);
+  const [assignment,setAssignment]=useState<SupportAssignment>(restored?.assignment??'all');
+  const [assigneeName,setAssigneeName]=useState(restored?.assigneeName??'');
+  const [assigneeDraft,setAssigneeDraft]=useState(restored?.assigneeDraft??'');
+  const filterChanged=()=>{setReturnHref(null);setPageFocus(false);setPage(1);};
   const [returnHref,setReturnHref]=useState(restored?.href??null);
   const [pageFocus,setPageFocus]=useState(false);
   const searchRef=useRef<HTMLInputElement>(null);
@@ -443,15 +448,37 @@ function SupportPagedListSession({staff,scope}:{staff:boolean;scope:string}){
       {number&&<span className="note">Применён номер: {number}</span>}
       {cleanNumber(draft)!==number&&<span className="note" role="status">Новый номер ещё не применён. Нажмите «Найти».</span>}
     </form>
-    <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue])}
-      staff={staff} status={status} page={page} number={number} overdue={overdue} move={move} focusOnLoad={pageFocus} onFocused={()=>setPageFocus(false)}
+    {staff&&<div className="card stack">
+      <label className="stack">Ответственный
+        <select className="field" aria-label="Ответственный" value={assignment} onChange={e=>{
+          const next=e.target.value==='mine'?'mine':e.target.value==='unassigned'?'unassigned':'all';
+          filterChanged();setAssignment(next);
+          if(next==='unassigned'){setAssigneeName('');setAssigneeDraft('');}
+        }}>
+          <option value="all">Все обращения</option><option value="mine">Мои</option><option value="unassigned">Без ответственного</option>
+        </select>
+      </label>
+      {assignment!=='unassigned'&&<form className="stack" onSubmit={e=>{e.preventDefault();filterChanged();setAssigneeName(assigneeDraft.trim());}}>
+        <label className="stack">Имя ответственного
+          <input className="field" type="search" maxLength={120} value={assigneeDraft}
+            onChange={e=>{setAssigneeDraft(e.target.value);if(!e.target.value){filterChanged();setAssigneeName('');}}}/>
+        </label>
+        <div className="row">
+          <button type="submit" className="btn ghost small">Найти по имени</button>
+          {(assigneeDraft||assigneeName)&&<button type="button" className="btn ghost small" onClick={()=>{filterChanged();setAssigneeDraft('');setAssigneeName('');}}>Сбросить имя</button>}
+        </div>
+      </form>}
+    </div>}
+    <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue,assignment,assigneeName])}
+      staff={staff} status={status} page={page} number={number} overdue={overdue}
+      assignment={assignment} assigneeName={assigneeName} move={move} focusOnLoad={pageFocus} onFocused={()=>setPageFocus(false)}
       returnHref={returnHref} onReturnHandled={()=>setReturnHref(null)}
-      remember={href=>rememberSupportList(scope,{status,page,draft,number,overdue,href})}/>
+      remember={href=>rememberSupportList(scope,{status,page,draft,number,overdue,href,...(staff?{assignment,assigneeName,assigneeDraft}:{})})}/>
   </div>;
 }
 
-function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,onFocused,returnHref,onReturnHandled,remember}:{
-  staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;move:(n:number)=>void;
+function SupportPageResults({staff,status,page,number,overdue,assignment,assigneeName,move,focusOnLoad,onFocused,returnHref,onReturnHandled,remember}:{
+  staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;assignment:SupportAssignment;assigneeName:string;move:(n:number)=>void;
   focusOnLoad:boolean;onFocused:()=>void;returnHref:string|null;onReturnHandled:()=>void;remember:(href:string)=>void
 }){
   const rowHost=useRef<HTMLDivElement>(null);
@@ -465,7 +492,7 @@ function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,o
     if(retryOrigin.current)return;
     retryOrigin.current=origin;setRevision(r=>r+1);
   };
-  const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0'});
+  const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0',...(staff&&(assignment!=='all'||assigneeName)?{assignment,assigneeName}:{})});
   useEffect(()=>{
     let live=true;
     get<SupportPage>(path).then(data=>{
@@ -473,6 +500,9 @@ function SupportPageResults({staff,status,page,number,overdue,move,focusOnLoad,o
          !Number.isSafeInteger(data.total)||data.total<0||!Array.isArray(data.items)||
          data.items.length>30||data.items.length>data.total||!Number.isFinite(Date.parse(data.serverNow)))
         throw Error('Invalid support page');
+      if(staff&&(assignment!=='all'||assigneeName)&&
+         (data.staffFilters?.assignment!==assignment||data.staffFilters?.assigneeName!==assigneeName))
+        throw Error('Support filters unavailable');
       if(live)setResult({revision,data,error:false});
     }).catch(()=>{if(live)setResult(old=>({revision,data:old?.data??null,error:true}));});
     return ()=>{live=false;};
