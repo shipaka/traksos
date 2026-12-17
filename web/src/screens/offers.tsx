@@ -23,18 +23,34 @@ export function OfferGate() {
   return <OfferGateAccount key={JSON.stringify([me.id,token,mode])} token={token} mode={mode}/>;
 }
 
+const offerEditionKey=(item:any)=>JSON.stringify([item.current.id,item.current.version,item.audience]);
+
+function offerStatusList(value:unknown):value is any[]{
+  return Array.isArray(value)&&value.every(item=>item&&typeof item.audience==='string'&&
+    typeof item.name==='string'&&typeof item.accepted==='boolean'&&
+    (item.current===null||(typeof item.current?.id==='string'&&typeof item.current?.version==='string')));
+}
+
 function OfferGateAccount({token,mode}:{token:string;mode:string}){
   const [pending,setPending]=useState<any[]>([]);
+  const [sync,setSync]=useState<'checking'|'failed'|null>(null);
+  const acknowledged=useRef(new Set<string>());
   const serial=useRef(0),active=useRef(true);
   useLayoutEffect(()=>{active.current=true;return ()=>{active.current=false;serial.current++;};},[]);
   const load=useCallback(async()=>{
     if(!active.current||getToken()!==token)return;
     const n=++serial.current;
     try{
-      const list=await get<any[]>('/api/me/offers');
-      if(active.current&&getToken()===token&&serial.current===n)
-        setPending(list.filter(x=>x.current&&!x.accepted));
-    }catch{/* Keep only this session's pending agreements; the server still enforces consent. */}
+      const list=await get<unknown>('/api/me/offers');
+      if(!offerStatusList(list))throw Error('Offer status unavailable');
+      if(active.current&&getToken()===token&&serial.current===n){
+        setPending(list.filter(x=>x.current&&!x.accepted&&!acknowledged.current.has(offerEditionKey(x))));
+        setSync(null);
+      }
+    }catch{
+      // This is readback only: a failed GET cannot undo an acknowledged POST.
+      if(active.current&&getToken()===token&&serial.current===n)setSync(old=>old?'failed':null);
+    }
   },[token]);
   useEffect(()=>{void load();},[load]);
   useEffect(()=>onEvent(e=>{if(e.type==='offer')void load();}),[load]);
@@ -48,11 +64,29 @@ function OfferGateAccount({token,mode}:{token:string;mode:string}){
   };
   const visible = pending.filter(item => item.audience === 'privacy' ||
     audiencesByMode[mode]?.includes(item.audience));
-  if (!visible.length) return null;
-  return <OfferModal key={JSON.stringify([visible[0].current.id,visible[0].current.version,visible[0].audience])} token={token} item={visible[0]} left={visible.length} onDone={load} />;
+  function acknowledgedEdition(item:any,result:unknown){
+    if(!active.current||getToken()!==token)return;
+    const key=offerEditionKey(item);
+    acknowledged.current.add(key);
+    serial.current++; // A late list started before the POST is no longer authoritative.
+    const retain=(x:any)=>x.current&&!x.accepted&&!acknowledged.current.has(offerEditionKey(x));
+    if(offerStatusList(result)&&result.some(x=>x.current&&x.accepted&&offerEditionKey(x)===key)){
+      setPending(result.filter(retain));
+      setSync(null);
+    }else{
+      setPending(list=>list.filter(retain));
+      setSync('checking');
+      void load();
+    }
+  }
+  if(!visible.length)return sync?<div className="toast row" role="status">
+    <span>{sync==='checking'?'Согласие принято. Обновляем список условий…':'Согласие принято. Не удалось обновить список условий.'}</span>
+    {sync==='failed'&&<button type="button" className="btn ghost small" onClick={()=>{setSync('checking');void load();}}>Повторить проверку условий</button>}
+  </div>:null;
+  return <OfferModal key={offerEditionKey(visible[0])} token={token} item={visible[0]} left={visible.length} onDone={acknowledgedEdition} />;
 }
 
-function OfferModal({ item, left, onDone, token }: { item: any; left: number; onDone: () => void; token:string }) {
+function OfferModal({ item, left, onDone, token }: { item: any; left: number; onDone: (item:any,status:unknown) => void; token:string }) {
   const { busy, run } = useAction();
   const activeSession=useRef(true), submitting=useRef(false);
   useLayoutEffect(()=>{activeSession.current=true;return ()=>{activeSession.current=false;};},[]);
@@ -104,9 +138,8 @@ function OfferModal({ item, left, onDone, token }: { item: any; left: number; on
         if (!agree || !canAccept || submitting.current || !current()) return;
         submitting.current=true;
         try{
-          if(await run(()=>post(`/api/offers/${item.current.id}/accept`),'Спасибо — условия приняты')){
-            if(current()){setAgree(false);onDone();}
-          }
+          const status=await run(()=>post<unknown>(`/api/offers/${item.current.id}/accept`),'Спасибо — условия приняты');
+          if(status!==undefined&&current())onDone(item,status);
         }finally{submitting.current=false;}
       }}>Принимаю</button>
     </div>
