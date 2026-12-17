@@ -1,4 +1,4 @@
-type Context={scope:string;hash:string;status:'open'|'closed';page:number;draft:string;number:string;overdue:boolean;href:string};
+type Context={scope:string;hash:string;status:'open'|'closed';page:number;draft:string;number:string;overdue:boolean;assignment?:'all'|'mine'|'unassigned';assigneeName?:string;assigneeDraft?:string;href:string};
 const marker='traksosSupportListReturn';
 const memory=new Map<string,Context>();
 if(typeof window!=='undefined')window.addEventListener('traksos-auth-session-change',()=>memory.clear());

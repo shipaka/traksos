@@ -582,3 +582,16 @@ test('Предложение об улучшении отделено от со�
     assert.match(feedback, /без вашего согласия/);
   }
 });
+
+test('support training tells staff to clear assignment filters for an SLA review',()=>{
+  for(const role of ['admin','moderator'] as const){
+    const item=allowedScenario(role,'admin-escalation');
+    assert.ok(item);
+    const step=item.steps.find(s=>s.situation.includes('скоро истекает срок'));
+    assert.ok(step);
+    const advice=step.choices.find(c=>c.recommended)?.feedback??'';
+    assert.match(advice,/Сбросьте фильтр «Мои» или «Без ответственного»/);
+    assert.match(advice,/не назначает ответственного/);
+  }
+  assert.equal(allowedScenario('owner','admin-escalation'),null);
+});
