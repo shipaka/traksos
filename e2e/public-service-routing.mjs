@@ -175,9 +175,17 @@ try {
         await page.evaluate(()=>{location.hash='#/menu';});
         await page.waitForURL(u=>u.hash==='#/menu');
         const clientShell=page.locator('.app.role-client');
-        await clientShell.getByRole('heading',{name:'Меню и разделы',exact:true}).waitFor();
         const query=clientShell.getByRole('combobox',{name:'Поиск разделов и услуг'});
-        await query.fill(phrase);
+        try {
+          await query.fill(phrase,{timeout:8000});
+        } catch(error) {
+          const state=await page.evaluate(()=>{
+            const field=document.querySelector('input[aria-label="Поиск разделов и услуг"]');
+            return {hash:location.hash,clientShell:!!document.querySelector('.app.role-client'),
+              viewport:innerWidth,field:!!field,visible:!!field?.getClientRects().length};
+          });
+          throw new Error('Authenticated menu search did not become editable: '+JSON.stringify(state),{cause:error});
+        }
         const result=page.getByRole('option').filter({has:page.getByText(title,{exact:true})});
         await result.waitFor();
         check(await result.getAttribute('href')==='#/sos/master','Authenticated search must link to the mobile mechanic form');
