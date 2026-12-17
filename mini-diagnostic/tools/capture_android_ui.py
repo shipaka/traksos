@@ -73,16 +73,20 @@ def point(node):
     return ((x1+x2)//2, (y1+y2)//2)
 
 
-def narrow_tile_action(root, label):
-    # UIAutomator clips text bounds at the ScrollView boundary. A clipped
-    # semantic label is not a readable tile, even if it is in the XML.
+def largest_app_scroll_viewport(root):
     scrolls = [(node, bounds(node)) for node in root.iter("node")
                if node.get("scrollable") == "true" and node.get("package") == PACKAGE]
     scrolls = [(node, box) for node, box in scrolls if box]
-    if not scrolls:
+    return max(scrolls, key=lambda entry: (entry[1][2]-entry[1][0])*(entry[1][3]-entry[1][1]), default=None)
+
+
+def narrow_tile_action(root, label):
+    # UIAutomator clips text bounds at the ScrollView boundary. A clipped
+    # semantic label is not a readable tile, even if it is in the XML.
+    selected = largest_app_scroll_viewport(root)
+    if not selected:
         return None
-    viewport, (left, top, right, bottom) = max(
-        scrolls, key=lambda entry: (entry[1][2]-entry[1][0])*(entry[1][3]-entry[1][1]))
+    viewport, (left, top, right, bottom) = selected
     span = bottom-top
     inset = max(4, span//30)
     step = span*45//100
@@ -132,20 +136,25 @@ def reveal_narrow_tile(label):
 
 
 def reveal(label):
-    # Search within the currently visible scroll viewport, not a hidden
-    # semantic node. Keep the bounded test deterministic and emulator-only.
-    for attempt in range(6):
-        # Never swipe based on a missing or stale viewport. hierarchy()
-        # retries transient failures and still fails closed if they persist.
+    # A missing or stale app viewport must never result in a blind swipe.
+    for attempt in range(13):
         root, raw = hierarchy()
-        if any(point(n) and (label in n.get("text", "") or label in n.get("content-desc", "")) for n in root.iter("node")):
+        if any(point(n) and n.get("package") == PACKAGE and
+               (label in n.get("text", "") or label in n.get("content-desc", ""))
+               for n in root.iter("node")):
             return root, raw
-        if attempt < 5:
-            size = adb("shell", "wm", "size").decode()
-            pairs = re.findall(r"(\d+)x(\d+)", size)
-            w, h = map(int, pairs[-1])
-            adb("shell", "input", "swipe", str(w//2), str(int(h*.69)), str(w//2), str(int(h*.32)), "400")
-            time.sleep(.5)
+        if attempt == 12:
+            break
+        selected = largest_app_scroll_viewport(root)
+        if selected is None:
+            raise RuntimeError(f"No app scroll viewport for {label!r}")
+        _, (left, top, right, bottom) = selected
+        x = (left+right)//2
+        span = bottom-top
+        if span < 24 or right-left < 24:
+            raise RuntimeError(f"App scroll viewport too small for {label!r}")
+        adb("shell", "input", "swipe", str(x), str(top+7*span//8), str(top+span//8), "400")
+        time.sleep(.5)
     raise RuntimeError(f"Unable to reveal scroll target {label!r}")
 
 def tap(label):
@@ -155,7 +164,7 @@ def tap(label):
         text = node.get("text", "")
         desc = node.get("content-desc", "")
         pos = point(node)
-        if pos and (label in text or label in desc):
+        if pos and node.get("package") == PACKAGE and (label in text or label in desc):
             exact = text == label or desc == label
             candidates.append((not exact, node.get("clickable") != "true", pos))
     if not candidates:

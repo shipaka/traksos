@@ -37,12 +37,18 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
   const found=useMemo(()=>{
     if(!query)return [];
     const normalized=(text:string)=>text.toLocaleLowerCase('ru');
+    const words=(text:string)=>normalized(text).match(/[\p{L}\p{N}]+/gu)??[];
+    const tokens=words(query);
     return sections.filter(section=>!authenticated||!('guestOnly' in section)).map(section=>{
       const title=normalized(section.title);
-      const rank=title===query?0:title.startsWith(query)?1:title.includes(query)?2:
-        [section.hint,section.tags].some(v=>normalized(v).includes(query))?3:4;
+      const phraseRank=title===query?0:title.startsWith(query)?1:title.includes(query)?2:
+        [section.hint,section.tags].some(v=>normalized(v).includes(query))?3:5;
+      if(phraseRank<5||authenticated||tokens.length<2)return {section,rank:phraseRank};
+      // All words must refer to the same section; do not merge unrelated hits.
+      const lexicon=words([section.title,section.hint,section.tags].join(' '));
+      const rank=tokens.every(token=>lexicon.includes(token))?4:5;
       return {section,rank};
-    }).filter(item=>item.rank<4).sort((a,b)=>a.rank-b.rank).slice(0,6).map(item=>item.section);
+    }).filter(item=>item.rank<5).sort((a,b)=>a.rank-b.rank).slice(0,6).map(item=>item.section);
   },[query,authenticated]);
   const expanded = focus && !!query;
   const selectedIndex = Math.min(activeIndex, Math.max(0,found.length-1));

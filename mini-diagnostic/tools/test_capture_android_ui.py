@@ -64,5 +64,52 @@ class ConnectionControlTests(unittest.TestCase):
         self.assertIsNone(ui.exact_clickable_enabled(tree("true","com.android.systemui"),name))
         self.assertIsNone(ui.exact_clickable_enabled(tree("true"),"Найти"))
 
+class RevealViewportTests(unittest.TestCase):
+    def xml(self, *, bounds=None, target_package=None):
+        viewport = (f'<node scrollable="true" package="{ui.PACKAGE}" bounds="{bounds}"/>'
+                    if bounds else '')
+        target = (f'<node text="Fresh" package="{target_package}" bounds="[30,35][270,90]"/>'
+                  if target_package else '')
+        raw = ('<hierarchy><node scrollable="true" package="com.android.systemui" bounds="[0,0][960,1920]"/>'
+               + viewport + target + '</hierarchy>').encode()
+        return ET.fromstring(raw), raw
+
+    def test_reveal_uses_only_app_bounds_and_refreshes_them_after_swipe(self):
+        first = self.xml(bounds="[30,400][930,900]", target_package="com.android.systemui")
+        second = self.xml(bounds="[40,600][240,800]")
+        found = self.xml(target_package=ui.PACKAGE)
+        with patch.object(ui, "hierarchy", side_effect=[first, second, found]), \
+             patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            self.assertEqual(ui.reveal("Fresh")[1], found[1])
+        self.assertEqual(adb.call_args_list, [
+            call("shell", "input", "swipe", "480", "837", "462", "400"),
+            call("shell", "input", "swipe", "140", "775", "625", "400"),
+        ])
+
+    def test_reveal_does_not_swipe_when_only_system_bounds_exist(self):
+        with patch.object(ui, "hierarchy", return_value=self.xml(target_package="com.android.systemui")), \
+             patch.object(ui, "adb") as adb:
+            with self.assertRaisesRegex(RuntimeError, "No app scroll viewport"):
+                ui.reveal("Fresh")
+        adb.assert_not_called()
+
+    def test_reveal_reaches_a_target_after_seventh_swipe(self):
+        before = self.xml(bounds="[0,100][200,300]")
+        found = self.xml(target_package=ui.PACKAGE)
+        with patch.object(ui, "hierarchy", side_effect=[before]*7+[found]), \
+             patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            self.assertEqual(ui.reveal("Fresh")[1], found[1])
+        self.assertEqual(adb.call_count,7)
+
+    def test_reveal_stops_at_twelve_swipes(self):
+        before = self.xml(bounds="[0,100][200,300]")
+        with patch.object(ui, "hierarchy", return_value=before) as hierarchy, \
+             patch.object(ui, "adb") as adb, patch.object(ui.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "Unable to reveal scroll target"):
+                ui.reveal("Fresh")
+        self.assertEqual(hierarchy.call_count,13)
+        self.assertEqual(adb.call_count,12)
+
+
 if __name__ == "__main__":
     unittest.main()

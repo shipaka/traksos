@@ -73,6 +73,39 @@ try {
     } finally {await ctx.close();}
   }
 
+  // The desktop landing uses its own chrome; shared search is on public inner pages.
+  for(const [width,height,hasTouch] of [[980,740,true],[1440,900,false]]) {
+    const ctx=await browser.newContext({viewport:{width,height},hasTouch,locale:'ru-RU'});
+    try {
+      const page=await ctx.newPage();
+      await page.goto(BASE+'/#/explore/tech',{waitUntil:'domcontentloaded'});
+      await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
+      const query=page.getByRole('combobox',{name:'Поиск разделов и услуг',exact:true});
+      await page.locator('.track-site-search-wrap .track-site-search-icon').click({timeout:8000});
+      await query.waitFor({state:'visible',timeout:8000});
+      const options=page.getByRole('listbox',{name:'Найденные разделы'});
+      const tow=options.getByRole('option',{name:/^Эвакуатор/});
+      for(const q of ['эвакуатор','эвакуация тягач','тягач эвакуация','эвакуация   тягач','эвакуация, тягач']){
+        await query.fill(q);
+        await tow.waitFor({state:'visible'});
+        check(await tow.count()===1,'Guest query should find one tow section: '+q);
+        check(await tow.getAttribute('href')==='#/login','Guest search must preserve tow sign-in gate');
+        check(await query.getAttribute('aria-activedescendant')===await tow.getAttribute('id'),'Exact tow result must remain first');
+      }
+      await query.fill('эвакуация страхование');
+      await options.getByText(/^Раздел не найден/).waitFor();
+      check(await options.getByRole('option').count()===0,'Mixed unrelated sections cannot produce a result');
+      await query.fill('техническая база');
+      const techResult=options.getByRole('option',{name:/ТехБаза/});
+      await techResult.waitFor({state:'visible'});
+      check(await techResult.count()===1&&await techResult.getAttribute('href')==='#/explore/tech',
+        'Public TechBase exact route and unique entry must remain intact');
+      await query.press('Escape');
+      await options.waitFor({state:'hidden'});
+      console.log(width+'px guest shared search matches synonyms and rejects unrelated sections');
+    } finally {await ctx.close();}
+  }
+
   for(const [width,height] of [[390,844],[1440,900]]) {
     const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
     const page=await ctx.newPage();
