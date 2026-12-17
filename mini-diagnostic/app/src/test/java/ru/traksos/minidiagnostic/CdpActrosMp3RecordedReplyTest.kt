@@ -1,5 +1,6 @@
 package ru.traksos.minidiagnostic
 
+import java.io.ByteArrayInputStream
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -23,6 +24,17 @@ class CdpActrosMp3RecordedReplyTest {
             "A4 *6 225 43 40 256 0", "A4 *6 225 100 40 66 0",
             "A4 *6 225 00 00 66 0", "A4 *6 225 11 22 17 0\nA4 *6 225 11 22 17 0"
         )) assertNull(input, CdpActrosMp3RecordedReply.parse(capture(input.substringBefore(" "),input.substringAfter(" "))))
+    }
+
+    @Test fun localTextAcceptsExactPairAndRejectsBinaryOrOversizedInput() {
+        val pair = capture("A4","*6 225 11 22 17 0").replace("\n","\r\n")
+        val bom = byteArrayOf(0xEF.toByte(),0xBB.toByte(),0xBF.toByte())
+        fun read(bytes:ByteArray) = CdpActrosMp3RecordedReply.readInput(ByteArrayInputStream(bytes))
+        assertEquals(pair,read(bom + pair.toByteArray()))
+        assertEquals(pair,read(pair.toByteArray()))
+        assertNull(read(pair.toByteArray()+byteArrayOf(0)))
+        assertNull(read((pair+"\nRX 30 *6 225 11 22 17 0").toByteArray()))
+        assertNull(read((" ".repeat(641)+pair).toByteArray()))
     }
 
     @Test fun actrosImportDoesNotUseTheActiveVehicleOrItsHistory() {

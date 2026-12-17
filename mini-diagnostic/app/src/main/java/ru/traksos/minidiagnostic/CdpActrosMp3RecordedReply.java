@@ -1,5 +1,8 @@
 package ru.traksos.minidiagnostic;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -7,7 +10,31 @@ import java.util.List;
 
 // Interprets an already captured CDP+ ASCII reply only. No transport or request builder.
 public final class CdpActrosMp3RecordedReply {
+    private static final int MAX_PAIR_LENGTH = 640;
+
     private CdpActrosMp3RecordedReply() {}
+
+    // Only the two-line offline import, not an Autocom log or transport stream.
+    // Read one extra byte beyond the maximum so truncation never looks valid.
+    public static String readInput(InputStream input) throws IOException {
+        final byte[] bytes = new byte[MAX_PAIR_LENGTH + 4];
+        int size = 0;
+        while (size < bytes.length) {
+            final int count = input.read(bytes,size,bytes.length-size);
+            if (count < 0) break;
+            if (count == 0) return null;
+            size += count;
+        }
+        final int offset = size >= 3 && (bytes[0]&255)==0xEF
+            && (bytes[1]&255)==0xBB && (bytes[2]&255)==0xBF ? 3 : 0;
+        if (size-offset > MAX_PAIR_LENGTH) return null;
+        for (int i=offset;i<size;i++) {
+            final int c = bytes[i]&255;
+            if (c != '\t' && c != '\r' && c != '\n' && (c < 32 || c > 126)) return null;
+        }
+        final String text = new String(bytes,offset,size-offset,StandardCharsets.US_ASCII);
+        return parse(text) != null ? text : null;
+    }
 
     public static final class Result {
         public final String block;
@@ -22,7 +49,7 @@ public final class CdpActrosMp3RecordedReply {
     // Two rows from the same USB export. Frame numbers enforce ordering;
     // they are not proof that the operator copied the matching receive frame.
     public static Result parse(String input) {
-        if (input == null || input.length() > 640) return null;
+        if (input == null || input.length() > MAX_PAIR_LENGTH) return null;
         final String[] lines = input.trim().split("\\r?\\n", -1);
         if (lines.length != 2) return null;
         final String[] tx = lines[0].trim().split("[ \\t]+");

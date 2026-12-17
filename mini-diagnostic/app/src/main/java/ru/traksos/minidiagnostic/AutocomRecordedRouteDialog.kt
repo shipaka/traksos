@@ -49,22 +49,29 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     val scope=rememberCoroutineScope()
     var fileBusy by remember { mutableStateOf(false) }
     var fileMessage by remember { mutableStateOf("") }
-    val binaryPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val filePicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val cdpText = format == AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII
         if(uri!=null && !fileBusy &&
-            format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS)){
+            (cdpText || format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS))){
             val chosenRoute=route
             val chosenFormat=format
             fileBusy=true;fileMessage="";result=null
+            if(cdpText){input="";saved=false;saveMessage=""}
             scope.launch {
                 try {
                     val parsed=withContext(Dispatchers.IO){
-                        context.contentResolver.openInputStream(uri)?.use(MiniCaptureBinary::read)
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            if(cdpText) CdpActrosMp3RecordedReply.readInput(stream) else MiniCaptureBinary.read(stream)
+                        }
                     }
                     if(route==chosenRoute && format==chosenFormat){
-                        if(parsed==null)fileMessage="Файл отклонён: размер, CRC, порядок или неполное окно"
+                        if(parsed==null)fileMessage=if(cdpText)
+                            "TXT отклонён: ожидаются две строки одной пары MR/БС Actros MP3."
+                            else "Файл отклонён: размер, CRC, порядок или неполное окно"
                         else {
                             input=parsed;result=null;saved=false;saveMessage=""
-                            fileMessage="Контейнер разобран; источник не подтверждён"
+                            fileMessage=if(cdpText) "TXT загружен для офлайн-разбора; источник не подтверждён."
+                                else "Контейнер разобран; источник не подтверждён"
                         }
                     }
                 } catch(e:CancellationException){throw e}
@@ -124,8 +131,14 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 else -> "Полный собранный ответ в HEX, не исходный экспорт Autocom."
             })
             if(format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS)){
-                OutlinedButton(onClick={binaryPicker.launch(arrayOf("application/octet-stream","*/*"))},
+                OutlinedButton(onClick={filePicker.launch(arrayOf("application/octet-stream","*/*"))},
                     enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Открыть бинарный CAN-контейнер")}
+            }
+            if(format==AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII){
+                OutlinedButton(onClick={filePicker.launch(arrayOf("text/plain"))},
+                    enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Открыть TXT с записью Actros")}
+            }
+            if(fileBusy || fileMessage.isNotEmpty()){
                 if(fileBusy)Text("Чтение файла…")
                 if(fileMessage.isNotEmpty())Text(fileMessage)
             }
