@@ -258,12 +258,34 @@ try{
               saved:stored?{top:stored.top,y:stored.y,target:stored.href===row?.getAttribute('href')}:null};
           },targetId);
         }
+        // Installed after the application registered its save handler. It
+        // observes only test geometry and never writes to the app's cache.
+        const armUnloadProbe=()=>target.evaluate(row=>{
+          const capture=()=>{
+            try{
+              const token=history.state?.traksosArchiveEntry20261211;
+              const value=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];
+              sessionStorage.setItem('testArchiveF5Geometry',JSON.stringify({top:row.getBoundingClientRect().top,y:scrollY,
+                viewport:innerHeight,height:document.documentElement.scrollHeight,
+                saved:value?{top:value.top,y:value.y,anchorIsTarget:value.href===row.getAttribute('href')}:null}));
+            }catch{}
+          };
+          sessionStorage.removeItem('testArchiveF5Geometry');
+          window.addEventListener('beforeunload',capture,{once:true});
+        });
+        const readUnloadProbe=()=>page.evaluate(()=>{
+          const value=sessionStorage.getItem('testArchiveF5Geometry');sessionStorage.removeItem('testArchiveF5Geometry');
+          return value?JSON.parse(value):null;
+        });
         const beforeClaimsReload=await currentArchiveGeometry();
+        await armUnloadProbe();
         claimsUnavailable=true;
         await page.reload({waitUntil:'domcontentloaded'});
         await active(routes[0]);
         const retryClaims=page.getByRole('button',{name:'Повторить загрузку претензий'});
         await retryClaims.waitFor();
+        const claimsAtUnload=await readUnloadProbe();
+        const claimsAtFirstVisible=await currentArchiveGeometry();
         // The error button can appear one frame before the existing archive
         // anchor has replayed. Start the new retry from a restored archive.
         try{
@@ -273,7 +295,8 @@ try{
           },{id:targetId,top:reloadTop});
         }catch(error){
           console.error('CAL-01 archive before independent claims retry',JSON.stringify({role,width,expectedTop:reloadTop,
-            before:beforeClaimsReload,after:await currentArchiveGeometry().catch(()=>null)}));
+            before:beforeClaimsReload,atUnload:claimsAtUnload,firstVisible:claimsAtFirstVisible,
+            after:await currentArchiveGeometry().catch(()=>null)}));
           throw error;
         }
         holdNextClaimsRead=true;
@@ -302,26 +325,11 @@ try{
               scrollHeight:document.documentElement.scrollHeight,
               saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href==='#/order/'+id}:null};
           },targetId);
-          // Capture what the app actually persisted on the outgoing page, not
-          // only the debounced value seen before reload. Test data only.
-          await target.evaluate(row=>{
-            const capture=()=>{
-              try{
-                const token=history.state?.traksosArchiveEntry20261211;
-                const value=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];
-                sessionStorage.setItem('testArchiveF5Geometry',JSON.stringify({top:row.getBoundingClientRect().top,y:scrollY,
-                  saved:value?{top:value.top,y:value.y,anchorIsTarget:value.href===row.getAttribute('href')}:null}));
-              }catch{}
-            };
-            window.addEventListener('beforeunload',capture,{once:true});
-          });
+          await armUnloadProbe();
           await page.reload({waitUntil:'domcontentloaded'});
           await active(routes[0]);
           await retryClaims.waitFor();
-          const atUnload=await page.evaluate(()=>{
-            const value=sessionStorage.getItem('testArchiveF5Geometry');sessionStorage.removeItem('testArchiveF5Geometry');
-            return value?JSON.parse(value):null;
-          });
+          const atUnload=await readUnloadProbe();
           try{
             await page.waitForFunction(({id,top})=>{
               const a=document.querySelector('a[href="#/order/'+id+'"]');
