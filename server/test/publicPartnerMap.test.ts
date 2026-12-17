@@ -72,6 +72,35 @@ test('approved stationary center requires explicit opt-in, then public lists exa
   }],'no phone, tax ID, owner ID or mobile GPS ever appears in public payload');
 });
 
+test('public specialty filters preserve exact point shape and every publication gate',async()=>{
+  const read=async(need:string)=>ok(await t.api('GET','/api/public/partner-map?need='+need));
+  const initial=ok(await t.api('GET','/api/public/partner-map')).points;
+  assert.equal(initial.length,1);
+  try{
+    ok(await t.api('PUT','/api/base',{staff:{electric:'own',refrigeration:'invite',truck_wash:'own',unknown:'own'}},service.token));
+    for(const need of ['refrigeration','truck_wash']){
+      const filtered=await read(need);
+      assert.equal(filtered.need,need);
+      assert.equal(filtered.source,'verified_stationary_opt_in');
+      assert.deepEqual(filtered.points,initial,'no private staff dictionary or extra point fields');
+    }
+    assert.equal((await t.api('GET','/api/public/partner-map?need=unknown')).status,400);
+    ok(await t.api('PUT','/api/base',{staff:{electric:'own',refrigeration:'none',truck_wash:'own'}},service.token));
+    assert.deepEqual((await read('refrigeration')).points,[]);
+    assert.deepEqual((await read('truck_wash')).points,initial);
+    await t.db.query("update service_centers set accepts_confirmed_at=now()-interval '8 days' where id=$1",[centerId]);
+    assert.deepEqual((await read('truck_wash')).points,[]);
+    ok(await t.api('POST','/api/base/confirm-accepts',{},service.token));
+    assert.deepEqual((await read('truck_wash')).points,initial);
+    ok(await t.api('PUT','/api/service/public-map',{enabled:false},service.token));
+    assert.deepEqual((await read('truck_wash')).points,[]);
+  }finally{
+    ok(await t.api('PUT','/api/base',{staff:{electric:'own'}},service.token));
+    ok(await t.api('POST','/api/base/confirm-accepts',{},service.token));
+    ok(await t.api('PUT','/api/service/public-map',{enabled:true},service.token));
+  }
+});
+
 test('changing stationary address revokes old opt-in and public coordinate proof',async()=>{
   ok(await t.api('PUT','/api/base',{
     address:'Санкт-Петербург, другой въезд, дом 3',lat:59.96,lng:30.32

@@ -64,9 +64,25 @@ try{
      await q.fill(text);
      await tech.waitFor();
      assert.equal(await tech.count(),1);
+     assert.match(await tech.innerText(),/Открытые карточки и схемы · без входа/);
+     assert.doesNotMatch(await tech.innerText(),/доступ после входа/);
      assert.equal(await tech.getAttribute('href'),'#/explore/tech');
      assert.equal(await q.getAttribute('aria-activedescendant'),await tech.getAttribute('id'));
     }
+    await q.press('Tab');
+    assert.equal(await tech.evaluate(e=>document.activeElement===e),true,'Tab can enter the sole result');
+    await tech.press('Escape');
+    assert.equal(await q.evaluate(e=>document.activeElement===e),true,'Escape from a result restores focus to search');
+    await options.waitFor({state:'hidden'});
+    assert.equal(await q.getAttribute('aria-expanded'),'false');
+    await q.fill('ТехБаза');
+    await q.press('Tab');
+    assert.equal(await tech.evaluate(e=>document.activeElement===e),true);
+    await tech.press('Tab');
+    assert.equal(await p.evaluate(()=>!document.activeElement?.closest('.track-site-search')),true);
+    await options.waitFor({state:'hidden'});
+    await openSearch();
+    await q.fill('ТехБаза');
     await q.press('Escape');
     await options.waitFor({state:'hidden'});
     assert.equal(await q.evaluate(e=>document.activeElement===e),true);
