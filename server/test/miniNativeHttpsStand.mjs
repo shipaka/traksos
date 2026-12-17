@@ -78,9 +78,36 @@ try{
   assert.ok((await picture.json()).svg[0].includes('data-fline-board="'+board+'"'));
  }
  const maz='/api/mini/techbase/orientations?make='+encodeURIComponent('МАЗ')+'&model=';
- const mazIndex=await get(maz+encodeURIComponent('5440С5'),master);
- assert.equal(mazIndex.status,200);assert.equal((await mazIndex.json()).items.length,22);
+ const mazRef='maz-5440-s-battery-pair';
+ for(const model of ['5440С5','5440С9']){
+  const index=await get(maz+encodeURIComponent(model),master);
+  assert.equal(index.status,200);
+  const items=(await index.json()).items;
+  assert.equal(items.length,22);
+  assert.deepEqual(items.filter(x=>x.id===mazRef),[{
+   id:mazRef,version:'r1',title:'МАЗ-5440С5/С9 · Стартерные батареи в контейнере',system:'АКБ и выключатель питания'
+  }]);
+ }
+ for(const model of ['5440В9','5440С5-9999-000']){
+  const index=await get(maz+encodeURIComponent(model),master);
+  assert.equal(index.status,200);
+  assert.deepEqual((await index.json()).items,[]);
+ }
  assert.equal((await get(maz+encodeURIComponent('5440С5'),driver)).status,403);
+ const mazDetail=full+mazRef+'/r1';
+ const mazMaterial=await get(mazDetail,master);
+ assert.equal(mazMaterial.status,200);
+ const mazBody=(await mazMaterial.json()).material;
+ assert.equal(mazBody.id,mazRef);
+ assert.equal(mazBody.version,'r1');
+ const mazFigure=await get(mazDetail+'/illustration',master);
+ assert.equal(mazFigure.status,200);
+ assert.equal((await mazFigure.json()).svg.filter(s=>s.includes('data-maz-s-battery=')).length,1);
+ for(const route of [mazDetail,mazDetail+'/illustration'])
+  assert.equal((await get(route,driver)).status,403);
+ for(const route of [mazDetail,mazDetail+'/illustration'])
+  assert.equal((await get(route.replace('/r1','/r2'),master)).status,404);
+ console.log('PASS MAZ fixture: two exact model lists, two empty neighbours, exact r1/SVG and role/version guards');
  assert.equal((await get('/api/mini/subscription',master)).status,200);
  assert.equal((await get('/api/mini/subscription',driver)).status,200);
  assert.equal((await get(full+ids[0]+'/r1',driver)).status,403);
