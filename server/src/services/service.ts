@@ -850,12 +850,17 @@ export class ServiceCenters {
     return b;
   }
 
-  async answer(user: AuthUser, id: string, text: string) {
+  async answer(user: AuthUser, id: string, text: string, expectedQuestion?: string) {
     const b = await this.clientBooking(user, id);
     if (b.status !== 'clarify') throw conflict('bad_status', 'Сервис ничего не спрашивал');
+    if (expectedQuestion !== undefined && b.clarify_q !== expectedQuestion)
+      throw conflict('clarification_changed', 'СТО изменило вопрос. Прочитайте новый вопрос и ответьте на него.');
+    // Recheck the question in the same UPDATE as the ACL and status: a
+    // service may replace it between the initial read and this write.
     const updated = await this.db.one<any>(
       `update service_bookings set status='new', client_answer=$2, updated_at=now()
-        where id=$1 and status='clarify' and ${this.customerWriteAcl(3)} returning id`, [id, text.trim(), user.id]);
+        where id=$1 and status='clarify' and clarify_q is not distinct from $4::text
+          and ${this.customerWriteAcl(3)} returning id`, [id, text.trim(), user.id, b.clarify_q]);
     if (!updated) throw conflict('bad_status', 'Ответ по этой записи уже обработан');
     await this.notifier.notify([b.owner_id], { type: 'booking', bookingId: id, status: 'new' },
       { kind: 'normal', title: 'Клиент ответил', body: text.trim().slice(0, 120), data: { bookingId: id } });
