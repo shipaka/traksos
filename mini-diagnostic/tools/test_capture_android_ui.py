@@ -53,5 +53,16 @@ class FreshHierarchyTest(unittest.TestCase):
         self.assertEqual(adb.call_args_list, [RM, DUMP, RM, DUMP, RM, DUMP])
 
 
+class ConnectionControlTests(unittest.TestCase):
+    def test_requires_exact_owned_clickable_parent_and_disabled_stays_disabled(self):
+        def tree(enabled,pkg=ui.PACKAGE):
+            return ET.fromstring(f'<hierarchy><node package="{pkg}" clickable="true" enabled="{enabled}" bounds="[20,30][280,100]">'
+                f'<node package="{pkg}" text="Найти Bluetooth-адаптер" bounds="[30,35][270,90]"/></node></hierarchy>')
+        name="Найти Bluetooth-адаптер"
+        self.assertIs(ui.exact_clickable_enabled(tree("false"),name),False)
+        self.assertIs(ui.exact_clickable_enabled(tree("true"),name),True)
+        self.assertIsNone(ui.exact_clickable_enabled(tree("true","com.android.systemui"),name))
+        self.assertIsNone(ui.exact_clickable_enabled(tree("true"),"Найти"))
+
 if __name__ == "__main__":
     unittest.main()

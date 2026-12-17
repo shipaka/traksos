@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -127,13 +126,10 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                                 val before=old?.let{MiniParameterContinuity.plotValue(it,c.id)}
                                 if(v!=null){
                                     val p=pt(row.elapsedMs,v)
-                                    val lost=row.quality!=MiniSampleQuality.AVAILABLE
-                                    if(old!=null && before!=null && row.elapsedMs-old.elapsedMs<=1500){
-                                        val interrupted=lost || old.quality!=MiniSampleQuality.AVAILABLE
-                                        drawLine(if(interrupted)lossColor else color,pt(old.elapsedMs,before),p,2.dp.toPx(),
-                                            pathEffect=if(interrupted)PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(),4.dp.toPx())) else null)
+                                    if(old!=null && before!=null && MiniParameterContinuity.connects(old,row,c.id)){
+                                        drawLine(color,pt(old.elapsedMs,before),p,2.dp.toPx())
                                     }
-                                    drawCircle(if(lost)lossColor else color,2.dp.toPx(),p)
+                                    drawCircle(color,2.dp.toPx(),p)
                                 }
                                 prev=row
                             }
@@ -146,8 +142,8 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                     Text("+"+(to/1000)+" с",style=MaterialTheme.typography.labelSmall)
                 }
             }
-            if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.small,modifier=Modifier.fillMaxWidth()){
-                Text("Красный пунктир у нуля — отметка потери данных, не измерение. Актуальное значение обозначено «—».",
+            if(samples.any{row->graph.channels.any{MiniParameterContinuity.plotValue(row,it.id)==null}})Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.small,modifier=Modifier.fillMaxWidth()){
+                Text("Разрывы графика означают отсутствие актуальных данных, не нулевое значение. Если канал недоступен, вместо значения показано «—».",
                     modifier=Modifier.padding(10.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodySmall)
             }
             graph.channels.forEachIndexed{i,c->

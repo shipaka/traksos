@@ -73,7 +73,7 @@ class MiniParameterStreamTest {
         assertFalse(s.receive(t,MiniParameterOrigin.DEMO,3600,mapOf("a" to null)))
         assertNull(s.snapshot(3600).values["a"])
     }
-    @Test fun staleQualityStoresBlankAndPlotsOnlyVisualZero(){
+    @Test fun staleQualityStoresBlankAndLeavesGapWhileTrueZeroStillPlots(){
         val channel=MiniParameterCatalog.graphs(TruckSystem.ENGINE).first().channels.first()
         val r=MiniParameterRecorder(MiniParameterOrigin.DEMO,TruckSystem.ENGINE,listOf(channel),10)
         r.accept(0,1000,mapOf(channel.id to 850.0))
@@ -81,7 +81,9 @@ class MiniParameterStreamTest {
         r.accept(2000,3000,mapOf(channel.id to 0.0))
         val report=r.finish(3000)
         assertNull(report.samples[1].values[channel.id])
-        assertEquals(0.0,MiniParameterContinuity.plotValue(report.samples[1],channel.id)!!,0.0)
+        assertEquals(850.0,MiniParameterContinuity.plotValue(report.samples[0],channel.id)!!,0.0)
+        assertNull(MiniParameterContinuity.plotValue(report.samples[1],channel.id))
+        assertEquals(0.0,MiniParameterContinuity.plotValue(report.samples[2],channel.id)!!,0.0)
         assertEquals(0.0,report.samples[2].values[channel.id]!!,0.0)
         assertTrue(MiniParameterCsv.encode(report).contains("\"DATA_STALE\";\"\""))
     }

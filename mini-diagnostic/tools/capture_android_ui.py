@@ -105,6 +105,19 @@ def narrow_tile_action(root, label):
     return ("swipe", x, end if reverse else start, start if reverse else end)
 
 
+def exact_clickable_enabled(root,label):
+    owners={child:parent for parent in root.iter("node") for child in parent}
+    states=[]
+    for node in root.iter("node"):
+        if node.get("package")!=PACKAGE or label not in (node.get("text"),node.get("content-desc")) or not point(node):
+            continue
+        while node is not None and node.get("package")==PACKAGE:
+            if node.get("clickable")=="true":
+                states.append(node.get("enabled")=="true")
+                break
+            node=owners.get(node)
+    return states[0] if len(states)==1 else None
+
 def reveal_narrow_tile(label):
     for attempt in range(10):
         root, _ = hierarchy()
@@ -247,7 +260,12 @@ def main():
         tap("Настройки")
         completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
         tap("Диагностика")
-        completed.append(save(output, "10-connection", "Подключение", "Ручной выбор автомобиля / справочник"))
+        completed.append(save(output, "10-connection", "Подключение", "Ручной выбор автомобиля / справочник",
+                              "Разрешить Bluetooth","Выбрать адаптер вручную"))
+        root,_=wait_for("Разрешить Bluetooth","Найти Bluetooth-адаптер")
+        if exact_clickable_enabled(root,"Разрешить Bluetooth") is not True or \
+                exact_clickable_enabled(root,"Найти Bluetooth-адаптер") is not False:
+            raise RuntimeError("Only permission request may be actionable before Bluetooth permission")
         tap("Главная")
         wait_for("Подключение", "База ошибок")
         tap("Подключение")
@@ -259,9 +277,18 @@ def main():
         adb("shell", "wm", "size", "960x1920")
         adb("shell", "settings", "put", "system", "font_scale", "1.4")
         launch()
+        compact_label="Bluetooth · нужно разрешение"
         completed.append(save(output, "12-home-narrow-large-font", "Подключение",
-                              "Bluetooth", "Адаптер", "Блок машины", "Связь не подтверждена",
-                              "Главная", "Диагностика", "История", "Настройки"))
+                              compact_label, "Главная", "Диагностика", "История", "Настройки",
+                              forbidden=("Блок машины","Нет разрешения Bluetooth")))
+        root,_=hierarchy()
+        action=narrow_tile_action(root,"Подключение")
+        if not action or action[0]!="ready":
+            raise RuntimeError("Home connection action must be fully visible without a swipe at 320 dp / 1.4")
+        tap(compact_label)
+        completed.append(save(output,"12a-narrow-connection-details","Состояние соединения","К подключению","Закрыть"))
+        back()
+        wait_for(compact_label,"Подключение")
         reveal_narrow_tile("База ошибок")
         completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))
         reveal_narrow_tile("Справочники")
