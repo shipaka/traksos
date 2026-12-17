@@ -93,8 +93,8 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
                             val componentLinks=remember(catalog,current,year){catalog?.confirmedComponentLinks(current,year.toIntOrNull()).orEmpty()}
                             if(componentLinks.isNotEmpty()){
                                 HorizontalDivider()
-                                Text("Связанные компоненты PowerShift 3",style=MaterialTheme.typography.titleMedium)
-                                Text("Только Actros 963 (MP4), КПП 715, G5G. Сверьте исполнение и маркировку. Не распиновка.",style=MaterialTheme.typography.bodySmall)
+                                Text("Связанные компоненты",style=MaterialTheme.typography.titleMedium)
+                                Text("Связи из проверенных карточек r1. Сверьте исполнение и маркировку каждого узла. Это не распиновка и не подтверждение комплектации.",style=MaterialTheme.typography.bodySmall)
                                 componentLinks.forEach{target->
                                     OutlinedButton(onClick={
                                         error=""
