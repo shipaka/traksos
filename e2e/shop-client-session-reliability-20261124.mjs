@@ -92,7 +92,8 @@ const compiled=await build({
 const browser=await chromium.launch();
 const pageErrors=[];
 try{
-  const page=await browser.newPage({serviceWorkers:'block'});
+  const viewport=process.env.QA_CHECKOUT_VIEWPORT==='mobile'?{width:390,height:844}:{width:1440,height:900};
+  const page=await browser.newPage({serviceWorkers:'block',viewport});
   page.on('pageerror',error=>{pageErrors.push(error.message);console.error('Shop browser error:',error.stack??error.message)});
   const idA='00000000-0000-4000-8000-000000000011';
   const idB='00000000-0000-4000-8000-000000000012';
@@ -166,10 +167,12 @@ try{
         throw Object.assign(Error('Option disabled'),{status:400,code:'bad_delivery'});
       }
       const order=window.__ciSaved[key]??={...payload,id:'00000000-0000-4000-8000-000000000311',status:'new'};
+      if(window.__ciMalformedPost&&window.__ciOrders.length===1)return {id:order.id,status:'new'};
       if(window.__ciFailPost)throw Error('CI: response lost after commit');
       return order;
     };
   },{idA,idB,reject:process.env.QA_CHECKOUT_MODE==='reject'});
+  if(process.env.QA_CHECKOUT_MODE==='malformed')await page.evaluate(()=>{window.__ciMalformedPost=true;window.__ciFailPost=false;});
   await page.evaluate(()=>import('/__ci_shop_private.mjs'));
   try{
     await page.getByRole('heading',{name:'Корзина'}).waitFor();
@@ -232,7 +235,17 @@ try{
     assert.match(firstKey,/^shop-[0-9a-f]{32}$/);
     assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('traksos.shop.pending.v1:B')).key),firstKey);
     const review=page.getByRole('button',{name:'Проверить отправленный заказ',exact:true});
-    if(process.env.QA_CHECKOUT_MODE==='read'){
+    if(process.env.QA_CHECKOUT_MODE==='malformed'){
+      assert.equal(await page.evaluate(()=>Object.keys(window.__ciSaved).length),1);
+      assert.equal(await page.getByText('Деталь Б',{exact:true}).count()>0,true,'cart survives partial success');
+      assert.equal(await submit.count(),0,'fresh checkout stays unavailable');
+      await review.click();
+      await page.getByText(/Заказ найден:/).waitFor();
+      assert.equal(await page.evaluate(()=>window.__ciOrders.length),1,'confirmation recovery only reads');
+      await page.getByRole('button',{name:/Подтвердить результат/}).click();
+      assert.equal(await page.evaluate(()=>sessionStorage.getItem('traksos.shop.pending.v1:B')),null);
+      console.log(`PASS incomplete checkout acknowledgement retained usable receipt key at ${viewport.width}px`);
+    }else if(process.env.QA_CHECKOUT_MODE==='read'){
       await page.evaluate(()=>{window.__ciShopClosed=true;window.__ciScreen='history';window.dispatchEvent(new Event('ci-screen-change'));});
       await page.getByRole('heading',{name:'История покупок'}).waitFor();
       await page.evaluate(()=>{window.__ciScreen='cart';window.dispatchEvent(new Event('ci-screen-change'));});
@@ -353,7 +366,7 @@ try{
   await page.getByRole('button',{name:'Повторить проверку прицепа'}).click();
   await page.getByText('Schmitz S.CS 2021',{exact:true}).waitFor();
   assert.equal(await page.getByRole('link',{name:/История покупок/}).getAttribute('href'),'#/shop/history/trailer-trailer-ci');
-  assert.equal(await page.evaluate(()=>window.__ciOrders.length),process.env.QA_CHECKOUT_MODE==='read'?1:2,'no new order on a closed shop route');
+  assert.equal(await page.evaluate(()=>window.__ciOrders.length),['read','malformed'].includes(process.env.QA_CHECKOUT_MODE)?1:2,'no new order on a closed shop route');
   assert.deepEqual(pageErrors,[],'Unhandled React errors in cart/history');
   console.log('PASS: real ShopCart/ShopHistory React, account A→B, stale selection, failed POST no auto-repeat');
 }catch(error){
