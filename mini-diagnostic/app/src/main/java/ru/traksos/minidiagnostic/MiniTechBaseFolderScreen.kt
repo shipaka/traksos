@@ -90,7 +90,23 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
                     detail?.takeIf{it.id==current?.id&&it.version==current?.version}?.let{item->
                         key(item.id,item.version){MiniTechBaseMaterialDetails(item)}
                         if(current!=null){
-                            val siblings=remember(catalog,current,year){catalog?.sectionMaterials(current,year.toIntOrNull()).orEmpty()}
+                            val componentLinks=remember(catalog,current,year){catalog?.confirmedComponentLinks(current,year.toIntOrNull()).orEmpty()}
+                            if(componentLinks.isNotEmpty()){
+                                HorizontalDivider()
+                                Text("Связанные компоненты PowerShift 3",style=MaterialTheme.typography.titleMedium)
+                                Text("Только Actros 963 (MP4), КПП 715, G5G. Сверьте исполнение и маркировку. Не распиновка.",style=MaterialTheme.typography.bodySmall)
+                                componentLinks.forEach{target->
+                                    OutlinedButton(onClick={
+                                        error=""
+                                        previousChoices=(previousChoices+current).takeLast(20)
+                                        detail=null
+                                        choice=target
+                                    },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(target.title)}
+                                }
+                            }
+                            val siblings=remember(catalog,current,year,componentLinks){
+                                catalog?.sectionMaterials(current,year.toIntOrNull()).orEmpty().filterNot{it in componentLinks}
+                            }
                             if(siblings.isNotEmpty()){
                                 HorizontalDivider()
                                 Text("Другие материалы этого подраздела",style=MaterialTheme.typography.titleMedium)
