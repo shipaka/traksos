@@ -101,20 +101,14 @@ internal object MiniPilotUpdate {
         val file=File.createTempFile("verified-mini-",".apk",c.cacheDir)
         var valid=false
         try{
-            val conn=URL(BuildConfig.MINI_API_URL+r.path).openConnection() as HttpURLConnection
-            try{
-                conn.instanceFollowRedirects=false;conn.connectTimeout=10000;conn.readTimeout=15000
-                require(conn.responseCode==200){"APK_HTTP"}
-                val length=conn.contentLengthLong
-                require(length==-1L||length==r.size){"APK_SIZE_MISMATCH"}
-                var reported=-1L
-                conn.inputStream.use{input->file.outputStream().use{output->
-                    MiniPilotApkVerifier.copyVerified(input,output,r.size,r.sha256,{job.ensureActive()}){n->
-                        val percent=n*100/r.size
-                        if(percent!=reported){reported=percent;onProgress(n)}
-                    }
-                }}
-            }finally{conn.disconnect()}
+            val url=URL(BuildConfig.MINI_API_URL+r.path)
+            var reported=-1L
+            MiniPilotResumableDownload.download(file,r.size,r.sha256,{offset,ifRange->
+                MiniPilotResumableDownload.open(url,offset,ifRange)
+            },{job.ensureActive()}){n->
+                val percent=n*100/r.size
+                if(percent!=reported){reported=percent;onProgress(n)}
+            }
             job.ensureActive()
             verifyArchive(c,r,file)
             job.ensureActive()
