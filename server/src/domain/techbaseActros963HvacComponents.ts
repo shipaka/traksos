@@ -29,6 +29,7 @@ export const ACTROS_963_HVAC_PARTS:readonly TechDocument[]=rows.map(([key,system
   models:['Actros MP4'],modelYearFrom:2011,componentMake:null,system,type:'diagnostics',language:'RU',
   source:'Документация производителя',access:'open',applicability:'model',reviewedOn:'2026-12-15',
   warning:'Ранний Actros BM963 по Daimler 09/2011. Не переносить на MP3, MP5 или BM964. '+fit,
+  catalogFolder:{brand:'mercedes',series:'actros-mp4',system:'body',block:'climate',subtype:'general'},
   materialStructure:{version:'r1',block:{id:system===standard?'actros-climate-standard':system===stationary?'actros-climate-stationary':'actros-climate-auxiliary',label:block},
    component:{id,label:title},coverage:{location:'confirmed',diagram:'physical',parameters:'unconfirmed'}},
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:`actros-hvac-part-${key}`,
