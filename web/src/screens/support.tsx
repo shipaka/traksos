@@ -492,7 +492,7 @@ function SupportPageResults({staff,status,page,number,overdue,assignment,assigne
     if(retryOrigin.current)return;
     retryOrigin.current=origin;setRevision(r=>r+1);
   };
-  const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0',...(staff?{assignment,assigneeName}:{})});
+  const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0',...(staff&&(assignment!=='all'||assigneeName)?{assignment,assigneeName}:{})});
   useEffect(()=>{
     let live=true;
     get<SupportPage>(path).then(data=>{

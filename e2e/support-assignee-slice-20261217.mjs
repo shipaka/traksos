@@ -85,6 +85,7 @@ async function run([width,height],role){
   await page.goto(base+'/'+routes[role]);
   const assignment=page.getByLabel('Ответственный',{exact:true}), user=page.getByText('№7047 · Учебный вопрос 47',{exact:true}), empty=page.getByText('№7031 · Учебный вопрос 31',{exact:true});
   await user.waitFor();await empty.waitFor();
+  assert.deepEqual(queries.at(-1).slice(4),[null,null],'default queue keeps the existing request contract');
   if(role==='client'){
    assert.equal(await assignment.count(),0);assert.deepEqual(queries.at(-1).slice(4),[null,null]);
   }else{
