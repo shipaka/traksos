@@ -1,6 +1,7 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
 import { createHash } from 'node:crypto';
+import { shopSearchPlan } from '../domain/shopSearchTerms.ts';
 import type { Db } from '../db/index.ts';
 import {technicalFilterPredicate,type ShopTechnicalFilter} from '../domain/shopTechnicalSpecs.ts';
 import type { Notifier } from './notify.ts';
@@ -250,7 +251,13 @@ export class ShopService {
     }
     // Words can appear in any order across the part name, article, brand and synonyms.
     // Deliberately bound each term: no user supplied SQL wildcards or expressions.
-    const terms = q.trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 8);
+    const {terms,requiredCategory,nameTerms,anyNameTerms,blockedNameTerms,categories,requiresClarification}=shopSearchPlan(q);
+    if(requiresClarification)return { items: [], total: 0, page: safePage, limit: take, technicalFilterVersion:1 };
+    if(categories){params.push(categories);filters.push(`category=any($${params.length}::text[])`);}
+    for(const word of nameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))>0`);}
+    if(requiredCategory){params.push(requiredCategory);filters.push(`category=$${params.length}`);}
+    if(anyNameTerms){params.push(anyNameTerms);filters.push(`exists (select 1 from unnest($${params.length}::text[]) as stem where position(stem in lower(name))>0)`);}
+    for(const word of blockedNameTerms??[]){params.push(word);filters.push(`position($${params.length} in lower(name))=0`);}
     for (const term of terms) {
       params.push(term);
       const p = '$' + params.length;
@@ -394,6 +401,7 @@ export class ShopService {
     }
     await this.allowedVehicle(user, vehicleId);
     const ownerId = user.owner_id ?? user.id;
+    if(!Number.isFinite(page))throw bad('bad_page','Укажите корректный номер страницы');
     const safePage = Math.max(0, Math.min(1000, Math.floor(page)));
     const params: unknown[] = [ownerId,user.id];
     const filters = ['s.client_id=$1',SHOP_ORDER_READ_ACL];
@@ -401,7 +409,7 @@ export class ShopService {
       params.push(vehicleId);
       filters.push(`s.vehicle_id=$${params.length}`);
     }
-    if(trailerId){params.push(trailerId);filters.push(`s.garage_trailer_id=${params.length}`);}
+    if(trailerId){params.push(trailerId);filters.push(`s.garage_trailer_id=$${params.length}`);}
     const where = filters.join(' and ');
     const take = 20;
     const rows = await this.db.query<any>(
@@ -495,8 +503,8 @@ export class ShopService {
       // never attach parts to another driver's work order by knowing its UUID.
       let linkOrder: string | null = null;
       if (p.delivery === 'master') {
-        const o = await q.one<{ id: string;garage_trailer_id:string|null }>(
-          `select id,garage_trailer_id from orders where id=$1 and
+        const o = await q.one<{ id: string;vehicle_id:string|null;garage_trailer_id:string|null }>(
+          `select id,vehicle_id,garage_trailer_id from orders where id=$1 and
              (client_id=$2 or created_by=$3) and
              ($4::boolean=false or created_by=$3) and
              status in ('accepted','en_route','arrived','working')
@@ -505,6 +513,7 @@ export class ShopService {
         if (!o) throw bad('need_order',
           'Передать с мастером можно только по своей открытой заявке');
         if(trailer&&o.garage_trailer_id!==trailer.id)throw bad('shop_trailer_order','Заявка относится к другой технике');
+        if(vehicle&&o.vehicle_id!==vehicle.id)throw bad('shop_vehicle_order','Заявка относится к другой технике');
         linkOrder = o.id;
       }
       const rows = await q.query<any>(`select id, name, brand, article, price, stock, active, lead_days from shop_products where id = any($1::uuid[]) for update`, [[...want.keys()]]);

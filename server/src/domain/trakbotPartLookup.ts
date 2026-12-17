@@ -33,7 +33,7 @@ export function createTrakBotPartPlan(input:PartLookupInput){
  const make=typed||intent.make||'';
  const model=(input.model??'').trim();
  if(typed&&intent.make&&makeKey(typed)!==makeKey(intent.make))return {clarify:'Марка в запросе не совпала с выбранной машиной. Уточните машину.',intent,make,model};
- if(intent.kind==='part-name'&&(!make||!model))return {clarify:'Укажите марку и точную модель машины или введите артикул.',intent,make,model};
+ if(intent.kind==='part-name'&&intent.category!=='trailer-transfer-cable'&&!intent.searchQuery&&(!make||!model))return {clarify:'Укажите марку и точную модель машины или введите артикул.',intent,make,model};
  return {intent,make,model,clarify:null};
 }
 type LookupPlan=ReturnType<typeof createTrakBotPartPlan>;

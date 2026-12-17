@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import {resolve,extname} from 'node:path';
+import {chromium,devices} from 'playwright';
+const root=resolve(process.env.QA_WEB_DIST??'web/dist');
+const origin='http://parts-shop-test.invalid';
+const available='11111111-2222-4333-8444-000000000001', missing='11111111-2222-4333-8444-000000000002';
+const vin='XTC549010N0123456';
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
+try {
+ for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(w<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  try{
+   const reads=[],lookups=[],writes=[],errors=[];
+   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));
+   await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-account-parts');});
+   await ctx.routeWebSocket('**/ws?*',()=>{});
+   await ctx.route('**/*',async r=>{
+    const req=r.request(),url=new URL(req.url()),path=url.pathname,json=data=>r.fulfill({json:data});
+    if(url.origin!==origin)return r.abort();
+    if(path==='/api/auth/realtime-ticket'&&req.method()==='POST')return json({ticket:'fixture-only'});
+    if(path==='/api/trakbot/parts/lookup'&&req.method()==='POST'){
+     lookups.push(req.postDataJSON());return json({status:'match',message:'Справочный номер. Совместимость не подтверждена.',items:[{article:'TEST-CAB-779',manufacturer:'Учебный производитель',title:'Перекидной кабель EBS',make:'',model:'',referenceOnly:true}]});
+    }
+    if(req.method()!=='GET'){writes.push(req.method()+' '+path);return r.abort();}
+    if(path==='/api/me')return json({id:'fixture-client',name:'Учебный клиент',roles:['client']});
+    if(path==='/api/me/notifications')return json({unread:0,items:[]});
+    if(path==='/api/health')return json({ok:true,sandbox:true});
+    if(path==='/api/vehicles')return json([{id:available,brand:'КамАЗ',model:'54901',year:2022,vin,plate:'У000ЧЕ00'}]);
+    if(path==='/api/shop')return json({enabled:true,products:[],categoryGroups:[],categories:{}});
+    if(path==='/api/shop/search'||path==='/api/shop/catalog/search'){
+     reads.push(url.searchParams.get('q'));
+     return json({enabled:true,items:[],total:0,page:0,limit:24});
+    }
+    if(path.startsWith('/api/'))return json([]);
+    const file=resolve(root,path==='/'?'index.html':'.'+path);
+    if(!file.startsWith(root+'/'))return r.abort();
+    return r.fulfill({path:file,contentType:mime[extname(file)]}).catch(()=>r.fulfill({status:404}));
+   });
+   const find=p.getByRole('searchbox',{name:'Поиск запчастей по названию или артикулу'});
+   await p.goto(origin+'/#/shop?vehicleId='+available);
+   await p.getByText('КамАЗ 54901 2022',{exact:true}).waitFor();
+   await find.fill(vin);
+   await p.getByText('VIN не отправляется как название детали.',{exact:false}).waitFor();
+   await find.fill('перекидка');
+   await p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')==='перекидка');
+   await find.fill('лягушка');
+   const choices=p.getByRole('region',{name:'Уточнение названия детали'});
+   await choices.getByText(/Какая «лягушка» нужна: на стоп-сигнал, на задний ход/).waitFor();
+   await Promise.all([
+     p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')==='лягушка заднего хода'),
+     choices.getByRole('button',{name:'Выключатель заднего хода'}).click(),
+   ]);
+   assert.equal(await choices.count(),0);
+   assert.ok(await find.evaluate(el=>document.activeElement===el));
+   assert.ok(!reads.includes('лягушка'),'ambiguous bare term must not query the catalog');
+   for(const [phrase,label,query] of [
+     ['помпа','Водяной насос охлаждения','помпа охлаждения'],
+     ['осушитель','Картридж осушителя пневмосистемы','картридж осушителя пневматики'],
+     ['сапун','Сапун моста или редуктора','сапун моста'],
+   ]){
+     await find.fill(phrase);
+     const choice=choices.getByRole('button',{name:label,exact:true});
+     await choice.waitFor();
+     await Promise.all([
+       p.waitForResponse(r=>new URL(r.url()).pathname==='/api/shop/search'&&new URL(r.url()).searchParams.get('q')===query),
+       choice.click(),
+     ]);
+     assert.equal(await choices.count(),0);
+     assert.ok(!reads.includes(phrase),'ambiguous query was sent: '+phrase);
+   }
+   await p.getByRole('button',{name:'Давай найдём'}).click();
+   await p.getByText('Из выбранной машины: КамАЗ 54901 2022.',{exact:false}).waitFor();
+   await p.getByRole('textbox',{name:'Название детали или артикул'}).fill('перекидка');
+   await p.getByRole('button',{name:'Найти запчасть',exact:true}).click();
+   await p.getByText('Справочный номер. Совместимость не подтверждена.').waitFor();
+   assert.deepEqual(lookups,[{query:'перекидка',make:'КамАЗ',model:'54901',year:2022}]);
+   assert.ok(reads.includes('перекидка')&&!reads.includes(vin));
+   await p.goto(origin+'/#/shop?vehicleId='+missing);
+   await p.getByText(/Машина недоступна/).waitFor();
+   await p.getByRole('button',{name:'Давай найдём'}).click();
+   assert.equal(await p.getByText(/Из выбранной машины:/).count(),0);
+   assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+   console.log('PASS shop catalogue, colloquial search and authorized garage context without VIN',w,h);
+  }finally{await ctx.close();}
+ }
+}finally{await browser.close();}
