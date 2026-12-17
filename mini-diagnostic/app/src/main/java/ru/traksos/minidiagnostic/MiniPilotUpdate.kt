@@ -101,20 +101,32 @@ internal object MiniPilotUpdate {
         val file=File.createTempFile("verified-mini-",".apk",c.cacheDir)
         var valid=false
         try{
-            val conn=URL(BuildConfig.MINI_API_URL+r.path).openConnection() as HttpURLConnection
-            try{
-                conn.instanceFollowRedirects=false;conn.connectTimeout=10000;conn.readTimeout=15000
-                require(conn.responseCode==200){"APK_HTTP"}
-                val length=conn.contentLengthLong
-                require(length==-1L||length==r.size){"APK_SIZE_MISMATCH"}
-                var reported=-1L
-                conn.inputStream.use{input->file.outputStream().use{output->
-                    MiniPilotApkVerifier.copyVerified(input,output,r.size,r.sha256,{job.ensureActive()}){n->
-                        val percent=n*100/r.size
-                        if(percent!=reported){reported=percent;onProgress(n)}
+            val url=URL(BuildConfig.MINI_API_URL+r.path)
+            var reported=-1L
+            MiniPilotResumableDownload.download(file,r.size,r.sha256,{offset,ifRange->
+                val conn=url.openConnection() as HttpURLConnection
+                try{
+                    conn.instanceFollowRedirects=false;conn.connectTimeout=10000;conn.readTimeout=15000
+                    conn.setRequestProperty("Accept-Encoding","identity")
+                    if(offset>0){
+                        conn.setRequestProperty("Range","bytes=$offset-")
+                        conn.setRequestProperty("If-Range",requireNotNull(ifRange))
                     }
-                }}
-            }finally{conn.disconnect()}
+                    val status=conn.responseCode
+                    object:MiniPilotTransferResponse {
+                        override val code=status
+                        override val etag=conn.getHeaderField("ETag")
+                        override val range=conn.getHeaderField("Content-Range")
+                        override val length=conn.contentLengthLong
+                        override val encoding=conn.getHeaderField("Content-Encoding")
+                        override fun body()=conn.inputStream
+                        override fun close()=conn.disconnect()
+                    }
+                }catch(e:Exception){conn.disconnect();throw e}
+            },{job.ensureActive()}){n->
+                val percent=n*100/r.size
+                if(percent!=reported){reported=percent;onProgress(n)}
+            }
             job.ensureActive()
             verifyArchive(c,r,file)
             job.ensureActive()
