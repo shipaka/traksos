@@ -65,6 +65,8 @@ export const ACTROS_MP4_POWERSHIFT: readonly TechDocument[] = cards.map(({key, t
   componentMake: null, system: 'КПП 715 · PowerShift 3', type: 'diagnostics', language: 'RU',
   source: 'Документация производителя', access: 'open', applicability: 'model', reviewedOn: '2026-12-15',
   warning: applicability,
+  catalogFolder: {brand:'mercedes',series:'actros-mp4',system:'transmission',block:'tcm',
+    subtype:key==='a5-tcm'?'controllers':key==='y900-positioner'?'actuators':'sensors'},
   ...(key==='b505-oil-temperature'?{materialParameters:{version:'r1',rows:[
     {label:'Разъём B505',value:'3',unit:'конт.',condition:'Датчик B505 на указанной КПП 715; назначение контактов не подтверждено.'},
   ]}}:{}),
