@@ -8,6 +8,7 @@ import { registerMiniSharing } from './miniSharing.ts';
 import { makeTechFolderDirectory } from '../domain/techBaseFolderRegistry.ts';
 import { techBaseAudience, techBaseDirectoryForRoles, techBaseIllustratedVersionForRoles } from '../domain/techbase.ts';
 import {readMiniTechBaseIllustration} from '../domain/miniSharedTechBaseIllustration.ts';
+import {miniSharedIllustrationKey} from '../domain/miniSharedTechBaseIllustrationKey.ts';
 import {resolveMiniSharedFault} from '../domain/miniSharedTechBase.ts';
 import {listMiniSharedOrientations} from '../domain/miniSharedTechBaseOrientations.ts';
 import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
@@ -231,7 +232,8 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     const material=techBaseIllustratedVersionForRoles(roles,'master',c.params.id,c.params.version);
     const figure=material?.illustratedMaterial;
     if(!material||figure?.status!=='approved'||!figure.placementSketch||!figure.notes)throw notFound('Иллюстрация этой версии недоступна');
-    const svg=await readMiniTechBaseIllustration(figure.placementSketch,material.version);
+    const key=miniSharedIllustrationKey(material.id,material.version,figure.placementSketch);
+    const svg=key?await readMiniTechBaseIllustration(key,material.version):null;
     if(!svg)throw notFound('Иллюстрация этой версии недоступна');
     return {accountId:sub.account_id,id:material.id,version:material.version,format:'svg-panels-v1',svg};
   }));

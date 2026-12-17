@@ -35,6 +35,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
     var confirmed715 by remember{mutableStateOf(false)}
     var result by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
     var orientations by remember{mutableStateOf<List<MiniSharedOrientation>?>(null)}
+    var orientationSystem by remember{mutableStateOf<String?>(null)}
     var pending by remember{mutableStateOf(false)}
     var orientationAction by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf("")}
@@ -42,7 +43,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
     var job by remember{mutableStateOf<Job?>(null)}
     fun invalidate(clearChoices:Boolean=true){
         generation++;job?.cancel();result=null;pending=false;error="";orientationAction=false
-        if(clearChoices)orientations=null
+        if(clearChoices){orientations=null;orientationSystem=null}
     }
     val prefs=remember(context){context.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)}
     DisposableEffect(prefs){
@@ -118,11 +119,15 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 load(true,read={MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc)}){result=it}
             },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Загрузить из ТехБазы")}
         val orientationMake=MiniSharedTechBaseMaterialRules.normalizeCatalogName(exactMake)
-        if(orientationMake=="iveco"||orientationMake=="renault"){
+        if(orientationMake in setOf("iveco","renault","volvo","ford trucks")){
             HorizontalDivider()
             Text("Схемы без кода",style=MaterialTheme.typography.titleMedium)
-            Text(if(orientationMake=="iveco")"Укажите Eurocargo Euro VI или Stralis Euro VI точно как в ТехБазе."
-                else "Укажите T или T High точно как в ТехБазе.")
+            Text(when(orientationMake){
+                "iveco"->"Укажите Eurocargo Euro VI или Stralis Euro VI точно как в ТехБазе."
+                "renault"->"Укажите T или T High точно как в ТехБазе."
+                "volvo"->"Укажите Volvo FH4 для полного списка. Эти схемы не подходят к FH3."
+                else->"Укажите F-MAX. Эти схемы не подходят к F-MAX MCA или F-LINE."
+            })
             OutlinedButton(enabled=active&&!pending&&model.isNotBlank(),onClick={
                 val make=exactMake.trim();val vehicle=model.trim()
                 load(true,orientation=true,read={MiniPrivateHistory.sharedTechBaseOrientations(context,make,vehicle)}){orientations=it}
@@ -134,16 +139,28 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
             orientations?.takeIf{active&&result==null}?.let{choices->
                 if(choices.isEmpty())Text("Для этой модели нет схем. Проверьте точное название и исполнение.")
                 else Text("Сверьте исполнение и маркировку узла перед использованием схемы.")
-                choices.groupBy{it.system}.forEach{(system,items)->
-                    Text(system,style=MaterialTheme.typography.titleSmall)
-                    items.forEach{choice->key(choice.id){
-                        OutlinedButton(enabled=!pending,onClick={
-                            val make=exactMake.trim();val vehicle=model.trim()
-                            load(false,orientation=true,read={MiniPrivateHistory.sharedTechBaseOrientation(context,make,vehicle,choice)}){result=it}
-                        },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_orientation_"+choice.id)){
-                            Text(choice.title)
-                        }
-                    }}
+                val bySystem=choices.groupBy{it.system}
+                val grouped=miniNeedsOrientationSystemChoice(choices.size,bySystem.size)
+                if(grouped&&orientationSystem==null){
+                    Text("Выберите систему",style=MaterialTheme.typography.titleSmall)
+                    bySystem.forEach{(system,items)->
+                        OutlinedButton(enabled=!pending,onClick={orientationSystem=system;error=""},
+                            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(system+" · "+items.size)}
+                    }
+                }else{
+                    if(grouped)OutlinedButton(enabled=!pending,onClick={orientationSystem=null;error=""},
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("К списку систем")}
+                    bySystem.filterKeys{!grouped||it==orientationSystem}.forEach{(system,items)->
+                        Text(system,style=MaterialTheme.typography.titleSmall)
+                        items.forEach{choice->key(choice.id){
+                            OutlinedButton(enabled=!pending,onClick={
+                                val make=exactMake.trim();val vehicle=model.trim()
+                                load(false,orientation=true,read={MiniPrivateHistory.sharedTechBaseOrientation(context,make,vehicle,choice)}){result=it}
+                            },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_orientation_"+choice.id)){
+                                Text(choice.title)
+                            }
+                        }}
+                    }
                 }
             }
         }
