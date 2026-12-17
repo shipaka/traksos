@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { getSessionEpoch, getToken, post } from '../api.ts';
 
 // Suppress repeated checks in this session. The server arbitrates between devices.
-let checked: { epoch: number; day: string } | undefined;
+type Visit = { epoch: number; day: string };
+let checked: Visit | undefined;
+let inFlight: Visit | undefined;
+let pending: Visit | undefined;
+const inviteEvent = 'traksos-feedback-invitation';
 // The root desk can contain a live SOS. The shop can contain a checkout.
 // Invite only on explicitly non-transactional sections.
 const pages = new Set(['garage', 'services', 'techbase', 'profile', 'help', 'tech', 'learn']);
@@ -14,31 +18,54 @@ export function FeedbackPrompt({page}: {page?: string}) {
     const epoch = getSessionEpoch();
     const hash = location.hash;
     let alive = true;
+    let dwelled = false;
     let timer: number | undefined;
-    const current = () => alive && !document.hidden && location.hash === hash &&
-      !document.querySelector('[role="alertdialog"], [aria-modal="true"], dialog[open]') &&
-      getSessionEpoch() === epoch && !!getToken();
+    const sameAccount = () => getSessionEpoch() === epoch && !!getToken();
+    const current = () => alive && sameAccount() && !document.hidden && location.hash === hash &&
+      !document.querySelector('[role="alertdialog"], [aria-modal="true"], dialog[open]');
+    const today = () => new Date().toISOString().slice(0, 10);
+    const matches = (entry: Visit | undefined, day: string) => entry?.epoch === epoch && entry.day === day;
+    const showPending = () => {
+      if (!dwelled || !current() || !matches(pending, today())) return;
+      pending = undefined;
+      setVisible(true);
+    };
     const check = async () => {
-      const day = new Date().toISOString().slice(0, 10);
-      if (!current() || (checked?.epoch === epoch && checked.day === day)) return;
+      if (!current()) return;
+      dwelled = true;
+      showPending();
+      const day = today();
+      if (matches(checked, day) || matches(inFlight, day)) return;
+      const visit = { epoch, day };
+      inFlight = visit;
       try {
         const response = await post<{show:boolean}>('/api/support/feedback-visit');
-        if (!current()) return;
-        checked = { epoch, day };
-        if (response?.show === true) setVisible(true);
+        if (!sameAccount() || today() !== day) return;
+        checked = visit;
+        if (response?.show === true) {
+          // A route change or a hidden tab must not discard an already granted invite.
+          // Keep it only for this account, day, and loaded page session.
+          pending = visit;
+          window.dispatchEvent(new Event(inviteEvent));
+        }
       } catch {
         // An optional invitation must never block the current task.
+      } finally {
+        if (inFlight === visit) inFlight = undefined;
       }
     };
     const schedule = () => {
       window.clearTimeout(timer);
+      dwelled = false;
       if (current()) timer = window.setTimeout(check, 8000);
     };
+    window.addEventListener(inviteEvent, showPending);
     schedule();
     document.addEventListener('visibilitychange', schedule);
     return () => {
       alive = false;
       window.clearTimeout(timer);
+      window.removeEventListener(inviteEvent, showPending);
       document.removeEventListener('visibilitychange', schedule);
     };
   }, [page]);
