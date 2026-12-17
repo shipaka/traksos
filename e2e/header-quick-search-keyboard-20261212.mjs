@@ -32,7 +32,7 @@ try{
   await input.fill('  ЭВАКУАТОР  ');
   await selected.waitFor();
   const first=await selected.locator('b').innerText();
-  const expected=guest?'#/login':'#/new/tow';
+  const expected=guest?'#/explore/tow':'#/new/tow';
   if(baseline){
     assert.equal(first,'Помощь в дороге');
     await input.press('Escape');assert.equal(await input.getAttribute('aria-expanded'),'false');

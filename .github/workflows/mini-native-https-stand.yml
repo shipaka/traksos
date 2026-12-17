@@ -5,6 +5,7 @@ on:
       - '.github/workflows/mini-native-https-stand.yml'
       - 'server/test/miniNativeHttpsStand.mjs'
       - 'mini-diagnostic/tools/*native_https*'
+      - 'mini-diagnostic/tools/capture_android_ui.py'
       - 'mini-diagnostic/app/src/main/java/ru/traksos/minidiagnostic/MiniSharedTechBase*.kt'
 permissions:
   contents: read
