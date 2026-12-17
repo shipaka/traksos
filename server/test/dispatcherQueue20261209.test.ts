@@ -47,3 +47,30 @@ test('admin HTTP/PG: independent unresolved preview survives over 250 unrelated 
     assert.equal((await t.api('GET',DEMAND_PATH,undefined,client.token)).status,403);
   }finally{await t.close();}
 });
+
+test('admin HTTP/PG: the real departure survives five newer notes, no timestamp is invented',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const admin=await t.login('+79990000001');
+    const client=await t.login('+79996663403');
+    const times={stage:'2026-12-09T10:00:00.000Z',event:'2026-12-09T10:02:00.000Z',notes:'2026-12-09T10:12:00.000Z'};
+    const seed=async(stage:string|null,event:string|null)=>{
+      const [row]=await t.db.query<{id:string}>(`insert into orders(client_id,created_by,service,status,created_at,en_route_at)
+        values($1,$1,'electric','en_route','2026-12-09T09:00:00Z',$2) returning id`,[client.id,stage]);
+      if(event)await t.db.query("insert into order_events(order_id,type,created_at) values($1,'depart',$2)",[row.id,event]);
+      await t.db.query(`insert into order_events(order_id,type,created_at)
+        select $1,'note',$2::timestamptz+g*interval '1 second' from generate_series(1,5) g`,[row.id,times.notes]);
+      return row.id;
+    };
+    const exact=await seed(times.stage,times.event),historic=await seed(null,times.event),unknown=await seed(null,null);
+    for(const url of ['/api/admin/live','/api/admin/live/search?view=all']){
+      const rows=ok(await t.api('GET',url,undefined,admin.token));
+      const row=(id:string)=>{const item=rows.find((x:QueueOrder)=>x.id===id);assert.ok(item);assert.equal(item.events.length,5);assert.ok(item.events.every((e:{type:string})=>e.type==='note'));return item;};
+      assert.equal(currentStageAt(row(exact)),times.stage);
+      assert.equal(currentStageAt(row(historic)),times.event);
+      assert.equal(currentStageAt(row(unknown)),null);
+      assert.equal((await t.api('GET',url,undefined,client.token)).status,403);
+    }
+    assert.equal(currentStageAt({...base,status:'en_route',en_route_at:'invalid',events:[{type:'depart',at:times.event}]}),times.event);
+  }finally{await t.close();}
+});

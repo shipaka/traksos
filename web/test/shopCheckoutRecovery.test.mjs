@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readPendingCheckout,writePendingCheckout,clearPendingCheckout,checkoutFingerprint,newCheckoutKey,matchingReceipt,sameReceiptCart,pendingStorageKey} from '../src/shopCheckoutRecovery.ts';
+import {readPendingCheckout,writePendingCheckout,clearPendingCheckout,checkoutFingerprint,newCheckoutKey,matchingReceipt,sameReceiptCart,pendingStorageKey,mayCorrectNewCheckout} from '../src/shopCheckoutRecovery.ts';
 
 const id='00000000-0000-4000-8000-000000000001',item='00000000-0000-4000-8000-000000000002';
 const pending={key:'shop-'+'a'.repeat(32),fingerprint:'b'.repeat(64)};
@@ -32,4 +32,14 @@ test('fingerprint ignores order of items but protects changes to destination and
  assert.notEqual(await checkoutFingerprint(p),await checkoutFingerprint({...p,vehicleId:id}));
  assert.notEqual(await checkoutFingerprint(p),await checkoutFingerprint({...p,items:[{productId:item,qty:3}]}));
  assert.match(newCheckoutKey(),/^shop-[0-9a-f]{32}$/);
+});
+
+test('only the known pre-write response on a first send unlocks the form',()=>{
+ const badDelivery=Object.assign(new Error('Delivery unavailable'),{status:400,code:'bad_delivery'});
+ assert.equal(mayCorrectNewCheckout(false,badDelivery),true);
+ assert.equal(mayCorrectNewCheckout(true,badDelivery),false,'a previous ambiguous send retains ownership of its key');
+ for(const [status,code] of [[404,'not_found'],[503,'bad_delivery'],[400,'unknown'],[409,'idempotency_conflict'],[0,'network']]){
+  assert.equal(mayCorrectNewCheckout(false,Object.assign(new Error('HTTP'),{status,code})),false);
+ }
+ assert.equal(mayCorrectNewCheckout(false,{status:400,code:'bad_delivery'}),false);
 });

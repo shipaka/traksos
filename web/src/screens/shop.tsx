@@ -9,7 +9,7 @@ import { syncOfflineReferences, searchOfflineReferences } from '../shopReference
 import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
 import { canOpenHistoryAnalog, isHistoryAnalogOpen, toggleHistoryAnalog, type HistoryAnalogSelection } from '../shopHistoryAnalogSelection.ts';
 import { confirmsShopCheckout } from '../shopCheckoutAcknowledgement.ts';
-import { readPendingCheckout, writePendingCheckout, clearPendingCheckout, checkoutFingerprint, newCheckoutKey, matchingReceipt, sameReceiptCart, type PendingCheckout } from '../shopCheckoutRecovery.ts';
+import { readPendingCheckout, writePendingCheckout, clearPendingCheckout, checkoutFingerprint, newCheckoutKey, matchingReceipt, sameReceiptCart, mayCorrectNewCheckout, type PendingCheckout } from '../shopCheckoutRecovery.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import {buyerPhotoState,buyerPhotoUploadPath,buyerPhotoAllowed,buyerPhotoReviewAllowed,type BuyerPhoto,type BuyerPhotoConsent,type BuyerPhotoQueueItem} from '../shopBuyerPhotoPresentation.ts';
@@ -882,6 +882,7 @@ export function ShopCart() {
       const fingerprint=await checkoutFingerprint(payload);
       if(!current())return;
       let saved=readPendingCheckout(sessionStorage,actor);
+      const reused=saved!==null;
       if(saved&&saved.fingerprint!==fingerprint){
         setPending(saved);setRecoveryError('Параметры изменились. Сначала проверьте предыдущий заказ.');return;
       }
@@ -891,8 +892,24 @@ export function ShopCart() {
       }
       setPending(saved);
       const key=saved.key;
-      const created=await run(()=>post('/api/shop/orders',payload,{idempotencyKey:key}),null);
+      let unavailableDelivery=false;
+      const created=await run(async()=>{
+        try{return await post('/api/shop/orders',payload,{idempotencyKey:key});}
+        catch(error){
+          if(!mayCorrectNewCheckout(reused,error))throw error;
+          unavailableDelivery=true;
+          return null;
+        }
+      },null);
       if(!current())return;
+      if(unavailableDelivery&&readPendingCheckout(sessionStorage,actor)?.key===key){
+        clearPendingCheckout(sessionStorage,actor,key);
+        setPending(null);
+        setDelivery('');
+        setRecoveryError('Этот способ получения сейчас недоступен. Выберите другой и отправьте заказ заново.');
+        void c.reload();
+        return;
+      }
       if(confirmsShopCheckout(created,payload)){
         // Keep cart if another tab changed it during the request.
         if(sameReceiptCart(payload.items,readCartFor(actor)))setCart({});
