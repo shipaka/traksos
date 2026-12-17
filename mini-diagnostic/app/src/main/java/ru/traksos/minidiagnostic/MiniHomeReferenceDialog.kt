@@ -61,6 +61,17 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                 OutlinedButton(onClick={onNavigate(MiniReferencePage.TECHBASE_DTC_SEARCH)},
                     modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Поиск по SPN/FMI или коду · онлайн")}
             }
+            if(page==MiniReferencePage.REFERENCES){
+                OutlinedButton(onClick={onNavigate(MiniReferencePage.FAULTS)},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Коды неисправностей · офлайн")}
+                MiniLinkedReferenceSearch("")
+                Text("Поиск полного кода не требует подключения. Для поиска по машине или блоку выберите раздел ниже.",
+                    style=MaterialTheme.typography.bodySmall)
+            }
+            if(page==MiniReferencePage.FAULTS){
+                OutlinedButton(onClick={onNavigate(MiniReferencePage.REFERENCES)},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Все технические справочники")}
+            }
             val columns=miniAdaptiveColumns()
             primary.chunked(columns).forEach{items->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
