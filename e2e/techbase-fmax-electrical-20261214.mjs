@@ -82,11 +82,22 @@ try{
      assert.equal(await diagram.getByText('I-CAN Low · контакт 9',{exact:true}).count(),1);
     }
     if(c===selected[0]){
-     await figure.getByRole('button',{name:'Увеличить схему'}).click();
+     const inlineWidth=await diagram.evaluate(svg=>svg.getBoundingClientRect().width);
+     const launcher=figure.getByRole('button',{name:'Увеличить схему'});
+     await launcher.click();
      const zoom=p.getByRole('dialog',{name:'Увеличенная схема'});
-     await zoom.locator('svg[data-ford-fmax-circuit]').waitFor();
-     await zoom.getByRole('button',{name:'Назад к схеме'}).click();
+     const enlarged=zoom.locator('svg[data-ford-fmax-circuit]');
+     await enlarged.waitFor();
+     assert.ok(await enlarged.evaluate(svg=>svg.getBoundingClientRect().width)>inlineWidth*1.25,
+      'large view must visibly enlarge the actual diagram');
+     const scroll=zoom.getByRole('region',{name:'Область прокрутки схемы'});
+     assert.ok(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth),
+      'enlargement scrolls inside the dialog, not the page');
+     if(process.env.QA_ZOOM_SHOTS)await zoom.screenshot({path:resolve(process.env.QA_ZOOM_SHOTS,'fmax-zoom-'+w+'.png')});
+     if(w>=900)await p.keyboard.press('Escape');
+     else await zoom.getByRole('button',{name:'Назад к схеме'}).tap();
      await zoom.waitFor({state:'hidden'});
+     await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
     }
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
