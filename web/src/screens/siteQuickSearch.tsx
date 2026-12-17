@@ -19,7 +19,7 @@ const sections=[
     tags:'страхование осаго каско полис страховщик страховка',to:'/insurance/request/new',guest:'/register',icon:'◇'},
   {id:'parts',title:'Запчасти и аналоги',hint:'Перейти к поиску по артикулу в магазине',
     tags:'запчасти детали аналоги магазин каталог купить артикул',to:'/shop',guest:'/register',icon:'⚙'},
-  {id:'techbase',title:guestTechBase.title,hint:'Техническая библиотека · доступ после входа',
+  {id:'techbase',title:guestTechBase.title,hint:'Открытые карточки и схемы · без входа',
     tags:'техническая база техническая библиотека тех база',to:guestTechBase.route,guest:guestTechBase.route,icon:'▤',guestOnly:true},
   {id:'inspection',title:'Техосмотр',hint:'Ваша техника и заявки на осмотр',
     tags:'техосмотр диагностическая карта осмотр',to:'/garage',guest:'/register',icon:'✓'},
@@ -50,7 +50,19 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
     setFocus(false);setValue('');setActiveIndex(0);
     location.hash='#'+(authenticated?section.to:section.guest);
   };
-  return <div className="track-site-search">
+  return <div className="track-site-search"
+    onBlur={event=>{
+      if(!event.currentTarget.contains(event.relatedTarget as Node|null))setFocus(false);
+    }}
+    onKeyDown={event=>{
+      if(event.key!=='Escape'||!expanded)return;
+      event.preventDefault();
+      event.stopPropagation();
+      if(event.target instanceof Element && event.target.closest('.track-site-search-results')){
+        event.currentTarget.querySelector('input')?.focus();
+      }
+      setFocus(false);
+    }}>
     <label className="track-site-search-wrap">
       <span className="track-site-search-icon" aria-hidden="true">⌕</span>
       <input type="search" role="combobox" value={value} autoComplete="off"
@@ -62,10 +74,7 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
         onFocus={()=>setFocus(true)}
         onChange={e=>{setValue(e.target.value);setActiveIndex(0);setFocus(true);}}
         onKeyDown={e=>{
-          if(e.key==='Escape'){
-            if(expanded){e.preventDefault();setFocus(false);}
-            else {(e.currentTarget as HTMLInputElement).blur();}
-          }
+          if(e.key==='Escape'&&!expanded)e.currentTarget.blur();
           if((e.key==='ArrowDown'||e.key==='ArrowUp')&&found.length){
             e.preventDefault();
             setFocus(true);
@@ -74,10 +83,6 @@ export function SiteQuickSearch({ authenticated }: { authenticated:boolean }){
           if(e.key==='Enter'&&expanded&&found.length){
             e.preventDefault();choose(found[selectedIndex]);
           }
-        }}
-        onBlur={e=>{
-          const target=e.relatedTarget as HTMLElement|null;
-          if(!target?.closest('.track-site-search-results'))setFocus(false);
         }}/>
       <span className="track-site-search-shortcut" aria-hidden="true">↵</span>
     </label>

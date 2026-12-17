@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 import {get} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {TechMaterialVersion,techMaterialPath,type TechMaterialSection} from './techMaterialVersion.tsx';
@@ -79,20 +79,34 @@ export function readTechBaseFolderDirectory(raw:unknown,audience:Audience):Paylo
 }
 const stages=['Тип техники','Марка','Серия или модель','Система','Блок','Подтип','Тип материала'];
 const collator=new Intl.Collator('ru',{numeric:true});
-export function TechBaseFolderTree({audience,session,documents,onCodes}:{audience:Audience;session:string;documents:readonly Entry[];onCodes:(vehicle:Vehicle)=>void}){
+type FolderProps={
+ audience:Audience;session:string;documents:readonly Entry[];onCodes:(vehicle:Vehicle)=>void;
+ materialStatus:'loading'|'error'|'partial'|'ready';materialRetrying:boolean;
+ onRetryMaterials:(event:MouseEvent<HTMLButtonElement>)=>void;
+};
+export function TechBaseFolderTree(props:FolderProps){
  const [active,setActive]=useState(true);
  useEffect(()=>{
   const reset=()=>setActive(false);
   window.addEventListener('traksos-auth-session-change',reset);
   return()=>window.removeEventListener('traksos-auth-session-change',reset);
  },[]);
- return active?<FolderTree key={session} audience={audience} session={session} documents={documents} onCodes={onCodes}/>:null;
+ return active?<FolderTree key={props.session} {...props}/>:null;
 }
-function FolderTree({audience,session,documents,onCodes}:{audience:Audience;session:string;documents:readonly Entry[];onCodes:(vehicle:Vehicle)=>void}){
+function FolderTree({audience,session,documents,onCodes,materialStatus,materialRetrying,onRetryMaterials}:FolderProps){
  const tree=usePrivateRead(async()=>readTechBaseFolderDirectory(await get('/api/techbase/structure?audience='+audience),audience),'tech-folders:'+session+':'+audience);
  const [trail,setTrail]=useState<Item[]>([]),[selected,setSelected]=useState<Placement|null>(null),[year,setYear]=useState(''),[page,setPage]=useState(0);
  const [section,setSection]=useState<TechMaterialSection>('overview');
  const heading=useRef<HTMLHeadingElement>(null),wantFocus=useRef(false),returnLink=useRef<HTMLButtonElement>(null),returnTo=useRef<string|null>(null);
+ const retrySource=useRef<HTMLButtonElement|null>(null);
+ useLayoutEffect(()=>{
+  if(materialStatus!=='ready'||!retrySource.current)return;
+  const source=retrySource.current;
+  retrySource.current=null;
+  if(document.activeElement===source||(!source.isConnected&&document.activeElement===document.body)){
+   heading.current?.focus({preventScroll:true});
+  }
+ },[materialStatus]);
  const data=tree.data,picked=trail.map(x=>x.id);
  const [kind,brandId,seriesId,systemId,blockId,subtypeId,channelId]=picked;
  const brand=data?.brands.find(x=>x.id===brandId&&x.kind===kind);
@@ -106,7 +120,7 @@ function FolderTree({audience,session,documents,onCodes}:{audience:Audience;sess
   trail.length===5?block?.subtypes:trail.length===6?data?.channels:[])??[];
  const numericYear=/^(19\d\d|20\d\d|2100)$/.test(year)?Number(year):null;
  const invalidYear=!!year&&numericYear===null;
- const permitted=new Map(documents.flatMap(d=>d.illustratedRef?.id===d.id?[[d.id+'/'+d.illustratedRef.version,d.title] as const]:[]));
+ const permitted=new Map((materialStatus==='ready'||materialStatus==='partial'?documents:[]).flatMap(d=>d.illustratedRef?.id===d.id?[[d.id+'/'+d.illustratedRef.version,d.title] as const]:[]));
  const rows=(data?.placements??[]).filter(p=>p.brand===brandId&&p.series===seriesId&&p.system===systemId&&p.block===blockId&&p.subtype===subtypeId&&p.channel===channelId
   &&permitted.has(p.ref.id+'/'+p.ref.version)&&!invalidYear&&
   (numericYear===null||p.yearFrom!==undefined&&p.yearTo!==undefined&&numericYear>=p.yearFrom&&numericYear<=p.yearTo))
@@ -120,7 +134,7 @@ function FolderTree({audience,session,documents,onCodes}:{audience:Audience;sess
   (shown?heading.current:returnLink.current??heading.current)?.focus({preventScroll:true});
  },[trail,shown?.ref.id]);
  function move(next:Item[]){
-  wantFocus.current=true;returnTo.current=null;setTrail(next);setPage(0);setSelected(null);
+  wantFocus.current=true;returnTo.current=null;retrySource.current=null;setTrail(next);setPage(0);setSelected(null);
   if(next.length<3)setYear('');
  }
  return <section className="card stack techbase-tree" aria-label="Структура каталога техники">
@@ -133,13 +147,23 @@ function FolderTree({audience,session,documents,onCodes}:{audience:Audience;sess
   {tree.loading&&<p role="status">Загружаем структуру…</p>}
   {tree.error&&<><p role="alert">{tree.error}</p><button type="button" className="btn ghost small" onClick={()=>void tree.reload()}>Повторить загрузку структуры</button></>}
   {data&&<>
-   {model&&<label className="stack">Год выпуска для проверки применимости<input className="field" inputMode="numeric" maxLength={4} value={year}
+   {model&&<label className="stack">Год выпуска для проверки применимости<input className="field" inputMode="numeric" maxLength={5} value={year}
      aria-invalid={invalidYear||undefined} onChange={e=>{setYear(e.currentTarget.value);setSelected(null);setPage(0)}}/></label>}
    {invalidYear&&<p role="alert">Укажите четырёхзначный год или оставьте поле пустым.</p>}
    {trail.length<7&&<div className="row techbase-tree-options">{options.map(n=><button type="button" className="btn ghost" key={n.id}
      onClick={()=>move([...trail,{id:n.id,label:n.label}])}>{n.label}</button>)}</div>}
    {trail.length===7&&!shown&&<>
-     {!rows.length&&!invalidYear&&<p role="status">{year?'Нет подтверждённых материалов для этого года.':'В этом разделе пока нет подтверждённых материалов.'}</p>}
+     {materialStatus==='loading'&&<p role="status">Загружаем карточки раздела…</p>}
+     {materialStatus==='error'&&<p role="alert">Не удалось загрузить карточки раздела.</p>}
+     {materialStatus==='partial'&&<p role="alert">Карточки раздела загружены не полностью.</p>}
+     {(materialStatus==='error'||materialStatus==='partial'||materialRetrying)&&
+       <button type="button" className="btn ghost small" aria-disabled={materialRetrying}
+         onClick={e=>{
+           if(materialRetrying)return;
+           retrySource.current=e.detail===0?e.currentTarget:null;
+           onRetryMaterials(e);
+         }}>{materialRetrying?'Карточки загружаются…':'Повторить загрузку карточек'}</button>}
+     {materialStatus==='ready'&&!rows.length&&!invalidYear&&<p role="status">{year?'Нет подтверждённых материалов для этого года.':'В этом разделе пока нет подтверждённых материалов.'}</p>}
      <div className="stack">{rows.slice(activePage*20,activePage*20+20).map(p=>{
        const key=p.ref.id+'/'+p.ref.version;
        return <button type="button" className="btn ghost" key={key} ref={returnTo.current===key?returnLink:undefined}

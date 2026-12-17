@@ -127,9 +127,9 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block,behavior:'instant'});
   };
-  const retrySection=(kind:'catalog'|'garage',e:MouseEvent<HTMLButtonElement>)=>{
+  const retrySection=(kind:'catalog'|'garage',e:MouseEvent<HTMLButtonElement>,restoreFocus=true)=>{
     if(kind==='catalog'?catalogRetrying:garageRetrying)return;
-    restartFocus.current=e.detail===0?{kind,source:e.currentTarget,scope:viewScope,view}:null;
+    restartFocus.current=restoreFocus&&e.detail===0?{kind,source:e.currentTarget,scope:viewScope,view}:null;
     if(kind==='catalog'){setCatalogRetrying(true);setCatalogRetry(n=>n+1);}
     else {setGarageRetrying(true);setVehiclesRetry(n=>n+1);}
   };
@@ -396,6 +396,9 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>}
       {folderOpen&&!initialVehicleId&&!vehicleId&&<TechBaseFolderTree key={transferSession+':'+audience}
         audience={audience} session={transferSession} documents={payload?.documents??[]}
+        materialStatus={catalogRetrying?'loading':error?(payload?'partial':'error'):payload?'ready':'loading'}
+        materialRetrying={catalogRetrying}
+        onRetryMaterials={e=>retrySection('catalog',e,false)}
         onCodes={v=>{updateCodeScope(v);moveToCodes.current=true;setCodeScopeRequest(n=>n+1);setView('codes')}}/>}
       {!folderOpen&&isMaster&&!manualScope&&hasExactTechMaterial(knownDocs,audience)&&<div className="row">
         <button type="button" className="btn ghost small" aria-pressed={showTree}
@@ -449,7 +452,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
           <datalist id="techbase-models">{models.map(m=><option key={m} value={m}/>)}</datalist>
         </label>
         <label className="stack"><b>Год выпуска</b>
-          <input className="field" inputMode="numeric" maxLength={4} value={chosen?String(chosen.year||''):year} disabled={!!chosen}
+          <input className="field" inputMode="numeric" maxLength={5} value={chosen?String(chosen.year||''):year} disabled={!!chosen}
             aria-invalid={!chosen&&!!year&&!selectedYear} aria-describedby={!chosen&&year&&!selectedYear?'techbase-material-year-error':undefined} placeholder="Например, 2023" onChange={e=>{setYear(e.target.value);setSystem('');}} />
         </label>
         <label className="stack"><b id="techbase-material-search-label">Название, модель или система</b>

@@ -81,6 +81,14 @@ async function run(width,height){
   assert.ok(keepsCardOnZoom,'zoom must not close the selected card');
   assert.equal(await link.getAttribute('href'),'#/explore/sto/'+second.id);
   const retry=dialog.getByRole('button',{name:'Повторить загрузку карты',exact:true});
+  await p.waitForFunction(()=>{
+    const footer=document.querySelector('.tr-network-attribution');
+    const panel=document.querySelector('.tr-network-partner');
+    if(!footer||!panel)return false;
+    const b=footer.getBoundingClientRect(),a=panel.getBoundingClientRect();
+    return a.bottom<=b.top+1;
+  });
+  assert.ok(await retry.evaluate(e=>{const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===e||e.contains(hit);}),width+'x'+height+' retry must be clickable with card open');
   await retry.click();
   await p.waitForFunction(()=>document.querySelector('.tr-network-tiles img[data-retrying="true"]')===null);
   await retry.waitFor();

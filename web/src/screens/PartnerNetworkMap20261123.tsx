@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { readPartnerMapReturn, rememberPartnerMapReturn, clearPartnerMapReturn } from './partnerMapReturn20261210.ts';
+import { readPartnerMapReturn, rememberPartnerMapReturn, clearPartnerMapReturn, mapSpecialty, type MapSpecialty } from './partnerMapReturn20261210.ts';
 import { geographicCenter, mustExpandCluster } from './partnerNetworkGeometry20261123.ts';
 import './partnerNetworkMap20261123.css';
 
@@ -80,6 +80,8 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const [selected,setSelected]=useState<PartnerPoint|null>(null);
   const [partnerListOpen,setPartnerListOpen]=useState(false);
   const [partnerQuery,setPartnerQuery]=useState(resume?.query??'');
+  const [need,setNeed]=useState<MapSpecialty>(resume?.need??'');
+  const filterScope=useRef(need);
   const partnerListTrigger=useRef<HTMLButtonElement|null>(null);
   const partnerListSearch=useRef<HTMLInputElement|null>(null);
   const selectedFromList=useRef<string|null>(null);
@@ -120,6 +122,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   },[expandedCluster]);
   const modal=useRef<HTMLElement|null>(null);
   const surface=useRef<HTMLDivElement|null>(null);
+  const attribution=useRef<HTMLDivElement|null>(null);
+  // The actual warning footer can wrap to several lines on a narrow phone.
+  // Reserve its measured height, not a viewport-specific pixel estimate.
+  useLayoutEffect(()=>{
+    const area=surface.current,footer=attribution.current;
+    if(!area||!footer)return;
+    const update=()=>area.style.setProperty('--tr-network-footer-height',Math.ceil(footer.getBoundingClientRect().height)+'px');
+    update();
+    const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(update);
+    observer?.observe(footer);
+    window.addEventListener('resize',update);
+    return ()=>{observer?.disconnect();window.removeEventListener('resize',update);};
+  },[]);
+  useLayoutEffect(()=>{
+    if(surface.current&&attribution.current)surface.current.style.setProperty('--tr-network-footer-height',Math.ceil(attribution.current.getBoundingClientRect().height)+'px');
+  });
   const closeRef=useRef<HTMLButtonElement|null>(null);
   useLayoutEffect(()=>{
     if(!partialFeed&&restoreAfterPartial.current){
@@ -171,6 +189,16 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       (marker?.isConnected&&marker.tabIndex>=0&&marker.getClientRects().length?marker:clipped?surface.current:closeRef.current)?.focus({preventScroll:true});
     });
   }
+  function changeSpecialty(value:unknown){
+    const next=mapSpecialty(value);
+    if(next===filterScope.current)return;
+    filterScope.current=next;
+    resumePending.current=null;
+    selectedFromList.current=null;
+    focusNewCluster.current=false;
+    setNeed(next);setPoints([]);setSelected(null);setExpandedCluster(null);
+    setPartnerListOpen(false);setPartialFeed(false);setClusterMoved(false);setState('loading');
+  }
   function dismissPartnerList(){
     setPartnerListOpen(false);
     restoreMarkerFocus(partnerListTrigger.current);
@@ -214,7 +242,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       }
       if(event.key==='Tab' && modal.current){
         const nodes=[...modal.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]),a[href],input:not([disabled]),[tabindex="0"]'
+          'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),[tabindex="0"]'
         )].filter(node=>node.tabIndex>=0&&node.getClientRects().length);
         if(!nodes.length)return;
         const first=nodes[0],last=nodes[nodes.length-1];
@@ -248,22 +276,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       const controller=new AbortController();
       current=controller;
       const timer=window.setTimeout(()=>{
-        if(current!==controller||controller.signal.aborted)return;
+        if(current!==controller||controller.signal.aborted||filterScope.current!==need)return;
         controller.abort();
         fail();
       },10_000);
       deadline=timer;
-      fetch('/api/public/partner-map',{cache:'no-store',signal:controller.signal})
+      fetch('/api/public/partner-map'+(need?'?need='+encodeURIComponent(need):''),{cache:'no-store',signal:controller.signal})
         .then(async res=>{
           if(!res.ok)throw Error('http '+res.status);
           const data=await res.json();
-          if(data?.source!=='verified_stationary_opt_in' || !Array.isArray(data?.points))
+          if(data?.source!=='verified_stationary_opt_in' || !Array.isArray(data?.points) || (need?data.need!==need:data.need!==undefined))
             throw Error('public map contract mismatch');
           const safe:PartnerPoint[]=data.points.filter((p:any)=>
             p&&p.kind==='service'&&typeof p.name==='string'&&p.name.trim()!==''&&
             typeof p.id==='string'&&p.id.trim()!==''&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&
             Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0));
-          if(controller.signal.aborted||current!==controller)return;
+          if(controller.signal.aborted||current!==controller||filterScope.current!==need)return;
           const incomplete=safe.length!==data.points.length;
           if(!incomplete&&partialRetry.current&&document.activeElement===partialRetry.current)restoreAfterPartial.current=true;
           setPartialFeed(incomplete);
@@ -297,7 +325,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           });
           setState('ready');
         }).catch(()=>{
-          if(controller.signal.aborted||current!==controller)return;
+          if(controller.signal.aborted||current!==controller||filterScope.current!==need)return;
           fail();
         }).finally(()=>window.clearTimeout(timer));
     };
@@ -315,7 +343,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       document.removeEventListener('visibilitychange',onReturn);
       current?.abort();
     };
-  },[retryCount]);
+  },[retryCount,need]);
   useEffect(()=>{
     const update=()=>{
       if(surface.current){
@@ -421,7 +449,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
       aria-modal="true" aria-labelledby="tr-network-title">
       <header className="tr-network-heading">
         <div><b id="tr-network-title">Карта партнёров TrakSOS</b>
-          <small>Только подтвердившие адрес СТО, добровольно разрешившие публикацию</small></div>
+          <small>Только подтвердившие адрес СТО, добровольно разрешившие публикацию</small>
+          <select className="tr-network-specialty" aria-label="Специализация СТО" value={need} onChange={event=>changeSpecialty(event.target.value)}>
+            <option value="">Все специализации</option>
+            <option value="refrigeration">Рефрижераторы и холодильные установки</option>
+            <option value="truck_wash">Грузовая автомойка</option>
+          </select></div>
         <button type="button" className="tr-network-close" ref={closeRef} onClick={onClose}
           aria-label="Закрыть карту">✕ <span>Закрыть</span></button>
       </header>
@@ -575,7 +608,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <small>Координаты опубликованы с согласия СТО. Наличие свободного времени уточняется при обращении.</small>
           <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={event=>{
             if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-            rememberPartnerMapReturn({view,query:partnerQuery,id:selected.id,fromList:selectedFromList.current===selected.id});
+            rememberPartnerMapReturn({view,query:partnerQuery,id:selected.id,fromList:selectedFromList.current===selected.id,need});
             onClose();
           }}>Войти для выбора сервиса</a>
         </aside>}
@@ -586,10 +619,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             onClick={()=>{closeRef.current?.focus();setRetryCount(n=>n+1);}}>Повторить загрузку</button>}
         </div>}
         {state==='ready'&&points.length===0&&<div className="tr-network-notice" role="status">
-          Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте.
-          Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.
+          {need?'Нет подтверждённых СТО с выбранной специализацией на публичной карте. Выберите другую специализацию или все услуги.':'Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте. Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.'}
         </div>}
-        <div className="tr-network-attribution">
+        <div ref={attribution} className="tr-network-attribution">
           {clusterMoved&&state==='ready'&&<span className="tr-network-tile-status" role="status">Расположение партнёров изменилось. Актуальные точки доступны на карте и в списке СТО.</span>}
           {partialFeed&&state==='ready'&&<div className="tr-network-feed-partial">
             <span role="status">Данные сети получены частично. Показаны только корректные точки.</span>
