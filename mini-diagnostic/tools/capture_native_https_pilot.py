@@ -150,6 +150,8 @@ def save_failure(root,evidence,stem="reader-failure"):
 GEAR_VECTOR=(bytes.fromhex("20354b"),bytes.fromhex("83b9d1"))
 DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
 IVECO_VECTOR=(bytes.fromhex("173447"),bytes.fromhex("aecde0"))
+VOLVO_KA_VECTOR=(bytes.fromhex("294559"),bytes.fromhex("1a3043"))
+FORD_FMAX_CAB_VECTOR=(bytes.fromhex("e1e9ed"),bytes.fromhex("f8e9cf"))
 
 PNG=b"\x89PNG\r\n\x1a\n"
 OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
@@ -468,6 +470,44 @@ def locate(value, check=False, reader_only=False, top_first=False, editable=Fals
 def tap(value, check=False):
     adb("shell", "input", "tap", *map(str, locate(value,check)))
 
+def live_fault_action(tree):
+    """The label remains enabled in UIAutomator when its Compose button is disabled."""
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")==READER_PORT_TAG and n.get("class")=="android.widget.ScrollView" and bounds(n)]
+    if len(ports)!=1:
+        return None
+    port=ports[0];left,top,right,bottom=bounds(port)
+    candidates=[]
+    for n in port.iter("node"):
+        if (n.get("package")!=PACKAGE or n.get("class") not in ("android.widget.Button","android.view.View") or n.get("enabled")!="true"
+                or n.get("clickable")!="true" or not bounds(n)):
+            continue
+        x1,y1,x2,y2=bounds(n)
+        if not(left<=x1<x2<=right and top+8<=y1<y2<=bottom-8):
+            continue
+        matches=sum(child.get("package")==PACKAGE and child.get("text")=="Загрузить из ТехБазы" and
+                    point(child) is not None for child in n.iter("node"))
+        if matches==1:
+            candidates.append(point(n))
+    return candidates[0] if len(candidates)==1 else None
+
+def tap_live_fault_action(attempts=15):
+    reveal_reader("Загрузить из ТехБазы")
+    previous=None
+    for attempt in range(attempts):
+        try:
+            tree,_=hierarchy()
+            target=live_fault_action(tree)
+        except (subprocess.SubprocessError,ET.ParseError):
+            target=None
+        if target and target==previous:
+            adb("shell","input","tap",*map(str,target))
+            return
+        previous=target
+        if attempt+1<attempts:
+            time.sleep(.8)
+    raise RuntimeError("The Android reader did not expose a stable enabled server lookup; no material request was attempted")
+
 def orientation_target(tree, tag):
     """Tap only the enabled tagged button within the native reader viewport."""
     if not owns_reader(tree):
@@ -538,8 +578,26 @@ def field(text,label,evidence=None):
             record_focus(evidence,label,"recovery-unconfirmed")
             raise
         record_focus(evidence,label,"recovery-focused",tree)
-    adb("shell","input","keycombination","113","29")
-    adb("shell","input","text",text.replace(" ","%s"))
+    editor=visible_editor_node(tree,label)
+    if editor is None or editor.get("focused")!="true":
+        raise RuntimeError("The Mini reader lost the requested editor before replacement")
+    current=editor.get("text") or ""
+    if current!=text:
+        if current:
+            if len(current)>64:
+                raise RuntimeError("Unexpected editor value length in Mini reader")
+            # Refocusing a Compose field does not reliably honor Ctrl+A.
+            # Use ordinary end/delete events and verify clearing before input.
+            adb("shell","input","keyevent","KEYCODE_MOVE_END")
+            adb("shell","input","keyevent",*(["KEYCODE_DEL"]*len(current)))
+            try:
+                tree=guarded_reader_edit(label,"",timeout=6)
+            except RuntimeError:
+                record_focus(evidence,label,"clear-unconfirmed")
+                raise
+            record_focus(evidence,label,"clear-confirmed",tree)
+        if text:
+            adb("shell","input","text",text.replace(" ","%s"))
     try:
         tree=guarded_reader_edit(label,text)
     except RuntimeError:
@@ -752,10 +810,10 @@ def main():
         field("Actros MP4","Модель из ТехБазы",evidence)
         field("A16","ЭБУ, например A16",evidence)
         field("40F0E3","Точный код",evidence)
-        tap("Загрузить из ТехБазы")
+        tap_live_fault_action()
         save_loaded(evidence,"master-fault-exact",DOOR_VECTOR)
         field("A99","ЭБУ, например A16",evidence)
-        tap("Загрузить из ТехБазы")
+        tap_live_fault_action()
         wait_for("Для выбранного запроса подробная карточка недоступна")
         save(evidence,"master-fault-wrong-ecu","Для выбранного запроса подробная карточка недоступна",forbidden=("Иллюстрация из ТехБазы",))
         tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
@@ -780,6 +838,42 @@ def main():
         reveal_reader(no_schema)
         save(evidence,"master-iveco-other-model",no_schema,forbidden=(FIGURE,chosen))
 
+        field("Volvo","Марка из ТехБазы",evidence)
+        field("Volvo FH4","Модель из ТехБазы",evidence)
+        tap("Найти схемы по модели")
+        category="Опрокидывание кабины · 5"
+        volvo_fuse="Volvo FH4 · F45 · Предохранитель насоса кабины"
+        reveal_reader("Выберите систему")
+        save(evidence,"master-volvo-fh4-system-index","Выберите систему",forbidden=(volvo_fuse,))
+        tap(category)
+        tap(volvo_fuse)
+        save_loaded(evidence,"master-volvo-fh4-ka-f45",VOLVO_KA_VECTOR)
+        reveal_reader("Подтверждённые характеристики")
+        save(evidence,"master-volvo-fh4-ka-f45-rating","Подтверждённые характеристики","30 А")
+        tap("К списку схем")
+        tap("К списку систем")
+        reveal_reader("Выберите систему",top_first=True)
+        save(evidence,"master-volvo-fh4-return-to-systems","Выберите систему",forbidden=(volvo_fuse,))
+        field("FH3","Модель из ТехБазы",evidence)
+        tap("Найти схемы по модели")
+        reveal_reader(ORIENTATIONS_EMPTY)
+        save(evidence,"master-volvo-fh3-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,volvo_fuse,category))
+
+        # Ford uses a different, single-system list. Do not let a successful
+        # Volvo screenshot stand in for the Ford server SVG or exact model.
+        field("Ford Trucks","Марка из ТехБазы",evidence)
+        field("F-MAX","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        ford_label="F-MAX · Кабина · Габариты надстройки"
+        tap_orientation("traksos_mini_orientation_ford-fmax-electrical-cab-park",ford_label)
+        save_loaded(evidence,"master-ford-fmax-cab-park",FORD_FMAX_CAB_VECTOR)
+        tap("К списку схем")
+        field("F-MAX MCA","Модель из ТехБазы",evidence)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        reveal_reader(ORIENTATIONS_EMPTY)
+        save(evidence,"master-ford-fmax-mca-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,ford_label))
+
+
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
         catalog_driver(evidence)
@@ -803,6 +897,8 @@ def main():
         assert has("master",200,"actros-door-dtc-a16-40f0e3/r1/illustration")
         assert has("master",200,"/orientations") and has("driver",403,"/orientations")
         assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
+        assert has("master",200,"volvo-fh4-aux-ka-f45/r1")
+        assert has("master",200,"volvo-fh4-aux-ka-f45/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         assert has("master",200,"/structure") and has("driver",403,"/structure")
         assert any(x["route"]=="/api/mini/techbase/dtc" and x["role"]=="master" and
