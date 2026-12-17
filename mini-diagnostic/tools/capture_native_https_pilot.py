@@ -926,13 +926,12 @@ def prove_maz_5440s(evidence):
         tap("Выбрать "+model)
         guarded_vehicle_pair("МАЗ",model)
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
-        reveal_reader("Выберите систему")
-        reveal_reader("АКБ и выключатель питания · 10")
-        tap("АКБ и выключатель питания · 10")
+        # The current 22-item catalog is flat; the UI adds a system chooser
+        # only above 24 items. Still require the correct section and card.
+        reveal_reader("АКБ и выключатель питания")
         tap_orientation("traksos_mini_orientation_"+MAZ_BATTERY_ID,MAZ_BATTERY_TITLE)
         save_loaded(evidence,stem,MAZ_BATTERY_VECTOR)
         tap("К списку схем")
-        tap("К списку систем")
 
 
 def prove_offline(evidence):
