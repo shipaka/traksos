@@ -112,6 +112,16 @@ class MiniConnectionStatusTest {
         assertEquals("Выключен",ui(health=MiniBluetoothHealth.OFF).clientView().stages().phone)
         assertEquals("Демо · нет связи",ui(demo=true).clientView().stages().vehicle)
     }
+    @Test fun narrowBluetoothKeepsPermissionAndTransportStatesTruthful(){
+        assertEquals("Bluetooth · нужно разрешение",ui(health=MiniBluetoothHealth.PERMISSION_REQUIRED).clientView().narrowHeadline())
+        assertEquals("Bluetooth · сопряжение потеряно",ui(health=MiniBluetoothHealth.PAIRING_LOST).clientView().narrowHeadline())
+        assertEquals("Bluetooth выключен",ui(health=MiniBluetoothHealth.OFF).clientView().narrowHeadline())
+        assertFalse(miniCanSearchBluetooth(false,MiniBluetoothHealth.READY,false))
+        assertFalse(miniCanSearchBluetooth(true,MiniBluetoothHealth.OFF,false))
+        assertFalse(miniCanSearchBluetooth(true,MiniBluetoothHealth.READY,true))
+        assertTrue(miniCanSearchBluetooth(true,MiniBluetoothHealth.READY,false))
+        assertTrue(miniCanSearchBluetooth(true,MiniBluetoothHealth.PAIRING_LOST,false))
+    }
     @Test fun journalWarningRemainsVisibleAfterFailedProbe(){
         val running=ready.begin()
         val failed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.FAILED,"timeout"))

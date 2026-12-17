@@ -123,6 +123,15 @@ internal fun MiniConnectionUi.stages():MiniConnectionStages {
 }
 internal fun miniConnectionShowIcons(widthDp:Float,fontScale:Float):Boolean =
     widthDp/fontScale.coerceAtLeast(1f)>=300f
+internal fun MiniConnectionUi.narrowHeadline():String = when(bluetoothHealth){
+    MiniBluetoothHealth.PERMISSION_REQUIRED -> "Bluetooth · нужно разрешение"
+    MiniBluetoothHealth.OFF -> "Bluetooth выключен"
+    MiniBluetoothHealth.UNSUPPORTED -> "Bluetooth недоступен"
+    MiniBluetoothHealth.PAIRING_LOST -> "Bluetooth · сопряжение потеряно"
+    else -> if(retainedLink)"Bluetooth подключён" else "Bluetooth · "+compactLabels().adapter.lowercase()
+}
+internal fun miniCanSearchBluetooth(permission:Boolean,health:MiniBluetoothHealth,blocked:Boolean):Boolean =
+    permission&&!blocked&&health in setOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.PAIRING_LOST)
 internal val LocalMiniConnectionUi=compositionLocalOf<MiniConnectionUi?>{null}
 
 @Composable
@@ -135,7 +144,6 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
     }
     if(compact){
         val ecuColor=MaterialTheme.colorScheme.onSurfaceVariant
-        val labels=ui.compactLabels()
         Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=0.dp,modifier=Modifier.fillMaxWidth()){
             BoxWithConstraints(Modifier.fillMaxWidth()){
                 val wide=miniConnectionShowIcons(maxWidth.value,LocalDensity.current.fontScale)
@@ -151,14 +159,16 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                             if(onDetails!=null)Text("›",color=ecuColor,style=MaterialTheme.typography.titleLarge)
                         }
                     }else{
-                        Column(action,verticalArrangement=Arrangement.spacedBy(5.dp)){
-                            MiniStageText("Bluetooth",stages.phone,Modifier.fillMaxWidth(),ecuColor)
-                            MiniStageText("Адаптер",stages.adapter,Modifier.fillMaxWidth(),color)
-                            MiniStageText("Блок машины",stages.vehicle,Modifier.fillMaxWidth(),ecuColor)
+                        Row(action,horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+                            Text(ui.narrowHeadline(),modifier=Modifier.weight(1f),style=MaterialTheme.typography.labelLarge,
+                                color=color,maxLines=2,overflow=TextOverflow.Ellipsis)
+                            if(onDetails!=null)Text("›",color=ecuColor,style=MaterialTheme.typography.titleLarge)
                         }
                     }
-                    if(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
-                        ui.link=="Не подтверждён" || (ui.retainedLink&&ui.hint.contains("журнал",ignoreCase=true)))Text(ui.hint,
+                    val journalNotice=ui.hint.contains("журнал",ignoreCase=true)&&
+                        (ui.tone==MiniConnectionTone.ERROR||ui.retainedLink)
+                    if(journalNotice||wide&&(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
+                        ui.link=="Не подтверждён"))Text(ui.hint,
                         modifier=Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,bottom=8.dp),
                         color=if(ui.tone==MiniConnectionTone.ERROR||ui.hint.contains("журнал",ignoreCase=true))MaterialTheme.colorScheme.error
                             else MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelSmall,

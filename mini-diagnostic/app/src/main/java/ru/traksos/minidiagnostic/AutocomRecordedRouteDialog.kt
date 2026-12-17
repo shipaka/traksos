@@ -19,7 +19,13 @@ import androidx.compose.ui.unit.dp
 fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose: () -> Unit) {
     val context=LocalContext.current
     val store=remember(context){MiniReportStore(context)}
-    var history by remember { mutableStateOf(store.read()) }
+    var historyRead by remember { mutableStateOf<Result<List<MiniRecordedReport>>?>(null) }
+    val history=historyRead?.getOrNull().orEmpty()
+    val historyFailed=historyRead?.isFailure==true
+    var historyPage by remember { mutableIntStateOf(0) }
+    var historyMessage by remember { mutableStateOf("") }
+    LaunchedEffect(store){historyRead=withContext(Dispatchers.IO){store.read()}}
+    LaunchedEffect(history.size){historyPage=historyPage.coerceIn(0,MiniReportHistory.lastPage(history.size))}
     var historyOpen by remember { mutableStateOf(false) }
     var clearHistoryConfirm by remember { mutableStateOf(false) }
     var expandedId by remember { mutableStateOf<String?>(null) }
@@ -152,7 +158,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                             AutocomRecordedFormat.J1587,AutocomRecordedFormat.UDS,AutocomRecordedFormat.UDS_ISOTP,AutocomRecordedFormat.J1939_CAPTURE))
                             MiniReportHistory.fromResult(java.util.UUID.randomUUID().toString(),observedAt,kind,selectedRoute,selectedFormat,selectedOrigin,review) else null
                         val localSaved=withContext(Dispatchers.IO){autoSummary!=null&&store.save(autoSummary)}
-                        history=withContext(Dispatchers.IO){store.read()}
+                        historyRead=withContext(Dispatchers.IO){store.read()};historyPage=0
                         pendingSummary=autoSummary
                         result=review;resultTime=observedAt;privateSaved=false;saved=localSaved
                         saveMessage=if(autoSummary==null)"" else if(localSaved)"Сводка сохранена на телефоне автоматически" else "Не удалось сохранить сводку. Повторите сохранение; старые записи не удалены."
@@ -186,7 +192,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     scope.launch{try{
                         val ok=withContext(Dispatchers.IO){store.save(summary)}
                         saved=ok;saveMessage=if(ok)"Сводка сохранена" else "Не удалось сохранить сводку; старые записи не удалены"
-                        history=withContext(Dispatchers.IO){store.read()}
+                        historyRead=withContext(Dispatchers.IO){store.read()};historyPage=0
                     }finally{fileBusy=false}}
                 },enabled=!saved&&!fileBusy,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
                 if(saveMessage.isNotEmpty()) Text(saveMessage)
@@ -196,10 +202,17 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             OutlinedButton(onClick={gapsOpen=true},enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
             HorizontalDivider()
             OutlinedButton(onClick={historyOpen=!historyOpen},modifier=Modifier.fillMaxWidth()) {
-                Text("Общая история импорта ("+history.size+")")
+                Text(if(historyFailed)"Общая история импорта · ошибка чтения" else if(historyRead==null)"Общая история импорта · загрузка" else "Общая история импорта ("+history.size+")")
             }
             if(historyOpen) {
-                history.forEach { row ->
+                if(historyFailed){
+                    Text("Не удалось прочитать историю. Старые записи сохранены; не очищайте их для восстановления.",color=MaterialTheme.colorScheme.error)
+                    OutlinedButton(onClick={scope.launch{historyRead=withContext(Dispatchers.IO){store.read()}}},enabled=!fileBusy){Text("Повторить чтение")}
+                }else if(historyRead==null)Text("Загрузка…")
+                else if(history.isEmpty())Text("Сводок пока нет.")
+                val page=historyPage.coerceIn(0,MiniReportHistory.lastPage(history.size))
+                val size=MiniReportHistory.PAGE_SIZE
+                history.drop(page*size).take(size).forEach { row ->
                     TextButton(onClick={expandedId=if(expandedId==row.id)null else row.id}) {
                         Text(row.vehicle.title+" · "+row.format.title+" · "+row.outcome.name)
                     }
@@ -210,10 +223,16 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                         if(row.truncated)Text("Сводка сокращена; полный исходный файл не сохранялся.")
                     }
                 }
-                OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!fileBusy&&history.isNotEmpty(),
+                if(history.size>size)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                    TextButton(onClick={historyPage=page-1;expandedId=null},enabled=page>0){Text("Назад")}
+                    Text("${page+1} / ${MiniReportHistory.lastPage(history.size)+1}")
+                    TextButton(onClick={historyPage=page+1;expandedId=null},enabled=page<MiniReportHistory.lastPage(history.size)){Text("Далее")}
+                }
+                if(historyMessage.isNotEmpty())Text(historyMessage)
+                OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!fileBusy&&!historyFailed&&history.isNotEmpty(),
                     modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Очистить общую историю импорта")}
             }
-            Text("До 30 сводок сохраняются только вручную на телефоне. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
+            Text("До ${MiniReportHistory.LIMIT} сводок на телефоне; новые записи не вытесняют старые. DTC-сводки сохраняются автоматически, другие — вручную. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
     }
     if(privateOpen) result?.let { current ->
         MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
@@ -223,6 +242,14 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     if(gapsOpen) MiniGapDialog(kind,route,format,origin,if(autoSaved)emptyList() else result?.researchHints.orEmpty()){gapsOpen=false}
     if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить историю импорта?")},
         text={Text("Локальные сводки импорта будут удалены. Отдельно сохранённые файлы и отчёты кабинета не затрагиваются.")},
-        confirmButton={TextButton(onClick={clearHistoryConfirm=false;store.clear();history=store.read();expandedId=null}){Text("Очистить")}},
+        confirmButton={TextButton(onClick={
+            clearHistoryConfirm=false;fileBusy=true
+            scope.launch{try{
+                val ok=withContext(Dispatchers.IO){store.clear()}
+                historyRead=withContext(Dispatchers.IO){store.read()}
+                historyMessage=if(ok)"История очищена" else "Не удалось очистить историю"
+                historyPage=0;expandedId=null
+            }finally{fileBusy=false}}
+        }){Text("Очистить")}},
         dismissButton={TextButton(onClick={clearHistoryConfirm=false}){Text("Отмена")}})
 }
