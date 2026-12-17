@@ -108,12 +108,8 @@ internal fun MiniLinkedReferenceSearch(originalCode: String, standalone: Boolean
     }
     selected?.let { row ->
         if(standalone){
-            HorizontalDivider()
-            Text(row.family,style=MaterialTheme.typography.titleMedium)
-            Text(row.format+" · "+row.code)
-            Text(row.description)
-            Text(row.scope)
-            Text("Сверьте применимость и обозначение ЭБУ. Это краткая справочная запись.")
+            MiniReferenceBriefCard(row.family,row.format+" · "+row.code,row.description,row.scope,
+                "Сверьте применимость и обозначение ЭБУ. Это краткая справочная запись.")
             return@let
         }
         val key = remember(row) { MiniLinkedReferenceIndex.repairKey(row) }
