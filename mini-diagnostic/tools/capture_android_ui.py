@@ -186,6 +186,8 @@ def save(output, name, *expected, forbidden=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--legacy-smoke", action="store_true",
+                        help="Exercise reference and connection UI on the Android 29 emulator")
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -194,6 +196,10 @@ def main():
     online = [line.split()[0] for line in devices if line.strip() and line.split()[-1] == "device"]
     if len(online) != 1 or not online[0].startswith("emulator-"):
         raise RuntimeError("Exactly one dedicated Android emulator is required")
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").decode().strip())
+    expected_sdk = 29 if args.legacy_smoke else 35
+    if sdk != expected_sdk:
+        raise RuntimeError(f"Android {expected_sdk} required; observed API {sdk}")
     completed = []
     try:
         # 360 x 780 dp, default font size, actual system bars.
@@ -205,6 +211,30 @@ def main():
                               "Справочники", "Bluetooth", "Адаптер", "Блок машины",
                               "Связь не подтверждена",
                               forbidden=("VCI", "ECU", "Общая диагностика", "Параметры", "Отчёты")))
+        if args.legacy_smoke:
+            tap("Диагностика")
+            completed.append(save(output, "legacy-02-connection", "Подключение",
+                                  "Ручной выбор автомобиля / справочник",
+                                  forbidden=("Разрешить Bluetooth","Нет разрешения Bluetooth")))
+            # Read-only: never press search, choose hardware or start a session.
+            tap("Главная")
+            adb("shell", "wm", "size", "960x1920")
+            adb("shell", "settings", "put", "system", "font_scale", "1.4")
+            launch()
+            completed.append(save(output, "legacy-03-narrow-home", "Подключение","Главная","Диагностика",
+                                  forbidden=("Bluetooth · нужно разрешение", "Bluetooth подключён")))
+            root, _ = hierarchy()
+            action = narrow_tile_action(root, "Подключение")
+            if not action or action[0] != "ready":
+                raise RuntimeError("Legacy home connection action is clipped or off-screen")
+            reveal_narrow_tile("База ошибок")
+            tap("База ошибок")
+            completed.append(save(output, "legacy-04-fault-reference", "Коды грузовиков", "Коды прицепов"))
+            (output / "result.json").write_text(json.dumps({
+                "status": "passed", "screens": completed, "apiLevel": sdk,
+                "scope": "Android 29 emulator; offline UI only; no Bluetooth scans or ECU commands"
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
+            return
         tap("База ошибок")
         completed.append(save(output, "02-fault-database", "Коды грузовиков", "Коды прицепов"))
         tap("Коды грузовиков")
@@ -301,7 +331,7 @@ def main():
         tap("Главная")
         wait_for("Подключение")
         (output / "result.json").write_text(json.dumps({
-            "status": "passed", "screens": completed,
+            "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"
         }, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception:

@@ -214,6 +214,47 @@ jobs:
           tail -n 100 /tmp/mini-emulator.log || true
           adb devices -l || true
           ls -la "${ANDROID_AVD_HOME:-$HOME/.android/avd}" || true
+  visual-review-legacy:
+    # Preserve the full existing API 35 gate and test the same debug build separately.
+    needs: demo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: traksos-mini-diagnostic-demo
+          path: mini-ui-apk
+      - name: Enable KVM for the isolated emulator
+        run: |
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+      - name: Verify the exact offline Mini build on Android 29
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on
+          script: |
+            adb install mini-ui-apk/app-debug.apk
+            python mini-diagnostic/tools/capture_android_ui.py --legacy-smoke --output mini-ui-review-29
+      - name: Preserve Android 29 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traksos-mini-android-visual-review-29
+          path: mini-ui-review-29/
+          if-no-files-found: warn
+          retention-days: 7
   reference-export:
     # Independent from external photo availability; does not replace the strict APK photo gate.
     runs-on: ubuntu-latest
