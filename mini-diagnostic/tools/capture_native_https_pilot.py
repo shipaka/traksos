@@ -661,7 +661,8 @@ def catalog_editor(tree, tag):
 
 def catalog_digits(tag, raw):
     fixture_overflow=tag=="traksos_mini_dtc_query" and raw=="5242860"
-    if not re.fullmatch(r"[0-9]{1,6}",raw) and not fixture_overflow:
+    fixture_scroll=tag=="traksos_mini_dtc_query" and raw=="QA-SCROLL-R1"
+    if not re.fullmatch(r"[0-9]{1,6}",raw) and not fixture_overflow and not fixture_scroll:
         raise RuntimeError("Only fixture digits belong in this diagnostic input")
     tree,_=wait_for(DTC_SCREEN)
     node=catalog_editor(tree,tag)
@@ -734,11 +735,23 @@ def catalog_master(evidence, door_title):
     tap("Найти")
     save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
          forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
+    tap("SPN/FMI")
+    save(evidence,"catalog-dtc-reselected",DTC_SCREEN,"524286","17","524286:17 · J1939 · TESTPAIR")
+    tap("Точный код")
+    catalog_digits("traksos_mini_dtc_query","QA-SCROLL-R1")
+    tap("Найти")
+    wait_for("Варианты: 14. Проверьте протокол и ЭБУ.")
+    scroll_anchor="Учебная ссылка на A16 r1"
+    tap(scroll_anchor)
+    save(evidence,"catalog-dtc-scrolled-detail","Карточка ТехБазы","Версия r1","Иллюстрация из ТехБазы")
+    back()
+    # Do not scroll or repeat the request: the A16 link must already be in view.
+    save(evidence,"catalog-dtc-scrolled-return",DTC_SCREEN,scroll_anchor,forbidden=("Найти",))
     try:
         adb("shell","cmd","connectivity","airplane-mode","enable")
         wait_default_network("offline")
         save(evidence,"catalog-dtc-offline",DTC_SCREEN,"Нет сети. Краткие расшифровки доступны в офлайн-справочнике.",
-             forbidden=("524286:17 · J1939 · TESTPAIR","Иллюстрация из ТехБазы"))
+             forbidden=("524286:17 · J1939 · TESTPAIR",scroll_anchor,"Иллюстрация из ТехБазы"))
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
     wait_default_network("online")
@@ -771,6 +784,53 @@ def wait_default_network(expected, attempts=12):
             time.sleep(.8)
     raise RuntimeError(f"Android test network did not stabilize as {expected}")
 
+ZOOM_OPEN="Увеличить схему"
+ZOOM_TITLE="Увеличенная схема"
+ZOOM_CLOSE="К карточке"
+
+def open_diagram_zoom():
+    reveal_reader(ZOOM_OPEN)
+    tap(ZOOM_OPEN)
+    wait_for(ZOOM_TITLE,ZOOM_CLOSE,"150 %")
+
+def rendered_ford_zoom_colours(evidence,stem):
+    # Compare only the actual rendered SVG viewport, not the percentage text
+    # or the outline of the focusable scale buttons. Crop before scrollbars.
+    for _ in range(8):
+        tree,_=hierarchy()
+        candidates=[bounds(n) for n in tree.iter("node") if n.get("package")==PACKAGE and
+                    n.get("class")=="android.webkit.WebView" and bounds(n)]
+        if candidates:
+            left,top,right,bottom=candidates[0]
+            box=(left+24,top+64,right-24,min(bottom-24,top+520))
+            png=adb("exec-out","screencap","-p",timeout=10)
+            counts=vector_pixels(png,box,(bytes.fromhex("f3f6f9"),bytes.fromhex("ffffff")))
+            if sum(counts)>2000:
+                (evidence/(stem+"-zoom-pixels.json")).write_text(json.dumps({"region":box,"counts":counts}))
+                return counts
+        time.sleep(.45)
+    raise RuntimeError("The enlarged Ford illustration did not render inside its own viewport")
+
+def prove_diagram_zoom(evidence,stem,*,system_back,verify_render=False):
+    open_diagram_zoom()
+    tap("Приблизить")
+    save(evidence,stem+"-zoom-200",ZOOM_TITLE,ZOOM_CLOSE,"200 %")
+    enlarged=rendered_ford_zoom_colours(evidence,stem+"-200") if verify_render else None
+    tap("Отдалить")
+    tap("Отдалить")
+    wait_for("100 %")
+    if enlarged is not None:
+        normal=rendered_ford_zoom_colours(evidence,stem+"-100")
+        if sum(abs(x-y) for x,y in zip(enlarged,normal))<=1000:
+            raise RuntimeError("Ford 200% must change the rendered circuit, not just the numerical caption")
+    if system_back:
+        back()
+    else:
+        tap(ZOOM_CLOSE)
+    # The same launcher must still be visible: reopening the material or
+    # returning to the form is not acceptable as a test fallback.
+    save(evidence,stem+"-zoom-return",READER,ZOOM_OPEN,forbidden=(ZOOM_TITLE,ZOOM_CLOSE))
+
 def prove_offline(evidence):
     # The outer guard permits only one disposable emulator. Verify actual loss
     # independently of the radio command and do not persist a connectivity dump.
@@ -785,7 +845,7 @@ def prove_offline(evidence):
         # snap it back to the form. The status follows the exact-code editor.
         reveal_reader(OFFLINE,top_first=True)
         save(evidence,"master-offline",OFFLINE,
-             forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики"))
+             forbidden=(FIGURE,"Версия r1","Подтверждённые характеристики",ZOOM_OPEN,ZOOM_TITLE,ZOOM_CLOSE))
         pos=locate("Загрузить из ТехБазы",reader_only=True,top_first=True)
         tree,_=hierarchy()
         if not any(n.get("package")==PACKAGE and point(n)==pos and n.get("enabled")=="false"
@@ -834,6 +894,9 @@ def main():
             if token=="B505":
                 reveal_reader("Подтверждённые характеристики")
                 save(evidence,"master-B505-parameters","Подтверждённые характеристики","3 конт.")
+        # A visible protected zoom window must be removed on real loss of
+        # default connectivity, not remain as a stale overlay over the reader.
+        open_diagram_zoom()
         prove_offline(evidence)
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
@@ -859,6 +922,7 @@ def main():
         tap(category)
         tap(volvo_fuse)
         save_loaded(evidence,"master-volvo-fh4-ka-f45",VOLVO_KA_VECTOR)
+        prove_diagram_zoom(evidence,"master-volvo-fh4-ka-f45",system_back=True)
         reveal_reader("Подтверждённые характеристики")
         save(evidence,"master-volvo-fh4-ka-f45-rating","Подтверждённые характеристики","30 А")
         tap("К списку схем")
@@ -878,6 +942,7 @@ def main():
         ford_label="F-MAX · Кабина · Габариты надстройки"
         tap_orientation("traksos_mini_orientation_ford-fmax-electrical-cab-park",ford_label)
         save_loaded(evidence,"master-ford-fmax-cab-park",FORD_FMAX_CAB_VECTOR)
+        prove_diagram_zoom(evidence,"master-ford-fmax-cab-park",system_back=False,verify_render=True)
         tap("К списку схем")
         field("F-MAX MCA","Модель из ТехБазы",evidence)
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
@@ -898,8 +963,13 @@ def main():
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         denied=ORIENTATIONS_DENIED
         reveal_reader(denied)
-        save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода"))
+        save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода",ZOOM_OPEN,ZOOM_TITLE))
         requests=json.loads((root/"requests.json").read_text())
+        for ident in ("volvo-fh4-aux-ka-f45","ford-fmax-electrical-cab-park"):
+            for suffix in ("/r1","/r1/illustration"):
+                path="/api/mini/techbase/materials/"+ident+suffix
+                hits=[x for x in requests if x["role"]=="master" and x["route"]==path]
+                assert len(hits)==1 and hits[0]["status"]==200, "Zoom must not repeat a protected material read"
         def has(role,status,suffix):
             return any(x["role"]==role and x["status"]==status and x["route"].endswith(suffix) for x in requests)
         for id in ("a5-tcm","y900-positioner","b505-oil-temperature"):
@@ -912,8 +982,10 @@ def main():
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         assert has("master",200,"/structure") and has("driver",403,"/structure")
-        assert any(x["route"]=="/api/mini/techbase/dtc" and x["role"]=="master" and
-                   x["status"]==200 and x.get("exactSyntheticPair") is True for x in requests)
+        assert sum(x["route"]=="/api/mini/techbase/dtc" and x["role"]=="master" and
+                   x["status"]==200 and x.get("exactSyntheticPair") is True for x in requests)==1
+        assert sum(x["route"]=="/api/mini/techbase/dtc" and x["role"]=="master" and
+                   x["status"]==200 and x.get("contextScroll") is True for x in requests)==1
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
     except Exception:
         save_failure(root,evidence)

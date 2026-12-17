@@ -4,6 +4,8 @@ import org.json.JSONObject
 
 internal data class MiniDtcQuery(val bySpn:Boolean=true,val value:String="",val fmi:String="",
     val filterVehicle:Boolean=false,val kind:String="truck",val make:String="",val model:String="",val year:String="") {
+    fun selectFormat(bySpn:Boolean):MiniDtcQuery =
+        if(this.bySpn==bySpn)this else copy(bySpn=bySpn,value="",fmi="")
     private fun validNumber(text:String,max:Int,maxLength:Int)=text.length in 1..maxLength&&
         text.all{it in '0'..'9'}&&(text.toIntOrNull()?:-1) in 0..max
     fun codeInputValid():Boolean=if(bySpn)validNumber(value.trim(),524287,6) else checkedText(value,120)

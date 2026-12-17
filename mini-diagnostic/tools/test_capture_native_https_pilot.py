@@ -534,3 +534,21 @@ class NativeFaultAction(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,"no material request"):
                 pilot.tap_live_fault_action(attempts=3)
         adb.assert_not_called()
+
+class NativeDiagramZoomScenario(unittest.TestCase):
+    def test_scale_and_system_back_return_without_an_extra_open(self):
+        for system_back in (False,True):
+            with self.subTest(system_back=system_back), \
+                 patch.object(pilot,"reveal_reader") as reveal, patch.object(pilot,"tap") as tap, \
+                 patch.object(pilot,"wait_for") as wait, patch.object(pilot,"save") as save, \
+                 patch.object(pilot,"back") as back:
+                pilot.prove_diagram_zoom(Path("."),"zoom-fixture",system_back=system_back)
+                reveal.assert_called_once_with(pilot.ZOOM_OPEN)
+                self.assertEqual([x.args[0] for x in tap.call_args_list],
+                    [pilot.ZOOM_OPEN,"Приблизить","Отдалить","Отдалить"]+([] if system_back else [pilot.ZOOM_CLOSE]))
+                self.assertEqual(wait.call_args_list[0].args,(pilot.ZOOM_TITLE,pilot.ZOOM_CLOSE,"150 %"))
+                self.assertEqual(wait.call_args_list[1].args,("100 %",))
+                self.assertEqual(save.call_args_list[0].args[-1],"200 %")
+                self.assertEqual(save.call_args_list[1].args[-2:],(pilot.READER,pilot.ZOOM_OPEN))
+                self.assertEqual(save.call_args_list[1].kwargs["forbidden"],(pilot.ZOOM_TITLE,pilot.ZOOM_CLOSE))
+                self.assertEqual(back.call_count,int(system_back))

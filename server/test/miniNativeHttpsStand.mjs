@@ -97,11 +97,19 @@ try{
   try{
    const key=req.headers['x-mini-subscription-key']??'';
    const next=await get(route+url.search,key);
+   const contextScroll=route===dtc&&url.searchParams.get('code')==='QA-SCROLL-R1';
    logs.push({route,status:next.status,role:key===master?'master':key===driver?'driver':'other',
-    ...(route===dtc?{exactSyntheticPair:url.searchParams.get('spn')==='524286'&&url.searchParams.get('fmi')==='17'}:{})});
+    ...(route===dtc?{exactSyntheticPair:url.searchParams.get('spn')==='524286'&&url.searchParams.get('fmi')==='17',contextScroll}:{})});
    await writeFile(work+'/requests.json',JSON.stringify(logs));
    res.writeHead(next.status,{'content-type':next.headers.get('content-type')??'application/json','cache-control':'no-store'});
-   res.end(Buffer.from(await next.arrayBuffer()));
+   if(contextScroll&&next.ok&&key===master){
+    // UI-only scroll probe on the authorized disposable HTTPS fixture. Never seed this
+    // list into the catalog. Choosing the actual A16 r1 still performs a real read.
+    const real=await next.json();
+    const records=Array.from({length:14},(_,i)=>({protocol:'OEM',make:'NATIVE-QA',ecu:'SCROLL-'+i,code:'QA-SCROLL-R1',
+      title:'Учебный вариант '+i,materials:i===13?[{id:door.ref.id,version:door.ref.version,label:'Учебная ссылка на A16 r1'}]:[]}));
+    res.end(JSON.stringify({...real,page:1,hasMore:false,total:records.length,records}));
+   }else res.end(Buffer.from(await next.arrayBuffer()));
   }catch{res.writeHead(502).end();}
  });
  server.listen(18443,'127.0.0.1');await once(server,'listening');

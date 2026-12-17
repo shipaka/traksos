@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -49,11 +50,16 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
         var detail by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
         var choice by remember{mutableStateOf<MiniDtcLink?>(null)}
         var error by remember{mutableStateOf("")}
-        fun change(value:MiniDtcQuery){query=value;requested=null;results=null;error="";page=1}
+        val resultScroll=rememberScrollState()
+        fun change(value:MiniDtcQuery){
+            if(value==query)return
+            query=value;requested=null;results=null;error="";page=1
+        }
         fun search(at:Int){results=null;error="";page=at;requested=query;++count}
         LaunchedEffect(requested,page,count){
             val q=requested
             if(!active||q==null)return@LaunchedEffect
+            resultScroll.scrollTo(0)
             try{results=withContext(Dispatchers.IO){MiniPrivateHistory.sharedTechBaseCodes(context,q,page)}}
             catch(e:CancellationException){throw e}
             catch(e:Exception){error=miniSharedFailureText((e as? MiniPrivateHistory.MiniHttpFailure)?.status)}
@@ -68,7 +74,9 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
         }
         MiniReferenceScreen(if(choice==null)"Поиск кодов ТехБазы" else "Карточка ТехБазы",{
             if(choice!=null){choice=null;detail=null;error=""}else onClose()
-        },Modifier.testTag("traksos_mini_dtc_catalog").semantics{testTagsAsResourceId=true}){
+        },Modifier.testTag("traksos_mini_dtc_catalog").semantics{testTagsAsResourceId=true},
+            scrollState=resultScroll.takeIf{choice==null}
+        ){
             if(!online)Text("Нет сети. Краткие расшифровки доступны в офлайн-справочнике.")
             else if(!active)Text("Для поиска по общей ТехБазе нужна действующая подписка мастера.")
             else if(choice!=null){
@@ -77,8 +85,8 @@ internal fun MiniTechBaseDtcScreen(onClose:()->Unit){
                 else LinearProgressIndicator(Modifier.fillMaxWidth())
             }else{
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    FilterChip(query.bySpn,{change(query.copy(bySpn=true,value="",fmi=""))},{Text("SPN/FMI")})
-                    FilterChip(!query.bySpn,{change(query.copy(bySpn=false,value="",fmi=""))},{Text("Точный код")})
+                    FilterChip(query.bySpn,{change(query.selectFormat(bySpn=true))},{Text("SPN/FMI")})
+                    FilterChip(!query.bySpn,{change(query.selectFormat(bySpn=false))},{Text("Точный код")})
                 }
                 OutlinedTextField(query.value,{change(query.copy(value=miniDtcRetainInvalidInput(it)))},
                     label={Text(if(query.bySpn)"SPN" else "Код как в диагностике")},singleLine=true,
