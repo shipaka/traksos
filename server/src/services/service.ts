@@ -8,7 +8,7 @@ import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
 import type { SupportService } from './support.ts';
 import { haversineKm } from '../domain/geo.ts';
-import { maskPhones } from '../util.ts';
+import { maskPhones, sha256 } from '../util.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 
 export const NEEDS: Record<string, string> = {
@@ -660,12 +660,41 @@ export class ServiceCenters {
         where c.id=$1 and c.verification='approved' and not c.paused
           and d.day between $2::date and $2::date + 30
         order by 1`, [id, msk(this.now())]);
-    return { ...c, reviews, bookingClosedDays: closed.map((d) => d.day) };
+    return { ...c, reviews, bookingAttemptVersion:1 as const, bookingClosedDays: closed.map((d) => d.day) };
   }
 
-  async book(user: AuthUser, centerId: string, p: { vehicleId?: string | null; garageTrailerId?:string|null; need: string; day: string; time?: string | null; arrival: 'self' | 'tow'; comment?: string | null; fromOrderId?: string | null; caseOrderId?: string | null; recommendationId?: string | null }) {
+  private async bookingAttemptRow(user:AuthUser,centerId:string,key:string) {
+    return this.db.one<{id:string;booking_attempt_hash:string}>(
+      'select id,booking_attempt_hash from service_bookings where created_by=$1 and center_id=$2 and booking_attempt_key=$3',
+      [user.id,centerId,key]);
+  }
+
+  async bookingReceipt(user:AuthUser,centerId:string,key:string) {
+    if(!user.roles.some(role=>role==='client'||role==='driver'))
+      throw forbidden('Для записи в СТО нужен клиентский аккаунт');
+    const existing=await this.bookingAttemptRow(user,centerId,key);
+    return {version:1 as const,booking:existing ? await this.booking(user,existing.id) : null};
+  }
+
+  async book(user: AuthUser, centerId: string, p: { vehicleId?: string | null; garageTrailerId?:string|null; need: string; day: string; time?: string | null; arrival: 'self' | 'tow'; comment?: string | null; fromOrderId?: string | null; caseOrderId?: string | null; recommendationId?: string | null }, attempt?:string) {
     if (!user.roles.some(role => role === 'client' || role === 'driver'))
       throw forbidden('Для записи в СТО нужен клиентский аккаунт');
+    // Only the ordinary booking protocol opts in. Related cases continue to use their existing uniqueness constraints.
+    if(attempt&&(p.fromOrderId||p.caseOrderId||p.recommendationId))
+      throw bad('booking_attempt_not_supported','Связанная запись использует отдельный порядок подтверждения');
+    const hash=attempt ? sha256(JSON.stringify([p.vehicleId??null,p.garageTrailerId??null,p.need,p.day,
+      p.time?.trim()||null,p.arrival,p.comment?.trim()||null])) : null;
+    const replay=async()=>{
+      if(!attempt)return null;
+      const previous=await this.bookingAttemptRow(user,centerId,attempt);
+      if(!previous)return null;
+      const allowed=await this.booking(user,previous.id); // Recheck the existing booking ACL before returning any result.
+      if(previous.booking_attempt_hash!==hash)
+        throw conflict('booking_attempt_changed','Сначала проверьте результат предыдущей отправки');
+      return allowed;
+    };
+    const previous=await replay();
+    if(previous)return previous;
     // A driver can book only their CURRENT assigned truck; a stale fleet
     // session must never submit a phantom or previous-owner booking.
     if (user.owner_id && !p.vehicleId && !p.caseOrderId)
@@ -800,11 +829,13 @@ export class ServiceCenters {
                where g.trailer_id=t.id and g.owner_id=t.owner_id and g.ended_at is null
                and v.id=$4::uuid and v.owner_id=$2::uuid and v.driver_id=u.id for share of v)))
          for share of t
-       ) insert into service_bookings(center_id, client_id, created_by, vehicle_id, vehicle, need, when_day, when_time, arrival, comment, from_order_id, case_root_id, continuation_recommendation_id,garage_trailer_id,trailer_snapshot)
+       ) insert into service_bookings(center_id, client_id, created_by, vehicle_id, vehicle, need, when_day, when_time, arrival, comment, from_order_id, case_root_id, continuation_recommendation_id,garage_trailer_id,trailer_snapshot,booking_attempt_key,booking_attempt_hash)
        select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
-         (select jsonb_build_object('brand',brand,'model',model,'year',year,'plate',plate) from trailer_choice)
-       where $14::uuid is null or exists(select 1 from trailer_choice) returning *`,
-      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, requestedTime, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null]
+         (select jsonb_build_object('brand',brand,'model',model,'year',year,'plate',plate) from trailer_choice),$15,$16
+       where $14::uuid is null or exists(select 1 from trailer_choice)
+       on conflict (created_by,center_id,booking_attempt_key) where booking_attempt_key is not null do nothing
+       returning *`,
+      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, requestedTime, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null,attempt??null,hash]
     ).catch((e: any) => {
       if(e?.code==='23505' && e?.constraint==='service_booking_recommendation_once')
         throw conflict('continuation_exists','Эта рекомендация уже оформлена как запись на СТО');
@@ -812,7 +843,11 @@ export class ServiceCenters {
         throw conflict('continuation_exists', 'В этом обращении уже есть незакрытая запись на СТО');
       throw e;
     }) as any;
-    if(!b)throw forbidden('Прицеп недоступен или сцепка изменилась');
+    if(!b){
+      const raced=await replay();
+      if(raced)return raced;
+      throw forbidden('Прицеп недоступен или сцепка изменилась');
+    }
     const noticeVehicle=b.trailer_snapshot??vehicle;
     await this.notifier.notify([c.owner_id], { type: 'booking', bookingId: b.id, status: 'new' },
       { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${p.time ? `, к ${p.time}` : ''}`, data: { bookingId: b.id } });
