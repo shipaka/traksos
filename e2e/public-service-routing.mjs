@@ -169,32 +169,6 @@ try {
       await page.waitForURL(u=>u.hash==='#'+destination);
       check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
         'Successful sign-in must consume the service intent');
-      if(action==='van'&&!hasTouch){
-        // The signed-in header search is a desktop surface. Mobile retains
-        // its established guest entry test and its existing cabinet navigation.
-        await page.evaluate(()=>{location.hash='#/menu';});
-        await page.waitForURL(u=>u.hash==='#/menu');
-        const clientShell=page.locator('.app.role-client');
-        const query=clientShell.getByRole('combobox',{name:'Поиск разделов и услуг'});
-        try {
-          await query.fill(phrase,{timeout:8000});
-        } catch(error) {
-          const state=await page.evaluate(()=>{
-            const field=document.querySelector('input[aria-label="Поиск разделов и услуг"]');
-            return {hash:location.hash,clientShell:!!document.querySelector('.app.role-client'),
-              viewport:innerWidth,field:!!field,visible:!!field?.getClientRects().length};
-          });
-          throw new Error('Authenticated menu search did not become editable: '+JSON.stringify(state),{cause:error});
-        }
-        const result=page.getByRole('option').filter({has:page.getByText(title,{exact:true})});
-        await result.waitFor();
-        check(await result.getAttribute('href')==='#/sos/master','Authenticated search must link to the mobile mechanic form');
-        await query.press('Enter');
-        await page.waitForURL(u=>u.hash==='#/sos/master');
-        check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
-          'Authenticated search must not create a pending guest selection');
-        console.log(width+'px van: signed-in search opens the dedicated mobile mechanic form');
-      }
       check(writes.filter(([m,p])=>m==='POST'&&p==='/api/auth/login').length===1 &&
         writes.every(([m,p])=>m==='POST'&&['/api/auth/login','/api/auth/realtime-ticket'].includes(p)),
         'Signing in must not create a service request or other write: '+JSON.stringify(writes));
@@ -726,6 +700,28 @@ try {
         sessionStorage.getItem('traksos.pendingLandingAction'))===null,
         'Authenticated shortcut '+service+' left a stale service for the next sign-in');
     }
+    // Reuse the isolated authenticated context with a persistent test token.
+    // The guest sign-in journey above stays separate and performs no bookings.
+    await signedInPage.setViewportSize({width:1440,height:900});
+    const searchWrites=[];
+    signedInPage.on('request',req=>{
+      const path=new URL(req.url()).pathname;
+      if(path.startsWith('/api/')&&!['GET','HEAD','OPTIONS'].includes(req.method())&&path!=='/api/auth/realtime-ticket')
+        searchWrites.push([req.method(),path]);
+    });
+    await signedInPage.goto(BASE+'/#/menu',{waitUntil:'domcontentloaded'});
+    await signedInPage.waitForURL(u=>u.hash==='#/menu');
+    const exactSearch=signedInPage.locator('.app.role-client').getByRole('combobox',{name:'Поиск разделов и услуг'});
+    await exactSearch.fill('выездной мастер');
+    const mechanic=signedInPage.getByRole('option').filter({has:signedInPage.getByText('Выездной мастер',{exact:true})});
+    await mechanic.waitFor();
+    check(await mechanic.getAttribute('href')==='#/sos/master','Authenticated search must link to the mobile mechanic form');
+    await exactSearch.press('Enter');
+    await signedInPage.waitForURL(u=>u.hash==='#/sos/master');
+    check(await signedInPage.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
+      'Authenticated search must not create a pending guest selection');
+    check(searchWrites.length===0,'Authenticated search must not create a request: '+JSON.stringify(searchWrites));
+    console.log('1440px van: signed-in search opens the dedicated mobile mechanic form');
     await signedInPage.goto(BASE+'/#/explore/unknown-ci-service');
     await signedInPage.waitForFunction(()=>location.hash==='#/');
     check(await signedInPage.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
