@@ -10,7 +10,7 @@ enum class AutocomRecordedRoute(val kind: VehicleKind, val title: String) {
 }
 enum class AutocomRecordedFormat(val title: String) {
     J1939_DM1("J1939 DM1"), J1939_DM2("J1939 DM2"), J1939_CAPTURE("J1939 запись CAN"), CAN_ENVELOPE_J1939("CAN-пакеты TrakSOS — J1939"), CAN_WINDOW_J1939("CAN-окно TrakSOS — J1939"), CAN_WINDOW_UDS("CAN-окно TrakSOS — UDS"), CAN_ENVELOPE_UDS("CAN-пакеты TrakSOS — UDS"), J1939_INVENTORY("J1939 — поиск адресов и NAME"),
-    J1587("J1708/J1587"), UDS("Полный ответ UDS"), UDS_ISOTP("UDS — запись ISO-TP"), UDS_IDENTITY("UDS — идентификация ЭБУ"), KWP("Полный кадр KWP"), KWP_TRACE("KWP — запись последовательного обмена"), KWP_PASSIVE("K-line — пассивное окно RX"), UNKNOWN("Неопределённый формат")
+    J1587("J1708/J1587"), UDS("Полный ответ UDS"), UDS_ISOTP("UDS — запись ISO-TP"), UDS_IDENTITY("UDS — идентификация ЭБУ"), KWP("Полный кадр KWP"), KWP_TRACE("KWP — запись последовательного обмена"), KWP_PASSIVE("K-line — пассивное окно RX"), CDP_ACTROS_MP3_ASCII("Actros MP3 · записанный ответ Autocom MR/БС"), UNKNOWN("Неопределённый формат")
 }
 enum class AutocomRecordedOutcome { DECODED, PARTIAL, REJECTED, UNRECOGNIZED }
 data class AutocomRecordedResult(val outcome: AutocomRecordedOutcome, val details: List<String>,
@@ -39,6 +39,14 @@ object AutocomRecordedRouter {
         fun rejected(reason: String) = AutocomRecordedResult(AutocomRecordedOutcome.REJECTED,listOf(reason))
         if (route.kind != kind || format !in formats(route)) return rejected("Маршрут и формат не согласованы")
         if (input.isBlank() || input.length > TruckOfflineReview.MAX_INPUT) return rejected("Неверный размер записи")
+        if (format == AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII) {
+            val r = CdpActrosMp3RecordedReply.parse(input)
+                ?: return rejected("Нужна одна строка из записи: адрес A8/A4 и соответствующий ответ CDP+. Неподтверждённый формат не означает пустую память ошибок.")
+            return AutocomRecordedResult(AutocomRecordedOutcome.DECODED, listOf(
+                r.block + " · коды из записи: " + r.codes.joinToString(", "),
+                "Разбор записи Actros MP3. Статус ошибок, шина и связь с машиной здесь не проверялись."
+            ))
+        }
         if (format == AutocomRecordedFormat.UNKNOWN) return AutocomRecordedResult(
             AutocomRecordedOutcome.UNRECOGNIZED,listOf("Формат не установлен; диагноз не определён"))
         if (format == AutocomRecordedFormat.CAN_WINDOW_J1939 || format == AutocomRecordedFormat.CAN_WINDOW_UDS)
