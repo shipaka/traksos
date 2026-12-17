@@ -175,7 +175,7 @@ try {
         await page.evaluate(()=>{location.hash='#/menu';});
         await page.waitForURL(u=>u.hash==='#/menu');
         const clientShell=page.locator('.app.role-client');
-        await clientShell.getByText('Меню и разделы',{exact:true}).waitFor();
+        await clientShell.getByRole('heading',{name:'Меню и разделы',exact:true}).waitFor();
         const query=clientShell.getByRole('combobox',{name:'Поиск разделов и услуг'});
         await query.fill(phrase);
         const result=page.getByRole('option').filter({has:page.getByText(title,{exact:true})});
