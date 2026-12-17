@@ -1,0 +1,944 @@
+{
+  "status": "editorial_review_only",
+  "scope": "Haldex, EU trailer air suspension, levelling valves; not ILAS, COLAS+, or interchange.",
+  "sources": {
+    "stdIndex": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/levelling-valves/egp/variants/",
+    "secondIndex": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/levelling-valves/egp-with-2nd-ride-height/variants/",
+    "limiterIndex": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/levelling-valves/levelling-valve-with-height-limitation/variants/",
+    "stdPorts": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/levelling-valves/egp/",
+    "secondPorts": "https://www.haldex.com/globalassets/europe/61.-documents/air-suspension--lift-axle/000700038_en.pdf#page=2",
+    "limiterPorts": "https://www.haldex.com/en/europe/trailer-application-guide/air-suspension/levelling-valves/levelling-valve-with-height-limitation/"
+  },
+  "cards": [
+    {
+      "partNumber": "612035001",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035011",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035021",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035031",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035041",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035051",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035061",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035071",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035081",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035091",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035511",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612035521",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612036001",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612036002",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612036011",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612036051",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612041021",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612053001",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612053011",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612053021",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612054001",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612054011",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612054021",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612056001",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [
+        "21"
+      ],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612056011",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [
+        "22"
+      ],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612056021",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612057001",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [
+        "21"
+      ],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612057011",
+      "family": "std",
+      "indexSource": "stdIndex",
+      "nlaInCatalog": true,
+      "controlLocation": null,
+      "absentPorts": [
+        "22"
+      ],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "21": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046211",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046212",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046221",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046222",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046231",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046232",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046241",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046242",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046251",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046252",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046261",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046262",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046271",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046272",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046281",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046282",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046291",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046292",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046461",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612046462",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612047001",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [
+        "21"
+      ],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612047002",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": false,
+      "controlLocation": "b",
+      "absentPorts": [
+        "21"
+      ],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612059001",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612059002",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612059011",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612059012",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612059021",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612059022",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612060001",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "a",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612060002",
+      "family": "second",
+      "indexSource": "secondIndex",
+      "nlaInCatalog": true,
+      "controlLocation": "b",
+      "absentPorts": [],
+      "ports": {
+        "1": "reservoir_inlet",
+        "3": "exhaust",
+        "4": "second_height_control",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    },
+    {
+      "partNumber": "612032001",
+      "family": "limiter",
+      "indexSource": "limiterIndex",
+      "nlaInCatalog": false,
+      "controlLocation": null,
+      "absentPorts": [],
+      "ports": {
+        "1": "supply",
+        "3": "exhaust",
+        "12": "supply",
+        "21": "suspension_delivery",
+        "22": "suspension_delivery"
+      },
+      "vehicleApplication": "unconfirmed"
+    }
+  ],
+  "held": [
+    {
+      "partNumber": "612032001",
+      "port": "23",
+      "reason": "Сводная таблица относит маркировку к подаче из клапана, легенда разреза подписывает её как подачу в контексте схемы. Направление и монтажная интерпретация не подтверждены; показать только наличие маркировки до сверки конкретного чертежа.",
+      "source": "limiterPorts"
+    }
+  ]
+}
