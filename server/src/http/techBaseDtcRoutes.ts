@@ -25,7 +25,13 @@ export function parseDtcSearch(q:URLSearchParams,roles:string[]) {
   if(code&&(spn||fmi)||(!spn&&fmi)||spn&&(!/^\d+$/.test(spn)||Number(spn)>524287)||
     fmi&&(!/^\d+$/.test(fmi)||Number(fmi)>31))
     throw bad('validation','Укажите либо точный код, либо SPN (0–524287) и необязательный FMI (0–31)');
-  if(spn){
+  const protocol=value(q,'protocol',10);
+  if(protocol){
+    const pair=/^(0|[1-9]\d{0,5}):(0|[1-9]\d?)$/.exec(code);
+    if(protocol!=='J1939'||!pair||Number(pair[1])>524287||Number(pair[2])>31)
+      throw bad('validation','Ограничение J1939 применимо только к канонической паре SPN:FMI');
+    scope.j1939Spn=Number(pair[1]);scope.code=code;
+  }else if(spn){
     scope.j1939Spn=Number(spn);
     if(fmi)scope.code=scope.j1939Spn+':'+Number(fmi);
   }else if(code)scope.code=code;

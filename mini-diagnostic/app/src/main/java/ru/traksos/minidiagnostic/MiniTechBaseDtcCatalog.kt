@@ -6,11 +6,12 @@ internal data class MiniDtcQuery(val bySpn:Boolean=true,val value:String="",val 
     val filterVehicle:Boolean=false,val kind:String="truck",val make:String="",val model:String="",val year:String="") {
     private fun validNumber(text:String,max:Int,maxLength:Int)=text.length in 1..maxLength&&
         text.all{it in '0'..'9'}&&(text.toIntOrNull()?:-1) in 0..max
+    fun codeInputValid():Boolean=if(bySpn)validNumber(value.trim(),524287,6) else checkedText(value,120)
+    fun fmiInputValid():Boolean=fmi.isBlank()||validNumber(fmi.trim(),31,2)
+    fun yearInputValid():Boolean=year.isBlank()||year.length==4&&year.all{it in '0'..'9'}&&(year.toIntOrNull()?:0) in 1900..2100
     fun valid():Boolean =
-        (if(bySpn)validNumber(value.trim(),524287,6)&&(fmi.isBlank()||validNumber(fmi.trim(),31,2))
-         else checkedText(value,120))&&
-        (!filterVehicle||(kind=="truck"||kind=="trailer")&&checkedText(make,120)&&checkedText(model,120)&&
-            (year.isBlank()||year.length==4&&year.all{it in '0'..'9'}&&(year.toIntOrNull()?:0) in 1900..2100))
+        codeInputValid()&&(!bySpn||fmiInputValid())&&
+        (!filterVehicle||(kind=="truck"||kind=="trailer")&&checkedText(make,120)&&checkedText(model,120)&&yearInputValid())
 
     fun fields():Map<String,String> = buildMap{
         require(valid())
@@ -24,6 +25,10 @@ internal data class MiniDtcQuery(val bySpn:Boolean=true,val value:String="",val 
         }
     }
 }
+// Keep invalid overflow visible and invalid. Never convert a pasted value
+// into a different valid identifier by taking just the allowed prefix.
+internal fun miniDtcRetainInvalidInput(raw:String):String =
+    if(raw.length<=256)raw else raw.take(255)+"…"
 private fun checkedText(text:String,max:Int)=text.isNotBlank()&&text.length<=max&&text.none{it.isISOControl()}
 internal data class MiniDtcLink(val id:String,val version:String,val title:String)
 internal data class MiniDtcCandidate(val protocol:String,val make:String,val ecu:String,val code:String,val title:String,val links:List<MiniDtcLink>)

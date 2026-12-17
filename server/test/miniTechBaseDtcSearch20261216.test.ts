@@ -8,8 +8,9 @@ import {parseDtcSearch} from '../src/http/techBaseDtcRoutes.ts';
 test('SPN and FMI are bounded typed inputs, never mixed with an exact code',()=>{
  const parse=(q:string)=>parseDtcSearch(new URLSearchParams(q),['master']).scope;
  assert.deepEqual(parse('spn=000084&fmi=02'),{audience:'driver',j1939Spn:84,code:'84:2'});
+ assert.deepEqual(parse('protocol=J1939&code=84:2'),{audience:'driver',j1939Spn:84,code:'84:2'});
  assert.deepEqual(parse('spn=0&fmi=0'),{audience:'driver',j1939Spn:0,code:'0:0'});
- for(const q of ['spn=524288','spn=84&fmi=32','fmi=2','spn=84&spn=85','spn=84&code=84','spn=+84&fmi=2x'])
+ for(const q of ['spn=524288','spn=84&fmi=32','fmi=2','spn=84&spn=85','spn=84&code=84','spn=+84&fmi=2x','protocol=J1939&code=P0299','protocol=J1939&code=84:32','protocol=OEM&code=84:2'])
   assert.throws(()=>parse(q),{status:400});
 });
 test('real Mini and web routes share published PostgreSQL codes without protocol, year or role spill',{timeout:60000},async()=>{
@@ -54,6 +55,8 @@ test('real Mini and web routes share published PostgreSQL codes without protocol
   assert.equal(spn.status,200);assert.deepEqual(J(spn.body),['A','B']);
   const web=await t.api('GET','/api/techbase/dtc?audience=master&spn=84',undefined,owner.token);
   assert.equal(web.status,200);assert.deepEqual(J(web.body),J(spn.body));
+  const pair=await t.api('GET','/api/techbase/dtc?audience=master&code=84:2&protocol=J1939',undefined,owner.token);
+  assert.equal(pair.status,200);assert.deepEqual(J(pair.body),['A']);
   assert.deepEqual(J((await mini('spn=84&fmi=02')).body),['A']);
   assert.deepEqual(J((await mini('code=84:2')).body),['A','C']);
   assert.deepEqual(J((await mini('code=P0299')).body),['']);
