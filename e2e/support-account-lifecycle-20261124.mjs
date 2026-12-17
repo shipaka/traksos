@@ -139,8 +139,32 @@ try{
   await finish('GET',thread,1,'reject','offline');
   await page.getByRole('button',{name:'Повторить загрузку переписки'}).click();
   await wait('GET',thread,3);
-  await finish('GET',thread,2,'resolve',ticket('PRIVATE-ACCOUNT-B'));
+  const timestampTicket=ticket('PRIVATE-ACCOUNT-B');
+  timestampTicket.messages[0].created_at='2026-12-01T22:30:00Z';
+  timestampTicket.messages.push(
+    {id:2,sender_id:'account-B',from_staff:false,body:'Учебный ответ',created_at:'2026-12-02T03:40:00+05:00'},
+    {id:3,sender_id:null,from_staff:false,body:'Системное без времени'},
+    {id:4,sender_id:'account-B',from_staff:false,body:'Ответ без зоны',created_at:'2026-12-02T01:45:00'},
+  );
+  await finish('GET',thread,2,'resolve',timestampTicket);
   await page.getByText('PRIVATE-ACCOUNT-B').waitFor();
+  for(const [width,height] of [[320,568],[1440,900]]){
+    await page.setViewportSize({width,height});
+    const timestamp=(body)=>page.locator('.msgs .msg').filter({hasText:body}).locator('time');
+    const first=timestamp('PRIVATE-ACCOUNT-B');
+    const own=timestamp('Учебный ответ');
+    assert(await first.isVisible() && (await first.getAttribute('datetime'))==='2026-12-01T22:30:00.000Z' &&
+      /2 дек.*01:30 МСК/.test(await first.innerText()), 'Incoming time must follow Moscow date, including midnight');
+    assert(await own.isVisible() && (await own.getAttribute('datetime'))==='2026-12-01T22:40:00.000Z' &&
+      /2 дек.*01:40 МСК/.test(await own.innerText()), 'Own message must show its actual Moscow time');
+    for(const node of [first,own]){
+      const box=await node.boundingBox();
+      assert(box&&box.x>=0&&box.x+box.width<=width,'Visible timestamp must fit the viewport');
+    }
+    assert(await timestamp('Системное без времени').count()===0 && await timestamp('Ответ без зоны').count()===0,
+      'Missing or ambiguous timestamps must not be invented');
+  }
+  await page.setViewportSize({width:390,height:844});
   assert((await page.evaluate(()=>window.__supportMock.listeners.length))===1,
     'A support thread must have exactly one real-time subscription');
   await page.evaluate(()=>window.__emitSupport({type:'support',ticketId:'ticket-1'}));
@@ -156,7 +180,7 @@ try{
     form.requestSubmit();
     form.requestSubmit();
   });
-  const postPath='/api/support/ticket-1/messages';
+  const postPath='/api/support/ticket-1/message-attempts';
   await wait('POST',postPath,1);
   assert(await counts('POST',postPath)===1,'Rapid repeat submitted two ticket messages');
   await finish('POST',postPath,0,'reject','timeout after processing');
@@ -198,14 +222,15 @@ try{
   await page.locator('.compose button[type=submit]').click();
   await wait('POST',postPath,2);
   await compose.fill('Next draft while sending');
-  await finish('POST',postPath,1,'resolve',{ok:true});
+  const accepted=(n)=>page.evaluate(({path,n})=>({accepted:true,attemptId:window.__supportMock.pending.filter(row=>row.method==='POST'&&row.path===path)[n].body.attemptId}),{path:postPath,n});
+  await finish('POST',postPath,1,'resolve',await accepted(1));
   await wait('GET',thread,9);
   await finish('GET',thread,8,'resolve',ticket('First message'));
   await page.getByText('First message',{exact:true}).waitFor();
   assert(await compose.inputValue()==='Next draft while sending','Successful old send discarded new draft');
   await page.locator('.compose button[type=submit]').click();
   await wait('POST',postPath,3);
-  await finish('POST',postPath,2,'resolve',{ok:true});
+  await finish('POST',postPath,2,'resolve',await accepted(2));
   await wait('GET',thread,10);
   await finish('GET',thread,9,'resolve',ticket('Next draft while sending'));
   await page.waitForFunction(()=>document.querySelector('.compose input')?.value==='');
@@ -530,6 +555,47 @@ try{
   assert(await reportText.inputValue()==='Исправляемый учебный отчёт','Definitive rejection discarded draft');
   assert(errors.length===0,'React runtime errors: '+errors.join('; '));
   console.log('PASS: support thread, drafts, status filter, notifications and double POST scoped to account');
+
+  // A retry after a confirmed network failure must reuse the actual attempt.
+  {
+  await page.reload();
+  await page.addScriptTag({content:js});
+  await wait('GET',thread,1);
+  await finish('GET',thread,0,'resolve',ticket('Учебная переписка'));
+  await compose.fill('Сообщение с потерянной квитанцией');
+  await page.getByRole('button',{name:'Отправить сообщение'}).click();
+  await wait('POST',postPath,1);
+  const payloads=()=>page.evaluate(path=>window.__supportMock.pending.filter(row=>row.method==='POST'&&row.path===path).map(row=>row.body),postPath);
+  const first=(await payloads())[0];
+  assert(typeof first.attemptId==='string'&&first.attemptId.length===36,'Expected a scoped UUID for the send');
+  await finish('POST',postPath,0,'reject','connection lost after writing message');
+  await page.getByText(/Подтверждение не получено/).waitFor();
+  assert(await compose.inputValue()===first.body&&await counts('POST',postPath)===1,'Unknown delivery must not clear draft or retry automatically');
+  await page.getByRole('button',{name:'Отправить сообщение'}).click();
+  await wait('POST',postPath,2);
+  assert(JSON.stringify((await payloads())[1])===JSON.stringify(first),'Manual retry must carry exactly the first identity');
+  await finish('POST',postPath,1,'resolve',{accepted:true,attemptId:crypto.randomUUID()});
+  await page.getByText(/Подтверждение не получено/).waitFor();
+  assert(await compose.inputValue()===first.body,'Wrong receipt must not clear draft');
+  await page.getByRole('button',{name:'Отправить сообщение'}).click();
+  await wait('POST',postPath,3);
+  assert(JSON.stringify((await payloads())[2])===JSON.stringify(first),'A wrong receipt cannot change the identity');
+  await finish('POST',postPath,2,'resolve',{accepted:true,attemptId:first.attemptId});
+  await wait('GET',thread,2);
+  await finish('GET',thread,1,'resolve',ticket(first.body));
+  await page.getByText(first.body,{exact:true}).waitFor();
+  assert(await compose.inputValue()==='', 'Only the matching receipt clears the draft');
+  await compose.fill(first.body);
+  await page.getByRole('button',{name:'Отправить сообщение'}).click();
+  await wait('POST',postPath,4);
+  const latest=(await payloads())[3];
+  assert(latest.body===first.body&&latest.attemptId!==first.attemptId,'A deliberate second message gets a new identity');
+  await finish('POST',postPath,3,'resolve',{accepted:true,attemptId:latest.attemptId});
+  await wait('GET',thread,3);
+  await finish('GET',thread,2,'resolve',ticket(latest.body));
+  assert(errors.length===0,'React runtime errors in retry scenario');
+  console.log('PASS explicit safe retry, rejected wrong receipt, and intentional repeat with fresh identity');
+  }
 } finally {await browser.close();}
 
 await import('./support-return-and-close-20261213.mjs');

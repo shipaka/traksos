@@ -4,7 +4,7 @@ import type { Db, Queryable } from '../db/index.ts';
 import type { Notifier } from './notify.ts';
 import type { OrdersService } from './orders.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
-import { maskPhones } from '../util.ts';
+import { hmac, maskPhones } from '../util.ts';
 import { feedbackSent } from './feedbackPrompt.ts';
 import { createSupportTechnicalReport } from './supportTechnicalReport.ts';
 
@@ -222,16 +222,25 @@ export class SupportService {
   }
 
   async post(user: AuthUser, ticketId: string, body: string) {
+    await this.writeReply(user, ticketId, body);
+    return this.thread(user, ticketId);
+  }
+
+  async postAttempt(user: AuthUser, ticketId: string, body: string, attemptId: string) {
+    await this.writeReply(user, ticketId, body, attemptId);
+    return { accepted: true, attemptId };
+  }
+
+  private async writeReply(user: AuthUser, ticketId: string, body: string, attemptId?: string){
     await this.mustSee(user, ticketId);
     const text = body.trim();
     if (!text) throw bad('empty', 'Пустое сообщение');
     const safeText = maskPhones(text).text;
+    const digest = attemptId ? hmac(JSON.stringify([ticketId,user.id,text])) : null;
     const delivery = await this.db.tx(async q => {
       const locked = await q.one<{ status: string; user_id: string; number: number; assignee_id: string | null }>(
         'select status, user_id, number, assignee_id from support_tickets where id=$1 for update', [ticketId]);
       if (!locked) throw notFound('Обращение не найдено');
-      if (locked.status === 'closed')
-        throw conflict('closed', 'Обращение закрыто — создайте новое');
       const staff = locked.user_id !== user.id;
       if (staff) {
         const currentStaff = await q.one<{ id: string }>(
@@ -239,13 +248,23 @@ export class SupportService {
           [user.id]);
         if (!currentStaff || !isStaff(user)) throw forbidden();
       }
+      if(attemptId){
+        const previous=await q.one<{ client_attempt_digest:string }>(`select client_attempt_digest from support_messages
+          where ticket_id=$1 and sender_id=$2 and client_attempt_id=$3`,[ticketId,user.id,attemptId]);
+        if(previous){
+          if(previous.client_attempt_digest!==digest)throw conflict('attempt_mismatch','Эта попытка относится к другому сообщению');
+          return null;
+        }
+      }
+      if (locked.status === 'closed')
+        throw conflict('closed', 'Обращение закрыто — создайте новое');
       // A former or blocked employee must not receive a new private reply.
       const assignee = locked.assignee_id ? await q.one<{ id: string }>(
         "select id from users where id=$1 and status='active' and roles && '{admin,moderator}'::text[] for share",
         [locked.assignee_id]) : null;
       const postedAt = this.now();
-      await q.query(`insert into support_messages(ticket_id, sender_id, from_staff, body)
-        values ($1,$2,$3,$4)`, [ticketId, user.id, staff, staff ? text : safeText]);
+      await q.query(`insert into support_messages(ticket_id, sender_id, from_staff, body, client_attempt_id, client_attempt_digest)
+        values ($1,$2,$3,$4,$5,$6)`, [ticketId, user.id, staff, staff ? text : safeText,attemptId??null,digest]);
       await q.query(`update support_tickets
         set updated_at=$2, assignee_id=$3,
             first_staff_reply_at=case when $4::boolean then coalesce(first_staff_reply_at,$2::timestamptz)
@@ -263,9 +282,8 @@ export class SupportService {
       return { ids, msg };
     });
     // The inbox is durable even when an optional live delivery fails.
-    await this.notifier.deliverStored(delivery.ids, { type: 'support', ticketId }, delivery.msg)
+    if(delivery)await this.notifier.deliverStored(delivery.ids, { type: 'support', ticketId }, delivery.msg)
       .catch(() => {});
-    return this.thread(user, ticketId);
   }
 
   async close(user: AuthUser, ticketId: string) {

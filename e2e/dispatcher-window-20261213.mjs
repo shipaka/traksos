@@ -127,4 +127,60 @@ try{
    console.log('PASS full scope, preserved query/focus, long address, view count and verified offline/reconnect',width,height);
   }finally{await ctx.close();}
  }
+
+ // Run after the partial-snapshot fixtures: adding three rows before that
+ // regression would invalidate its deliberate 100/101 boundary.
+ const stageDb=new pg.Client({connectionString:ds});await stageDb.connect();
+ let fixed;
+ try{
+  const timeResult=await stageDb.query('select now() as checkpoint');
+  fixed=timeResult.rows[0].checkpoint.toISOString();
+  const staged=await stageDb.query(`insert into orders(number,client_id,created_by,service,status,address,description,created_at,en_route_at)
+    select 890300+g,id,id,'electric','en_route','Учебный расчёт выезда','Проверка времени этапа',$2::timestamptz-interval '2 hours',
+           case when g=1 then $2::timestamptz-interval '21 minutes 10 seconds' end
+    from users cross join generate_series(1,3) g where phone=$1 returning number`,[SANDBOX_USER_PHONE.owner,fixed]);
+  assert.equal(staged.rowCount,3);
+  await stageDb.query(`insert into order_events(order_id,type,created_at)
+    select id,'depart',$1::timestamptz-case number when 890301 then interval '55 minutes' else interval '37 minutes 10 seconds' end
+    from orders where number in (890301,890302)`,[fixed]);
+  await stageDb.query(`insert into order_events(order_id,type,created_at)
+    select id,'note',$1::timestamptz-g*interval '3 seconds' from orders cross join generate_series(1,6) g
+    where number between 890301 and 890303`,[fixed]);
+ }finally{await stageDb.end();}
+ const stagedRows=await getSearch('all','Учебный расчёт выезда');
+ const stageTimes=stagedRows.sort((x,y)=>x.number-y.number).map(x=>{
+  assert.ok(x.events.length===5&&x.events.every(e=>e.type==='note'));
+  return [x.number,x.en_route_at,x.depart_event_at];
+ });
+ const before=(minutes,seconds=0)=>new Date(Date.parse(fixed)-(minutes*60+seconds)*1000).toISOString();
+ assert.deepEqual(stageTimes,[[890301,before(21,10),before(55)],[890302,null,before(37,10)],[890303,null,null]]);
+ assert.deepEqual(await getSearch('alerts','Учебный расчёт выезда'),[]);
+ for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
+  const ctx=await b.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+  const p=await ctx.newPage();p.setDefaultTimeout(11000);const errors=[],writes=[];
+  try{
+   await p.clock.setFixedTime(new Date(fixed));
+   p.on('pageerror',err=>errors.push(String(err)));
+   await ctx.addInitScript(t=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','admin');localStorage.setItem('traksos.token',t);},token);
+   await ctx.route('**/*',r=>{
+    const q=r.request(),u=new URL(q.url());if(u.origin!==base)return r.abort();
+    if(q.method()==='POST'&&u.pathname==='/api/auth/realtime-ticket')return r.continue();
+    if(q.method()!=='GET'){writes.push(q.method()+' '+u.pathname);return r.abort();}
+    return r.continue();
+   });
+   await p.goto(base+'/#/admin/section/dispatch');
+   const desk=p.locator('.dispatcher-desk');
+   await desk.getByRole('heading',{name:'Диспетчерская',exact:true}).waitFor();
+   await desk.getByRole('searchbox',{name:'Поиск заявки'}).fill('Учебный расчёт выезда');
+   const lookup=desk.getByRole('button',{name:'Искать по всем активным заявкам',exact:true});
+   await lookup.press('Enter');
+   const row=n=>desk.getByRole('row').filter({has:desk.getByRole('link',{name:'Открыть заявку №'+n,exact:true})});
+   await row(890301).getByText('Текущий этап: 21 мин',{exact:true}).waitFor();
+   await row(890302).getByText('Текущий этап: 37 мин',{exact:true}).waitFor();
+   await row(890303).getByText('Время этапа не подтверждено',{exact:true}).waitFor();
+   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+   console.log('PASS verified departure age, historical event and unknown time',width,height);
+  }finally{await ctx.close();}
+ }
 }finally{await b.close();}

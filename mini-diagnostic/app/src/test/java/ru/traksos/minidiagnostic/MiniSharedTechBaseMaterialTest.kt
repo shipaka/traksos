@@ -50,6 +50,20 @@ class MiniSharedTechBaseMaterialTest {
         assertFalse(same("Actros MP4","Actros\u0085MP4"))
         assertFalse(same(" "," "))
     }
+    @Test fun mazCanOpenTheServerSelectorButNotByAnUnapprovedAlias() {
+        val maz = miniSharedOrientationHint("  мАЗ\u00A0")!!
+        assertTrue(maz.contains("5440С5 или 5440С9"))
+        assertTrue(maz.contains("Не подменяйте ими 5440В9"))
+        assertNull(miniSharedOrientationHint("MAZ"))
+        assertNull(miniSharedOrientationHint("КамАЗ"))
+        assertNull(miniSharedOrientationHint("МАЗТ"))
+        assertFalse(MiniSharedTechBaseMaterialRules.sameCatalogName("5440С5","5440C5"))
+        assertTrue(miniSharedOrientationHint("Ford Trucks")!!.contains("F-MAX или F-LINE"))
+        assertTrue(miniSharedOrientationHint("Iveco")!!.contains("Stralis"))
+        assertTrue(miniSharedOrientationHint("Renault")!!.contains("T High"))
+        assertTrue(miniSharedOrientationHint("Volvo")!!.contains("FH4"))
+    }
+
     @Test fun serviceFailuresPromptTheCorrectNextStep() {
         assertTrue(miniSharedFailureText(404).contains("справочнике"))
         assertFalse(miniSharedFailureText(404).contains("подписку"))
