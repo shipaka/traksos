@@ -16,6 +16,7 @@ import {VOLVO_FH4_CAB_TILT_BODY_BUILDER} from '../src/domain/techbaseVolvoFh4Cab
 import {VOLVO_FH4_COMFORT} from '../src/domain/techbaseVolvoFh4Comfort.ts';
 import {miniSharedIllustrationKey} from '../src/domain/miniSharedTechBaseIllustrationKey.ts';
 
+import {FORD_FLINE_ELECTRICAL} from '../src/domain/techbaseFordFline.ts';
 import {MAZ_5440_S_BATTERY} from '../src/domain/techbaseMaz5440SBattery.ts';
 import {MAZ_5440_S_LAMPS} from '../src/domain/techbaseMaz5440SLamps.ts';
 
@@ -23,8 +24,8 @@ test('approved Iveco, Renault, Volvo and Ford orientations reuse exact web vecto
  {skip:process.env.QA_REQUIRE_MINI_FIGURES!=='1'},async()=>{
  const source=new URL('../generated/mini-techbase-illustrations.json',import.meta.url);
  const manifest=parseMiniTechBaseIllustrations(await readFile(source,'utf8'));
- const groups=[IVECO_EUROCARGO_BODY,IVECO_STRALIS_BODY,RENAULT_T_CAB_LIGHT,RENAULT_T_TRAILER,VOLVO_FH4_WIPER,VOLVO_FH4_DOORS,VOLVO_FH4_CLIMATE,FORD_FMAX_ELECTRICAL,VOLVO_FH4_BODY_LIGHTS,VOLVO_FH4_CAB_IO,VOLVO_FH4_CAB_TILT_BODY_BUILDER,VOLVO_FH4_COMFORT,MAZ_5440_S_BATTERY];
- assert.deepEqual(groups.map(g=>g.length),[8,8,10,6,12,12,11,22,10,12,12,12,10]);
+ const groups=[IVECO_EUROCARGO_BODY,IVECO_STRALIS_BODY,RENAULT_T_CAB_LIGHT,RENAULT_T_TRAILER,VOLVO_FH4_WIPER,VOLVO_FH4_DOORS,VOLVO_FH4_CLIMATE,FORD_FMAX_ELECTRICAL,VOLVO_FH4_BODY_LIGHTS,VOLVO_FH4_CAB_IO,VOLVO_FH4_CAB_TILT_BODY_BUILDER,VOLVO_FH4_COMFORT,FORD_FLINE_ELECTRICAL,MAZ_5440_S_BATTERY];
+ assert.deepEqual(groups.map(g=>g.length),[8,8,10,6,12,12,11,22,10,12,12,12,44,10]);
  const keys=new Set<string>();
  for(const card of groups.flat()){
   const f=card.illustratedMaterial;
@@ -45,18 +46,21 @@ test('approved Iveco, Renault, Volvo and Ford orientations reuse exact web vecto
   const panels=manifest[key];
   assert.equal(panels?.length,1);
   assert.match(panels[0],/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.match(panels[0],/data-(iveco-orientation|renault-t-map|volvo-fh4-(?:wiper|door|climate|body-lights|cab-io|aux|comfort)|ford-fmax-circuit|maz-s-battery)=/);
+  assert.match(panels[0],/data-(iveco-orientation|renault-t-map|volvo-fh4-(?:wiper|door|climate|body-lights|cab-io|aux|comfort)|ford-fmax-circuit|fline-board|maz-s-battery)=/);
   assert.equal(manifest['r2:'+renderKey],undefined);
   assert.deepEqual(await readMiniTechBaseIllustration(renderKey,'r1'),panels);
   assert.equal(await readMiniTechBaseIllustration(renderKey,'r2'),null);
  }
- assert.equal(keys.size,145);
+ assert.equal(keys.size,189);
  const ford=FORD_FMAX_ELECTRICAL.map(d=>manifest['r1:'+d.id][0]);
  assert.equal(new Set(ford).size,22);
  assert.equal(manifest['r1:ford-fmax-cab'],undefined,'same zone must not substitute a different circuit');
  assert.equal(miniSharedIllustrationKey(FORD_FMAX_ELECTRICAL[0].id,'r2','ford-fmax-cab'),null);
  assert.notDeepEqual(manifest['r1:ford-fmax-electrical-cab-kl30'],manifest['r1:ford-fmax-electrical-cab-kl15']);
  assert.ok(manifest['r1:actros-963-715-a5']?.length);
+ const fordLineF19=FORD_FLINE_ELECTRICAL.filter(d=>d.illustratedMaterial?.path[1].split(' · ')[0]==='F19');
+ assert.equal(fordLineF19.length,2);
+ assert.notDeepEqual(manifest['r1:'+fordLineF19[0].id],manifest['r1:'+fordLineF19[1].id]);
  const lampKeys=new Set<string>();
  for(const card of MAZ_5440_S_LAMPS){
    const key=card.illustratedMaterial?.placementSketch;assert.ok(key,card.id);
@@ -64,5 +68,5 @@ test('approved Iveco, Renault, Volvo and Ford orientations reuse exact web vecto
    assert.match(panels[0],/data-maz-s-lamp=/);lampKeys.add(key);
  }
  assert.equal(MAZ_5440_S_LAMPS.length,12);assert.equal(lampKeys.size,5);
- assert.equal(Object.keys(manifest).length,173);
+ assert.equal(Object.keys(manifest).length,217);
 });

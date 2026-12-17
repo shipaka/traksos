@@ -22,7 +22,7 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
  try{
   await ctx.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-face');});
   let socket;await ctx.routeWebSocket("**/ws?*",ws=>{socket=ws;});
-  const mutations=[],errors=[],unexpected=[];let reads=0,readStatus=200;
+  const mutations=[],errors=[],unexpected=[];let reads=0,readStatus=200,wrongCase=false;
   await ctx.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==origin)return r.abort();
     const ok=json=>r.fulfill({json});
@@ -35,7 +35,7 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
     if(a==='/api/health')return ok({ok:true,sandbox:true,buildRevision:rev});
     if(a==='/api/me')return ok({id:actor,name:'Учебный владелец',roles:['client']});
     if(a==='/api/notifications/unread-count')return ok({count:0});
-    if(a===url){reads++;if(readStatus!==200)return r.fulfill({status:readStatus,json:{error:"unavailable",message:"Учебный временный отказ"}});return ok({id,number:8,orderId:actor,orderNumber:17,clientId:actor,performerId:performer,defect:'Учебное описание',requestedRemedy:'assessment',status:'decision_recorded',appealCount:1,events});}
+    if(a===url){reads++;if(readStatus!==200)return r.fulfill({status:readStatus,json:{error:"unavailable",message:"Учебный временный отказ"}});return ok({id:wrongCase?performer:id,number:8,orderId:actor,orderNumber:17,clientId:actor,performerId:performer,defect:wrongCase?'Чужая карточка — скрыть':'Учебное описание',requestedRemedy:'assessment',status:'decision_recorded',appealCount:1,events});}
     if(a.startsWith('/api/'))return ok([]);
     const p=resolve(root,a==='/'?'index.html':'.'+a);if(!p.startsWith(root+'/'))return r.abort();
     return r.fulfill({path:p,contentType:mime[extname(p)]}).catch(()=>r.fulfill({status:404}));
@@ -46,20 +46,23 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
   await field.waitFor();await page.waitForTimeout(300);assert.ok(socket);
   const retry=page.getByRole('button',{name:'Повторить загрузку претензии'});
   const memo=page.getByText('Черновик не отправлен. Вернём текст после проверки этой претензии; не закрывайте страницу.',{exact:true});
-  for(const status of [503,403,404]){
+  for(const status of [503,403,404,200]){
     const value='Учебный черновик '+status+'. Без отправки.';
     await field.fill(value);
-    readStatus=status;
+    readStatus=status;wrongCase=status===200;
     const fetchError=page.waitForResponse(r=>r.url().endsWith(url)&&r.status()===status);
     socket.send(JSON.stringify({type:'warranty',claimId:id}));await fetchError;
     await retry.waitFor();assert.equal(await field.count(),0);
     assert.equal(await page.getByText('Учебное описание',{exact:true}).count(),0);
     if(status===503)await memo.waitFor();else assert.equal(await memo.count(),0);
-    readStatus=200;
+    assert.equal(await page.getByText('Чужая карточка — скрыть',{exact:true}).count(),0);
+    assert.equal(await page.evaluate(text=>[localStorage,sessionStorage].some(s=>Object.keys(s).some(k=>String(s.getItem(k)).includes(text))),value),false);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+    readStatus=200;wrongCase=false;
     await retry.click();await field.waitFor();
     assert.equal(await field.inputValue(),status===503?value:'');
   }
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.deepEqual(mutations,[]);
-  console.log(width,height,'503 restores current-session draft; 403 and 404 do not restore; no writes');
+  console.log(width,height,'503 restores current-session draft; 403, 404 and 200 wrong-case do not restore; no writes or storage');
  }finally{await ctx.close();}
 }}finally{await browser.close();}

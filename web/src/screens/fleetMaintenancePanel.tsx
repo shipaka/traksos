@@ -179,7 +179,7 @@ function ScopedMaintenanceReminders(){
   useEffect(()=>{if(state.sessionEnded){setDraft(null);return;}if(state.data)setDraft(old=>old!==null&&JSON.stringify(reminderPreview(old).days)===JSON.stringify(state.data)?null:old);},[state.data,state.sessionEnded]);
   return <div className="card stack">
     <b>Настройка сроков напоминаний</b>
-    <p className="note">Сохраняются выбранные интервалы для ТО и техосмотра. Доставка уведомлений требует работающего фонового сервиса; сохранение настройки её не подтверждает.</p>
+    <p className="note">Выбранные интервалы используются для уведомлений в кабинете в указанные дни (МСК). Пропущенные дни не рассылаются задним числом. Сохранение настройки не подтверждает доставку уведомлений; push для ТО и техосмотра пока не подключён.</p>
     {state.message&&<p role="status">{state.message}</p>}
     {state.busy?<span role="status">Обновление данных…</span>:state.data?<ReminderEditor days={state.data} input={draft??state.data.join(', ')} setInput={setDraft} onSave={state.save}/>
       :!state.sessionEnded&&<button type="button" className="btn ghost small" onClick={state.reload}>Обновить данные</button>}

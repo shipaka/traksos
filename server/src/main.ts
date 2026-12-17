@@ -5,6 +5,7 @@ import { migrate } from './db/migrate.ts';
 import { createApp } from './app.ts';
 import { createSms } from './providers/sms.ts';
 import { sendInsuranceReminders } from './services/insuranceReminders.ts';
+import { createFleetMaintenanceReminderTick } from './services/fleetMaintenanceReminders.ts';
 import { createPush } from './providers/push.ts';
 import { MockProvider } from './payments/provider.ts';
 import { PersistentSandboxMockProvider, prepareSandboxMockDb } from './payments/persistentSandboxMock.ts';
@@ -128,6 +129,9 @@ periodic('[privacy]', 3_600_000, () => app.privacy.processDeletions());
 periodic('[insurance reminders]', 3_600_000, () => incidentDeadlinePilot
   ? observeInsuranceReminderCycle(incidentJournal,()=>sendInsuranceReminders(db,app.notifier))
   : sendInsuranceReminders(db,app.notifier));
+// Periodic processing writes only the opt-in PostgreSQL inbox after rechecking consent.
+if(db.driver==='pg')
+  periodic('[fleet-maintenance-reminders]',60_000,createFleetMaintenanceReminderTick(db),true);
 periodic('[sms-quota-cleanup]', 3_600_000, () => db.query("delete from auth_sms_limits where bucket < now() - interval '48 hours'"));
 periodic('[login-quota-cleanup]', 3_600_000, () => db.query("delete from auth_login_attempts where window_start < now() - interval '24 hours'"));
 periodic('[ws-ticket-cleanup]', 3_600_000, () => db.query("delete from realtime_ws_tickets where expires_at < now() - interval '1 minute'"));
