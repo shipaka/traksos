@@ -18,24 +18,29 @@ const stubs = {
       mock.requests.push(path);
       if(path.startsWith('/api/offers/current/'))return new Promise((resolve,reject)=>mock.publicReads.push({path,resolve,reject}));
       if (path === '/api/me/offers') {
+        if(mock.posts.length>0)return new Promise((resolve,reject)=>mock.statusReads.push({resolve,reject}));
         return Promise.resolve([{audience:'client', name:'Оферта для клиентов',
           accepted:false, current:{id:'offer-1', version:'v1',
             effective_at:'2026-01-01T00:00:00Z'}}]);
       }
-      if (path === '/api/offers/offer-1') {
+      if (path === '/api/offers/offer-1'||path === '/api/offers/offer-2') {
         return new Promise((resolve,reject) => { mock.resolve = resolve; mock.reject = reject; });
       }
       throw Error('Unexpected GET: '+path);
     }
     export function post(path) {
       window.__offerMock.posts.push(path);
+      if(path==='/api/offers/offer-2/accept')return Promise.resolve([{
+        audience:'client',name:'Следующие учебные условия',accepted:true,
+        current:{id:'offer-2',version:'v2',effective_at:'2026-01-01T00:00:00Z'}
+      }]);
       return Promise.resolve({ok:true});
     }
   `,
   '../ui.tsx': `
     export function useMe(){return {me:{id:window.__offerMock.user},mode:'client'};}
     export function useAction(){return {
-      busy:false,run:async(fn)=>{await fn();return true;}
+      busy:false,run:async(fn)=>fn()
     };}
   `,
   '../markdown.tsx': `export function Markdown({text}){return <article>{text}</article>;}`,
@@ -51,7 +56,7 @@ const bundle = await build({
       error.code = 'offer_outdated';
       reportApiError(error);
     };
-    window.__offerMock = {requests:[],posts:[],resolve:null,reject:null,user:'test-user',token:'A',publicReads:[]};
+    window.__offerMock = {requests:[],posts:[],resolve:null,reject:null,user:'test-user',token:'A',publicReads:[],statusReads:[]};
     const root=createRoot(document.getElementById('root'));
     window.__switchOfferUser=(user,token)=>{window.__offerMock.user=user;window.__offerMock.token=token;root.render(React.createElement(OfferGate));};
     root.render(React.createElement(OfferGate));
@@ -71,7 +76,7 @@ const bundle = await build({
     }
   }]
 });
-const browser = await chromium.launch();
+const browser = await chromium.launch({executablePath:process.env.QA_CHROMIUM??process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--disable-dev-shm-usage']});
 try {
   const page = await browser.newPage();
   const errors=[];
@@ -128,6 +133,33 @@ try {
   const posts=await page.evaluate(()=>window.__offerMock.posts);
   if(posts.length!==1 || posts[0]!=='/api/offers/offer-1/accept')
     throw Error('Expected one acceptance for the verified contract: '+JSON.stringify(posts));
+  // Once a POST succeeds, a slow or failed readback cannot re-enable it.
+  await modal.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>window.__offerMock.statusReads.length===1);
+  await page.evaluate(()=>window.__offerMock.statusReads[0].reject(Error('503')));
+  await page.getByText('Согласие принято. Не удалось обновить список условий.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Повторить проверку условий',exact:true}).click();
+  await page.waitForFunction(()=>window.__offerMock.statusReads.length===2);
+  // A stale list mentions the acknowledged first edition again, but the
+  // next edition must still require its own unchecked confirmation.
+  await page.evaluate(()=>window.__offerMock.statusReads[1].resolve([
+    {audience:'client',name:'Оферта для клиентов',accepted:false,current:{id:'offer-1',version:'v1',effective_at:'2026-01-01T00:00:00Z'}},
+    {audience:'client',name:'Следующие учебные условия',accepted:false,current:{id:'offer-2',version:'v2',effective_at:'2026-01-01T00:00:00Z'}}
+  ]));
+  const next=page.getByRole('dialog',{name:'Следующие учебные условия'});
+  await next.waitFor();
+  await page.waitForFunction(()=>window.__offerMock.requests.includes('/api/offers/offer-2'));
+  await page.evaluate(()=>window.__offerMock.resolve({id:'offer-2',audience:'client',version:'v2',body:'Другая редакция'}));
+  await next.getByText('Другая редакция',{exact:true}).waitFor();
+  const nextAgree=next.getByRole('checkbox'), nextAccept=next.getByRole('button',{name:'Принимаю',exact:true});
+  if(await nextAgree.isChecked()||!await nextAccept.isDisabled())throw Error('Next edition did not require explicit consent');
+  await nextAgree.check();
+  await nextAccept.click();
+  await next.waitFor({state:'hidden'});
+  const confirm=await page.evaluate(()=>({posts:window.__offerMock.posts,reads:window.__offerMock.statusReads.length}));
+  if(JSON.stringify(confirm.posts)!==JSON.stringify(['/api/offers/offer-1/accept','/api/offers/offer-2/accept'])||confirm.reads!==2)
+    throw Error('Readback retried a POST, reoffered an accepted edition, or ignored fresh POST status');
+
   // An obsolete edition rejected by the server must refresh the list, so
   // the modal can show the new effective contract instead of trapping a user.
   const before=await page.evaluate(()=>
