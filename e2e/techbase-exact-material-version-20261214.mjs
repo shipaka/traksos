@@ -130,6 +130,9 @@ try{
    assert.deepEqual(await zoomed.locator('li b').allTextContents(),live.body.illustratedMaterial.path);
    assert.ok(await zoomed.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>inlineFont);
    assert.ok(await view.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'dialog fits without sideways scroll');
+   const textViewport=view.getByRole('region',{name:'Область прокрутки схемы'});
+   assert.ok(await textViewport.evaluate(el=>el.scrollWidth<=el.clientWidth+1),
+     'text-only reference wraps without horizontal diagram scrolling');
    const nativeBack=()=>p.evaluate(()=>window.dispatchEvent(new CustomEvent('traksos-native-back',{cancelable:true})));
    if(w<900)assert.equal(await nativeBack(),false,'first Android Back is consumed by zoom');
    else await p.keyboard.press('Escape');
