@@ -53,4 +53,51 @@ class CdpContextualExchangeTest {
         val clean=CdpTranscriptReview.review("TX *608_21_74\nRX *97 116 1")!!
         assertEquals(CdpExchangeMeaning.PARAMETER_DECIMAL,clean.contextualFindings.single().meaning)
     }
+
+    @Test fun addressedHeaderIsNotTheDiagnosticService(){
+        // Synthetic payloads; the wire envelope alone is modeled on the captured profile.
+        val tx="*608_87_A8_F2_21_03_FF_FF_FF_FF_FF"
+        val finding=CdpContextualExchange.interpret(tx,"*97 3 1 2")
+        assertEquals(CdpExchangeMeaning.PARAMETER_DECIMAL,finding.meaning)
+        assertTrue(finding.detail.contains("0xA8"))
+        assertTrue(finding.detail.contains("источник ответа не подтверждён"))
+        assertEquals(CdpExchangeMeaning.PARAMETER_MISMATCH,meaning(tx,"*97 4 1"))
+        assertEquals(CdpExchangeMeaning.PENDING,meaning(tx,"*127 33 120"))
+        assertEquals(CdpExchangeMeaning.NEGATIVE_MISMATCH,meaning(tx,"*127 135 49"))
+        assertEquals(CdpExchangeMeaning.ADDRESSED_ADAPTER_MARKER,meaning(tx,"*!"))
+        assertEquals(CdpExchangeMeaning.ADDRESSED_ADAPTER_MARKER,meaning(tx,"*255"))
+    }
+    @Test fun addressedDidRequiresExactIdentifierAndPadding(){
+        val tx="*608_87_A4_F2_22_1D_02_FF_FF_FF_FF"
+        assertEquals(CdpExchangeMeaning.IDENTIFIER_MATCH,meaning(tx,"*98 29 2 1"))
+        assertEquals(CdpExchangeMeaning.IDENTIFIER_MISMATCH,meaning(tx,"*98 29 4 1"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning(tx,"*98 29 2"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning(tx.replace("_FF_FF_FF_FF","_01_FF_FF_FF"),"*98 29 2 1"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_87_A4_F2_22_1D_02","*98 29 2 1"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_83_A4_F2_22_1D_02_FF","*98 29 2 1"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_83_A4_F1_22_1D_02","*98 29 2 1"))
+        assertEquals(CdpExchangeMeaning.IDENTIFIER_MATCH,meaning("*608_83_BA_F2_22_F1_86","*98 241 134 1"))
+    }
+    @Test fun addressedDtcSharesTheConservativeExistingEvidence(){
+        val tx="*608_84_BA_F2_18_02_FF_FF"
+        assertEquals(CdpExchangeMeaning.DTC_NONZERO,meaning(tx,"*88 2 1 2 3 4 5 6"))
+        assertEquals(CdpExchangeMeaning.DTC_INCOMPLETE,meaning(tx,"*88 2"))
+        assertEquals(CdpExchangeMeaning.DTC_ZERO,meaning(tx,"*88 0"))
+        val evidence=CdpDtcResponseEvidence.observe(tx+"\r","*88 0\r")
+        assertFalse(evidence.noFaultsVerified)
+        assertFalse(evidence.ecuReadVerified)
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_84_BA_F2_18_02_FF","*88 0"))
+        assertEquals(CdpExchangeMeaning.SERVICE_MATCH,meaning("*608_83_BA_F2_17_01_02","*87 1 1 2 3"))
+    }
+    @Test fun addressedSessionAndClearRepliesRemainOnlyCandidates(){
+        assertEquals(CdpExchangeMeaning.SESSION_REPLY,meaning("*644_07_81_A4_F2_3E","*2"))
+        assertEquals(CdpExchangeMeaning.SESSION_REPLY,meaning("*64B_07_81_A8_F2_3E","*2"))
+        assertEquals(CdpExchangeMeaning.SESSION_REPLY,meaning("*607_81_A8_F2_82","*1"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*644_08_81_A4_F2_3E","*2"))
+        val clear=meaning("*608_87_A4_F2_14_FF_FF_FF_FF_FF_FF","*84 1")
+        assertEquals(CdpExchangeMeaning.CLEAR_ACK_CANDIDATE,clear)
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_87_A4_F2_14_FF_FF_FF_FF_FF_FF","*84 256"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*609_114_3_81_A4_F2_A1","*6 225 1 2 3 4"))
+    }
 }
+

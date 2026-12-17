@@ -22,7 +22,11 @@ internal object CdpDtcResponseEvidence {
         if (request.length > 512 || reply.length > 4096 ||
             !request.endsWith('\r') || !reply.endsWith('\r'))
             return result(CdpDtcEvidenceState.INVALID_FRAME)
-        if (!requestPattern.matches(request.dropLast(1)))
+        val rawRequest=request.dropLast(1)
+        val addressed=CdpAddressedKwpRequest.parse(rawRequest)
+        val supportedAddressed=addressed!=null && addressed.family=="*608" &&
+            addressed.tester==0xF2 && addressed.service()==0x18 && addressed.payload.size>=2
+        if (!supportedAddressed && !requestPattern.matches(rawRequest))
             return result(CdpDtcEvidenceState.UNSUPPORTED_REQUEST)
         val body = reply.dropLast(1)
         if (!body.startsWith('*')) return result(CdpDtcEvidenceState.INVALID_DECIMAL_FRAME)
@@ -48,3 +52,4 @@ internal object CdpDtcResponseEvidence {
             else CdpDtcEvidenceState.NONZERO_UNDECODED_CANDIDATE,n)
     }
 }
+
