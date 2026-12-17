@@ -41,7 +41,7 @@ object AutocomRecordedRouter {
         if (input.isBlank() || input.length > TruckOfflineReview.MAX_INPUT) return rejected("Неверный размер записи")
         if (format == AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII) {
             val r = CdpActrosMp3RecordedReply.parse(input)
-                ?: return rejected("Нужна одна строка из записи: адрес A8/A4 и соответствующий ответ CDP+. Неподтверждённый формат не означает пустую память ошибок.")
+                ?: return rejected("Нужны две строки из захвата: записанный запрос чтения MR/БС Actros MP3 и его ответ CDP+. Неподтверждённый формат не означает пустую память ошибок.")
             return AutocomRecordedResult(AutocomRecordedOutcome.DECODED, listOf(
                 r.block + " · коды из записи: " + r.codes.joinToString(", "),
                 "Разбор записи Actros MP3. Статус ошибок, шина и связь с машиной здесь не проверялись."

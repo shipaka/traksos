@@ -19,11 +19,25 @@ public final class CdpActrosMp3RecordedReply {
         }
     }
 
-    // One row: explicit target from the capture, followed by its one matched ASCII reply.
-    // Unknown variants are withheld, not treated as an empty fault list.
+    // Two rows from the same USB export. Frame numbers enforce ordering;
+    // they are not proof that the operator copied the matching receive frame.
     public static Result parse(String input) {
-        if (input == null || input.length() > 512 || input.indexOf('\n') >= 0 || input.indexOf('\r') >= 0) return null;
-        final String[] words = input.trim().split("[ \\t]+");
+        if (input == null || input.length() > 640) return null;
+        final String[] lines = input.trim().split("\\r?\\n", -1);
+        if (lines.length != 2) return null;
+        final String[] tx = lines[0].trim().split("[ \\t]+");
+        final String[] rx = lines[1].trim().split("[ \\t]+", 3);
+        if (tx.length != 3 || rx.length != 3 || !"TX".equals(tx[0]) || !"RX".equals(rx[0])) return null;
+        if (!tx[1].matches("[1-9][0-9]{0,8}") || !rx[1].matches("[1-9][0-9]{0,8}") ||
+            Integer.parseInt(rx[1]) <= Integer.parseInt(tx[1])) return null;
+        final String wire = tx[2].toUpperCase(java.util.Locale.ROOT);
+        if (!wire.matches("\\*609_114_3_87_(A8|A4)_F2_A1(?:_FF){6}")) return null;
+        final String address = wire.split("_")[4];
+        return parseReply(address, rx[2]);
+    }
+
+    private static Result parseReply(String address, String input) {
+        final String[] words = (address + " " + input.trim()).split("[ \\t]+");
         if (words.length < 3) return null;
         final String block;
         final int count;
