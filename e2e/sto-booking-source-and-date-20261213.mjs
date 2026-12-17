@@ -18,7 +18,8 @@ async function run(role,width,height){
  const touch=width<900,[roleKey,mode]=roles[role];
  const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',...(touch?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const page=await ctx.newPage();page.setDefaultTimeout(7500);
- let failSource=true;const writes=[],errors=[],id='11111111-2222-4333-8444-000000000001';
+ const dayAt=offset=>new Date(Date.now()+3*3600_000+offset*86400_000).toISOString().slice(0,10);
+ let futureClosed=false,failSource=true;const writes=[],errors=[],id='11111111-2222-4333-8444-000000000001';
  const metrics={role,width,height,writes,errors};
  try{
   page.on('pageerror',e=>errors.push(String(e)));
@@ -33,7 +34,8 @@ async function run(role,width,height){
    if(a==='/api/me')return ok({id,name:'Учебный пользователь',phone:'+79000000011',roles:[roleKey],owner_id:role==='driver'?'test-owner':null,
     ...(role==='master'||role==='tow'?{performer:{kind:role,availability:'offline'}}:{})});
    if(a==='/api/notifications/unread-count')return ok({count:0});
-   if(a.startsWith("/api/services/"))return ok({name:"Учебная СТО",address:"Учебный адрес",closedToday:true,staff:{electric:"own"}});
+   if(a.startsWith("/api/services/"))return ok({name:"Учебная СТО",address:"Учебный адрес",closedToday:!futureClosed,
+    ...(futureClosed?{bookingClosedDays:[dayAt(1)]}:{}),staff:{electric:"own"}});
    if(a==="/api/vehicles")return ok([{id,brand:"КамАЗ",model:"54901",plate:"Учебный №10"}]);
    if(a==="/api/me/mini-trailers")return ok({items:[]});
    if(a.startsWith("/api/orders/"))return failSource?r.fulfill({status:503,json:{error:"unavailable",message:"Учебный сбой"}}):ok({id:fixture,number:171,vehicleId:id,service:"tow"});
@@ -79,6 +81,21 @@ async function run(role,width,height){
     assert.equal(await page.getByRole('button',{name:'Своим ходом',exact:true}).getAttribute('aria-pressed'),'true');
     assert.equal(await submit.isEnabled(),true);
   }
+  futureClosed=true;
+  await page.goto(route);
+  await page.getByText('Учебный №10',{exact:true}).waitFor();
+  const closedTomorrow=page.getByRole('button',{name:'Завтра · закрыто',exact:true});
+  await closedTomorrow.waitFor();
+  assert.equal(await closedTomorrow.isDisabled(),true);
+  const comment=page.getByPlaceholder('Что беспокоит');
+  await comment.fill('Оставляем введённое после выбора даты');
+  await dateField.fill(dayAt(1));
+  assert.equal(await submit.isDisabled(),true);
+  assert.equal(await dateField.getAttribute('aria-invalid'),'true');
+  await page.getByText('На выбранную дату СТО закрыта. Выберите другой день.').waitFor();
+  await dateField.fill(dayAt(2));
+  assert.equal(await submit.isEnabled(),true);
+  assert.equal(await comment.inputValue(),'Оставляем введённое после выбора даты');
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   console.log(role,width,height,'closed date, recommendation and case 503 recovery passed');
  }catch(e){console.error('Failed',role,width,height,metrics,String(e),(await page.locator('body').innerText()).slice(0,2000));throw e;}finally{await ctx.close();}

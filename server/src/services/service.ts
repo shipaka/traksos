@@ -652,7 +652,15 @@ export class ServiceCenters {
       `select b.review_stars as stars, b.review_text as text, b.closed_at as at, coalesce(u.company_name, u.name) as who
          from service_bookings b join users u on u.id=b.client_id
         where b.center_id=$1 and b.review_stars is not null order by length(coalesce(b.review_text,'')) desc, b.closed_at desc limit 20`, [id]);
-    return { ...c, reviews: reviews };
+    // Expose only explicitly closed dates, only on the approved center detail.
+    // The form must not infer that a day is available from the absence of a closure.
+    const closed = await this.db.query<{ day: string }>(
+      `select distinct to_char(d.day, 'YYYY-MM-DD') as day
+         from service_centers sc cross join lateral unnest(sc.closed_days) as d(day)
+        where sc.id=$1 and sc.verification='approved' and not sc.paused
+          and d.day between $2::date and $2::date + 30
+        order by 1`, [id, msk(this.now())]);
+    return { ...c, reviews, bookingClosedDays: closed.map((d) => d.day) };
   }
 
   async book(user: AuthUser, centerId: string, p: { vehicleId?: string | null; garageTrailerId?:string|null; need: string; day: string; time?: string | null; arrival: 'self' | 'tow'; comment?: string | null; fromOrderId?: string | null; caseOrderId?: string | null; recommendationId?: string | null }) {
