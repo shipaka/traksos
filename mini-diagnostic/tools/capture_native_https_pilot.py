@@ -579,6 +579,111 @@ def reader():
         tap(label)
     wait_for(READER)
 
+TREE_ENTRY="Структура ТехБазы · онлайн"
+DTC_ENTRY="Поиск по SPN/FMI или коду · онлайн"
+DTC_SCREEN="Поиск кодов ТехБазы"
+DENIED="Проверьте доступ мастера и действующую подписку."
+
+def catalog_editor(tree, tag):
+    if not any(n.get("package")==PACKAGE and n.get("text")==DTC_SCREEN and point(n)
+               for n in tree.iter("node")):
+        return None
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_dtc_catalog" and bounds(n)]
+    if len(ports)!=1:
+        return None
+    left,top,right,bottom=bounds(ports[0])
+    nodes=[n for n in ports[0].iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")==tag and n.get("class")=="android.widget.EditText" and
+           n.get("enabled")=="true" and bounds(n)]
+    if len(nodes)!=1:
+        return None
+    n=nodes[0];x1,y1,x2,y2=bounds(n)
+    return n if left<=x1<x2<=right and top<=y1<y2<=bottom else None
+
+def catalog_digits(tag, raw):
+    if not re.fullmatch(r"[0-9]{1,6}",raw):
+        raise RuntimeError("Only fixture digits belong in this diagnostic input")
+    tree,_=wait_for(DTC_SCREEN)
+    node=catalog_editor(tree,tag)
+    if node is None:
+        raise RuntimeError("Native catalog editor unavailable: "+tag)
+    adb("shell","input","tap",*map(str,point(node)))
+    for _ in range(8):
+        tree,_=hierarchy()
+        node=catalog_editor(tree,tag)
+        if node is not None and node.get("focused")=="true":
+            if re.fullmatch(r"[0-9]+",node.get("text","")):
+                raise RuntimeError("Expected an empty catalog test field")
+            adb("shell","input","text",raw)
+            break
+        time.sleep(.35)
+    else:
+        raise RuntimeError("No focus on the exact native catalog editor: "+tag)
+    for _ in range(8):
+        tree,_=hierarchy()
+        node=catalog_editor(tree,tag)
+        if node is not None and node.get("text")==raw:
+            back()
+            wait_for(DTC_SCREEN)
+            return
+        time.sleep(.35)
+    raise RuntimeError("Expected exact diagnostic digits were not visible")
+
+def open_catalog_tree():
+    for label in ("Справочники",TREE_ENTRY):
+        tap(label)
+    wait_for("ТехБаза · Тип техники")
+
+def open_catalog_dtc():
+    for label in ("База ошибок",DTC_ENTRY):
+        tap(label)
+    wait_for(DTC_SCREEN)
+
+def catalog_master(evidence, door_title):
+    open_catalog_tree()
+    for label in ("Грузовики","Scania","R420","Трансмиссия","GMS · управление КПП","Контроллеры","Коды ошибок"):
+        tap(label)
+    save(evidence,"catalog-tree-empty","ТехБаза · Материалы","В этом разделе пока нет подтверждённых материалов.")
+    for title in ("Тип материала","Подтип","Блок","Система","Серия или модель","Марка","Тип техники"):
+        back()
+        wait_for("ТехБаза · "+title)
+    for label in ("Грузовики","Mercedes-Benz","Actros MP4","Кабина и кузов","Двери, стеклоочистители и кабина","A16 · дверь водителя","Коды ошибок",door_title):
+        tap(label)
+    # The card heading is different from the legacy reader; wait for its own
+    # native material and verify exact HTTP material + illustration downstream.
+    save(evidence,"catalog-tree-a16","Карточка ТехБазы","Версия r1","Иллюстрация из ТехБазы")
+    back()
+    wait_for("ТехБаза · Материалы")
+    for title in ("Тип материала","Подтип","Блок","Система","Серия или модель","Марка","Тип техники","Справочники"):
+        back()
+        wait_for("ТехБаза · "+title if title!="Справочники" else title)
+    back()
+    open_catalog_dtc()
+    catalog_digits("traksos_mini_dtc_query","524286")
+    catalog_digits("traksos_mini_dtc_fmi","17")
+    tap("Найти")
+    save(evidence,"catalog-dtc-exact-pair",DTC_SCREEN,"524286:17 · J1939 · TESTPAIR",
+         forbidden=("524286:17 · OEM · TESTOEM","Иллюстрация из ТехБазы"))
+    try:
+        adb("shell","cmd","connectivity","airplane-mode","enable")
+        wait_default_network("offline")
+        save(evidence,"catalog-dtc-offline",DTC_SCREEN,"Нет сети. Краткие расшифровки доступны в офлайн-справочнике.",
+             forbidden=("524286:17 · J1939 · TESTPAIR","Иллюстрация из ТехБазы"))
+    finally:
+        adb("shell","cmd","connectivity","airplane-mode","disable")
+    wait_default_network("online")
+    back()
+    wait_for("База ошибок")
+    back()
+
+def catalog_driver(evidence):
+    open_catalog_tree()
+    save(evidence,"catalog-tree-driver-denied","ТехБаза · Тип техники",DENIED,forbidden=("Грузовики",))
+    back()
+    wait_for("Справочники")
+    back()
+
 def default_network_state(dump):
     """Only parse Android ConnectivityService's authoritative default-network field."""
     matches=re.findall(r"^\s*Active default network:[ \t]*(none|[0-9]+)[ \t]*\r?$",dump,re.M)
@@ -636,11 +741,13 @@ def main():
     (root/"evidence").mkdir(exist_ok=True)
     evidence=root/"evidence"
     keys=json.loads((root/"keys.json").read_text())
+    scene=json.loads((root/"scene.json").read_text())
     try:
         adb("shell","wm","size","1080x2340")
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
         account(keys["master"],evidence)
+        catalog_master(evidence,scene["doorTitle"])
         reader()
         field("Actros MP4","Модель из ТехБазы",evidence)
         field("A16","ЭБУ, например A16",evidence)
@@ -675,6 +782,7 @@ def main():
 
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
+        catalog_driver(evidence)
         reader()
         tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
         tap("A5 · управление КПП")
@@ -696,6 +804,9 @@ def main():
         assert has("master",200,"/orientations") and has("driver",403,"/orientations")
         assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
+        assert has("master",200,"/structure") and has("driver",403,"/structure")
+        assert any(x["route"]=="/api/mini/techbase/dtc" and x["role"]=="master" and
+                   x["status"]==200 and x.get("exactSyntheticPair") is True for x in requests)
         (evidence/"requests.json").write_text(json.dumps(requests,ensure_ascii=False))
     except Exception:
         save_failure(root,evidence)

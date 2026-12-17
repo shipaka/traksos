@@ -18,17 +18,23 @@ export function parseDtcSearch(q:URLSearchParams,roles:string[]) {
   const audience=value(q,'audience',12)||'driver';
   if(audience!=='driver'&&audience!=='master')throw bad('audience','Неизвестный раздел ТехБазы');
   if(!techBaseAudience(roles).includes(audience))throw forbidden();
-  const code=value(q,'code',120),kind=value(q,'kind',12),make=value(q,'make',120),model=value(q,'model',120);
+  const code=value(q,'code',120),spn=value(q,'spn',6),fmi=value(q,'fmi',2),kind=value(q,'kind',12),make=value(q,'make',120),model=value(q,'model',120);
   const year=value(q,'year',4),generation=value(q,'generation',120),variant=value(q,'variant',120);
   if(year&&(!/^\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100))throw bad('validation','Неверный год');
   const scope:DtcSearchScope={audience};
-  if(code)scope.code=code;
+  if(code&&(spn||fmi)||(!spn&&fmi)||spn&&(!/^\d+$/.test(spn)||Number(spn)>524287)||
+    fmi&&(!/^\d+$/.test(fmi)||Number(fmi)>31))
+    throw bad('validation','Укажите либо точный код, либо SPN (0–524287) и необязательный FMI (0–31)');
+  if(spn){
+    scope.j1939Spn=Number(spn);
+    if(fmi)scope.code=scope.j1939Spn+':'+Number(fmi);
+  }else if(code)scope.code=code;
   if(kind||make||model||year||generation||variant){
     if((kind!=='truck'&&kind!=='trailer'&&kind!=='component')||!make||!model)
       throw bad('validation','Укажите тип техники, марку и модель');
     scope.vehicle={kind,make,model,...(year?{year:Number(year)}:{}),...(generation?{generation}:{}),...(variant?{variant}:{})};
   }
-  if(!scope.code&&!scope.vehicle)throw bad('validation','Введите код ошибки или выберите модель');
+  if(!scope.code&&scope.j1939Spn===undefined&&!scope.vehicle)throw bad('validation','Введите код ошибки или выберите модель');
   const p=value(q,'page',6)||'1',page=Number(p);
   if(!/^\d+$/.test(p)||!Number.isSafeInteger(page)||page<1||page>10000)throw bad('validation','Неверная страница');
   const group=value(q,'group',2000);
@@ -55,6 +61,8 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
   const rows=await readPublishedDtc(db,roles,scope);
   const matches=rows.filter(r=>r.audience===scope.audience &&
     (!scope.code||r.code.toUpperCase()===scope.code.toUpperCase()) &&
+    (scope.j1939Spn===undefined||(r.protocol==='J1939'&&/^(?:0|[1-9]\d{0,5}):(?:[0-9]|[12][0-9]|3[01])$/.test(r.code)&&
+      r.code.split(':')[0]===String(scope.j1939Spn))) &&
     (!scope.vehicle||r.applicability.some(a=>matchesDtcSearchAssociation(a,scope.vehicle!))));
   const catalog=groupDtc(matches,scope.vehicle);
   const selected=group?catalog.find(g=>g.group.id===group):undefined;
@@ -64,7 +72,7 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
   const {vehicle,code}=scope;
   // A general code/model search is only a list of candidates, not evidence for a specific diagram.
   const linkable=code&&vehicle&&vehicle.year!==undefined?techBaseDtcLinkCandidates(roles,scope.audience):[];
-  const records=filtered.slice((page-1)*size,page*size).map(record=>{
+  const records:(PublishedDtc&{relatedMaterials?:{id:string;version:string;label:string}[]})[]=filtered.slice((page-1)*size,page*size).map(record=>{
     if(!vehicle||vehicle.year===undefined||!linkable.length)return record;
     const eq=(a:string,b:string)=>a.trim().toLowerCase()===b.trim().toLowerCase();
     const relatedMaterials=linkable.flatMap(({doc,version,bindings})=>{
@@ -211,7 +219,7 @@ async function listOrderTechBaseGaps(db:Queryable,q:URLSearchParams){
   return {items:items.slice(0,500),nextOffset:items.length>500?offset+500:null};
 }
 
-async function attachDiscussion(db:Queryable,roles:string[],search:DtcSearchScope,records:PublishedDtc[],fixture:DiscussionFixture){
+async function attachDiscussion<T extends PublishedDtc>(db:Queryable,roles:string[],search:DtcSearchScope,records:T[],fixture:DiscussionFixture){
   const v=search.vehicle;
   if(!search.code||!v||typeof v.year!=='number'||!v.variant)return records;
   const vehicle={...v,year:v.year,variant:v.variant};
