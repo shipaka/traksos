@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" role="img" aria-labelledby="title desc">
+<title id="title">Три ветки клапанов Haldex по назначению</title><desc id="desc">Карта справочника: PPV 314 012, 013, 014; быстрый выпуск QRV 356; сборки 350 036 и 350 037 с QRV и DCV; одиночные обратные клапаны выделены отдельно. Не монтажная схема.</desc>
+<rect width="360" height="480" rx="18" fill="#121d28"/>
+<g font-family="system-ui,sans-serif">
+<text x="20" y="34" fill="#8de5d9" font-size="12" font-weight="700">ТЕХБАЗА / MINI · ПРИЦЕПЫ</text>
+<text x="20" y="64" fill="#f3f9ff" font-size="21" font-weight="700">Не один тип клапана</text>
+<text x="20" y="86" fill="#c6d3e2" font-size="12">Haldex · поиск по точному номеру</text>
+<g fill="#20354a" stroke="#3b637e"><rect x="20" y="107" width="320" height="98" rx="12"/><rect x="20" y="217" width="320" height="92" rx="12"/><rect x="20" y="321" width="320" height="98" rx="12"/></g>
+<g fill="#9cf0e4" font-size="16" font-weight="700"><text x="35" y="135">PPV · защита давления</text><text x="35" y="245">QRV · быстрый выпуск</text><text x="35" y="349">Сборка QRV + DCV</text></g>
+<g fill="#f1f7ff" font-size="13">
+<text x="35" y="159">314 012 / 013 / 014 — разные ветки.</text>
+<text x="35" y="180">Тип обратного потока не угадывать.</text>
+<text x="35" y="268">356 … — сверить выходы и выпуск.</text>
+<text x="35" y="289">M16 / M22 и NPTF не объединять.</text>
+<text x="35" y="373">350 036 / 037 — отдельная карточка.</text>
+<text x="35" y="394">Одиночный обратный — не DCV.</text>
+</g>
+<text x="20" y="450" fill="#ffce91" font-size="12">Карта идентификации, не схема монтажа.</text>
+<text x="20" y="469" fill="#c6d3e2" font-size="11">Спорное значение → на проверку редактору.</text>
+</g></svg>
