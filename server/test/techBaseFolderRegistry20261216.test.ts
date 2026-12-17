@@ -34,6 +34,28 @@ test('existing code and diagrams automatically map to their exact declared catal
  assert.equal(new Set(live.placements.map(p=>JSON.stringify([p.brand,p.series,p.system,p.block,p.subtype,p.channel,p.ref]))).size,live.placements.length);
 });
 
+test('Volvo FH4 exact aliases and source-specific groups place all existing r1 cards without reaching FH or FH3',()=>{
+ const docs=techBaseDirectoryForRoles(['master'],'master');
+ const originals=docs.filter(d=>d.id.startsWith('volvo-fh4-')&&d.illustratedRef?.version==='r1');
+ const placements=makeTechFolderDirectory(docs).placements;
+ const volvo=placements.filter(p=>originals.some(d=>d.id===p.ref.id));
+ assert.equal(originals.length,81);
+ assert.equal(volvo.length,81);
+ assert.ok(volvo.every(p=>p.brand==='volvo'&&p.series==='fh4'&&p.ref.version==='r1'));
+ for(const [suffix,system,block,subtype] of [
+  ['cab-io-ip-a156','network','sid','general'],
+  ['cab-io-ip-h02','electric','acoustic','general'],
+  ['body-lights-ne-nf-k31','electric','lighting','work-lights'],
+  ['body-lights-ne-nf-f11','electric','lighting','warning-lights'],
+ ]){
+  const found=volvo.find(p=>p.ref.id==='volvo-fh4-'+suffix);
+  assert.deepEqual(found&&[found.system,found.block,found.subtype,found.channel],[system,block,subtype,'diagrams']);
+ }
+ const did=docs.find(d=>d.id==='volvo-fh4-cab-io-ip-a156')!;
+ for(const wrong of ['FH','FH3','FH Electric','FH Aero'])assert.deepEqual(placeTechFolderEntry({...did,models:[wrong]}),[]);
+ assert.deepEqual(placeTechFolderEntry({...did,vehicleMake:'Ford Trucks'}),[]);
+});
+
 test('new editorial record fills only a registered slot; wrong make, model, component or unknown slot never leaks into it',()=>{
  const raw={
   id:'scania-new-test-r420-diagram',kind:'truck',vehicleMake:'Scania',models:['R420'],type:'wiring',
@@ -58,6 +80,13 @@ test('structure route returns only permitted placements and no source URLs or fu
   assert.equal(a.status,200);assert.equal(b.status,200);
   assert.deepEqual(a.body.brands,b.body.brands);
   assert.ok(a.body.placements.some((p:any)=>p.ref.id==='actros-door-dtc-a16-40f0e3'));
+  const volvo=a.body.placements.filter((p:any)=>p.brand==='volvo'&&p.series==='fh4'&&p.ref.id.startsWith('volvo-fh4-'));
+  assert.equal(volvo.length,81);
+  assert.ok(!b.body.placements.some((p:any)=>p.ref.id.startsWith('volvo-fh4-')));
+  for(const id of ['volvo-fh4-cab-io-ip-a156','volvo-fh4-cab-io-ip-h02','volvo-fh4-body-lights-ne-nf-k31','volvo-fh4-body-lights-ne-nf-f11']){
+   assert.equal((await t.api('GET','/api/techbase/materials/'+id+'/r1?audience=master',undefined,master.token)).status,200);
+   assert.equal((await t.api('GET','/api/techbase/materials/'+id+'/r2?audience=master',undefined,master.token)).status,404);
+  }
   assert.ok(!b.body.placements.some((p:any)=>p.ref.id==='actros-door-dtc-a16-40f0e3'));
   assert.doesNotMatch(JSON.stringify(a.body),/https?:|illustratedMaterial|source_url/);
   assert.equal((await t.api('GET',route+'master&audience=driver',undefined,master.token)).status,400);

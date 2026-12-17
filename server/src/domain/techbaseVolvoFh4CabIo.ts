@@ -211,6 +211,7 @@ export const VOLVO_FH4_CAB_IO:readonly TechDocument[]=rows.map(r=>{
  const io=r.page===87,system=io?'Камеры и дисплей SID':'Звуковые сигналы';
  return {id,title:'Volvo FH4 · '+r.title,kind:'truck',audience:'master',vehicleMake:'Volvo',models:['FH (4)','Volvo FH4'],
  componentMake:null,system,type:'wiring',language:'RU',access:'open',applicability:'model',source:'Документация производителя',
+ catalogFolder:{brand:'volvo',series:'fh4',system:io?'network':'electric',block:io?'sid':'acoustic',subtype:'general'},
  catalogLiteralCode:r.code,reviewedOn:'2026-12-16',warning:scope+` Лист ${io?'IO':'IP'}, печатная стр. ${r.page}. Не переносить на другое оснащение.`,
  materialStructure:{version:'r1',block:{id:io?'volvo-fh4-io':'volvo-fh4-ip',label:system},
  component:{id,label:r.code},coverage:{location:'unconfirmed',diagram:'functional',parameters:r.rating?'confirmed':'unconfirmed'}},
