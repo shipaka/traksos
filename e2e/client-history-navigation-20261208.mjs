@@ -183,19 +183,35 @@ try{
           const row=document.querySelector('a[href="#/order/'+id+'"]');
           return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
         },{id:targetId,top:reloadTop});
-        // Change a visible row's position without resizing the monitored boxes.
-        await target.evaluate(a=>{
-          const before=a.getBoundingClientRect().top;
-          const main=a.closest('main'),height=main.offsetHeight;
-          a.style.transform='translateY(36px)';
-          if(Math.abs(a.getBoundingClientRect().top-before)<30||main.offsetHeight!==height)
-            throw Error('Fixture did not move the row without resizing the archive');
+        // Move the visible row without resizing any observed box. Turn off
+        // motion on this anchor so the precondition measures the real displacement.
+        const rowStyles=await target.evaluate(a=>{
+          const main=a.closest('main');
+          const snapshot=()=>({top:a.getBoundingClientRect().top,main:main.offsetHeight,
+            claims:main.querySelector('[aria-label="Мои претензии"]').offsetHeight,
+            body:document.body.offsetHeight,y:window.scrollY});
+          const previous=['translate','transition','animation'].map(key=>[key,a.style.getPropertyValue(key),a.style.getPropertyPriority(key)]);
+          a.style.setProperty('transition','none','important');
+          a.style.setProperty('animation','none','important');
+          const before=snapshot();
+          a.style.setProperty('translate','0px 36px','important');
+          const after=snapshot();
+          if(Math.abs(after.top-before.top-36)>1||after.main!==before.main||
+              after.claims!==before.claims||after.body!==before.body||after.y!==before.y)
+            throw Error('Fixture geometry: '+JSON.stringify({before,after,translate:getComputedStyle(a).translate}));
+          return previous;
         });
         await page.waitForFunction(({id,top})=>{
           const row=document.querySelector('a[href="#/order/'+id+'"]');
           return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
         },{id:targetId,top:reloadTop});
-        await target.evaluate(a=>a.style.removeProperty('transform'));
+        await target.evaluate((a,previous)=>{
+          for(const [key,value,priority] of previous){
+            if(value)a.style.setProperty(key,value,priority);
+            else a.style.removeProperty(key);
+            if(key==='translate')a.getBoundingClientRect();
+          }
+        },rowStyles);
         await page.waitForFunction(({id,top})=>{
           const row=document.querySelector('a[href="#/order/'+id+'"]');
           return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
