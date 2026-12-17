@@ -19,6 +19,14 @@ try{
  assert.equal((await t.api('GET',dir+'/materials/maz-5440-s-battery-pair/r1?audience=master')).status,401);
  assert.equal((await t.api('GET','/api/public/techbase/materials/maz-5440-s-battery-pair/r1')).status,404);
  assert.ok(cards.every(c=>!c.materialDiagnosticKey));
+ const adrCard=cards.find(c=>c.id==='maz-5440-s-battery-main-switch');
+ assert.ok(adrCard);
+ assert.ok(adrCard.illustratedMaterial.notes.checks.length<=350,'fits web and Mini note contract');
+ assert.match(adrCard.illustratedMaterial.notes.checks,/питающий.*плюс от АКБ/);
+ assert.match(adrCard.warning,/не свидетельство соответствия ДОПОГ/);
+ assert.match(adrCard.illustratedMaterial.notes.signal,/применимость к ДОПОГ не подтверждены/);
+ assert.equal(adrCard.url,undefined);
+ assert.ok(cards.filter(c=>c.id!==adrCard.id).every(c=>!c.illustratedMaterial.notes.checks.includes('9.2.2.8.1')));
  const found=(await t.api('GET',dir+'?audience=master',undefined,master.token)).body.documents.filter(d=>ids.has(d.id));
  assert.equal(found.length,10);
  for(const c of found){
@@ -107,6 +115,10 @@ try{
     assert.equal(await markers.count(),1);
     await p.getByText('Связь с блоком',{exact:true}).click();
     await p.getByText(/Артикул, контакты, проводка и применимость к ДОПОГ не подтверждены/i).first().waitFor();
+    if(c.id===adrCard.id){
+     await p.getByText('Коды и что проверить',{exact:true}).click();
+     await p.getByText(/при минусе на шасси это плюс от АКБ/).waitFor();
+    }
     assert.deepEqual(await figure.locator('li b').allTextContents(),c.illustratedMaterial.path);
     assert.ok(reads.includes(dir+'/materials/'+c.id+'/r1'));
     assert.ok(await p.getByText('Версия r1',{exact:false}).isVisible());

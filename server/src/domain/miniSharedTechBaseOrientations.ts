@@ -12,9 +12,11 @@ import {VOLVO_FH4_BODY_LIGHTS} from './techbaseVolvoFh4BodyLights.ts';
 import {VOLVO_FH4_CAB_IO} from './techbaseVolvoFh4CabIo.ts';
 import {VOLVO_FH4_CAB_TILT_BODY_BUILDER} from './techbaseVolvoFh4CabTiltBodyBuilder.ts';
 import {VOLVO_FH4_COMFORT} from './techbaseVolvoFh4Comfort.ts';
+import {MAZ_5440_S_BATTERY} from './techbaseMaz5440SBattery.ts';
+import {MAZ_5440_S_LAMPS} from './techbaseMaz5440SLamps.ts';
 import {miniSharedIllustrationKey} from './miniSharedTechBaseIllustrationKey.ts';
 
-const approvedOrientationSources=[...IVECO_EUROCARGO_BODY,...IVECO_STRALIS_BODY,...RENAULT_T_CAB_LIGHT,...RENAULT_T_TRAILER,...VOLVO_FH4_WIPER,...VOLVO_FH4_DOORS,...VOLVO_FH4_CLIMATE,...FORD_FMAX_ELECTRICAL,...VOLVO_FH4_BODY_LIGHTS,...VOLVO_FH4_CAB_IO,...VOLVO_FH4_CAB_TILT_BODY_BUILDER,...VOLVO_FH4_COMFORT];
+const approvedOrientationSources=[...IVECO_EUROCARGO_BODY,...IVECO_STRALIS_BODY,...RENAULT_T_CAB_LIGHT,...RENAULT_T_TRAILER,...VOLVO_FH4_WIPER,...VOLVO_FH4_DOORS,...VOLVO_FH4_CLIMATE,...FORD_FMAX_ELECTRICAL,...VOLVO_FH4_BODY_LIGHTS,...VOLVO_FH4_CAB_IO,...VOLVO_FH4_CAB_TILT_BODY_BUILDER,...VOLVO_FH4_COMFORT,...MAZ_5440_S_BATTERY,...MAZ_5440_S_LAMPS];
 const exact=(value:string)=>value.normalize('NFKC').trim().toLowerCase().replace(/\s+/gu,' ');
 export type MiniOrientationSelector={make:string;model:string};
 export type MiniOrientationSummary={id:string;version:'r1';title:string;system:string};

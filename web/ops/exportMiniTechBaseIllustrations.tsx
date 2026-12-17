@@ -25,6 +25,10 @@ import {VolvoFh4CabTiltBodyBuilderSketch,isVolvoFh4CabTiltBodyBuilderSketch} fro
 import {VOLVO_FH4_CAB_TILT_BODY_BUILDER} from '../../server/src/domain/techbaseVolvoFh4CabTiltBodyBuilder.ts';
 import {VolvoFh4ComfortSketch,isVolvoFh4ComfortSketch} from '../src/screens/volvoFh4ComfortSketch.tsx';
 import {VOLVO_FH4_COMFORT} from '../../server/src/domain/techbaseVolvoFh4Comfort.ts';
+import {Maz5440SBatterySketch,isMaz5440SBatterySketch} from '../src/screens/maz5440SBatterySketch.tsx';
+import {MAZ_5440_S_BATTERY} from '../../server/src/domain/techbaseMaz5440SBattery.ts';
+import {Maz5440SLampSketch,isMaz5440SLampSketch} from '../src/screens/maz5440SLampSketch.tsx';
+import {MAZ_5440_S_LAMPS} from '../../server/src/domain/techbaseMaz5440SLamps.ts';
 import {miniSharedIllustrationKey} from '../../server/src/domain/miniSharedTechBaseIllustrationKey.ts';
 import type {TechDocument} from '../../server/src/domain/techbase.ts';
 
@@ -98,6 +102,16 @@ export function generateMiniTechBaseIllustrations(){
  add(VOLVO_FH4_COMFORT,key=>{
   if(!isVolvoFh4ComfortSketch(key))throw new Error('Unexpected Volvo FH4 comfort orientation');
   return renderToStaticMarkup(<VolvoFh4ComfortSketch kind={key}/>);
+ });
+ add(MAZ_5440_S_BATTERY,key=>{
+  if(!isMaz5440SBatterySketch(key))throw new Error('Unsupported exact MAZ battery orientation');
+  return renderToStaticMarkup(<Maz5440SBatterySketch kind={key}/>);
+ });
+ // Lamp functions in one housing share its verified geometry, not a pinout.
+ const lampHousingCards=[...new Map(MAZ_5440_S_LAMPS.map(doc=>[doc.illustratedMaterial?.placementSketch,doc])).values()];
+ add(lampHousingCards,key=>{
+  if(!isMaz5440SLampSketch(key))throw new Error('Unsupported exact MAZ lamp housing');
+  return renderToStaticMarkup(<Maz5440SLampSketch kind={key}/>);
  });
  return exact;
 }

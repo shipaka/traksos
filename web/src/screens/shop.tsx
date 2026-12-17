@@ -6,6 +6,10 @@ import { resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/s
 import type { PartVehicleContext } from './trakbotParts.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
+import { syncShopOfflineIndexes } from '../shopOfflineSyncResult.ts';
+import { canOpenHistoryAnalog, isHistoryAnalogOpen, toggleHistoryAnalog, type HistoryAnalogSelection } from '../shopHistoryAnalogSelection.ts';
+import { confirmsShopCheckout } from '../shopCheckoutAcknowledgement.ts';
+import { readPendingCheckout, writePendingCheckout, clearPendingCheckout, checkoutFingerprint, newCheckoutKey, matchingReceipt, sameReceiptCart, type PendingCheckout } from '../shopCheckoutRecovery.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import {buyerPhotoState,buyerPhotoUploadPath,buyerPhotoAllowed,buyerPhotoReviewAllowed,type BuyerPhoto,type BuyerPhotoConsent,type BuyerPhotoQueueItem} from '../shopBuyerPhotoPresentation.ts';
@@ -346,21 +350,16 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <button className="btn ghost small" disabled={syncing} onClick={async () => {
           const result = await runSync(async () => {
-            const products = await syncOfflineParts();
-            const references = await syncOfflineReferences();
-            return { products, references };
+            setOfflineNote('');
+            return syncShopOfflineIndexes(syncOfflineParts, syncOfflineReferences);
           }, null);
-          if (result) {
+          if (typeof result === 'string') {
             setOfflineVersion((n) => n + 1);
-            const { products, references } = result;
-            setOfflineNote(products.unchanged && references.unchanged
-              ? 'Локальный каталог уже актуален'
-              : `Товары: обновлено ${products.added}, справочные номера: ${references.added}; удалено устаревших: ${products.removed + references.removed}.`
-                + (!products.complete || !references.complete ? ' Нажмите ещё раз для продолжения.' : ''));
+            setOfflineNote(result);
           }
         }}>{syncing ? 'Сохраняем…' : 'Сохранить справочник для слабого интернета'}</button>
       </div>
-      {offlineNote && <span className="note">{offlineNote}</span>}
+      {offlineNote && <span className="note" role="status">{offlineNote}</span>}
       {kits.map((p: any) => (
         <div key={p.id} className="card hi">
           <span className="label" style={{ color: 'var(--accent)' }}>Набор</span>
@@ -600,7 +599,8 @@ function MyBuyerPhotos(){
 }
 function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () => void; canOrder: boolean }) {
   const [cart, setCart] = useCart();
-  const [openAnalog, setOpenAnalog] = useState<string | null>(null);
+  const [openAnalog, setOpenAnalog] = useState<HistoryAnalogSelection>(null);
+  useEffect(() => { if (!canOrder) setOpenAnalog(null); }, [canOrder]);
   const [photoLine,setPhotoLine]=useState<string|null>(null);
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
   return (
@@ -614,11 +614,11 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
           {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
           {o.items.map((i: any) => <div key={i.productId} className="stack" style={{ gap: 6 }}>
             <span className="note">{i.name}{i.article ? ` · ${i.article}` : ''} × {i.qty}</span>
-            {canOrder && o.status !== 'cancelled' && <div className="row" style={{ gap: 6 }}>
+            {canOpenHistoryAnalog(canOrder, o.status) && <div className="row" style={{ gap: 6 }}>
               <button className="btn ghost small" onClick={() => { addItem(i.productId, i.qty); go('shop/cart'); }}>Повторить</button>
-              <button className="btn ghost small" aria-expanded={openAnalog === i.productId} onClick={() => setOpenAnalog(openAnalog === i.productId ? null : i.productId)}>Найти аналоги</button>
+              <button className="btn ghost small" aria-expanded={isHistoryAnalogOpen(openAnalog, o.id, i.productId)} onClick={() => setOpenAnalog(previous => toggleHistoryAnalog(previous, o.id, i.productId))}>Найти аналоги</button>
             </div>}
-            {openAnalog === i.productId && <HistoryAnalogs productId={i.productId} add={addItem} />}
+            {canOpenHistoryAnalog(canOrder, o.status) && isHistoryAnalogOpen(openAnalog, o.id, i.productId) && <HistoryAnalogs key={o.id} productId={i.productId} add={addItem} />}
             {o.status==='done'&&i.article&&i.brand&&<button type="button" className="btn ghost small" aria-expanded={photoLine===o.id+':'+i.productId} onClick={()=>setPhotoLine(x=>x===o.id+':'+i.productId?null:o.id+':'+i.productId)}>Добавить фотографии товара</button>}
             {o.status==='done'&&photoLine===o.id+':'+i.productId&&<BuyerPhotoUpload key={photoLine} orderId={o.id} productId={i.productId}/>}
           </div>)}
@@ -702,7 +702,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
         Повторить загрузку истории</button>}
     </div> : <>
       {history.data.items.length === 0 ? <div className="empty">{page>0?'На этой странице покупок больше нет. Вернитесь назад.':vehicleId ? 'Покупок по выбранной технике пока нет' : 'Покупок пока нет'}</div> :
-        <MyShopOrders orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
+        <MyShopOrders key={JSON.stringify([me?.id, vehicleId, page])} orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} />}
       {(page > 0 || history.data.hasMore) && <div className="between">
         <button className="btn ghost small" disabled={page === 0} onClick={() => changePage(page-1)}>Назад</button>
         <span className="note">Страница {page + 1}</span>
@@ -720,7 +720,7 @@ export function ShopNoticeOrder({orderId}:{orderId:string}){
     <Back to="shop/history" label="История покупок"/>
     <h1>Заказ запчастей из уведомления</h1>
     {!order.data?<><Loading error={order.error}/>{order.error&&<button type="button" className="btn ghost small" onClick={order.reload}>Повторить загрузку заказа</button>}</>:
-      <MyShopOrders orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
+      <MyShopOrders key={orderId} orders={[order.data]} reload={order.reload} canOrder={!!c.data?.enabled}/>}
   </main>;
 }
 
@@ -771,7 +771,12 @@ export function ShopCart() {
   const [orderId, setOrderId] = useState('');
   const [payment, setPayment] = useState<'on_receipt' | 'invoice'>('on_receipt');
   const [comment, setComment] = useState('');
-  const [outcomeUnknown,setOutcomeUnknown]=useState(false);
+  const [pending,setPending]=useState<PendingCheckout|null>(null);
+  const [recoveryError,setRecoveryError]=useState('');
+  const [receipt,setReceipt]=useState<ReturnType<typeof matchingReceipt>>(null);
+  const [storageReady,setStorageReady]=useState(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const submitLock=useRef(false);
   const latestOwner=useRef(me?.id);
   latestOwner.current=me?.id;
@@ -780,17 +785,30 @@ export function ShopCart() {
     // leak into the next fleet owner's checkout in the same SPA session.
     setVehicleId('');setTrailerId(selectedTrailerFromLink??'');setOrderId('');setDelivery('');
     setAddress('');setComment('');setPayment('on_receipt');
-    setOutcomeUnknown(false);
+    setPending(null);setReceipt(null);setRecoveryError('');setStorageReady(false);
+    if(me?.id){
+      try{setPending(readPendingCheckout(sessionStorage,me.id));setStorageReady(true);}
+      catch{setRecoveryError('Не удалось прочитать сохранённое подтверждение заказа. Оформление заблокировано.');}
+    }
+    const invalidate=()=>{setPending(null);setReceipt(null);setStorageReady(false);};
+    window.addEventListener('traksos-auth-session-change',invalidate);
+    return()=>window.removeEventListener('traksos-auth-session-change',invalidate);
   },[me?.id]);
-  useEffect(()=>{
-    if(!selectedIds)setOutcomeUnknown(false);
-  },[selectedIds]);
   const d = c.data;
-  if (!d) return <main><Back to="shop" label="Магазин" />
+  const recoveryPanel=<>{recoveryError&&<p className="banner warn" role="alert">{recoveryError}</p>}
+    {pending&&<div className="banner warn" role="status">
+      <b>Предыдущая отправка требует проверки</b>
+      <p>Проверьте подтверждение без создания нового заказа. Если заказ ещё не найден, это не означает, что он не был отправлен. Повтор возможен только с той же корзиной и параметрами.</p>
+      <button className="btn ghost small" disabled={busy||!!receipt} onClick={recover}>Проверить отправленный заказ</button>
+      {receipt&&<><p>Заказ найден: {receipt.id}. Статус: {receipt.status==='cancelled'?'отменён':'зафиксирован сервером'}.</p>
+        <a href="#/shop/history" className="btn ghost small">Открыть историю покупок</a>
+        <button className="btn ghost small" disabled={busy} onClick={acknowledgeReceipt}>Подтвердить результат{sameReceiptCart(receipt.items,cart)?' и очистить корзину':''}</button></>}
+    </div>}</>;
+  if (!d) return <main><Back to="shop" label="Магазин" />{recoveryPanel}
     <Loading error={c.error} />
     {c.error && <button className="btn ghost small" onClick={c.reload}>Повторить загрузку магазина</button>}
   </main>;
-  if (!d.enabled) { go('shop'); return null; }
+  if (!d.enabled) return <main><Back to="shop" label="Магазин" /><h1>Магазин закрыт</h1>{recoveryPanel}</main>;
   const allIds=Object.keys(cart);
   const productsById=new Map<string,any>((selection.data?.products??[]).map((p:any)=>[p.id,p]));
   const lines=Object.entries(cart).map(([id,qty])=>({p:productsById.get(id),qty}))
@@ -820,10 +838,33 @@ export function ShopCart() {
     (!!vehicles.data&&vehicles.data.some((v:any)=>v.id===vehicleId));
   const selectedTrailerValid=!trailerId||(mayChooseTrailer&&activeTrailers.some(t=>t.id===trailerId)&&!vehicleId);
   const maySubmit=fullyVerified&&orderValid&&selectedVehicleValid&&selectedTrailerValid&&
-    !busy&&!submitLock.current&&!outcomeUnknown;
+    !busy&&!submitLock.current&&!receipt&&storageReady&&d.checkoutIdempotencyVersion===1;
+  async function recover(){
+    if(!me?.id||!pending||submitLock.current||!getToken())return;
+    const actor=me.id,token=getToken(),epoch=getSessionEpoch(),key=pending.key;
+    const current=()=>mounted.current&&latestOwner.current===actor&&getToken()===token&&getSessionEpoch()===epoch;
+    submitLock.current=true;
+    try{
+      const response=await run(()=>get('/api/shop/checkout-receipt',{idempotencyKey:key}),null);
+      if(!current())return;
+      const verified=matchingReceipt(response,key);
+      setReceipt(verified);
+      setRecoveryError(verified?'':'Подтверждение пока не получено. Не создавайте другой заказ вслепую.');
+    }finally{submitLock.current=false;}
+  }
+  function acknowledgeReceipt(){
+    if(!me?.id||!pending||!receipt||submitLock.current||!getToken())return;
+    try{
+      if(readPendingCheckout(sessionStorage,me.id)?.key!==pending.key)throw Error('Pending checkout changed');
+      if(sameReceiptCart(receipt.items,readCartFor(me.id)))setCart({});
+      clearPendingCheckout(sessionStorage,me.id,pending.key);
+      setPending(null);setReceipt(null);setRecoveryError('');
+    }catch{setRecoveryError('Не удалось завершить восстановление. Повторите проверку.');}
+  }
   async function submit(){
     if(!maySubmit||!me?.id||!getToken()||submitLock.current)return;
-    const actor=me.id,token=getToken();
+    const actor=me.id,token=getToken(),epoch=getSessionEpoch();
+    const current=()=>mounted.current&&latestOwner.current===actor&&getToken()===token&&getSessionEpoch()===epoch;
     const payload={
       items:lines.map((item)=>({productId:item.p.id,qty:item.qty})),
       delivery,address:address.trim()||null,orderId:orderId||null,
@@ -831,17 +872,38 @@ export function ShopCart() {
     };
     submitLock.current=true;
     try{
-      // Never automatically re-submit: an offline timeout can follow the
-      // successful server insert and stock reservation.
-      const created=await run(()=>post('/api/shop/orders',payload),null);
-      if(latestOwner.current!==actor||getToken()!==token)return;
-      if(created){
-        setCart({});
-        // Preserve the approved post-checkout navigation.
+      setRecoveryError('');
+      // Recheck the capability before a keyed POST, including after reload.
+      const capability=await get<any>('/api/shop?light=1');
+      if(!current())return;
+      if(capability?.checkoutIdempotencyVersion!==1||!capability.enabled){
+        setRecoveryError('Безопасное оформление пока недоступно. Заказ не отправлен.');return;
+      }
+      const fingerprint=await checkoutFingerprint(payload);
+      if(!current())return;
+      let saved=readPendingCheckout(sessionStorage,actor);
+      if(saved&&saved.fingerprint!==fingerprint){
+        setPending(saved);setRecoveryError('Параметры изменились. Сначала проверьте предыдущий заказ.');return;
+      }
+      if(!saved){
+        saved={key:newCheckoutKey(),fingerprint};
+        writePendingCheckout(sessionStorage,actor,saved);
+      }
+      setPending(saved);
+      const key=saved.key;
+      const created=await run(()=>post('/api/shop/orders',payload,{idempotencyKey:key}),null);
+      if(!current())return;
+      if(confirmsShopCheckout(created,payload)){
+        // Keep cart if another tab changed it during the request.
+        if(sameReceiptCart(payload.items,readCartFor(actor)))setCart({});
+        clearPendingCheckout(sessionStorage,actor,key);
+        setPending(null);
         go('shop');
       }else{
-        setOutcomeUnknown(true);
+        setRecoveryError('Не получили подтверждение. Проверьте отправленный заказ.');
       }
+    }catch{
+      if(current())setRecoveryError('Оформление не подтверждено. Проверьте предыдущий заказ или повторите с неизменными параметрами.');
     }finally{
       submitLock.current=false;
     }
@@ -873,16 +935,8 @@ export function ShopCart() {
         Не удалось проверить гараж: {vehicles.error}
         <button className="btn ghost small" onClick={vehicles.reload}>Повторить проверку гаража</button>
       </div>}
-      {outcomeUnknown && <div className="banner warn" role="alert">
-        Не получили подтверждение оформления. Сервер мог уже создать заказ и зарезервировать товары.
-        Сначала проверьте историю покупок. Не отправляйте заказ повторно вслепую.
-        <div className="row">
-          <a href="#/shop/history" className="btn ghost small">Проверить историю покупок</a>
-          <button className="btn ghost small" onClick={()=>setOutcomeUnknown(false)}>
-            Я проверил историю — разрешить новую отправку
-          </button>
-        </div>
-      </div>}
+      {recoveryPanel}
+      {d.checkoutIdempotencyVersion!==1&&<p className="banner warn">Безопасное оформление пока недоступно на сервере.</p>}
       {!lines.length ? <div className="empty">{selection.error ?? (selectedIds ? 'Проверяем актуальную цену и наличие…' : 'Корзина пуста')}</div> : <>
         <div className="stack">
           {lines.map(({ p, qty }) => (
@@ -933,7 +987,7 @@ export function ShopCart() {
           {delivery === 'delivery' && <><dt>Доставка</dt><dd>{rub(dl.deliveryPrice)}</dd></>}
           <dt>Итого</dt><dd><b>{rub(total)}</b></dd>
         </dl>
-        <button className="btn" disabled={!maySubmit} onClick={submit}>Оформить заказ</button>
+        <button className="btn" disabled={!maySubmit} onClick={submit}>{pending?'Повторить с теми же параметрами':'Оформить заказ'}</button>
         <span className="note">Что есть в наличии — отложим сразу. Под заказ — уточним срок и напишем.</span>
       </>}
     </main>

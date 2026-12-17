@@ -188,6 +188,8 @@ jobs:
           node e2e/shop-offline-integrity-20261124.mjs
           # ShopCart/ShopHistory real React: fleet owner switch, stale selection, no automatic duplicate checkout.
           node e2e/shop-client-session-reliability-20261124.mjs
+          QA_CHECKOUT_MODE=read node e2e/shop-client-session-reliability-20261124.mjs
+          node --import tsx --test web/test/shopCheckoutAcknowledgement.test.mjs web/test/shopCheckoutRecovery.test.mjs web/test/shopOfflineSyncResult.test.mjs web/test/shopHistoryAnalogSelection.test.mjs
           node e2e/shop-colloquial-garage-search-20261216.mjs
           # Real ProductForm: reject bad photos, decode only bounded media and revoke temporary blob URL.
           node e2e/shop-admin-photo-reliability-20261124.mjs
