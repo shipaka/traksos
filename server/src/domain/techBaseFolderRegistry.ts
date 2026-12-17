@@ -51,9 +51,9 @@ const systems:readonly System[]=[
   block('battery','АКБ и выключатель питания',['maz-5440-s-battery-tray','maz-5440-s-battery-wall','maz-5440-s-battery-dash','maz-5440-s-battery-signal','maz-5440-s-battery-timeline'],[l('battery','Батареи'),l('switch','Выключатели')]),
   block('fuses','Предохранители и реле',['actros-gm','actros-963-fuses-*','actros-relay-*','maz-5440-s-lower-carrier','maz-5440-s-electronic-carrier'],[l('small','Малый блок'),l('main','Большой блок')]),
   block('lighting','Свет и сигнализация',['maz-5440-s-lamps-front','maz-5440-s-lamps-rear','maz-5440-s-lamps-side','maz-5440-s-lamps-fog', 'maz-5440-s-lamps-coupling','actros-sca-front-*'],[l('front','Передние фонари'),l('rear','Задние фонари'),l('work-lights','Рабочие фонари надстройки'),l('warning-lights','Дополнительный свет и маяки')]),
-  block('acoustic','Звуковые сигналы'),block('cab-power','Питание кабины',['maz-5440-s-cab-power-cab','maz-5440-s-cab-power-frame','maz-5440-s-cab-power-dash','maz-5440-s-cab-power-converter']),block('starting','Стартер и генератор',['actros-963-start-charge-*'])]},
+  block('acoustic','Звуковые сигналы'),block('cab-power','Питание кабины',['maz-5440-s-cab-power-cab','maz-5440-s-cab-power-frame','maz-5440-s-cab-power-dash','maz-5440-s-cab-power-converter'],[l('sockets','Розетки и преобразователи')]),block('starting','Стартер и генератор',['actros-963-start-charge-*'])]},
  {id:'network',label:'Связь, CAN и приборы',catalogLabels:['CAN','Сети связи','Приборная панель','Комбинация приборов','Управление автомобилем'],blocks:[
-  block('gateway','Шлюз и сети связи',['actros-963-cab-dtc-cgw','actros-cgw-network-*']),block('cluster','Комбинация приборов',['actros-963-cab-dtc-icuc','maz-5440-s-brake-display','actros-driving-speed-main']),block('interfaces','Диагностические разъёмы и интерфейсы',['actros-963-connect-*']),block('sid','Камеры и дисплей SID')]},
+  block('gateway','Шлюз и сети связи',['actros-963-cab-dtc-cgw','actros-cgw-network-*']),block('cluster','Комбинация приборов',['actros-963-cab-dtc-icuc','maz-5440-s-brake-display','actros-driving-speed-main']),block('interfaces','Диагностические разъёмы и интерфейсы',['actros-963-connect-*']),block('sid','Камеры и дисплей SID'),block('cab-electronics','Электронное оснащение кабины',['maz-5440-s-cab-power-roof','maz-5440-s-cab-power-radio','maz-5440-s-cab-power-center'],[l('roof','Верхняя консоль'),l('radio','Радиооборудование'),l('center','Центральная панель')])]},
  {id:'exhaust',label:'Доочистка выхлопа',catalogLabels:['Доочистка выхлопа','Доочистка выхлопных газов','SCR / AdBlue'],blocks:[
   block('scr','SCR и AdBlue',['om471-m5z-adblue','om471-m5z-eatu'],controls),block('dpf','DPF и регенерация'),block('nox','Датчики NOx и температуры')]},
  {id:'body',label:'Кабина и кузов',catalogLabels:['Кабина','Кузов','Климат','Отопление и вентиляция','Климатическая установка'],blocks:[
@@ -105,7 +105,10 @@ export function placeTechFolderEntry(doc:Entry){
  // in the existing catalogue rather than being silently moved into a neighbour.
  return brand.series.filter(m=>doc.models.some(label=>matches(m.catalogLabels,label))).map(model=>{
   const subtypes:Readonly<Record<string,string>>={'maz-5440-s-lamps-front':'front','maz-5440-s-lamps-rear':'rear',
-    'maz-5440-s-battery-tray':'battery','maz-5440-s-battery-wall':'switch'};
+    'maz-5440-s-battery-tray':'battery','maz-5440-s-battery-wall':'switch',
+    'maz-5440-s-cab-power-cab':'sockets','maz-5440-s-cab-power-frame':'sockets',
+    'maz-5440-s-cab-power-dash':'sockets','maz-5440-s-cab-power-converter':'sockets',
+    'maz-5440-s-cab-power-roof':'roof','maz-5440-s-cab-power-radio':'radio','maz-5440-s-cab-power-center':'center'};
   const knownSubtype=blockId?.startsWith('actros-door-dtc-a16-')?'door-a16':
     blockId?.startsWith('actros-door-dtc-a17-')?'door-a17':blockId?subtypes[blockId]:undefined;
   const subtype=block.id==='fuses'&&doc.catalogDesignation?doc.catalogDesignation.block:
