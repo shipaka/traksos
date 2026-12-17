@@ -1,7 +1,7 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
 import {STO_QUESTION_LIMIT,validStoClock,validStoQuestion,stoBookingClock,stoReplyClock} from './stoBookingReply20261212.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
+import { api, get, post, put, rub, fmtTime, onEvent, getToken, getSessionEpoch, ApiError } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
 import { useAction, useMe, useToast, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { WorkerNotices } from './ops.tsx';
@@ -1441,9 +1441,21 @@ function CenterPagePanel({ id }: { id: string }) {
   );
 }
 
+const validStoAttemptKey=(value:unknown):value is string=>typeof value==='string'&&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+function newStoAttemptKey(){
+  const crypto=globalThis.crypto;
+  if(typeof crypto?.randomUUID==='function')return crypto.randomUUID();
+  if(typeof crypto?.getRandomValues!=='function')return null;
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+
 export function BookForm({ id }: { id: string }) {
   const { me } = useMe();
-  return <BookFormPanel key={(me?.id ?? 'guest')+':'+id+':'+location.hash.split('?')[1]} id={id} />;
+  return <BookFormPanel key={JSON.stringify([me?.id??'guest',getSessionEpoch(),id,location.hash.split('?')[1]])} id={id} />;
 }
 function BookFormPanel({ id }: { id: string }) {
   const c = useBaseLoad(() => get(`/api/services/${id}`), [id]);
@@ -1454,6 +1466,17 @@ function BookFormPanel({ id }: { id: string }) {
   const caseOrderId=query().get('case');
   const recommendationId=query().get('recommendation');
   const linkedOrderId=caseOrderId||from;
+  const ordinary=!linkedOrderId&&!recommendationId;
+  const attemptStorage=ordinary&&me?.id?'traksos.sto.attempt.'+me.id+'.'+id:null;
+  const [attempt,setAttempt]=useState<string|null>(()=>{
+    try{const saved=attemptStorage&&sessionStorage.getItem(attemptStorage);return validStoAttemptKey(saved)?saved:null;}
+    catch{return null;}
+  });
+  const [attemptNote,setAttemptNote]=useState('');
+  const attemptBody=useRef<string|null>(null);
+  const allowChanged=useRef(false);
+  const alive=useRef(false);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const changedVehicle=useRef(false),changedArrival=useRef(false);
   const source=useBaseLoad(()=>linkedOrderId ? get('/api/orders/'+linkedOrderId) : Promise.resolve(null),[caseOrderId,from]);
   const { busy, run } = useAction();
@@ -1491,15 +1514,57 @@ function BookFormPanel({ id }: { id: string }) {
   const closedSelectedDay=knownClosedDays.has(day);
   const canSend=validNeed&&!timeInvalid&&!!day&&day>=today&&!closedSelectedDay&&!cars.error&&trailerValid&&
     (!linkedOrderId||(!source.loading&&!source.error&&!!source.data));
+  const supportsAttempt=d.bookingAttemptVersion===1;
+  const saveAttempt=(key:string)=>{
+    setAttempt(key);
+    try{if(attemptStorage)sessionStorage.setItem(attemptStorage,key);}catch{/* private mode: keep mounted key */}
+  };
+  const clearAttempt=(key:string)=>{
+    setAttempt(null);attemptBody.current=null;allowChanged.current=false;
+    try{if(attemptStorage&&sessionStorage.getItem(attemptStorage)===key)sessionStorage.removeItem(attemptStorage);}catch{/* private mode */}
+  };
+  const current=(token:string|null,epoch:number)=>alive.current&&getToken()===token&&getSessionEpoch()===epoch;
+  async function readAttempt(){
+    if(!attempt||!supportsAttempt||submitting.current||busy)return;
+    const token=getToken(),epoch=getSessionEpoch(),key=attempt;
+    submitting.current=true;
+    try{
+      const answer=await run(()=>api<{version:number;booking:{id:string}|null}>('GET',`/api/services/${id}/book-receipt`,undefined,{idempotencyKey:key}),null);
+      if(!current(token,epoch))return;
+      if(answer?.version===1&&typeof answer.booking?.id==='string'){
+        clearAttempt(key);go(`booking/${answer.booking.id}`);return;
+      }
+      if(answer?.version===1&&answer.booking===null){
+        allowChanged.current=true;
+        setAttemptNote('Запись пока не найдена. Можно повторить отправку с тем же номером попытки.');
+      }else setAttemptNote('Не удалось проверить результат. Повторите проверку или откройте историю записей.');
+    }finally{submitting.current=false;}
+  }
   async function send() {
-    if (submitting.current||busy||!canSend) return;
-    submitting.current = true;
+    if (submitting.current||busy||!canSend||(ordinary&&attempt&&!supportsAttempt)) return;
+    const body={
+      vehicleId:vehicleId||null,garageTrailerId:trailerId||null,need,day,time:time.trim()||null,arrival,
+      comment:comment||null,fromOrderId:from,caseOrderId,recommendationId,
+    };
+    const token=getToken(),epoch=getSessionEpoch();
+    const snapshot=JSON.stringify(body);
+    if(ordinary&&attempt&&attemptBody.current!==null&&attemptBody.current!==snapshot&&!allowChanged.current){
+      setAttemptNote('Поля изменились. Сначала проверьте результат предыдущей отправки.');return;
+    }
+    const key=ordinary?(attempt??newStoAttemptKey()):null;
+    if(ordinary&&!key){setAttemptNote('Без безопасного номера отправка недоступна. Откройте запись в актуальном браузере.');return;}
+    if(key){saveAttempt(key);attemptBody.current=snapshot;allowChanged.current=false;}
+    submitting.current=true;
     try {
-      const result = await run(() => post(`/api/services/${id}/book`, {
-        vehicleId: vehicleId || null, garageTrailerId:trailerId||null, need, day, time: time.trim() || null, arrival,
-        comment: comment || null, fromOrderId: from, caseOrderId, recommendationId
-      }), 'Запрос отправлен — сервис ответит уведомлением');
-      if (result) go(`booking/${result.id}`);
+      const result = await run(() => key
+        ? api<{id:string}>('POST',`/api/services/${id}/book`,body,{idempotencyKey:key})
+        : post<{id:string}>(`/api/services/${id}/book`,body),null);
+      if(!current(token,epoch))return;
+      if(typeof result?.id==='string'){
+        if(key)clearAttempt(key);go(`booking/${result.id}`);
+      }else if(key)setAttemptNote(supportsAttempt
+        ? 'Отправка не подтверждена. Проверьте результат или повторите ту же отправку.'
+        : 'Отправка не подтверждена. Проверьте историю записей; повтор на этом сервере недоступен.');
     } finally { submitting.current = false; }
   }
   return (
@@ -1571,7 +1636,13 @@ function BookFormPanel({ id }: { id: string }) {
           Повторить загрузку заявки
         </button>
       </div>}
-      <button className="btn" disabled={busy || !canSend} onClick={send}>Отправить запрос</button>
+      {attemptNote&&<p className="note" role="status">{attemptNote}</p>}
+      {ordinary&&attempt&&<div className="row">
+        {supportsAttempt&&<button type="button" className="btn ghost small" disabled={busy} onClick={readAttempt}>Проверить отправку</button>}
+        <a className="btn ghost small" href="#/orders">К моим заявкам</a>
+      </div>}
+      <button className="btn" disabled={busy||!canSend||!!(ordinary&&attempt&&!supportsAttempt)}
+        onClick={send}>{ordinary&&attempt?'Повторить отправку':'Отправить запрос'}</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>
   );

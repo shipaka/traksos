@@ -226,3 +226,39 @@ test('СТО как этап SOS после эвакуации: связь ес�
   assert.equal(view.caseSummary.serviceBookings[0].confirmedTotal, 2_100_000);
   assert.equal(view.caseSummary.confirmedTotal, view.money.total + 2_100_000);
 });
+
+test('CAL-04: one ordinary booking and notification across concurrent retries with the same attempt',async()=>{
+ const body={vehicleId,need:'electric',day:today(),time:'16:05',arrival:'self',comment:'Учебная заявка без дубля'};
+ const key='1fb196b3-931f-46a1-b23c-d1a369ed16a1';
+ const path='/api/services/'+centerId+'/book';
+ const req=async(method:string,path:string,token:string,key:string,input?:any)=>{
+  const response=await fetch(t.base+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json','idempotency-key':key},body:input?JSON.stringify(input):undefined});
+  return {status:response.status,body:await response.json()};
+ };
+ const before=ok(await t.api('GET','/api/bookings',undefined,client.token)).length;
+ const inboxBefore=await t.db.one<{n:number}>('select count(*)::int as n from notifications where user_id=$1',[base.id]);
+ const [first,second]=await Promise.all([req('POST',path,client.token,key,body),req('POST',path,client.token,key,body)]);
+ const firstBooking=ok(first);
+ assert.equal(ok(second).id,firstBooking.id);
+ assert.equal(ok(await t.api('GET','/api/bookings',undefined,client.token)).length,before+1);
+ const inboxAfter=await t.db.one<{n:number}>('select count(*)::int as n from notifications where user_id=$1',[base.id]);
+ assert.equal(inboxAfter!.n,inboxBefore!.n+1);
+ const receipt=path+'-receipt';
+ assert.equal(ok(await req('GET',receipt,client.token,key)).booking.id,firstBooking.id);
+ const conflict=await req('POST',path,client.token,key,{...body,comment:'Намерение изменилось'});
+ assert.equal(conflict.status,409);assert.equal(conflict.body.error,'booking_attempt_changed');
+ const other=await t.login('+79991120021');
+ assert.equal(ok(await req('GET',receipt,other.token,key)).booking,null);
+ assert.notEqual(ok(await req('POST',path,client.token,'022b0efb-aa96-4ec1-9af7-eb7b07c0cd83',body)).id,firstBooking.id);
+ const driver=await t.login('+79993330021');
+ await t.db.query("update users set roles=array['driver']::text[],owner_id=$2 where id=$1",[driver.id,client.id]);
+ await t.db.query('update vehicles set driver_id=$2 where id=$1',[vehicleId,driver.id]);
+ try{
+  const driverKey='fd8ec004-87cc-4988-af49-685984393fdc';
+  const driven=ok(await req('POST',path,driver.token,driverKey,body));
+  assert.equal(ok(await req('POST',path,driver.token,driverKey,body)).id,driven.id);
+  await t.db.query('update vehicles set driver_id=null where id=$1',[vehicleId]);
+  assert.equal((await req('GET',receipt,driver.token,driverKey)).status,403);
+  assert.equal((await req('POST',path,driver.token,driverKey,body)).status,403);
+ }finally{await t.db.query('update vehicles set driver_id=null where id=$1',[vehicleId]);}
+});

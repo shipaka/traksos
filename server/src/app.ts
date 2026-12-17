@@ -1617,6 +1617,10 @@ export function createApp(d: Deps) {
     return centers.list(c.user, { lat: num(q.get('lat')), lng: num(q.get('lng')), need: q.get('need') ?? undefined, brand: q.get('brand') ?? undefined });
   });
   r.get('/api/services/:id', true, (c: AuthedCtx) => centers.center(c.user, c.params.id));
+  r.get('/api/services/:id/book-receipt', true, (c: AuthedCtx) => {
+    const key=parse(z.string().uuid(),c.headers['idempotency-key']);
+    return centers.bookingReceipt(c.user,c.params.id,key);
+  });
   r.post('/api/services/:id/book', true, (c: AuthedCtx) => {
     if (!c.user.roles.some((r) => ['client','driver'].includes(r))) throw forbidden('Для записи в СТО нужен клиентский аккаунт');
     return centers.book(c.user, c.params.id, parse(z.object({
@@ -1624,7 +1628,7 @@ export function createApp(d: Deps) {
     time: z.string().max(20).nullable().optional(), arrival: z.enum(['self', 'tow']).default('self'), comment: z.string().max(500).nullable().optional(),
     fromOrderId: z.string().uuid().nullable().optional(), caseOrderId: z.string().uuid().nullable().optional(),
      recommendationId: z.string().uuid().nullable().optional(),
-  }), c.body));
+  }), c.body), c.headers['idempotency-key']===undefined?undefined:parse(z.string().uuid(),c.headers['idempotency-key']));
   });
   r.get('/api/bookings', true, (c: AuthedCtx) => centers.myBookings(c.user));
   r.get('/api/bookings/:id', true, async (c: AuthedCtx) => {
