@@ -1,3 +1,4 @@
+import {filterFolderCodes,type FolderCodeEntry} from './techFolderCodeFilter.ts';
 import {folderSelection} from './techFolderCounts.ts';
 import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 import {get} from '../api.ts';
@@ -5,7 +6,7 @@ import {usePrivateRead} from './privateRead20261124.ts';
 import {TechMaterialVersion,techMaterialPath,type TechMaterialSection} from './techMaterialVersion.tsx';
 
 type Audience='driver'|'master';
-type Entry={id:string;title:string;illustratedRef?:{id:string;version:string}};
+type Entry=FolderCodeEntry&{title:string};
 type Item={id:string;label:string};
 // Only the validated r1 wire contract is visible to the client.
 type FolderBrand=Item&{kind:'truck'|'trailer';series:Item[]};
@@ -114,6 +115,7 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const model=brand?.series.find(x=>x.id===seriesId);
  const system=data?.systems.find(x=>x.id===systemId);
  const block=system?.blocks.find(x=>x.id===blockId);
+ const [codeQuery,setCodeQuery]=useState('');
  const [filledOnly,setFilledOnly]=useState(false);
  const options=(trail.length===0?[{id:'truck',label:'Грузовики'},{id:'trailer',label:'Прицепы'}]:
   trail.length===1?data?.brands.filter(x=>x.kind===kind):
@@ -126,7 +128,8 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const selection=folderSelection(data?.placements??[],new Map(data?.brands.map(b=>[b.id,b.kind] as const)),permitted,picked,numericYear,invalidYear);
  const countsReady=materialStatus==='ready'&&!invalidYear;
  const visibleOptions=countsReady&&filledOnly?options.filter(n=>selection.count(n.id)>0):options;
- const rows=selection.rows;
+ const inCodes=channelId==='codes';
+ const rows=inCodes?filterFolderCodes(selection.rows,documents,codeQuery):selection.rows;
  rows.sort((a,b)=>collator.compare(a.title,b.title));
  const shown=rows.find(p=>p.ref.id===selected?.ref.id&&p.ref.version===selected?.ref.version);
  const groupPages=Math.max(1,Math.ceil(rows.length/20)),activePage=Math.min(page,groupPages-1);
@@ -136,7 +139,7 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
   (shown?heading.current:returnLink.current??heading.current)?.focus({preventScroll:true});
  },[trail,shown?.ref.id]);
  function move(next:Item[]){
-  wantFocus.current=true;returnTo.current=null;retrySource.current=null;setTrail(next);setPage(0);setSelected(null);
+  wantFocus.current=true;returnTo.current=null;retrySource.current=null;setCodeQuery('');setTrail(next);setPage(0);setSelected(null);
   if(next.length<3)setYear('');
  }
  return <section className="card stack techbase-tree" aria-label="Структура каталога техники">
@@ -177,7 +180,13 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
            retrySource.current=e.detail===0?e.currentTarget:null;
            onRetryMaterials(e);
          }}>{materialRetrying?'Карточки загружаются…':'Повторить загрузку карточек'}</button>}
-     {materialStatus==='ready'&&!rows.length&&!invalidYear&&<p role="status">{year?'Нет подтверждённых материалов для этого года.':'В этом разделе пока нет подтверждённых материалов.'}</p>}
+     {inCodes&&(selection.rows.length>0||codeQuery)&&<div className="stack">
+       <label className="stack">Код в выбранном блоке<input className="field" autoComplete="off" spellCheck={false}
+         value={codeQuery} onChange={e=>{setCodeQuery(e.currentTarget.value);setPage(0)}} placeholder="Код или его начало"/></label>
+       {codeQuery&&<button type="button" className="btn ghost small" onClick={()=>{setCodeQuery('');setPage(0)}}>Сбросить код</button>}
+       {codeQuery.trim()&&selection.rows.length>0&&<span role="status">{rows.length?'Найдено в блоке · '+rows.length:'В выбранном блоке совпадений нет.'}</span>}
+     </div>}
+     {materialStatus==='ready'&&!selection.rows.length&&!invalidYear&&<p role="status">{year?'Нет подтверждённых материалов для этого года.':'В этом разделе пока нет подтверждённых материалов.'}</p>}
      <div className="stack">{rows.slice(activePage*20,activePage*20+20).map(p=>{
        const key=p.ref.id+'/'+p.ref.version;
        return <button type="button" className="btn ghost" key={key} ref={returnTo.current===key?returnLink:undefined}
@@ -185,8 +194,8 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
      })}</div>
      {groupPages>1&&<div className="row"><button type="button" className="btn ghost small" disabled={activePage===0} onClick={()=>setPage(activePage-1)}>Предыдущая</button>
        <span>{activePage+1} / {groupPages}</span><button type="button" className="btn ghost small" disabled={activePage+1>=groupPages} onClick={()=>setPage(activePage+1)}>Следующая</button></div>}
-     {channelId==='codes'&&brand&&model&&!invalidYear&&<button type="button" className="btn ghost small"
-       onClick={()=>onCodes({kind:brand.kind,make:brand.label,model:model.label,year})}>Поиск кодов по этой модели</button>}
+     {channelId==='codes'&&brand&&model&&!invalidYear&&<><span className="note">В общем поиске по модели нужно заново указать код. Он охватывает все блоки.</span><button type="button" className="btn ghost small"
+       onClick={()=>onCodes({kind:brand.kind,make:brand.label,model:model.label,year})}>Поиск кодов по этой модели</button></>}
    </>}
    {shown&&<><button type="button" className="btn ghost small" onClick={()=>{wantFocus.current=true;setSelected(null)}}>К материалам раздела</button>
      <TechMaterialVersion key={shown.ref.id+'/'+shown.ref.version} audience={audience} id={shown.ref.id} version={shown.ref.version} embedded section={section} onSectionChange={setSection}/></>}

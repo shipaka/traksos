@@ -48,6 +48,11 @@ const l=(id:string,label:string):Label=>({id,label});
 const block=(id:string,label:string,sourceBlockIds:readonly string[]=[],subtypes:readonly Label[]=[]):Block=>({id,label,sourceBlockIds,
  subtypes:[l('general','Материалы блока'),...subtypes]});
 const controls=[l('controllers','Контроллеры'),l('sensors','Датчики'),l('actuators','Исполнительные механизмы')];
+const climateUnits=[
+ {source:'actros-body-dtc-hvac',ecu:'A12b',folder:l('hvac-a12b','A12b · HVAC')},
+ {source:'actros-ith-dtc',ecu:'A13',folder:l('ith-a13','A13 · ITH')},
+ {source:'actros-iac-dtc',ecu:'A14',folder:l('iac-a14','A14 · IAC')}
+] as const;
 const systems:readonly System[]=[
  {id:'engine',label:'Двигатель',catalogLabels:['Двигатель','Управление двигателем','Система управления двигателем','Двигатель и топливная система'],blocks:[
   block('control','Управление двигателем',['om471-sensors','maz-5440v9-yamz651-edc7-control','maz-5440v9-yamz651-edc7-sensors','maz-5440v9-yamz651-edc7-actuators'],controls),block('egr','Рециркуляция отработавших газов',['om471-thermal-egr']),block('edc-panel','Панель ЭСУ и БДИ',['maz-5440v9-edc7-panel-*']),block('fuel','Топливная аппаратура',['maz-5440v9-yamz651-edc7-fuel'],[l('injection','Впрыск'),l('pressure','Контроль давления')]),block('cooling','Охлаждение и смазка',['om471-thermal-pump','om471-thermal-fan','om471-thermal-separator','om471-thermal-sump','om471-thermal-module'])]},
@@ -70,7 +75,7 @@ const systems:readonly System[]=[
  {id:'exhaust',label:'Доочистка выхлопа',catalogLabels:['Доочистка выхлопа','Доочистка выхлопных газов','SCR / AdBlue'],blocks:[
   block('scr','SCR и AdBlue',['om471-m5z-adblue','om471-m5z-eatu','def-dcu'],controls),block('aftertreatment-control','Управление нейтрализацией'),block('dpf','DPF и регенерация'),block('nox','Датчики NOx и температуры')]},
  {id:'body',label:'Кабина и кузов',catalogLabels:['Кабина','Кузов','Климат','Отопление и вентиляция','Климатическая установка'],blocks:[
-  block('climate','Отопление и климат',['volvo-fh4-climate-*','maz-5440-s-hvac-*','actros-climate-*','actros-water-heater-*','actros-ith-dtc','actros-iac-dtc','actros-body-dtc-hvac','renault-t-climate']),block('cab','Двери, стеклоочистители и кабина',['volvo-fh4-door-*','volvo-fh4-wiper-*','volvo-fh4-comfort-*','volvo-fh4-ka','maz-5440-s-cabvis-*','actros-door-dtc-*','actros-963-cab-doors-*','actros-cab-visibility-wiper'],[l('door-a16','A16 · дверь водителя'),l('door-a17','A17 · дверь пассажира')]),block('body-builder','Подключение надстройки',['volvo-fh4-na','volvo-fh4-nb','ford-fmax-zone-*','iveco-eurocargo-euro6-body','iveco-stralis-euro6-body','renault-t-bulkhead','renault-t-harness','renault-t-dashboard'])]},
+  block('climate','Отопление и климат',['volvo-fh4-climate-*','maz-5440-s-hvac-*','actros-climate-*','actros-water-heater-*',...climateUnits.map(u=>u.source),'renault-t-climate'],climateUnits.map(u=>u.folder)),block('cab','Двери, стеклоочистители и кабина',['volvo-fh4-door-*','volvo-fh4-wiper-*','volvo-fh4-comfort-*','volvo-fh4-ka','maz-5440-s-cabvis-*','actros-door-dtc-*','actros-963-cab-doors-*','actros-cab-visibility-wiper'],[l('door-a16','A16 · дверь водителя'),l('door-a17','A17 · дверь пассажира')]),block('body-builder','Подключение надстройки',['volvo-fh4-na','volvo-fh4-nb','ford-fmax-zone-*','iveco-eurocargo-euro6-body','iveco-stralis-euro6-body','renault-t-bulkhead','renault-t-harness','renault-t-dashboard'])]},
  {id:'chassis',label:'Шасси и сцепка',catalogLabels:['Шасси','Сцепка','Седельно-сцепное устройство'],blocks:[
   block('frame','Рама и навесные узлы',['maz-c5-chassis','maz-c9-chassis','maz-5440-s-front-service-*']),block('fifth-wheel','Седло и сцепка',['maz-5440-s-fifthwheel-*','renault-t-fifth']),block('coupling','Сцепные устройства',['renault-t-coupling']),block('lubrication','Централизованная смазка',['volvo-fh4-la']),block('aux','Вспомогательные агрегаты')]},
  {id:'maintenance',label:'Обслуживание и эксплуатация',catalogLabels:['Эксплуатация','Обслуживание','ТО'],blocks:[block('general','Общие процедуры'),block('inspection','Проверки и интервалы')]},
@@ -158,6 +163,18 @@ export function placeTechFolderEntry(doc:Entry){
     [doc.modelYearFrom,doc.modelYearTo].some(y=>y!==undefined&&(!Number.isInteger(y)||y<1900||y>2100))||
     (doc.modelYearFrom!==undefined&&doc.modelYearTo!==undefined&&doc.modelYearFrom>doc.modelYearTo))return [];
  if(doc.materialStructure&&doc.materialStructure.version!==ref.version)return [];
+ const source=doc.materialStructure?.block.id;
+ const ecu=doc.materialDiagnosticKey?.ecu;
+ const unit=climateUnits.find(u=>u.source===source);
+ // Both directions matter: a conflicting explicit address cannot override the source.
+ if(unit&&ecu&&unit.ecu!==ecu)return [];
+ if(!unit&&climateUnits.some(u=>u.ecu===ecu))return [];
+ if(doc.catalogFolder&&climateUnits.some(u=>u.folder.id===doc.catalogFolder?.subtype)&&
+    doc.catalogFolder.subtype!==unit?.folder.id)return [];
+ if(ecu){
+  const door=source?.startsWith('actros-door-dtc-a16-')?'A16':source?.startsWith('actros-door-dtc-a17-')?'A17':undefined;
+  if((door||ecu==='A16'||ecu==='A17')&&door!==ecu)return [];
+ }
  const pinned=ref.version==='r1'?legacy.get(doc.id):undefined;
  if(pinned&&doc.catalogFolder&&addressKey(pinned)!==addressKey(doc.catalogFolder))return [];
  if(pinned)return declaredPlacement({...doc,catalogFolder:pinned},ref);
@@ -171,7 +188,7 @@ export function placeTechFolderEntry(doc:Entry){
  const special:Readonly<Record<string,string>>={'renault-t-cab':'interior','renault-t-rear-cab':'work-lights',
   'actros-body-dtc-sch':'rear','maz-5440-s-lamps-front':'front','maz-5440-s-lamps-rear':'rear',
   'maz-5440-s-battery-tray':'battery','maz-5440-s-battery-wall':'switch'};
- const knownSubtype=blockId?.startsWith('actros-door-dtc-a16-')?'door-a16':
+ const knownSubtype=unit?unit.folder.id:blockId?.startsWith('actros-door-dtc-a16-')?'door-a16':
    blockId?.startsWith('actros-door-dtc-a17-')?'door-a17':
    blockId==='def-dcu'&&doc.materialStructure?.component.id==='nox-1'?'sensors':
    blockId?special[blockId]:undefined;
