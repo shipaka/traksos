@@ -41,21 +41,40 @@ internal data class MiniFolderCatalog(val brands:List<MiniFolderBrand>,val syste
             .distinctBy{it.id to it.version}
             .sortedWith(compareBy<MiniFolderMaterial>{it.path.last()}.thenBy{it.title.lowercase()}.thenBy{it.id})
     }
-    // Explicit relations from approved Actros MP4 / 715 material, not title matching.
+    // Explicit relations from reviewed r1 component descriptions, never title matching.
     fun confirmedComponentLinks(current:MiniFolderMaterial,year:Int?):List<MiniFolderMaterial>{
-        val prefix=listOf("mercedes","actros-mp4","transmission","tcm")
-        if(current !in materials || current.version!="r1" || current.path.take(4)!=prefix || !current.matchesYear(year))
+        if(current !in materials || current.version!="r1" || !current.matchesYear(year))
             return emptyList()
         val a5=MiniSharedPowerShiftNode.A5.materialId
         val y900=MiniSharedPowerShiftNode.Y900.materialId
         val b505=MiniSharedPowerShiftNode.B505.materialId
-        val targetIds=when(current.id){
-            a5->listOf(y900,b505)
-            y900,b505->listOf(a5)
-            else->emptyList()
+        val ebs="mb-963-ebs-"
+        val hvac="actros-963-hvac-part-"
+        val edges=listOf(
+            a5 to y900,a5 to b505,
+            ebs+"a10b" to ebs+"b17",ebs+"a10b" to ebs+"y6",
+            ebs+"a10c" to ebs+"b17a",ebs+"a10c" to ebs+"y6a",
+            hvac+"compressor" to hvac+"y40",
+            hvac+"aux-exchanger" to hvac+"aux-burner"
+        )
+        fun expectedPath(id:String):List<String>?{
+            val base=listOf("mercedes","actros-mp4")
+            return when(id){
+                a5->base+listOf("transmission","tcm","controllers","checks")
+                y900->base+listOf("transmission","tcm","actuators","checks")
+                b505->base+listOf("transmission","tcm","sensors","checks")
+                ebs+"a10b",ebs+"a10c"->base+listOf("brakes","abs-ebs","controllers","checks")
+                ebs+"b17",ebs+"b17a"->base+listOf("brakes","abs-ebs","sensors","checks")
+                ebs+"y6",ebs+"y6a"->base+listOf("brakes","trailer","general","checks")
+                hvac+"compressor",hvac+"y40",hvac+"aux-exchanger",hvac+"aux-burner"->
+                    base+listOf("body","climate","general","checks")
+                else->null
+            }
         }
-        return targetIds.mapNotNull{id->
-            materials.filter{it.id==id && it.version=="r1" && it.path.take(4)==prefix && it.matchesYear(year)}
+        if(current.path!=expectedPath(current.id))return emptyList()
+        val targets=edges.mapNotNull{(a,b)->when(current.id){a->b;b->a;else->null}}.distinct()
+        return targets.mapNotNull{id->
+            materials.filter{it.id==id && it.version=="r1" && it.path==expectedPath(id) && it.matchesYear(year)}
                 .distinct().singleOrNull()
         }
     }
