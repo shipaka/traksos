@@ -306,11 +306,24 @@ try{
   await wait('GET',capability,5);
   await finish('GET',capability,4,'resolve',{enabled:true});
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Отправить'&&!b.disabled));
+  // Older WebViews can have a CSPRNG without randomUUID. Missing both
+  // must not send anything; restoring the CSPRNG alone must allow a retryable submission.
+  await page.evaluate(()=>{
+    const proto=Crypto.prototype;
+    const randomBytes=Object.getOwnPropertyDescriptor(proto,'getRandomValues');
+    window.__restoreSupportRandomBytes=()=>Object.defineProperty(proto,'getRandomValues',randomBytes);
+    for(const name of ['randomUUID','getRandomValues'])
+      Object.defineProperty(proto,name,{configurable:true,value:undefined});
+  });
+  await send.click();
+  await page.getByText('Безопасная отправка недоступна в этом браузере.',{exact:true}).waitFor();
+  assert(await counts('POST',technicalPath)===0,'Report was sent without secure randomness');
+  await page.evaluate(()=>window.__restoreSupportRandomBytes());
   await send.evaluate(b=>{b.click();b.click();});
   await wait('POST',technicalPath,1);
   assert(await counts('POST',technicalPath)===1,'Double tap created duplicate report requests');
   const first=await page.evaluate(p=>window.__supportMock.calls.find(x=>x.method==='POST'&&x.path===p).body,technicalPath);
-  assert(/^[0-9a-f-]{36}$/.test(first.reportKey)&&first.text==='Synthetic technical issue','Invalid report key or text');
+  assert(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(first.reportKey)&&first.text==='Synthetic technical issue','Invalid report key or text');
   await finish('POST',technicalPath,0,'reject','uncertain response');
   const retry=page.getByRole('button',{name:'Повторить отправку',exact:true});
   await retry.waitFor();

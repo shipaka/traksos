@@ -154,3 +154,54 @@ test('cancelled SOS stays cancelled during later staged ticks; missing route nev
     assert.equal((await t.db.one<any>('select status from orders where id=$1',[second.id])).status,'cancelled');
   }finally{await t.close()}
 });
+
+test('verified road ETA rejects invalid coordinates, distance and preparation before calling router',async()=>{
+  const from={lat:59.99,lng:30.32},to={lat:59.94,lng:30.34};
+  let calls=0;
+  const route=async()=>{calls++;return 10;};
+  for(const invalid of [{lat:NaN,lng:30},{lat:91,lng:30},{lat:59,lng:181},{lat:0,lng:0}]){
+    assert.equal(await withinStage(stages[1],invalid,to,5,5,route),null);
+    assert.equal(await withinStage(stages[1],from,invalid,5,5,route),null);
+  }
+  for(const prep of [NaN,Infinity,-1]){
+    assert.equal(await withinStage(stages[1],from,to,5,prep,route),null);
+  }
+  assert.equal(await withinStage(stages[1],from,to,-1,5,route),null);
+  assert.equal(calls,0);
+  assert.deepEqual(await withinStage(stages[1],from,to,5,0,route),{travelMinutes:10,totalMinutes:10});
+  assert.equal(calls,1);
+});
+
+test('slow route response after SOS wave deadline creates no stale dispatch row',{timeout:60000},async()=>{
+  let advance=()=>{};
+  let calls=0;
+  const t=await setup({verifiedRoadEta:async()=>{
+    calls++;
+    if(calls===1)advance();
+    return 8;
+  }});
+  advance=()=>t.clock.advance(11);
+  try{
+    const admin=await t.login('+79990000001');
+    const customer=await t.login('+79995551021');
+    const master=await t.login('+79995551022','master');
+    ok(await t.api('PUT','/api/performer/profile',{kind:'master',specialties:['electric'],prepMinutes:2},master.token));
+    ok(await t.api('POST',`/api/admin/performers/${master.id}/verify`,{decision:'approved'},admin.token));
+    ok(await t.api('POST','/api/performer/line',{lineStatus:'online'},master.token));
+    ok(await t.api('POST','/api/performer/location',{lat:59.945,lng:30.34},master.token));
+    ok(await t.api('PUT','/api/admin/settings/dispatch',{priorityFirst:false,sosProgressive:{enabled:true,stages}},admin.token));
+    const order=ok(await t.api('POST','/api/orders',{
+      service:'electric',isSos:true,regionId:'spb',zoneId:'spb',
+      lat:59.94,lng:30.34,paymentMethod:'cash',brand:'DAF'
+    },customer.token)).order;
+    assert.equal(calls,1);
+    assert.equal((await t.db.query('select id from order_dispatch where order_id=$1',[order.id])).length,0);
+    await t.app.auction.tick();
+    const rows=await t.db.query<any>('select performer_id,status,road_eta_minutes from order_dispatch where order_id=$1',[order.id]);
+    assert.equal(calls,2);
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].performer_id,master.id);
+    assert.equal(rows[0].status,'bidding');
+    assert.equal(Number(rows[0].road_eta_minutes),10);
+  }finally{await t.close();}
+});
