@@ -41,6 +41,24 @@ internal data class MiniFolderCatalog(val brands:List<MiniFolderBrand>,val syste
             .distinctBy{it.id to it.version}
             .sortedWith(compareBy<MiniFolderMaterial>{it.path.last()}.thenBy{it.title.lowercase()}.thenBy{it.id})
     }
+    // Explicit relations from approved Actros MP4 / 715 material, not title matching.
+    fun confirmedComponentLinks(current:MiniFolderMaterial,year:Int?):List<MiniFolderMaterial>{
+        val prefix=listOf("mercedes","actros-mp4","transmission","tcm")
+        if(current !in materials || current.version!="r1" || current.path.take(4)!=prefix || !current.matchesYear(year))
+            return emptyList()
+        val a5=MiniSharedPowerShiftNode.A5.materialId
+        val y900=MiniSharedPowerShiftNode.Y900.materialId
+        val b505=MiniSharedPowerShiftNode.B505.materialId
+        val targetIds=when(current.id){
+            a5->listOf(y900,b505)
+            y900,b505->listOf(a5)
+            else->emptyList()
+        }
+        return targetIds.mapNotNull{id->
+            materials.filter{it.id==id && it.version=="r1" && it.path.take(4)==prefix && it.matchesYear(year)}
+                .distinct().singleOrNull()
+        }
+    }
     fun entries(path:List<String>,year:Int?)=materials.filter{it.path==path.drop(1)&&it.matchesYear(year)}
         .sortedBy{it.title.lowercase()}
 }
