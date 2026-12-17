@@ -1453,6 +1453,7 @@ function newStoAttemptKey(){
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
 }
 
+type StoAttempt={key:string;protocol:'protected'|'legacy'};
 export function BookForm({ id }: { id: string }) {
   const { me } = useMe();
   return <BookFormPanel key={JSON.stringify([me?.id??'guest',getSessionEpoch(),id,location.hash.split('?')[1]])} id={id} />;
@@ -1468,9 +1469,15 @@ function BookFormPanel({ id }: { id: string }) {
   const linkedOrderId=caseOrderId||from;
   const ordinary=!linkedOrderId&&!recommendationId;
   const attemptStorage=ordinary&&me?.id?'traksos.sto.attempt.'+me.id+'.'+id:null;
-  const [attempt,setAttempt]=useState<string|null>(()=>{
-    try{const saved=attemptStorage&&sessionStorage.getItem(attemptStorage);return validStoAttemptKey(saved)?saved:null;}
-    catch{return null;}
+  const [attempt,setAttempt]=useState<StoAttempt|null>(()=>{
+    try{
+      const raw=attemptStorage&&sessionStorage.getItem(attemptStorage);
+      if(!raw)return null;
+      if(validStoAttemptKey(raw))return {key:raw,protocol:'legacy'};
+      const saved=JSON.parse(raw);
+      return validStoAttemptKey(saved?.key)
+        ? {key:saved.key,protocol:saved.protocol==='protected'?'protected':'legacy'} : null;
+    }catch{return null;}
   });
   const [attemptNote,setAttemptNote]=useState('');
   const attemptBody=useRef<string|null>(null);
@@ -1515,18 +1522,22 @@ function BookFormPanel({ id }: { id: string }) {
   const canSend=validNeed&&!timeInvalid&&!!day&&day>=today&&!closedSelectedDay&&!cars.error&&trailerValid&&
     (!linkedOrderId||(!source.loading&&!source.error&&!!source.data));
   const supportsAttempt=d.bookingAttemptVersion===1;
-  const saveAttempt=(key:string)=>{
-    setAttempt(key);
-    try{if(attemptStorage)sessionStorage.setItem(attemptStorage,key);}catch{/* private mode: keep mounted key */}
+  const recoverable=supportsAttempt&&attempt?.protocol==='protected';
+  const saveAttempt=(value:StoAttempt)=>{
+    setAttempt(value);
+    try{if(attemptStorage)sessionStorage.setItem(attemptStorage,JSON.stringify(value));}catch{/* private mode: keep mounted key */}
   };
   const clearAttempt=(key:string)=>{
     setAttempt(null);attemptBody.current=null;allowChanged.current=false;
-    try{if(attemptStorage&&sessionStorage.getItem(attemptStorage)===key)sessionStorage.removeItem(attemptStorage);}catch{/* private mode */}
+    try{
+      const stored=attemptStorage&&sessionStorage.getItem(attemptStorage);
+      if(attemptStorage&&stored&&(stored===key||JSON.parse(stored)?.key===key))sessionStorage.removeItem(attemptStorage);
+    }catch{/* private mode */}
   };
   const current=(token:string|null,epoch:number)=>alive.current&&getToken()===token&&getSessionEpoch()===epoch;
   async function readAttempt(){
-    if(!attempt||!supportsAttempt||submitting.current||busy)return;
-    const token=getToken(),epoch=getSessionEpoch(),key=attempt;
+    if(!attempt||!recoverable||submitting.current||busy)return;
+    const token=getToken(),epoch=getSessionEpoch(),key=attempt.key;
     submitting.current=true;
     try{
       const answer=await run(()=>api<{version:number;booking:{id:string}|null}>('GET',`/api/services/${id}/book-receipt`,undefined,{idempotencyKey:key}),null);
@@ -1541,7 +1552,7 @@ function BookFormPanel({ id }: { id: string }) {
     }finally{submitting.current=false;}
   }
   async function send() {
-    if (submitting.current||busy||!canSend||(ordinary&&attempt&&!supportsAttempt)) return;
+    if (submitting.current||busy||!canSend||(ordinary&&attempt&&!recoverable)) return;
     const body={
       vehicleId:vehicleId||null,garageTrailerId:trailerId||null,need,day,time:time.trim()||null,arrival,
       comment:comment||null,fromOrderId:from,caseOrderId,recommendationId,
@@ -1551,18 +1562,19 @@ function BookFormPanel({ id }: { id: string }) {
     if(ordinary&&attempt&&attemptBody.current!==null&&attemptBody.current!==snapshot&&!allowChanged.current){
       setAttemptNote('Поля изменились. Сначала проверьте результат предыдущей отправки.');return;
     }
-    const key=ordinary?(attempt??newStoAttemptKey()):null;
+    const key=ordinary?(attempt?.key??newStoAttemptKey()):null;
     if(ordinary&&!key){setAttemptNote('Без безопасного номера отправка недоступна. Откройте запись в актуальном браузере.');return;}
-    if(key){saveAttempt(key);attemptBody.current=snapshot;allowChanged.current=false;}
+    const protocol=attempt?.protocol??(supportsAttempt?'protected':'legacy');
+    if(key){saveAttempt({key,protocol});attemptBody.current=snapshot;allowChanged.current=false;}
     submitting.current=true;
     try {
-      const result = await run(() => key
-        ? api<{id:string}>('POST',`/api/services/${id}/book`,body,{idempotencyKey:key})
+      const result = await run(() => key&&protocol==='protected'
+        ? api<{id:string}>('POST',`/api/services/${id}/book-attempt`,body,{idempotencyKey:key})
         : post<{id:string}>(`/api/services/${id}/book`,body),null);
       if(!current(token,epoch))return;
       if(typeof result?.id==='string'){
         if(key)clearAttempt(key);go(`booking/${result.id}`);
-      }else if(key)setAttemptNote(supportsAttempt
+      }else if(key)setAttemptNote(protocol==='protected' 
         ? 'Отправка не подтверждена. Проверьте результат или повторите ту же отправку.'
         : 'Отправка не подтверждена. Проверьте историю записей; повтор на этом сервере недоступен.');
     } finally { submitting.current = false; }
@@ -1638,10 +1650,14 @@ function BookFormPanel({ id }: { id: string }) {
       </div>}
       {attemptNote&&<p className="note" role="status">{attemptNote}</p>}
       {ordinary&&attempt&&<div className="row">
-        {supportsAttempt&&<button type="button" className="btn ghost small" disabled={busy} onClick={readAttempt}>Проверить отправку</button>}
+        {recoverable&&<button type="button" className="btn ghost small" disabled={busy} onClick={readAttempt}>Проверить отправку</button>}
         <a className="btn ghost small" href="#/orders">К моим заявкам</a>
+        {attempt.protocol==='legacy'&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{
+          if(!confirm('Сначала проверьте список заявок. Начать новую запись, не повторяя предыдущую автоматически?'))return;
+          clearAttempt(attempt.key);setAttemptNote('Новая запись будет отправлена только после вашего подтверждения.');
+        }}>После проверки начать новую запись</button>}
       </div>}
-      <button className="btn" disabled={busy||!canSend||!!(ordinary&&attempt&&!supportsAttempt)}
+      <button className="btn" disabled={busy||!canSend||!!(ordinary&&attempt&&!recoverable)}
         onClick={send}>{ordinary&&attempt?'Повторить отправку':'Отправить запрос'}</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>

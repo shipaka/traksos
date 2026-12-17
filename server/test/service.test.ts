@@ -230,20 +230,24 @@ test('СТО как этап SOS после эвакуации: связь ес�
 test('CAL-04: one ordinary booking and notification across concurrent retries with the same attempt',async()=>{
  const body={vehicleId,need:'electric',day:today(),time:'16:05',arrival:'self',comment:'Учебная заявка без дубля'};
  const key='1fb196b3-931f-46a1-b23c-d1a369ed16a1';
- const path='/api/services/'+centerId+'/book';
+ const legacyPath='/api/services/'+centerId+'/book';
+ const path=legacyPath+'-attempt';
  const req=async(method:string,path:string,token:string,key:string,input?:any)=>{
   const response=await fetch(t.base+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json','idempotency-key':key},body:input?JSON.stringify(input):undefined});
   return {status:response.status,body:await response.json()};
  };
  const before=ok(await t.api('GET','/api/bookings',undefined,client.token)).length;
  const inboxBefore=await t.db.one<{n:number}>('select count(*)::int as n from notifications where user_id=$1',[base.id]);
+ assert.equal((await req('POST',legacyPath,client.token,key,body)).status,400);
+ assert.equal((await t.api('POST',path,body,client.token)).status,400);
+ assert.equal(ok(await t.api('GET','/api/bookings',undefined,client.token)).length,before);
  const [first,second]=await Promise.all([req('POST',path,client.token,key,body),req('POST',path,client.token,key,body)]);
  const firstBooking=ok(first);
  assert.equal(ok(second).id,firstBooking.id);
  assert.equal(ok(await t.api('GET','/api/bookings',undefined,client.token)).length,before+1);
  const inboxAfter=await t.db.one<{n:number}>('select count(*)::int as n from notifications where user_id=$1',[base.id]);
  assert.equal(inboxAfter!.n,inboxBefore!.n+1);
- const receipt=path+'-receipt';
+ const receipt=legacyPath+'-receipt';
  assert.equal(ok(await req('GET',receipt,client.token,key)).booking.id,firstBooking.id);
  const conflict=await req('POST',path,client.token,key,{...body,comment:'Намерение изменилось'});
  assert.equal(conflict.status,409);assert.equal(conflict.body.error,'booking_attempt_changed');
