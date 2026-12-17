@@ -24,6 +24,7 @@ const entry=[
 const mockApi=[
   "export const API_URL='';",
   "export const getToken=()=>window.__ciToken;",
+  "export const getSessionEpoch=()=>window.__ciSessionEpoch;",
   "export const get=(path)=>window.__ciGet(path);",
   "export const post=(path,data)=>window.__ciPost(path,data);",
   "export const put=()=>{throw Error('Unexpected PUT')};",
@@ -103,7 +104,7 @@ try{
   }));
   await page.goto(BASE+'/__ci_shop_private_host');
   await page.evaluate(({idA,idB})=>{
-    window.__ciActor='A';window.__ciToken='token-A';window.__ciScreen='cart';
+    window.__ciActor='A';window.__ciToken='token-A';window.__ciSessionEpoch=0;window.__ciScreen='cart';
     const aCart=Object.fromEntries([[idA,1],...Array.from({length:50},(_,i)=>['zz-ci-old-'+String(i).padStart(2,'0'),1])]);
     localStorage.setItem('traksos.cart.user.A',JSON.stringify(aCart));
     localStorage.setItem('traksos.cart.user.B',JSON.stringify({[idB]:1}));
@@ -166,7 +167,7 @@ try{
   assert.equal(aRequests[0].ids.length,50,'test must exercise the 50-ID page boundary');
   // Switch account while A's first catalog batch is still in-flight.
   await page.evaluate(({idA})=>{
-    window.__ciActor='B';window.__ciToken='token-B';
+    window.__ciActor='B';window.__ciToken='token-B';window.__ciSessionEpoch++;
     window.dispatchEvent(new Event('traksos-auth-external-change'));
     window.dispatchEvent(new Event('ci-actor-change'));
     window.__ciResolveA({products:[{id:idA,name:'Секретная деталь A',price:99999,
