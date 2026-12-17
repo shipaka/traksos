@@ -12,8 +12,9 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900],[390,8
  const p=await c.newPage();p.setDefaultTimeout(7500);
  const writes=[],reads=[],unknown=[],errors=[],sockets=[];
  let status='invoiced',shape='ok',write='ok',holdPost=null,enterPost=null,holdGet=null,enterGet=null;
- const noms={invoiced:'Выставлен счёт',closed:'Работы подтверждены',disputed:'Спор по работам'};
- const data=()=>({id,number,status,statusName:noms[status],mine:false,center:{name:'Учебный сервис',address:'Учебный проезд, 1'},needName:'Ремонт',vehicle:{brand:'Scania',model:'R450',plate:'У000УУ00'},whenDay:'2026-12-13',whenTime:'14:00',arrival:'self',works:['Диагностика','Электрика'],notes:shape==='null'?null:[],amount:250000,feeBaseAmount:250000,partsAmount:10000,clientFee:12500,clientFeePct:5,discount:0,toPay:272500,paymentStatus:'partial',reviewStars:null});
+ let question=null,savedAnswer=null,answerWrites=[],dropAnswerReceipt=false;
+ const noms={invoiced:'Выставлен счёт',closed:'Работы подтверждены',disputed:'Спор по работам',clarify:'Нужно уточнение',new:'Запрос отправлен'};
+ const data=()=>({id,number,status,statusName:noms[status],clarifyQ:question,clientAnswer:savedAnswer,mine:false,center:{name:'Учебный сервис',address:'Учебный проезд, 1'},needName:'Ремонт',vehicle:{brand:'Scania',model:'R450',plate:'У000УУ00'},whenDay:'2026-12-13',whenTime:'14:00',arrival:'self',works:['Диагностика','Электрика'],notes:shape==='null'?null:[],amount:250000,feeBaseAmount:250000,partsAmount:10000,clientFee:12500,clientFeePct:5,discount:0,toPay:272500,paymentStatus:'partial',reviewStars:null});
  p.on('pageerror',e=>errors.push(String(e)));
  try{
   await c.addInitScript(()=>{localStorage.setItem('traksos.cookie','1');localStorage.setItem('traksos.mode','client');localStorage.setItem('traksos.token','fixture-booking-only');});
@@ -21,6 +22,15 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900],[390,8
   await c.route('**/*',async r=>{
     const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort(); const ok=json=>r.fulfill({json});
     if(q.method()==='POST'&&a==='/api/auth/realtime-ticket')return ok({ticket:'fixture-only'});
+    if(q.method()==='POST'&&a===api+'/answer'){
+      const body=q.postDataJSON();
+      answerWrites.push(body);
+      if(status!=='clarify'||body.expectedQuestion!==question)
+        return r.fulfill({status:409,json:{error:'clarification_changed',message:'СТО изменило вопрос'}});
+      status='new';savedAnswer=body.text.trim();
+      if(dropAnswerReceipt)return r.fulfill({status:503,json:{error:'fixture_only'}});
+      return ok(data());
+    }
     if(q.method()==='POST'&&a===api+'/confirm'){
       const body=q.postDataJSON(),original=status;writes.push({body,original,write});
       if(original!=='invoiced')return r.fulfill({status:409,json:{error:'fixture_only',message:'Учебная заявка уже обработана'}});
@@ -132,6 +142,35 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900],[390,8
   shape='ok';await retry.press('Enter');
   await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Всё верно'&&!b.disabled));
   assert.equal(await retry.count(),0);
+  // The actual booking screen may receive a newer question while the
+  // customer is typing, or between a displayed question and a POST.
+  question='Какой год выпуска?';
+  await open('clarify');
+  const field=p.getByPlaceholder('Ответ сервису'),answer=p.getByRole('button',{name:'Ответить',exact:true});
+  await field.fill('2018');
+  question='Какая модель блока?';
+  sockets.at(-1).send(JSON.stringify({type:'booking',bookingId:id,id}));
+  await p.getByText('Сервис уточняет: «'+question+'»',{exact:true}).waitFor();
+  assert.equal(await field.inputValue(),'');
+  assert.equal(await answer.isDisabled(),true);
+  assert.deepEqual(answerWrites,[]);
+
+  await field.fill('EBS');
+  question='Какой код ошибки?'; // server changes without a new client snapshot
+  await answer.press('Enter');
+  await p.getByText('СТО изменило вопрос. Прочитайте новый вопрос и ответьте заново.',{exact:true}).waitFor();
+  assert.equal(await field.inputValue(),'');
+  assert.equal(await answer.isDisabled(),true);
+  assert.equal(await p.getByText('Ответ отправлен',{exact:true}).count(),0);
+  assert.deepEqual(answerWrites,[{text:'EBS',expectedQuestion:'Какая модель блока?'}]);
+
+  await field.fill('SPN 123');
+  dropAnswerReceipt=true; // committed write; client must only read back
+  await answer.press('Enter');
+  await p.getByText('Ответ отправлен',{exact:true}).waitFor();
+  await p.getByText('SPN 123',{exact:false}).first().waitFor();
+  assert.deepEqual(answerWrites,[{text:'EBS',expectedQuestion:'Какая модель блока?'},{text:'SPN 123',expectedQuestion:'Какой код ошибки?'}]);
+  assert.equal(await answer.count(),0);
   assert.deepEqual(errors,[]);assert.deepEqual(unknown,[]);
   console.log('PASS booking receipt, stale gate, payment and focus',who,width,height);
  }catch(e){if(!p.isClosed())console.error(who,width,errors,reads,await p.locator('body').innerText().then(x=>x.slice(0,500)));throw e;}

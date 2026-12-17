@@ -522,12 +522,14 @@ test('station catalogue training separates verified place, ranking and booking f
     const course=allowedScenario(role,id);
     assert.ok(course);
     assert.equal(course.link,'/services');
-    assert.equal(course.steps.length,3);
+    assert.equal(course.steps.length,4);
     const correct=course.steps.map(step=>step.choices.filter(x=>x.recommended));
-    assert.deepEqual(correct.map(x=>x.length),[1,1,1]);
+    assert.deepEqual(correct.map(x=>x.length),[1,1,1,1]);
     assert.match(correct[0][0].label,/Повторить.*район/);
     assert.match(correct[1][0].label,/Свободнее.*расстояние/);
     assert.match(correct[2][0].feedback,/не обещает партнёрство.*не создаёт запись/);
+    assert.match(correct[3][0].label,/Перечитать новый вопрос.*той же записи/);
+    assert.match(correct[3][0].feedback,/устаревший ответ не подтверждает новый вопрос/);
   }
   assert.equal(allowedScenario('master',id),null);
 });
