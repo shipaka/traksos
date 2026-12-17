@@ -97,6 +97,28 @@ try {
     }
 
     if(desktop){
+      const openPublicSearch=page.locator('.track-site-search-wrap .track-site-search-icon');
+      await openPublicSearch.click();
+      const query=page.getByRole('combobox',{name:'Поиск разделов и услуг',exact:true});
+      const options=page.getByRole('listbox',{name:'Найденные разделы'});
+      const tow=options.getByRole('option',{name:/^Эвакуатор/});
+      for(const q of ['эвакуатор','эвакуация тягач','тягач эвакуация','эвакуация   тягач','эвакуация, тягач']){
+        await query.fill(q);
+        await tow.waitFor({state:'visible'});
+        check(await tow.count()===1,'Guest query should find one tow section: '+q);
+        check(await tow.getAttribute('href')==='#/login','Guest search must preserve tow sign-in gate');
+        check(await query.getAttribute('aria-activedescendant')===await tow.getAttribute('id'),'Exact tow result must remain first');
+      }
+      await query.fill('эвакуация страхование');
+      await options.getByText(/^Раздел не найден/).waitFor();
+      check(await options.getByRole('option').count()===0,'Mixed unrelated sections cannot produce a result');
+      await query.fill('техническая база');
+      const techResult=options.getByRole('option',{name:/ТехБаза/});
+      await techResult.waitFor({state:'visible'});
+      check(await techResult.count()===1&&await techResult.getAttribute('href')==='#/explore/tech',
+        'Public TechBase exact route and unique entry must remain intact');
+      await query.press('Escape');
+      await options.waitFor({state:'hidden'});
       check(await page.locator('.owner20-quick>a').count()===5,
         'PC must retain five quick service tiles');
       check(await page.locator('.owner20-features>a').count()===5,

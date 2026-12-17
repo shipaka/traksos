@@ -106,6 +106,19 @@ try{
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     await p.screenshot({path:shots+'/'+width+'-menu.png'});
     await entry.click();await entered();
+    const details=p.locator('details.guest-mobile-catalog');
+    await opener.waitFor({state:'visible'});
+    await menu.waitFor({state:'hidden'});
+    assert.equal(await details.getAttribute('open'),null,'choosing TechBase closes the mobile menu');
+    await p.goBack();
+    await p.waitForURL(u=>u.hash==='#/company');
+    await opener.waitFor({state:'visible'});
+    assert.equal(await details.getAttribute('open'),null,'Back does not reopen the previous menu');
+    await opener.click();
+    await entry.waitFor();
+    assert.equal(await entry.count(),1);
+    await entry.click();await entered();
+    await menu.waitFor({state:'hidden'});
    }
    await p.getByRole('searchbox',{name:'Марка, модель или код ошибки'}).fill('Actros 2010');
    await p.getByRole('button',{name:'Найти',exact:true}).click();

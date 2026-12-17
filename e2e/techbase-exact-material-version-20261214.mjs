@@ -134,7 +134,19 @@ try{
    assert.ok(await textViewport.evaluate(el=>el.scrollWidth<=el.clientWidth+1),
      'text-only reference wraps without horizontal diagram scrolling');
    const nativeBack=()=>p.evaluate(()=>window.dispatchEvent(new CustomEvent('traksos-native-back',{cancelable:true})));
-   if(w<900)assert.equal(await nativeBack(),false,'first Android Back is consumed by zoom');
+   if(w<900){
+    await close.tap();
+    await view.waitFor({state:'hidden'});
+    await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');
+    assert.equal(await open.evaluate(el=>el===document.activeElement),true);
+    assert.equal(p.url(),sameCard,'tap-close keeps the exact card and revision');
+    assert.ok(Math.abs((await p.evaluate(()=>scrollY))-startScroll)<=1,'tap-close restores the same scroll position');
+    assert.deepEqual(reads,beforeZoom,'tap-close makes no additional material reads');
+    await open.tap();
+    await close.waitFor();
+    assert.deepEqual(await zoomed.locator('li b').allTextContents(),live.body.illustratedMaterial.path);
+    assert.equal(await nativeBack(),false,'first Android Back is consumed by zoom');
+   }
    else await p.keyboard.press('Escape');
    await view.waitFor({state:'hidden'});
    await p.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Увеличить схему');

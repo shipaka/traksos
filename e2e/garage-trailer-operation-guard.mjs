@@ -65,6 +65,13 @@ try{
  assert.equal(await save.isDisabled(),true);
  await year.press('Enter');
  assert.equal(await page.evaluate(()=>window.calls.length),2,'invalid year must not write a trailer');
+ for(const [value,valid] of [['',true],['1959',false],['1960',true],['2100',true],['2101',false]]){
+   await year.fill(value);
+   assert.equal(await save.isEnabled(),valid,'year boundary '+value);
+   assert.equal(await year.getAttribute('aria-invalid'),valid?null:'true');
+   if(!valid)await year.press('Enter');
+   assert.equal(await page.evaluate(()=>window.calls.length),2,'boundary must not write a trailer');
+ }
  await year.fill('2013');
  assert.equal(await save.isEnabled(),true);
  await save.evaluate(node=>{node.click();node.click();});
@@ -76,9 +83,18 @@ try{
  await page.getByText('Изменение принято, но список не удалось обновить. Нажмите «Обновить».').waitFor();
  assert.equal(await save.isDisabled(),true);
  await refresh.click();await wait(5);
- const active={...archived,id:'b',brand:'Krone',model:'',archived_at:null,revision:1};
+ const active={...archived,id:'b',brand:'Krone',model:'',archived_at:null,revision:1,truck_id:'t3',truck_label:'MAN TGS'};
  await settle(4,{items:[archived,active]});
  await page.getByText('Krone 2015',{exact:true}).waitFor();
+ const archiveDialog=page.waitForEvent('dialog');
+ const archiveClick=page.locator('#garage-trailer-b').getByRole('button',{name:'В архив',exact:true}).click();
+ const decision=await archiveDialog;
+ await decision.dismiss();
+ await archiveClick;
+ assert.match(decision.message(),/Сцепка с тягачом «MAN TGS» будет завершена/);
+ assert.equal(await page.evaluate(()=>window.calls.length),5,'dismissing the archive warning must not write or refresh');
+ await page.locator('#garage-trailer-b').getByText('Сцепка: MAN TGS',{exact:true}).waitFor();
+ console.log('PASS: year boundaries and dismissing archive with a current coupling');
  await page.getByLabel('Марка',{exact:true}).fill('Kogel');
  await save.click();await wait(6);
  await settle(5,'write uncertain',true);
