@@ -10,7 +10,7 @@ test('154 MR cards complete exactly the 239 archival MR identities without overl
  const pack=inspectIntake(source);
  const expected=pack.unique.filter(([,r])=>r.ecu==='MR');
  assert.equal(packet.schema,1);assert.equal(packet.cards.length,154);assert.equal(prior.cards.length,85);assert.equal(expected.length,239);
- const ids=new Set<string>();const diagrams=new Set<string>();
+ const ids=new Set<string>();const diagrams=new Set<string>();const priorDiagrams=new Set<string>();
  for(const c of [...prior.cards,...packet.cards]){
   const key=JSON.stringify([c.protocol,c.make,c.ecu,c.variant,c.code]);
   assert.ok(!pack.conflictingIdentities.includes(key));
@@ -21,10 +21,11 @@ test('154 MR cards complete exactly the 239 archival MR identities without overl
   assert.equal(c.variant,'MB_LEGACY_MR');assert.match(c.code,/^\d{4}$/);
   for(const l of [c.editorial.ru,c.editorial.en]){
    assert.ok(l.scope.includes(c.variant));assert.ok(l.meaning);assert.ok(l.checks);assert.equal(l.wiring,null);assert.equal(l.measurements,null);assert.equal(l.location,null);
+   if(l.illustrations && prior.cards.includes(c)){const name=l.illustrations.split(' — ')[0];assert.match(name,/^illustrations\/mercedes-legacy-mr-[a-z-]+-diagnostic\.svg$/);priorDiagrams.add(name);continue;}
    if(l.illustrations){const name=l.illustrations.split(' — ')[0];assert.match(name,/^illustrations\/mercedes-legacy-mr-(engine|scr|dpf|start)\.svg$/);assert.match(readFileSync(new URL('../data/dtc-editorial/'+name,import.meta.url),'utf8'),/^<svg /);diagrams.add(name);}
   }
  }
- assert.equal(ids.size,239);assert.equal(diagrams.size,4);
+ assert.equal(ids.size,239);assert.equal(diagrams.size,4);assert.equal(priorDiagrams.size,9);
  const find=(code:string)=>packet.cards.find((c:any)=>c.code===code);
  assert.notEqual(find('3906').editorial.ru.checks,find('3907').editorial.ru.checks);
  assert.ok(find('4211').editorial.ru.meaning.includes('точки отбора'));
