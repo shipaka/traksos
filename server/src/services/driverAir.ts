@@ -32,6 +32,11 @@ async function currentAccount(q:Queryable,id:string):Promise<AuthUser> {
   return user;
 }
 function recipient(text:string):'admin'|'moderator'|null {
+  // A polite insertion with punctuation can exceed the old 15-character
+  // window. Recognize this explicit request without publishing its details.
+  // Keep the existing conservative matches for backwards compatibility.
+  const explicit=/(?:^|[^\p{L}\p{N}_])(?:позови(?:те)?|вызови(?:те)?)\s*[,—–-]?\s*пожалуйста\s*[,—–-]?\s+(админ(?:истратор)?а?|модератора?)(?![\p{L}\p{N}_])/iu.exec(text);
+  if(explicit)return /^админ/i.test(explicit[1])?'admin':'moderator';
   if(/@(?:admin|админ(?:истратор)?)(?![a-zа-я])|позов.{0,15}админ|вызови.{0,15}админ/i.test(text)) return 'admin';
   if(/@(?:moderator|модератор)(?![a-zа-я])|позов.{0,15}модератор|вызови.{0,15}модератор/i.test(text)) return 'moderator';
   return null;

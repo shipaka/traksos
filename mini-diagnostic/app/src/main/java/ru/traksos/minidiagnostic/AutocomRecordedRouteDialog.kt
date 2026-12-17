@@ -35,10 +35,11 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var saveMessage by remember(kind) { mutableStateOf("") }
     var route by remember(kind) { mutableStateOf(AutocomRecordedRouter.routes(kind).last()) }
     var format by remember(kind) { mutableStateOf(AutocomRecordedFormat.UNKNOWN) }
+    val canSaveToVehicleHistory = AutocomRecordedRouter.canSaveToVehicleHistory(format)
     var input by remember(kind) { mutableStateOf("") }
     var source by remember(kind) { mutableStateOf("") }
     var result by remember(kind) { mutableStateOf<AutocomRecordedResult?>(null) }
-    var privateOpen by remember { mutableStateOf(false) }
+    var privateOpen by remember(kind,vehicleLabel,format) { mutableStateOf(false) }
     var privateSaved by remember { mutableStateOf(false) }
     var resultTime by remember { mutableLongStateOf(0L) }
     var autoKeys by remember { mutableStateOf(emptyList<MiniGapKey>()) }
@@ -73,7 +74,8 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
         }
     }
     MiniScrollableDialog("Разбор по маршруту",onClose,canClose=!fileBusy,showConnection=true,spacing=8){
-            Text(kind.title + " · " + vehicleLabel)
+            Text(kind.title + " · " + AutocomRecordedRouter.captureContextLabel(format,vehicleLabel))
+            if(!canSaveToVehicleHistory) Text("Запись не привязывается к выбранной машине и не отправляется в её историю.")
             Text("Ручной импорт. Выбор разъёма и формата не подтверждает совместимость. Не подключайте неподтверждённый кабель.")
             AutocomRecordedRouter.routes(kind).forEach { option ->
                 OutlinedButton(onClick={
@@ -197,7 +199,8 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     }finally{fileBusy=false}}
                 },enabled=!saved&&!fileBusy,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
                 if(saveMessage.isNotEmpty()) Text(saveMessage)
-                OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved&&!fileBusy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Сохранить в личном кабинете TrakSOS")}
+                if(canSaveToVehicleHistory) OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved&&!fileBusy,
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Сохранить в личном кабинете TrakSOS")}
                 if(privateSaved)Text("Отчёт сохранён в очередь личной истории; будет отправлен при наличии интернета.")
             }
             OutlinedButton(onClick={gapsOpen=true},enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
@@ -235,7 +238,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             Text("До ${MiniReportHistory.LIMIT} сводок на телефоне; новые записи не вытесняют старые. DTC-сводки сохраняются автоматически, другие — вручную. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
     }
-    if(privateOpen) result?.let { current ->
+    if(privateOpen && canSaveToVehicleHistory) result?.let { current ->
         MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
             onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false},
             diagnosticEvidence=if(current.outcome==AutocomRecordedOutcome.DECODED)MiniImportedDmEvidence.parse(format,input,source) else null)

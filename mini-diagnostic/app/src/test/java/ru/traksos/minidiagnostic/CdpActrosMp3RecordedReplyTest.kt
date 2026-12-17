@@ -25,6 +25,16 @@ class CdpActrosMp3RecordedReplyTest {
         )) assertNull(input, CdpActrosMp3RecordedReply.parse(capture(input.substringBefore(" "),input.substringAfter(" "))))
     }
 
+    @Test fun actrosImportDoesNotUseTheActiveVehicleOrItsHistory() {
+        val format = AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII
+        val selected = "Scania · R"
+        assertFalse(AutocomRecordedRouter.canSaveToVehicleHistory(format))
+        assertEquals("Mercedes Actros MP3 · импорт сохранённой записи",
+            AutocomRecordedRouter.captureContextLabel(format,selected))
+        assertTrue(AutocomRecordedRouter.canSaveToVehicleHistory(AutocomRecordedFormat.UDS))
+        assertEquals(selected,AutocomRecordedRouter.captureContextLabel(AutocomRecordedFormat.UDS,selected))
+    }
+
     @Test fun dispatchOnlyThroughTruckRecordedReader() {
         val format = AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII
         val line = capture("A4","*6 225 11 22 17 0")

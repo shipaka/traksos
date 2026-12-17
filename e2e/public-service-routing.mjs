@@ -108,7 +108,16 @@ try {
 
   // Search and the service directory must use the same sign-in gate,
   // keep the selected service, and never submit a request on the guest's behalf.
-  for(const [width,height,hasTouch] of [[390,844,true],[980,740,true],[1440,900,false]]) {
+  const guestJourneys=[
+    ['помощь в дороге','Помощь в дороге','sos','Помощь SOS','/sos'],
+    ['выездной мастер','Выездной мастер','van','Выездной мастер','/sos/master'],
+    ['эвакуатор','Эвакуатор','tow','Эвакуация','/new/tow'],
+    ['грузовые сто','Грузовые СТО','sto','СТО и ремонт','/services'],
+    ['консультация специалиста','Консультация специалиста','consult','Консультация','/new/consult'],
+  ];
+  for(const [width,height,hasTouch] of [[390,844,true],[980,740,true],[1440,900,false]])
+   for(const [phrase,title,action,authLabel,destination] of guestJourneys) {
+    if(width===980&&action!=='tow')continue;
     const ctx=await browser.newContext({viewport:{width,height},hasTouch,isMobile:width<500,locale:'ru-RU',serviceWorkers:'block'});
     try {
       const page=await ctx.newPage();
@@ -131,39 +140,39 @@ try {
         if(path==='/api/me')return route.fulfill(signedIn?{json:user}:{status:401,json:{error:'unauthorized'}});
         return route.continue();
       });
-      const openTow=async()=>{
+      const openGuestService=async()=>{
         await page.goto(BASE+'/#/explore/tech',{waitUntil:'domcontentloaded'});
         await page.getByRole('heading',{name:'ТехБаза TrakSOS',exact:true}).waitFor();
         const icon=page.locator('.track-site-search-wrap .track-site-search-icon');
         await (hasTouch?icon.tap():icon.click());
         const query=page.getByRole('combobox',{name:'Поиск разделов и услуг'});
-        await query.fill('эвакуатор');
-        const result=page.getByRole('option',{name:/^Эвакуатор/});
+        await query.fill(phrase);
+        const result=page.getByRole('option').filter({has:page.getByText(title,{exact:true})});
         await result.waitFor();
         if(hasTouch)await result.tap();
         else await query.press('Enter');
-        await page.waitForURL(u=>u.hash==='#/explore/tow');
+        await page.waitForURL(u=>u.hash==='#/explore/'+action);
         const dialog=page.getByRole('dialog',{name:'Вход по номеру телефона'});
-        await dialog.getByText('Вы выбрали: Эвакуация',{exact:true}).waitFor();
-        await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')==='tow');
+        await dialog.getByText('Вы выбрали: '+authLabel,{exact:true}).waitFor();
+        await page.waitForFunction(key=>sessionStorage.getItem('traksos.pendingLandingAction')===key,action);
         return dialog;
       };
-      const first=await openTow();
+      const first=await openGuestService();
       await first.getByRole('button',{name:'Закрыть окно'}).click();
       await first.waitFor({state:'hidden'});
       await page.waitForFunction(()=>sessionStorage.getItem('traksos.pendingLandingAction')===null);
-      check(writes.length===0,'Selecting and cancelling tow must not write anything');
-      const second=await openTow();
+      check(writes.length===0,'Selecting and cancelling a service must not write anything');
+      const second=await openGuestService();
       await second.locator('input[type=tel]').fill('+79996669900');
       await second.locator('input[type=password]').fill('TestPassword123');
       await second.getByRole('button',{name:'Войти',exact:true}).click();
-      await page.waitForURL(u=>u.hash==='#/new/tow');
+      await page.waitForURL(u=>u.hash==='#'+destination);
       check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
-        'Successful sign-in must consume the tow intent');
+        'Successful sign-in must consume the service intent');
       check(writes.filter(([m,p])=>m==='POST'&&p==='/api/auth/login').length===1 &&
         writes.every(([m,p])=>m==='POST'&&['/api/auth/login','/api/auth/realtime-ticket'].includes(p)),
-        'Signing in must not create a tow request or other write: '+JSON.stringify(writes));
-      console.log(width+'px guest tow search preserves service, cancels cleanly and opens the tow form after sign-in');
+        'Signing in must not create a service request or other write: '+JSON.stringify(writes));
+      console.log(width+'px '+action+': guest search preserves selection, cancels cleanly and resumes the intended route after sign-in');
     } finally {await ctx.close();}
   }
 

@@ -19,6 +19,14 @@ data class AutocomRecordedResult(val outcome: AutocomRecordedOutcome, val detail
 // Routes describe user-reported capture origin. These are allowed offline parsers,
 // NOT ECU capabilities, wire protocols, adapter commands or electrical authorizations.
 object AutocomRecordedRouter {
+    // This format identifies the profile of an imported recording, never the active vehicle.
+    fun canSaveToVehicleHistory(format: AutocomRecordedFormat) =
+        format != AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII
+
+    fun captureContextLabel(format: AutocomRecordedFormat, vehicleLabel: String): String =
+        if (canSaveToVehicleHistory(format)) vehicleLabel
+        else "Mercedes Actros MP3 · импорт сохранённой записи"
+
     fun routes(kind: VehicleKind) = AutocomRecordedRoute.entries.filter { it.kind == kind }
     fun formats(route: AutocomRecordedRoute): List<AutocomRecordedFormat> = when(route) {
         AutocomRecordedRoute.TRUCK_PORT -> AutocomRecordedFormat.entries.toList()
@@ -44,7 +52,7 @@ object AutocomRecordedRouter {
                 ?: return rejected("Нужны две строки из захвата: записанный запрос чтения MR/БС Actros MP3 и его ответ CDP+. Неподтверждённый формат не означает пустую память ошибок.")
             return AutocomRecordedResult(AutocomRecordedOutcome.DECODED, listOf(
                 r.block + " · коды из записи: " + r.codes.joinToString(", "),
-                "Разбор записи Actros MP3. Статус ошибок, шина и связь с машиной здесь не проверялись."
+                "Запись Actros MP3 не привязана к выбранной машине. Статус ошибок, шина и связь здесь не проверялись."
             ))
         }
         if (format == AutocomRecordedFormat.UNKNOWN) return AutocomRecordedResult(

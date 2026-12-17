@@ -1,5 +1,5 @@
 /* Compact operational screen; scoped to avoid overriding approved cabinet styles. */
-.dispatcher-desk{display:grid;gap:16px;min-width:0}
+.dispatcher-desk{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .dispatcher-title{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .dispatcher-title h2{margin:4px 0 8px;font-size:clamp(23px,3vw,32px)}
 .dispatcher-title p{max-width:740px}
@@ -21,7 +21,7 @@
 .dispatcher-search-clear:focus-visible{outline:2px solid #edf9ff;outline-offset:2px}
 .dispatcher-search-clear:disabled{opacity:.55}
 .dispatcher-table-wrap{min-width:0;max-width:100%}
-.dispatcher-table-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--border,#cedde5);border-radius:16px}
+.dispatcher-table-scroll{box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--border,#cedde5);border-radius:16px}
 .dispatcher-table-scroll:focus-visible{outline:2px solid #72e3ee;outline-offset:2px}
 .dispatcher-scroll-hint{display:none}
 .dispatcher-title>div,.dispatcher-tools>*{min-width:0}
