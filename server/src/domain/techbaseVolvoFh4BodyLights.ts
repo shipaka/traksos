@@ -183,6 +183,7 @@ export const VOLVO_FH4_BODY_LIGHTS:readonly TechDocument[]=rows.map(r=>{
  const io=r.page===102,system=io?'Рабочие фонари надстройки NE':'Дополнительный свет и маяки NF';
  return {id,title:'Volvo FH4 · '+r.title,kind:'truck',audience:'master',vehicleMake:'Volvo',models:['FH (4)','Volvo FH4'],
  componentMake:null,system,type:'wiring',language:'RU',access:'open',applicability:'model',source:'Документация производителя',
+ catalogFolder:{brand:'volvo',series:'fh4',system:'electric',block:'lighting',subtype:io?'work-lights':'warning-lights'},
  catalogLiteralCode:r.code,reviewedOn:'2026-12-16',warning:scope+` Лист ${io?'NE':'NF'}, печатная стр. ${r.page}. Не переносить на другое оснащение.`,
  materialStructure:{version:'r1',block:{id:io?'volvo-fh4-io':'volvo-fh4-ip',label:system},
  component:{id,label:r.code},coverage:{location:'unconfirmed',diagram:'functional',parameters:r.rating?'confirmed':'unconfirmed'}},

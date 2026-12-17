@@ -313,7 +313,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
    {editConflict&&<p role="alert">Карточка изменилась. Черновик сохранён в форме, но не отправлен. Скопируйте нужные поля и откройте актуальную карточку заново.</p>}
    <label>Марка<input className="field" maxLength={80} value={form.brand} onChange={e=>setForm({...form,brand:e.target.value})} required disabled={busy}/></label>
    <label>Модель<input className="field" maxLength={80} value={form.model} onChange={e=>setForm({...form,model:e.target.value})} disabled={busy}/></label>
-   <label>Год<input className="field" inputMode="numeric" maxLength={4} value={form.year} onChange={e=>setForm({...form,year:e.target.value})}
+   <label>Год<input className="field" inputMode="numeric" maxLength={5} value={form.year} onChange={e=>setForm({...form,year:e.target.value})}
      aria-invalid={invalidYear||undefined} aria-describedby="garage-trailer-year-help" disabled={busy}/></label>
    <p className="note" id="garage-trailer-year-help">Год: от 1960 до 2100. Если неизвестен, оставьте поле пустым.</p>
    <label>Госномер<input className="field" maxLength={15} value={form.plate} onChange={e=>setForm({...form,plate:e.target.value})} disabled={busy}/></label>

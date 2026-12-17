@@ -311,5 +311,60 @@ try{await Promise.all([[720,320],[740,360],[844,390],[900,360]].map(async([width
  }finally{await c.close();}
 }));}finally{await shortBrowser.close();}
 
+// #328/#329: actual specialty controls and fresh server-filtered feeds.
+const filterBrowser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
+try{await Promise.all([[320,568],[568,320],[1440,900]].map(async([width,height])=>{
+ const c=await filterBrowser.newContext({viewport:{width,height},locale:'ru-RU',serviceWorkers:'block',reducedMotion:'reduce',
+   ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
+ const requests=[];let empty=false,wrong=false;
+ await c.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
+ await c.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.hostname==='tile.openstreetmap.org')return r.fulfill({body:svg,contentType:'image/svg+xml'});
+   if(u.origin!==base||r.request().method()!=='GET')return r.abort();
+   if(u.pathname==='/api/public/partner-map'){
+     const need=u.searchParams.get('need');requests.push(need);
+     return r.fulfill({json:{source:'verified_stationary_opt_in',
+       ...(need&&!wrong?{need}:{}),points:need==='refrigeration'?[north]:need==='truck_wash'?(empty?[]:[other]):[north,other]}});
+   }
+   return r.continue();
+ });
+ const p=await c.newPage();p.setDefaultTimeout(8500);
+ try{
+   await p.goto(base+'/#/');
+   await p.getByRole('button',{name:width<900?'Открыть карту партнёров':'Развернуть карту партнёров',exact:true}).click();
+   const dialog=p.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+   const select=dialog.getByRole('combobox',{name:'Специализация СТО'});
+   const trigger=n=>dialog.getByRole('button',{name:'Показать партнёров ('+n+')',exact:true});
+   const list=dialog.getByRole('group',{name:'Список подтверждённых СТО'});
+   await trigger(2).waitFor();
+   await select.selectOption('refrigeration');
+   await trigger(1).click();
+   await list.getByRole('button',{name:north.name,exact:true}).waitFor();
+   assert.equal(await list.getByRole('button',{name:other.name,exact:true}).count(),0);
+   await list.getByRole('button',{name:north.name,exact:true}).click();
+   const card=dialog.getByRole('complementary',{name:'Карточка партнёра'});
+   await card.getByRole('link',{name:'Войти для выбора сервиса'}).click();
+   await p.waitForURL('**/#/explore/sto/'+north.id);
+   await p.goBack();await card.getByText(north.name,{exact:true}).waitFor();
+   assert.equal(await select.inputValue(),'refrigeration');
+   empty=true;await select.selectOption('truck_wash');
+   await dialog.getByText(/Нет подтверждённых СТО с выбранной специализацией/).waitFor();
+   assert.equal(await card.count(),0);assert.equal(await dialog.locator('.tr-network-marker').count(),0);
+   wrong=true;empty=false;
+   await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   await dialog.getByText(/Данные сети временно недоступны/).waitFor();
+   assert.equal(await dialog.locator('.tr-network-marker').count(),0);
+   wrong=false;
+   await dialog.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+   await trigger(1).click();
+   await list.getByRole('button',{name:other.name,exact:true}).waitFor();
+   assert.equal(await list.getByRole('button',{name:north.name,exact:true}).count(),0);
+   await select.selectOption('');await trigger(2).waitFor();
+   assert.ok(requests.includes(null)&&requests.includes('refrigeration')&&requests.includes('truck_wash'));
+   console.log('PASS public map specialty, empty, wrong-scope rejection, retry and Back',width,height);
+ }finally{await c.close();}
+}));}finally{await filterBrowser.close();}
+
 // Cluster choice and basemap recovery use the same local-only acceptance suite.
 await import("./public-map-cluster-tile-retry-20261213.mjs");
