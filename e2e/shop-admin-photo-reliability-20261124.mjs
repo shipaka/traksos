@@ -19,8 +19,9 @@ const mockApi=[
   "export const API_URL='';",
   "export const getToken=()=>window.__ciToken;",
   "export const getSessionEpoch=()=>window.__ciSessionEpoch;",
+  "export const authedImage=async(path)=>window.__ciGalleryImage?window.__ciGalleryImage(path):Promise.reject(Error('Unexpected private image read'));",
   "export const get=path=>window.__ciGet(path);",
-  "export const post=()=>{throw Error('Unexpected POST')};",
+  "export const post=(path,body)=>{if(!window.__ciGalleryPost)throw Error('Unexpected POST');return window.__ciGalleryPost(path,body);};",
   "export const put=()=>{throw Error('Unexpected PUT')};",
   "export const del=()=>{throw Error('Unexpected DELETE')};",
   "export const rub=n=>String(n)+' ₽';",
@@ -92,7 +93,8 @@ try{
       if(path==='/api/admin/settings')return {shop:{enabled:false,
         closedTitle:'Пока в разработке',closedText:'',note:'',pickup:true,
         pickupAddress:'CI',delivery:false,deliveryPrice:0,withMaster:false}};
-      if(path==='/api/admin/shop/products')return [];
+      if(path==='/api/admin/shop/products')return window.__ciInventory??[];
+      if(/^\/api\/admin\/shop\/products\/[^/]+\/gallery$/.test(path)&&window.__ciGallery)return {items:window.__ciGallery};
       if(path==='/api/shop')return {categories:{engine:'Двигатель',other:'Разное'}};
       throw Error('Unexpected GET '+path);
     };
@@ -139,6 +141,43 @@ try{
   assert.equal(await file.inputValue(),'','same file can be selected again after reset');
   assert.deepEqual(crashes,[],'invalid photo must not produce unhandled React errors');
   console.log('PASS: real ProductForm rejects invalid media and releases blob URL after JPEG conversion');
+  // Existing product on a narrow phone: removal sends the exact revision and reason.
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{
+    const product='11111111-2222-4333-8444-000000000001',photo='11111111-2222-4333-8444-000000000002',rev='11111111-2222-4333-8444-000000000003';
+    const base='/api/admin/shop/products/'+product+'/gallery';
+    window.__ciInventory=[{id:product,name:'Стендовый фонарь',brand:'CI',article:'L-1',active:true,category:'other',price:10000,stock:1}];
+    window.__ciGallery=[{id:photo,revision:rev,angle:'connector',state:'pending',width:1,height:1,sourceNote:'Учебный источник',rightsNote:'Учебные права'}];
+    window.__ciGalleryWrites=[];
+    window.__ciGalleryPost=async(path,body)=>{
+      if(path!==base+'/'+photo+'/remove'||body.expectedRevision!==rev||body.reason!=='Учебная причина')
+        throw Error('Wrong removal identity or reason');
+      window.__ciGalleryWrites.push({path,body});
+      window.__ciGallery=[];return {deleted:true};
+    };
+    window.__ciGalleryImage=async path=>{
+      if(path!==base+'/'+photo)throw Error('Wrong photo for preview');
+      const buf=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0));
+      return URL.createObjectURL(new Blob([buf],{type:'image/png'}));
+    };
+  });
+  await page.getByRole('button',{name:'Назад',exact:true}).click();
+  await page.getByRole('button',{name:/Стендовый фонарь/}).click();
+  await page.getByRole('button',{name:/Фотогалерея товара/}).click();
+  const tile=page.getByRole('button',{name:/Разъём.*На проверке/i});
+  await tile.click();
+  const remove=page.getByRole('button',{name:'Удалить фото',exact:true});
+  assert.equal(await remove.isDisabled(),true);
+  await page.locator('section').filter({hasText:/^Причина удаления$/}).locator('input').fill('Учебная причина');
+  page.once('dialog',d=>d.dismiss());
+  await remove.click();
+  assert.equal(await page.evaluate(()=>window.__ciGalleryWrites.length),0);
+  page.once('dialog',d=>d.accept());
+  await remove.click();
+  await tile.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>window.__ciGalleryWrites.length),1);
+  assert.deepEqual(crashes,[]);
+  console.log('PASS gallery removal: cancel saves nothing, confirmed action carries revision and reason, list reloads at 390px');
 }catch(error){
   if(crashes.length)console.error('Browser runtime errors:',crashes.join('; '));
   throw error;

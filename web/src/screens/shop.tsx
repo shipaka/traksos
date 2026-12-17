@@ -1,11 +1,13 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
 import { useEffect, useRef, useState } from 'react';
-import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, onEvent } from '../api.ts';
+import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, authedImage, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { ShopCancellationControl } from './shopCancellationControl.tsx';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
+import {buyerPhotoState,buyerPhotoUploadPath,buyerPhotoAllowed,buyerPhotoReviewAllowed,type BuyerPhoto,type BuyerPhotoConsent,type BuyerPhotoQueueItem} from '../shopBuyerPhotoPresentation.ts';
+import {galleryAngles,galleryState,galleryImagePath,galleryUploadAllowed,prepareGalleryImage,type GalleryAngle,type GalleryImage,type AdminGalleryImage} from '../shopGalleryPresentation.ts';
 import {technicalDraft,serializeTechnicalDraft,technicalTextLimits,type TechnicalForm} from '../shopTechnicalEditor.ts';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
 import {shopHistoryPage,shopHistoryRoute,confirmedCourierReceipt,receiptReadCurrent} from './ledgerShopHistoryPresentation20261209.ts';
@@ -148,6 +150,37 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
+function GalleryPhoto({productId,image,admin=false,onReady,sourcePath}:{productId:string;image:GalleryImage;admin?:boolean;onReady?:()=>void;sourcePath?:string}){
+  const [url,setUrl]=useState<string|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+  const token=getToken(),epoch=getSessionEpoch();
+  useEffect(()=>{
+    const controller=new AbortController();let alive=true,objectUrl:string|null=null;
+    const invalidate=()=>{alive=false;controller.abort();if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}setUrl(null);};
+    setUrl(null);setError('');
+    void authedImage(sourcePath??galleryImagePath(productId,image.id,admin),{signal:controller.signal,allowedMimeTypes:['image/png']}).then(value=>{
+      if(!alive||getToken()!==token||getSessionEpoch()!==epoch){URL.revokeObjectURL(value);return;}
+      objectUrl=value;setUrl(value);
+    }).catch(e=>{if(alive&&!controller.signal.aborted)setError(e instanceof Error?e.message:'Не удалось загрузить фото');});
+    window.addEventListener('traksos-auth-session-change',invalidate);
+    return ()=>{alive=false;controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);window.removeEventListener('traksos-auth-session-change',invalidate);};
+  },[productId,image.id,admin,token,epoch,retry,sourcePath]);
+  return url?<img src={url} alt={galleryAngles[image.angle]} onLoad={onReady} style={{width:'100%',maxHeight:340,objectFit:'contain',borderRadius:8}}/>
+    :<div className="stack"><Loading error={error||null}/>{error&&<button type="button" className="btn ghost small" onClick={()=>setRetry(x=>x+1)}>Повторить загрузку фото</button>}</div>;
+}
+function ProductGallery({productId}:{productId:string}){
+ const data=useShopPrivateLoad<{enabled:boolean;items:GalleryImage[]}>(()=>get('/api/shop/products/'+encodeURIComponent(productId)+'/gallery'),[productId]);
+ const [selected,setSelected]=useState<string|null>(null);
+ if(!data.data)return <div className="stack"><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Обновить галерею</button>}</div>;
+ if(!data.data.enabled||!data.data.items.length)return <span className="note">Дополнительных проверенных фотографий пока нет.</span>;
+ const item=data.data.items.find(x=>x.id===selected)??data.data.items[0];
+ return <div className="stack" style={{gap:8}}>
+   <GalleryPhoto key={item.id} productId={productId} image={item}/>
+   <span className="note">{galleryAngles[item.angle]} · {data.data.items.indexOf(item)+1} / {data.data.items.length}</span>
+   <div className="row" style={{flexWrap:'wrap'}}>{data.data.items.map((x,i)=><button type="button" key={x.id} className="chip" aria-pressed={x.id===item.id} onClick={()=>setSelected(x.id)}>{i+1}. {galleryAngles[x.angle]}</button>)}</div>
+   <span className="note">Сравните маркировку, подключение и комплектность. Фотография сама по себе не подтверждает применимость к VIN.</span>
+   <button className="btn ghost small" onClick={data.reload}>Обновить фотографии</button>
+ </div>;
+}
 const technicalConnections:Record<string,string>={connector:'Разъём',bare_wires:'Провода',screw_terminals:'Винтовые клеммы',other:'Другой'};
 const technicalSides:Record<string,string>={left:'Левая',right:'Правая',both:'Обе стороны',center:'Центр',not_applicable:'Не применяется'};
 const emptyTechnical=()=>({voltage:'',contactCount:'',connection:'',side:''});
@@ -205,6 +238,7 @@ export function Shop() {
   );
   const [cart, setCart] = useCart();
   const [cat, setCat] = useState('all');
+  const [galleryProduct,setGalleryProduct]=useState<string|null>(null);
   const [technical,setTechnical]=useState(emptyTechnical);
   const [expandedTechnical,setExpandedTechnical]=useState<string|null>(null);
   const technicalQuery=new URLSearchParams(Object.entries(technical).filter(([,v])=>v!=='')).toString();
@@ -353,6 +387,8 @@ export function Shop() {
                 <b>{p.name}</b>
                 {(p.brand || p.article) && <span className="note">{[p.brand, p.article].filter(Boolean).join(' · ')}</span>}
                 {p.spec && <span className="note">{p.spec}</span>}
+                <button type="button" className="btn ghost small" aria-expanded={galleryProduct===p.id} onClick={()=>setGalleryProduct(x=>x===p.id?null:p.id)}>Фотографии детали</button>
+                {galleryProduct===p.id&&<ProductGallery key={p.id} productId={p.id}/>}
                 <button className="btn ghost small" aria-expanded={expandedTechnical===p.id} onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики и комплектность</button>
                 {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
                 <span className="row" style={{ gap: 8 }}><b>{rub(p.price)}</b><span className={`pill ${p.inStock ? 'good' : ''}`}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span></span>
@@ -452,9 +488,93 @@ function CustomerCourierReceipt({orderId,reload}:{orderId:string;reload:()=>void
   </section>;
 }
 
+function BuyerPhotoList({items,reload}:{items:BuyerPhoto[];reload:()=>void}){
+ const {busy,run}=useAction();
+ const [error,setError]=useState('');
+ const lock=useRef(false);
+ async function withdraw(id:string){
+  if(lock.current||!getToken()||!confirm('Отозвать разрешение и удалить снимок из галереи?'))return;
+  lock.current=true;const epoch=getSessionEpoch();setError('');
+  try{
+   const r=await run(()=>post<{withdrawn:boolean}>('/api/shop/photo-submissions/'+encodeURIComponent(id)+'/withdraw'),null);
+   if(getSessionEpoch()!==epoch)return;
+   if(!r?.withdrawn)setError('Отзыв не подтверждён. Обновите список перед повтором.');
+   reload();
+  }finally{lock.current=false;}
+ }
+ return <div className="stack">{items.map(x=><div key={x.id} className="card stack" style={{padding:8}}>
+  <span>{galleryAngles[x.angle]} · {buyerPhotoState[x.state]}</span>
+  <span className="note">{fmtTime(x.createdAt)}</span>
+  {x.state==='accepted'&&<small className="note">Одобрение не означает, что снимок сейчас опубликован.</small>}
+  {x.state!=='withdrawn'&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>withdraw(x.id)}>Отозвать разрешение</button>}
+ </div>)}{error&&<div className="banner warn" role="alert">{error}</div>}</div>;
+}
+function BuyerPhotoUpload({orderId,productId}:{orderId:string;productId:string}){
+ const path=buyerPhotoUploadPath(orderId,productId);
+ const data=useShopPrivateLoad<{items:BuyerPhoto[];rewardEnabled:boolean}>(()=>get(path),[orderId,productId]);
+ const consent=useShopPrivateLoad<BuyerPhotoConsent>(()=>get('/api/shop/photo-submission-consent'),[]);
+ const {busy,run}=useAction();
+ const [angle,setAngle]=useState<GalleryAngle>('front'),[image,setImage]=useState(''),[preparing,setPreparing]=useState(false),[error,setError]=useState('');
+ const [own,setOwn]=useState(false),[publish,setPublish]=useState(false),[privacy,setPrivacy]=useState(false);
+ const mounted=useRef(false),lock=useRef(false);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ useEffect(()=>{setOwn(false);setPublish(false);setPrivacy(false);},[consent.data?.version,consent.data?.text,image]);
+ const current=(epoch:number)=>mounted.current&&getSessionEpoch()===epoch;
+ const allowed=!!data.data&&data.data.rewardEnabled===false&&buyerPhotoAllowed(consent.data,image,angle,[own,publish,privacy],data.data.items.length);
+ async function submit(){
+  if(!allowed||lock.current||!getToken())return;
+  lock.current=true;const epoch=getSessionEpoch();setError('');
+  try{
+   const result=await run(()=>post<{item:BuyerPhoto;rewardEnabled:boolean}>(path,{angle,imageDataUrl:image,consentVersion:consent.data!.version,ownPhoto:true,consentToPublish:true,noPersonalData:true}),null);
+   if(!current(epoch))return;
+   if(result?.item?.id&&result.item.state==='pending'){setImage('');setOwn(false);setPublish(false);setPrivacy(false);}
+   else setError('Отправка не подтверждена. Проверьте список перед повтором.');
+   data.reload();
+  }finally{lock.current=false;}
+ }
+ if(!data.data)return <div className="stack"><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Повторить проверку покупки</button>}</div>;
+ return <div className="card stack" style={{padding:10}}>
+  <b>Фото купленной детали · {data.data.items.length}/3</b>
+  <span className="note">Добровольно. Помогите другим покупателям сравнить деталь, разъём и маркировку. Вознаграждение пока не предусмотрено.</span>
+  <BuyerPhotoList items={data.data.items} reload={data.reload}/>
+  {data.data.items.length<3&&<>
+   {!consent.data?<><Loading error={consent.error}/>{consent.error&&<button className="btn ghost small" onClick={consent.reload}>Загрузить условия</button>}</>:<>
+    <Field label="Ракурс"><select className="field" disabled={busy||preparing} value={angle} onChange={e=>setAngle(e.target.value as GalleryAngle)}>{Object.entries(galleryAngles).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
+    <Field label="Выбрать фотографию"><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||preparing} onChange={async e=>{
+     const input=e.currentTarget,file=input.files?.[0];if(!file)return;
+     const epoch=getSessionEpoch();setImage('');setPreparing(true);setError('');setOwn(false);setPublish(false);setPrivacy(false);
+     try{const photo=await prepareGalleryImage(file);if(current(epoch))setImage(photo);}
+     catch(e){if(current(epoch))setError(e instanceof Error?e.message:'Не удалось обработать фото');}
+     finally{input.value='';if(current(epoch))setPreparing(false);}
+    }}/></Field>
+    {preparing&&<span className="note">Подготавливаем фото…</span>}
+    {image&&<img src={image} alt="Ваш снимок детали" style={{maxHeight:240,width:'100%',objectFit:'contain'}}/>}
+    <p className="note">{consent.data.text}</p>
+    <label className="agree"><input type="checkbox" checked={own} disabled={busy||!image} onChange={e=>setOwn(e.target.checked)}/><span>Это моя фотография купленной детали</span></label>
+    <label className="agree"><input type="checkbox" checked={privacy} disabled={busy||!image} onChange={e=>setPrivacy(e.target.checked)}/><span>На снимке нет персональных данных или чужих материалов</span></label>
+    <label className="agree"><input type="checkbox" checked={publish} disabled={busy||!image} onChange={e=>setPublish(e.target.checked)}/><span>Добровольно согласен на обработку и публикацию по условиям выше</span></label>
+    <button className="btn small" disabled={busy||preparing||!allowed} onClick={submit}>Отправить на проверку</button>
+   </>}
+  </>}
+  {error&&<div className="banner warn" role="alert">{error}</div>}
+ </div>;
+}
+function MyBuyerPhotos(){
+ const [open,setOpen]=useState(false),[cursors,setCursors]=useState<(string|null)[]>([null]);
+ const after=cursors[cursors.length-1];
+ const data=useShopPrivateLoad<{items:BuyerPhoto[];next:string|null}>(()=>open?get('/api/shop/photo-submissions/mine'+(after?'?after='+encodeURIComponent(after):'')):Promise.resolve({items:[],next:null}),[open,after]);
+ return <section className="card stack"><button type="button" className="btn ghost small" aria-expanded={open} onClick={()=>setOpen(x=>!x)}>Мои отправленные фотографии</button>
+ {open&&<><span className="note">Здесь можно отозвать разрешение даже после смены техники или автопарка.</span>
+ {!data.data?<><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Обновить</button>}</>:<>
+ {!data.data.items.length&&<span className="note">На этой странице снимков нет.</span>}
+ <BuyerPhotoList items={data.data.items} reload={data.reload}/>
+ <div className="row"><button className="btn ghost small" disabled={cursors.length===1} onClick={()=>setCursors(x=>x.slice(0,-1))}>Назад</button><button className="btn ghost small" disabled={!data.data.next} onClick={()=>{const next=data.data?.next;if(next)setCursors(x=>[...x,next]);}}>Дальше</button></div>
+ </>}</>}</section>;
+}
 function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () => void; canOrder: boolean }) {
   const [cart, setCart] = useCart();
   const [openAnalog, setOpenAnalog] = useState<string | null>(null);
+  const [photoLine,setPhotoLine]=useState<string|null>(null);
   const addItem = (id: string, qty = 1) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + qty) });
   return (
     <div className="stack">
@@ -472,6 +592,8 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
               <button className="btn ghost small" aria-expanded={openAnalog === i.productId} onClick={() => setOpenAnalog(openAnalog === i.productId ? null : i.productId)}>Найти аналоги</button>
             </div>}
             {openAnalog === i.productId && <HistoryAnalogs productId={i.productId} add={addItem} />}
+            {o.status==='done'&&i.article&&i.brand&&<button type="button" className="btn ghost small" aria-expanded={photoLine===o.id+':'+i.productId} onClick={()=>setPhotoLine(x=>x===o.id+':'+i.productId?null:o.id+':'+i.productId)}>Добавить фотографии товара</button>}
+            {o.status==='done'&&photoLine===o.id+':'+i.productId&&<BuyerPhotoUpload key={photoLine} orderId={o.id} productId={i.productId}/>}
           </div>)}
           {o.adminNote && <span>{o.adminNote}</span>}
           {o.delivery==='delivery' && o.canConfirmCourierReceipt &&
@@ -545,6 +667,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
   return <main>
     {vehicleId ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К моей технике</a> : <Back to="shop" label="Магазин" />}
     <h1 ref={titleRef} tabIndex={-1}>История покупок</h1>
+    <MyBuyerPhotos key={(me?.id??'guest')+':'+getSessionEpoch()}/>
     {vehicleId && <div className="note" role="status">Техника: {vehicleContext.error?'не удалось проверить данные':!vehicleContext.data?'проверяем…':label||'недоступна'}</div>}
     {!history.data ? <div className="stack">
       <Loading error={history.error} />
@@ -828,21 +951,64 @@ async function resizeImage(file: File): Promise<string> {
 
 export function AdminShop() {
   const {me}=useMe();
-  const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'settings'>('orders');
+  const [tab, setTab] = useState<'orders' | 'products' | 'catalog' | 'photos' | 'settings'>('orders');
   return (
     <div className="stack" key={(me?.id??'signed-out')+':'+(getToken()??'no-token')}>
       <ShopSwitch />
       <div className="scroll-x" role="tablist">
-        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
+        {([['orders', 'Заказы'], ['products', 'Товары'], ['catalog', 'Справочник'], ['photos','Фото покупателей'], ['settings', 'Получение и тексты']] as const).map(([k, n]) => <button key={k} className="chip" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}
       </div>
       {tab === 'orders' && <AdminShopOrders />}
       {tab === 'products' && <AdminProducts />}
       {tab === 'catalog' && <AdminShopCatalog />}
+      {tab === 'photos' && <BuyerPhotoModerationQueue />}
       {tab === 'settings' && <ShopSettings />}
     </div>
   );
 }
 
+function BuyerPhotoModerationQueue(){
+ const [cursors,setCursors]=useState<(string|null)[]>([null]);
+ const after=cursors[cursors.length-1],path='/api/admin/shop/photo-submissions';
+ const data=useShopPrivateLoad<{items:BuyerPhotoQueueItem[];next:string|null}>(()=>get(path+(after?'?after='+encodeURIComponent(after):'')),[after]);
+ const {busy,run}=useAction();
+ const [selected,setSelected]=useState<string|null>(null),[preview,setPreview]=useState(''),[reason,setReason]=useState(''),[identity,setIdentity]=useState(false),[rights,setRights]=useState(false),[privacy,setPrivacy]=useState(false),[error,setError]=useState('');
+ const active=data.data?.items.find(x=>x.id===selected),key=active?active.id+':'+active.revision:'';
+ const previewReady=!!key&&preview===key;
+ const lock=useRef(false),mounted=useRef(false);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ useEffect(()=>{setPreview('');setReason('');setIdentity(false);setRights(false);setPrivacy(false);},[key]);
+ async function decide(decision:'accepted'|'rejected'){
+  if(!active||lock.current||!getToken()||!buyerPhotoReviewAllowed(decision,reason,previewReady,[identity,rights,privacy]))return;
+  lock.current=true;const epoch=getSessionEpoch();setError('');
+  try{
+   const r=await run(()=>put<{item:BuyerPhoto}>(path+'/'+encodeURIComponent(active.id),{expectedRevision:active.revision,decision,identityConfirmed:identity,rightsConfirmed:rights,privacyConfirmed:privacy,reason:reason.trim()}),null);
+   if(!mounted.current||getSessionEpoch()!==epoch)return;
+   if(r?.item?.state===decision)setSelected(null);
+   else setError('Решение не подтверждено. Перечитайте очередь перед повтором.');
+   data.reload();
+  }finally{lock.current=false;}
+ }
+ return <section className="card stack">
+  <h2>Проверка фото покупателей</h2><p className="note">Сверьте маркировку, вариант, разъём и комплектацию, убедитесь в правах и отсутствии персональных данных. Одобрение публикует снимок в галерее. Выплат нет.</p>
+  {!data.data?<><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Обновить очередь</button>}</>:<>
+   {!data.data.items.length&&<div className="empty">На этой странице нет снимков на проверке.</div>}
+   {data.data.items.map(x=><button type="button" key={x.id} className="btn ghost small" aria-pressed={selected===x.id} onClick={()=>setSelected(x.id)}>{x.brand} {x.article} — {x.name} · {galleryAngles[x.angle]}</button>)}
+   {active&&<div className="card stack">
+    <b>{active.brand} {active.article} — {active.name}</b>
+    <GalleryPhoto key={key} productId={active.productId} image={active} admin sourcePath={path+'/'+encodeURIComponent(active.id)+'/image'} onReady={()=>setPreview(key)}/>
+    <label className="agree"><input type="checkbox" disabled={busy||!previewReady} checked={identity} onChange={e=>setIdentity(e.target.checked)}/><span>Точный артикул и вариант подтверждены</span></label>
+    <label className="agree"><input type="checkbox" disabled={busy||!previewReady} checked={rights} onChange={e=>setRights(e.target.checked)}/><span>Проверены права на публикацию</span></label>
+    <label className="agree"><input type="checkbox" disabled={busy||!previewReady} checked={privacy} onChange={e=>setPrivacy(e.target.checked)}/><span>В кадре нет персональных данных</span></label>
+    <Field label="Обоснование решения"><textarea className="field" maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></Field>
+    <div className="row"><button className="btn small" disabled={busy||!buyerPhotoReviewAllowed('accepted',reason,previewReady,[identity,rights,privacy])} onClick={()=>decide('accepted')}>Одобрить и опубликовать</button>
+    <button className="btn ghost small" disabled={busy||!buyerPhotoReviewAllowed('rejected',reason,previewReady,[identity,rights,privacy])} onClick={()=>decide('rejected')}>Отклонить</button></div>
+   </div>}
+   <div className="row"><button className="btn ghost small" disabled={busy||cursors.length===1} onClick={()=>{setSelected(null);setCursors(x=>x.slice(0,-1));}}>Назад</button><button className="btn ghost small" disabled={busy||!data.data.next} onClick={()=>{const next=data.data?.next;if(next){setSelected(null);setCursors(x=>[...x,next]);}}}>Дальше</button><button className="btn ghost small" disabled={busy} onClick={()=>{setSelected(null);data.reload();}}>Обновить</button></div>
+  </>}
+  {error&&<div className="banner warn" role="alert">{error}</div>}
+ </section>;
+}
 function ShopSwitch() {
   const s = useShopPrivateLoad<any>(() => get('/api/admin/settings'), []);
   const { busy, run } = useAction();
@@ -981,6 +1147,7 @@ function ProductForm({ p, products, categories, onDone }: { p: any; products: an
         <button className="btn" disabled={busy || photoBusy || f.name.trim().length < 2 || f.price == null} onClick={save}>Сохранить</button>
         <button className="btn ghost" onClick={onDone}>Назад</button>
       </div>
+      {p.id && <AdminProductGallery key={p.id} productId={p.id} identityDirty={['category','name','brand','article','isKit','spec','description'].some(k=>(f[k]??'')!==(p[k]??''))}/>}
       {p.id && <AdminTechnicalSpecs key={p.id} productId={p.id} identityDirty={['category','name','brand','article','isKit','spec','description'].some(k=>(f[k]??'')!==(p[k]??''))}/>}
       {p.id && <SupplierMapping productId={p.id} />}
       {p.id && <div className="stack" style={{ gap: 8 }}>
@@ -1003,6 +1170,98 @@ function ProductForm({ p, products, categories, onDone }: { p: any; products: an
       {p.id && <button className="btn ghost small" disabled={busy} onClick={async () => { if (await run(() => del(`/api/admin/shop/products/${p.id}`), 'Товар скрыт')) onDone(); }}>Скрыть из магазина</button>}
     </div>
   );
+}
+
+function AdminProductGallery({productId,identityDirty}:{productId:string;identityDirty:boolean}){
+ const path='/api/admin/shop/products/'+encodeURIComponent(productId)+'/gallery';
+ const [opened,setOpened]=useState(false);
+ const data=useShopPrivateLoad<{items:AdminGalleryImage[]}>(()=>opened?get(path):Promise.resolve({items:[]}),[productId,opened]);
+ const {busy,run}=useAction();
+ const [angle,setAngle]=useState<GalleryAngle>('front'),[source,setSource]=useState(''),[rights,setRights]=useState(''),[rightsConfirmed,setRightsConfirmed]=useState(false);
+ const [image,setImage]=useState(''),[preparing,setPreparing]=useState(false),[error,setError]=useState('');
+ const [selected,setSelected]=useState<string|null>(null),[identityReview,setIdentityReview]=useState(false),[rightsReview,setRightsReview]=useState(false),[deleteReason,setDeleteReason]=useState('');
+ const mounted=useRef(false),lock=useRef(false);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ const active=data.data?.items.find(x=>x.id===selected);
+ const [previewed,setPreviewed]=useState('');
+ const activeKey=active?active.id+':'+active.revision:'';
+ const previewReady=!!activeKey&&previewed===activeKey;
+ useEffect(()=>{setIdentityReview(false);setRightsReview(false);setDeleteReason('');setPreviewed('');},[activeKey]);
+ const current=(token:string|null,epoch:number)=>mounted.current&&getToken()===token&&getSessionEpoch()===epoch;
+ async function upload(){
+  if(lock.current||identityDirty||!data.data||data.data.items.length>=12||!galleryUploadAllowed(image,angle,source,rights,rightsConfirmed)||!getToken())return;
+  lock.current=true;const token=getToken(),epoch=getSessionEpoch();setError('');
+  try{
+   const result=await run(()=>post<{item:AdminGalleryImage}>(path,{angle,imageDataUrl:image,sourceNote:source.trim(),rightsNote:rights.trim(),rightsConfirmed:true}),null);
+   if(!current(token,epoch))return;
+   if(result?.item?.id){setImage('');setSource('');setRights('');setRightsConfirmed(false);setSelected(result.item.id);}
+   else setError('Загрузка не подтверждена. Проверьте список: повтор одинакового изображения будет отклонён.');
+   data.reload();
+  }finally{lock.current=false;}
+ }
+ async function review(state:'published'|'withdrawn'){
+  if(!active||lock.current||!data.data||identityDirty||!getToken()||(state==='published'&&(!previewReady||!identityReview||!rightsReview)))return;
+  lock.current=true;const token=getToken(),epoch=getSessionEpoch();setError('');
+  try{
+   const result=await run(()=>put<{item:AdminGalleryImage}>(path+'/'+encodeURIComponent(active.id),{expectedRevision:active.revision,state,identityConfirmed:identityReview,rightsConfirmed:rightsReview}),null);
+   if(!current(token,epoch))return;
+   if(!result?.item?.revision)setError('Изменение не подтверждено. Перечитайте список перед повторной проверкой.');
+   setIdentityReview(false);setRightsReview(false);data.reload();
+  }finally{lock.current=false;}
+ }
+ async function remove(){
+  if(!active||lock.current||!data.data||!getToken()||deleteReason.trim().length<3||!confirm('Удалить изображение без возможности восстановления?'))return;
+  lock.current=true;const token=getToken(),epoch=getSessionEpoch();setError('');
+  try{
+   const result=await run(()=>post<{deleted:boolean}>(path+'/'+encodeURIComponent(active.id)+'/remove',{expectedRevision:active.revision,reason:deleteReason.trim()}),null);
+   if(!current(token,epoch))return;
+   if(result?.deleted){setSelected(null);setDeleteReason('');}
+   else setError('Удаление не подтверждено. Перечитайте список.');
+   data.reload();
+  }finally{lock.current=false;}
+ }
+ return <div className="card stack" style={{gap:8}}>
+  <button type="button" className="btn ghost small" aria-expanded={opened} onClick={()=>setOpened(x=>!x)}>Фотогалерея товара {opened?'▴':'▾'}</button>
+  {opened&&<>
+   <span className="note">До 12 фото. Сначала загрузка на проверку, затем отдельная публикация после сверки артикула, варианта и прав. Не загружайте чужие изображения без разрешения; исключите персональные данные в кадре.</span>
+   {identityDirty&&<div className="banner warn">Сначала сохраните основные изменения товара и откройте его заново.</div>}
+   {!data.data?<><Loading error={data.error}/>{data.error&&<button className="btn ghost small" onClick={data.reload}>Обновить список</button>}</>:<>
+    <b>Фотографии · {data.data.items.length}/12</b>
+    <div className="row" style={{flexWrap:'wrap'}}>{data.data.items.map(x=><button type="button" key={x.id} className="chip" aria-pressed={selected===x.id} onClick={()=>{setSelected(x.id);setIdentityReview(false);setRightsReview(false);setDeleteReason('');if(x.id!==selected)setPreviewed('');}}>{galleryAngles[x.angle]} · {galleryState[x.state]}</button>)}</div>
+    {active&&<div className="card stack">
+     <GalleryPhoto key={activeKey} productId={productId} image={active} admin onReady={()=>setPreviewed(activeKey)}/>
+     <b>{galleryAngles[active.angle]} · {galleryState[active.state]}</b>
+     <span className="note">Источник: {active.sourceNote}</span><span className="note">Права: {active.rightsNote}</span>
+     {active.state!=='published'&&<>
+      <label className="agree"><input type="checkbox" checked={identityReview} disabled={busy||identityDirty||!previewReady} onChange={e=>setIdentityReview(e.target.checked)}/><span>Сверил фото с точным артикулом и вариантом товара; персональных данных в кадре нет</span></label>
+      <label className="agree"><input type="checkbox" checked={rightsReview} disabled={busy||identityDirty||!previewReady} onChange={e=>setRightsReview(e.target.checked)}/><span>Проверил разрешение на публикацию</span></label>
+      <button className="btn small" disabled={busy||identityDirty||!previewReady||!identityReview||!rightsReview} onClick={()=>review('published')}>Опубликовать фото</button>
+     </>}
+     {active.state!=='withdrawn'&&<button className="btn ghost small" disabled={busy||identityDirty} onClick={()=>review('withdrawn')}>Снять с публикации</button>}
+     <Field label="Причина удаления"><input className="field" maxLength={500} value={deleteReason} onChange={e=>setDeleteReason(e.target.value)}/></Field>
+     <button className="btn ghost small" disabled={busy||deleteReason.trim().length<3} onClick={remove}>Удалить фото</button>
+    </div>}
+    <fieldset disabled={busy||preparing||identityDirty||data.data.items.length>=12} style={{border:0,padding:0,margin:0,minWidth:0}}>
+     <Field label="Ракурс"><select className="field" value={angle} onChange={e=>setAngle(e.target.value as GalleryAngle)}>{Object.entries(galleryAngles).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>
+     <Field label="Фото с телефона (JPEG, PNG, WEBP)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{
+      const input=e.currentTarget,file=input.files?.[0];if(!file)return;
+      const token=getToken(),epoch=getSessionEpoch();setPreparing(true);setError('');setImage('');setRightsConfirmed(false);
+      try{const result=await prepareGalleryImage(file);if(current(token,epoch))setImage(result);}
+      catch(e){if(current(token,epoch))setError(e instanceof Error?e.message:'Не удалось обработать фото');}
+      finally{input.value='';if(current(token,epoch))setPreparing(false);}
+     }}/></Field>
+     {preparing&&<span className="note">Обработка изображения…</span>}
+     {image&&<img src={image} alt="Предпросмотр нового фото" style={{width:'100%',maxHeight:240,objectFit:'contain'}}/>}
+     <Field label="Источник фотографии"><input className="field" maxLength={500} value={source} onChange={e=>setSource(e.target.value)}/></Field>
+     <Field label="Основание использования"><textarea className="field" maxLength={500} value={rights} onChange={e=>setRights(e.target.value)}/></Field>
+     <label className="agree"><input type="checkbox" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/><span>Подтверждаю право хранить и проверять это изображение</span></label>
+    </fieldset>
+    <button className="btn small" disabled={busy||preparing||identityDirty||data.data.items.length>=12||!galleryUploadAllowed(image,angle,source,rights,rightsConfirmed)} onClick={upload}>Загрузить на проверку</button>
+    <button className="btn ghost small" disabled={busy} onClick={data.reload}>Обновить список</button>
+   </>}
+   {error&&<div className="banner warn" role="alert">{error}</div>}
+  </>}
+ </div>;
 }
 
 type TechnicalRecord={revision:string;attributes:Record<string,unknown>|null;sourceNote:string|null;updatedAt:string};
