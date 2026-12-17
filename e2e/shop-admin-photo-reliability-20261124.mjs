@@ -18,6 +18,7 @@ const entry=[
 const mockApi=[
   "export const API_URL='';",
   "export const getToken=()=>window.__ciToken;",
+  "export const getSessionEpoch=()=>window.__ciSessionEpoch;",
   "export const get=path=>window.__ciGet(path);",
   "export const post=()=>{throw Error('Unexpected POST')};",
   "export const put=()=>{throw Error('Unexpected PUT')};",
@@ -83,7 +84,7 @@ try{
   }));
   await page.goto(BASE+'/__ci_shop_photo_host');
   await page.evaluate(()=>{
-    window.__ciToken='admin-token-CI';
+    window.__ciToken='admin-token-CI';window.__ciSessionEpoch=0;
     window.__ciRevoked=[];
     const orig=URL.revokeObjectURL.bind(URL);
     URL.revokeObjectURL=url=>{window.__ciRevoked.push(url);orig(url)};

@@ -46,13 +46,23 @@ class MiniReconnectPolicyTest {
         assertEquals(2,MiniReconnectPolicy.attemptAfterLinkLoss(2,100L,99L))
         assertEquals(3,MiniReconnectPolicy.attemptAfterLinkLoss(99,null,0L))
     }
+    @Test fun retainedServiceWaitsForBluetoothButStopsOnPairingOrPermissionLoss(){
+        val due=2000L
+        assertEquals(MiniServiceRetryDecision.WAIT,MiniReconnectPolicy.serviceRetry(1999L,due,MiniBluetoothHealth.READY))
+        assertEquals(MiniServiceRetryDecision.RETRY,MiniReconnectPolicy.serviceRetry(due,due,MiniBluetoothHealth.READY))
+        assertEquals(MiniServiceRetryDecision.WAIT,MiniReconnectPolicy.serviceRetry(3000L,due,MiniBluetoothHealth.OFF))
+        assertEquals(MiniServiceRetryDecision.RETRY,MiniReconnectPolicy.serviceRetry(4000L,due,MiniBluetoothHealth.READY))
+        assertEquals(MiniServiceRetryDecision.STOP,MiniReconnectPolicy.serviceRetry(due+60000,due,MiniBluetoothHealth.OFF))
+        assertEquals(MiniServiceRetryDecision.STOP,MiniReconnectPolicy.serviceRetry(3000L,due,MiniBluetoothHealth.PAIRING_LOST))
+        assertEquals(MiniServiceRetryDecision.STOP,MiniReconnectPolicy.serviceRetry(3000L,due,MiniBluetoothHealth.PERMISSION_REQUIRED))
+    }
     @Test fun demoLossHasBoundedRecovery(){
         assertEquals(MiniSampleQuality.AVAILABLE,MiniParameterContinuity.demoQuality(0,null))
         assertEquals(MiniSampleQuality.LINK_LOST,MiniParameterContinuity.demoQuality(1000,1000))
         assertEquals(MiniSampleQuality.RECONNECTING,MiniParameterContinuity.demoQuality(3000,1000))
         assertEquals(MiniSampleQuality.AVAILABLE,MiniParameterContinuity.demoQuality(6000,1000))
     }
-    @Test fun visualZeroNeverBecomesRecordedSensorZero(){
+    @Test fun missingSamplesBreakPlotButRealZeroRemains(){
         val channel=MiniParameterCatalog.graphs(TruckSystem.ENGINE).first().channels.first()
         val r=MiniParameterRecorder(MiniParameterOrigin.DEMO,TruckSystem.ENGINE,listOf(channel),10)
         assertTrue(r.accept(0,10000,mapOf(channel.id to 850.0)))
@@ -63,7 +73,13 @@ class MiniReconnectPolicyTest {
         val report=r.finish(5000)
         assertEquals(5,report.samples.size)
         assertNull(report.samples[1].values[channel.id])
-        assertEquals(0.0,MiniParameterContinuity.plotValue(report.samples[1],channel.id)!!,0.0)
+        assertNull(MiniParameterContinuity.plotValue(report.samples[1],channel.id))
+        assertNull(MiniParameterContinuity.plotValue(report.samples[2],channel.id))
+        assertFalse(MiniParameterContinuity.connects(report.samples[0],report.samples[1],channel.id))
+        assertFalse(MiniParameterContinuity.connects(report.samples[2],report.samples[3],channel.id))
+        assertTrue(MiniParameterContinuity.connects(report.samples[3],report.samples[4],channel.id))
+        assertEquals(0.0,MiniParameterContinuity.plotValue(report.samples[3],channel.id)!!,0.0)
+        assertFalse(MiniParameterContinuity.connects(report.samples[3],report.samples[4].copy(elapsedMs=6000L),channel.id))
         assertEquals(0.0,report.samples[3].values[channel.id]!!,0.0)
         assertEquals(900.0,report.samples[4].values[channel.id]!!,0.0)
         val csv=MiniParameterCsv.encode(report)

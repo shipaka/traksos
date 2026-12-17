@@ -42,11 +42,12 @@ internal class MiniSupportJournal(private val context:Context) {
             entry("autocom.txt"){wire.exportTo(zip)}
             text("autocom-statistics.csv",wire.statistics().csv())
             text("android-process-exits.csv",MiniProcessExitReport.collect(context))
-            text("imported-reports.txt",MiniReportStore(context).read().joinToString("\n\n"){r->
+            val reports=MiniReportStore(context).read()
+            text("imported-reports.txt",reports.getOrNull()?.joinToString("\n\n"){r->
                 listOf("utcMs="+r.createdAt,"vehicle="+r.vehicle.name,"route="+r.route.name,
                     "format="+r.format.name,"origin="+r.origin.name,"outcome="+r.outcome.name,
                     "truncated="+r.truncated).joinToString(" ")+"\n"+r.details.joinToString("\n")
-            })
+            } ?: "READ_FAILED")
             text("unknown-responses.txt",MiniGapStore(context).read().joinToString("\n"){it.toString()})
             val display=MiniDisplayGapStore(context).read()
             text("display-gaps.txt",display?.joinToString("\n"){it.toString()} ?: "READ_FAILED")
