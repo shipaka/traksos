@@ -1,6 +1,7 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
 import type { Db } from '../db/index.ts';
+import {technicalFilterPredicate,type ShopTechnicalFilter} from '../domain/shopTechnicalSpecs.ts';
 import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -111,6 +112,8 @@ export class ShopService {
     // audit or metadata write must never leave half-saved stock/pricing.
     return this.db.tx(async(q)=>{
     let row: any;
+    const previous=id?await q.one<any>(`select ${this.cols} from shop_products where id=$1 for update`,[id]):null;
+    if(id&&!previous)throw notFound('Товар не найден');
     if (!id) {
       if (!p.name?.trim() || p.price == null) throw bad('need_name', 'Укажите название и цену');
       row = await q.one(
@@ -143,6 +146,11 @@ export class ShopService {
            search_terms=case when $6::boolean then $7 else search_terms end, updated_at=now() where id=$1`,
         [row.id, has('brand'), p.brand?.trim() || null, has('article'), p.article?.trim() || null, has('searchTerms'), p.searchTerms?.trim() || null]);
       row = await q.one(`select ${this.cols} from shop_products where id=$1`, [row.id]);
+    }
+    // A changed identity or fitment-relevant description invalidates the
+    // old technical review, not just its visibility. Price/stock edits do not.
+    if(previous&&['category','is_kit','brand','article','name','spec','description'].some(k=>previous[k]!==row[k])){
+      await q.query('update shop_product_analogs set verified=false where (product_id=$1 or analog_id=$1) and verified=true',[row.id]);
     }
     await q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)', [actor.id, id ? 'shop.product_update' : 'shop.product_create', row.id, { name: row.name, price: row.price, stock: row.stock }]);
     return view(row);
@@ -228,9 +236,9 @@ export class ShopService {
   }
 
   /** Paginated live stock/price results. Never download the entire shop for a search. */
-  async search(q = '', category = '', page = 0, limit = 24) {
+  async search(q = '', category = '', page = 0, limit = 24, technical:ShopTechnicalFilter={}) {
     const setting = await this.settings.get('shop');
-    if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24 };
+    if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24, technicalFilterVersion:1 };
     const safePage = Number.isFinite(page) ? Math.max(0, Math.min(1000, Math.floor(page))) : 0;
     const take = Number.isFinite(limit) ? Math.max(1, Math.min(48, Math.floor(limit))) : 24;
     const params: unknown[] = [];
@@ -251,11 +259,13 @@ export class ShopService {
         or position(lower(${p}) in lower(coalesce(search_terms,'')))>0
         or position(lower(${p}) in lower(coalesce(spec,'')))>0)`);
     }
+    const technicalPredicate=technicalFilterPredicate(technical,params);
+    if(technicalPredicate)filters.push(technicalPredicate);
     const where = filters.join(' and ');
     const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
     const rows = await this.db.query(`select ${this.cols} from shop_products where ${where}
       order by sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
-    return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take };
+    return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take, technicalFilterVersion:1 };
   }
 
   /** A small selection lookup keeps checkout lightweight and refreshes live prices. */
@@ -331,26 +341,35 @@ export class ShopService {
     const rows = await this.db.query<any>(
       `select p.*, a.source from shop_product_analogs a
        join shop_products p on p.id=case when a.product_id=$1 then a.analog_id else a.product_id end
+       join shop_products original on original.id=$1
        where (a.product_id=$1 or a.analog_id=$1) and a.verified=true and p.active=true
+         and p.category=original.category and p.is_kit=original.is_kit
        order by p.price, p.name limit 30`, [id]);
     return { enabled: true, items: rows.map((p: any) => ({ ...view(p), analogSource: p.source ?? null })),
       compatibilityConfirmed: false };
   }
 
   async linkAnalog(actor: AuthUser, productId: string, analogId: string, source: string, verified = false) {
-    if (productId === analogId) throw bad('same_part', 'Одна и та же деталь не является аналогом самой себя');
-    const parts = await this.db.query<{ id: string }>(
-      'select id from shop_products where id=any($1::uuid[])', [[productId, analogId]]);
-    if (parts.length !== 2) throw notFound('Одна из деталей не найдена');
-    const [first, second] = [productId, analogId].sort();
-    await this.db.query(
-      `insert into shop_product_analogs(product_id, analog_id, source, verified)
-       values ($1,$2,$3,$4)
-       on conflict (product_id, analog_id) do update set source=excluded.source, verified=excluded.verified`,
-      [first, second, source.trim(), verified]);
-    await this.db.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)',
-      [actor.id, 'shop.analog_link', first, { second, source, verified }]);
-    return { ok: true };
+    const [first, second] = [productId.toLowerCase(), analogId.toLowerCase()].sort();
+    if (first === second) throw bad('same_part', 'Одна и та же деталь не является аналогом самой себя');
+    const note=source.trim();
+    if(note.length<3)throw bad('missing_provenance','Укажите источник проверки аналога');
+    return this.db.tx(async q=>{
+      // Lock in deterministic order, serialize with product category edits.
+      const parts=await q.query<{id:string;category:string;is_kit:boolean}>(
+        'select id,category,is_kit from shop_products where id=any($1::uuid[]) order by id for update',[[first,second]]);
+      if(parts.length!==2)throw notFound('Одна из деталей не найдена');
+      if(verified&&(parts[0].category!==parts[1].category||parts[0].is_kit!==parts[1].is_kit))
+        throw bad('analog_type_mismatch','Нельзя подтвердить аналог между разными категориями или набором и отдельной деталью');
+      await q.query(
+        `insert into shop_product_analogs(product_id, analog_id, source, verified)
+         values ($1,$2,$3,$4)
+         on conflict (product_id, analog_id) do update set source=excluded.source, verified=excluded.verified`,
+        [first, second, note, verified]);
+      await q.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)',
+        [actor.id, 'shop.analog_link', first, { second, source:note, verified }]);
+      return {ok:true};
+    });
   }
 
   /** Vehicle binding is optional, but always checked against the buyer's fleet. */
