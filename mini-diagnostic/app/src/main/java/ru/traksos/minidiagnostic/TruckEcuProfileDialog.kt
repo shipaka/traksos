@@ -61,6 +61,15 @@ fun TruckEcuProfileDialog(maker: String, family: String, initialSystem: TruckSys
                     Text(ref.source,style=MaterialTheme.typography.bodySmall)
                 }
             }
+            val historic = TruckHistoricalScannerScope.find(maker,family,year.toIntOrNull(),system)
+            if(historic.isNotEmpty()){
+                Text("Исторический справочник Autocom · модельный год ${historic.first().modelYear}")
+                historic.forEach { ref ->
+                    Text(ref.displayLabel()+" · "+ref.connector,style=MaterialTheme.typography.bodySmall)
+                    Text(ref.sourceUrl(),style=MaterialTheme.typography.bodySmall)
+                }
+                Text("Год выпуска не подтверждает модельный год. MID/обозначение системы — справка, не определение установленного ЭБУ, протокола или линии.",style=MaterialTheme.typography.bodySmall)
+            }
             MazCandidateLookupContent(maker,family,system)
             ProfileField("Артикул ЭБУ",part,{part=it})
             if(part.isNotBlank()) {
@@ -127,3 +136,4 @@ private fun ProfileField(label: String, value: String, onChange: (String)->Unit)
     OutlinedTextField(value,{if(it.length<=96) onChange(it)},label={Text(label)},
         singleLine=true,modifier=Modifier.fillMaxWidth())
 }
+
