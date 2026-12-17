@@ -1,6 +1,6 @@
 // Магазин: витрина, корзина, заказ; админ — выключатель, товары, заказы.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, authedImage, api, onEvent } from '../api.ts';
+import { get, post, put, del, rub, fmtTime, API_URL, getToken, getSessionEpoch, authedImage, onEvent } from '../api.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { resolveTruckShopJargon, shopSearchContainsVin } from '../../../server/src/domain/shopSearchTerms.ts';
 import type { PartVehicleContext } from './trakbotParts.tsx';
@@ -845,7 +845,7 @@ export function ShopCart() {
     const current=()=>mounted.current&&latestOwner.current===actor&&getToken()===token&&getSessionEpoch()===epoch;
     submitLock.current=true;
     try{
-      const response=await run(()=>api('GET','/api/shop/checkout-receipt',undefined,{idempotencyKey:key}),null);
+      const response=await run(()=>get('/api/shop/checkout-receipt',{idempotencyKey:key}),null);
       if(!current())return;
       const verified=matchingReceipt(response,key);
       setReceipt(verified);
@@ -874,7 +874,7 @@ export function ShopCart() {
     try{
       setRecoveryError('');
       // Recheck the capability before a keyed POST, including after reload.
-      const capability=await api<any>('GET','/api/shop?light=1');
+      const capability=await get<any>('/api/shop?light=1');
       if(!current())return;
       if(capability?.checkoutIdempotencyVersion!==1||!capability.enabled){
         setRecoveryError('Безопасное оформление пока недоступно. Заказ не отправлен.');return;
@@ -891,7 +891,7 @@ export function ShopCart() {
       }
       setPending(saved);
       const key=saved.key;
-      const created=await run(()=>api('POST','/api/shop/orders',payload,{idempotencyKey:key}),null);
+      const created=await run(()=>post('/api/shop/orders',payload,{idempotencyKey:key}),null);
       if(!current())return;
       if(confirmsShopCheckout(created,payload)){
         // Keep cart if another tab changed it during the request.
