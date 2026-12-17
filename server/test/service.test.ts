@@ -50,9 +50,41 @@ test('карточка сервиса: виден клиентам только 
   ok(await t.api('PUT', '/api/base', { closedDays: [] }, base.token));
 });
 
+test('public center detail exposes bounded closed dates without relaxing booking validation',async()=>{
+  const day=(offset:number)=>new Date(t.clock.now().getTime()+3*3600_000+offset*86400_000).toISOString().slice(0,10);
+  const tomorrow=day(1);
+  ok(await t.api('PUT','/api/base',{closedDays:[day(-1),tomorrow,tomorrow,day(30),day(31)]},base.token));
+  try{
+    const c=ok(await t.api('GET','/api/services/'+centerId,undefined,client.token));
+    assert.deepEqual(c.bookingClosedDays,[tomorrow,day(30)]);
+    assert.equal(c.closedToday,false);
+    assert.equal(c.closed_days,undefined);
+    const list=ok(await t.api('GET','/api/services',undefined,client.token));
+    assert.equal(list.find((s:any)=>s.id===centerId)?.bookingClosedDays,undefined);
+    for(const date of [tomorrow,day(31)]){
+      const res=await t.api('POST','/api/services/'+centerId+'/book',{vehicleId,need:'electric',day:date,arrival:'self'},client.token);
+      assert.equal(res.status,400);
+      assert.equal(res.body.error,'closed');
+    }
+  }finally{ok(await t.api('PUT','/api/base',{closedDays:[]},base.token));}
+});
+
+test('запись в СТО не сохраняет невозможное или неоднозначное время', async () => {
+  const path='/api/services/'+centerId+'/book';
+  const baseForm={vehicleId,need:'electric',day:today(),arrival:'self'};
+  const before=ok(await t.api('GET','/api/bookings',undefined,client.token)).length;
+  for(const time of ['25:61','24:00','12:60','7:05','14.00','утром']){
+    const result=await t.api('POST',path,{...baseForm,time},client.token);
+    assert.equal(result.status,400,time);
+    assert.equal(result.body.error,'bad_time',time);
+  }
+  assert.equal(ok(await t.api('GET','/api/bookings',undefined,client.token)).length,before);
+});
+
 test('запись → уточнить → готовы принять → ремонт → готова → счёт → сверка и отзыв → история машины', async () => {
-  const b = ok(await t.api('POST', `/api/services/${centerId}/book`, { vehicleId, need: 'electric', day: today(), time: '14:00', arrival: 'self', comment: 'Не горит свет прицепа' }, client.token));
+  const b = ok(await t.api('POST', `/api/services/${centerId}/book`, { vehicleId, need: 'electric', day: today(), time: ' 14:00 ', arrival: 'self', comment: 'Не горит свет прицепа' }, client.token));
   assert.equal(b.status, 'new');
+  assert.equal(b.whenTime,'14:00');
   assert.equal(b.vehicle.plate, 'А482КМ178');
   const cab = ok(await t.api('GET', '/api/base', undefined, base.token));
   assert.equal(cab.groups.requests.length, 1);
