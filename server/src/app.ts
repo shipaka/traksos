@@ -855,10 +855,13 @@ export function createApp(d: Deps) {
     const p=parse(z.object({status:z.enum(['open','closed']).default('open'),
       page:z.coerce.number().int().min(1).max(1000000).default(1),
       q:z.string().regex(/^\d{0,10}$/).default(''),
-      overdue:z.enum(['0','1']).default('0')}),
+      overdue:z.enum(['0','1']).default('0'),
+      assignment:z.enum(['all','mine','unassigned']).default('all'),
+      assigneeName:z.string().trim().max(120).default('')}),
       {status:c.query.get('status')??undefined,page:c.query.get('page')??undefined,
-       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined});
-    return support.page(c.user,true,p.status,p.page,p.q,p.overdue==='1');
+       q:c.query.get('q')??undefined,overdue:c.query.get('overdue')??undefined,
+       assignment:c.query.get('assignment')??undefined,assigneeName:c.query.get('assigneeName')??undefined});
+    return support.page(c.user,true,p.status,p.page,p.q,p.overdue==='1',p.assignment,p.assigneeName);
   });
   r.get('/api/me/referral', true, (c: AuthedCtx) => {
     const invitedPage = parse(z.coerce.number().int().min(0).max(100000), c.query.get('invitedPage') ?? '0');
@@ -1628,14 +1631,25 @@ export function createApp(d: Deps) {
     return centers.list(c.user, { lat: num(q.get('lat')), lng: num(q.get('lng')), need: q.get('need') ?? undefined, brand: q.get('brand') ?? undefined });
   });
   r.get('/api/services/:id', true, (c: AuthedCtx) => centers.center(c.user, c.params.id));
+  r.get('/api/services/:id/book-receipt', true, (c: AuthedCtx) => {
+    const key=parse(z.string().uuid(),c.headers['idempotency-key']);
+    return centers.bookingReceipt(c.user,c.params.id,key);
+  });
+  const stoBookingInput=z.object({
+    vehicleId:z.string().uuid().nullable().optional(),garageTrailerId:z.string().uuid().nullable().optional(),
+    need:z.string().max(20),day:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    time:z.string().max(20).nullable().optional(),arrival:z.enum(['self','tow']).default('self'),
+    comment:z.string().max(500).nullable().optional(),fromOrderId:z.string().uuid().nullable().optional(),
+    caseOrderId:z.string().uuid().nullable().optional(),recommendationId:z.string().uuid().nullable().optional(),
+  });
   r.post('/api/services/:id/book', true, (c: AuthedCtx) => {
-    if (!c.user.roles.some((r) => ['client','driver'].includes(r))) throw forbidden('Для записи в СТО нужен клиентский аккаунт');
-    return centers.book(c.user, c.params.id, parse(z.object({
-    vehicleId: z.string().uuid().nullable().optional(), garageTrailerId:z.string().uuid().nullable().optional(), need: z.string().max(20), day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    time: z.string().max(20).nullable().optional(), arrival: z.enum(['self', 'tow']).default('self'), comment: z.string().max(500).nullable().optional(),
-    fromOrderId: z.string().uuid().nullable().optional(), caseOrderId: z.string().uuid().nullable().optional(),
-     recommendationId: z.string().uuid().nullable().optional(),
-  }), c.body));
+    if(c.headers['idempotency-key']!==undefined)
+      throw bad('booking_attempt_route','Для защищённой отправки обновите форму записи');
+    return centers.book(c.user,c.params.id,parse(stoBookingInput,c.body));
+  });
+  r.post('/api/services/:id/book-attempt', true, (c: AuthedCtx) => {
+    const key=parse(z.string().uuid(),c.headers['idempotency-key']);
+    return centers.book(c.user,c.params.id,parse(stoBookingInput,c.body),key);
   });
   r.get('/api/bookings', true, (c: AuthedCtx) => centers.myBookings(c.user));
   r.get('/api/bookings/:id', true, async (c: AuthedCtx) => {

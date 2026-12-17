@@ -9,7 +9,7 @@ const id=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const statuses:Record<string,string>={scheduled:'Запланирован',accepted:'Выезд назначен',en_route:'Мастер в пути',arrived:'Мастер на месте',working:'В работе',awaiting_confirmation:'Ждёт подтверждения',completed:'Завершён',cancelled:'Отменён'};
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 type Booking={orderId:string;status:string;startsAt:string;endsAt:string};
-type Draft={draftId:string;expiresAt:string};
+type Draft={draftId:string;expiresAt:string;version:number;priceId:string};
 const invalid=()=>new Error('Сервер не подтвердил результат. Проверьте статус записи.');
 function validateRead(raw:any,reservationId:string):Booking|null{
   if(raw?.kind!=='sandbox_planned_booking_readback'||raw.reservationId!==reservationId)throw invalid();
@@ -75,12 +75,14 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
   proposal?:{version:number;priceId:string};initialBooking?:Booking;canCancel:boolean;disabled:boolean}){
   const path=root+'/'+encodeURIComponent(reservationId);
   const [draft,setDraft]=useState<Draft|null>(null),[booking,setBooking]=useState<Booking|null>(initialBooking??null);
-  const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[error,setError]=useState('');
+  const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState<'confirm'|'cancel'|null>(null),[error,setError]=useState('');
+  const [offerRetry,setOfferRetry]=useState(false);
+  const draftMatches=(value:Draft|null)=>!!value&&value.version===proposal?.version&&value.priceId===proposal?.priceId&&Date.parse(value.expiresAt)>Date.now();
   const [cancelReason,setCancelReason]=useState('');
   const key=useRef<string|null>(null),lock=useRef(false),active=useRef(true);
   useEffect(()=>{
     active.current=true;
-    const reset=()=>{active.current=false;key.current=null;setDraft(null);setBooking(null);setCancelReason('');};
+    const reset=()=>{active.current=false;key.current=null;setDraft(null);setBooking(null);setCancelReason('');setUncertain(null);setOfferRetry(false);};
     window.addEventListener('traksos-auth-session-change',reset);
     return()=>{active.current=false;window.removeEventListener('traksos-auth-session-change',reset);};
   },[]);
@@ -88,8 +90,8 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
     if(lock.current||!active.current||!navigator.onLine||(action!=='read'&&uncertain)||((action==='prepare'||action==='confirm')&&disabled))return;
     if((action==='prepare'||action==='confirm')&&!proposal)return;
     if(action==='cancel'&&(!canCancel||!booking||booking.status!=='scheduled'||cancelReason.trim().length<5))return;
-    if(action==='confirm'&&(!draft||Date.parse(draft.expiresAt)<=Date.now())){
-      setDraft(null);key.current=null;setError('Время подтверждения истекло. Подготовьте запись заново.');return;
+    if(action==='confirm'&&!draftMatches(draft)){
+      setDraft(null);key.current=null;setOfferRetry(false);setError('Черновик истёк или условия изменились. Подготовьте запись заново.');return;
     }
     const epoch=getSessionEpoch(),current=()=>active.current&&epoch===getSessionEpoch();
     const read=async()=>validateRead(await get(path+'/sandbox-booking'),reservationId);
@@ -102,20 +104,21 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
           value.priceId!==proposal!.priceId||value.bookingConfirmed!==false||value.orderCreated!==false||
           typeof value.draftId!=='string'||!id.test(value.draftId)||typeof value.expiresAt!=='string'||
           !Number.isFinite(Date.parse(value.expiresAt))||Date.parse(value.expiresAt)<=Date.now())throw invalid();
-        if(current())setDraft({draftId:value.draftId,expiresAt:value.expiresAt});
+        if(current())setDraft({draftId:value.draftId,expiresAt:value.expiresAt,version:value.version,priceId:value.priceId});
         return;
       }
       if(action==='confirm'){
         try{
-          await post(path+'/sandbox-confirm',{version:proposal!.version,draftId:draft!.draftId});
+          setOfferRetry(false);
+          await post(path+'/sandbox-confirm',{version:draft!.version,draftId:draft!.draftId});
         }catch{
           // The server might already have committed; never replay silently.
-          if(current())setUncertain(true);
+          if(current())setUncertain('confirm');
         }
       }
       if(action==='cancel'){
         try{await post(path+'/sandbox-cancel',{orderId:booking!.orderId,reason:cancelReason.trim()});}
-        catch{if(current())setUncertain(true);}
+        catch{if(current())setUncertain('cancel');}
       }
       if(!current())return;
       const result=await read();
@@ -123,16 +126,29 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
       if(initialBooking&&(!result||result.orderId!==initialBooking.orderId))throw invalid();
       setBooking(result);
       if(result){
-        setUncertain(action==='cancel'&&result.status==='scheduled');setDraft(null);key.current=null;
+        setUncertain(action==='cancel'&&result.status==='scheduled'?'cancel':null);setDraft(null);key.current=null;setOfferRetry(false);
         if(action==='cancel'&&result.status==='scheduled')setError('Отмена не подтверждена. Проверьте статус записи.');
         if(result.status==='cancelled')setCancelReason('');
       }
+      else if(action==='read'&&uncertain==='confirm'){
+        // A valid manual read found no booking for this same reservation. A
+        // late commit still uses the same server-side draft/version identity.
+        setUncertain(null);
+        if(draftMatches(draft)){
+          setOfferRetry(true);
+          setError('Запись не найдена. Можно явно повторить подтверждение того же черновика.');
+        }else{
+          setDraft(null);key.current=null;setOfferRetry(false);
+          setError('Запись не найдена, а черновик истёк или условия изменились. Подготовьте запись заново.');
+        }
+      }
       else if(action==='confirm'||uncertain){
-        setUncertain(true);setError('Подтверждённая запись пока не найдена. Проверьте статус без повторной отправки.');
+        if(action==='confirm')setUncertain('confirm');
+        setError('Подтверждённая запись пока не найдена. Проверьте статус без повторной отправки.');
       }
     }catch(e){
       if(current()){
-        if(action==='confirm'||action==='cancel')setUncertain(true);
+        if(action==='confirm'||action==='cancel')setUncertain(action);
         setError(e instanceof Error?e.message:'Результат не подтверждён');
       }
     }finally{lock.current=false;if(current())setBusy(false);}
@@ -146,7 +162,7 @@ function SandboxBookingCard({reservationId,proposal,initialBooking,canCancel,dis
         <label className="stack">Причина отмены<input className="field" value={cancelReason} maxLength={300} disabled={busy} onChange={e=>setCancelReason(e.currentTarget.value)}/></label>
         <button className="btn ghost small" type="button" disabled={busy||cancelReason.trim().length<5} onClick={()=>void run('cancel')}>Отменить тестовый выезд</button>
       </>}</>:
-      proposal&&!uncertain&&(draft?<button className="btn" type="button" disabled={busy||disabled} onClick={()=>void run('confirm')}>Подтвердить тестовый выезд</button>:
+      proposal&&!uncertain&&(draft?<button className="btn" type="button" disabled={busy||disabled} onClick={()=>void run('confirm')}>{offerRetry?'Повторить подтверждение тестового выезда':'Подтвердить тестовый выезд'}</button>:
         <button className="btn ghost" type="button" disabled={busy||disabled} onClick={()=>void run('prepare')}>Подготовить тестовый выезд</button>)}
     <button className="btn ghost small" type="button" disabled={busy} onClick={()=>void run('read')}>Проверить статус записи</button>
     {busy&&<p role="status">Проверяем запись…</p>}{error&&<p role="alert">{error}</p>}
