@@ -33,6 +33,14 @@ internal data class MiniFolderCatalog(val brands:List<MiniFolderBrand>,val syste
         return materials.count{it.path.firstOrNull() in allowedBrands &&
             it.path.take(prefix.size)==prefix && it.matchesYear(year)}
     }
+    // Same registered subsection only. This is navigation, not a component relationship.
+    fun sectionMaterials(current:MiniFolderMaterial,year:Int?):List<MiniFolderMaterial>{
+        if(current.path.size!=6 || current !in materials)return emptyList()
+        return materials.filter{it.path.size==6 && it.path.take(5)==current.path.take(5) &&
+            (it.id!=current.id||it.version!=current.version) && it.matchesYear(year)}
+            .distinctBy{it.id to it.version}
+            .sortedWith(compareBy<MiniFolderMaterial>{it.path.last()}.thenBy{it.title.lowercase()}.thenBy{it.id})
+    }
     fun entries(path:List<String>,year:Int?)=materials.filter{it.path==path.drop(1)&&it.matchesYear(year)}
         .sortedBy{it.title.lowercase()}
 }
