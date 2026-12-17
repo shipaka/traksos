@@ -10,7 +10,9 @@ data class MiniRecordedReport(val id:String,val createdAt:Long,val vehicle:Vehic
     val outcome:AutocomRecordedOutcome,val details:List<String>,val truncated:Boolean)
 
 object MiniReportHistory {
-    const val LIMIT=30
+    const val LIMIT=200
+    const val PAGE_SIZE=20
+    fun lastPage(count:Int):Int = (count.coerceAtLeast(1)-1)/PAGE_SIZE
     const val DETAIL_LIMIT=40
     const val LINE_LIMIT=400
     // An imported result is never a verified connection or a live ECU scan.

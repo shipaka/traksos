@@ -105,6 +105,19 @@ def narrow_tile_action(root, label):
     return ("swipe", x, end if reverse else start, start if reverse else end)
 
 
+def exact_clickable_enabled(root,label):
+    owners={child:parent for parent in root.iter("node") for child in parent}
+    states=[]
+    for node in root.iter("node"):
+        if node.get("package")!=PACKAGE or label not in (node.get("text"),node.get("content-desc")) or not point(node):
+            continue
+        while node is not None and node.get("package")==PACKAGE:
+            if node.get("clickable")=="true":
+                states.append(node.get("enabled")=="true")
+                break
+            node=owners.get(node)
+    return states[0] if len(states)==1 else None
+
 def reveal_narrow_tile(label):
     for attempt in range(10):
         root, _ = hierarchy()
@@ -173,6 +186,8 @@ def save(output, name, *expected, forbidden=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--legacy-smoke", action="store_true",
+                        help="Exercise reference and connection UI on the Android 29 emulator")
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -181,6 +196,10 @@ def main():
     online = [line.split()[0] for line in devices if line.strip() and line.split()[-1] == "device"]
     if len(online) != 1 or not online[0].startswith("emulator-"):
         raise RuntimeError("Exactly one dedicated Android emulator is required")
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").decode().strip())
+    expected_sdk = 29 if args.legacy_smoke else 35
+    if sdk != expected_sdk:
+        raise RuntimeError(f"Android {expected_sdk} required; observed API {sdk}")
     completed = []
     try:
         # 360 x 780 dp, default font size, actual system bars.
@@ -192,6 +211,30 @@ def main():
                               "Справочники", "Bluetooth", "Адаптер", "Блок машины",
                               "Связь не подтверждена",
                               forbidden=("VCI", "ECU", "Общая диагностика", "Параметры", "Отчёты")))
+        if args.legacy_smoke:
+            tap("Диагностика")
+            completed.append(save(output, "legacy-02-connection", "Подключение",
+                                  "Ручной выбор автомобиля / справочник",
+                                  forbidden=("Разрешить Bluetooth","Нет разрешения Bluetooth")))
+            # Read-only: never press search, choose hardware or start a session.
+            tap("Главная")
+            adb("shell", "wm", "size", "960x1920")
+            adb("shell", "settings", "put", "system", "font_scale", "1.4")
+            launch()
+            completed.append(save(output, "legacy-03-narrow-home", "Подключение","Главная","Диагностика",
+                                  forbidden=("Bluetooth · нужно разрешение", "Bluetooth подключён")))
+            root, _ = hierarchy()
+            action = narrow_tile_action(root, "Подключение")
+            if not action or action[0] != "ready":
+                raise RuntimeError("Legacy home connection action is clipped or off-screen")
+            reveal_narrow_tile("База ошибок")
+            tap("База ошибок")
+            completed.append(save(output, "legacy-04-fault-reference", "Коды грузовиков", "Коды прицепов"))
+            (output / "result.json").write_text(json.dumps({
+                "status": "passed", "screens": completed, "apiLevel": sdk,
+                "scope": "Android 29 emulator; offline UI only; no Bluetooth scans or ECU commands"
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
+            return
         tap("База ошибок")
         completed.append(save(output, "02-fault-database", "Коды грузовиков", "Коды прицепов"))
         tap("Коды грузовиков")
@@ -247,7 +290,12 @@ def main():
         tap("Настройки")
         completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
         tap("Диагностика")
-        completed.append(save(output, "10-connection", "Подключение", "Ручной выбор автомобиля / справочник"))
+        completed.append(save(output, "10-connection", "Подключение", "Ручной выбор автомобиля / справочник",
+                              "Разрешить Bluetooth","Выбрать адаптер вручную"))
+        root,_=wait_for("Разрешить Bluetooth","Найти Bluetooth-адаптер")
+        if exact_clickable_enabled(root,"Разрешить Bluetooth") is not True or \
+                exact_clickable_enabled(root,"Найти Bluetooth-адаптер") is not False:
+            raise RuntimeError("Only permission request may be actionable before Bluetooth permission")
         tap("Главная")
         wait_for("Подключение", "База ошибок")
         tap("Подключение")
@@ -259,9 +307,18 @@ def main():
         adb("shell", "wm", "size", "960x1920")
         adb("shell", "settings", "put", "system", "font_scale", "1.4")
         launch()
+        compact_label="Bluetooth · нужно разрешение"
         completed.append(save(output, "12-home-narrow-large-font", "Подключение",
-                              "Bluetooth", "Адаптер", "Блок машины", "Связь не подтверждена",
-                              "Главная", "Диагностика", "История", "Настройки"))
+                              compact_label, "Главная", "Диагностика", "История", "Настройки",
+                              forbidden=("Блок машины","Нет разрешения Bluetooth")))
+        root,_=hierarchy()
+        action=narrow_tile_action(root,"Подключение")
+        if not action or action[0]!="ready":
+            raise RuntimeError("Home connection action must be fully visible without a swipe at 320 dp / 1.4")
+        tap(compact_label)
+        completed.append(save(output,"12a-narrow-connection-details","Состояние соединения","К подключению","Закрыть"))
+        back()
+        wait_for(compact_label,"Подключение")
         reveal_narrow_tile("База ошибок")
         completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))
         reveal_narrow_tile("Справочники")
@@ -274,7 +331,7 @@ def main():
         tap("Главная")
         wait_for("Подключение")
         (output / "result.json").write_text(json.dumps({
-            "status": "passed", "screens": completed,
+            "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"
         }, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception:

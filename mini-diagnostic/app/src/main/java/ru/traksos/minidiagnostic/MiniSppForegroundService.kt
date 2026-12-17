@@ -22,7 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 internal enum class MiniSppPhase { IDLE, CONNECTING, CONNECTED, FAILED }
 internal data class MiniSppSession(val generation:Long=0,val phase:MiniSppPhase=MiniSppPhase.IDLE,
-    val device:BluetoothDevice?=null,val message:String="",val retryAttempt:Int=0,val openedAtMs:Long?=null)
+    val device:BluetoothDevice?=null,val message:String="",val retryAttempt:Int=0,val openedAtMs:Long?=null,
+    val retryDueMs:Long?=null)
     
 // Single process owner; all mutations occur on Android main thread. The screen
 // observes state rather than owning the connection. No ECU writes in this service.
@@ -45,7 +46,7 @@ internal object MiniSppSessionOwner {
     }
     fun begin(c:Context,id:Long,onClosed:()->Unit){
         val s=state.value
-        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING)return
+        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.retryDueMs!=null)return
         val device=s.device?:return
         val p=SppProbe(c.applicationContext,journal(c));probe=p
         p.start(device,onLinkLost={r->if(fail(id,r.message))onClosed()},progress={m->
@@ -60,10 +61,33 @@ internal object MiniSppSessionOwner {
     fun fail(id:Long,message:String):Boolean{
         val s=state.value
         if(s.generation!=id||s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return false
-        probe?.stop("LINK_LOST",message);probe=null
-        mutable.value=s.copy(phase=MiniSppPhase.FAILED,message=message,
-            retryAttempt=MiniReconnectPolicy.attemptAfterLinkLoss(s.retryAttempt,s.openedAtMs,SystemClock.elapsedRealtime()),openedAtMs=null)
+        val saved=probe?.stop("LINK_LOST",message)?:true;probe=null
+        mutable.value=s.copy(phase=MiniSppPhase.FAILED,message=message+(if(saved)"" else "\nОшибка завершения журнала."),
+            retryAttempt=MiniReconnectPolicy.attemptAfterLinkLoss(s.retryAttempt,s.openedAtMs,SystemClock.elapsedRealtime()),
+            openedAtMs=null,retryDueMs=null)
         return true
+    }
+    // A retry is still exclusively a no-command SPP connection. The old probe
+    // has been stopped; no code path here replays any vehicle/ECU request.
+    fun waitForRetry(id:Long,now:Long):Boolean{
+        val s=state.value
+        if(s.generation!=id||s.phase!=MiniSppPhase.FAILED||s.device==null||
+            s.message.contains("Не удалось начать локальный журнал")||s.message.contains("Ошибка завершения журнала")||
+            s.message.contains("Ошибка записи журнала"))return false
+        val due=MiniReconnectPolicy(attempt=s.retryAttempt).afterFailure(now).dueMs?:return false
+        mutable.value=s.copy(phase=MiniSppPhase.CONNECTING,retryDueMs=due,
+            message=s.message+"\nОжидание повторного Bluetooth-подключения.")
+        return true
+    }
+    fun beginRetry(id:Long,now:Long):Long?{
+        val s=state.value
+        val due=s.retryDueMs?:return null
+        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||now<due)return null
+        val next=MiniReconnectPolicy(attempt=s.retryAttempt,dueMs=due).begin()
+        val newId=id+1
+        mutable.value=s.copy(generation=newId,retryAttempt=next.attempt,retryDueMs=null,
+            message="Повторное подключение Bluetooth "+next.attempt+"/"+MiniReconnectPolicy.DELAYS.size+"…")
+        return newId
     }
     fun stop(c:Context,reason:String="USER_DISCONNECTED"):Boolean{
         val saved=probe?.stop(reason)?:true;probe=null
@@ -84,17 +108,56 @@ internal object MiniSppSessionOwner {
 class MiniSppForegroundService:Service(){
     private var generation=-1L
     private val handler=Handler(Looper.getMainLooper())
+    private fun bluetoothHealth(s:MiniSppSession):MiniBluetoothHealth{
+        if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED)
+            return MiniBluetoothHealth.PERMISSION_REQUIRED
+        return runCatching{
+            val a=(getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)?.adapter
+                ?:return MiniBluetoothHealth.UNSUPPORTED
+            when{
+                !a.isEnabled -> MiniBluetoothHealth.OFF
+                s.device?.bondState!=BluetoothDevice.BOND_BONDED -> MiniBluetoothHealth.PAIRING_LOST
+                else -> MiniBluetoothHealth.READY
+            }
+        }.getOrDefault(MiniBluetoothHealth.UNKNOWN)
+    }
+    private fun linkFailed(id:Long){
+        if(generation!=id)return
+        if(!MiniSppSessionOwner.waitForRetry(id,SystemClock.elapsedRealtime()))stopSelf()
+        else{
+            handler.removeCallbacks(health);handler.postDelayed(health,1000L)
+        }
+    }
     private val health=object:Runnable{
         override fun run(){
             val s=MiniSppSessionOwner.state.value
             if(s.generation!=generation||s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return
-            val allowed=Build.VERSION.SDK_INT<31||checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED
-            val ready=allowed&&runCatching{
-                val a=(getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)?.adapter
-                a?.isEnabled==true&&s.device?.bondState==BluetoothDevice.BOND_BONDED
-            }.getOrDefault(false)
-            if(!ready){MiniSppSessionOwner.fail(generation,"Bluetooth выключен, разрешение или сопряжение потеряно.");stopSelf();return}
-            handler.postDelayed(this,2000)
+            val h=bluetoothHealth(s)
+            val due=s.retryDueMs
+            if(due!=null){
+                val now=SystemClock.elapsedRealtime()
+                when(MiniReconnectPolicy.serviceRetry(now,due,h)){
+                    MiniServiceRetryDecision.STOP -> {
+                        MiniSppSessionOwner.fail(generation,"Переподключение остановлено: проверьте Bluetooth, разрешения и сопряжение. Повторите вручную.");stopSelf();return
+                    }
+                    MiniServiceRetryDecision.RETRY -> {
+                        val id=MiniSppSessionOwner.beginRetry(generation,now)?:return
+                        generation=id
+                        try{
+                            publishNotification(id)
+                            MiniSppSessionOwner.begin(this@MiniSppForegroundService,id){linkFailed(id)}
+                        }catch(e:Exception){
+                            MiniSppSessionOwner.fail(id,"Bluetooth-служба недоступна ("+e.javaClass.simpleName+").");stopSelf();return
+                        }
+                    }
+                    MiniServiceRetryDecision.WAIT -> Unit
+                }
+            }else if(h!=MiniBluetoothHealth.READY){
+                if(MiniSppSessionOwner.fail(generation,"Bluetooth недоступен: проверьте питание, разрешения и сопряжение."))linkFailed(generation)
+                return
+            }
+            handler.removeCallbacks(this)
+            handler.postDelayed(this,1000L)
         }
     }
     override fun onBind(intent:Intent?):IBinder?=null
@@ -111,22 +174,25 @@ class MiniSppForegroundService:Service(){
             MiniSppServiceAction.START -> generation=id
         }
         try{
-            val nm=getSystemService(NotificationManager::class.java)
-            if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(NotificationChannel("mini_spp","Диагностический адаптер",NotificationManager.IMPORTANCE_LOW))
-            val open=PendingIntent.getActivity(this,41,Intent(this,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val stop=PendingIntent.getService(this,(id and 0x7fffffffL).toInt(),Intent(this,MiniSppForegroundService::class.java).setAction("ru.traksos.minidiagnostic.STOP_SPP").putExtra("generation",id),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val b=if(Build.VERSION.SDK_INT>=26)Notification.Builder(this,"mini_spp") else Notification.Builder(this)
-            val notification=b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("TrakSOS · Bluetooth")
-                .setContentText("Подключение и удержание связи. ЭБУ не опрашивается.").setOngoing(true)
-                .setContentIntent(open).addAction(Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"Отключить",stop).build()).build()
-            if(Build.VERSION.SDK_INT>=29)startForeground(4102,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-            else startForeground(4102,notification)
-            MiniSppSessionOwner.begin(this,id){if(generation==id)stopSelf()}
-            handler.removeCallbacks(health);handler.postDelayed(health,2000)
+            publishNotification(id)
+            MiniSppSessionOwner.begin(this,id){linkFailed(id)}
+            handler.removeCallbacks(health);handler.postDelayed(health,1000L)
         }catch(e:Exception){
             MiniSppSessionOwner.fail(id,"Bluetooth-служба недоступна ("+e.javaClass.simpleName+").");stopSelf()
         }
         return START_NOT_STICKY
+    }
+    private fun publishNotification(id:Long){
+        val nm=getSystemService(NotificationManager::class.java)
+        if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(NotificationChannel("mini_spp","Диагностический адаптер",NotificationManager.IMPORTANCE_LOW))
+        val open=PendingIntent.getActivity(this,41,Intent(this,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val stop=PendingIntent.getService(this,(id and 0x7fffffffL).toInt(),Intent(this,MiniSppForegroundService::class.java).setAction("ru.traksos.minidiagnostic.STOP_SPP").putExtra("generation",id),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val b=if(Build.VERSION.SDK_INT>=26)Notification.Builder(this,"mini_spp") else Notification.Builder(this)
+        val notification=b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("TrakSOS · Bluetooth")
+            .setContentText("Подключение и удержание связи. ЭБУ не опрашивается.").setOngoing(true)
+            .setContentIntent(open).addAction(Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"Отключить",stop).build()).build()
+        if(Build.VERSION.SDK_INT>=29)startForeground(4102,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        else startForeground(4102,notification)
     }
     override fun onTaskRemoved(rootIntent:Intent?){
         val s=MiniSppSessionOwner.state.value

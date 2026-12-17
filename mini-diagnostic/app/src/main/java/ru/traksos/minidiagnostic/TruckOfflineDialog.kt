@@ -1,5 +1,6 @@
 package ru.traksos.minidiagnostic
 
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,7 +19,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOWN,vehicleKey:String?=null,onClose:()->Unit) {
     val context=LocalContext.current
-    val prefs=remember { context.getSharedPreferences("truck_offline_observations_v1",0) }
+    val store=remember(context){MiniTruckObservationStore(context)}
     var protocol by remember { mutableStateOf(TruckOfflineProtocol.DM1) }
     var input by remember { mutableStateOf("") }
     var inputRevision by remember { mutableStateOf(0) }
@@ -33,15 +34,11 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
     var autoKeys by remember{mutableStateOf(emptyList<MiniGapKey>())}
     var autoSaved by remember{mutableStateOf(false)}
     var autoMessage by remember{mutableStateOf("")}
-    var journal by remember {
-        mutableStateOf(runCatching {
-            val stored=prefs.getString("entries","[]").orEmpty()
-            if(stored.length>400000) emptyList() else {
-                val a=JSONArray(stored)
-                (0 until minOf(a.length(),20)).mapNotNull { a.optJSONObject(it) }
-            }
-        }.getOrDefault(emptyList()))
-    }
+    var journalRead by remember{mutableStateOf<Result<List<JSONObject>>?>(null)}
+    val journal=journalRead?.getOrNull().orEmpty()
+    val journalFailed=journalRead?.isFailure==true
+    var historyPage by remember{mutableIntStateOf(0)}
+    LaunchedEffect(store){journalRead=withContext(Dispatchers.IO){store.read()}}
     var recordSaved by remember(result){mutableStateOf(false)}
     var clearMessage by remember{mutableStateOf("")}
     fun save(r:TruckReview) {
@@ -52,15 +49,19 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
             .put("protocol",r.protocol.name).put("outcome",r.outcome.name)
             .put("source",r.source?:JSONObject.NULL).put("rawHex",r.rawHex?:JSONObject.NULL)
             .put("unknownCount",r.unknownCount).put("rawCapture",r.rawCapture?:JSONObject.NULL)
-        val next=(listOf(row)+journal).take(20)
-        val a=JSONArray()
-        next.forEach { a.put(it) }
-        if(a.toString().length>400000){saveStatus="Лимит журнала: сохранение не выполнено";return}
-        if(prefs.edit().putString("entries",a.toString()).commit()){
-            journal=next
-            recordSaved=true
-            saveStatus="Запись добавлена в локальный журнал"
-        }else saveStatus="Не удалось сохранить запись"
+        processing=true
+        scope.launch{try{
+            val saved=withContext(Dispatchers.IO){store.append(row)}
+            if(saved.isSuccess){
+                journalRead=saved;recordSaved=true;historyPage=0
+                saveStatus="Запись добавлена в локальный журнал"
+            }else{
+                journalRead=withContext(Dispatchers.IO){store.read()}
+                saveStatus=if(saved.exceptionOrNull()?.message in listOf("HISTORY_LIMIT","HISTORY_SIZE"))
+                    "Лимит журнала: запись не сохранена. Старые записи не удалены."
+                    else "Не удалось сохранить запись. Старые записи не удалены."
+            }
+        }finally{processing=false}}
     }
     MiniScrollableDialog("Разбор записи грузовика",onClose,canClose=!processing,showConnection=true,spacing=8){
                 Text("Ручной импорт, не живая диагностика. "+vehicleLabel)
@@ -143,11 +144,18 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 }
                 HorizontalDivider()
                 OutlinedButton(onClick={historyOpen=!historyOpen},modifier=Modifier.fillMaxWidth()){
-                    Text("Локальный журнал ("+journal.size+")")
+                    Text(if(journalFailed)"Локальный журнал · ошибка чтения" else if(journalRead==null)"Локальный журнал · загрузка" else "Локальный журнал ("+journal.size+")")
                 }
                 if(historyOpen) {
-                    if(journal.isEmpty()) Text("Пока нет записей")
-                    journal.forEach { row ->
+                    if(journalFailed){
+                        Text("Не удалось прочитать журнал. Данные не удалены.",color=MaterialTheme.colorScheme.error)
+                        OutlinedButton(onClick={scope.launch{journalRead=withContext(Dispatchers.IO){store.read()}}},enabled=!processing){Text("Повторить чтение")}
+                    }else if(journalRead==null)Text("Загрузка…")
+                    else if(journal.isEmpty())Text("Пока нет записей")
+                    val size=MiniTruckObservationStore.PAGE_SIZE
+                    val lastPage=(journal.size.coerceAtLeast(1)-1)/size
+                    val page=historyPage.coerceIn(0,lastPage)
+                    journal.drop(page*size).take(size).forEach { row ->
                         var expanded by remember(row) { mutableStateOf(false) }
                         TextButton(onClick={expanded=!expanded}){
                             Text(row.optString("protocol")+" / "+row.optString("outcome")+" / "+row.optString("vehicleLabel"))
@@ -160,20 +168,44 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                             Text("Без подтверждённой расшифровки: "+row.optInt("unknownCount"))
                         }
                     }
-                    OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!processing&&journal.isNotEmpty(),
+                    if(lastPage>0)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                        TextButton(onClick={historyPage=page-1},enabled=page>0){Text("Назад")}
+                        Text("${page+1} / ${lastPage+1}")
+                        TextButton(onClick={historyPage=page+1},enabled=page<lastPage){Text("Далее")}
+                    }
+                    OutlinedButton(onClick={
+                        // Deliberately omit vehicle ID/label, raw messages, timestamps, account and adapter IDs.
+                        val groups=journal.groupingBy{row->
+                            val p=TruckOfflineProtocol.entries.firstOrNull{it.name==row.optString("protocol")}?.name?:"UNKNOWN"
+                            val block=TruckSystem.entries.firstOrNull{it.name==row.optString("system")}?.name?:"UNKNOWN"
+                            val outcome=TruckReviewOutcome.entries.firstOrNull{it.name==row.optString("outcome")}?.name?:"UNKNOWN"
+                            "$p | $block | $outcome"
+                        }.eachCount().toSortedMap()
+                        val summary="TrakSOS Mini · ручной импорт, не живой опрос\n"+groups.entries.joinToString("\n"){(k,v)->"$k: $v"}
+                        val intent=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,summary)
+                        clearMessage=if(runCatching{context.startActivity(Intent.createChooser(intent,"Отправить статистику протоколов"))}.isSuccess)
+                            "Выберите получателя. Отправка не автоматическая." else "Не удалось открыть меню отправки."
+                    },enabled=!processing&&!journalFailed&&journal.isNotEmpty(),modifier=Modifier.fillMaxWidth()){Text("Выгрузить обезличенную статистику протоколов")}
+                    Text("Без VIN, ID машины, исходных HEX/CAN и персональных данных.",style=MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!processing&&!journalFailed&&journal.isNotEmpty(),
                         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text("Очистить локальный журнал")
                     }
                 }
                 if(clearMessage.isNotEmpty())Text(clearMessage)
-                Text("Хранятся до 20 последних записей только на телефоне. Не вводите VIN или персональные данные.")
+                Text("Хранятся до ${MiniTruckObservationStore.LIMIT} записей только на телефоне. При заполнении старые записи не удаляются. Не вводите VIN или персональные данные.")
     }
     if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
     if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить локальный журнал?")},
         text={Text("Все сохранённые наблюдения этого журнала будут удалены с телефона.")},
         confirmButton={TextButton(onClick={
             clearHistoryConfirm=false
-            if(prefs.edit().remove("entries").commit()){journal=emptyList();clearMessage="Журнал очищен"}
-            else clearMessage="Не удалось очистить журнал"
+            processing=true
+            scope.launch{try{
+                val ok=withContext(Dispatchers.IO){store.clear()}
+                journalRead=withContext(Dispatchers.IO){store.read()}
+                historyPage=0
+                clearMessage=if(ok)"Журнал очищен" else "Не удалось очистить журнал"
+            }finally{processing=false}}
         }){Text("Очистить")}},dismissButton={TextButton(onClick={clearHistoryConfirm=false}){Text("Отмена")}})
 }
