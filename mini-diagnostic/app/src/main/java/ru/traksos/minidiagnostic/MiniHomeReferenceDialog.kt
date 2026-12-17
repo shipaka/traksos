@@ -64,7 +64,7 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
             if(page==MiniReferencePage.REFERENCES){
                 OutlinedButton(onClick={onNavigate(MiniReferencePage.FAULTS)},
                     modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Коды неисправностей · офлайн")}
-                MiniLinkedReferenceSearch("")
+                MiniLinkedReferenceSearch("",standalone=true)
                 Text("Поиск полного кода не требует подключения. Для поиска по машине или блоку выберите раздел ниже.",
                     style=MaterialTheme.typography.bodySmall)
             }
