@@ -175,7 +175,8 @@ try{
    await desk.getByRole('searchbox',{name:'Поиск заявки'}).fill('Учебный расчёт выезда');
    const lookup=desk.getByRole('button',{name:'Искать по всем активным заявкам',exact:true});
    await lookup.press('Enter');
-   const row=n=>desk.getByRole('row').filter({has:desk.getByRole('link',{name:'Открыть заявку №'+n,exact:true})});
+   // The inner locator starts at each row, not at an ancestor desk.
+   const row=n=>desk.getByRole('row').filter({has:p.getByRole('link',{name:'Открыть заявку №'+n,exact:true})});
    await row(890301).getByText('Текущий этап: 21 мин',{exact:true}).waitFor();
    await row(890302).getByText('Текущий этап: 37 мин',{exact:true}).waitFor();
    await row(890303).getByText('Время этапа не подтверждено',{exact:true}).waitFor();
