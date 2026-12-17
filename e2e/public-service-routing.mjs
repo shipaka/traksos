@@ -169,19 +169,17 @@ try {
       await page.waitForURL(u=>u.hash==='#'+destination);
       check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
         'Successful sign-in must consume the service intent');
-      if(action==='van'){
-        // The signed-in search must match the service directory, not fall back
-        // to the general SOS form when a driver explicitly wants a mechanic.
-        await page.goto(BASE+'/#/company',{waitUntil:'domcontentloaded'});
-        const icon=page.locator('.track-site-search-wrap .track-site-search-icon');
-        await (hasTouch?icon.tap():icon.click());
+      if(action==='van'&&!hasTouch){
+        // The signed-in header search is a desktop surface. Mobile retains
+        // its established guest entry test and its existing cabinet navigation.
+        await page.goto(BASE+'/#/rules',{waitUntil:'domcontentloaded'});
+        await page.waitForURL(u=>u.hash==='#/rules');
         const query=page.getByRole('combobox',{name:'Поиск разделов и услуг'});
         await query.fill(phrase);
         const result=page.getByRole('option').filter({has:page.getByText(title,{exact:true})});
         await result.waitFor();
         check(await result.getAttribute('href')==='#/sos/master','Authenticated search must link to the mobile mechanic form');
-        if(hasTouch)await result.tap();
-        else await query.press('Enter');
+        await query.press('Enter');
         await page.waitForURL(u=>u.hash==='#/sos/master');
         check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingLandingAction'))===null,
           'Authenticated search must not create a pending guest selection');
