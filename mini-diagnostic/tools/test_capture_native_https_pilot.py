@@ -552,3 +552,19 @@ class NativeDiagramZoomScenario(unittest.TestCase):
                 self.assertEqual(save.call_args_list[1].args[-2:],(pilot.READER,pilot.ZOOM_OPEN))
                 self.assertEqual(save.call_args_list[1].kwargs["forbidden"],(pilot.ZOOM_TITLE,pilot.ZOOM_CLOSE))
                 self.assertEqual(back.call_count,int(system_back))
+
+class NativeFordReturnScenario(unittest.TestCase):
+    def test_return_buttons_are_sought_above_the_current_card_after_each_rating(self):
+        with patch.object(pilot,"field"), patch.object(pilot,"tap_orientation"), \
+             patch.object(pilot,"reveal_reader") as reveal, patch.object(pilot,"tap") as tap, \
+             patch.object(pilot,"save_loaded") as image, patch.object(pilot,"save") as save:
+            pilot.prove_fline_f19(Path("."))
+        self.assertEqual([(c.args[0],c.kwargs) for c in reveal.call_args_list
+                         if c.args[0].startswith("К списку ")],
+                         [("К списку схем",{"top_first":True}),("К списку систем",{"top_first":True})]*2)
+        self.assertEqual([c.args[0] for c in tap.call_args_list if c.args[0].startswith("К списку ")],
+                         ["К списку схем","К списку систем"]*2)
+        self.assertEqual(image.call_count,2)
+        self.assertEqual([c.args[-1] for c in save.call_args_list if c.args[1].endswith("-rating")],
+                         [rating for _,_,_,rating in pilot.FORD_FLINE_F19_CASES])
+        self.assertEqual(save.call_args_list[-1].args[-1],pilot.ORIENTATIONS_EMPTY)

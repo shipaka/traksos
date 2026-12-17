@@ -849,9 +849,10 @@ def prove_fline_f19(evidence):
         save_loaded(evidence,stem,FORD_FLINE_F19_VECTOR)
         reveal_reader("Подтверждённые характеристики")
         save(evidence,stem+"-rating","Подтверждённые характеристики",amps)
-        reveal_reader("К списку схем")
+        # The rating scrolls past the return buttons, which are above the card.
+        reveal_reader("К списку схем",top_first=True)
         tap("К списку схем")
-        reveal_reader("К списку систем")
+        reveal_reader("К списку систем",top_first=True)
         tap("К списку систем")
         reveal_reader("Выберите систему",top_first=True)
     field("F-LINE 9L","Модель из ТехБазы",evidence)
