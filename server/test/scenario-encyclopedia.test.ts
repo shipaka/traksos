@@ -290,6 +290,8 @@ test('station admission course keeps existing repairs and verification separate'
   assert.equal(decision.finished,true);
   assert.match(decision.feedback,/00:00–23:59/);
   assert.match(decision.feedback,/до 300 символов/);
+  assert.match(decision.feedback,/может не заполнять примерное время/);
+  assert.match(decision.feedback,/не является подтверждением СТО/);
   const unsafe=booking.choices.findIndex(x=>x.label.includes('Подтвердить 25:99'));
   assert.equal(chooseScenarioOption(item,3,unsafe).finished,false);
   for(const role of ['owner','driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
