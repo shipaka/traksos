@@ -117,3 +117,32 @@ test('support queue: oldest unanswered tickets remain visible under more than 20
     assert.equal((await t.api('GET','/api/admin/support?status=open',undefined,client.token)).status,403);
   } finally { await t.close(); }
 });
+
+test('support queue: staff assignment filters before pagination, client surface unchanged', {timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const admin=await t.login('+79990000001'), client=await t.login('+79991112233'), moderator=await t.login('+79995554446');
+  await t.db.query("update users set roles=ARRAY['moderator']::text[],name='Контрольный сотрудник' where id=$1",[moderator.id]);
+  const a=ok(await t.api('POST','/api/support',{topic:'Другое',text:'Контрольный пример с ответственным'},client.token));
+  const b=ok(await t.api('POST','/api/support',{topic:'Другое',text:'Контрольный пример без ответственного'},client.token));
+  await t.db.query('update support_tickets set assignee_id=$2 where id=$1',[a.id,moderator.id]);
+  await t.db.query('update support_tickets set assignee_id=null where id=$1',[b.id]);
+  const root='/api/admin/support/page';
+  for(const [actor,suffix,wanted] of [
+   [moderator,'assignment=mine',[a.id]],[admin,'assignment=mine',[]],
+   [admin,'assignment=unassigned',[b.id]],[admin,'assigneeName='+encodeURIComponent('рольный СОтр'),[a.id]],
+   [admin,'assignment=unassigned&assigneeName=xyz',[]],
+  ] as const){
+   const list=ok(await t.api('GET',root+'?'+suffix,undefined,actor.token));
+   assert.deepEqual(list.items.map((row:any)=>row.id),wanted,suffix + JSON.stringify(list.staffFilters));
+   assert.equal(list.total,wanted.length);
+  }
+  const exact=ok(await t.api('GET',root+'?assignment=mine&page=2',undefined,moderator.token));
+  assert.deepEqual(exact.staffFilters,{assignment:'mine',assigneeName:''});
+  assert.equal(exact.total,1);assert.deepEqual(exact.items,[]);
+  assert.equal((await t.api('GET',root+'?assignment=mine',undefined,client.token)).status,403);
+  assert.equal((await t.api('GET',root+'?assignment=incorrect',undefined,admin.token)).status,400);
+  const own=ok(await t.api('GET','/api/support/page?assignment=unassigned',undefined,client.token));
+  assert.equal(own.total,2);assert.equal(own.staffFilters,undefined);assert.equal(own.items[0].assignee_name,undefined);
+ }finally{await t.close();}
+});
