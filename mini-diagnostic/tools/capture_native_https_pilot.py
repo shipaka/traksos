@@ -557,10 +557,40 @@ def tap_orientation(tag,label):
         time.sleep(.4)
     raise RuntimeError(f"Exact enabled Mini orientation control not visible: {label}")
 
-def field(text,label,evidence=None):
+MAKE_EDITOR="Марка из ТехБазы"
+MODEL_EDITOR="Модель из ТехБазы"
+
+def guarded_vehicle_pair(make,model):
+    # The keyboard can change the previous field while the next editor is
+    # taking focus. Check both raw values, not just the current editor.
+    for label,expected in ((MAKE_EDITOR,make),(MODEL_EDITOR,model)):
+        locate(label,reader_only=True,top_first=True,editable=True)
+        tree,_=hierarchy()
+        node=visible_editor_node(tree,label)
+        if node is None or node.get("text")!=expected:
+            raise RuntimeError(f"Exact Mini vehicle pair changed before the request: {READER_FIELDS[label]}")
+
+def model_focus_action(tree,make,pos):
+    maker=visible_editor_node(tree,MAKE_EDITOR)
+    model=visible_editor_node(tree,MODEL_EDITOR)
+    if maker is None or maker.get("text")!=make or model is None:
+        raise RuntimeError("The exact make and model editors must be visible before advancing focus")
+    if maker.get("focused")=="true":
+        # A visible model control can still lie under the software IME.
+        # Move focus from the confirmed previous editor without touching it.
+        return ("keyevent","KEYCODE_TAB")
+    return ("tap",*map(str,pos))
+
+def field(text,label,evidence=None,*,from_make=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
     record_focus(evidence,label,"before-tap")
-    adb("shell","input","tap",*map(str,pos))
+    if from_make is not None:
+        if label!=MODEL_EDITOR:
+            raise RuntimeError("Next-field focus is only valid for the model editor")
+        before,_=hierarchy()
+        adb("shell","input",*model_focus_action(before,from_make,pos))
+    else:
+        adb("shell","input","tap",*map(str,pos))
     try:
         tree=guarded_reader_edit(label,timeout=6)
         record_focus(evidence,label,"tap-focused",tree)
@@ -953,8 +983,9 @@ def main():
         save(evidence,"master-iveco-other-model",no_schema,forbidden=(FIGURE,chosen))
 
         field("Volvo","Марка из ТехБазы",evidence)
-        field("Volvo FH4","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        field("Volvo FH4",MODEL_EDITOR,evidence,from_make="Volvo")
+        guarded_vehicle_pair("Volvo","Volvo FH4")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         category="Опрокидывание кабины · 5"
         volvo_fuse="Volvo FH4 · F45 · Предохранитель насоса кабины"
         reveal_reader("Выберите систему")
@@ -969,8 +1000,9 @@ def main():
         tap("К списку систем")
         reveal_reader("Выберите систему",top_first=True)
         save(evidence,"master-volvo-fh4-return-to-systems","Выберите систему",forbidden=(volvo_fuse,))
-        field("FH3","Модель из ТехБазы",evidence)
-        tap("Найти схемы по модели")
+        field("FH3",MODEL_EDITOR,evidence)
+        guarded_vehicle_pair("Volvo","FH3")
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         reveal_reader(ORIENTATIONS_EMPTY)
         save(evidence,"master-volvo-fh3-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,volvo_fuse,category))
 

@@ -183,6 +183,39 @@ try{
           const row=document.querySelector('a[href="#/order/'+id+'"]');
           return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
         },{id:targetId,top:reloadTop});
+        // Move the visible row without resizing any observed box. Turn off
+        // motion on this anchor so the precondition measures the real displacement.
+        const rowStyles=await target.evaluate(a=>{
+          const main=a.closest('main');
+          const snapshot=()=>({top:a.getBoundingClientRect().top,main:main.offsetHeight,
+            claims:main.querySelector('[aria-label="Мои претензии"]').offsetHeight,
+            body:document.body.offsetHeight,y:window.scrollY});
+          const previous=['translate','transition','animation'].map(key=>[key,a.style.getPropertyValue(key),a.style.getPropertyPriority(key)]);
+          a.style.setProperty('transition','none','important');
+          a.style.setProperty('animation','none','important');
+          const before=snapshot();
+          a.style.setProperty('translate','0px 36px','important');
+          const after=snapshot();
+          if(Math.abs(after.top-before.top-36)>1||after.main!==before.main||
+              after.claims!==before.claims||after.body!==before.body||after.y!==before.y)
+            throw Error('Fixture geometry: '+JSON.stringify({before,after,translate:getComputedStyle(a).translate}));
+          return previous;
+        });
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
+        await target.evaluate((a,previous)=>{
+          for(const [key,value,priority] of previous){
+            if(value)a.style.setProperty(key,value,priority);
+            else a.style.removeProperty(key);
+            if(key==='translate')a.getBoundingClientRect();
+          }
+        },rowStyles);
+        await page.waitForFunction(({id,top})=>{
+          const row=document.querySelector('a[href="#/order/'+id+'"]');
+          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+        },{id:targetId,top:reloadTop});
         // Move deliberately, then reflow again. The hold must not fight it.
         await page.mouse.move(Math.floor(width*0.65),400);
         await page.mouse.wheel(0,150);
@@ -212,17 +245,60 @@ try{
           'claims fixture must start at the settled archive anchor: '+JSON.stringify({role,width,preparedTop,reloadTop}));
         // When only the independent claims panel is retrying, the existing
         // orders are still readable and an immediate reload must save their anchor.
+        async function currentArchiveGeometry(){
+          return page.evaluate(id=>{
+            const row=document.querySelector('a[href="#/order/'+id+'"]');
+            const r=row?.getBoundingClientRect();
+            const token=history.state?.traksosArchiveEntry20261211;
+            let stored;
+            try{stored=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];}catch{}
+            return {y:window.scrollY,top:r?.top??null,viewport:innerHeight,height:document.documentElement.scrollHeight,
+              hit:r?row.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)):false,
+              visualTop:visualViewport?.offsetTop??null,restoration:history.scrollRestoration,
+              saved:stored?{top:stored.top,y:stored.y,target:stored.href===row?.getAttribute('href')}:null};
+          },targetId);
+        }
+        // Installed after the application registered its save handler. It
+        // observes only test geometry and never writes to the app's cache.
+        const armUnloadProbe=()=>target.evaluate(row=>{
+          const capture=()=>{
+            try{
+              const token=history.state?.traksosArchiveEntry20261211;
+              const value=JSON.parse(sessionStorage.getItem('traksosArchiveScroll20261211')??'{}')[token];
+              sessionStorage.setItem('testArchiveF5Geometry',JSON.stringify({top:row.getBoundingClientRect().top,y:scrollY,
+                viewport:innerHeight,height:document.documentElement.scrollHeight,
+                saved:value?{top:value.top,y:value.y,anchorIsTarget:value.href===row.getAttribute('href')}:null}));
+            }catch{}
+          };
+          sessionStorage.removeItem('testArchiveF5Geometry');
+          window.addEventListener('beforeunload',capture,{once:true});
+        });
+        const readUnloadProbe=()=>page.evaluate(()=>{
+          const value=sessionStorage.getItem('testArchiveF5Geometry');sessionStorage.removeItem('testArchiveF5Geometry');
+          return value?JSON.parse(value):null;
+        });
+        const beforeClaimsReload=await currentArchiveGeometry();
+        await armUnloadProbe();
         claimsUnavailable=true;
         await page.reload({waitUntil:'domcontentloaded'});
         await active(routes[0]);
         const retryClaims=page.getByRole('button',{name:'Повторить загрузку претензий'});
         await retryClaims.waitFor();
+        const claimsAtUnload=await readUnloadProbe();
+        const claimsAtFirstVisible=await currentArchiveGeometry();
         // The error button can appear one frame before the existing archive
         // anchor has replayed. Start the new retry from a restored archive.
-        await page.waitForFunction(({id,top})=>{
-          const row=document.querySelector('a[href="#/order/'+id+'"]');
-          return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
-        },{id:targetId,top:reloadTop});
+        try{
+          await page.waitForFunction(({id,top})=>{
+            const row=document.querySelector('a[href="#/order/'+id+'"]');
+            return !!row&&Math.abs(row.getBoundingClientRect().top-top)<6;
+          },{id:targetId,top:reloadTop});
+        }catch(error){
+          console.error('CAL-01 archive before independent claims retry',JSON.stringify({role,width,expectedTop:reloadTop,
+            before:beforeClaimsReload,atUnload:claimsAtUnload,firstVisible:claimsAtFirstVisible,
+            after:await currentArchiveGeometry().catch(()=>null)}));
+          throw error;
+        }
         holdNextClaimsRead=true;
         try{
           await retryClaims.click();
@@ -249,16 +325,18 @@ try{
               scrollHeight:document.documentElement.scrollHeight,
               saved:cached?{y:cached.y,top:cached.top,anchorIsTarget:cached.href==='#/order/'+id}:null};
           },targetId);
+          await armUnloadProbe();
           await page.reload({waitUntil:'domcontentloaded'});
           await active(routes[0]);
           await retryClaims.waitFor();
+          const atUnload=await readUnloadProbe();
           try{
             await page.waitForFunction(({id,top})=>{
               const a=document.querySelector('a[href="#/order/'+id+'"]');
               return !!a&&Math.abs(a.getBoundingClientRect().top-top)<6;
             },{id:targetId,top:whileRetryTop});
           }catch(error){
-            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,afterF5:await archiveGeometry()}));
+            console.error('CAL-01 F5 geometry',JSON.stringify({role,width,expectedTop:whileRetryTop,beforeF5,atUnload,afterF5:await archiveGeometry()}));
             throw error;
           }
           console.log('PASS CAL-01 reload during claims retry',role,width);

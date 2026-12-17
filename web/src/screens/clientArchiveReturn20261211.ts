@@ -50,7 +50,7 @@ export function writeArchiveTabReturn(store:Store, token:string, position:Archiv
 // reflow rows after the first restore. Hold the same row through that short
 // layout window; handing scroll back to the person takes precedence.
 export function holdArchiveAnchor(main:HTMLElement,anchor:HTMLAnchorElement,top:number):()=>void {
-  let active=true,frame=0,timer=0,observer:ResizeObserver|null=null;
+  let active=true,frame=0,timer=0,sampler=0,observer:ResizeObserver|null=null;
   let pinnedY=window.scrollY;
   let documentTop=pinnedY+anchor.getBoundingClientRect().top;
   const events=['wheel','pointerdown','touchstart','keydown','pagehide','hashchange'] as const;
@@ -58,7 +58,7 @@ export function holdArchiveAnchor(main:HTMLElement,anchor:HTMLAnchorElement,top:
     if(!active)return;
     active=false;
     observer?.disconnect();
-    window.cancelAnimationFrame(frame);window.clearTimeout(timer);
+    window.cancelAnimationFrame(frame);window.clearTimeout(timer);window.clearInterval(sampler);
     for(const event of events)window.removeEventListener(event,stop,true);
     window.removeEventListener('scroll',onScroll);
   }
@@ -92,6 +92,8 @@ export function holdArchiveAnchor(main:HTMLElement,anchor:HTMLAnchorElement,top:
   if(document.fonts?.status==='loading')void document.fonts.ready.then(schedule,()=>{});
   for(const event of events)window.addEventListener(event,stop,{capture:true,passive:true});
   window.addEventListener('scroll',onScroll,{passive:true});
+  // A row can move even if the monitored boxes keep their total size.
+  sampler=window.setInterval(schedule,64);
   timer=window.setTimeout(stop,1500);
   return stop;
 }

@@ -24,6 +24,18 @@ internal object MiniSharedTechBaseMaterialRules {
     fun validVector(svg:String)=svg.length in 45..18000&&
         svg.startsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" ")&&svg.endsWith("</svg>")&&!unsafe.containsMatchIn(svg)
 }
+// The labels only reveal a selector. The server still checks the exact
+// vehicle and account before supplying any card or illustration.
+internal fun miniSharedOrientationHint(make: String): String? =
+    when (MiniSharedTechBaseMaterialRules.normalizeCatalogName(make)) {
+        "iveco" -> "Укажите Eurocargo Euro VI или Stralis Euro VI точно как в ТехБазе."
+        "renault" -> "Укажите T или T High точно как в ТехБазе."
+        "volvo" -> "Укажите Volvo FH4 для полного списка. Эти схемы не подходят к FH3."
+        "ford trucks" -> "Укажите точную модель из ТехБазы: F-MAX или F-LINE. Не подменяйте ими F-MAX MCA или F-LINE 9L."
+        "маз" -> "Укажите точную модель из ТехБазы: 5440С5 или 5440С9. Не подменяйте ими 5440В9."
+        else -> null
+    }
+
 internal fun miniSharedFailureText(status:Int?):String=when(status){
     401,403->"Проверьте доступ мастера и действующую подписку."
     404->"Для выбранного запроса подробная карточка недоступна. Краткую расшифровку можно поискать в офлайн-справочнике."

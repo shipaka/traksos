@@ -46,7 +46,8 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
   await field.waitFor();await page.waitForTimeout(300);assert.ok(socket);
   const retry=page.getByRole('button',{name:'Повторить загрузку претензии'});
   const memo=page.getByText('Черновик не отправлен. Вернём текст после проверки этой претензии; не закрывайте страницу.',{exact:true});
-  for(const status of [503,403,404,200]){
+  for(const status of [503,408,429,403,404,200]){
+    const transient=[503,408,429].includes(status);
     const value='Учебный черновик '+status+'. Без отправки.';
     await field.fill(value);
     readStatus=status;wrongCase=status===200;
@@ -54,15 +55,15 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568],[568,320]]){
     socket.send(JSON.stringify({type:'warranty',claimId:id}));await fetchError;
     await retry.waitFor();assert.equal(await field.count(),0);
     assert.equal(await page.getByText('Учебное описание',{exact:true}).count(),0);
-    if(status===503)await memo.waitFor();else assert.equal(await memo.count(),0);
+    if(transient)await memo.waitFor();else assert.equal(await memo.count(),0);
     assert.equal(await page.getByText('Чужая карточка — скрыть',{exact:true}).count(),0);
     assert.equal(await page.evaluate(text=>[localStorage,sessionStorage].some(s=>Object.keys(s).some(k=>String(s.getItem(k)).includes(text))),value),false);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
     readStatus=200;wrongCase=false;
     await retry.click();await field.waitFor();
-    assert.equal(await field.inputValue(),status===503?value:'');
+    assert.equal(await field.inputValue(),transient?value:'');
   }
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.deepEqual(mutations,[]);
-  console.log(width,height,'503 restores current-session draft; 403, 404 and 200 wrong-case do not restore; no writes or storage');
+  console.log(width,height,'503, 408 and 429 restore current-session draft; 403, 404 and 200 wrong-case do not restore; no writes or storage');
  }finally{await ctx.close();}
 }}finally{await browser.close();}

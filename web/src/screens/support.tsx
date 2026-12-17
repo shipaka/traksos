@@ -164,6 +164,15 @@ function SupportNewSession({ orderId,deliveryId,pickupDraft,origin,idea }: { ide
   );
 }
 
+const supportMessageClock = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow', dateStyle: 'medium', timeStyle: 'short',
+});
+function supportMessageTimestamp(value: unknown): { iso: string; label: string } | null {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? { iso: new Date(time).toISOString(), label: supportMessageClock.format(time) + ' МСК' } : null;
+}
+
 export function SupportThread({ id }: { id: string }) {
   const { me, mode } = useMe();
   // Old GET/POST and sensitive drafts remain in an unmounted session only.
@@ -188,6 +197,8 @@ function SupportThreadSession({ id }: { id: string }) {
   }, [th.reload]);
   const { busy, run } = useAction();
   const [text, setText] = useState('');
+  const messageAttempts=useRef(new Map<string,string>());
+  const [sendNote,setSendNote]=useState('');
   const sendingRef = useRef(false);
   const closingRef = useRef(false);
   const closedRef = useRef(false);
@@ -337,10 +348,12 @@ function SupportThreadSession({ id }: { id: string }) {
           {t.messages.map((m: any) => {
             const sys = !m.sender_id;
             const mine = m.sender_id === me?.id;
+            const sentAt = supportMessageTimestamp(m.created_at);
             return (
               <div key={m.id} className={`msg ${sys ? 'sys' : mine ? 'me' : ''}`}>
                 {!sys && !mine && <span className="n">{m.from_staff ? 'Поддержка' : m.sender_name ?? 'Пользователь'}</span>}
                 <span className="b">{m.body}</span>
+                {sentAt && <time className="n" dateTime={sentAt.iso}>{sentAt.label}</time>}
               </div>
             );
           })}
@@ -350,17 +363,31 @@ function SupportThreadSession({ id }: { id: string }) {
           <form className="compose" onSubmit={async (e) => {
             e.preventDefault();
             if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || closeBlocked || !text.trim() || text.length > 2000) return;
-            sendingRef.current = true;
             const submitted = text;
+            const body=submitted.trim();
+            let attemptId=messageAttempts.current.get(body);
+            if(!attemptId){
+              if(messageAttempts.current.size>=16||!globalThis.crypto?.randomUUID){
+                setSendNote('Новые попытки пока недоступны. Проверьте переписку или повторите неподтверждённое сообщение.');
+                return;
+              }
+              attemptId=globalThis.crypto.randomUUID();
+              messageAttempts.current.set(body,attemptId);
+            }
+            sendingRef.current = true;
+            setSendNote('');
+            const request={body,attemptId};
             try {
-              const posted = await run(() => post(`/api/support/${id}/messages`, { body: submitted }), null);
-              if (posted && current()) {
+              const result = await run(() => post<{accepted?:boolean;attemptId?:string}>(`/api/support/${encodeURIComponent(id)}/message-attempts`, request), null);
+              if(!current())return;
+              if(result?.accepted===true&&result.attemptId===attemptId){
+                messageAttempts.current.delete(body);
                 setText(draft => draft === submitted ? '' : draft);
                 followLatest.current = true;
                 void th.reload();
+              }else{
+                setSendNote('Подтверждение не получено. Проверьте переписку или повторите тот же текст: дубликат не создастся.');
               }
-              // On an uncertain timeout the original draft remains visible;
-              // never auto-POST the same message a second time.
             } finally { sendingRef.current = false; }
           }}>
             <input className="field" aria-label="Сообщение поддержке" aria-describedby="support-message-limit" placeholder="Сообщение" maxLength={2000} disabled={closeBlocked} value={text} onChange={(e) => setText(e.target.value)} />
@@ -368,6 +395,7 @@ function SupportThreadSession({ id }: { id: string }) {
           </form>
         )}
         {isOpen && <span id="support-message-limit" className="note">{text.length} / 2000 символов</span>}
+        {isOpen && sendNote && <p className="note" role="status">{sendNote}</p>}
         {busy && sendingRef.current && <span role="status" className="note">Отправляем сообщение…</span>}
         {!isOpen && text && <div className="stack"><p role="status">Обращение закрыто. Неотправленный текст можно скопировать для нового обращения.</p><textarea className="field" aria-label="Неотправленный черновик" readOnly value={text}/></div>}
       </div>

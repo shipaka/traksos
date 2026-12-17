@@ -569,3 +569,26 @@ class NativeFordReturnScenario(unittest.TestCase):
         self.assertEqual([c.args[-1] for c in save.call_args_list if c.args[1].endswith("-rating")],
                          [rating for _,_,_,rating in pilot.FORD_FLINE_F19_CASES])
         self.assertEqual(save.call_args_list[-1].args[-1],pilot.ORIENTATIONS_EMPTY)
+
+class NativeVehiclePairCheck(unittest.TestCase):
+    def tree(self,make="Volvo",focused="true"):
+        return ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" text="{pilot.READER}" bounds="[20,20][200,80]"/>'
+          f'<node package="{pilot.PACKAGE}" resource-id="{pilot.READER_PORT_TAG}" class="android.widget.ScrollView" scrollable="true" bounds="[0,100][1080,1800]">'
+          f'<node package="{pilot.PACKAGE}" class="android.widget.EditText" resource-id="{pilot.READER_TAG_PREFIX}make" enabled="true" clickable="true" focusable="true" text="{make}" focused="{focused}" bounds="[48,200][1032,350]"/>'
+          f'<node package="{pilot.PACKAGE}" class="android.widget.EditText" resource-id="{pilot.READER_TAG_PREFIX}model" enabled="true" clickable="true" focusable="true" text="Volvo FH4" focused="false" bounds="[48,500][1032,650]"/>'
+          '</node></hierarchy>')
+
+    def test_tab_precedes_any_tap_when_the_exact_make_has_focus(self):
+        self.assertEqual(pilot.model_focus_action(self.tree(),"Volvo",(540,575)),("keyevent","KEYCODE_TAB"))
+        self.assertEqual(pilot.model_focus_action(self.tree(focused="false"),"Volvo",(540,575)),("tap","540","575"))
+
+    def test_rejects_correct_model_in_the_wrong_make_even_when_both_visible(self):
+        bad=self.tree("Volvox ")
+        with patch.object(pilot,"locate",return_value=(540,575)),patch.object(pilot,"hierarchy",return_value=(bad,b"")),patch.object(pilot,"adb") as adb:
+            with self.assertRaises(RuntimeError):
+                pilot.model_focus_action(bad,"Volvo",(540,575))
+            with self.assertRaisesRegex(RuntimeError,"vehicle pair changed"):
+                pilot.guarded_vehicle_pair("Volvo","Volvo FH4")
+        adb.assert_not_called()
+        with patch.object(pilot,"locate",return_value=(540,575)),patch.object(pilot,"hierarchy",return_value=(self.tree(),b"")):
+            pilot.guarded_vehicle_pair("Volvo","Volvo FH4")

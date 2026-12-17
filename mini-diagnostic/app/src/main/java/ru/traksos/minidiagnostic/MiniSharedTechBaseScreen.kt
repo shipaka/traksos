@@ -122,16 +122,11 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 val dtc=code.trim()
                 load(true,read={MiniPrivateHistory.sharedTechBaseFault(context,make,vehicle,block,dtc)}){result=it}
             },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Загрузить из ТехБазы")}
-        val orientationMake=MiniSharedTechBaseMaterialRules.normalizeCatalogName(exactMake)
-        if(orientationMake in setOf("iveco","renault","volvo","ford trucks")){
+        val orientationHint=miniSharedOrientationHint(exactMake)
+        if(orientationHint!=null){
             HorizontalDivider()
             Text("Схемы без кода",style=MaterialTheme.typography.titleMedium)
-            Text(when(orientationMake){
-                "iveco"->"Укажите Eurocargo Euro VI или Stralis Euro VI точно как в ТехБазе."
-                "renault"->"Укажите T или T High точно как в ТехБазе."
-                "volvo"->"Укажите Volvo FH4 для полного списка. Эти схемы не подходят к FH3."
-                else->"Укажите точную модель из ТехБазы: F-MAX или F-LINE. Не подменяйте ими F-MAX MCA или F-LINE 9L."
-            })
+            Text(orientationHint)
             OutlinedButton(enabled=active&&!pending&&model.isNotBlank(),onClick={
                 val make=exactMake.trim();val vehicle=model.trim()
                 load(true,orientation=true,read={MiniPrivateHistory.sharedTechBaseOrientations(context,make,vehicle)}){orientations=it}

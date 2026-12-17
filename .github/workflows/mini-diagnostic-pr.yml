@@ -199,7 +199,39 @@ jobs:
           adb shell input keyevent 82
           adb install mini-ui-apk/app-debug.apk
       - name: Capture actual screens and verify offline navigation
-        run: python mini-diagnostic/tools/capture_android_ui.py --output mini-ui-review
+        run: |
+          set -euo pipefail
+          out=mini-ui-review
+          mkdir -p "$out"
+          if python mini-diagnostic/tools/capture_android_ui.py --output "$out" >"$out/first-attempt.log" 2>&1; then
+            cat "$out/first-attempt.log"
+            exit 0
+          else
+            first_status=$?
+          fi
+          cat "$out/first-attempt.log"
+          # Recover once, only when an OS launcher ANR blocks the first screen.
+          # All Mini assertions still have to pass on the second attempt.
+          if [ -e "$out/01-home.png" ] || [ -e "$out/01-home.xml" ] ||
+             ! grep -Fq "RuntimeError: Missing screen labels ('Подключение', 'База ошибок', 'Справочники'" "$out/first-attempt.log" ||
+             ! grep -Fq "Pixel Launcher isn't responding" "$out/first-attempt.log"; then
+            exit "$first_status"
+          fi
+          mapfile -t devices < <(timeout 10 adb devices | awk '$2=="device"{print $1}')
+          if [ "${#devices[@]}" -ne 1 ] || [[ ! "${devices[0]:-}" =~ ^emulator-[0-9]+$ ]]; then
+            exit "$first_status"
+          fi
+          serial="${devices[0]}"
+          if [ "$(timeout 10 adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')" != 35 ]; then
+            exit "$first_status"
+          fi
+          timeout 10 adb -s "$serial" shell dumpsys window >"$out/launcher-window.txt"
+          if ! grep -F 'mCurrentFocus=' "$out/launcher-window.txt" | grep -Eq 'Application Not Responding: com\.google\.android\.apps\.nexuslauncher}'; then
+            exit "$first_status"
+          fi
+          echo 'Android 35 Pixel Launcher ANR before Mini home; restarting only the launcher and checking all screens again.'
+          timeout 10 adb -s "$serial" shell am force-stop com.google.android.apps.nexuslauncher
+          python mini-diagnostic/tools/capture_android_ui.py --output "$out"
       - name: Preserve screenshots and navigation evidence
         if: always()
         uses: actions/upload-artifact@v4
