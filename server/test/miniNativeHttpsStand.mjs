@@ -60,6 +60,27 @@ try{
  const volvoFigure=await get(full+volvoFuse+'/r1/illustration',master);
  assert.equal(volvoFigure.status,200);
  assert.match((await volvoFigure.json()).svg[0],/data-volvo-fh4-aux="volvo-fh4-aux-ka-f45"/);
+ const fordLine='/api/mini/techbase/orientations?make=Ford%20Trucks&model=';
+ const fordLineIndex=await get(fordLine+'F-LINE',master);assert.equal(fordLineIndex.status,200);
+ const fordLineChoices=(await fordLineIndex.json()).items;
+ assert.equal(fordLineChoices.length,44);
+ assert.equal(fordLineChoices.filter(x=>x.system==='Малый блок предохранителей').length,3);
+ assert.equal(fordLineChoices.filter(x=>x.system==='Большой блок предохранителей').length,41);
+ assert.deepEqual((await (await get(fordLine+'F-LINE%209L',master)).json()).items,[]);
+ for(const [id,board,amps] of [
+  ['ford-fline-electrical-wiper-motor','small','20'],
+  ['ford-fline-electrical-air-conditioner-control','large','5'],
+ ]){
+  const res=await get(full+id+'/r1',master);assert.equal(res.status,200);
+  const x=(await res.json()).material;
+  assert.equal(x.id,id);assert.ok(x.materialParameters?.rows.some(row=>row.label==='F19'&&row.value===amps&&row.unit==='А'));
+  const picture=await get(full+id+'/r1/illustration',master);assert.equal(picture.status,200);
+  assert.ok((await picture.json()).svg[0].includes('data-fline-board="'+board+'"'));
+ }
+ const maz='/api/mini/techbase/orientations?make='+encodeURIComponent('МАЗ')+'&model=';
+ const mazIndex=await get(maz+encodeURIComponent('5440С5'),master);
+ assert.equal(mazIndex.status,200);assert.equal((await mazIndex.json()).items.length,22);
+ assert.equal((await get(maz+encodeURIComponent('5440С5'),driver)).status,403);
  assert.equal((await get('/api/mini/subscription',master)).status,200);
  assert.equal((await get('/api/mini/subscription',driver)).status,200);
  assert.equal((await get(full+ids[0]+'/r1',driver)).status,403);

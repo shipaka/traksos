@@ -36,3 +36,11 @@ export function matchingReceipt(value:unknown,key:string):{id:string;status:stri
 export function sameReceiptCart(items:{productId:string;qty:number}[],cart:Record<string,number>){
   return items.length===Object.keys(cart).length&&new Set(items.map(i=>i.productId)).size===items.length&&items.every(i=>cart[i.productId]===i.qty);
 }
+
+/** A response explicitly rejecting a first attempt is different from a lost
+ * response. Never release a key if any earlier send could have committed. */
+export function mayCorrectNewCheckout(reused:boolean,error:unknown):boolean{
+  if(reused||!(error instanceof Error))return false;
+  const detail=error as Error & {status?:unknown;code?:unknown};
+  return detail.status===400&&detail.code==='bad_delivery';
+}

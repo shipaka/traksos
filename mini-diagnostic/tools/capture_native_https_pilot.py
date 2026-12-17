@@ -152,6 +152,11 @@ DOOR_VECTOR=(bytes.fromhex("28435b"),bytes.fromhex("7193ac"))
 IVECO_VECTOR=(bytes.fromhex("173447"),bytes.fromhex("aecde0"))
 VOLVO_KA_VECTOR=(bytes.fromhex("294559"),bytes.fromhex("1a3043"))
 FORD_FMAX_CAB_VECTOR=(bytes.fromhex("e1e9ed"),bytes.fromhex("f8e9cf"))
+FORD_FLINE_F19_VECTOR=(bytes.fromhex("101b29"),bytes.fromhex("ffca70"))
+FORD_FLINE_F19_CASES=(
+    ("Малый блок предохранителей · 3","ford-fline-electrical-wiper-motor","F-LINE · Мотор стеклоочистителей","20 А"),
+    ("Большой блок предохранителей · 41","ford-fline-electrical-air-conditioner-control","F-LINE · Компоненты кондиционера","5 А"),
+)
 
 PNG=b"\x89PNG\r\n\x1a\n"
 OFFLINE="Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике."
@@ -831,6 +836,30 @@ def prove_diagram_zoom(evidence,stem,*,system_back,verify_render=False):
     # returning to the form is not acceptable as a test fallback.
     save(evidence,stem+"-zoom-return",READER,ZOOM_OPEN,forbidden=(ZOOM_TITLE,ZOOM_CLOSE))
 
+def prove_fline_f19(evidence):
+    field("F-LINE","Модель из ТехБазы",evidence)
+    tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+    reveal_reader("Выберите систему")
+    save(evidence,"master-ford-fline-two-boards","Выберите систему",FORD_FLINE_F19_CASES[0][0],FORD_FLINE_F19_CASES[1][0])
+    for board,identity,label,amps in FORD_FLINE_F19_CASES:
+        reveal_reader(board)
+        tap(board)
+        tap_orientation("traksos_mini_orientation_"+identity,label)
+        stem="master-"+identity
+        save_loaded(evidence,stem,FORD_FLINE_F19_VECTOR)
+        reveal_reader("Подтверждённые характеристики")
+        save(evidence,stem+"-rating","Подтверждённые характеристики",amps)
+        reveal_reader("К списку схем")
+        tap("К списку схем")
+        reveal_reader("К списку систем")
+        tap("К списку систем")
+        reveal_reader("Выберите систему",top_first=True)
+    field("F-LINE 9L","Модель из ТехБазы",evidence)
+    tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+    reveal_reader(ORIENTATIONS_EMPTY)
+    save(evidence,"master-ford-fline-other-model",ORIENTATIONS_EMPTY,forbidden=(FIGURE,))
+
+
 def prove_offline(evidence):
     # The outer guard permits only one disposable emulator. Verify actual loss
     # independently of the radio command and do not persist a connectivity dump.
@@ -948,7 +977,7 @@ def main():
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
         reveal_reader(ORIENTATIONS_EMPTY)
         save(evidence,"master-ford-fmax-mca-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,ford_label))
-
+        prove_fline_f19(evidence)
 
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
@@ -980,6 +1009,8 @@ def main():
         assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1/illustration")
+        for _,identity,_,_ in FORD_FLINE_F19_CASES:
+            assert has("master",200,identity+"/r1") and has("master",200,identity+"/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")
         assert has("master",200,"/structure") and has("driver",403,"/structure")
         assert sum(x["route"]=="/api/mini/techbase/dtc" and x["role"]=="master" and
