@@ -25,6 +25,7 @@ const mockApi=[
   "export const API_URL='';",
   "export const getToken=()=>window.__ciToken;",
   "export const getSessionEpoch=()=>window.__ciSessionEpoch;",
+  "export const authedImage=async()=>{throw new Error('Unexpected private image read in this fixture');};",
   "export const get=(path)=>window.__ciGet(path);",
   "export const post=(path,data)=>window.__ciPost(path,data);",
   "export const put=()=>{throw Error('Unexpected PUT')};",
