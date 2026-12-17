@@ -9,7 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-internal enum class MiniReferencePage { FAULTS, REFERENCES, TRUCK_CODES, TRAILER_CODES, GUIDE, TRUCK_PARTS, TRAILER_PARTS, MODULES, ENCYCLOPEDIA_VEHICLES, ENCYCLOPEDIA_ECUS, TECHBASE_STRUCTURE, TECHBASE_DTC_SEARCH }
+internal enum class MiniReferencePage { FAULTS, REFERENCES, TRUCK_CODES, TRAILER_CODES, GUIDE, TRUCK_PARTS, TRAILER_PARTS, MODULES, ENCYCLOPEDIA_VEHICLES, ENCYCLOPEDIA_ECUS, TECHBASE_STRUCTURE, TECHBASE_DTC_SEARCH, PART_SEARCH }
 
 // The menu only reorganizes entry points; it never broadens offline coverage.
 internal fun miniReferencePageGroups(page:MiniReferencePage):Pair<List<MiniReferencePage>,List<MiniReferencePage>> = when(page){
@@ -34,6 +34,7 @@ private fun miniReferenceEntryTitle(target:MiniReferencePage)=when(target){
 @Composable
 internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniReferencePage)->Unit,onClose:()->Unit){
     when(page){
+        MiniReferencePage.PART_SEARCH -> MiniReferenceScreen("Детали и блоки",{onNavigate(MiniReferencePage.REFERENCES)}){MiniStandalonePartSearch()}
         MiniReferencePage.TECHBASE_DTC_SEARCH -> MiniTechBaseDtcScreen{onNavigate(MiniReferencePage.FAULTS)}
         MiniReferencePage.TECHBASE_STRUCTURE -> MiniTechBaseFolderScreen{onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.ENCYCLOPEDIA_VEHICLES -> MiniEncyclopediaDialog(true){onNavigate(MiniReferencePage.REFERENCES)}
@@ -64,7 +65,14 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
             if(page==MiniReferencePage.REFERENCES){
                 OutlinedButton(onClick={onNavigate(MiniReferencePage.FAULTS)},
                     modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Коды неисправностей · офлайн")}
-                MiniLinkedReferenceSearch("",standalone=true)
+                var showSearch by rememberSaveable{mutableStateOf(false)}
+                OutlinedButton(onClick={showSearch=!showSearch},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(showSearch)"Скрыть поиск ошибок" else "Поиск по коду или описанию")
+                }
+                if(showSearch)MiniLinkedReferenceSearch("",standalone=true)
+                OutlinedButton(onClick={onNavigate(MiniReferencePage.PART_SEARCH)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text("Поиск по деталям и блокам")
+                }
                 Text("Поиск полного кода не требует подключения. Для поиска по машине или блоку выберите раздел ниже.",
                     style=MaterialTheme.typography.bodySmall)
             }
