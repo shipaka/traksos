@@ -23,6 +23,16 @@ internal data class MiniFolderCatalog(val brands:List<MiniFolderBrand>,val syste
             else->emptyList()
         }.sortedBy{it.label.lowercase()}
     }
+    // Count only descendants of the selected catalog path, not similar labels.
+    fun descendantCount(path:List<String>,year:Int?):Int {
+        if(path.isEmpty())return materials.count{it.matchesYear(year)}
+        val brand=brands.firstOrNull{it.kind==path[0]&&it.node.id==path.getOrNull(1)}
+        if(path.size>=2&&brand==null)return 0
+        val prefix=path.drop(1)
+        val allowedBrands=brands.filter{it.kind==path[0]}.map{it.node.id}.toSet()
+        return materials.count{it.path.firstOrNull() in allowedBrands &&
+            it.path.take(prefix.size)==prefix && it.matchesYear(year)}
+    }
     fun entries(path:List<String>,year:Int?)=materials.filter{it.path==path.drop(1)&&it.matchesYear(year)}
         .sortedBy{it.title.lowercase()}
 }
