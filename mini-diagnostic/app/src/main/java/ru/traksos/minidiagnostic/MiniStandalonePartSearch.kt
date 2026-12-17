@@ -62,9 +62,9 @@ internal fun MiniStandalonePartSearch(){
             }
         }
         if(selected==row){
-            Text(row.variant)
-            Text(row.evidence.title,style=MaterialTheme.typography.bodySmall)
-            Text("Артикул не подтверждает совместимость, распиновку или диагностический протокол.",style=MaterialTheme.typography.bodySmall)
+            MiniReferenceBriefCard(row.maker+" · "+row.family,row.part,row.variant,
+                row.vehicle.title+" · "+row.role.title,
+                "Артикул не подтверждает совместимость, распиновку или диагностический протокол.",row.evidence.title)
         }
     }
     MiniReferencePager(safePage,hits.size){page=it;selected=null}
