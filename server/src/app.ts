@@ -86,6 +86,8 @@ import { StandingService } from './services/standing.ts';
 import { ShopService } from './services/shop.ts';
 import { ShopCourierDeliveries } from './services/shopCourierDeliveries.ts';
 import { ShopCatalogService } from './services/shopCatalog.ts';
+import { registerShopProductGalleryRoutes } from './http/shopProductGalleryRoutes.ts';
+import { registerShopBuyerPhotoRoutes } from './http/shopBuyerPhotoRoutes.ts';
 import { registerShopTechnicalSpecsRoutes } from './http/shopTechnicalSpecsRoutes.ts';
 import { shopTechnicalFilter } from './domain/shopTechnicalSpecs.ts';
 import { ModerationService } from './services/moderation.ts';
@@ -1195,6 +1197,8 @@ export function createApp(d: Deps) {
     return shop.linkAnalog(c.user, c.params.id, b.analogId, b.source, b.verified);
   });
   registerShopTechnicalSpecsRoutes(r,d.db,settings);
+  registerShopProductGalleryRoutes(r,d.db,settings);
+  registerShopBuyerPhotoRoutes(r,d.db);
   // Reference-only catalog: no fictitious prices or stock, and no sales before opening.
   r.get('/api/shop/catalog/search', true, (c: AuthedCtx) => partCatalog.search(
     c.query.get('q') ?? '', c.query.get('category') ?? '', Number(c.query.get('page') ?? '0')));
