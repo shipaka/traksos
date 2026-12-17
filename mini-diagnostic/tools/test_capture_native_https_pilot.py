@@ -564,7 +564,8 @@ class NativeFordReturnScenario(unittest.TestCase):
                          [("К списку схем",{"top_first":True}),("К списку систем",{"top_first":True})]*2)
         self.assertEqual([c.args[0] for c in tap.call_args_list if c.args[0].startswith("К списку ")],
                          ["К списку схем","К списку систем"]*2)
-        self.assertEqual(image.call_count,2)
+        self.assertEqual([c.kwargs['version_from_below'] for c in image.call_args_list],[False,True])
+        self.assertEqual(save.call_args_list[0].args[-1],pilot.FORD_MODEL_HINT)
         self.assertEqual([c.args[-1] for c in save.call_args_list if c.args[1].endswith("-rating")],
                          [rating for _,_,_,rating in pilot.FORD_FLINE_F19_CASES])
         self.assertEqual(save.call_args_list[-1].args[-1],pilot.ORIENTATIONS_EMPTY)

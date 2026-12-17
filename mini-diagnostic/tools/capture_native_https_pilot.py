@@ -89,7 +89,7 @@ def fully_visible_orientation_status(tree,label):
                     return True
     return False
 
-def reveal_reader(label, attempts=10, *, top_first=False):
+def reveal_reader(label, attempts=10, *, top_first=False, down_from=()):
     """Reveal a fully visible exact node, never swipe a foreign or stale screen."""
     for attempt in range(attempts):
         try:
@@ -117,7 +117,7 @@ def reveal_reader(label, attempts=10, *, top_first=False):
                          for value in (n.get("text"),n.get("content-desc")) if value}
                 at_form=label==OFFLINE and bool(visible & {
                     "Марка из ТехБазы","Модель из ТехБазы","ЭБУ, например A16","Точный код"})
-                if label not in visible and not at_form:
+                if label not in visible and not at_form and not visible.intersection(down_from):
                     y1,y2=y2,y1
             adb("shell","input","swipe",str(x),str(y1),str(x),str(y2),"650")
         time.sleep(.5)
@@ -254,10 +254,16 @@ def reader_figure_region(tree):
             return (left+24,y2+12,right-24,min(bottom-8,y2+680)),(left,top,right,bottom)
     return None
 
-def save_loaded(evidence,name,palette=GEAR_VECTOR):
+def save_loaded(evidence,name,palette=GEAR_VECTOR,*,version_from_below=False):
     # The version header can be legitimately outside the viewport when the
     # illustration is fully visible. Prove a nonblank vector on that card.
-    reveal_reader("Версия r1")
+    if version_from_below:
+        # The second orientation may preserve the lower position of the
+        # first. Once controls above the card appear, continue toward it.
+        reveal_reader("Версия r1",top_first=True,down_from=(
+            "К списку схем","Найти схемы по модели","Схемы без кода","Модель из ТехБазы"))
+    else:
+        reveal_reader("Версия r1")
     save(evidence,name+"-version","Версия r1")
     reveal_reader(FIGURE)
     last=()
@@ -836,17 +842,21 @@ def prove_diagram_zoom(evidence,stem,*,system_back,verify_render=False):
     # returning to the form is not acceptable as a test fallback.
     save(evidence,stem+"-zoom-return",READER,ZOOM_OPEN,forbidden=(ZOOM_TITLE,ZOOM_CLOSE))
 
+FORD_MODEL_HINT="Укажите точную модель из ТехБазы: F-MAX или F-LINE. Не подменяйте ими F-MAX MCA или F-LINE 9L."
+
 def prove_fline_f19(evidence):
     field("F-LINE","Модель из ТехБазы",evidence)
+    reveal_reader(FORD_MODEL_HINT)
+    save(evidence,"master-ford-fline-model-hint",FORD_MODEL_HINT)
     tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
     reveal_reader("Выберите систему")
     save(evidence,"master-ford-fline-two-boards","Выберите систему",FORD_FLINE_F19_CASES[0][0],FORD_FLINE_F19_CASES[1][0])
-    for board,identity,label,amps in FORD_FLINE_F19_CASES:
+    for index,(board,identity,label,amps) in enumerate(FORD_FLINE_F19_CASES):
         reveal_reader(board)
         tap(board)
         tap_orientation("traksos_mini_orientation_"+identity,label)
         stem="master-"+identity
-        save_loaded(evidence,stem,FORD_FLINE_F19_VECTOR)
+        save_loaded(evidence,stem,FORD_FLINE_F19_VECTOR,version_from_below=index>0)
         reveal_reader("Подтверждённые характеристики")
         save(evidence,stem+"-rating","Подтверждённые характеристики",amps)
         # The rating scrolls past the return buttons, which are above the card.
