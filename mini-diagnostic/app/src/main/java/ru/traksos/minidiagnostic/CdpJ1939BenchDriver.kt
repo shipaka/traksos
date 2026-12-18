@@ -70,6 +70,8 @@ internal object CdpJ1939BenchDriver {
                                 val max = minOf(available,256,MAX_REPLY-received)
                                 if(max <= 0) { fail("REPLY_LIMIT"); break }
                                 val chunk = port.receive(max)
+                                if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
+                                if(now() - start >= timeout) { fail("RESPONSE_TIMEOUT"); break }
                                 if(chunk == null || chunk.isEmpty() || chunk.size > max) {
                                     fail("EOF_OR_INVALID_READ"); break
                                 }
