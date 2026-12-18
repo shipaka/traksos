@@ -42,6 +42,7 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
     }
     if(u.searchParams.has('offset')){
      assert.equal(u.searchParams.get('offset'),'100');
+     if(pageStatus===0)return r.abort('failed');
      return pageStatus===200?j({items:[last],nextOffset:null}):r.fulfill({status:pageStatus,json:{error:'fixture'}});
     }
     return j({items:firstPage,nextOffset:100});
@@ -103,24 +104,27 @@ try{for(const [w,h] of [[320,568],[390,844],[568,320],[1440,900]]){
   assert.equal(await summary.innerText(),'Выбрано: '+expected(last));
   assert.ok(seen.slice(marker).every(q=>new URLSearchParams(q).get('vehicleId')===last.id));
   // Paging: a failed GET keeps the first page and lets the user retry.
-  await openSelected(firstPage[0].id);
-  await empty.waitFor();
-  assert.equal(await field.locator('option[value="'+last.id+'"]').count(),0);
-  pageStatus=503;
   const more=p.getByRole('button',{name:'Показать ещё технику',exact:true});
-  await more.click();
-  await p.getByText('Не удалось загрузить следующую страницу гаража.',{exact:true}).waitFor();
-  assert.equal(await field.inputValue(),firstPage[0].id);
-  pageStatus=200;
-  const retry=p.getByRole('button',{name:'Повторить загрузку техники',exact:true});
-  await retry.focus();await retry.press('Enter');
-  await p.waitForFunction(id=>document.querySelector('.mini-garage-selection')&&Array.from(document.querySelectorAll('select option')).some(o=>o.value===id),last.id);
-  assert.equal(await field.locator('option[value="'+last.id+'"]').count(),1);
-  assert.equal(await field.inputValue(),firstPage[0].id);
-  await p.waitForFunction(()=>document.activeElement?.tagName==='SELECT');
-  await field.selectOption(last.id);await empty.waitFor();
-  assert.equal(await summary.innerText(),'Выбрано: '+expected(last));
-  if(out){await field.scrollIntoViewIfNeeded();await p.screenshot({path:out+'/mini-page-101-'+w+'.png'});}
+  for(const transient of [0,503,408,429]){
+   await openSelected(firstPage[0].id);
+   await empty.waitFor();
+   assert.equal(await field.locator('option[value="'+last.id+'"]').count(),0);
+   pageStatus=transient;
+   await more.click();
+   await p.getByText('Не удалось загрузить следующую страницу гаража.',{exact:true}).waitFor();
+   assert.equal(await field.inputValue(),firstPage[0].id);
+   pageStatus=200;
+   const retry=p.getByRole('button',{name:'Повторить загрузку техники',exact:true});
+   await retry.focus();await retry.press('Enter');
+   await p.waitForFunction(id=>document.querySelector('.mini-garage-selection')&&Array.from(document.querySelectorAll('select option')).some(o=>o.value===id),last.id);
+   assert.equal(await field.locator('option[value="'+last.id+'"]').count(),1);
+   assert.equal(await field.inputValue(),firstPage[0].id);
+   await p.waitForFunction(()=>document.activeElement?.tagName==='SELECT');
+   await field.selectOption(last.id);await empty.waitFor();
+   assert.equal(await summary.innerText(),'Выбрано: '+expected(last));
+   if(out){await field.scrollIntoViewIfNeeded();await p.screenshot({path:out+'/mini-page-101-'+w+'-'+transient+'.png'});}
+   console.log(w,h,'paging recovered',transient===0?'network':transient);
+  }
   // An explicit permission failure cannot hold the earlier private vehicle choices.
   await openSelected(firstPage[0].id);
   await empty.waitFor();

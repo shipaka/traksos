@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.webkit.WebView
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,7 +27,7 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialCode:String?=null,onBack:()->Unit){
     val context=LocalContext.current
@@ -42,11 +45,12 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
     var orientationSystem by remember{mutableStateOf<String?>(null)}
     var pending by remember{mutableStateOf(false)}
     var orientationAction by remember{mutableStateOf(false)}
+    var powerShiftNode by remember{mutableStateOf<MiniSharedPowerShiftNode?>(null)}
     var error by remember{mutableStateOf("")}
     var generation by remember{mutableIntStateOf(0)}
     var job by remember{mutableStateOf<Job?>(null)}
     fun invalidate(clearChoices:Boolean=true){
-        generation++;job?.cancel();result=null;pending=false;error="";orientationAction=false
+        generation++;job?.cancel();result=null;pending=false;error="";orientationAction=false;powerShiftNode=null
         if(clearChoices){orientations=null;orientationSystem=null}
     }
     val prefs=remember(context){context.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)}
@@ -72,7 +76,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),current)
             now=current
             online=access.online
-            if((result!=null||pending||orientations!=null)&&!access.allowed)invalidate()
+            if((result!=null||pending||orientations!=null||powerShiftNode!=null)&&!access.allowed)invalidate()
             delay(1000)
         }
     }
@@ -89,13 +93,14 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
         val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
         if(!online)Text("Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике.")
         else if(!active)Text("Для подробностей нужна действующая подписка мастера.")
-        fun <T> load(clearChoices:Boolean,orientation:Boolean=false,read:()->T,accept:(T)->Unit){
+        fun <T> load(clearChoices:Boolean,orientation:Boolean=false,
+            node:MiniSharedPowerShiftNode?=null,read:()->T,accept:(T)->Unit){
             if(!miniSharedCanShow(online&&miniHasServerNetwork(connectivity),
                 MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),System.currentTimeMillis())){
                 invalidate()
                 return
             }
-            invalidate(clearChoices);orientationAction=orientation;pending=true
+            invalidate(clearChoices);orientationAction=orientation;powerShiftNode=node;pending=true
             val ticket=generation
             job=scope.launch{
                 try{
@@ -188,12 +193,24 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 Text("Сверены Actros 963 (MP4) и коробка 715")
             }
             if(confirmed715)MiniSharedPowerShiftNode.entries.forEach{node->
-                OutlinedButton(enabled=active&&!pending,onClick={load(true,read={MiniPrivateHistory.sharedPowerShiftNode(context,node)}){result=it}},
+                if(active&&powerShiftNode==node){
+                    if(pending)LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if(error.isNotEmpty()){
+                        val status=remember{BringIntoViewRequester()}
+                        Box(Modifier.fillMaxWidth().bringIntoViewRequester(status).padding(vertical=8.dp)){
+                            Text(error,color=MaterialTheme.colorScheme.error,
+                                modifier=Modifier.testTag("traksos_mini_powershift_status"))
+                        }
+                        LaunchedEffect(status,error){status.bringIntoView()}
+                    }
+                }
+                OutlinedButton(enabled=active&&!pending,
+                    onClick={load(true,node=node,read={MiniPrivateHistory.sharedPowerShiftNode(context,node)}){result=it}},
                     modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(node.label)}
             }
         }
-        if(pending&&!orientationAction)LinearProgressIndicator(Modifier.fillMaxWidth())
-        if(error.isNotEmpty()&&!orientationAction)Text(error,color=MaterialTheme.colorScheme.error)
+        if(pending&&!orientationAction&&powerShiftNode==null)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(error.isNotEmpty()&&!orientationAction&&powerShiftNode==null)Text(error,color=MaterialTheme.colorScheme.error)
         result?.takeIf{active}?.let{item->
             if(orientations!=null)OutlinedButton(onClick={result=null;error=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                 Text("К списку схем")

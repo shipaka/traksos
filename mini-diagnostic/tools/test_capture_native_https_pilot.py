@@ -89,8 +89,12 @@ class NativePilotEvidence(unittest.TestCase):
                      patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
                     pilot.reveal_reader(label,attempts=2)
                 adb.assert_not_called()
-                status.set("bounds","[48,1750][1032,1824]")
-                self.assertFalse(pilot.fully_visible_orientation_status(tree,label))
+                tag="traksos_mini_powershift_status"
+                self.assertFalse(pilot.fully_visible_orientation_status(tree,label,tag=tag))
+                status.set("resource-id",tag)
+                self.assertTrue(pilot.fully_visible_orientation_status(tree,label,tag=tag))
+                status.set("bounds","[48,1812][1032,1824]")
+                self.assertFalse(pilot.fully_visible_orientation_status(tree,label,tag=tag))
                 status.set("bounds","[48,1632][1032,1776]")
                 status.set("package","wrong.app")
                 self.assertFalse(pilot.fully_visible_orientation_status(tree,label))

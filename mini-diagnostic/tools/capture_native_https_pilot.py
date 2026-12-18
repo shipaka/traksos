@@ -71,7 +71,7 @@ def startup(evidence):
         (evidence/"startup-window.png").write_bytes(raw)
     raise RuntimeError("Pilot Mini did not expose a fresh home; see startup diagnostics")
 
-def fully_visible_orientation_status(tree,label):
+def fully_visible_orientation_status(tree,label,*,tag=None):
     # A multiline status can be the last item at maximum scroll. The
     # large tile/figure gutter is not needed to prove readable status text.
     if label not in (ORIENTATIONS_EMPTY,ORIENTATIONS_DENIED):
@@ -83,7 +83,8 @@ def fully_visible_orientation_status(tree,label):
         left,top,right,bottom=bounds(viewport)
         for node in viewport.iter("node"):
             if (node.get("package")==PACKAGE and node.get("class")=="android.widget.TextView"
-                    and node.get("text")==label and bounds(node)):
+                    and node.get("text")==label and bounds(node)
+                    and (tag is None or node.get("resource-id")==tag)):
                 x1,y1,x2,y2=bounds(node)
                 if left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
                     return True
@@ -1287,8 +1288,17 @@ def main():
         reader()
         tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
         tap("A5 · управление КПП")
-        wait_for("Проверьте доступ мастера и действующую подписку")
-        save(evidence,"driver-refused","Проверьте доступ мастера и действующую подписку",forbidden=("Иллюстрация из ТехБазы",))
+        # No fixture swipe or retry tap: allow only the app's own scrolling to settle.
+        status_tag="traksos_mini_powershift_status"
+        for _ in range(5):
+            denial,_=wait_for(ORIENTATIONS_DENIED)
+            if fully_visible_orientation_status(denial,ORIENTATIONS_DENIED,tag=status_tag):
+                break
+            time.sleep(.5)
+        save(evidence,"driver-refused",ORIENTATIONS_DENIED,forbidden=(FIGURE,ZOOM_OPEN,ZOOM_TITLE))
+        denial=ET.parse(evidence/"driver-refused.xml").getroot()
+        if not fully_visible_orientation_status(denial,ORIENTATIONS_DENIED,tag=status_tag):
+            raise RuntimeError("The A5 denial was not readable in the reader viewport after tapping")
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
