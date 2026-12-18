@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_WABCO",
+      "variant": "MB_WIS_EBS_WABCO_BM963_964",
+      "code": "060601",
+      "expectedDescription": "A10 ABS: низкое питание",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=89",
+      "titleRu": "A10 ABS: низкое напряжение",
+      "titleEn": "A10 ABS undervoltage",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 89 / 060601",
+        "ru": {
+          "scope": "Actros серии 963 с подтверждённым WABCO Z1H без Knorr Z1G и применимым исполнением ЭБУ. Daimler WIS AD00.19-W-5003-14H, rev0100 от 22.09.2012; стр. 89 PDF.",
+          "meaning": "В таблице назван именно A10, блок четырёхканальной ABS. Он зарегистрировал пониженное напряжение. По коду нельзя определить место неисправности или сделать вывод о замене блока.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1H и исполнение блока по комплектации; при активном предупреждении тормозов не продолжать эксплуатацию, передать отчёт в сервис.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with matching WABCO Z1H, excluding Knorr Z1G. Daimler WIS AD00.19-W-5003-14H rev0100 (2012-09-22), PDF p. 89.",
+          "meaning": "The named unit is A10 four-channel ABS. It detected undervoltage; the code does not locate the fault or establish the need to replace a unit.",
+          "checks": "Record the full code, status, reporting ECU and dashboard warnings. Confirm Z1H and fitted build. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_WABCO",
+      "variant": "MB_WIS_EBS_WABCO_BM963_964",
+      "code": "070601",
+      "expectedDescription": "A10 ABS: низкое питание",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=89",
+      "titleRu": "A10 ABS: низкое напряжение",
+      "titleEn": "A10 ABS undervoltage",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 89 / 070601",
+        "ru": {
+          "scope": "Actros серии 963 с подтверждённым WABCO Z1H без Knorr Z1G и применимым исполнением ЭБУ. Daimler WIS AD00.19-W-5003-14H, rev0100 от 22.09.2012; стр. 89 PDF.",
+          "meaning": "В таблице назван именно A10, блок четырёхканальной ABS. Он зарегистрировал пониженное напряжение. По коду нельзя определить место неисправности или сделать вывод о замене блока.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1H и исполнение блока по комплектации; при активном предупреждении тормозов не продолжать эксплуатацию, передать отчёт в сервис.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with matching WABCO Z1H, excluding Knorr Z1G. Daimler WIS AD00.19-W-5003-14H rev0100 (2012-09-22), PDF p. 89.",
+          "meaning": "The named unit is A10 four-channel ABS. It detected undervoltage; the code does not locate the fault or establish the need to replace a unit.",
+          "checks": "Record the full code, status, reporting ECU and dashboard warnings. Confirm Z1H and fitted build. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_WABCO",
+      "variant": "MB_WIS_EBS_WABCO_BM963_964",
+      "code": "060604",
+      "expectedDescription": "A10 ABS: низкое питание или КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=89",
+      "titleRu": "A10 ABS: низкое напряжение или замыкание на массу",
+      "titleEn": "A10 ABS undervoltage or short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 89 / 060604",
+        "ru": {
+          "scope": "Actros серии 963 с подтверждённым WABCO Z1H без Knorr Z1G и применимым исполнением ЭБУ. Daimler WIS AD00.19-W-5003-14H, rev0100 от 22.09.2012; стр. 89 PDF.",
+          "meaning": "В таблице назван именно A10, блок четырёхканальной ABS. Он зарегистрировал пониженное напряжение либо замыкание на массу. По коду нельзя определить место неисправности или сделать вывод о замене блока.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1H и исполнение блока по комплектации; при активном предупреждении тормозов не продолжать эксплуатацию, передать отчёт в сервис.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with matching WABCO Z1H, excluding Knorr Z1G. Daimler WIS AD00.19-W-5003-14H rev0100 (2012-09-22), PDF p. 89.",
+          "meaning": "The named unit is A10 four-channel ABS. It detected undervoltage or a short to ground; the code does not locate the fault or establish the need to replace a unit.",
+          "checks": "Record the full code, status, reporting ECU and dashboard warnings. Confirm Z1H and fitted build. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_WABCO",
+      "variant": "MB_WIS_EBS_WABCO_BM963_964",
+      "code": "070604",
+      "expectedDescription": "A10 ABS: низкое питание или КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=89",
+      "titleRu": "A10 ABS: низкое напряжение или замыкание на массу",
+      "titleEn": "A10 ABS undervoltage or short to ground",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 89 / 070604",
+        "ru": {
+          "scope": "Actros серии 963 с подтверждённым WABCO Z1H без Knorr Z1G и применимым исполнением ЭБУ. Daimler WIS AD00.19-W-5003-14H, rev0100 от 22.09.2012; стр. 89 PDF.",
+          "meaning": "В таблице назван именно A10, блок четырёхканальной ABS. Он зарегистрировал пониженное напряжение либо замыкание на массу. По коду нельзя определить место неисправности или сделать вывод о замене блока.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1H и исполнение блока по комплектации; при активном предупреждении тормозов не продолжать эксплуатацию, передать отчёт в сервис.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with matching WABCO Z1H, excluding Knorr Z1G. Daimler WIS AD00.19-W-5003-14H rev0100 (2012-09-22), PDF p. 89.",
+          "meaning": "The named unit is A10 four-channel ABS. It detected undervoltage or a short to ground; the code does not locate the fault or establish the need to replace a unit.",
+          "checks": "Record the full code, status, reporting ECU and dashboard warnings. Confirm Z1H and fitted build. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_WABCO",
+      "variant": "MB_WIS_EBS_WABCO_BM963_964",
+      "code": "090202",
+      "expectedDescription": "B17 датчик тормозного запроса: сигнал недостоверен",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=89",
+      "titleRu": "B17: недостоверный сигнал тормозного запроса",
+      "titleEn": "B17 brake demand sensor signal implausible",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 89 / 090202",
+        "ru": {
+          "scope": "Actros серии 963 с подтверждённым WABCO Z1H без Knorr Z1G и применимым исполнением ЭБУ. Daimler WIS AD00.19-W-5003-14H, rev0100 от 22.09.2012; стр. 89 PDF.",
+          "meaning": "ЭБУ считает сигнал B17 недостоверным. Код не локализует причину и не подтверждает отказ датчика.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1H и исполнение блока по комплектации; при активном предупреждении тормозов не продолжать эксплуатацию, передать отчёт в сервис.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with matching WABCO Z1H, excluding Knorr Z1G. Daimler WIS AD00.19-W-5003-14H rev0100 (2012-09-22), PDF p. 89.",
+          "meaning": "The controller finds B17 brake demand signal implausible; this does not establish sensor failure.",
+          "checks": "Record the full code, status, reporting ECU and dashboard warnings. Confirm Z1H and fitted build. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
