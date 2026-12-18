@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CLCS",
+      "variant": "MB_WIS_CLCS_BM963_964",
+      "code": "11F7E3",
+      "expectedDescription": "XR-NV2 питание датчиков высоты: КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=34",
+      "titleRu": "XR-NV2: признак замыкания на плюс",
+      "titleEn": "XR-NV2: short-to-positive indication",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 34 / 11F7E3",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A26/CLCS. Daimler WIS AD00.19-W-5003-08H, стр. 34 PDF. Не переносить на 964 или другую ревизию блока без проверки.",
+          "meaning": "A26: признак замыкания на плюс. Общая цепь питания датчиков хода подвески; код не указывает место повреждения или один датчик.",
+          "checks": "Сохранить полный код, его статус, сопутствующие сообщения и идентификатор A26. Сверить исполнение подвески по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable A26/CLCS; Daimler WIS AD00.19-W-5003-08H PDF p. 34.",
+          "meaning": "XR-NV2: short-to-positive indication. Shared suspension travel sensor feed. Exact fault location or individual sensor is not identified.",
+          "checks": "Record full code, status, related events and A26 ID; verify suspension configuration before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CLCS",
+      "variant": "MB_WIS_CLCS_BM963_964",
+      "code": "11F7E4",
+      "expectedDescription": "XR-NV2 питание датчиков высоты: КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=34",
+      "titleRu": "XR-NV2: признак замыкания на массу",
+      "titleEn": "XR-NV2: short-to-ground indication",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 34 / 11F7E4",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A26/CLCS. Daimler WIS AD00.19-W-5003-08H, стр. 34 PDF. Не переносить на 964 или другую ревизию блока без проверки.",
+          "meaning": "A26: признак замыкания на массу. Общая цепь питания датчиков хода подвески; код не указывает место повреждения или один датчик.",
+          "checks": "Сохранить полный код, его статус, сопутствующие сообщения и идентификатор A26. Сверить исполнение подвески по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable A26/CLCS; Daimler WIS AD00.19-W-5003-08H PDF p. 34.",
+          "meaning": "XR-NV2: short-to-ground indication. Shared suspension travel sensor feed. Exact fault location or individual sensor is not identified.",
+          "checks": "Record full code, status, related events and A26 ID; verify suspension configuration before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CLCS",
+      "variant": "MB_WIS_CLCS_BM963_964",
+      "code": "11F7E5",
+      "expectedDescription": "XR-NV2 питание датчиков высоты: обрыв",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=34",
+      "titleRu": "XR-NV2: признак обрыва",
+      "titleEn": "XR-NV2: open-circuit indication",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 34 / 11F7E5",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A26/CLCS. Daimler WIS AD00.19-W-5003-08H, стр. 34 PDF. Не переносить на 964 или другую ревизию блока без проверки.",
+          "meaning": "A26: признак обрыва. Общая цепь питания датчиков хода подвески; код не указывает место повреждения или один датчик.",
+          "checks": "Сохранить полный код, его статус, сопутствующие сообщения и идентификатор A26. Сверить исполнение подвески по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable A26/CLCS; Daimler WIS AD00.19-W-5003-08H PDF p. 34.",
+          "meaning": "XR-NV2: open-circuit indication. Shared suspension travel sensor feed. Exact fault location or individual sensor is not identified.",
+          "checks": "Record full code, status, related events and A26 ID; verify suspension configuration before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CLCS",
+      "variant": "MB_WIS_CLCS_BM963_964",
+      "code": "13F7E3",
+      "expectedDescription": "B27 питание датчика хода передней оси: КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=34",
+      "titleRu": "B27: признак замыкания на плюс",
+      "titleEn": "B27: short-to-positive indication",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 34 / 13F7E3",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A26/CLCS. Daimler WIS AD00.19-W-5003-08H, стр. 34 PDF. Не переносить на 964 или другую ревизию блока без проверки. Только исполнение с B27.",
+          "meaning": "A26: признак замыкания на плюс. Цепь питания датчика хода передней оси. Код не доказывает отказ датчика.",
+          "checks": "Сохранить полный код, его статус, сопутствующие сообщения и идентификатор A26. Сверить исполнение подвески по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable A26/CLCS; Daimler WIS AD00.19-W-5003-08H PDF p. 34. Only if B27 is fitted.",
+          "meaning": "B27: short-to-positive indication. Front axle travel sensor supply. This does not establish sensor failure.",
+          "checks": "Record full code, status, related events and A26 ID; verify suspension configuration before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CLCS",
+      "variant": "MB_WIS_CLCS_BM963_964",
+      "code": "13F7E4",
+      "expectedDescription": "B27 питание датчика хода передней оси: КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=34",
+      "titleRu": "B27: признак замыкания на массу",
+      "titleEn": "B27: short-to-ground indication",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 34 / 13F7E4",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A26/CLCS. Daimler WIS AD00.19-W-5003-08H, стр. 34 PDF. Не переносить на 964 или другую ревизию блока без проверки. Только исполнение с B27.",
+          "meaning": "A26: признак замыкания на массу. Цепь питания датчика хода передней оси. Код не доказывает отказ датчика.",
+          "checks": "Сохранить полный код, его статус, сопутствующие сообщения и идентификатор A26. Сверить исполнение подвески по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable A26/CLCS; Daimler WIS AD00.19-W-5003-08H PDF p. 34. Only if B27 is fitted.",
+          "meaning": "B27: short-to-ground indication. Front axle travel sensor supply. This does not establish sensor failure.",
+          "checks": "Record full code, status, related events and A26 ID; verify suspension configuration before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CLCS",
+      "variant": "MB_WIS_CLCS_BM963_964",
+      "code": "13F7E5",
+      "expectedDescription": "B27 питание датчика хода передней оси: обрыв",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=34",
+      "titleRu": "B27: признак обрыва",
+      "titleEn": "B27: open-circuit indication",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 34 / 13F7E5",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A26/CLCS. Daimler WIS AD00.19-W-5003-08H, стр. 34 PDF. Не переносить на 964 или другую ревизию блока без проверки. Только исполнение с B27.",
+          "meaning": "A26: признак обрыва. Цепь питания датчика хода передней оси. Код не доказывает отказ датчика.",
+          "checks": "Сохранить полный код, его статус, сопутствующие сообщения и идентификатор A26. Сверить исполнение подвески по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable A26/CLCS; Daimler WIS AD00.19-W-5003-08H PDF p. 34. Only if B27 is fitted.",
+          "meaning": "B27: open-circuit indication. Front axle travel sensor supply. This does not establish sensor failure.",
+          "checks": "Record full code, status, related events and A26 ID; verify suspension configuration before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-aux.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CLCS",
+      "variant": "MB_WIS_CLCS_BM963_964",
+      "code": "13F7E9",
+      "expectedDescription": "B24/B25 ход ведущей оси: недостоверность",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=34",
+      "titleRu": "B24/B25: недостоверные данные пары",
+      "titleEn": "B24/B25: invalid pair readings",
+      "editorial": {
+        "sourceLocator": "MercedesAuxWisReference.kt / PDF page 34 / 13F7E9",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A26/CLCS. Daimler WIS AD00.19-W-5003-08H, стр. 34 PDF. Не переносить на 964 или другую ревизию блока без проверки.",
+          "meaning": "A26: недостоверные данные пары. Датчики хода ведущей оси: B24 слева, B25 справа. Код не выделяет сторону и не доказывает отказ обоих.",
+          "checks": "Сохранить полный код, его статус, сопутствующие сообщения и идентификатор A26. Сверить исполнение подвески по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable A26/CLCS; Daimler WIS AD00.19-W-5003-08H PDF p. 34.",
+          "meaning": "B24/B25: invalid pair readings. B24 (left) and B25 (right) refer to the driven axle. The code identifies neither side alone.",
+          "checks": "Record full code, status, related events and A26 ID; verify suspension configuration before selecting documentation.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
