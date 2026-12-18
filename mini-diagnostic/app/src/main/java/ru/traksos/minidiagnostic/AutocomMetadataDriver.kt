@@ -77,6 +77,8 @@ internal object AutocomMetadataDriver {
                     val at = now()
                     if (exchange.tick(at).state != ExchangeState.WAITING) break
                     record(at, false, chunk)
+                    if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
+                    if (exchange.tick(now()).state != ExchangeState.WAITING) break
                     exchange.feed(chunk, at)
                     if (received >= 65 && exchange.snapshot().state == ExchangeState.WAITING)
                         return report("REPLY_LIMIT")
@@ -90,6 +92,7 @@ internal object AutocomMetadataDriver {
                 now()
                 if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
                 if (port.available() != 0) return report("EXTRA_DATA")
+                if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
                 observations.add(observation)
                 progress(report())
             }
