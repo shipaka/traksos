@@ -1,6 +1,7 @@
 // Offline-only independent diagnostic interoperability inventory. No device I/O.
 import {readFileSync,statSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {basename} from "node:path";
 function parseHex(input) {
   if(typeof input!=="string"||input.length>16*1024*1024)throw Error("HEX input limit");
   let base=0,eof=false,total=0; const records=[];
@@ -68,6 +69,50 @@ function scan(segments,mapped=true){
   }
   return {addressKind:mapped?"Intel HEX load address":"raw file offset",segments:segments.length,bytes:segments.reduce((n,x)=>n+x.data.length,0),truncated,findings:found,warning:"Static string/literal candidates only; not instruction references, verified commands, routing, or authorization to transmit."};
 }
+// A separate aggregate comparison: raw files never acquire a fabricated load address.
+// A shared mapped address or even byte-identical image does not authenticate installed firmware.
+function imageMap(bytes, name) {
+  if(bytes.length===0||bytes.length>16*1024*1024)throw Error("image size limit");
+  // Detect text records after leading ASCII whitespace or UTF-8 BOM, as parseHex already accepts.
+  let start=bytes[0]===0xef&&bytes[1]===0xbb&&bytes[2]===0xbf?3:0;
+  while(start<bytes.length&&[9,10,13,32].includes(bytes[start]))start++;
+  const segments=bytes[start]===58?parseHex(bytes.toString("utf8")):null;
+  if(segments&&segments.length>65536)throw Error("image range limit");
+  const sha256=createHash("sha256").update(bytes).digest("hex");
+  return {segments, report:{name,sha256,fileBytes:bytes.length,
+    format:segments?"intel-hex":"unmapped-binary",
+    mappedBytes:segments?segments.reduce((n,x)=>n+x.data.length,0):null,
+    ranges:segments?segments.map(x=>({start:x.address,endExclusive:x.address+x.data.length})):null}};
+}
+function compareImageMaps(a,b) {
+  const result={first:a.report.name,second:b.report.name,
+    fileIdentical:a.report.sha256===b.report.sha256,
+    sharedMappedBytes:null,equalSharedMappedBytes:null,conflictingSharedMappedBytes:null};
+  if(!a.segments||!b.segments)return result;
+  let i=0,j=0,shared=0,equal=0;
+  while(i<a.segments.length&&j<b.segments.length){
+    const x=a.segments[i],y=b.segments[j];
+    const xe=x.address+x.data.length,ye=y.address+y.data.length;
+    const start=Math.max(x.address,y.address),end=Math.min(xe,ye);
+    if(start<end){
+      shared+=end-start;
+      for(let k=start;k<end;k++)if(x.data[k-x.address]===y.data[k-y.address])equal++;
+    }
+    if(xe<=ye)i++;
+    if(ye<=xe)j++;
+  }
+  return {...result,sharedMappedBytes:shared,equalSharedMappedBytes:equal,
+    conflictingSharedMappedBytes:shared-equal};
+}
+function summarizeImageMaps(images) {
+  if(images.length<2||images.length>12)throw Error("compare 2–12 images");
+  if(new Set(images.map(x=>x.report.name)).size!==images.length)throw Error("duplicate image name");
+  const pairs=[];
+  for(let i=0;i<images.length;i++)for(let j=i+1;j<images.length;j++)
+    pairs.push(compareImageMaps(images[i],images[j]));
+  return {images:images.map(x=>x.report),pairs,installedFirmwareVerified:false,
+    vehicleRouteVerified:false,warning:"Offline file identity and load-map comparison only. Neither compatibility nor hardware/firmware identity is established. No image bytes exported."};
+}
 function selfTest(){
   const rec=(t,off,data)=>{const a=[data.length,off>>8,off&255,t,...data];a.push((-a.reduce((x,y)=>x+y,0))&255);return ":"+a.map(x=>x.toString(16).padStart(2,"0")).join("")};
   const eof=rec(1,0,[]),ext=rec(4,0,[8,0]),seg=rec(2,0,[0x12,0x34]);
@@ -90,11 +135,40 @@ function selfTest(){
   check(out.findings.some(x=>x.encoding==="UTF16LE"&&x.address===1&&x.text==="J1939"&&x.literalPointers.length===0),"UTF16LE odd offset");
   check(!scan(parseHex([ext,rec(0,0,asc("J19")),rec(0,5,asc("39")),eof].join("\n"))).findings.length,"no string across hole");
   check(scan([{address:0,data:Uint8Array.from(asc("J1939\0".repeat(1025)))}],false).truncated,"bounded findings");
-  return 12;
+  // Independent image-map tests: no address invention, no gap filling, no raw export.
+  const mapped=(name,records)=>imageMap(Buffer.from([...records,eof].join("\n")),name);
+  const a=mapped("a",[ext,rec(0,0x100,[1,2,3]),rec(0,0x105,[4])]);
+  const b=mapped("b",[ext,rec(0,0x101,[2,9,8,7,4])]);
+  const c=mapped("c",[ext,rec(0,0x200,[1,2])]);
+  const r=imageMap(Buffer.from([0,255,1]),"raw.hex");
+  check(a.report.mappedBytes===4&&a.report.ranges.length===2,"map sparse ranges");
+  check(a.report.ranges[0].endExclusive===0x08000103,"end exclusive");
+  const ab=compareImageMaps(a,b);
+  check(ab.sharedMappedBytes===3&&ab.equalSharedMappedBytes===2&&ab.conflictingSharedMappedBytes===1,"compare sparse intersection");
+  check(compareImageMaps(a,c).sharedMappedBytes===0,"disjoint");
+  check(compareImageMaps(a,a).fileIdentical&&compareImageMaps(a,a).equalSharedMappedBytes===4,"identical mapped");
+  check(r.report.format==="unmapped-binary"&&r.report.ranges===null&&compareImageMaps(a,r).sharedMappedBytes===null,"raw has no address");
+  check(compareImageMaps(r,r).fileIdentical&&compareImageMaps(r,r).equalSharedMappedBytes===null,"raw identity only");
+  bad(()=>imageMap(Buffer.from(" :not-hex"),"bad"),"malformed hex not silently binary");
+  check(imageMap(Buffer.from("\r\n"+rec(0,0,[1])+"\n"+eof),"leading").report.format==="intel-hex","leading whitespace");
+  bad(()=>imageMap(Buffer.alloc(0),"empty"),"empty input");
+  bad(()=>summarizeImageMaps([a,a]),"duplicate name");
+  const map=summarizeImageMaps([a,b,c,r]);
+  check(map.pairs.length===6&&!map.installedFirmwareVerified&&!map.vehicleRouteVerified&&!JSON.stringify(map).includes('"data"'),"output aggregate and fail closed");
+  return 24;
 }
 try {
  const [mode,path,...rest]=process.argv.slice(2);
  if(mode==="--self-test"&&!path){console.log("PASS: "+selfTest()+" synthetic checks");}
+ else if(mode==="--image-map"){
+  const paths=path?[path,...rest]:[];
+  if(paths.length<2||paths.length>12)throw Error("usage: --image-map FILE FILE [FILE...]");
+  const images=paths.map(p=>{
+    const st=statSync(p);if(!st.isFile()||st.size>16*1024*1024)throw Error("invalid file or size limit");
+    return imageMap(readFileSync(p),basename(p));
+  });
+  console.log(JSON.stringify(summarizeImageMaps(images),null,2));
+ }
  else {
   if(!["--hex","--raw"].includes(mode)||!path||rest.length)throw Error("usage: node autocom_static_inventory.mjs --hex FILE.hex | --raw FILE.dll | --self-test");
   const limit=mode==="--hex"?16*1024*1024:4*1024*1024;
@@ -105,3 +179,4 @@ try {
   console.log(JSON.stringify(result,null,2));
  }
 } catch(e){console.error(e.message);process.exitCode=1;}
+
