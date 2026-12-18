@@ -46,7 +46,8 @@ internal object MiniSppSessionOwner {
     }
     fun begin(c:Context,id:Long,onClosed:()->Unit){
         val s=state.value
-        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.retryDueMs!=null)return
+        // A repeated start must never replace an already-owned RFCOMM probe.
+        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.retryDueMs!=null||probe!=null)return
         val device=s.device?:return
         val p=SppProbe(c.applicationContext,journal(c));probe=p
         p.start(device,onLinkLost={r->if(fail(id,r.message))onClosed()},progress={m->
