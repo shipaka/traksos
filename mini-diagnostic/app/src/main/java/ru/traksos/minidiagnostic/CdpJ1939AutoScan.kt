@@ -15,7 +15,11 @@ internal object CdpJ1939AutoScan {
         val entries = mutableListOf<CdpJ1939ScanEntry>()
         for (route in CdpJ1939Route.entries.filter { it in confirmedRoutes }) {
             if (!active()) return CdpJ1939ScanReport(entries.toList(),false)
-            val report = exchange(route)
+            val report = try { exchange(route) }
+            catch (_: Exception) {
+                // Preserve previous route observations; never advance after an uncertain exchange.
+                return CdpJ1939ScanReport(entries.toList(),false)
+            }
             entries.add(CdpJ1939ScanEntry(route,report))
             val ref = report.reference
             val reply = ref?.results?.get(CdpEmissionRead.DM1)
