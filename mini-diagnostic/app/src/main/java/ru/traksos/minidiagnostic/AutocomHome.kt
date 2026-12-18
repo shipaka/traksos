@@ -158,6 +158,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         var captured = 0
                         while (token == epoch) {
                             val n = input.read(buffer)
+                            // Closing/replacing the socket may unblock a read with buffered bytes.
+                            // Never record those bytes into a session that has already been stopped.
+                            if (token != epoch) return@Thread
                             if (n < 0) break
                             if (n > 0 && captured < 4096) {
                                 val take = minOf(n,4096-captured)
