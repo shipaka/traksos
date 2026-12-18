@@ -31,6 +31,8 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.math.*
 
+internal enum class MiniParameterStartResult { RESERVED, HISTORY_FULL, STORE_UNAVAILABLE }
+
 internal class MiniParameterStore(private val dir:File) {
     companion object { private val writeLock=Any() }
     private val pattern=Regex("params-(DEMO|VERIFIED_ECU)-[0-9]+-[0-9a-f-]{36}(\\.partial)?\\.csv")
@@ -66,6 +68,19 @@ internal class MiniParameterStore(private val dir:File) {
             dest
         } finally {temp.delete()}
     }
+    // The first durable partial file reserves the same history slot as the final CSV.
+    // Reusing save avoids a race between a separate capacity check and the write.
+    fun reserveInitial(partial:MiniParameterRecording,id:String):MiniParameterStartResult =
+        try{
+            save(partial,id,partial=true)
+            MiniParameterStartResult.RESERVED
+        }catch(e:IllegalStateException){
+            if(e.message=="HISTORY_FULL")MiniParameterStartResult.HISTORY_FULL
+            else MiniParameterStartResult.STORE_UNAVAILABLE
+        }catch(_:Exception){
+            MiniParameterStartResult.STORE_UNAVAILABLE
+        }
+
     fun delete(file:File):Boolean=synchronized(writeLock){
         if(!files().any{it==file})return@synchronized false
         val pending=File(dir,stem(file)+".partial.csv")
@@ -184,6 +199,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     var demoManualRetry by remember(system){mutableStateOf(false)}
     var demoQuality by remember(system){mutableStateOf(MiniSampleQuality.AVAILABLE)}
     var preview by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
+    var preparingCapture by remember(system){mutableStateOf(false)}
     var recording by remember(system){mutableStateOf<MiniParameterRecorder?>(null)}
     var captureId by remember(system){mutableStateOf<String?>(null)}
     var checkpointWarning by remember(system){mutableStateOf(false)}
@@ -307,7 +323,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     if(canImportOpen)MiniJ1939ParameterDialog{canImportOpen=false}
     Text("Параметры ЭБУ",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
     if(system==TruckSystem.ENGINE){
-        OutlinedButton(onClick={canImportOpen=true},enabled=recording==null,modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
+        OutlinedButton(onClick={canImportOpen=true},enabled=recording==null && !preparingCapture,modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
     }
     MiniEmptyState("Нет связи с ЭБУ","Живые данные недоступны: профиль обмена CDP+ ещё не подтверждён. Демо и импорт не являются живым опросом.")
     if(graphs.isEmpty()){
@@ -326,7 +342,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                 demo=v
                 if(finished==null || saved!=null || finished?.samples?.isEmpty()==true)showCapture=false
                 if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}
-            },enabled=recording==null)
+            },enabled=recording==null && !preparingCapture)
         }
     }
     if(demo){
@@ -389,24 +405,37 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             Text("ДЕМО · один отсчёт в секунду · до 60 с",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(recording==null){
                 Text("Длительность: "+duration+" с")
-                Slider(value=duration.toFloat(),onValueChange={duration=it.roundToInt()},valueRange=1f..60f,steps=58)
+                Slider(value=duration.toFloat(),onValueChange={duration=it.roundToInt()},valueRange=1f..60f,steps=58,enabled=!preparingCapture)
                 Button(onClick={
+                    if(preparingCapture)return@Button
                     val channels=graphs.filter{it.id in selected}.flatMap{it.channels}
                     val r=MiniParameterRecorder(MiniParameterOrigin.DEMO,system,channels,duration)
-                    val now=SystemClock.elapsedRealtime()
-                    recordStart=now
                     r.accept(0L,System.currentTimeMillis(),preview.lastOrNull()?.values.orEmpty(),demoQuality)
                     val id=UUID.randomUUID().toString()
-                    captureId=id;checkpointWarning=false
-                    recording=r;captureRows=r.snapshot();finished=null;saved=null;message="";showCapture=true
+                    preparingCapture=true;message=""
                     val partial=r.checkpoint()
                     checkpointScope.launch{
-                        val ok=withContext(Dispatchers.IO){runCatching{store.save(partial,id,partial=true)}.isSuccess}
-                        if(captureId==id && recording===r)checkpointWarning=!ok
+                        try{
+                            when(withContext(Dispatchers.IO){store.reserveInitial(partial,id)}){
+                                MiniParameterStartResult.HISTORY_FULL ->
+                                    message="Запись не начата: история заполнена. Освободите одно место в истории параметров."
+                                MiniParameterStartResult.STORE_UNAVAILABLE ->
+                                    message="Запись не начата: не удалось сохранить первый отсчёт. Проверьте свободное место и повторите."
+                                MiniParameterStartResult.RESERVED -> {
+                                    if(demo){
+                                        recordStart=SystemClock.elapsedRealtime()
+                                        captureId=id;checkpointWarning=false
+                                        recording=r;captureRows=r.snapshot();finished=null;saved=null;showCapture=true
+                                        elapsed=0;showPicker=false;onRecordingChange(true)
+                                    }else{
+                                        message="Демо остановлено. Первый отсчёт сохранён как незавершённая запись."
+                                    }
+                                }
+                            }
+                        }finally{preparingCapture=false}
                     }
-                    elapsed=0;showPicker=false;onRecordingChange(true)
-                },enabled=demo && preview.isNotEmpty() && selected.isNotEmpty() && (finished==null || saved!=null || finished?.samples?.isEmpty()==true),modifier=Modifier.fillMaxWidth()){
-                    Text("Записать демо · "+duration+" с")
+                },enabled=!preparingCapture && demo && preview.isNotEmpty() && selected.isNotEmpty() && (finished==null || saved!=null || finished?.samples?.isEmpty()==true),modifier=Modifier.fillMaxWidth()){
+                    Text(if(preparingCapture)"Сохраняем первый отсчёт…" else "Записать демо · "+duration+" с")
                 }
                 if(!demo)Text("Включите демо для проверки графиков и записи.",style=MaterialTheme.typography.bodySmall)
             } else {
