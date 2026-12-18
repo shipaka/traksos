@@ -97,6 +97,28 @@ class CdpActrosMp3RecordedReplyTest {
         )) assertNull(CdpActrosMp3RecordedReply.parse(exchange(request, reply)))
     }
 
+    @Test fun pasteAndFileShareAsciiBoundariesBeforeWhitespaceIsTrimmed() {
+        val pair = capture("A4","*2 225").replace("TX 10 ", "TX\t10\t").replace("\n","\r\n")
+        assertTrue(CdpActrosMp3RecordedReply.parse(pair)!!.codes.isEmpty())
+        fun read(text:String) = CdpActrosMp3RecordedReply.readInput(ByteArrayInputStream(text.toByteArray()))
+        assertEquals(pair, read(pair))
+        for (ch in listOf('\u0000', '\u001b', '\u007f', '\u00a0')) {
+            for (invalid in listOf(ch + pair, pair + ch, pair.replace("RX ", "RX$ch "))) {
+                assertNull(CdpActrosMp3RecordedReply.parse(invalid))
+                assertNull(read(invalid))
+            }
+        }
+    }
+
+    @Test fun exactRequestProfileRejectsWrongSessionFamilyLengthAndPadding() {
+        val bs = capture("A4","*6 225 11 22 17 0")
+        for ((from,to) in listOf(
+            "_A4_" to "_A5_", "_F2_" to "_F1_", "_A1_" to "_A2_",
+            "_87_" to "_86_", "_114_" to "_115_", "_FF" to "_00"
+        )) assertNull(CdpActrosMp3RecordedReply.parse(bs.replace(from,to)))
+        assertNull(CdpActrosMp3RecordedReply.parse(bs.replace("_A4_","_A8_")))
+    }
+
     @Test fun localTextAcceptsExactPairAndRejectsBinaryOrOversizedInput() {
         val pair = capture("A4","*6 225 11 22 17 0").replace("\n","\r\n")
         val bom = byteArrayOf(0xEF.toByte(),0xBB.toByte(),0xBF.toByte())

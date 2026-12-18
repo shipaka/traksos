@@ -30,7 +30,7 @@ public final class CdpActrosMp3RecordedReply {
         if (size-offset > MAX_PAIR_LENGTH) return null;
         for (int i=offset;i<size;i++) {
             final int c = bytes[i]&255;
-            if (c != '\t' && c != '\r' && c != '\n' && (c < 32 || c > 126)) return null;
+            if (!isInputCharacter(c)) return null;
         }
         final String text = new String(bytes,offset,size-offset,StandardCharsets.US_ASCII);
         return parse(text) != null ? text : null;
@@ -50,6 +50,10 @@ public final class CdpActrosMp3RecordedReply {
     // they are not proof that the operator copied the matching receive frame.
     public static Result parse(String input) {
         if (input == null || input.length() > MAX_PAIR_LENGTH) return null;
+        // Apply the same ASCII boundary to pastes and files before trim can erase controls.
+        for (int i = 0; i < input.length(); i++) {
+            if (!isInputCharacter(input.charAt(i))) return null;
+        }
         final String[] lines = input.trim().split("\\r?\\n", -1);
         if (lines.length != 2) return null;
         final String[] tx = lines[0].trim().split("[ \\t]+");
@@ -141,6 +145,10 @@ public final class CdpActrosMp3RecordedReply {
     private static String hexByte(int n) {
         final String digits = "0123456789ABCDEF";
         return "" + digits.charAt(n >> 4) + digits.charAt(n & 15);
+    }
+
+    private static boolean isInputCharacter(int c) {
+        return c == '\t' || c == '\r' || c == '\n' || (c >= 32 && c <= 126);
     }
 
     private static int decimal(String s, int maximum) {
