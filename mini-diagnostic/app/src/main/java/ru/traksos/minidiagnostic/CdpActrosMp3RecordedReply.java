@@ -50,6 +50,11 @@ public final class CdpActrosMp3RecordedReply {
     // they are not proof that the operator copied the matching receive frame.
     public static Result parse(String input) {
         if (input == null || input.length() > MAX_PAIR_LENGTH) return null;
+        // Apply the same ASCII boundary to pasted text as to imported files.
+        for (int i = 0; i < input.length(); i++) {
+            final char ch = input.charAt(i);
+            if (ch != '\t' && ch != '\r' && ch != '\n' && (ch < 32 || ch > 126)) return null;
+        }
         final String[] lines = input.trim().split("\\r?\\n", -1);
         if (lines.length != 2) return null;
         final String[] tx = lines[0].trim().split("[ \\t]+");
