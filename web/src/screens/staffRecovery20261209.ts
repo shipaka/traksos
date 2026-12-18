@@ -4,6 +4,13 @@ export function staffDate(value:string):string {
   const d=new Date(value);
   return Number.isFinite(d.getTime())?d.toLocaleDateString('ru-RU'):'Дата не подтверждена';
 }
+const staffDeadlineInMoscow=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',
+  hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+export function staffInvitationDeadline(value:unknown):string {
+  if(typeof value!=='string'||!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value))return 'Срок приглашения не подтверждён';
+  const d=new Date(value);
+  return Number.isFinite(d.getTime())?'Действует до '+staffDeadlineInMoscow.format(d)+' МСК':'Срок приглашения не подтверждён';
+}
 export function staffCount(value:unknown):boolean {
   return typeof value==='string'&&/^[0-9]{1,30}$/.test(value);
 }
