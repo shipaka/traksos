@@ -62,7 +62,12 @@ internal class AutocomLocalJournal(private val directory:File) {
         val file=File(directory,UUID.randomUUID().toString()+".log")
         check(file.createNewFile()){"JOURNAL_CREATE"}
         val session=Session(file,monotonic)
-        session.start(mode,wallTime)
+        try { session.start(mode,wallTime) }
+        catch(e:Exception) {
+            // A failed START must not consume capacity with an empty orphan file.
+            if(file.length()==0L) file.delete()
+            throw e
+        }
         active=session
         return session
     }
