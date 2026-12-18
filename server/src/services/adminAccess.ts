@@ -145,14 +145,14 @@ export class AdminAccessService {
     });
   }
 
-  listReports(id:string|null=null) {
+  listReports(id:string|null=null,offset=0) {
     const rows=`select r.id, r.phone, r.category, r.details, r.status, r.user_id, r.created_at,
               r.resolved_at, r.delivery_sent_at, r.delivery_attempts, r.delivery_next_at,
               r.delivery_last_error, u.name as user_name
          from admin_developer_reports r left join users u on u.id=r.user_id`;
     // A verified full UUID looks up the primary key without the list limit.
     return id?this.db.query(rows+' where r.id=$1',[id]):this.db.query(rows+
-      " order by case when r.status='queued' then 0 else 1 end, r.created_at desc limit 100");
+      " order by case when r.status='queued' then 0 else 1 end, r.created_at desc,r.id desc limit 100 offset $1",[offset]);
   }
 
   async resolveReport(actor: AuthUser, id: string) {

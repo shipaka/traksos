@@ -238,13 +238,13 @@ function ProfileTab({ c, reload, feeControls }: { c: any; reload: () => void;fee
       <div className="card">
         <b>{u.status === 'blocked' ? 'Пользователь заблокирован' : 'Блокировка'}</b>
         <span className="note">Блокировка сразу выкидывает со всех устройств; заявки в работе остаются — разберите их во вкладке «Заявки».</span>
-        {u.status !== 'blocked' && <input className="field" placeholder="Причина" value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />}
-        <button className={`btn ${u.status === 'blocked' ? '' : 'bad'}`} disabled={busy || (u.status !== 'blocked' && blockReason.length < 3)} onClick={() =>
+        {u.status !== 'blocked' && <input className="field" placeholder="Причина" maxLength={300} value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />}
+        <button className={`btn ${u.status === 'blocked' ? '' : 'bad'}`} disabled={busy || (u.status !== 'blocked' && blockReason.trim().length < 3)} onClick={() =>
           act(()=>post(`/api/admin/users/${u.id}/block`,
             {blocked:u.status!=='blocked',reason:blockReason.trim()||undefined}),
             u.status==='blocked'?'Разблокирован':'Заблокирован',
             u.status==='blocked'?'Подтвердить снятие блокировки пользователя?':
-              'Подтвердить блокировку и немедленное завершение сеансов пользователя?')}>
+              'Подтвердить блокировку и немедленное завершение сеансов пользователя? Причина: '+blockReason.trim())}>
           {u.status === 'blocked' ? 'Разблокировать' : 'Заблокировать'}
         </button>
       </div>

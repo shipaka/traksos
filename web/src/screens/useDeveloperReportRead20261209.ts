@@ -2,8 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import {ApiError,get,getToken,getSessionEpoch} from '../api.ts';
 import {validDeveloperReportResults} from './adminReportPresentation20261209.ts';
 type State<T>={key:string;data:T[]|null;loading:boolean;error:string;readAt:number|null};
-export function useDeveloperReportRead<T extends {id:string}>(scope:string,enabled:boolean,reportId:string|null){
-  const key=JSON.stringify([scope,getSessionEpoch(),reportId]);
+export function useDeveloperReportRead<T extends {id:string}>(scope:string,enabled:boolean,reportId:string|null,offset=0){
+  const key=JSON.stringify([scope,getSessionEpoch(),reportId,offset]);
   const live=useRef(key);live.current=key;
   const [state,setState]=useState<State<T>>({key:'',data:null,loading:false,error:'',readAt:null});
   const refresh=useRef<()=>void>(()=>{});
@@ -17,7 +17,7 @@ export function useDeveloperReportRead<T extends {id:string}>(scope:string,enabl
       running=true;const request=++serial;
       setState(old=>old.key===key?{...old,loading:true,error:''}:empty('',true));
       try{
-        const data=await get<unknown>('/api/admin/developer-reports'+(reportId?'?id='+encodeURIComponent(reportId):''));
+        const data=await get<unknown>('/api/admin/developer-reports'+(reportId?'?id='+encodeURIComponent(reportId):offset?'?offset='+offset:''));
         if(!validDeveloperReportResults<T>(data,reportId))throw Error('invalid report result');
         if(valid()&&request===serial)setState({key,data,loading:false,error:'',readAt:Date.now()});
       }catch(e){
@@ -37,7 +37,7 @@ export function useDeveloperReportRead<T extends {id:string}>(scope:string,enabl
     refresh.current=()=>void run();setState(empty('',enabled));if(valid())void run();else setState(empty(enabled?'Нет подтверждённого доступа или связи.':''));
     const timer=window.setInterval(()=>void run(),15000);
     return()=>{alive=false;serial++;window.clearInterval(timer);for(const event of auth)window.removeEventListener(event,invalidate);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('traksos-connection',connection);refresh.current=()=>{};};
-  },[key,enabled,reportId]);
+  },[key,enabled,reportId,offset]);
   const current=enabled&&!!getToken()&&navigator.onLine!==false&&state.key===key?state:null;
   return {data:current?.data??null,error:current?.error??'',loading:current?.loading??false,readAt:current?.readAt??null,reload:()=>refresh.current()};
 }

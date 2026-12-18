@@ -9,7 +9,13 @@ test('admin report list keeps its cap, full number uses one exact parameterized 
   const calls:{sql:string;params:unknown[]}[]=[];
   const db={query:async(sql:string,params:unknown[]=[])=>{
     calls.push({sql,params});
-    return params.length?data.filter(row=>row.id===params[0]):data.slice(0,100);
+    if(/where r\.id=\$1$/.test(sql))return data.filter(row=>row.id===params[0]);
+    assert.match(sql,/limit 100 offset \$1$/);
+    assert.equal(params.length,1);
+    const offset=params[0];
+    assert.equal(typeof offset,'number');
+    assert.ok(Number.isInteger(offset)&&Number(offset)>=0);
+    return data.slice(Number(offset),Number(offset)+100);
   }} as unknown as Db;
   const reports=new AdminAccessService(db);
   const old=number(1),unknown=number(102);
@@ -19,10 +25,16 @@ test('admin report list keeps its cap, full number uses one exact parameterized 
   assert.deepEqual(await reports.listReports(old),[{id:old}]);
   assert.deepEqual(await reports.listReports(unknown),[]);
   assert.match(calls[0].sql,/order by .*limit 100/);
-  assert.deepEqual(calls[0].params,[]);
+  assert.deepEqual(calls[0].params,[0]);
   for(const [index,id] of [[1,old],[2,unknown]] as const){
     assert.match(calls[index].sql,/where r\.id=\$1$/);
     assert.ok(!calls[index].sql.includes(id));
     assert.deepEqual(calls[index].params,[id]);
   }
+  assert.deepEqual(await reports.listReports(null,100),[{id:old}]);
+  assert.match(calls[3].sql,/limit 100 offset \$1$/);
+  assert.deepEqual(calls[3].params,[100]);
+  assert.deepEqual(await reports.listReports(old,100),[{id:old}]);
+  assert.match(calls[4].sql,/where r\.id=\$1$/);
+  assert.deepEqual(calls[4].params,[old]);
 });
