@@ -75,6 +75,7 @@ internal object AutocomMetadataDriver {
                     if (chunk.isEmpty() || chunk.size > max) return report("INVALID_READ_SIZE")
                     received += chunk.size
                     val at = now()
+                    if (exchange.tick(at).state != ExchangeState.WAITING) break
                     record(at, false, chunk)
                     exchange.feed(chunk, at)
                     if (received >= 65 && exchange.snapshot().state == ExchangeState.WAITING)
