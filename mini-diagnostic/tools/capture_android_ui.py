@@ -357,8 +357,6 @@ def main():
                               *AUTOCOM_REPORT_STAGES))
         if not visible_report_summary(ET.parse(output/"12a1-autocom-report.xml").getroot()):
             raise RuntimeError("The Autocom report summary is clipped or contains an identifier")
-        tap("Скопировать")
-        completed.append(save(output,"12a2-autocom-report-copy","Отчёт скопирован"))
         tap("Закрыть")
         wait_for(compact_label,"Подключение")
         reveal_narrow_tile("База ошибок")
@@ -371,7 +369,15 @@ def main():
         reveal("Моя техника")
         completed.append(save(output, "13-history-narrow-large-font", "Моя техника"))
         tap("Главная")
-        wait_for("Подключение")
+        wait_for(compact_label,"Подключение")
+        # Android 33+ draws a system clipboard preview over this dialog. Copy
+        # only after the remaining taps; do not tap through the OS overlay.
+        tap(compact_label)
+        wait_for("Состояние соединения","Отчёт о соединении")
+        tap("Отчёт о соединении")
+        wait_for("Отчёт о соединении Autocom","Скопировать",*AUTOCOM_REPORT_STAGES)
+        tap("Скопировать")
+        completed.append(save(output,"12a2-autocom-report-copy","Отчёт скопирован"))
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed, "apiLevel": sdk,
             "scope": "Android 35 emulator; offline UI only; visual approval required"
