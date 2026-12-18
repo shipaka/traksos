@@ -31,7 +31,7 @@ await Promise.all(widths.map(async([width,height])=>{
   await c.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   const p=await c.newPage();p.setDefaultTimeout(12000);
   const requests={own:[],received:[]};
-  let failOwn=true;
+  const ownFailures=[503,408,429,0];
   const pendingDeletes=[];
   const deletedIds=[];
   let deletingRead=null;
@@ -54,7 +54,10 @@ await Promise.all(widths.map(async([width,height])=>{
   await p.route('**/api/me/mini-reports?*',async r=>{
     const q=new URL(r.request().url()).searchParams,append=q.has('beforeAt');
     requests.own.push(Object.fromEntries(q));
-    if(append&&failOwn){failOwn=false;return r.fulfill({status:503,json:{error:'fixture'}});}
+    if(append&&ownFailures.length){
+      const status=ownFailures.shift();
+      return status===0?r.abort('failed'):r.fulfill({status,json:{error:'fixture'}});
+    }
     return r.fulfill({json:append?{items:[privateReport('own-2','Личное продолжение')],next:null}:{items:[privateReport('own-1','Личный отчёт')],next:cursor}});
   });
   await p.route('**/api/me/mini-shared-reports?*',async r=>{
@@ -159,16 +162,25 @@ await Promise.all(widths.map(async([width,height])=>{
     assert.notEqual(await sharedRemove.evaluate(el=>getComputedStyle(el).backgroundColor),
       await orderLink.evaluate(el=>getComputedStyle(el).backgroundColor),'destructive and neutral actions must look distinct');
     console.log('PASS Mini history controls fit and are distinct',width,height);
-    await ownMore.press('Enter');
     const retry=own.getByRole('button',{name:'Повторить загрузку моих диагностик',exact:true});
-    await retry.waitFor();assert.ok(await focused(retry));
-    assert.deepEqual(requests.received,[{}]);
-    assert.equal(await own.locator('summary').count(),1);
+    for(const [index,status] of [503,408,429,0].entries()){
+      const action=index?retry:ownMore;
+      const failed=p.waitForEvent(status===0?'requestfailed':'response',{predicate:event=>{
+        const u=new URL(event.url());
+        return u.pathname==='/api/me/mini-reports'&&u.searchParams.get('beforeId')===cursor.beforeId&&
+          (status===0||event.status()===status);
+      }});
+      await action.press('Enter');await failed;
+      await retry.waitFor();assert.ok(await focused(retry));
+      assert.equal(await own.locator('summary').count(),1,'keeps confirmed report after '+status);
+      assert.deepEqual(requests.own,[{},...Array(index+1).fill(cursor)]);
+      assert.deepEqual(requests.received,[{}]);
+    }
     await retry.press('Enter');
     const ownEnd=own.getByText('Все мои диагностики загружены.',{exact:true});
     await ownEnd.waitFor();assert.ok(await focused(ownEnd));
     assert.equal(await own.locator('summary').count(),2);
-    assert.deepEqual(requests.own,[{},cursor,cursor]);
+    assert.deepEqual(requests.own,[{},...Array(5).fill(cursor)]);
     assert.deepEqual(requests.received,[{}]);
     await sharedMore.evaluate(el=>el.scrollIntoView({block:'center'}));
     await sharedMore.click();
@@ -180,7 +192,7 @@ await Promise.all(widths.map(async([width,height])=>{
     await sharedEnd.waitFor();assert.ok(await focused(choose));
     assert.equal(await received.locator('summary').count(),2);
     assert.deepEqual(requests.received,[{},cursor]);
-    assert.deepEqual(requests.own,[{},cursor,cursor]);
+    assert.deepEqual(requests.own,[{},...Array(5).fill(cursor)]);
     const refresh=received.getByRole('button',{name:'Обновить с первой страницы',exact:true});
     await refresh.evaluate(el=>el.scrollIntoView({block:'center'}));await refresh.click();
     await sharedMore.waitFor();assert.equal(await received.locator('summary').count(),1);
