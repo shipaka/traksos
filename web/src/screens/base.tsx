@@ -1519,7 +1519,9 @@ function BookFormPanel({ id }: { id: string }) {
   const closedToday=knownClosedDays.has(today);
   const closedTomorrow=knownClosedDays.has(tomorrow);
   const closedSelectedDay=knownClosedDays.has(day);
-  const canSend=validNeed&&!timeInvalid&&!!day&&day>=today&&!closedSelectedDay&&!cars.error&&trailerValid&&
+  const dateIssue=!day?'Выберите дату визита.':day<today?'Дата уже прошла. Выберите сегодня или более поздний день.':
+    closedSelectedDay?(day===today?'Сегодня СТО закрыта. Выберите другой день.':'На выбранную дату СТО закрыта. Выберите другой день.'):null;
+  const canSend=validNeed&&!timeInvalid&&!dateIssue&&!cars.error&&trailerValid&&
     (!linkedOrderId||(!source.loading&&!source.error&&!!source.data));
   const supportsAttempt=d.bookingAttemptVersion===1;
   const recoverable=supportsAttempt&&attempt?.protocol==='protected';
@@ -1620,12 +1622,10 @@ function BookFormPanel({ id }: { id: string }) {
           <div className="row">
             <button type="button" className="chip" aria-pressed={day === today} disabled={closedToday} onClick={() => setDay(today)}>Сегодня{closedToday ? ' · закрыто' : ''}</button>
             <button type="button" className="chip" aria-pressed={day === tomorrow} disabled={closedTomorrow} onClick={() => setDay(tomorrow)}>Завтра{closedTomorrow ? ' · закрыто' : ''}</button>
-            <input className="field" type="date" min={closedToday?tomorrow:today} aria-invalid={closedSelectedDay||undefined}
-              aria-describedby={closedSelectedDay?'sto-book-closed-day':undefined} value={day} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 170 }} />
+            <input className="field" type="date" aria-label="Дата визита" min={closedToday?tomorrow:today} aria-invalid={!!dateIssue||undefined}
+              aria-describedby={dateIssue?'sto-book-date-issue':undefined} value={day} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 170 }} />
           </div>
-          {closedSelectedDay&&<span className="note" role="status" id="sto-book-closed-day">
-            {day===today?'Сегодня СТО закрыта. Выберите другой день.':'На выбранную дату СТО закрыта. Выберите другой день.'}
-          </span>}
+          {dateIssue&&<span className="note" role="status" id="sto-book-date-issue">{dateIssue}</span>}
         </Field>
         <Field label="Примерное время"><input className="field" placeholder="Например, 14:00" value={time} maxLength={20} aria-invalid={timeInvalid||undefined}
           aria-describedby="sto-book-time-help" onChange={(e) => setTime(e.target.value)} />
