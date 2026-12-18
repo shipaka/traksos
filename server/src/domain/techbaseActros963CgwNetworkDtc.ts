@@ -52,6 +52,7 @@ function toDocument(r:Entry):TechDocument{
   system:'Электрооборудование · коды кабины и шлюза',type:'diagnostics',language:'RU',source:'Документация производителя',
   access:'open',applicability:'model',reviewedOn:'2026-12-15',
   warning:'Только Actros BM963 c A2 CGW и соответствующей редакцией AD00.19-W-5003-07H. Сверьте исполнение и наличие указанного узла. Не переносить на MP3, MP5 или BM964.'+applicability,
+  catalogFolder:{brand:'mercedes',series:'actros-mp4',system:'network',block:'gateway',subtype:'general'},
   materialStructure:{version:'r1',block:{id:'actros-cgw-network-'+(r.mode==='bus'?'bus':r.mode==='multi'?'group':endpoint?'node':'own'),label:group},
    component:{id,label:r.code+' · '+r.target},coverage:{location:'unconfirmed',diagram:'functional',parameters:'unconfirmed'}},
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:id as `actros-cgw-network-dtc-${ActrosCgwNetworkDtcKey|ActrosCgwTargetDtcKey}`,caption:'Функциональная карта события; не место повреждения, не трасса и не распиновка.',

@@ -28,25 +28,30 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
     var path by remember{mutableStateOf(emptyList<MiniFolderOption>())}
     var year by remember{mutableStateOf("")}
     var choice by remember{mutableStateOf<MiniFolderMaterial?>(null)}
+    var previousChoices by remember{mutableStateOf(emptyList<MiniFolderMaterial>())}
     DisposableEffect(prefs){
         val listener=SharedPreferences.OnSharedPreferenceChangeListener{_,key->
             if(key==null||key=="key"||key=="account"||key=="expiry"){
-                ++accountGeneration;choice=null;path=emptyList();year=""
+                ++accountGeneration;choice=null;previousChoices=emptyList();path=emptyList();year=""
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose{prefs.unregisterOnSharedPreferenceChangeListener(listener)}
     }
-    LaunchedEffect(cm){miniSharedNetworkChanges(cm).collect{online=it;if(!it)choice=null}}
+    LaunchedEffect(cm){miniSharedNetworkChanges(cm).collect{online=it;if(!it){choice=null;previousChoices=emptyList()}}}
     LaunchedEffect(cm){
         while(true){now=System.currentTimeMillis();online=miniHasServerNetwork(cm);delay(1000)}
     }
     val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
+    LaunchedEffect(active){if(!active){choice=null;previousChoices=emptyList()}}
     key(active,accountGeneration){
         var catalog by remember{mutableStateOf<MiniFolderCatalog?>(null)}
         var detail by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
         var error by remember{mutableStateOf("")}
         var retry by remember{mutableIntStateOf(0)}
+        var titleQuery by remember(path,year){mutableStateOf("")}
+        var page by remember(path,year,titleQuery){mutableIntStateOf(0)}
+        var onlyAvailable by remember{mutableStateOf(true)}
         LaunchedEffect(retry){
             if(!active)return@LaunchedEffect
             try{catalog=withContext(Dispatchers.IO){MiniPrivateHistory.sharedTechBaseStructure(context)}}
@@ -66,7 +71,7 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
         MiniReferenceScreen(if(choice!=null)"Карточка ТехБазы" else "ТехБаза · "+stages[path.size],{
             error=""
             when {
-                choice!=null->choice=null
+                choice!=null->{choice=previousChoices.lastOrNull();previousChoices=previousChoices.dropLast(1)}
                 path.isEmpty()->onClose()
                 else->{path=path.dropLast(1);if(path.size<3)year=""}
             }
@@ -81,7 +86,48 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
                 }else if(catalog==null||choice!=null&&detail==null){
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }else if(choice!=null){
-                    detail?.takeIf{it.id==choice?.id}?.let{MiniTechBaseMaterialDetails(it)}
+                    val current=choice
+                    detail?.takeIf{it.id==current?.id&&it.version==current?.version}?.let{item->
+                        key(item.id,item.version){MiniTechBaseMaterialDetails(item)}
+                        if(current!=null){
+                            val componentLinks=remember(catalog,current,year){catalog?.confirmedComponentLinks(current,year.toIntOrNull()).orEmpty()}
+                            if(componentLinks.isNotEmpty()){
+                                HorizontalDivider()
+                                Text("Связанные компоненты",style=MaterialTheme.typography.titleMedium)
+                                Text("Связи из проверенных карточек r1. Сверьте исполнение и маркировку каждого узла. Это не распиновка и не подтверждение комплектации.",style=MaterialTheme.typography.bodySmall)
+                                componentLinks.forEach{target->
+                                    OutlinedButton(onClick={
+                                        error=""
+                                        previousChoices=(previousChoices+current).takeLast(20)
+                                        detail=null
+                                        choice=target
+                                    },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(target.title)}
+                                }
+                            }
+                            val siblings=remember(catalog,current,year,componentLinks){
+                                catalog?.sectionMaterials(current,year.toIntOrNull()).orEmpty().filterNot{it in componentLinks}
+                            }
+                            if(siblings.isNotEmpty()){
+                                HorizontalDivider()
+                                Text("Другие материалы этого подраздела",style=MaterialTheme.typography.titleMedium)
+                                Text("Совпадает раздел каталога, не обязательно конкретная деталь.",style=MaterialTheme.typography.bodySmall)
+                                var relatedPage by remember(current){mutableIntStateOf(0)}
+                                val safePage=relatedPage.coerceIn(0,miniReferenceLastPage(siblings.size))
+                                siblings.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{target->
+                                    val channel=catalog?.channels?.firstOrNull{it.id==target.path.lastOrNull()}?.label.orEmpty()
+                                    OutlinedButton(onClick={
+                                        error=""
+                                        previousChoices=(previousChoices+current).takeLast(20)
+                                        detail=null
+                                        choice=target
+                                    },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                                        Text(listOf(channel,target.title).filter{it.isNotBlank()}.joinToString(" · "))
+                                    }
+                                }
+                                MiniReferencePager(safePage,siblings.size){relatedPage=it}
+                            }
+                        }
+                    }
                 }else{
                     val exactYear=year.toIntOrNull()?.takeIf{it in 1900..2100}
                     val validYear=year.isEmpty()||year.length==4&&exactYear!=null
@@ -93,19 +139,37 @@ internal fun MiniTechBaseFolderScreen(onClose:()->Unit){
                     }
                     val entries=if(validYear)catalog?.entries(ids,exactYear).orEmpty() else emptyList()
                     val options=catalog?.options(ids).orEmpty()
-                    when{
-                        path.size<7->options.forEach{item->
-                            OutlinedButton(onClick={path=path+item},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(item.label)}
+                    val counts=remember(catalog,ids,exactYear){options.associateWith{catalog?.descendantCount(ids+it.id,exactYear)?:0}}
+                    val visibleOptions=if(onlyAvailable)options.filter{(counts[it]?:0)>0} else options
+                    val filteredEntries=remember(entries,titleQuery){entries.filter{miniReferenceTitleMatches(it.title,titleQuery)}}
+                    if(path.size<7){
+                        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                            Checkbox(checked=onlyAvailable,onCheckedChange={onlyAvailable=it})
+                            Text("Только разделы с материалами")
                         }
+                    }
+                    when{
                         !validYear->Text("Введите четырёхзначный год либо оставьте поле пустым.")
+                        path.size<7->{
+                            if(visibleOptions.isEmpty())Text("Нет материалов в этом разделе для выбранного года или исполнения.")
+                            visibleOptions.forEach{item->
+                                OutlinedButton(onClick={path=path+item},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                                    Text(item.label+" · "+(counts[item]?:0))
+                                }
+                            }
+                        }
                         entries.isEmpty()->Text(if(exactYear!=null)"Нет подтверждённых материалов для указанного года."
                             else "В этом разделе пока нет подтверждённых материалов.")
                         else->{
-                            var page by remember(ids,year){mutableIntStateOf(0)}
-                            entries.drop(page*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{item->
-                                OutlinedButton(onClick={choice=item},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(item.title)}
+                            OutlinedTextField(titleQuery,{titleQuery=it.take(100)},label={Text("Поиск по названию материала")},
+                                modifier=Modifier.fillMaxWidth(),singleLine=true)
+                            Text("Найдено: "+filteredEntries.size+" из "+entries.size)
+                            if(filteredEntries.isEmpty())Text("По названию ничего не найдено.")
+                            val safePage=page.coerceIn(0,miniReferenceLastPage(filteredEntries.size))
+                            filteredEntries.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{item->
+                                OutlinedButton(onClick={previousChoices=emptyList();choice=item},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(item.title)}
                             }
-                            MiniReferencePager(page,entries.size,onPage={page=it})
+                            MiniReferencePager(safePage,filteredEntries.size,onPage={page=it})
                         }
                     }
                 }

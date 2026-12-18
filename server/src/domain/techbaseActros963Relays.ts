@@ -162,6 +162,7 @@ export const ACTROS_963_RELAYS: readonly TechDocument[]=records.map(c=>({
  models:['Actros MP4'],modelYearFrom:2011,componentMake:null,system:'Электрооборудование · реле',
  type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',reviewedOn:'2026-12-15',
  warning:'Actros BM963 только при совпадении схемы с BA 04/2014. По одному году не выбирайте. Перед снятием выключите потребители и зажигание, сверяйте код комплектации и таблицу на крышке.',
+  catalogFolder:{brand:'mercedes',series:'actros-mp4',system:'electric',block:'fuses',subtype:'general'},
  materialStructure:{version:'r1',block:{id:'actros-relay-'+c.module.toLowerCase(),label:'Блок '+c.module},
   component:{id:c.id,label:c.title},coverage:{location:'confirmed',diagram:'physical',parameters:'unconfirmed'}},
  illustratedMaterial:{status:'approved',version:'r1',

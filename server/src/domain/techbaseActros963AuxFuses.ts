@@ -28,6 +28,7 @@ export const ACTROS_963_AUX_FUSES:readonly TechDocument[]=assignments.map(([modu
   models:['Actros MP4'],modelYearFrom:2011,componentMake:null,system:'Электрооборудование · предохранители A1/A2',
   type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',reviewedOn:'2026-12-15',
   warning:condition+' Один год не подтверждает применимость.',
+  catalogFolder:{brand:'mercedes',series:'actros-mp4',system:'electric',block:'fuses',subtype:'general'},
   materialStructure:{version:'r1',block:{id:'actros-963-fuses-'+module.toLowerCase(),label:'Модуль '+module},component:{id,label:position+' · '+title},coverage:{location:'confirmed',diagram:'physical',parameters:'unconfirmed'}},
   materialParameters:{version:'r1',rows:[{label:'Номинал предохранителя '+module+' '+position,value:String(rating),unit:'А',condition}]},
   illustratedMaterial:{status:'approved',version:'r1',placementSketch:'actros-963-aux-carrier',

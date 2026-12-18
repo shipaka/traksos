@@ -23,6 +23,61 @@ internal data class MiniFolderCatalog(val brands:List<MiniFolderBrand>,val syste
             else->emptyList()
         }.sortedBy{it.label.lowercase()}
     }
+    // Count only descendants of the selected catalog path, not similar labels.
+    fun descendantCount(path:List<String>,year:Int?):Int {
+        if(path.isEmpty())return materials.count{it.matchesYear(year)}
+        val brand=brands.firstOrNull{it.kind==path[0]&&it.node.id==path.getOrNull(1)}
+        if(path.size>=2&&brand==null)return 0
+        val prefix=path.drop(1)
+        val allowedBrands=brands.filter{it.kind==path[0]}.map{it.node.id}.toSet()
+        return materials.count{it.path.firstOrNull() in allowedBrands &&
+            it.path.take(prefix.size)==prefix && it.matchesYear(year)}
+    }
+    // Same registered subsection only. This is navigation, not a component relationship.
+    fun sectionMaterials(current:MiniFolderMaterial,year:Int?):List<MiniFolderMaterial>{
+        if(current.path.size!=6 || current !in materials)return emptyList()
+        return materials.filter{it.path.size==6 && it.path.take(5)==current.path.take(5) &&
+            (it.id!=current.id||it.version!=current.version) && it.matchesYear(year)}
+            .distinctBy{it.id to it.version}
+            .sortedWith(compareBy<MiniFolderMaterial>{it.path.last()}.thenBy{it.title.lowercase()}.thenBy{it.id})
+    }
+    // Explicit relations from reviewed r1 component descriptions, never title matching.
+    fun confirmedComponentLinks(current:MiniFolderMaterial,year:Int?):List<MiniFolderMaterial>{
+        if(current !in materials || current.version!="r1" || !current.matchesYear(year))
+            return emptyList()
+        val a5=MiniSharedPowerShiftNode.A5.materialId
+        val y900=MiniSharedPowerShiftNode.Y900.materialId
+        val b505=MiniSharedPowerShiftNode.B505.materialId
+        val ebs="mb-963-ebs-"
+        val hvac="actros-963-hvac-part-"
+        val edges=listOf(
+            a5 to y900,a5 to b505,
+            ebs+"a10b" to ebs+"b17",ebs+"a10b" to ebs+"y6",
+            ebs+"a10c" to ebs+"b17a",ebs+"a10c" to ebs+"y6a",
+            hvac+"compressor" to hvac+"y40",
+            hvac+"aux-exchanger" to hvac+"aux-burner"
+        )
+        fun expectedPath(id:String):List<String>?{
+            val base=listOf("mercedes","actros-mp4")
+            return when(id){
+                a5->base+listOf("transmission","tcm","controllers","checks")
+                y900->base+listOf("transmission","tcm","actuators","checks")
+                b505->base+listOf("transmission","tcm","sensors","checks")
+                ebs+"a10b",ebs+"a10c"->base+listOf("brakes","abs-ebs","controllers","checks")
+                ebs+"b17",ebs+"b17a"->base+listOf("brakes","abs-ebs","sensors","checks")
+                ebs+"y6",ebs+"y6a"->base+listOf("brakes","trailer","general","checks")
+                hvac+"compressor",hvac+"y40",hvac+"aux-exchanger",hvac+"aux-burner"->
+                    base+listOf("body","climate","general","checks")
+                else->null
+            }
+        }
+        if(current.path!=expectedPath(current.id))return emptyList()
+        val targets=edges.mapNotNull{(a,b)->when(current.id){a->b;b->a;else->null}}.distinct()
+        return targets.mapNotNull{id->
+            materials.filter{it.id==id && it.version=="r1" && it.path==expectedPath(id) && it.matchesYear(year)}
+                .distinct().singleOrNull()
+        }
+    }
     fun entries(path:List<String>,year:Int?)=materials.filter{it.path==path.drop(1)&&it.matchesYear(year)}
         .sortedBy{it.title.lowercase()}
 }

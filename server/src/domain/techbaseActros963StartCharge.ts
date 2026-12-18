@@ -27,6 +27,7 @@ export const ACTROS_963_START_CHARGE:readonly TechDocument[]=rows.map<TechDocume
   models:['Actros MP4'],modelYearFrom:2011,componentMake:null,system:'Электрооборудование · пуск и зарядка',
   type:'diagnostics',language:'RU',source:'Документация производителя',access:'open',applicability:'model',
   reviewedOn:'2026-12-15',warning:r.warning,
+  catalogFolder:{brand:'mercedes',series:'actros-mp4',system:'electric',block:r.group==='g1'||r.group==='a33'?'battery':'starting',subtype:'general'},
   materialStructure:{version:'r1',block:{id:'actros-963-start-charge-'+r.group,label:r.block},
    component:{id,label:r.title},coverage:{location:r.mode==='physical'?'confirmed':'unconfirmed',diagram:r.mode,parameters:'unconfirmed'}},
   ...(r.params.length?{materialParameters:{version:'r1',rows:r.params}}:{}),
