@@ -49,6 +49,14 @@ class J1939ReadSessionTest {
         val r=J1939ReadSession.run(p,249,0){p.observed==0}
         assertEquals(J1939ReadOutcome.CANCELLED,r.outcome)
         assertEquals(0,p.requests);assertEquals(1,p.closed)
+        assertNull(r.active);assertNull(r.previous)
+    }
+    @Test fun cancellationDuringPreviousReadDiscardsLatePayload(){
+        val p=Port(payload(65226),payload(65227))
+        val r=J1939ReadSession.run(p,249,0){p.requests==0}
+        assertEquals(J1939ReadOutcome.CANCELLED,r.outcome)
+        assertNotNull(r.active);assertNull(r.previous)
+        assertEquals(1,p.closed)
     }
     @Test fun closeFailureCannotBeComplete(){
         val p=Port(payload(65226),payload(65227));p.failClose=true
