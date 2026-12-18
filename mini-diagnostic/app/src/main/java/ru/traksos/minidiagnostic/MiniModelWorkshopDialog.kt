@@ -5,6 +5,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String?,initialSystem:TruckSystem,onClose:()->Unit){
