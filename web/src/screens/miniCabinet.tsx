@@ -22,6 +22,9 @@ function garagePageOffset(page:GaragePage,offset:number){
   return page.nextOffset;
 }
 type Cursor={beforeAt:string,beforeId:string};
+const miniReadTemporary=(error:unknown)=>error instanceof ApiError&&(
+  (error.status===0&&error.code==='network')||error.status===408||error.status===429||
+  (error.status>=500&&error.status<600));
 type RetryKind='subscription'|'vehicles'|'trailers'|'history'|'garage-more';
 type RetryIntent={source:HTMLButtonElement;handoff:boolean};
 function useMiniReadRetry(){
@@ -152,8 +155,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       }
     }catch(error){
       if(alive.current&&seq===vehicleSeq.current){
-        const temporary=error instanceof ApiError&&((error.status===0&&error.code==='network')
-          ||error.status===408||error.status===429||(error.status>=500&&error.status<600));
+        const temporary=miniReadTemporary(error);
         if(temporary)setGarageMoreError('Не удалось загрузить следующую страницу гаража.');
         else{
           // An authorization or malformed response cannot leave previous vehicle data active.
@@ -189,7 +191,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       if(alive.current&&n===historySeq.current&&filter===filterRef.current){setRows(old=>mergeMiniPage(old,r.items,!!cursor));setNext(r.next);setHistoryLoaded(true);setLastPage(!!cursor&&!r.next);}
     }catch(error){
       if(alive.current&&n===historySeq.current&&filter===filterRef.current){
-        const temporary=error instanceof ApiError&&error.status>=500&&error.status<600;
+        const temporary=cursor?miniReadTemporary(error):error instanceof ApiError&&error.status>=500&&error.status<600;
         // An authorization, missing resource or malformed response must not
         // keep private report details from the previous successful read.
         if(!temporary){setRows([]);setNext(null);setHistoryLoaded(false);setLastPage(false);}
@@ -261,7 +263,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
       {!failedCursor&&<button type="button" className="btn ghost small" aria-disabled={historyRetry}
         onClick={e=>retryFocus.run('history',e.currentTarget,retryHistory)}>Повторить загрузку истории</button>}</div>}
     {uncertainDelete&&<div role="alert"><p>Удаление не подтверждено. Проверьте перечитанный список; отсутствие записи на первой странице не доказывает удаление.</p><button disabled={historyBusy||!historyLoaded||!!historyError} onClick={()=>setUncertainDelete(null)}>Снять блокировку после сверки</button></div>}
-    {allowed&&historyError&&!failedCursor&&rows.length>0&&<p className="note">Последний полученный список. Актуальность не подтверждена.</p>}
+    {allowed&&historyError&&rows.length>0&&<p className="note">Последний полученный список. Актуальность не подтверждена.</p>}
     {allowed&&rows.map(r=><details key={r.id} className="card" style={{overflowWrap:"anywhere"}}><summary>{time(r.observed_at)} · {r.payload.blockLabel||'Неизвестный блок'} · {[r.payload.maker,r.payload.model].filter(Boolean).join(' ')||'Техника не выбрана'}</summary>
       <p>Артикул: {r.payload.part||'неизвестен'} · {miniVehicleLabel(r.payload.vehicle)}</p>
       <p>Подключение: {miniRouteLabel(r.payload.route)}. Формат: <span title={r.payload.format}>{miniFormatLabel(r.payload.format)}</span>. Источник: {miniAdapterLabel(r.payload.origin)}.</p>
