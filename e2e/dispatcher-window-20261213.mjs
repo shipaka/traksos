@@ -107,6 +107,20 @@ try{
    await exact.waitFor();assert.deepEqual(globalQueries,[['all','№ 890101'],['owner','']]);
    const learn=desk.getByRole('link',{name:'Открыть заявку №890201',exact:true});
    await learn.waitFor();
+   const assertHistoryLayout=async (row,mode)=>{
+     await row.waitFor();
+     const layout=await row.evaluate(e=>{
+       const title=e.querySelector('b'),detail=e.querySelector('span.note');
+       const text=title.firstChild,length=text.textContent.indexOf(' ');
+       const digits=document.createRange();digits.setStart(text,0);digits.setEnd(text,length<0?text.length:length);
+       const h=title.getBoundingClientRect(),d=detail.getBoundingClientRect();
+       return {numberLines:digits.getClientRects().length,below:d.top>=h.bottom-1,tag:e.tagName};
+     });
+     assert.equal(layout.numberLines,1,mode+': history order number stays on one line');
+     assert.equal(layout.below,true,mode+': history address stays below its heading');
+     assert.equal(layout.tag,mode==='offline'?'DIV':'A');
+   };
+   await assertHistoryLayout(learn,'online');
    const geometry=await learn.evaluate(e=>{
      const r=e.getBoundingClientRect(),s=e.querySelector('span').getBoundingClientRect();
      return {documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,link:r.width,right:r.right,textRight:s.right};
@@ -119,6 +133,7 @@ try{
    await desk.getByText(/Нет связи\. Ниже последний подтверждённый снимок/).waitFor();
    await p.waitForFunction(()=>document.querySelector('[data-refresh-status="dispatch-live"]').textContent.includes('Последний подтверждённый снимок'));
    assert.equal(await desk.locator('a[href^="#/order/"]').count(),0);
+   await assertHistoryLayout(desk.locator('.dispatcher-history-row').filter({hasText:'№890201'}),'offline');
    if(out&&[320,1440].includes(width))await p.screenshot({path:out+'/'+width+'-offline.jpg',quality:70});
    const refreshed=p.waitForResponse(r=>r.url().includes('/api/admin/live/search?')&&r.status()===200);
    await ctx.setOffline(false);

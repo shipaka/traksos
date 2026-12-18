@@ -383,7 +383,8 @@ def tagged_reader_editor(tree,label):
     if len(ports)!=1 or len(fields)!=1:
         return None
     port,node=ports[0],fields[0]
-    if (port.get("class")!="android.widget.ScrollView" or port.get("scrollable")!="true" or
+    if (port.get("class")!="android.widget.ScrollView" or
+            (port.get("scrollable")!="true" and not owns_reader(tree)) or
             not bounds(port) or not any(n is node for n in port.iter("node")) or not editor_is_usable(node)):
         return None
     left,top,right,bottom=bounds(port)
@@ -983,8 +984,8 @@ def prove_historical_engine_and_suspension(evidence, request_log):
 
     field("Kerax", MODEL_EDITOR, evidence)
     guarded_vehicle_pair("Renault Trucks","Kerax")
-    reveal_reader("Загрузить из ТехБазы",down_from=("ЭБУ, например A16","Точный код"))
     tree,_=hierarchy()
+    assert owns_reader(tree) and visible_editor_node(tree,"Точный код") is not None, "Kerax still has the exact-code reader"
     blocked={"traksos_mini_engine128","traksos_mini_suspension150"}
     assert not any(n.get("resource-id") in blocked for n in tree.iter("node") if n.get("package")==PACKAGE)
     assert reads()==before, "Historical panels must not request protected TechBase data"
@@ -1102,8 +1103,8 @@ def prove_historical_ebs136(evidence, request_log):
 
     field("Kerax", MODEL_EDITOR, evidence)
     guarded_vehicle_pair("Renault Trucks","Kerax")
-    reveal_reader("Загрузить из ТехБазы",down_from=("ЭБУ, например A16","Точный код"))
-    tree,_ = hierarchy()
+    tree,_=hierarchy()
+    assert owns_reader(tree) and visible_editor_node(tree,"Точный код") is not None, "Kerax still has the exact-code reader"
     assert not any(n.get("resource-id")=="traksos_mini_ebs136" or
                    n.get("text") in (title,closed,year) for n in tree.iter("node") if n.get("package")==PACKAGE)
     assert reads()==before, "The historical panel must not access the protected catalogue"
@@ -1201,6 +1202,7 @@ def main():
         prove_fline_f19(evidence)
         prove_maz_5440s(evidence)
         prove_historical_ebs136(evidence,root/"requests.json")
+        prove_historical_engine_and_suspension(evidence,root/"requests.json")
 
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
@@ -1216,7 +1218,6 @@ def main():
         denied=ORIENTATIONS_DENIED
         reveal_reader(denied)
         save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода",ZOOM_OPEN,ZOOM_TITLE))
-        prove_historical_engine_and_suspension(evidence,root/"requests.json")
         requests=json.loads((root/"requests.json").read_text())
         for ident in ("volvo-fh4-aux-ka-f45","ford-fmax-electrical-cab-park"):
             for suffix in ("/r1","/r1/illustration"):
