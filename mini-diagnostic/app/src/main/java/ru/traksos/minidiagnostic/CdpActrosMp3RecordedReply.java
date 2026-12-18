@@ -49,6 +49,22 @@ public final class CdpActrosMp3RecordedReply {
     // Two rows from the same USB export. Frame numbers enforce ordering;
     // they are not proof that the operator copied the matching receive frame.
     public static Result parse(String input) {
+        final RecordedPair pair = parsePair(input);
+        if (pair == null) return null;
+        final Profile profile = Profile.find(pair.request);
+        return profile == null ? null : parseReply(profile, pair.reply);
+    }
+
+    static final class RecordedPair {
+        final String request;
+        final String reply;
+        RecordedPair(String request, String reply) {
+            this.request = request;
+            this.reply = reply;
+        }
+    }
+
+    static RecordedPair parsePair(String input) {
         if (input == null || input.length() > MAX_PAIR_LENGTH) return null;
         // Apply the same ASCII boundary to pastes and files before trim can erase controls.
         for (int i = 0; i < input.length(); i++) {
@@ -61,15 +77,13 @@ public final class CdpActrosMp3RecordedReply {
         if (tx.length != 3 || rx.length != 3 || !"TX".equals(tx[0]) || !"RX".equals(rx[0])) return null;
         if (!tx[1].matches("[1-9][0-9]{0,8}") || !rx[1].matches("[1-9][0-9]{0,8}") ||
             Integer.parseInt(rx[1]) <= Integer.parseInt(tx[1])) return null;
-        final String wire = tx[2].toUpperCase(java.util.Locale.ROOT);
-        final Profile profile = Profile.find(wire);
-        return profile == null ? null : parseReply(profile, rx[2]);
+        return new RecordedPair(tx[2].toUpperCase(java.util.Locale.ROOT), rx[2]);
     }
 
     // These profiles belong to the recorded MP3 import only. Match the entire TX
     // envelope and check that RX matches its layout. RX may not echo the target;
     // this cannot prove the operator copied the corresponding response.
-    private enum Profile {
+    enum Profile {
         MR("MR (A8)", a1("114", "A8"), 4, 4, 5, 8),
         BS("БС (A4)", a1("114", "A4"), 4, 0, 1),
         GS("GS (89)", a1("114", "89"), 4, 0),
@@ -107,7 +121,7 @@ public final class CdpActrosMp3RecordedReply {
         }
     }
 
-    private static Result parseReply(Profile profile, String input) {
+    static Result parseReply(Profile profile, String input) {
         final String[] words = input.trim().split("[ \\t]+");
         if (words.length < 2) return null;
         final boolean countedHex = profile.width == 3;
@@ -151,7 +165,7 @@ public final class CdpActrosMp3RecordedReply {
         return c == '\t' || c == '\r' || c == '\n' || (c >= 32 && c <= 126);
     }
 
-    private static int decimal(String s, int maximum) {
+    static int decimal(String s, int maximum) {
         if (s.length() < 1 || s.length() > 3) return -1;
         int n = 0;
         for (int i = 0; i < s.length(); i++) {
