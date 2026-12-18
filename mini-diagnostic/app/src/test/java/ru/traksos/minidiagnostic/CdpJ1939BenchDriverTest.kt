@@ -22,7 +22,12 @@ class CdpJ1939BenchDriverTest {
             }
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
-        override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
+        var onRead: (() -> Unit)? = null
+        override fun receive(maxBytes:Int):ByteArray {
+            val chunk=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
+            onRead?.invoke()
+            return chunk
+        }
         fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false,parameters:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored,includeParameters=parameters)
     }
     @Test fun boundedSameSocketIdentityAndSyntheticExchange() {
@@ -177,5 +182,21 @@ class CdpJ1939BenchDriverTest {
             check(CdpJ1939Envelope.wire(read.command,includeParameters=true)!=null)
         }
         check(CdpJ1939Envelope.wire("*608V00_FE_CC",includeParameters=true)==null)
+    }
+    @Test fun cancellationDuringReadStopsExchange() {
+        val p=Fake()
+        p.onRead={if(p.sent.size==4)p.enabled=false}
+        val r=p.run()
+        check(r.transportFailure=="CANCELLED_OR_DISCONNECTED")
+        check(r.reference?.closeConfirmed==false)
+        check(p.sent.size==4)
+    }
+    @Test fun lateReadCannotCompleteExchange() {
+        val p=Fake()
+        p.onRead={if(p.sent.size==4)p.time+=60_000L}
+        val r=p.run()
+        check(r.transportFailure=="RESPONSE_TIMEOUT")
+        check(r.reference?.closeConfirmed==false)
+        check(p.sent.size==4)
     }
 }
