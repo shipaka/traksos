@@ -73,4 +73,22 @@ class J1939ReadSessionTest {
         assertEquals(J1939ReadOutcome.REJECTED,J1939ReadSession.run(p,0,0).outcome)
         assertEquals(0,p.observed);assertEquals(0,p.requests);assertEquals(1,p.closed)
     }
+    @Test fun cancellationAfterActiveDecodeDiscardsObservation(){
+        val p=Port(payload(65226),payload(65227))
+        var checks=0
+        val r=J1939ReadSession.run(p,249,0){++checks<3}
+        assertEquals(J1939ReadOutcome.CANCELLED,r.outcome)
+        assertNull(r.active)
+        assertEquals(0,p.requests)
+        assertEquals(1,p.closed)
+    }
+    @Test fun cancellationAfterPreviousDecodeRetainsOnlyAcceptedActive(){
+        val p=Port(payload(65226),payload(65227))
+        var checks=0
+        val r=J1939ReadSession.run(p,249,0){++checks<5}
+        assertEquals(J1939ReadOutcome.CANCELLED,r.outcome)
+        assertNotNull(r.active)
+        assertNull(r.previous)
+        assertEquals(1,p.closed)
+    }
 }
