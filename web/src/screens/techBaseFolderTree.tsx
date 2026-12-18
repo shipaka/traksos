@@ -1,3 +1,4 @@
+import {folderSelection} from './techFolderCounts.ts';
 import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 import {get} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
@@ -113,6 +114,7 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const model=brand?.series.find(x=>x.id===seriesId);
  const system=data?.systems.find(x=>x.id===systemId);
  const block=system?.blocks.find(x=>x.id===blockId);
+ const [filledOnly,setFilledOnly]=useState(false);
  const options=(trail.length===0?[{id:'truck',label:'Грузовики'},{id:'trailer',label:'Прицепы'}]:
   trail.length===1?data?.brands.filter(x=>x.kind===kind):
   trail.length===2?brand?.series:trail.length===3?data?.systems:
@@ -121,10 +123,10 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
  const numericYear=/^(19\d\d|20\d\d|2100)$/.test(year)?Number(year):null;
  const invalidYear=!!year&&numericYear===null;
  const permitted=new Map((materialStatus==='ready'||materialStatus==='partial'?documents:[]).flatMap(d=>d.illustratedRef?.id===d.id?[[d.id+'/'+d.illustratedRef.version,d.title] as const]:[]));
- const rows=(data?.placements??[]).filter(p=>p.brand===brandId&&p.series===seriesId&&p.system===systemId&&p.block===blockId&&p.subtype===subtypeId&&p.channel===channelId
-  &&permitted.has(p.ref.id+'/'+p.ref.version)&&!invalidYear&&
-  (numericYear===null||p.yearFrom!==undefined&&p.yearTo!==undefined&&numericYear>=p.yearFrom&&numericYear<=p.yearTo))
-  .map(p=>({...p,title:permitted.get(p.ref.id+'/'+p.ref.version)!}));
+ const selection=folderSelection(data?.placements??[],new Map(data?.brands.map(b=>[b.id,b.kind] as const)),permitted,picked,numericYear,invalidYear);
+ const countsReady=materialStatus==='ready'&&!invalidYear;
+ const visibleOptions=countsReady&&filledOnly?options.filter(n=>selection.count(n.id)>0):options;
+ const rows=selection.rows;
  rows.sort((a,b)=>collator.compare(a.title,b.title));
  const shown=rows.find(p=>p.ref.id===selected?.ref.id&&p.ref.version===selected?.ref.version);
  const groupPages=Math.max(1,Math.ceil(rows.length/20)),activePage=Math.min(page,groupPages-1);
@@ -150,8 +152,20 @@ function FolderTree({audience,session,documents,onCodes,materialStatus,materialR
    {model&&<label className="stack">Год выпуска для проверки применимости<input className="field" inputMode="numeric" maxLength={5} value={year}
      aria-invalid={invalidYear||undefined} onChange={e=>{setYear(e.currentTarget.value);setSelected(null);setPage(0)}}/></label>}
    {invalidYear&&<p role="alert">Укажите четырёхзначный год или оставьте поле пустым.</p>}
-   {trail.length<7&&<div className="row techbase-tree-options">{options.map(n=><button type="button" className="btn ghost" key={n.id}
-     onClick={()=>move([...trail,{id:n.id,label:n.label}])}>{n.label}</button>)}</div>}
+   {countsReady&&!shown&&<div className="stack">
+     <span className="note">Карточек в разделе{numericYear?' за выбранный год':''} · {selection.total}</span>
+     {selection.uncertain>0&&<div className="stack">
+       <span className="note">Годы выпуска указаны не полностью у {selection.uncertain} карточек. Они скрыты фильтром.</span>
+       <button type="button" className="btn ghost small" onClick={()=>{setYear('');setPage(0);setSelected(null)}}>Показать без фильтра по году</button>
+     </div>}
+     {trail.length<7&&<label className="row"><input type="checkbox" checked={filledOnly}
+       onChange={e=>setFilledOnly(e.currentTarget.checked)}/> Только разделы с карточками</label>}
+     {trail.length<7&&filledOnly&&!visibleOptions.length&&<p className="note">Нет заполненных разделов. Снимите отметку, чтобы увидеть все папки.</p>}
+   </div>}
+   {trail.length<7&&<div className="row techbase-tree-options">{visibleOptions.map(n=><button type="button" className="btn ghost" key={n.id}
+     onClick={()=>move([...trail,{id:n.id,label:n.label}])} aria-label={n.label}
+     title={countsReady?n.label+' · карточек: '+selection.count(n.id):n.label}>
+     {n.label}{countsReady&&<span className="note" aria-hidden="true"> · {selection.count(n.id)}</span>}</button>)}</div>}
    {trail.length===7&&!shown&&<>
      {materialStatus==='loading'&&<p role="status">Загружаем карточки раздела…</p>}
      {materialStatus==='error'&&<p role="alert">Не удалось загрузить карточки раздела.</p>}
