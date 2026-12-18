@@ -57,7 +57,7 @@ final class CdpAddressedKwpRequest {
 
     // Distinguish an invalid addressed 608 from an ordinary bare service line.
     static boolean hasAddressed608Prefix(String frame) {
-        if (frame == null || !frame.startsWith("*608_")) return false;
+        if (frame == null || !frame.regionMatches(true, 0, "*608_", 0, 5)) return false;
         int next = frame.indexOf('_', 5);
         if (next != 7) return false;
         int value = hex(frame.substring(5, next));
