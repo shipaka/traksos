@@ -60,12 +60,6 @@ internal object CdpContextualExchange {
             return result(CdpExchangeMeaning.UNKNOWN,"Неизвестный адрес тестера")
         if(addressed!=null && rx=="*!")
             return result(CdpExchangeMeaning.ADDRESSED_ADAPTER_MARKER,"Маркер *!, не пустая память ошибок")
-        if(addressed!=null && addressed.family!="*608") {
-            val opening=addressed.family in listOf("*644_07","*64B_07") && addressed.service()==0x3E && rx=="*2"
-            val closing=addressed.family=="*607" && addressed.service()==0x82 && rx=="*1"
-            // The 609/A1 profile remains with its dedicated recorded-reply decoder.
-            return result(if(opening||closing)CdpExchangeMeaning.SESSION_REPLY else CdpExchangeMeaning.UNKNOWN)
-        }
         val fields=rx.drop(1).split(' ')
         val sid=addressed?.service() ?: request.matchEntire(tx)?.groupValues?.get(1)?.toInt(16)
         if(fields.firstOrNull()=="127" && sid!=null){
@@ -74,6 +68,12 @@ internal object CdpContextualExchange {
             if(values[1]!=sid)return result(CdpExchangeMeaning.NEGATIVE_MISMATCH)
             return result(if(values[2]==120)CdpExchangeMeaning.PENDING else CdpExchangeMeaning.NEGATIVE,
                 "NRC 0x"+values[2].toString(16).uppercase(java.util.Locale.ROOT).padStart(2,'0'))
+        }
+        if(addressed!=null && addressed.family!="*608") {
+            val opening=addressed.family in listOf("*644_07","*64B_07") && addressed.service()==0x3E && rx=="*2"
+            val closing=addressed.family=="*607" && addressed.service()==0x82 && rx=="*1"
+            // The 609/A1 profile remains with its dedicated recorded-reply decoder.
+            return result(if(opening||closing)CdpExchangeMeaning.SESSION_REPLY else CdpExchangeMeaning.UNKNOWN)
         }
         val index=if(addressed!=null) {
             if(sid==0x21 && addressed.hasSingleIdentifier(2))addressed.payload[1] else null
