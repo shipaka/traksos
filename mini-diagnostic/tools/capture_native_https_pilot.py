@@ -797,6 +797,7 @@ def catalog_master(evidence, door_title):
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
     wait_default_network("online")
+    restore_fixture_reverse(evidence,"catalog-after-radio")
     back()
     wait_for("База ошибок")
     back()
@@ -807,6 +808,27 @@ def catalog_driver(evidence):
     back()
     wait_for("Справочники")
     back()
+
+def exact_fixture_reverse_count(output):
+    """Count only the fixed local test mapping, regardless of the adb transport label."""
+    return sum(len(fields)>=2 and fields[-2:]==["tcp:18443","tcp:18443"]
+               for fields in (line.split() for line in output.splitlines()))
+
+
+def restore_fixture_reverse(evidence, stage):
+    """Airplane-mode probes may drop the emulator's reverse listener."""
+    before=exact_fixture_reverse_count(adb("reverse","--list").decode())
+    if before==0:
+        adb("reverse","tcp:18443","tcp:18443")
+    after=exact_fixture_reverse_count(adb("reverse","--list").decode())
+    # Evidence contains no device serial, endpoint dump, credentials or response body.
+    note={"stage":stage,"before":before,"after":after}
+    with (evidence/"fixture-reverse.jsonl").open("a",encoding="utf-8") as out:
+        out.write(json.dumps(note)+"\n")
+    print("Mini emulator test transport:",json.dumps(note))
+    if after!=1:
+        raise RuntimeError("The exact local HTTPS fixture reverse listener is not available")
+
 
 def default_network_state(dump):
     """Only parse Android ConnectivityService's authoritative default-network field."""
@@ -1051,6 +1073,7 @@ def prove_offline(evidence):
         adb("shell","cmd","connectivity","airplane-mode","disable")
     # The separate driver scenario must not be satisfied by a broken network.
     wait_default_network("online")
+    restore_fixture_reverse(evidence,"reader-after-radio")
 
 def prove_historical_ebs136(evidence, request_log):
     """Check the actual Mini reader on the existing disposable Android 35 stand."""
@@ -1124,6 +1147,7 @@ def main():
         adb("shell","wm","size","1080x2340")
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
+        restore_fixture_reverse(evidence,"before-master")
         account(keys["master"],evidence)
         catalog_master(evidence,scene["doorTitle"])
         reader()
