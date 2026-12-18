@@ -24,6 +24,9 @@ val founderPublicKey=providers.environmentVariable("TRAKSOS_MINI_FOUNDER_PUBLIC_
 val founderRequired=providers.environmentVariable("TRAKSOS_MINI_FOUNDER_REQUIRED").orNull=="true"
 require(founderPublicKey.isEmpty() || (founderPublicKey.length<=2048 && founderPublicKey.matches(Regex("[A-Za-z0-9+/=]+")))) { "Invalid founder public key" }
 val pilotBuild = providers.environmentVariable("TRAKSOS_MINI_PILOT_BUILD").orNull=="true"
+val rawVersionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull
+val miniVersionCode = rawVersionCode?.toIntOrNull() ?: if(rawVersionCode==null) 2 else error("Invalid Mini versionCode")
+require(miniVersionCode in 1..2100000000) { "Mini versionCode outside Android distribution range" }
 if(founderRequired){ require(pilotBuild && founderPublicKey.isNotBlank()) { "Founder gate requires pilot and public key" } }
 if(pilotBuild){
     require(hasReleaseSigning) {"Pilot releases require the persistent private APK signing configuration"}
@@ -38,7 +41,7 @@ android {
         applicationId = "ru.traksos.minidiagnostic"
         minSdk = 24
         targetSdk = 35
-        versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
+        versionCode = miniVersionCode
         versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
         buildConfigField("boolean", "MINI_PILOT_BUILD", pilotBuild.toString())
