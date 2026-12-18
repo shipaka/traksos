@@ -132,4 +132,24 @@ class AutocomMetadataDriverTest {
         assertEquals(1,r.frames.size)
         assertTrue(r.observations.isEmpty())
     }
+    @Test fun cancellationDuringProgressRejectsObservation(){
+        val p=Fake(listOf(bytes("*CDP+\r")))
+        var time=0L
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true},progress={
+            if(it.frames.any{frame->!frame.tx})p.live=false
+        })
+        assertEquals("DISCONNECTED_OR_CANCELLED",r.failure)
+        assertTrue(r.observations.isEmpty())
+        assertEquals(1,p.sent.size)
+    }
+    @Test fun expiredProgressRejectsObservation(){
+        val p=Fake(listOf(bytes("*CDP+\r")))
+        var time=0L
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true},progress={
+            if(it.frames.any{frame->!frame.tx})time+=AutocomMetadataDriver.TIMEOUT_MS
+        })
+        assertEquals("TIMEOUT",r.failure)
+        assertTrue(r.observations.isEmpty())
+        assertEquals(1,p.sent.size)
+    }
 }
