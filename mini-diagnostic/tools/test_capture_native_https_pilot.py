@@ -89,8 +89,12 @@ class NativePilotEvidence(unittest.TestCase):
                      patch.object(pilot.time,"sleep"),patch.object(pilot,"adb") as adb:
                     pilot.reveal_reader(label,attempts=2)
                 adb.assert_not_called()
-                status.set("bounds","[48,1750][1032,1824]")
-                self.assertFalse(pilot.fully_visible_orientation_status(tree,label))
+                tag="traksos_mini_powershift_status"
+                self.assertFalse(pilot.fully_visible_orientation_status(tree,label,tag=tag))
+                status.set("resource-id",tag)
+                self.assertTrue(pilot.fully_visible_orientation_status(tree,label,tag=tag))
+                status.set("bounds","[48,1812][1032,1824]")
+                self.assertFalse(pilot.fully_visible_orientation_status(tree,label,tag=tag))
                 status.set("bounds","[48,1632][1032,1776]")
                 status.set("package","wrong.app")
                 self.assertFalse(pilot.fully_visible_orientation_status(tree,label))
@@ -209,18 +213,48 @@ class NativePilotEvidence(unittest.TestCase):
         self.assertIsNone(pilot.visible_editor_target(tree,label.get("text")))
 
     def test_field_does_not_send_back_when_ime_is_closed(self):
-        for on in (False,True):
+        for dump,on in (("mInputShown=false mShowRequested=true",False),
+                        ("mInputShown=true",True),
+                        ("mInputShown=true mIsInputViewShown=false",False)):
             t=self.form("model")
             pilot.visible_editor_node(t,"Модель из ТехБазы").set("text","")
-            dump="mInputShown=true" if on else "mInputShown=false mShowRequested=true"
             with self.subTest(on=on),patch.object(pilot,"locate",return_value=(35,46)), \
                  patch.object(pilot,"guarded_reader_edit",return_value=t) as edit, \
                  patch.object(pilot,"adb",return_value=dump.encode()) as adb, \
-                 patch.object(pilot,"wait_for",return_value=(t,b"")),patch.object(pilot,"back") as back:
+                 patch.object(pilot,"await_reader_after_input") as confirm,patch.object(pilot,"back") as back:
                 pilot.field("Actros MP4","Модель из ТехБазы")
+                confirm.assert_called_once_with("Модель из ТехБазы","Actros MP4",None)
                 self.assertEqual(edit.call_args.args,("Модель из ТехБазы","Actros MP4"))
                 self.assertIn(("shell","input","text","Actros%sMP4"),[c.args for c in adb.call_args_list])
                 self.assertEqual(back.call_count,int(on))
+
+    def test_settling_requires_exact_owned_heading_not_a_foreign_substring(self):
+        heading=root(pilot.PACKAGE,pilot.READER)
+        wrong=root("other.app",pilot.READER+" · предыдущий экран")
+        with patch.object(pilot,"hierarchy",side_effect=[(wrong,b""),(heading,b"")]) as tree, \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back:
+            pilot.await_reader_after_input("Точный код","SYNTHETIC",None)
+            self.assertEqual(tree.call_count,2)
+            back.assert_not_called()
+        with patch.object(pilot,"hierarchy",return_value=(wrong,b"")), \
+             patch.object(pilot.time,"monotonic",side_effect=[0,0,20]),patch.object(pilot.time,"sleep"):
+            with self.assertRaises(RuntimeError):
+                pilot.await_reader_after_input("Точный код","SYNTHETIC",None)
+
+    def test_settling_can_use_exact_editor_inside_the_tagged_reader(self):
+        t=self.form("code")
+        t[0].set("text","")
+        port=next(n for n in t.iter("node") if n.get("class")=="android.widget.ScrollView")
+        port.set("resource-id",pilot.READER_PORT_TAG)
+        fields=[n for n in port.iter("node") if n.get("class")=="android.widget.EditText"]
+        edits=[n for n in fields if n.get("focused")=="true"]
+        self.assertEqual(len(edits),1)
+        edits[0].set("resource-id",pilot.READER_TAG_PREFIX+"code")
+        edits[0].set("text","SYNTHETIC")
+        self.assertFalse(pilot.owns_reader(t))
+        self.assertIs(pilot.tagged_reader_editor(t,"Точный код"),edits[0])
+        with patch.object(pilot,"hierarchy",return_value=(t,b"")):
+            pilot.await_reader_after_input("Точный код","SYNTHETIC",None)
 
     def test_field_refuses_foreign_screen_instead_of_typing(self):
         with patch.object(pilot,"locate",return_value=(3,5)), \
@@ -327,7 +361,7 @@ class NativePilotEvidence(unittest.TestCase):
         with (patch.object(pilot,"locate",return_value=(35,46)),
               patch.object(pilot,"guarded_reader_edit",side_effect=[before,empty,after]) as guard,
               patch.object(pilot,"adb",return_value=b"mInputShown=false") as adb,
-              patch.object(pilot,"wait_for",return_value=(after,b""))):
+              patch.object(pilot,"hierarchy",return_value=(after,b""))):
             pilot.field("A99",label)
             self.assertEqual([x.args for x in adb.call_args_list][:4],[
                 ("shell","input","tap","35","46"),("shell","input","keyevent","KEYCODE_MOVE_END"),
@@ -363,6 +397,7 @@ class NativePilotEvidence(unittest.TestCase):
             t=ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" enabled="{enabled}" bounds="[20,30][80,90]"/></hierarchy>')
             with self.subTest(enabled=enabled), tempfile.TemporaryDirectory() as temp, \
                  patch.object(pilot,"wait_default_network") as network, patch.object(pilot,"adb") as adb, \
+                 patch.object(pilot,"restore_fixture_reverse") as restore, \
                  patch.object(pilot,"reveal_reader") as reveal,patch.object(pilot,"save") as save, \
                  patch.object(pilot,"locate",return_value=(50,60)),patch.object(pilot,"hierarchy",return_value=(t,b"")):
                 if enabled=="true":
@@ -374,9 +409,81 @@ class NativePilotEvidence(unittest.TestCase):
                 self.assertEqual(adb.call_args_list[-1].args[-1],"disable")
                 self.assertEqual([x.args[0] for x in network.call_args_list],
                                  ["online","offline"]+(["online"] if enabled=="false" else []))
+                if enabled=="false":
+                    restore.assert_called_once_with(Path(temp),"reader-after-radio")
+                else:
+                    restore.assert_not_called()
                 reveal.assert_called_once_with(pilot.OFFLINE,top_first=True)
                 self.assertIn(pilot.FIGURE,save.call_args.kwargs["forbidden"])
                 self.assertEqual(json.loads((Path(temp)/"offline-network-probe.json").read_text()),{"defaultNetworkLost":True})
+
+    def test_reference_text_is_readable_without_turning_it_into_a_button(self):
+        label="4×2 · Задняя пневмоподвеска · 2 датчика"
+        def view(box="[48,1632][1032,1776]",pkg=pilot.PACKAGE,cls="android.widget.TextView",duplicate=False,identified=True):
+            text=f'<node package="{pkg}" class="{cls}" clickable="false" text="{label}" bounds="{box}"/>'
+            heading=f'<node package="{pilot.PACKAGE}" class="android.widget.TextView" text="{pilot.READER}" bounds="[269,120][1032,171]"/>' if identified else ""
+            return ET.fromstring(f'<hierarchy>{heading}<node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="traksos_mini_shared_reader" scrollable="true" bounds="[0,243][1080,1824]">{text}{text if duplicate else ""}</node></hierarchy>')
+        real=view()
+        self.assertEqual(pilot.narrow_tile_action(real,label)[0],"swipe")
+        with patch.object(pilot,"hierarchy",return_value=(real,b"")), patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(label,readonly_reference=True)
+            adb.assert_not_called()
+        for rejected in (view(box="[48,1632][1032,1824]"),view(pkg="foreign"),view(cls="android.widget.Button"),
+                         view(duplicate=True),view(identified=False)):
+            self.assertFalse(pilot.fully_visible_readonly_reference(rejected,label))
+
+    def test_account_checks_fixture_before_start_and_one_submit_for_each_role(self):
+        for role in ("master","driver"):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as temp:
+                seen=[]
+                evidence=Path(temp)
+                with patch.object(pilot,"restore_fixture_reverse",side_effect=lambda p,s:seen.append(("reverse",p,s))), \
+                     patch.object(pilot,"startup",side_effect=lambda p:seen.append(("startup",p))), \
+                     patch.object(pilot,"tap",side_effect=lambda s:seen.append(("tap",s))), \
+                     patch.object(pilot,"adb",side_effect=lambda *a:seen.append(("input",a[:3]))), \
+                     patch.object(pilot,"wait_for",side_effect=lambda s:seen.append(("wait",s))), \
+                     patch.object(pilot,"back",side_effect=lambda:seen.append(("back",))):
+                    pilot.account("a"*64,evidence,role=role)
+                self.assertEqual(seen,[
+                    ("reverse",evidence,f"before-{role}"),("startup",evidence),
+                    ("tap","Войти"),("tap","Ключ подписки"),("input",("shell","input","text")),
+                    ("back",),("reverse",evidence,f"before-{role}-submit"),("tap","Войти по ключу"),
+                    ("wait","Кабинет подключён"),("back",)])
+
+    def test_account_does_not_submit_or_retry_when_fixture_is_unavailable(self):
+        for failing_guard in (0,1):
+            with self.subTest(failing_guard=failing_guard), tempfile.TemporaryDirectory() as temp, \
+                 patch.object(pilot,"restore_fixture_reverse",side_effect=[None]*failing_guard+[RuntimeError("test fixture unavailable")]), \
+                 patch.object(pilot,"startup") as startup, patch.object(pilot,"tap") as tap, \
+                 patch.object(pilot,"adb") as adb, patch.object(pilot,"wait_for") as wait, \
+                 patch.object(pilot,"back"):
+                with self.assertRaisesRegex(RuntimeError,"test fixture unavailable"):
+                    pilot.account("a"*64,Path(temp),role="driver")
+                self.assertEqual(startup.call_count,failing_guard)
+                self.assertEqual(adb.call_count,failing_guard)
+                self.assertNotIn(("Войти по ключу",),[c.args for c in tap.call_args_list])
+                wait.assert_not_called()
+
+    def test_exact_reverse_is_preserved_or_recreated_only_when_missing(self):
+        exact=b"UsbFfs tcp:18443 tcp:18443\n"
+        other=b"UsbFfs tcp:18443 tcp:19443\nother tcp:18443x tcp:18443\n"
+        for inputs, before, after, recreated in (
+                ([exact,exact],1,1,False),([other,b"",exact],0,1,True),
+                ([other,b"",other],0,0,True),([exact+exact,exact+exact],2,2,False)):
+            with self.subTest(before=before,after=after), tempfile.TemporaryDirectory() as temp, \
+                 patch.object(pilot,"adb",side_effect=inputs) as adb:
+                if after==1:
+                    pilot.restore_fixture_reverse(Path(temp),"test-transition")
+                else:
+                    with self.assertRaises(RuntimeError):
+                        pilot.restore_fixture_reverse(Path(temp),"test-transition")
+                order=[("reverse","--list")]
+                if recreated:
+                    order.append(("reverse","tcp:18443","tcp:18443"))
+                order.append(("reverse","--list"))
+                self.assertEqual([x.args for x in adb.call_args_list],order)
+                self.assertEqual(json.loads((Path(temp)/"fixture-reverse.jsonl").read_text()),
+                                 {"stage":"test-transition","before":before,"after":after})
 
     def test_pixels_require_two_exact_colours_below_the_heading(self):
         import struct,zlib

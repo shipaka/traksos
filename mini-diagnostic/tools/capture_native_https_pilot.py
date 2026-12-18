@@ -71,7 +71,7 @@ def startup(evidence):
         (evidence/"startup-window.png").write_bytes(raw)
     raise RuntimeError("Pilot Mini did not expose a fresh home; see startup diagnostics")
 
-def fully_visible_orientation_status(tree,label):
+def fully_visible_orientation_status(tree,label,*,tag=None):
     # A multiline status can be the last item at maximum scroll. The
     # large tile/figure gutter is not needed to prove readable status text.
     if label not in (ORIENTATIONS_EMPTY,ORIENTATIONS_DENIED):
@@ -83,13 +83,33 @@ def fully_visible_orientation_status(tree,label):
         left,top,right,bottom=bounds(viewport)
         for node in viewport.iter("node"):
             if (node.get("package")==PACKAGE and node.get("class")=="android.widget.TextView"
-                    and node.get("text")==label and bounds(node)):
+                    and node.get("text")==label and bounds(node)
+                    and (tag is None or node.get("resource-id")==tag)):
                 x1,y1,x2,y2=bounds(node)
                 if left<=x1<x2<=right and top+8<=y1<y2<=bottom-8:
                     return True
     return False
 
-def reveal_reader(label, attempts=10, *, top_first=False, down_from=()):
+def fully_visible_readonly_reference(tree,label):
+    # Reference results are text, not touch targets. At maximum scroll they
+    # can be fully readable closer to the edge than a button may be tapped.
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_shared_reader" and
+           n.get("class")=="android.widget.ScrollView" and bounds(n)]
+    if len(ports)!=1 or not owns_reader(tree):
+        return False
+    port=ports[0]
+    matches=[n for n in port.iter("node") if n.get("package")==PACKAGE and
+             n.get("class")=="android.widget.TextView" and n.get("clickable")=="false" and
+             n.get("text")==label and bounds(n)]
+    if len(matches)!=1:
+        return False
+    left,top,right,bottom=bounds(port)
+    x1,y1,x2,y2=bounds(matches[0])
+    return left<=x1<x2<=right and top+8<=y1<y2<=bottom-8
+
+
+def reveal_reader(label, attempts=10, *, top_first=False, down_from=(), readonly_reference=False):
     """Reveal a fully visible exact node, never swipe a foreign or stale screen."""
     for attempt in range(attempts):
         try:
@@ -101,11 +121,15 @@ def reveal_reader(label, attempts=10, *, top_first=False, down_from=()):
                    for n in root.iter("node")):
             time.sleep(.5)
             continue
-        if fully_visible_orientation_status(root,label):
+        if readonly_reference and fully_visible_readonly_reference(root,label):
+            return
+        if not readonly_reference and fully_visible_orientation_status(root,label):
             return
         action=narrow_tile_action(root,label)
         if action and action[0]=="ready":
-            return
+            if not readonly_reference:
+                return
+            action=None
         if action and attempt+1<attempts:
             _,x,y1,y2=action
             # Keep the precise clipping correction for a visible label.
@@ -306,7 +330,10 @@ def owns_reader(tree):
 def ime_is_visible(tree, input_method_dump=""):
     if any("inputmethod" in n.get("package","").lower() and point(n) for n in tree.iter("node")):
         return True
-    return bool(re.search(r"\b(?:mInputShown|mIsInputViewShown)=true\b",input_method_dump))
+    # The service dump can contain stale or conflicting state. Without a
+    # visible keyboard node, do not treat mixed flags as permission to Back.
+    flags=re.findall(r"\b(?:mInputShown|mIsInputViewShown)=(true|false)\b",input_method_dump)
+    return bool(flags) and all(flag=="true" for flag in flags)
 
 READER_FIELDS={"Марка из ТехБазы":"make","Модель из ТехБазы":"model","ЭБУ, например A16":"ecu","Точный код":"code"}
 
@@ -383,7 +410,8 @@ def tagged_reader_editor(tree,label):
     if len(ports)!=1 or len(fields)!=1:
         return None
     port,node=ports[0],fields[0]
-    if (port.get("class")!="android.widget.ScrollView" or port.get("scrollable")!="true" or
+    if (port.get("class")!="android.widget.ScrollView" or
+            (port.get("scrollable")!="true" and not owns_reader(tree)) or
             not bounds(port) or not any(n is node for n in port.iter("node")) or not editor_is_usable(node)):
         return None
     left,top,right,bottom=bounds(port)
@@ -581,6 +609,27 @@ def model_focus_action(tree,make,pos):
         return ("keyevent","KEYCODE_TAB")
     return ("tap",*map(str,pos))
 
+def await_reader_after_input(label,expected,evidence,timeout=18):
+    # The native IME can clip the heading while the exact owned editor
+    # remains visible. A generic substring match is not reader ownership.
+    deadline=time.monotonic()+timeout
+    last=None
+    while time.monotonic()<deadline:
+        try:
+            last,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.4)
+            continue
+        editor=tagged_reader_editor(last,label)
+        if owns_reader(last) or (editor is not None and editor.get("text")==expected):
+            record_focus(evidence,label,"reader-after-input",last)
+            return
+        time.sleep(.4)
+    if last is not None:
+        record_focus(evidence,label,"reader-after-input-unconfirmed",last)
+    raise RuntimeError("The exact Mini reader did not settle after diagnostic input")
+
+
 def field(text,label,evidence=None,*,from_make=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
     record_focus(evidence,label,"before-tap")
@@ -650,25 +699,31 @@ def field(text,label,evidence=None,*,from_make=None):
         ime_dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
     except subprocess.SubprocessError:
         ime_dump=""
-    if ime_is_visible(tree,ime_dump):
+    dismiss=ime_is_visible(tree,ime_dump)
+    record_focus(evidence,label,"ime-back" if dismiss else "ime-no-back",tree)
+    if dismiss:
         back()
-    tree,_=wait_for(READER)
-    if not owns_reader(tree):
-        raise RuntimeError("Mini left the material reader after diagnostic input")
+    await_reader_after_input(label,text,evidence)
 
 
-def account(key,evidence):
+def account(key,evidence,*,role):
+    if role not in ("master","driver") or not re.fullmatch(r"[a-f0-9]{64}",key):
+        raise RuntimeError("Fixture account format")
+    # Keep the fixed CI loopback alive at the account boundary, including
+    # after clearing app data before the independent driver scenario.
+    restore_fixture_reverse(evidence,f"before-{role}")
     startup(evidence)
     tap("Войти")
     tap("Ключ подписки")
-    if not re.fullmatch(r"[a-f0-9]{64}",key):
-        raise RuntimeError("Fixture key format")
     # Avoid recording the entered secret in hierarchy/screenshot evidence.
     try:
         adb("shell", "input", "text", key)
     except Exception:
         raise RuntimeError("Could not enter the ephemeral fixture key") from None
     back()
+    # Check again immediately before the single real UI submit. A missing
+    # loopback listener must not look like a rejected subscription key.
+    restore_fixture_reverse(evidence,f"before-{role}-submit")
     tap("Войти по ключу")
     wait_for("Кабинет подключён")
     back()
@@ -796,6 +851,7 @@ def catalog_master(evidence, door_title):
     finally:
         adb("shell","cmd","connectivity","airplane-mode","disable")
     wait_default_network("online")
+    restore_fixture_reverse(evidence,"catalog-after-radio")
     back()
     wait_for("База ошибок")
     back()
@@ -806,6 +862,27 @@ def catalog_driver(evidence):
     back()
     wait_for("Справочники")
     back()
+
+def exact_fixture_reverse_count(output):
+    """Count only the fixed local test mapping, regardless of the adb transport label."""
+    return sum(len(fields)>=2 and fields[-2:]==["tcp:18443","tcp:18443"]
+               for fields in (line.split() for line in output.splitlines()))
+
+
+def restore_fixture_reverse(evidence, stage):
+    """Airplane-mode probes may drop the emulator's reverse listener."""
+    before=exact_fixture_reverse_count(adb("reverse","--list").decode())
+    if before==0:
+        adb("reverse","tcp:18443","tcp:18443")
+    after=exact_fixture_reverse_count(adb("reverse","--list").decode())
+    # Evidence contains no device serial, endpoint dump, credentials or response body.
+    note={"stage":stage,"before":before,"after":after}
+    with (evidence/"fixture-reverse.jsonl").open("a",encoding="utf-8") as out:
+        out.write(json.dumps(note)+"\n")
+    print("Mini emulator test transport:",json.dumps(note))
+    if after!=1:
+        raise RuntimeError("The exact local HTTPS fixture reverse listener is not available")
+
 
 def default_network_state(dump):
     """Only parse Android ConnectivityService's authoritative default-network field."""
@@ -905,6 +982,93 @@ MAZ_BATTERY_ID="maz-5440-s-battery-pair"
 MAZ_BATTERY_TITLE="МАЗ-5440С5/С9 · Стартерные батареи в контейнере"
 MAZ_BATTERY_VECTOR=(bytes.fromhex("122336"),bytes.fromhex("273d51"))
 
+def prove_historical_engine_and_suspension(evidence, request_log):
+    """Use only the normal reference reader on the existing disposable Android."""
+    year = "Подтверждён модельный год 2009"
+    eng = "MID 128: варианты двигателя"
+    sus = "MID 150: варианты пневмоподвески"
+
+    def show(label, *, readonly_reference=False):
+        reveal_reader(label, down_from=(eng, sus, year, "Свернуть варианты двигателя",
+                    "Свернуть варианты подвески", "Колёсная формула", "Тип подвески", "Число датчиков"),
+                    readonly_reference=readonly_reference)
+
+    def open_and_confirm(title, checkbox_tag):
+        show(title)
+        tap(title)
+        show(year)
+        tree,_ = hierarchy()
+        nodes = [n for n in tree.iter("node") if n.get("package")==PACKAGE and
+                 n.get("resource-id")==checkbox_tag and n.get("checkable")=="true" and point(n)]
+        assert len(nodes)==1 and nodes[0].get("checked")=="false", "A different model needs its own year confirmation"
+        adb("shell","input","tap",*map(str,point(nodes[0])))
+
+    def vehicle(make,model):
+        field(make, MAKE_EDITOR, evidence)
+        field(model, MODEL_EDITOR, evidence, from_make=make)
+        guarded_vehicle_pair(make,model)
+
+    def reads():
+        return [r for r in json.loads(request_log.read_text()) if r["route"].startswith("/api/mini/techbase/")]
+
+    before=reads()
+    engine_count=lambda n:f"Справочные варианты: {n}. Сверьте маркировку двигателя."
+    suspension_count=lambda n:f"Справочные варианты: {n}"
+
+    vehicle("Volvo","FH")
+    open_and_confirm(eng,"traksos_mini_engine128_modelyear")
+    show(engine_count(3))
+    show("SCR / AdBlue")
+    tap("SCR / AdBlue")
+    show(engine_count(2))
+    show("D13A · SCR (AdBlue)")
+    show("D13C · SCR (AdBlue)")
+    show(engine_count(2))
+    save(evidence,"mid128-volvo-scr-two",engine_count(2))
+    show("✓ SCR / AdBlue")
+    tap("✓ SCR / AdBlue")
+    show("EGR")
+    tap("EGR")
+    show(engine_count(1))
+    show("D13B · EGR")
+
+    vehicle("Renault Trucks","Premium DXi")
+    open_and_confirm(eng,"traksos_mini_engine128_modelyear")
+    show("DXi 11")
+    tap("DXi 11")
+    show(engine_count(2))
+    show("DXi 11 · управление круизом на руле")
+    show("DXi 11 · управление круизом на панели приборов")
+    show("Свернуть варианты двигателя")
+    tap("Свернуть варианты двигателя")
+
+    open_and_confirm(sus,"traksos_mini_suspension150_modelyear")
+    show(suspension_count(7))
+    show("4×2")
+    tap("4×2")
+    show("Задняя пневмоподвеска")
+    tap("Задняя пневмоподвеска")
+    show(suspension_count(2))
+    show("4×2 · Задняя пневмоподвеска · 1 датчик",readonly_reference=True)
+    show("4×2 · Задняя пневмоподвеска · 2 датчика",readonly_reference=True)
+    show("1 датчик")
+    tap("1 датчик")
+    show(suspension_count(1))
+    show("Полная пневмоподвеска")
+    tap("Полная пневмоподвеска")
+    show("Нет совпадений. Проверьте конфигурацию.",readonly_reference=True)
+    save(evidence,"mid150-renault-incompatible-filters","Нет совпадений. Проверьте конфигурацию.")
+
+    field("Kerax", MODEL_EDITOR, evidence)
+    guarded_vehicle_pair("Renault Trucks","Kerax")
+    tree,_=hierarchy()
+    assert owns_reader(tree) and visible_editor_node(tree,"Точный код") is not None, "Kerax still has the exact-code reader"
+    blocked={"traksos_mini_engine128","traksos_mini_suspension150"}
+    assert not any(n.get("resource-id") in blocked for n in tree.iter("node") if n.get("package")==PACKAGE)
+    assert reads()==before, "Historical panels must not request protected TechBase data"
+    print("PASS Android MID 128/150: Volvo SCR/EGR; Renault DXi 11; Renault suspension ambiguity and incompatible filters")
+
+
 def prove_maz_5440s(evidence):
     # Reopen the ordinary reference catalog. No shell text, intent extras or
     # alternate Latin spellings for MAZ: the actual UI chooses both executions.
@@ -964,6 +1128,66 @@ def prove_offline(evidence):
         adb("shell","cmd","connectivity","airplane-mode","disable")
     # The separate driver scenario must not be satisfied by a broken network.
     wait_default_network("online")
+    restore_fixture_reverse(evidence,"reader-after-radio")
+
+def prove_historical_ebs136(evidence, request_log):
+    """Check the actual Mini reader on the existing disposable Android 35 stand."""
+    title = "MID 136: варианты тормозов"
+    year = "Подтверждён модельный год 2009"
+    closed = "Свернуть варианты EBS"
+    def select_make_model(make, model):
+        field(make, MAKE_EDITOR, evidence)
+        field(model, MODEL_EDITOR, evidence, from_make=make)
+        guarded_vehicle_pair(make, model)
+    def visible(label):
+        reveal_reader(label, down_from=(title, closed, year, "Уточните колёсную формулу"))
+    def expand():
+        visible(title)
+        tap(title)
+        visible(year)
+        tree,_ = hierarchy()
+        year_controls = [n for n in tree.iter("node") if n.get("package")==PACKAGE
+                         and n.get("resource-id")=="traksos_mini_ebs136_modelyear"
+                         and n.get("checkable")=="true" and point(n)]
+        assert len(year_controls)==1 and year_controls[0].get("checked")=="false", "Model year must not carry across vehicle contexts"
+        adb("shell","input","tap",*map(str,point(year_controls[0])))
+    def count_line(n):
+        return f"Справочные варианты: {n}. Сверьте исполнение по маркировке блока."
+    def reads():
+        return [r for r in json.loads(request_log.read_text()) if r["route"].startswith("/api/mini/techbase/")]
+
+    before = reads()
+    select_make_model("Volvo","FH")
+    expand()
+    visible(count_line(13))
+    visible("6×2")
+    tap("6×2")
+    visible(count_line(2))
+    for variant in ("перед ведущей","за ведущей"):
+        visible("EBS Gen3 · 6×2, дополнительная ось "+variant)
+    visible(count_line(2))
+    save(evidence,"mid136-volvo-six-by-two",count_line(2))
+
+    select_make_model("Renault Trucks","Premium DXi")
+    expand()
+    visible(count_line(6))
+    visible("4×2")
+    tap("4×2")
+    visible(count_line(3))
+    for variant in ("EBS Basic+ · 4×2, одиночное шасси","EBS Basic+ · 4×2, тягач","EBS Full · 4×2, тягач"):
+        visible(variant)
+    visible(count_line(3))
+    save(evidence,"mid136-renault-four-by-two",count_line(3))
+
+    field("Kerax", MODEL_EDITOR, evidence)
+    guarded_vehicle_pair("Renault Trucks","Kerax")
+    tree,_=hierarchy()
+    assert owns_reader(tree) and visible_editor_node(tree,"Точный код") is not None, "Kerax still has the exact-code reader"
+    assert not any(n.get("resource-id")=="traksos_mini_ebs136" or
+                   n.get("text") in (title,closed,year) for n in tree.iter("node") if n.get("package")==PACKAGE)
+    assert reads()==before, "The historical panel must not access the protected catalogue"
+    print("PASS MID 136 Android: Volvo 13 → 2; Renault 6 → 3; year reset; Kerax hidden; no TechBase requests")
+
 
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
@@ -978,7 +1202,7 @@ def main():
         adb("shell","wm","size","1080x2340")
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
-        account(keys["master"],evidence)
+        account(keys["master"],evidence,role="master")
         catalog_master(evidence,scene["doorTitle"])
         reader()
         field("Actros MP4","Модель из ТехБазы",evidence)
@@ -1055,15 +1279,26 @@ def main():
         save(evidence,"master-ford-fmax-mca-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,ford_label))
         prove_fline_f19(evidence)
         prove_maz_5440s(evidence)
+        prove_historical_ebs136(evidence,root/"requests.json")
+        prove_historical_engine_and_suspension(evidence,root/"requests.json")
 
         adb("shell","pm","clear",PACKAGE)
-        account(keys["driver"],evidence)
+        account(keys["driver"],evidence,role="driver")
         catalog_driver(evidence)
         reader()
         tap("Сверены Actros 963 (MP4) и коробка 715",check=True)
         tap("A5 · управление КПП")
-        wait_for("Проверьте доступ мастера и действующую подписку")
-        save(evidence,"driver-refused","Проверьте доступ мастера и действующую подписку",forbidden=("Иллюстрация из ТехБазы",))
+        # No fixture swipe or retry tap: allow only the app's own scrolling to settle.
+        status_tag="traksos_mini_powershift_status"
+        for _ in range(5):
+            denial,_=wait_for(ORIENTATIONS_DENIED)
+            if fully_visible_orientation_status(denial,ORIENTATIONS_DENIED,tag=status_tag):
+                break
+            time.sleep(.5)
+        save(evidence,"driver-refused",ORIENTATIONS_DENIED,forbidden=(FIGURE,ZOOM_OPEN,ZOOM_TITLE))
+        denial=ET.parse(evidence/"driver-refused.xml").getroot()
+        if not fully_visible_orientation_status(denial,ORIENTATIONS_DENIED,tag=status_tag):
+            raise RuntimeError("The A5 denial was not readable in the reader viewport after tapping")
         field("Iveco","Марка из ТехБазы",evidence)
         field("Eurocargo Euro VI","Модель из ТехБазы",evidence)
         tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
