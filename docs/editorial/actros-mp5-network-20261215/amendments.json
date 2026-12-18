@@ -1,0 +1,42 @@
+[
+  {
+    "targetPr": 1800,
+    "targetEditorialId": "TB-963-MP5-FRAME-B7.X1.3",
+    "component": "B7.X1.3",
+    "action": "clarify_connected_sensor_not_new_card",
+    "confirmedSensor": "B7",
+    "meaning": "Датчик износа колодок первой задней оси слева",
+    "source": {
+      "doc": "GF54.21-W-0018A",
+      "rev": "0102",
+      "date": "2019-08-19",
+      "url": "https://emdi.app/fi/documents/gf5421w0018a",
+      "figures": [
+        "W54.21-A040-76"
+      ],
+      "section": "Task — connected component parts"
+    },
+    "limit": "GF54.21-W-0018A подтверждает назначение датчика B7/B8. Связь обозначения с разъёмом сверять по GF00.19-W-1004-09FA и VIN; контакты не определены.",
+    "status": "editorial_review_not_importable"
+  },
+  {
+    "targetPr": 1800,
+    "targetEditorialId": "TB-963-MP5-FRAME-B8.X1.3",
+    "component": "B8.X1.3",
+    "action": "clarify_connected_sensor_not_new_card",
+    "confirmedSensor": "B8",
+    "meaning": "Датчик износа колодок первой задней оси справа",
+    "source": {
+      "doc": "GF54.21-W-0018A",
+      "rev": "0102",
+      "date": "2019-08-19",
+      "url": "https://emdi.app/fi/documents/gf5421w0018a",
+      "figures": [
+        "W54.21-A040-76"
+      ],
+      "section": "Task — connected component parts"
+    },
+    "limit": "GF54.21-W-0018A подтверждает назначение датчика B7/B8. Связь обозначения с разъёмом сверять по GF00.19-W-1004-09FA и VIN; контакты не определены.",
+    "status": "editorial_review_not_importable"
+  }
+]
