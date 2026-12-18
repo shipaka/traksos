@@ -17,6 +17,20 @@ class AutocomConnectionReportTest {
         assertEquals(AutocomDeviceType.LE,AutocomConnectionReport.type(2))
         assertEquals(AutocomDeviceType.DUAL,AutocomConnectionReport.type(3))
     }
+    @Test fun onlyMatchingLiveAdapterCanShowOpenTransport(){
+        assertEquals(MiniSppPhase.IDLE,AutocomConnectionReport.phaseForSelection(MiniSppPhase.CONNECTED,false))
+        val active=AutocomConnectionReport.phaseForSelection(MiniSppPhase.CONNECTED,true)
+        fun report(health:MiniBluetoothHealth, phase:MiniSppPhase, selected:Boolean=true)=
+            AutocomConnectionReport.render(health,phase,selected,true,AutocomDeviceType.DUAL,AutocomSppCache.PRESENT,null,0,0)
+        val ready=report(MiniBluetoothHealth.READY,active)
+        assertTrue(ready.contains("2. Autocom: Bluetooth-канал SPP открыт."))
+        assertTrue(ready.contains("3. Блок автомобиля: этим отчётом не проверяется."))
+        for(health in MiniBluetoothHealth.entries.filter{it!=MiniBluetoothHealth.READY}){
+            assertTrue(report(health,active).contains("2. Autocom: Открытый канал не подтверждён."))
+        }
+        assertFalse(report(MiniBluetoothHealth.READY,active,false).contains("SPP открыт"))
+        assertTrue(report(MiniBluetoothHealth.READY,MiniSppPhase.FAILED).contains("не открылся или оборвался"))
+    }
     @Test fun cachedSppDoesNotImplyLiveConnection(){
         val r=AutocomConnectionReport.render(MiniBluetoothHealth.READY,MiniSppPhase.IDLE,true,true,
             AutocomDeviceType.DUAL,AutocomSppCache.PRESENT,null,99,-1)

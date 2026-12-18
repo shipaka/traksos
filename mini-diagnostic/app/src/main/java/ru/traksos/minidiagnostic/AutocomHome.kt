@@ -572,6 +572,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }.getOrDefault(MiniBluetoothHealth.UNKNOWN)
     }
+    fun openConnectionReport(){
+        val d=selected
+        val link=MiniSppSessionOwner.state.value
+        val phase=AutocomConnectionReport.phaseForSelection(link.phase,d!=null&&d==link.device)
+        val deviceType=AutocomConnectionReport.type(if(allowed())runCatching{d?.type}.getOrNull() else null)
+        val cache=AutocomConnectionReport.cache(if(allowed())runCatching{d?.uuids?.map{it.uuid.toString()}}.getOrNull() else null)
+        connectionSnapshot=AutocomConnectionReport.render(currentHealth(),phase,
+            d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journalCount)
+    }
     fun refresh() {
         if (busy || sppOpened || benchState.adapter != MiniAdapterKind.AUTOCOM) return
         bluetoothHealth=currentHealth()
@@ -850,6 +859,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             MiniConnectionBanner(connectionUi.clientView())
             Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Связь с адаптером сохраняется при переключении приложений. При обрыве служба выполняет до трёх повторов Bluetooth без команд ЭБУ. Активная диагностика автоматически не возобновляется. Отключите адаптер вручную, когда закончите.")
             Text("Технические данные сохраняются в журнале и доступны для экспорта в истории.")
+            if(adapterKind==MiniAdapterKind.AUTOCOM){
+                OutlinedButton(onClick={connectionDetails=false;openConnectionReport()},
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отчёт о соединении (без идентификаторов)")}
+            }
             if(adapterKind==MiniAdapterKind.AUTOCOM && selected!=null){
                 Text("Bluetooth-соединение не зависит от выбора автомобиля. Команды ЭБУ не отправляются.")
                 if(sppOpened && !busy) OutlinedButton(onClick={disconnectLink()},
@@ -1180,18 +1193,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         MiniSettingsAction("Технический раздел",
-            if(advanced)"Скрыть инструменты" else "Отчёт о соединении и экспериментальные инструменты",
+            if(advanced)"Скрыть инструменты" else "Экспериментальные инструменты для стенда",
             settingsEnabled){advanced=!advanced}
         if (advanced) {
             Text("Стендовые инструменты. Не используйте экспериментальные операции как подтверждение диагностики автомобиля.",
                 style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick={
-                val d=selected
-                val deviceType=AutocomConnectionReport.type(if(allowed())runCatching{d?.type}.getOrNull() else null)
-                val cache=AutocomConnectionReport.cache(if(allowed())runCatching{d?.uuids?.map{it.uuid.toString()}}.getOrNull() else null)
-                connectionSnapshot=AutocomConnectionReport.render(currentHealth(),MiniSppSessionOwner.state.value.phase,
-                    d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journalCount)
-            },enabled=settingsEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отчёт о соединении (без идентификаторов)")}
             OutlinedButton(onClick={identityConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&settingsEnabled&&allowed(),modifier=Modifier.fillMaxWidth()){Text("Определить модель и прошивку CDP+ (эксперимент)")}
             OutlinedButton(onClick={j1939BenchConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&settingsEnabled&&!sppOpened&&allowed()&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("J1939 · эксперимент на изолированном стенде")}
             OutlinedButton(onClick = { metadataConfirm = true },
