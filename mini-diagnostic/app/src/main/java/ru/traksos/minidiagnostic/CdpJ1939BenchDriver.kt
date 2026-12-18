@@ -63,8 +63,7 @@ internal object CdpJ1939BenchDriver {
                             if(available < 0) { fail("INVALID_AVAILABLE"); break }
                             if(available > 0) {
                                 if(completedAt != null) {
-                                    val extra = minOf(available,256,MAX_REPLY-received)
-                                    if(extra>0) port.receive(extra)
+                                    // Unexpected bytes already invalidate this transaction; do not block draining them.
                                     fail("EXTRA_INPUT"); break
                                 }
                                 val max = minOf(available,256,MAX_REPLY-received)
