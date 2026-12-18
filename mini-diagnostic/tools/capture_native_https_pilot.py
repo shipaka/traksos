@@ -965,6 +965,65 @@ def prove_offline(evidence):
     # The separate driver scenario must not be satisfied by a broken network.
     wait_default_network("online")
 
+def prove_historical_ebs136(evidence, request_log):
+    """Check the actual Mini reader on the existing disposable Android 35 stand."""
+    title = "MID 136: варианты тормозов"
+    year = "Подтверждён модельный год 2009"
+    closed = "Свернуть варианты EBS"
+    def select_make_model(make, model):
+        field(make, MAKE_EDITOR, evidence)
+        field(model, MODEL_EDITOR, evidence, from_make=make)
+        guarded_vehicle_pair(make, model)
+    def visible(label):
+        reveal_reader(label, down_from=(title, closed, year, "Уточните колёсную формулу"))
+    def expand():
+        visible(title)
+        tap(title)
+        visible(year)
+        tree,_ = hierarchy()
+        year_controls = [n for n in tree.iter("node") if n.get("package")==PACKAGE
+                         and n.get("resource-id")=="traksos_mini_ebs136_modelyear"
+                         and n.get("checkable")=="true" and point(n)]
+        assert len(year_controls)==1 and year_controls[0].get("checked")=="false", "Model year must not carry across vehicle contexts"
+        adb("shell","input","tap",*map(str,point(year_controls[0])))
+    def count_line(n):
+        return f"Справочные варианты: {n}. Сверьте исполнение по маркировке блока."
+    def reads():
+        return [r for r in json.loads(request_log.read_text()) if r["route"].startswith("/api/mini/techbase/")]
+
+    before = reads()
+    select_make_model("Volvo","FH")
+    expand()
+    visible(count_line(13))
+    visible("6×2")
+    tap("6×2")
+    visible(count_line(2))
+    for variant in ("перед ведущей","за ведущей"):
+        visible("EBS Gen3 · 6×2, дополнительная ось "+variant)
+    visible(count_line(2))
+    save(evidence,"mid136-volvo-six-by-two",count_line(2))
+
+    select_make_model("Renault Trucks","Premium DXi")
+    expand()
+    visible(count_line(6))
+    visible("4×2")
+    tap("4×2")
+    visible(count_line(3))
+    for variant in ("EBS Basic+ · 4×2, одиночное шасси","EBS Basic+ · 4×2, тягач","EBS Full · 4×2, тягач"):
+        visible(variant)
+    visible(count_line(3))
+    save(evidence,"mid136-renault-four-by-two",count_line(3))
+
+    field("Kerax", MODEL_EDITOR, evidence)
+    guarded_vehicle_pair("Renault Trucks","Kerax")
+    reveal_reader("Загрузить из ТехБазы",down_from=("ЭБУ, например A16","Точный код"))
+    tree,_ = hierarchy()
+    assert not any(n.get("resource-id")=="traksos_mini_ebs136" or
+                   n.get("text") in (title,closed,year) for n in tree.iter("node") if n.get("package")==PACKAGE)
+    assert reads()==before, "The historical panel must not access the protected catalogue"
+    print("PASS MID 136 Android: Volvo 13 → 2; Renault 6 → 3; year reset; Kerax hidden; no TechBase requests")
+
+
 def main():
     devices=[s.split() for s in adb("devices").decode().splitlines()[1:] if s.strip()]
     if len(devices)!=1 or len(devices[0])<2 or devices[0][1]!="device" or not devices[0][0].startswith("emulator-"):
@@ -1055,6 +1114,7 @@ def main():
         save(evidence,"master-ford-fmax-mca-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,ford_label))
         prove_fline_f19(evidence)
         prove_maz_5440s(evidence)
+        prove_historical_ebs136(evidence,root/"requests.json")
 
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
