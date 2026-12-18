@@ -22,9 +22,11 @@ class DemoReportTest {
         assertFalse(r.automatic)
     }
     @Test fun automaticSearchHasIdentityAndHistoryIsBounded() {
-        val rows=(1..55).map { DemoReports.make(it.toString(),it.toLong(),null,electrical,Random(it)) }
+        val rows=(1..DemoReportCodec.LIMIT+5).map { DemoReports.make(it.toString(),it.toLong(),null,electrical,Random(it)) }
         assertTrue(rows.all { it.automatic && it.serial.startsWith("DEMO-") })
-        assertEquals(rows.take(50),DemoReportCodec.decode(DemoReportCodec.encode(rows)))
+        val encoded=DemoReportCodec.encode(rows)
+        assertEquals(rows.take(DemoReportCodec.LIMIT),DemoReportCodec.decode(encoded))
+        assertEquals(rows.take(DemoReportCodec.LIMIT),DemoReportCodec.decode(encoded+"\n"+encoded))
     }
     @Test fun allCatalogModelsCanBeSimulatedWithoutVoltage() {
         for(target in CoverageRoadmap.targets) {
