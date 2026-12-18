@@ -112,5 +112,11 @@ class CdpContextualExchangeTest {
         val findings=CdpContextualExchange.review(listOf(true to "*608_19_02_FF",false to "*127 25 120",true to "*608_21_74",false to "*97 116 1"))
         assertEquals(listOf(CdpExchangeMeaning.PENDING,CdpExchangeMeaning.AMBIGUOUS),findings.map{it.meaning})
     }
+    @Test fun addressed609PendingAndNegativeAreNotLost(){
+        val tx="*609_114_3_87_A8_F2_A1_FF_FF_FF_FF_FF_FF"
+        check(CdpContextualExchange.interpret(tx,"*127 161 120").meaning==CdpExchangeMeaning.PENDING)
+        check(CdpContextualExchange.interpret(tx,"*127 161 49").meaning==CdpExchangeMeaning.NEGATIVE)
+        check(CdpContextualExchange.interpret(tx,"*127 33 120").meaning==CdpExchangeMeaning.NEGATIVE_MISMATCH)
+    }
 }
 
