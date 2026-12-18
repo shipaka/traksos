@@ -124,6 +124,19 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
             },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Загрузить из ТехБазы")}
         val orientationHint=miniSharedOrientationHint(exactMake)
         if(orientationHint!=null){
+            // Exact catalog choices only: family 5440 by itself never selects an execution.
+            val maz5440 = MiniSharedTechBaseMaterialRules.normalizeCatalogName(exactMake)=="маз" &&
+                model.trim() in setOf("", "5440", "5440С5", "5440С9")
+            if(maz5440){
+                Text("МАЗ-5440: выберите исполнение по маркировке машины.")
+                listOf("5440С5","5440С9").forEach { exactModel ->
+                    OutlinedButton(onClick={
+                        if(model != exactModel){invalidate();confirmed715=false;model=exactModel}
+                    },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text("Выбрать $exactModel")
+                    }
+                }
+            }
             HorizontalDivider()
             Text("Схемы без кода",style=MaterialTheme.typography.titleMedium)
             Text(orientationHint)

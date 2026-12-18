@@ -673,8 +673,8 @@ def account(key,evidence):
     wait_for("Кабинет подключён")
     back()
 
-def reader():
-    for label in ("Справочники","По машине","Тягач / грузовик","Mercedes-Benz","Actros 4","Подробности кода из ТехБазы"):
+def reader(make="Mercedes-Benz", family="Actros 4"):
+    for label in ("Справочники","По машине","Тягач / грузовик",make,family,"Подробности кода из ТехБазы"):
         tap(label)
     wait_for(READER)
 
@@ -901,6 +901,39 @@ def prove_fline_f19(evidence):
     save(evidence,"master-ford-fline-other-model",ORIENTATIONS_EMPTY,forbidden=(FIGURE,))
 
 
+MAZ_BATTERY_ID="maz-5440-s-battery-pair"
+MAZ_BATTERY_TITLE="МАЗ-5440С5/С9 · Стартерные батареи в контейнере"
+MAZ_BATTERY_VECTOR=(bytes.fromhex("122336"),bytes.fromhex("273d51"))
+
+def prove_maz_5440s(evidence):
+    # Reopen the ordinary reference catalog. No shell text, intent extras or
+    # alternate Latin spellings for MAZ: the actual UI chooses both executions.
+    adb("shell","am","force-stop",PACKAGE)
+    started=adb("shell","am","start","-W","-n",COMPONENT,timeout=45).decode(errors="replace")
+    if "Status: ok" not in started:
+        raise RuntimeError("Could not reopen the linked Mini reference catalog")
+    home,_=wait_for("Справочники")
+    if not any(n.get("package")==PACKAGE and n.get("text")=="Справочники" and point(n) for n in home.iter("node")):
+        raise RuntimeError("Mini did not expose its own reference catalog")
+    reader("МАЗ","5440")
+    guarded_vehicle_pair("МАЗ","5440")
+    tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+    reveal_reader(ORIENTATIONS_EMPTY)
+    save(evidence,"master-maz-generic-family-empty",ORIENTATIONS_EMPTY,
+         forbidden=(FIGURE,MAZ_BATTERY_TITLE))
+    for model,stem in (("5440С5","master-maz-c5-battery"),("5440С9","master-maz-c9-battery")):
+        reveal_reader("Выбрать "+model,top_first=True)
+        tap("Выбрать "+model)
+        guarded_vehicle_pair("МАЗ",model)
+        tap_orientation("traksos_mini_orientation_list","Найти схемы по модели")
+        # The current 22-item catalog is flat; the UI adds a system chooser
+        # only above 24 items. Still require the correct section and card.
+        reveal_reader("АКБ и выключатель питания")
+        tap_orientation("traksos_mini_orientation_"+MAZ_BATTERY_ID,MAZ_BATTERY_TITLE)
+        save_loaded(evidence,stem,MAZ_BATTERY_VECTOR)
+        tap("К списку схем")
+
+
 def prove_offline(evidence):
     # The outer guard permits only one disposable emulator. Verify actual loss
     # independently of the radio command and do not persist a connectivity dump.
@@ -1021,6 +1054,7 @@ def main():
         reveal_reader(ORIENTATIONS_EMPTY)
         save(evidence,"master-ford-fmax-mca-empty",ORIENTATIONS_EMPTY,forbidden=(FIGURE,ford_label))
         prove_fline_f19(evidence)
+        prove_maz_5440s(evidence)
 
         adb("shell","pm","clear",PACKAGE)
         account(keys["driver"],evidence)
@@ -1052,6 +1086,10 @@ def main():
         assert has("master",200,"iveco-eurocargo-euro6-61071/r1/illustration")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1")
         assert has("master",200,"volvo-fh4-aux-ka-f45/r1/illustration")
+        for suffix in ("/r1","/r1/illustration"):
+            path="/api/mini/techbase/materials/"+MAZ_BATTERY_ID+suffix
+            hits=[x for x in requests if x["role"]=="master" and x["route"]==path]
+            assert len(hits)==2 and all(x["status"]==200 for x in hits), "Both exact MAZ executions must fetch r1 over HTTPS"
         for _,identity,_,_ in FORD_FLINE_F19_CASES:
             assert has("master",200,identity+"/r1") and has("master",200,identity+"/r1/illustration")
         assert has("master",200,"/subscription") and has("driver",200,"/subscription")

@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 import java.util.Locale
 
 // Offline Classical CAN normal addressing, response IDs explicitly supplied by user.
-// Does not check reverse-direction Flow Control, requests, ECU identity or bus authenticity.
+// Reverse address shape is reported only; does not validate Flow Control, requests, ECU identity or bus authenticity.
 object TruckIsoTpCapture {
     private data class AddressCoverage(var frames:Int=0,var reports:Int=0,var other:Int=0)
     private data class Pending(val length:Int,val data:ByteArray,var used:Int,var seq:Int,var last:Long)
@@ -25,6 +25,7 @@ object TruckIsoTpCapture {
         if(ids.size !in 1..16 || ids.distinct().size!=ids.size)return reject("Нужно 1–16 различных CAN ID ответов")
         val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if(lines.size !in 1..512)return reject("Нужно 1–512 кадров")
+        val observedIds=mutableMapOf<Int,Int>()
         val pending=mutableMapOf<Int,Pending>()
         val coverage=ids.associateWith{AddressCoverage()}
         val details=mutableListOf<String>()
@@ -56,6 +57,7 @@ object TruckIsoTpCapture {
             val b=raw.map { it.toInt(16) }
             val expired=pending.filterValues { now-it.last>=1000L }.keys.toList()
             expired.forEach { pending.remove(it);issue(it,"Тайм-аут сборки") }
+            observedIds[key]=(observedIds[key]?:0)+1
             val observed=coverage[key]?:continue
             observed.frames++
             val type=b[0] ushr 4
@@ -107,12 +109,24 @@ object TruckIsoTpCapture {
                 "; неполных/иных результатов: "+value.other+
                 if(value.frames==0)" · выбранный адрес отсутствует в записи" else ""
         }
+        // Count only frames with a separately observed swapped physical address shape.
+        // Do not feed them into reassembly or change the outcome; same capture is not proof of same physical bus.
+        val reciprocalHints=ids.mapNotNull { key ->
+            val extended=key and 0x20000000!=0
+            val raw=key and 0x1FFFFFFF
+            if(!CdpCanAddressEvidence.physicalShape(raw,extended)) return@mapNotNull null
+            val count=observedIds.entries.sumOf { (other,n) ->
+                if(CdpCanAddressEvidence.swappedPair(raw,extended,other and 0x1FFFFFFF,other and 0x20000000!=0)) n else 0
+            }
+            "CAN "+label(key)+" · обратный адрес (кандидат): кадров "+count+
+                "; совпадение адресов не доказывает транзакцию или ЭБУ."
+        }
         return AutocomRecordedResult(when {
             partial>0 || (decoded>0 && missing>0) -> AutocomRecordedOutcome.PARTIAL
             decoded>0 -> AutocomRecordedOutcome.DECODED
             else -> AutocomRecordedOutcome.UNRECOGNIZED
         },listOf("Полных списков UDS: "+decoded+"; неполных/иных результатов: "+partial,
             "Сборка по CAN ID, не идентификация ЭБУ; Flow Control не проверен.",
-            "Выбранных адресов: "+ids.size+"; без кадров: "+missing)+summary+details,hints.toList())
+            "Выбранных адресов: "+ids.size+"; без кадров: "+missing)+summary+reciprocalHints+details,hints.toList())
     }
 }
