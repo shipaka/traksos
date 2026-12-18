@@ -42,13 +42,15 @@ internal object J1939ReadSession {
             else if(!running())outcome=J1939ReadOutcome.CANCELLED
             else {
                 val activePayload=port.observeActive(ecu)
-                if(running()) active=decode(activePayload,TruckDmKind.ACTIVE)
-                if(!running())outcome=J1939ReadOutcome.CANCELLED
+                val activeAccepted=running()
+                if(activeAccepted) active=decode(activePayload,TruckDmKind.ACTIVE)
+                if(!activeAccepted || !running())outcome=J1939ReadOutcome.CANCELLED
                 else {
                     val previousPayload=port.requestPrevious(request)
-                    if(running()) previous=decode(previousPayload,TruckDmKind.PREVIOUS)
+                    val previousAccepted=running()
+                    if(previousAccepted) previous=decode(previousPayload,TruckDmKind.PREVIOUS)
                     outcome=when {
-                        !running()->J1939ReadOutcome.CANCELLED
+                        !previousAccepted || !running()->J1939ReadOutcome.CANCELLED
                         active!=null && previous!=null->J1939ReadOutcome.COMPLETE
                         active!=null || previous!=null->J1939ReadOutcome.PARTIAL
                         notes.all{it.endsWith("NO_RESPONSE")}->J1939ReadOutcome.NO_RESPONSE
