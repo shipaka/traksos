@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_KNORR",
+      "variant": "MB_WIS_EBS_KNORR_BM963_964",
+      "code": "04F9E3",
+      "expectedDescription": "A20a передний модулятор: КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=58",
+      "titleRu": "A20a: признак замыкания на плюс",
+      "titleEn": "A20a: short-to-positive indication",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 58 / 04F9E3",
+        "ru": {
+          "scope": "Actros, заводская серия 963, только EBS Knorr Z1G, не WABCO Z1H. Лист также указывает серию 964; эта карточка её не покрывает. Год, версия ЭБУ и применимость конкретного автомобиля не определяются по одной серии. Основание: Daimler WIS AD00.19-W-5003-14HA, стр. 58 PDF.",
+          "meaning": "Блок EBS зарегистрировал признак замыкания на плюс в цепи переднего осевого модулятора A20a. Не считать код доказательством отказа модулятора: таблица не определяет, где возникло замыкание.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1G по данным комплектации и идентификатор блока A10c по диагностическому отчёту. При активном предупреждении тормозов не продолжать эксплуатацию; передать отчёт в сервис.",
+          "location": "A20a — осевой модулятор передней оси. Точная точка крепления для конкретного VIN в таблице не указана.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros, model series 963, only with Knorr EBS option Z1G, not WABCO Z1H. The sheet also lists series 964, which this card does not cover. Year, ECU revision and fitment cannot be inferred from the series alone. Reference: Daimler WIS AD00.19-W-5003-14HA, PDF p. 58.",
+          "meaning": "EBS recorded a short-to-positive indication in the front axle modulator A20a circuit. This code does not establish that the modulator failed or locate the short.",
+          "checks": "Record the full code, status, ECU ID and dashboard warnings. Confirm Z1G against the build data and A10c against the diagnostic report. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": "A20a is the front axle modulator. The code table does not specify the exact mounting point for a particular VIN.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_KNORR",
+      "variant": "MB_WIS_EBS_KNORR_BM963_964",
+      "code": "04F9E4",
+      "expectedDescription": "A20a передний модулятор: КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=58",
+      "titleRu": "A20a: признак замыкания на массу",
+      "titleEn": "A20a: short-to-ground indication",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 58 / 04F9E4",
+        "ru": {
+          "scope": "Actros, заводская серия 963, только EBS Knorr Z1G, не WABCO Z1H. Лист также указывает серию 964; эта карточка её не покрывает. Год, версия ЭБУ и применимость конкретного автомобиля не определяются по одной серии. Основание: Daimler WIS AD00.19-W-5003-14HA, стр. 58 PDF.",
+          "meaning": "Блок EBS зарегистрировал признак замыкания на массу в цепи переднего осевого модулятора A20a. Замыкание на массу и обрыв — разные показания ЭБУ. Код не локализует повреждение.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1G по данным комплектации и идентификатор блока A10c по диагностическому отчёту. При активном предупреждении тормозов не продолжать эксплуатацию; передать отчёт в сервис.",
+          "location": "A20a — осевой модулятор передней оси. Точная точка крепления для конкретного VIN в таблице не указана.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros, model series 963, only with Knorr EBS option Z1G, not WABCO Z1H. The sheet also lists series 964, which this card does not cover. Year, ECU revision and fitment cannot be inferred from the series alone. Reference: Daimler WIS AD00.19-W-5003-14HA, PDF p. 58.",
+          "meaning": "EBS recorded a short-to-ground indication in the front axle modulator A20a circuit. Short to ground and an open circuit are distinct ECU reports. The code does not locate the fault.",
+          "checks": "Record the full code, status, ECU ID and dashboard warnings. Confirm Z1G against the build data and A10c against the diagnostic report. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": "A20a is the front axle modulator. The code table does not specify the exact mounting point for a particular VIN.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-acm-ebs.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "EBS_KNORR",
+      "variant": "MB_WIS_EBS_KNORR_BM963_964",
+      "code": "04F9E5",
+      "expectedDescription": "A20a передний модулятор: обрыв",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=58",
+      "titleRu": "A20a: признак обрыва",
+      "titleEn": "A20a: open-circuit indication",
+      "editorial": {
+        "sourceLocator": "MercedesAcmEbsWisReference.kt / PDF page 58 / 04F9E5",
+        "ru": {
+          "scope": "Actros, заводская серия 963, только EBS Knorr Z1G, не WABCO Z1H. Лист также указывает серию 964; эта карточка её не покрывает. Год, версия ЭБУ и применимость конкретного автомобиля не определяются по одной серии. Основание: Daimler WIS AD00.19-W-5003-14HA, стр. 58 PDF.",
+          "meaning": "Блок EBS зарегистрировал признак обрыва в цепи переднего осевого модулятора A20a. Таблица не определяет, находится ли обрыв в жгуте, соединении или внутри узла.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и предупреждения на панели. Сверить Z1G по данным комплектации и идентификатор блока A10c по диагностическому отчёту. При активном предупреждении тормозов не продолжать эксплуатацию; передать отчёт в сервис.",
+          "location": "A20a — осевой модулятор передней оси. Точная точка крепления для конкретного VIN в таблице не указана.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros, model series 963, only with Knorr EBS option Z1G, not WABCO Z1H. The sheet also lists series 964, which this card does not cover. Year, ECU revision and fitment cannot be inferred from the series alone. Reference: Daimler WIS AD00.19-W-5003-14HA, PDF p. 58.",
+          "meaning": "EBS recorded an open-circuit indication for the front axle modulator A20a. The table does not identify whether the discontinuity is in a harness, connection or the assembly.",
+          "checks": "Record the full code, status, ECU ID and dashboard warnings. Confirm Z1G against the build data and A10c against the diagnostic report. Do not continue operating with an active brake warning; pass the report to a qualified workshop.",
+          "location": "A20a is the front axle modulator. The code table does not specify the exact mounting point for a particular VIN.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
