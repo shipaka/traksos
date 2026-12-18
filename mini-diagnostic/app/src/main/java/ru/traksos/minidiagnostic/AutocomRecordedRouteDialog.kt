@@ -126,7 +126,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 AutocomRecordedFormat.KWP_PASSIVE -> "KLINE1 число_фрагментов потери ошибки незавершённость; затем строки время_мс HEX (до 32 байт). Начало на известной границе кадра, без TX/RX и без инициализации."
                 AutocomRecordedFormat.KWP_TRACE -> "Запись с известной границы кадра: время мс, TX/RX, слитный HEX. Физические адреса задаются вручную; без эха, инициализации и нативного формата Autocom."
                 AutocomRecordedFormat.KWP -> "Полный кадр с контрольной суммой; без интерпретации DTC."
-                AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII -> "Вставьте две строки из одной пары USB-кадров: TX номер_кадра запрос и RX номер_кадра ответ. Поддерживаются MR, БС, GS, FR, INS, подвеска, FM, GM и EAPU Actros MP3. Команды не отправляются."
+                AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII -> "Вставьте запрос и соответствующий ему ответ из одной пары USB-захвата: TX номер_кадра запрос и RX номер_кадра ответ. Принадлежность ответа выбранному блоку отдельно не проверяется. Поддерживаются MR, БС, GS, FR, INS, подвеска, FM, GM и EAPU Actros MP3. Команды не отправляются."
                 AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
                 else -> "Полный собранный ответ в HEX, не исходный экспорт Autocom."
             })

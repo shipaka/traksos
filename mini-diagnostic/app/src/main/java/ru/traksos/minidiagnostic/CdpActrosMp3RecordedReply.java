@@ -62,8 +62,9 @@ public final class CdpActrosMp3RecordedReply {
         return profile == null ? null : parseReply(profile, rx[2]);
     }
 
-    // These profiles belong to the recorded MP3 import only. Matching the entire TX
-    // envelope prevents a reply from another service, target, or family being decoded.
+    // These profiles belong to the recorded MP3 import only. Match the entire TX
+    // envelope and check that RX matches its layout. RX may not echo the target;
+    // this cannot prove the operator copied the corresponding response.
     private enum Profile {
         MR("MR (A8)", a1("114", "A8"), 4, 4, 5, 8),
         BS("БС (A4)", a1("114", "A4"), 4, 0, 1),
