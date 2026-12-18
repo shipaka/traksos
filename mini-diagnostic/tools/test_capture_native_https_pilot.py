@@ -383,6 +383,21 @@ class NativePilotEvidence(unittest.TestCase):
                 self.assertIn(pilot.FIGURE,save.call_args.kwargs["forbidden"])
                 self.assertEqual(json.loads((Path(temp)/"offline-network-probe.json").read_text()),{"defaultNetworkLost":True})
 
+    def test_reference_text_is_readable_without_turning_it_into_a_button(self):
+        label="4×2 · Задняя пневмоподвеска · 2 датчика"
+        def view(box="[48,1632][1032,1776]",pkg=pilot.PACKAGE,cls="android.widget.TextView",duplicate=False,identified=True):
+            text=f'<node package="{pkg}" class="{cls}" clickable="false" text="{label}" bounds="{box}"/>'
+            heading=f'<node package="{pilot.PACKAGE}" class="android.widget.TextView" text="{pilot.READER}" bounds="[269,120][1032,171]"/>' if identified else ""
+            return ET.fromstring(f'<hierarchy>{heading}<node package="{pilot.PACKAGE}" class="android.widget.ScrollView" resource-id="traksos_mini_shared_reader" scrollable="true" bounds="[0,243][1080,1824]">{text}{text if duplicate else ""}</node></hierarchy>')
+        real=view()
+        self.assertEqual(pilot.narrow_tile_action(real,label)[0],"swipe")
+        with patch.object(pilot,"hierarchy",return_value=(real,b"")), patch.object(pilot,"adb") as adb:
+            pilot.reveal_reader(label,readonly_reference=True)
+            adb.assert_not_called()
+        for rejected in (view(box="[48,1632][1032,1824]"),view(pkg="foreign"),view(cls="android.widget.Button"),
+                         view(duplicate=True),view(identified=False)):
+            self.assertFalse(pilot.fully_visible_readonly_reference(rejected,label))
+
     def test_exact_reverse_is_preserved_or_recreated_only_when_missing(self):
         exact=b"UsbFfs tcp:18443 tcp:18443\n"
         other=b"UsbFfs tcp:18443 tcp:19443\nother tcp:18443x tcp:18443\n"

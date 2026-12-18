@@ -89,7 +89,26 @@ def fully_visible_orientation_status(tree,label):
                     return True
     return False
 
-def reveal_reader(label, attempts=10, *, top_first=False, down_from=()):
+def fully_visible_readonly_reference(tree,label):
+    # Reference results are text, not touch targets. At maximum scroll they
+    # can be fully readable closer to the edge than a button may be tapped.
+    ports=[n for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("resource-id")=="traksos_mini_shared_reader" and
+           n.get("class")=="android.widget.ScrollView" and bounds(n)]
+    if len(ports)!=1 or not owns_reader(tree):
+        return False
+    port=ports[0]
+    matches=[n for n in port.iter("node") if n.get("package")==PACKAGE and
+             n.get("class")=="android.widget.TextView" and n.get("clickable")=="false" and
+             n.get("text")==label and bounds(n)]
+    if len(matches)!=1:
+        return False
+    left,top,right,bottom=bounds(port)
+    x1,y1,x2,y2=bounds(matches[0])
+    return left<=x1<x2<=right and top+8<=y1<y2<=bottom-8
+
+
+def reveal_reader(label, attempts=10, *, top_first=False, down_from=(), readonly_reference=False):
     """Reveal a fully visible exact node, never swipe a foreign or stale screen."""
     for attempt in range(attempts):
         try:
@@ -101,11 +120,15 @@ def reveal_reader(label, attempts=10, *, top_first=False, down_from=()):
                    for n in root.iter("node")):
             time.sleep(.5)
             continue
-        if fully_visible_orientation_status(root,label):
+        if readonly_reference and fully_visible_readonly_reference(root,label):
+            return
+        if not readonly_reference and fully_visible_orientation_status(root,label):
             return
         action=narrow_tile_action(root,label)
         if action and action[0]=="ready":
-            return
+            if not readonly_reference:
+                return
+            action=None
         if action and attempt+1<attempts:
             _,x,y1,y2=action
             # Keep the precise clipping correction for a visible label.
@@ -934,9 +957,10 @@ def prove_historical_engine_and_suspension(evidence, request_log):
     eng = "MID 128: варианты двигателя"
     sus = "MID 150: варианты пневмоподвески"
 
-    def show(label):
+    def show(label, *, readonly_reference=False):
         reveal_reader(label, down_from=(eng, sus, year, "Свернуть варианты двигателя",
-                    "Свернуть варианты подвески", "Колёсная формула", "Тип подвески", "Число датчиков"))
+                    "Свернуть варианты подвески", "Колёсная формула", "Тип подвески", "Число датчиков"),
+                    readonly_reference=readonly_reference)
 
     def open_and_confirm(title, checkbox_tag):
         show(title)
@@ -994,14 +1018,14 @@ def prove_historical_engine_and_suspension(evidence, request_log):
     show("Задняя пневмоподвеска")
     tap("Задняя пневмоподвеска")
     show(suspension_count(2))
-    show("4×2 · Задняя пневмоподвеска · 1 датчик")
-    show("4×2 · Задняя пневмоподвеска · 2 датчика")
+    show("4×2 · Задняя пневмоподвеска · 1 датчик",readonly_reference=True)
+    show("4×2 · Задняя пневмоподвеска · 2 датчика",readonly_reference=True)
     show("1 датчик")
     tap("1 датчик")
     show(suspension_count(1))
     show("Полная пневмоподвеска")
     tap("Полная пневмоподвеска")
-    show("Нет совпадений. Проверьте конфигурацию.")
+    show("Нет совпадений. Проверьте конфигурацию.",readonly_reference=True)
     save(evidence,"mid150-renault-incompatible-filters","Нет совпадений. Проверьте конфигурацию.")
 
     field("Kerax", MODEL_EDITOR, evidence)
