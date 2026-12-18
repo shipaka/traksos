@@ -49,6 +49,9 @@ internal object CdpJ1939BenchDriver {
                         stage(command)
                         val start = now()
                         check(usable()) { "CANCELLED" }
+                        // The stage callback can take time; recheck the receive boundary before TX.
+                        check(port.available() == 0) { "UNEXPECTED_INPUT" }
+                        check(usable()) { "CANCELLED" }
                         port.send(frame)
                         val collector = CdpJ1939RawReply()
                         var received = 0
