@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
-import {uncertainStaffWrite,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent} from './staffRecovery20261209.ts';
+import {uncertainStaffWrite,staffInvitationDeadline,staffPeriod,staffCount,partialStaffAccounting,staffAnalystBreakdownConsistent} from './staffRecovery20261209.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -90,8 +90,8 @@ function Desk({token}:{token:string}){
       {access.data.canManage&&<Manage run={run} busy={busy}/>}
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
-        <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
-        <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
+        <h2>Приглашение: {names[a.role]}</h2><p>{staffInvitationDeadline(a.expiresAt)}</p>
+        <button className="btn staff-accept-invitation" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
       </section>:a.state==='active'?<Workspace key={a.id+':'+a.role} assignment={a} busy={busy}
         leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
     </div>}
@@ -142,6 +142,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
       {!data.data.items.length&&<p>{data.data.total?'На этой странице больше нет назначений.':'Нет назначений.'}</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
+        {a.state==='invited'&&<span className="note">{staffInvitationDeadline(a.expiresAt)}</span>}
         <button className="btn ghost" disabled={busy} onClick={()=>{
           const text=a.state==='active'?'Прекратить рабочий доступ сотрудника?':'Убрать приглашение из списка?';
           if(confirm(text))void run('/'+a.id+'/end',{},data.reload);
