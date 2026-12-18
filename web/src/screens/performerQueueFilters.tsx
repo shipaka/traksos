@@ -12,8 +12,8 @@ function choices(items:Offer[],field:'brand'|'service'){
  }
  return [...values].sort((a,b)=>a[1].localeCompare(b[1],'ru'));
 }
-export function PerformerQueueFilters<T extends Offer>({items,loading=false,error=false,children}:{
- items:T[];loading?:boolean;error?:boolean;children:(visible:T[])=>ReactNode;
+export function PerformerQueueFilters<T extends Offer>({items,loading=false,error=false,focusEmptyResult=false,children}:{
+ items:T[];loading?:boolean;error?:boolean;focusEmptyResult?:boolean;children:(visible:T[])=>ReactNode;
 }){
  const [urgent,setUrgent]=useState(false);
  const [radius,setRadius]=useState('');
@@ -51,7 +51,7 @@ export function PerformerQueueFilters<T extends Offer>({items,loading=false,erro
     <a href="#/work/filter">Постоянные настройки заявок</a>
    </details>
    <p className="note">Статус предоплаты в этой ленте пока недоступен.</p>
-   <p className="note" role="status">{error?'Предложения недоступны. Повторите загрузку.':loading?'Загружаем предложения…':visible.length?'Показано '+visible.length+' из '+items.length:items.length?'По этим фильтрам предложений нет.':'Новых предложений пока нет.'}</p>
+   <p className="note" role="status" tabIndex={focusEmptyResult&&!error&&!loading&&!visible.length?-1:undefined} data-performer-offer-result={focusEmptyResult&&!error&&!loading&&!visible.length?"empty":undefined}>{error?'Предложения недоступны. Повторите загрузку.':loading?'Загружаем предложения…':visible.length?'Показано '+visible.length+' из '+items.length:items.length?'По этим фильтрам предложений нет.':'Новых предложений пока нет.'}</p>
    {filtered&&<button type="button" className="btn ghost small" onClick={()=>{setUrgent(false);setRadius('');setBrand('');setService('');}}>Сбросить фильтры</button>}
   </div>
   {children(visible)}

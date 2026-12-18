@@ -382,6 +382,7 @@ jobs:
           node e2e/profile-save-stages-20261213.mjs
           node e2e/invite-page-recovery-20261213.mjs
           node e2e/performer-queue-filters-20261214.mjs
+          node e2e/performer-offer-retry-focus-20261214.mjs
           node e2e/performer-standing-read-20261213.mjs
           mkdir -p e2e/shots/master-templates
           QA_SHOTS=e2e/shots/master-templates node e2e/master-work-templates-20261213.mjs
