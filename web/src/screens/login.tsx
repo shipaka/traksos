@@ -304,9 +304,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // have no effect after a previous visit to the same unchanged hash.
   const backToPublic = () => {
     authGeneration.current += 1;
-    // Routed native forms must return through the actual home route. Do not mount
-    // a transient landing in the auth component and consume its one-shot checkpoint.
-    if (!native.isApp || !entry) setIntent(null);
+    // Routed forms close when the home route replaces this screen. Hiding them
+    // first mounts a transient landing, where focus can be lost on the next commit.
+    if (!entry) setIntent(null);
     setStep('phone');
     setCode('');
     setDevCode(null);

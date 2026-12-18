@@ -143,7 +143,8 @@ try {
     }finally{await page.unroute('**/api/auth/code');await page.unroute('**/api/auth/verify');}
     await page.keyboard.press('Escape');
     await page.waitForURL('**/#/');
-    if (await page.getByRole('dialog').count()) throw Error(width + ': Escape did not close modal');
+    // A changed hash can be observed before the router has committed its screen.
+    await page.getByRole('dialog').waitFor({state:'hidden'});
     if (!await landing.isVisible()) throw Error(width + ': landing missing after closing modal');
     // Never auto-fill an unrelated user's phone on a direct registration visit.
     await page.goto(BASE + '/#/register');
@@ -155,7 +156,8 @@ try {
     await page.getByRole('dialog', { name: 'Вход по номеру телефона' }).waitFor();
     await page.locator('.tr-auth-backdrop').click({ position: {x: 5, y: 5} });
     await page.waitForURL('**/#/');
-    if (await page.getByRole('dialog').count()) throw Error(width + ': backdrop click did not close modal');
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    if (!await landing.isVisible()) throw Error(width + ': landing missing after backdrop close');
     if (errors.length) throw Error(width + ': JS errors ' + errors.join('; '));
     await context.close();
   }

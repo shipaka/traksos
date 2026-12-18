@@ -10,7 +10,14 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
    ...(width<900?{isMobile:true,hasTouch:true,userAgent:devices['Pixel 7'].userAgent}:{})});
  const writes=[],errors=[],p=await c.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>errors.push(e.message));
  try{
- await c.addInitScript(()=>localStorage.setItem('traksos.cookie','1'));
+ await c.addInitScript(()=>{
+   localStorage.setItem('traksos.cookie','1');
+   window.addEventListener('hashchange',e=>{
+    if(!window.qaHoldPartnerReturn||location.hash!=='#/')return;
+    window.qaHoldPartnerReturn=false;e.stopImmediatePropagation();
+    window.qaReleasePartnerReturn=()=>window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL:e.oldURL,newURL:e.newURL}));
+   },true);
+ });
  await c.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url()),a=u.pathname;if(u.origin!==base)return r.abort();
   if(q.method()!=='GET'){writes.push(a);return r.abort();}
@@ -64,7 +71,14 @@ try{for(const [width,height] of [[320,568],[390,844],[568,320],[1440,900]]){
   await partnerDialog.waitFor({state:'hidden'});await visibleFocus(joinOpener);
  }
  await p.goto(base+'/#/join');await p.reload();await partnerDialog.waitFor();
- await p.keyboard.press('Escape');await partnerDialog.waitFor({state:'hidden'});await joinOpener.waitFor();
+ if(width===568)await p.evaluate(()=>{window.qaHoldPartnerReturn=true;});
+ await p.keyboard.press('Escape');
+ if(width===568){
+  await p.waitForFunction(()=>typeof window.qaReleasePartnerReturn==='function');
+  assert.equal(await partnerDialog.isVisible(),true,'routed partner overlay must stay until return route commits');
+  await p.evaluate(()=>window.qaReleasePartnerReturn());
+ }
+ await partnerDialog.waitFor({state:'hidden'});await joinOpener.waitFor();
  if(width>=900)assert.equal(await partnerDetails.evaluate(el=>el.open),false,'direct entry must not open the partner menu');
  assert.equal(await joinOpener.evaluate(e=>e===document.activeElement),false,'direct entry has no remembered opener');
  console.log('PASS partner signup Escape, Back, close and direct entry without submission',width,height);
