@@ -7,6 +7,21 @@ class AutocomUsbIdentityTest {
         assertEquals(UsbVciCandidate.GENERIC_FTDI,AutocomUsbIdentity.classify(0x0403,0x6001))
         assertEquals(UsbVciCandidate.OTHER,AutocomUsbIdentity.classify(0x1234,0xD6DA))
     }
+    @Test fun driverLabelsNeverExpandDocumentedCandidate(){
+        assertEquals(UsbVciDriverHint.VCI, AutocomUsbIdentity.driverHint(0x0403,0xD6DA))
+        assertEquals(UsbVciDriverHint.VCI, AutocomUsbIdentity.driverHint(0x0403,0xD6DE))
+        assertEquals(UsbVciDriverHint.WEASY, AutocomUsbIdentity.driverHint(0x0403,0xD6DB))
+        assertEquals(UsbVciDriverHint.UNKNOWN, AutocomUsbIdentity.driverHint(0x0403,0x6001))
+        assertEquals(UsbVciDriverHint.UNKNOWN, AutocomUsbIdentity.driverHint(0x1234,0xD6DA))
+        assertEquals(UsbVciCandidate.GENERIC_FTDI, AutocomUsbIdentity.classify(0x0403,0xD6DE))
+        assertEquals(UsbVciCandidate.GENERIC_FTDI, AutocomUsbIdentity.classify(0x0403,0xD6DB))
+    }
+    @Test fun reportSeparatesDriverHintAndTraceIdentity(){
+        val report=AutocomUsbIdentity.report(0x0403,0xD6DB,listOf(UsbBulkShape(1,1)))
+        assertTrue(report.contains("GENERIC_FTDI"))
+        assertTrue(report.contains("WEASY"))
+        assertFalse(report.contains("DOCUMENTED_CDP"))
+    }
     @Test fun requiresInAndOutOnSameInterface(){
         assertTrue(AutocomUsbIdentity.hasCandidatePipe(listOf(UsbBulkShape(1,1))))
         assertFalse(AutocomUsbIdentity.hasCandidatePipe(listOf(UsbBulkShape(1,0),UsbBulkShape(0,1))))
