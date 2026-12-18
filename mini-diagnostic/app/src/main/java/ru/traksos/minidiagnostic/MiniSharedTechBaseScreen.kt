@@ -176,6 +176,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 }
             }
         }
+        MiniEngine128ReferencePanel(exactMake, model)
         if(MiniSharedTechBaseMaterialRules.sameCatalogName(exactMake,MiniSharedPowerShiftNode.MAKE)&&
             model.trim().startsWith("Actros",ignoreCase=true)){
             HorizontalDivider()
