@@ -1,0 +1,674 @@
+[
+  {
+    "id": "TB-963-MP5-MIR-A161",
+    "component": "A161",
+    "title": "Камера MirrorCam со стороны водителя",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Формирует видеопоток для A159.",
+    "location": "Наружный рычаг у края крыши над дверью водителя.",
+    "checks": [
+      "При пропадании изображения остановиться в безопасном месте. Осмотреть оптику, положение рычага и видимый жгут; проверить доступность A159 и A161 по диагностике. После удара или замены проверить необходимость калибровки по WIS.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": null,
+    "illustration": "camera.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-3001F",
+        "revision": "0101",
+        "indexDate": "2019-05-13",
+        "url": "https://emdi.app/en/documents/gf8870w3001f",
+        "figure": "W88.70-A003-79",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-0001-01F",
+        "revision": "0100",
+        "indexDate": "2019-04-13",
+        "url": "https://emdi.app/en/documents/gf8870w000101f",
+        "figure": "W88.70-A045-79 / W88.70-A046-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A159",
+      "TB-963-MP5-MIR-CAN20"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-A162",
+    "component": "A162",
+    "title": "Камера MirrorCam со стороны пассажира",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Формирует видеопоток для A160.",
+    "location": "Наружный рычаг у края крыши над дверью пассажира.",
+    "checks": [
+      "При отказе одной стороны сохранить ошибки и сопоставить их с состоянием дисплея A160. Проверить загрязнение объектива и механические повреждения; не менять камеру только по чёрному экрану.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": null,
+    "illustration": "camera.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-3001F",
+        "revision": "0101",
+        "indexDate": "2019-05-13",
+        "url": "https://emdi.app/en/documents/gf8870w3001f",
+        "figure": "W88.70-A003-79",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-0001-01F",
+        "revision": "0100",
+        "indexDate": "2019-04-13",
+        "url": "https://emdi.app/en/documents/gf8870w000101f",
+        "figure": "W88.70-A045-79 / W88.70-A046-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A160",
+      "TB-963-MP5-MIR-CAN21"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-A159",
+    "component": "A159",
+    "title": "Дисплей MirrorCam MDD",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Показывает видеопоток A161; самостоятельная обработка видео не заявлена.",
+    "location": "На внутренней стороне передней стойки A со стороны водителя.",
+    "checks": [
+      "При отказе проверить, доступна ли камера и отвечает ли дисплей. Отличать потерю видеосигнала от отказа питания и регулировки яркости. Не разбирать на включённой системе.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": [
+      {
+        "name": "Размер дисплея (ширина)",
+        "value": 134,
+        "unit": "мм",
+        "condition": "Габариты дисплея GF88.70-W-3001F, не монтажные размеры."
+      },
+      {
+        "name": "Размер дисплея (высота)",
+        "value": 356,
+        "unit": "мм",
+        "condition": "Габариты дисплея GF88.70-W-3001F, не монтажные размеры."
+      }
+    ],
+    "illustration": "display.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-3002F",
+        "revision": "0101",
+        "indexDate": "2019-04-27",
+        "url": "https://emdi.app/en/documents/gf8870w3002f",
+        "figure": "W88.70-A004-79 / W88.70-A044-78",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-3001F",
+        "revision": "0101",
+        "indexDate": "2019-05-13",
+        "url": "https://emdi.app/en/documents/gf8870w3001f",
+        "figure": "W88.70-A003-79",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-0001-01F",
+        "revision": "0100",
+        "indexDate": "2019-04-13",
+        "url": "https://emdi.app/en/documents/gf8870w000101f",
+        "figure": "W88.70-A045-79 / W88.70-A046-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A161",
+      "TB-963-MP5-MIR-A159b1",
+      "TB-963-MP5-MIR-CAN20"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-A160",
+    "component": "A160",
+    "title": "Дисплей MirrorCam MDP",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Отображает видеопоток A162.",
+    "location": "На внутренней стороне передней стойки A со стороны пассажира.",
+    "checks": [
+      "При периодическом пропадании изображения записать условия, ошибки и состояние другой стороны. Проверить конкретное питание и видеоканал по VIN. Не считать оба экрана взаимозаменяемыми.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": [
+      {
+        "name": "Размер дисплея (ширина)",
+        "value": 134,
+        "unit": "мм",
+        "condition": "Габариты дисплея GF88.70-W-3001F, не монтажные размеры."
+      },
+      {
+        "name": "Размер дисплея (высота)",
+        "value": 356,
+        "unit": "мм",
+        "condition": "Габариты дисплея GF88.70-W-3001F, не монтажные размеры."
+      }
+    ],
+    "illustration": "display.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-3002F",
+        "revision": "0101",
+        "indexDate": "2019-04-27",
+        "url": "https://emdi.app/en/documents/gf8870w3002f",
+        "figure": "W88.70-A004-79 / W88.70-A044-78",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-3001F",
+        "revision": "0101",
+        "indexDate": "2019-05-13",
+        "url": "https://emdi.app/en/documents/gf8870w3001f",
+        "figure": "W88.70-A003-79",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-0001-01F",
+        "revision": "0100",
+        "indexDate": "2019-04-13",
+        "url": "https://emdi.app/en/documents/gf8870w000101f",
+        "figure": "W88.70-A045-79 / W88.70-A046-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A162",
+      "TB-963-MP5-MIR-A160b1",
+      "TB-963-MP5-MIR-CAN21"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-A159b1",
+    "component": "A159b1",
+    "title": "Датчик яркости водительского дисплея",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Участвует в автоматической регулировке подсветки.",
+    "location": "Встроен в A159; нижняя зона лицевой поверхности в заводском примере.",
+    "checks": [
+      "При чрезмерно тёмном или ярком экране проверить чистоту области датчика, текущий режим и ручную настройку. Сопоставлять параметры только при контролируемом освещении. Не считать нормативную яркость электрическим тестом датчика.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": [
+      {
+        "name": "Стандартная яркость днём",
+        "value": 300,
+        "unit": "кд/м²",
+        "condition": "Штатная настройка дисплея согласно GF88.70-W-3002F, не допуск датчика."
+      },
+      {
+        "name": "Стандартная яркость ночью",
+        "value": 48,
+        "unit": "кд/м²",
+        "condition": "Штатная настройка дисплея согласно GF88.70-W-3002F, не допуск датчика."
+      },
+      {
+        "name": "Ступени ручной настройки",
+        "value": 11,
+        "unit": "ступеней",
+        "condition": "Штатная настройка дисплея согласно GF88.70-W-3002F, не допуск датчика."
+      }
+    ],
+    "illustration": "brightness.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-3002F",
+        "revision": "0101",
+        "indexDate": "2019-04-27",
+        "url": "https://emdi.app/en/documents/gf8870w3002f",
+        "figure": "W88.70-A004-79 / W88.70-A044-78",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A159"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-A160b1",
+    "component": "A160b1",
+    "title": "Датчик яркости пассажирского дисплея",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Изменяет яркость экрана с учётом освещения.",
+    "location": "Встроен в A160; нижняя зона лицевой поверхности в заводском примере.",
+    "checks": [
+      "Проверить настройки и отсутствие перекрытия датчика. Сравнить поведение обоих дисплеев при одинаковом освещении. Отдельная заменяемость датчика и электрические нормы не подтверждены.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": [
+      {
+        "name": "Стандартная яркость днём",
+        "value": 300,
+        "unit": "кд/м²",
+        "condition": "Штатная настройка дисплея согласно GF88.70-W-3002F, не допуск датчика."
+      },
+      {
+        "name": "Стандартная яркость ночью",
+        "value": 48,
+        "unit": "кд/м²",
+        "condition": "Штатная настройка дисплея согласно GF88.70-W-3002F, не допуск датчика."
+      },
+      {
+        "name": "Ступени ручной настройки",
+        "value": 11,
+        "unit": "ступеней",
+        "condition": "Штатная настройка дисплея согласно GF88.70-W-3002F, не допуск датчика."
+      }
+    ],
+    "illustration": "brightness.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-3002F",
+        "revision": "0101",
+        "indexDate": "2019-04-27",
+        "url": "https://emdi.app/en/documents/gf8870w3002f",
+        "figure": "W88.70-A004-79 / W88.70-A044-78",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A160"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-CAN20",
+    "component": "CAN20",
+    "title": "Сеть CAN 20 водительской MirrorCam",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Выделенный CAN водительской стороны; LVDS передаёт видео отдельно.",
+    "location": "Логическая связь A159 — A161; маршрут жгута не подтверждён.",
+    "checks": [
+      "При ошибке связи определить, какой узел не отвечает. Проверить питание и конкретную сеть по VIN, отдельно проверить видеоканал. Не переносить скорость и терминаторы с CAN 2.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": null,
+    "illustration": "network.svg",
+    "illustrationKind": "original_functional_network_not_wiring",
+    "sources": [
+      {
+        "document": "GF88.70-W-0001-01F",
+        "revision": "0100",
+        "indexDate": "2019-04-13",
+        "url": "https://emdi.app/en/documents/gf8870w000101f",
+        "figure": "W88.70-A045-79 / W88.70-A046-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A159",
+      "TB-963-MP5-MIR-A161",
+      "TB-963-MP5-MIR-CAN21"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-CAN21",
+    "component": "CAN21",
+    "title": "Сеть CAN 21 пассажирской MirrorCam",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Выделенный CAN пассажирской стороны, не CAN 20.",
+    "location": "Логическая связь A160 — A162; маршрут жгута не подтверждён.",
+    "checks": [
+      "При отказе пассажирской стороны проверять её собственные соединения. Разделить потерю связи и отсутствие изображения. Не подавать внешнее напряжение на контакты сети.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": null,
+    "illustration": "network.svg",
+    "illustrationKind": "original_functional_network_not_wiring",
+    "sources": [
+      {
+        "document": "GF88.70-W-0001-01F",
+        "revision": "0100",
+        "indexDate": "2019-04-13",
+        "url": "https://emdi.app/en/documents/gf8870w000101f",
+        "figure": "W88.70-A045-79 / W88.70-A046-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A160",
+      "TB-963-MP5-MIR-A162",
+      "TB-963-MP5-MIR-CAN20"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-S206",
+    "component": "S206",
+    "title": "Кнопка включения MirrorCam в потолке",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; J6A/J6B/J6C по установленному исполнению. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Ручное включение системы при выключенном состоянии.",
+    "location": "В потолочной группе кнопок.",
+    "checks": [
+      "На стоящем автомобиле проверить, включается ли система от другой штатной кнопки. Если нет реакции только от S206, проверить конкретную цепь по WIS. Не заменять кнопку без проверки.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": [
+      {
+        "name": "Время ручного включения из OFF",
+        "value": 120,
+        "unit": "с",
+        "condition": "Из OFF, ручная активация по GF88.70-W-0001F, повторное нажатие перезапускает отсчёт."
+      }
+    ],
+    "illustration": "roof.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-9991F",
+        "revision": "0100",
+        "indexDate": "2019-06-14",
+        "url": "https://emdi.app/en/documents/gf8870w9991f",
+        "figure": "W88.70-A000-79",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-0001F",
+        "revision": "0101",
+        "indexDate": "2019-05-15",
+        "url": "https://emdi.app/en/documents/gf8870w0001f",
+        "figure": null,
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-S207"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-S207",
+    "component": "S207",
+    "title": "Кнопка включения MirrorCam у нижней полки",
+    "system": "Кабина / MirrorCam",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T; дополнительно F2G (кабина 2,30 м). Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Ручная активация MirrorCam из жилой зоны.",
+    "location": "В группе органов управления нижнего спального места; только при F2G.",
+    "checks": [
+      "Подтвердить F2G и наличие кнопки. При отказе сравнить с ручным включением S206 и проверить именно цепь S207. Не считать отсутствие кнопки дефектом другой комплектации.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": [
+      {
+        "name": "Время ручного включения из OFF",
+        "value": 120,
+        "unit": "с",
+        "condition": "Из OFF, ручная активация по GF88.70-W-0001F, повторное нажатие перезапускает отсчёт."
+      }
+    ],
+    "illustration": "bunk.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF88.70-W-9991F",
+        "revision": "0100",
+        "indexDate": "2019-06-14",
+        "url": "https://emdi.app/en/documents/gf8870w9991f",
+        "figure": "W88.70-A000-79",
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-0001F",
+        "revision": "0101",
+        "indexDate": "2019-05-15",
+        "url": "https://emdi.app/en/documents/gf8870w0001f",
+        "figure": null,
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-S206"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-A16",
+    "component": "A16",
+    "title": "Блок водительской двери DCMD",
+    "system": "Кабина / дверная электроника",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T и обычные зеркала различать по VIN. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Обрабатывает команды A28 по LIN 9, управляет оборудованием двери, обменивается данными по CAN 2.",
+    "location": "На внутренней части двери водителя.",
+    "checks": [
+      "При нескольких отказах двери проверить доступность A16, переход жгута, питание и массу по VIN. При F6T не искать мотор и нагреватель обычного наружного зеркала по схемам другой комплектации.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": null,
+    "illustration": "doors.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF72.29-W-4150F",
+        "revision": "0100",
+        "indexDate": "2019-06-28",
+        "url": "https://emdi.app/en/documents/gf7229w4150f",
+        "figure": null,
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-9991F",
+        "revision": "0100",
+        "indexDate": "2019-06-14",
+        "url": "https://emdi.app/en/documents/gf8870w9991f",
+        "figure": "W88.70-A000-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A17"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-MIR-A17",
+    "component": "A17",
+    "title": "Блок пассажирской двери DCMP",
+    "system": "Кабина / дверная электроника",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; F6T и обычные зеркала различать по VIN. Только совпадающее исполнение 2019; BM964 исключён."
+    },
+    "summary": "Обслуживает оборудование пассажирской двери, принимает данные A16 через CAN 2.",
+    "location": "На внутренней части двери пассажира.",
+    "checks": [
+      "При отказе с водительского пульта проверить также местное управление. Определить наличие F6T и точную схему двери; проверить переход жгута, питание и связь. Не подменять A16 и A17.",
+      "При неисправной системе обзора не продолжать движение без восстановления безопасной видимости и проверки разрешённого производителем решения. Сохранить исходные DTC."
+    ],
+    "parameters": null,
+    "illustration": "doors.svg",
+    "illustrationKind": "original_zone_orientation_based_on_WIS_view",
+    "sources": [
+      {
+        "document": "GF72.29-W-4151F",
+        "revision": "0100",
+        "indexDate": "2019-06-28",
+        "url": "https://emdi.app/en/documents/gf7229w4151f",
+        "figure": null,
+        "editorialOnly": true
+      },
+      {
+        "document": "GF88.70-W-9991F",
+        "revision": "0100",
+        "indexDate": "2019-06-14",
+        "url": "https://emdi.app/en/documents/gf8870w9991f",
+        "figure": "W88.70-A000-79",
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-MIR-A16"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  }
+]
