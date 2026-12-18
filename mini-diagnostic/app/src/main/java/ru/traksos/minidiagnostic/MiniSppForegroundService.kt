@@ -99,8 +99,9 @@ internal object MiniSppSessionOwner {
     fun serviceEnded(id:Long){
         val s=state.value
         if(s.generation==id&&s.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED)){
-            probe?.stop("SERVICE_STOPPED");probe=null
-            mutable.value=MiniSppSession(id+1,message="Bluetooth-служба остановлена")
+            val saved=probe?.stop("SERVICE_STOPPED")?:true;probe=null
+            mutable.value=MiniSppSession(id+1,message="Bluetooth-служба остановлена"+
+                if(saved) "" else "\nОшибка завершения журнала.")
         }
     }
 }
