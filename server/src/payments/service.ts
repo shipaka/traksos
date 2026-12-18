@@ -21,6 +21,7 @@ import { config } from '../config.ts';
 import { legacyCashFixtureEnabled, mockCheckoutFixtureEnabled } from '../domain/paymentPolicy.ts';
 import { rub } from '../util.ts';
 import { roundTo } from '../domain/pricing.ts';
+import { agentMonthBounds } from '../domain/agentMonthBounds.ts';
 
 const STATUS_MAP: Record<ProviderStatus, string> = {
   pending: 'pending', held: 'held', captured: 'captured', cancelled: 'cancelled', failed: 'failed',
@@ -1017,12 +1018,13 @@ export class PaymentsService implements PaymentHooks {
 
   /** Отчёт агента за месяц: по каждому исполнителю (или одному) */
   async agentReport(period: string, performerId?: string) {
-    if (!/^\d{4}-\d{2}$/.test(period)) throw bad('bad_period', 'Период в формате ГГГГ-ММ');
-    const from = `${period}-01T00:00:00+03:00`;
+    const bounds=agentMonthBounds(period);
+    if(!bounds)throw bad('bad_period','Укажите существующий месяц в формате ГГГГ-ММ');
+    const {from,to}=bounds;
     const rows = await this.db.query(
       `with o as (
          select * from orders
-          where status='completed' and completed_at >= $1::timestamptz and completed_at < ($1::timestamptz + interval '1 month')
+          where status='completed' and completed_at >= $1::timestamptz and completed_at < $3::timestamptz
             and ($2::uuid is null or performer_id = $2::uuid))
        select o.performer_id, u.name, p.inn, p.tax_status,
               count(*)::int as orders,
@@ -1031,10 +1033,12 @@ export class PaymentsService implements PaymentHooks {
               coalesce((select -sum(l.amount) from ledger_entries l where l.performer_id=o.performer_id and l.kind='cash_commission'
                          and l.order_id in (select id from o o2 where o2.performer_id=o.performer_id)),0)::int as cash_commission,
               coalesce((select sum(po.commission) from payouts po where po.order_id in (select id from o o3 where o3.performer_id=o.performer_id)),0)::int as online_commission,
-              coalesce((select sum(po.amount) from payouts po where po.order_id in (select id from o o4 where o4.performer_id=o.performer_id)),0)::int as to_performer
+              coalesce((select sum(po.amount) from payouts po where po.order_id in (select id from o o4 where o4.performer_id=o.performer_id)),0)::int as allocated_to_performer,
+              coalesce((select sum(po.amount) from payouts po where po.order_id in (select id from o o4 where o4.performer_id=o.performer_id) and po.status='paid' and po.paid_at is not null),0)::int as to_performer,
+              coalesce((select sum(po.amount) from payouts po where po.order_id in (select id from o o4 where o4.performer_id=o.performer_id) and po.status in ('pending','processing') and po.paid_at is null),0)::int as pending_to_performer
          from o join users u on u.id = o.performer_id left join performer_profiles p on p.user_id = o.performer_id
         group by o.performer_id, u.name, p.inn, p.tax_status`,
-      [from, performerId ?? null],
+      [from, performerId ?? null,to],
     );
     for (const r of rows) {
       await this.db.query(

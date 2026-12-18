@@ -132,6 +132,25 @@ export class OpsService {
   }
 
 
+  /** Current/future published notices must not be hidden by newer drafts. */
+  async adminAnnouncements(){
+    const at=this.now();
+    return this.db.query<any>(`select id,audience,service,title,body,starts_at,ends_at,published,created_at,notified_at,notified_count
+      from worker_announcements where published and ends_at > $1
+      union all
+      (select id,audience,service,title,body,starts_at,ends_at,published,created_at,notified_at,notified_count
+      from worker_announcements where not published or ends_at <= $1
+      order by created_at desc,id desc limit 100)
+      order by created_at desc,id desc`,[at]);
+  }
+
+  async adminAnnouncement(id:string){
+    const row=await this.db.one<any>(`select id,audience,service,title,body,starts_at,ends_at,published,created_at,notified_at,notified_count
+      from worker_announcements where id=$1`,[id]);
+    if(!row)throw notFound('Объявление не найдено');
+    return row;
+  }
+
   async workerAnnouncements(actor:AuthUser, audience:WorkerAudience|null, service:string|null) {
     return this.db.query(`select a.id,a.audience,a.service,a.title,a.body,a.starts_at,a.ends_at,a.published,a.created_at
       from worker_announcements a
@@ -146,7 +165,7 @@ export class OpsService {
 
   async publish(actor: AuthUser,p: {
     audience:Audience; service?:string|null; title:string;body:string;
-    startsAt:string;endsAt:string;published:boolean;
+    startsAt:string;endsAt:string;published:boolean;requestId?:string;
   }) {
     if (!AUDIENCES.includes(p.audience)) throw bad('bad_audience','Неизвестная аудитория');
     if (p.service && !SERVICES.includes(p.service as any)) throw bad('bad_service','Неизвестный тип услуги');
@@ -155,11 +174,30 @@ export class OpsService {
     if (end.getTime()-start.getTime()>90*86_400_000) throw bad('too_long','Объявление не длиннее 90 дней');
     if (p.published && end <= this.now()) throw bad('expired','Истёкшее объявление нельзя опубликовать');
     return this.db.tx(async q => {
-      const row=await q.one<any>(`insert into worker_announcements(audience,service,title,body,starts_at,ends_at,published,created_by)
-        values ($1,$2,$3,$4,$5,$6,$7,$8) returning id,audience,service,title,body,starts_at,ends_at,published`,
-        [p.audience,p.service??null,p.title,p.body,start,end,p.published,actor.id]);
+      const row=await q.one<any>(`insert into worker_announcements(id,audience,service,title,body,starts_at,ends_at,published,created_by)
+        values (coalesce($9::uuid,gen_random_uuid()),$1,$2,$3,$4,$5,$6,$7,$8) on conflict(id) do nothing returning id,audience,service,title,body,starts_at,ends_at,published`,
+        [p.audience,p.service??null,p.title,p.body,start,end,p.published,actor.id,p.requestId??null]);
+      if(!row)throw bad('announcement_request_exists','Запись с этим ID уже существует — сначала сверка');
       await q.query(`insert into audit_log(actor_id,action,target,data) values($1,'ops.announcement',$2,$3)`,
         [actor.id,row.id,{audience:p.audience,service:p.service,published:p.published,startsAt:p.startsAt,endsAt:p.endsAt}]);
+      return row;
+    });
+  }
+
+  async editAnnouncementDraft(actor:AuthUser,id:string,p:{
+    audience:Audience;service?:string|null;title:string;body:string;startsAt:string;endsAt:string;
+  }){
+    if(!AUDIENCES.includes(p.audience))throw bad('bad_audience','Неизвестная аудитория');
+    if(p.service&&!SERVICES.includes(p.service as any))throw bad('bad_service','Неизвестный тип услуги');
+    const start=new Date(p.startsAt),end=new Date(p.endsAt);
+    if(!Number.isFinite(+start)||!Number.isFinite(+end)||end<=start||+end-+start>90*86_400_000)throw bad('bad_dates','Проверьте даты');
+    return this.db.tx(async q=>{
+      const current=await q.one<any>('select id,published,notified_at from worker_announcements where id=$1 for update',[id]);
+      if(!current)throw notFound('Объявление не найдено');
+      if(current.published||current.notified_at)throw bad('not_draft','Редактировать можно только неопубликованный черновик без рассылки');
+      const row=await q.one<any>(`update worker_announcements set audience=$2,service=$3,title=$4,body=$5,starts_at=$6,ends_at=$7,updated_at=now()
+        where id=$1 returning id,audience,service,title,body,starts_at,ends_at,published,notified_at`,[id,p.audience,p.service??null,p.title,p.body,start,end]);
+      await q.query(`insert into audit_log(actor_id,action,target,data) values($1,'ops.announcement.edit',$2,$3)`,[actor.id,id,{audience:p.audience,service:p.service??null,startsAt:p.startsAt,endsAt:p.endsAt}]);
       return row;
     });
   }
