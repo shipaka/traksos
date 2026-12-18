@@ -23,7 +23,9 @@ class CdpJ1939BenchDriverTest {
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
         var onRead: (() -> Unit)? = null
+        var reads=0
         override fun receive(maxBytes:Int):ByteArray {
+            reads++
             val chunk=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
             onRead?.invoke()
             return chunk
@@ -198,5 +200,15 @@ class CdpJ1939BenchDriverTest {
         check(r.transportFailure=="RESPONSE_TIMEOUT")
         check(r.reference?.closeConfirmed==false)
         check(p.sent.size==4)
+    }
+    @Test fun trailingInputDoesNotTriggerAnotherReadOrWrite() {
+        val p=Fake(replies=listOf("*1\r","*2\r*2\r"))
+        var readsAtReply=0
+        p.onRead={if(p.sent.size==4 && readsAtReply==0)readsAtReply=p.reads}
+        val r=p.run()
+        check(r.transportFailure=="EXTRA_INPUT")
+        check(p.reads==readsAtReply)
+        check(p.sent.size==4)
+        check(r.reference?.closeConfirmed==false)
     }
 }
