@@ -59,7 +59,8 @@ export function prepareEditorialPacket(raw:unknown,packages:ReadonlyMap<string,s
     if(ids.has(candidateId)||keys.has(identity))throw Error('Duplicate editorial identity');
     ids.add(candidateId);keys.add(identity);
     const canonicalId=JSON.stringify([r.protocol,r.make,JSON.stringify([r.ecu,r.variant]),r.code]);
-    return {candidateId,canonicalId,sourcePackage:file,sourceUrl:r.source,sourceLocator:r.locator,
+    return {candidateId,canonicalId,sourcePackage:file,sourceUrl:r.source,sourceLocator:r.locator,inputEvidence:r.evidence,
+      scope:{protocol:r.protocol,make:r.make,ecu:r.ecu,variant:r.variant,code:r.code},
       reviewDraft:{candidateId,decision:'accepted' as const,titleRu:text(v.titleRu,250),titleEn:text(v.titleEn,250),editorial},
       publicationAudience:'master' as const,publicationReady:false,rightsConfirmationRequired:true};
   });
