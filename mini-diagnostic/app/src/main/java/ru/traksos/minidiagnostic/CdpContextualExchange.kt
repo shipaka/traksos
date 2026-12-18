@@ -140,12 +140,16 @@ internal object CdpContextualExchange {
                 if(pending!=null)overlap=true
                 pending=frame
             }else{
-                out.add(when{
+                val finding=when{
                     overlap->CdpExchangeFinding(CdpExchangeMeaning.AMBIGUOUS)
                     pending==null->CdpExchangeFinding(CdpExchangeMeaning.UNASSOCIATED)
                     else->interpret(pending,frame)
-                })
-                pending=null;overlap=false
+                }
+                out.add(finding)
+                // NRC 0x78 is intermediate, not a completed exchange.
+                if(finding.meaning!=CdpExchangeMeaning.PENDING){
+                    pending=null;overlap=false
+                }
             }
         }
         if(pending!=null)out.add(CdpExchangeFinding(if(overlap)CdpExchangeMeaning.AMBIGUOUS else CdpExchangeMeaning.MISSING_REPLY))
