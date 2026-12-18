@@ -48,7 +48,7 @@ class CdpContextualExchangeTest {
     @Test fun transcriptIntegrationRejectsOverlapAndMissingReply(){
         val summary=CdpTranscriptReview.review("TX *201\nTX *608_17_FF_00\nRX *87 0\nRX *121\nTX *607")!!
         assertTrue(summary.psaKwpObservations.isEmpty())
-        assertEquals(listOf(CdpExchangeMeaning.AMBIGUOUS,CdpExchangeMeaning.UNASSOCIATED,CdpExchangeMeaning.MISSING_REPLY),
+        assertEquals(listOf(CdpExchangeMeaning.AMBIGUOUS,CdpExchangeMeaning.AMBIGUOUS,CdpExchangeMeaning.AMBIGUOUS),
             summary.contextualFindings.map{it.meaning})
         val clean=CdpTranscriptReview.review("TX *608_21_74\nRX *97 116 1")!!
         assertEquals(CdpExchangeMeaning.PARAMETER_DECIMAL,clean.contextualFindings.single().meaning)
@@ -98,6 +98,31 @@ class CdpContextualExchangeTest {
         assertEquals(CdpExchangeMeaning.CLEAR_ACK_CANDIDATE,clear)
         assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_87_A4_F2_14_FF_FF_FF_FF_FF_FF","*84 256"))
         assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*609_114_3_81_A4_F2_A1","*6 225 1 2 3 4"))
+    }
+    @Test fun pendingResponseKeepsRequestUntilFinalReply(){
+        val tx="*608_19_02_FF"
+        val findings=CdpContextualExchange.review(listOf(true to tx,false to "*127 25 120",false to "*127 25 120",false to "*89 2 255"))
+        assertEquals(listOf(CdpExchangeMeaning.PENDING,CdpExchangeMeaning.PENDING,CdpExchangeMeaning.SERVICE_MATCH),findings.map{it.meaning})
+    }
+    @Test fun pendingWithoutFinalReplyRemainsIncomplete(){
+        val findings=CdpContextualExchange.review(listOf(true to "*608_19_02_FF",false to "*127 25 120"))
+        assertEquals(listOf(CdpExchangeMeaning.PENDING,CdpExchangeMeaning.MISSING_REPLY),findings.map{it.meaning})
+    }
+    @Test fun newRequestDuringPendingIsAmbiguous(){
+        val findings=CdpContextualExchange.review(listOf(true to "*608_19_02_FF",false to "*127 25 120",true to "*608_21_74",false to "*97 116 1"))
+        assertEquals(listOf(CdpExchangeMeaning.PENDING,CdpExchangeMeaning.AMBIGUOUS,CdpExchangeMeaning.AMBIGUOUS),findings.map{it.meaning})
+    }
+    @Test fun addressed609PendingAndNegativeAreNotLost(){
+        val tx="*609_114_3_87_A8_F2_A1_FF_FF_FF_FF_FF_FF"
+        check(CdpContextualExchange.interpret(tx,"*127 161 120").meaning==CdpExchangeMeaning.PENDING)
+        check(CdpContextualExchange.interpret(tx,"*127 161 49").meaning==CdpExchangeMeaning.NEGATIVE)
+        check(CdpContextualExchange.interpret(tx,"*127 33 120").meaning==CdpExchangeMeaning.NEGATIVE_MISMATCH)
+    }
+    @Test fun overlapCannotBeClearedByAnArbitraryReply(){
+        val lines=listOf(true to "*608_21_74",true to "*608_21_75",
+            false to "*97 116 1",true to "*608_21_76",false to "*97 118 1")
+        val findings=CdpContextualExchange.review(lines)
+        assertEquals(List(3){CdpExchangeMeaning.AMBIGUOUS},findings.map{it.meaning})
     }
 }
 

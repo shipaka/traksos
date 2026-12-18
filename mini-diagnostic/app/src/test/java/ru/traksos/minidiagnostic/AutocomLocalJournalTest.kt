@@ -111,4 +111,11 @@ class AutocomLocalJournalTest {
         assertFalse(j.end(s,"FAILED","limit"))
         assertTrue(export(j).contains("END FAILED limit"))
     }
+    @Test fun failedInitializationDoesNotConsumeJournalCapacity() {
+        val j=AutocomLocalJournal(folder.newFolder())
+        assertTrue(runCatching{j.begin("link",0){throw IllegalStateException("clock")}}.isFailure)
+        assertEquals(0,j.count())
+        assertTrue(j.end(j.begin("link",1){0L},"FAILED"))
+        assertEquals(1,j.count())
+    }
 }

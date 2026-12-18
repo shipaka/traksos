@@ -50,6 +50,11 @@ public final class CdpActrosMp3RecordedReply {
     // they are not proof that the operator copied the matching receive frame.
     public static Result parse(String input) {
         if (input == null || input.length() > MAX_PAIR_LENGTH) return null;
+        // Apply the same ASCII boundary to pasted text as to imported files.
+        for (int i = 0; i < input.length(); i++) {
+            final char ch = input.charAt(i);
+            if (ch != '\t' && ch != '\r' && ch != '\n' && (ch < 32 || ch > 126)) return null;
+        }
         final String[] lines = input.trim().split("\\r?\\n", -1);
         if (lines.length != 2) return null;
         final String[] tx = lines[0].trim().split("[ \\t]+");
@@ -57,10 +62,11 @@ public final class CdpActrosMp3RecordedReply {
         if (tx.length != 3 || rx.length != 3 || !"TX".equals(tx[0]) || !"RX".equals(rx[0])) return null;
         if (!tx[1].matches("[1-9][0-9]{0,8}") || !rx[1].matches("[1-9][0-9]{0,8}") ||
             Integer.parseInt(rx[1]) <= Integer.parseInt(tx[1])) return null;
-        final String wire = tx[2].toUpperCase(java.util.Locale.ROOT);
-        if (!wire.matches("\\*609_114_3_87_(A8|A4)_F2_A1(?:_FF){6}")) return null;
-        final String address = wire.split("_")[4];
-        return parseReply(address, rx[2]);
+        final CdpAddressedKwpRequest request = CdpAddressedKwpRequest.parse(tx[2]);
+        if (request == null || !"*609_114_3".equals(request.family) || request.format != 0x87 ||
+            request.tester != 0xF2 || request.service() != 0xA1 || !request.hasSingleIdentifier(1)) return null;
+        if (request.target != 0xA8 && request.target != 0xA4) return null;
+        return parseReply(request.target == 0xA8 ? "A8" : "A4", rx[2]);
     }
 
     private static Result parseReply(String address, String input) {

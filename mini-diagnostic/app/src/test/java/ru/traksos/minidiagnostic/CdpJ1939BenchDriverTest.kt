@@ -22,7 +22,15 @@ class CdpJ1939BenchDriverTest {
             }
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
-        override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
+        var onRead: (() -> Unit)? = null
+        var reads=0
+        fun injectInput(){rx.add(42.toByte())}
+        override fun receive(maxBytes:Int):ByteArray {
+            reads++
+            val chunk=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
+            onRead?.invoke()
+            return chunk
+        }
         fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false,parameters:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored,includeParameters=parameters)
     }
     @Test fun boundedSameSocketIdentityAndSyntheticExchange() {
@@ -177,5 +185,47 @@ class CdpJ1939BenchDriverTest {
             check(CdpJ1939Envelope.wire(read.command,includeParameters=true)!=null)
         }
         check(CdpJ1939Envelope.wire("*608V00_FE_CC",includeParameters=true)==null)
+    }
+    @Test fun cancellationDuringReadStopsExchange() {
+        val p=Fake()
+        p.onRead={if(p.sent.size==4)p.enabled=false}
+        val r=p.run()
+        check(r.transportFailure=="CANCELLED_OR_DISCONNECTED")
+        check(r.reference?.closeConfirmed==false)
+        check(p.sent.size==4)
+    }
+    @Test fun lateReadCannotCompleteExchange() {
+        val p=Fake()
+        p.onRead={if(p.sent.size==4)p.time+=60_000L}
+        val r=p.run()
+        check(r.transportFailure=="RESPONSE_TIMEOUT")
+        check(r.reference?.closeConfirmed==false)
+        check(p.sent.size==4)
+    }
+    @Test fun trailingInputDoesNotTriggerAnotherReadOrWrite() {
+        val p=Fake(replies=listOf("*1\r","*2\r*2\r"))
+        var readsAtReply=0
+        p.onRead={if(p.sent.size==4 && readsAtReply==0)readsAtReply=p.reads}
+        val r=p.run()
+        check(r.transportFailure=="EXTRA_INPUT")
+        check(p.reads==readsAtReply)
+        check(p.sent.size==4)
+        check(r.reference?.closeConfirmed==false)
+    }
+    @Test fun scanExceptionPreservesEarlierRouteAndStops() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*#\r","*1\r"))
+        var attempts=0
+        val scan=CdpJ1939AutoScan.run(setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250),{true}){route->
+            if(++attempts==1)p.run(true,route) else throw java.io.IOException("link")
+        }
+        check(!scan.complete)
+        check(scan.entries.size==1)
+        check(attempts==2)
+    }
+    @Test fun unexpectedInputDuringStagePreventsBusWrite(){
+        val p=Fake()
+        val r=CdpJ1939BenchDriver.run(p,{p.time},{p.time+=it},{p.enabled},stage={p.injectInput()})
+        check(r.transportFailure!=null)
+        check(p.sent==listOf("*20A\r","*201\r"))
     }
 }

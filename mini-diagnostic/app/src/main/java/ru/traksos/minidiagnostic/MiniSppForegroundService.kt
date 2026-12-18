@@ -46,7 +46,8 @@ internal object MiniSppSessionOwner {
     }
     fun begin(c:Context,id:Long,onClosed:()->Unit){
         val s=state.value
-        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.retryDueMs!=null)return
+        // A repeated start must never replace an already-owned RFCOMM probe.
+        if(s.generation!=id||s.phase!=MiniSppPhase.CONNECTING||s.retryDueMs!=null||probe!=null)return
         val device=s.device?:return
         val p=SppProbe(c.applicationContext,journal(c));probe=p
         p.start(device,onLinkLost={r->if(fail(id,r.message))onClosed()},progress={m->
@@ -91,15 +92,17 @@ internal object MiniSppSessionOwner {
     }
     fun stop(c:Context,reason:String="USER_DISCONNECTED"):Boolean{
         val saved=probe?.stop(reason)?:true;probe=null
-        mutable.value=MiniSppSession(state.value.generation+1,message="Bluetooth отключён")
+        mutable.value=MiniSppSession(state.value.generation+1,message="Bluetooth отключён"+
+            (if(saved)"" else "\nОшибка завершения журнала."))
         runCatching{c.stopService(Intent(c,MiniSppForegroundService::class.java))}
         return saved
     }
     fun serviceEnded(id:Long){
         val s=state.value
         if(s.generation==id&&s.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED)){
-            probe?.stop("SERVICE_STOPPED");probe=null
-            mutable.value=MiniSppSession(id+1,message="Bluetooth-служба остановлена")
+            val saved=probe?.stop("SERVICE_STOPPED")?:true;probe=null
+            mutable.value=MiniSppSession(id+1,message="Bluetooth-служба остановлена"+
+                if(saved) "" else "\nОшибка завершения журнала.")
         }
     }
 }

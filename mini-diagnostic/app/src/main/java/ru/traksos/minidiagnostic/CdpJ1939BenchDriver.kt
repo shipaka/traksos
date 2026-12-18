@@ -49,6 +49,9 @@ internal object CdpJ1939BenchDriver {
                         stage(command)
                         val start = now()
                         check(usable()) { "CANCELLED" }
+                        // The stage callback can take time; recheck the receive boundary before TX.
+                        check(port.available() == 0) { "UNEXPECTED_INPUT" }
+                        check(usable()) { "CANCELLED" }
                         port.send(frame)
                         val collector = CdpJ1939RawReply()
                         var received = 0
@@ -63,13 +66,14 @@ internal object CdpJ1939BenchDriver {
                             if(available < 0) { fail("INVALID_AVAILABLE"); break }
                             if(available > 0) {
                                 if(completedAt != null) {
-                                    val extra = minOf(available,256,MAX_REPLY-received)
-                                    if(extra>0) port.receive(extra)
+                                    // Unexpected bytes already invalidate this transaction; do not block draining them.
                                     fail("EXTRA_INPUT"); break
                                 }
                                 val max = minOf(available,256,MAX_REPLY-received)
                                 if(max <= 0) { fail("REPLY_LIMIT"); break }
                                 val chunk = port.receive(max)
+                                if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
+                                if(now() - start >= timeout) { fail("RESPONSE_TIMEOUT"); break }
                                 if(chunk == null || chunk.isEmpty() || chunk.size > max) {
                                     fail("EOF_OR_INVALID_READ"); break
                                 }
@@ -82,6 +86,8 @@ internal object CdpJ1939BenchDriver {
                             } else {
                                 val complete = completedAt
                                 if(complete != null && t - complete >= QUIET_MS) {
+                                    if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
+                                    if(now() - start >= timeout) { fail("RESPONSE_TIMEOUT"); break }
                                     result = collector.logical(); break
                                 }
                                 pause(20L)

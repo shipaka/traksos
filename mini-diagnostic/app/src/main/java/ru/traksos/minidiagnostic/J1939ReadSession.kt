@@ -41,12 +41,22 @@ internal object J1939ReadSession {
             if(request==null)notes.add("INVALID_ADDRESS")
             else if(!running())outcome=J1939ReadOutcome.CANCELLED
             else {
-                active=decode(port.observeActive(ecu),TruckDmKind.ACTIVE)
-                if(!running())outcome=J1939ReadOutcome.CANCELLED
+                val activePayload=port.observeActive(ecu)
+                val activeAccepted=running()
+                if(activeAccepted) active=decode(activePayload,TruckDmKind.ACTIVE)
+                if(!activeAccepted || !running()) {
+                    active=null
+                    outcome=J1939ReadOutcome.CANCELLED
+                }
                 else {
-                    previous=decode(port.requestPrevious(request),TruckDmKind.PREVIOUS)
+                    val previousPayload=port.requestPrevious(request)
+                    val previousAccepted=running()
+                    if(previousAccepted) previous=decode(previousPayload,TruckDmKind.PREVIOUS)
                     outcome=when {
-                        !running()->J1939ReadOutcome.CANCELLED
+                        !previousAccepted || !running()->{
+                            previous=null
+                            J1939ReadOutcome.CANCELLED
+                        }
                         active!=null && previous!=null->J1939ReadOutcome.COMPLETE
                         active!=null || previous!=null->J1939ReadOutcome.PARTIAL
                         notes.all{it.endsWith("NO_RESPONSE")}->J1939ReadOutcome.NO_RESPONSE

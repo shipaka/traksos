@@ -5,7 +5,11 @@ internal data class CdpJ1939ScanEntry(val route: CdpJ1939Route, val report: CdpJ
 internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val complete: Boolean) {
     // All selected routes attempted is not a successful diagnostic read.
     val hasEcuData: Boolean get() = entries.any {
-        it.report.reference?.results?.get(CdpEmissionRead.DM1) is CdpJ1939Reply.Data
+        it.report.transportFailure == null &&
+            it.report.reference?.let { ref ->
+                ref.closeConfirmed && ref.failure == null &&
+                    ref.results[CdpEmissionRead.DM1] is CdpJ1939Reply.Data
+            } == true
     }
 }
 internal object CdpJ1939AutoScan {
@@ -15,7 +19,11 @@ internal object CdpJ1939AutoScan {
         val entries = mutableListOf<CdpJ1939ScanEntry>()
         for (route in CdpJ1939Route.entries.filter { it in confirmedRoutes }) {
             if (!active()) return CdpJ1939ScanReport(entries.toList(),false)
-            val report = exchange(route)
+            val report = try { exchange(route) }
+            catch (_: Exception) {
+                // Preserve previous route observations; never advance after an uncertain exchange.
+                return CdpJ1939ScanReport(entries.toList(),false)
+            }
             entries.add(CdpJ1939ScanEntry(route,report))
             val ref = report.reference
             val reply = ref?.results?.get(CdpEmissionRead.DM1)

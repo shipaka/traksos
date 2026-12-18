@@ -40,7 +40,8 @@ internal object MiniParameterContinuity {
     fun plotValue(sample:MiniParameterSample,channel:String):Double? =
         storedValue(sample.quality,sample.values[channel])
     fun connects(previous:MiniParameterSample,current:MiniParameterSample,channel:String):Boolean =
-        current.elapsedMs-previous.elapsedMs in 1L..1500L &&
+        previous.elapsedMs>=0L && current.elapsedMs>previous.elapsedMs &&
+            current.elapsedMs-previous.elapsedMs in 1L..1500L &&
             plotValue(previous,channel)!=null && plotValue(current,channel)!=null
     fun storedValue(quality:MiniSampleQuality,value:Double?):Double? =
         if(quality==MiniSampleQuality.AVAILABLE)value?.takeIf{it.isFinite()} else null
