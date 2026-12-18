@@ -46,13 +46,18 @@ try{for(const role of cases)for(const [w,h,surface,motion] of [[1440,900,'pc','n
   const retry=p.getByRole('button',{name:surface==='mobile'?'Повторить загрузку предложений':'Обновить',exact:true}).first();
   const focus=()=>p.evaluate(()=>[document.activeElement?.tagName,String(document.activeElement?.textContent??'').trim().slice(0,55)]);
   await p.goto(origin+'/#/work');
-  if(surface==='mobile')await p.getByRole('button',{name:/Новые вызовы/}).first().click();
-  else await p.getByRole('tab',{name:/Новые предложения/}).click();
+  if(surface==='mobile'){
+   await p.getByRole('button',{name:/Новые вызовы/}).first().click();
+   // This navigation deliberately focuses the results region in a layout effect.
+   // Do not place the user's keyboard focus until that earlier action has settled.
+   await p.waitForFunction(()=>document.activeElement?.id==='work-mobile-incoming-results');
+  }else await p.getByRole('tab',{name:/Новые предложения/}).click();
   await old.waitFor();
   await survivor.waitFor();
   assert.match(await p.locator('main').innerText(),surface==='mobile'?/5151/:/Текущая работа · 1/);
-  await p.getByRole('button',{name:/Беру за/}).first().focus();
-  assert.equal((await focus())[0],'BUTTON');
+  const offerAction=p.getByRole('button',{name:/Беру за/}).first();
+  await offerAction.focus();
+  assert.ok(await offerAction.evaluate(e=>document.activeElement===e),'the initial focus must be the exact offer action');
   for(let i=0;!ws&&i<70;i++)await p.waitForTimeout(100);
   assert.ok(ws,'fixture WebSocket attached');
   if(process.env.QA_SCREENSHOTS&&role==='master'&&(w===1440||w===390))await old.screenshot({path:'shots/'+w+'-before.jpg',type:'jpeg',quality:45});
