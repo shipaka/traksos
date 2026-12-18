@@ -129,15 +129,25 @@ for(const role of ['inspection','insurer']){
      const comment=p.locator('.and20-inspection-vehicle p');
      await comment.waitFor();
      assert.ok((await comment.textContent()).includes(inspectionComment));
-     const textFits=await comment.evaluate(node=>{
+     const geometry=await comment.evaluate(node=>{
+       const dims=box=>({left:box.left,right:box.right,top:box.top,bottom:box.bottom});
        const pane=node.getBoundingClientRect();
        const commentText=node.lastChild;
        const range=document.createRange();
        range.selectNodeContents(commentText);
        const rects=[...range.getClientRects()];
-       return rects.length>0&&rects.every(r=>r.left>=pane.left-1&&r.right<=pane.right+1);
+       const style=getComputedStyle(node);
+       return {
+         fits:rects.length>0&&rects.every(r=>r.left>=pane.left-1&&r.right<=pane.right+1),
+         paragraph:dims(pane),card:dims(node.parentElement.getBoundingClientRect()),
+         text:rects.map(dims),textLength:commentText.textContent.length,childType:commentText.nodeType,
+         screen:[innerWidth,innerHeight],scroll:[scrollX,scrollY],
+         fontStatus:document.fonts.status,fontSize:style.fontSize,fontFamily:style.fontFamily,
+         whiteSpace:style.whiteSpace,wrap:style.overflowWrap,
+       };
      });
-     assert.ok(textFits,'the whole customer comment must be readable inside its card');
+     assert.ok(geometry.fits,'the whole customer comment must be readable inside its card: '+
+       JSON.stringify({width,height,route:new URL(p.url()).hash.split('/').slice(0,2).join('/'),...geometry}));
      await p.getByRole('heading',{name:'Этапы работы',exact:true}).waitFor();
      await comment.evaluate(e=>e.scrollIntoView({block:'center'}));
      await frame('long-comment');
