@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ICUC",
+      "variant": "MB_WIS_ICUC_BM963_964",
+      "code": "10F7E5",
+      "expectedDescription": "Клемма 15: обрыв",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=10",
+      "titleRu": "Клемма 15: обрыв цепи",
+      "titleEn": "Terminal 15: open circuit",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 10 / 10F7E5",
+        "ru": {
+          "scope": "Actros серии 963 с применимой комбинацией приборов A1/ICUC. Daimler WIS AD00.19-W-5003-18H, 0100 от 22.09.2012, PDF стр. 10. Установленный узел и версия блока сверяются по комплектации; серию 964 не добавляем.",
+          "meaning": "ICUC зарегистрировала прерывание цепи клеммы 15. Код не локализует место обрыва и не доказывает неисправность замка.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и связанные предупреждения панели. Сверить установленное оборудование по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A1/ICUC. Daimler WIS AD00.19-W-5003-18H 0100 (2012-09-22), PDF p. 10. Confirm fitted build and ECU.",
+          "meaning": "ICUC reports an interruption in terminal 15 circuitry; this does not locate the break.",
+          "checks": "Save the full code, status, reporting ECU and dashboard warnings. Confirm equipment before selecting parts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ICUC",
+      "variant": "MB_WIS_ICUC_BM963_964",
+      "code": "2E0002",
+      "expectedDescription": "EAPU A18: отказ обеих линий данных",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=10",
+      "titleRu": "A18 EAPU: недоступны оба канала данных",
+      "titleEn": "Both A18 data links unavailable",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 10 / 2E0002",
+        "ru": {
+          "scope": "Actros серии 963 с применимой комбинацией приборов A1/ICUC. Daimler WIS AD00.19-W-5003-18H, 0100 от 22.09.2012, PDF стр. 10. Установленный узел и версия блока сверяются по комплектации; серию 964 не добавляем.",
+          "meaning": "Приборная панель зарегистрировала сбой обоих каналов A18. Это не означает, что оборваны два конкретных провода или неисправен сам блок.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и связанные предупреждения панели. Сверить установленное оборудование по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A1/ICUC. Daimler WIS AD00.19-W-5003-18H 0100 (2012-09-22), PDF p. 10. Confirm fitted build and ECU.",
+          "meaning": "ICUC reports both A18 data links unavailable, not proof of two broken wires or failed EAPU.",
+          "checks": "Save the full code, status, reporting ECU and dashboard warnings. Confirm equipment before selecting parts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ICUC",
+      "variant": "MB_WIS_ICUC_BM963_964",
+      "code": "2E001F",
+      "expectedDescription": "EAPU A18: отказ одной линии данных",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=10",
+      "titleRu": "A18 EAPU: недоступен один канал данных",
+      "titleEn": "One A18 data link unavailable",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 10 / 2E001F",
+        "ru": {
+          "scope": "Actros серии 963 с применимой комбинацией приборов A1/ICUC. Daimler WIS AD00.19-W-5003-18H, 0100 от 22.09.2012, PDF стр. 10. Установленный узел и версия блока сверяются по комплектации; серию 964 не добавляем.",
+          "meaning": "Приборная панель зарегистрировала сбой одного канала A18. Код не называет конкретный канал и не означает полной потери связи.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и связанные предупреждения панели. Сверить установленное оборудование по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A1/ICUC. Daimler WIS AD00.19-W-5003-18H 0100 (2012-09-22), PDF p. 10. Confirm fitted build and ECU.",
+          "meaning": "ICUC reports one A18 link unavailable without identifying which one; this is not both links unavailable.",
+          "checks": "Save the full code, status, reporting ECU and dashboard warnings. Confirm equipment before selecting parts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ICUC",
+      "variant": "MB_WIS_ICUC_BM963_964",
+      "code": "580603",
+      "expectedDescription": "B18 питание датчика пути и скорости: перенапряжение",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=10",
+      "titleRu": "B18: повышенное напряжение питания",
+      "titleEn": "B18 supply voltage high",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 10 / 580603",
+        "ru": {
+          "scope": "Actros серии 963 с применимой комбинацией приборов A1/ICUC. Daimler WIS AD00.19-W-5003-18H, 0100 от 22.09.2012, PDF стр. 10. Установленный узел и версия блока сверяются по комплектации; серию 964 не добавляем.",
+          "meaning": "ICUC сообщает о повышенном напряжении питания датчика пути и скорости B18. Это не показание скорости и не диагноз самого датчика.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и связанные предупреждения панели. Сверить установленное оборудование по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A1/ICUC. Daimler WIS AD00.19-W-5003-18H 0100 (2012-09-22), PDF p. 10. Confirm fitted build and ECU.",
+          "meaning": "ICUC reports excessive supply voltage for the B18 travel and speed sensor; this is not a speed reading.",
+          "checks": "Save the full code, status, reporting ECU and dashboard warnings. Confirm equipment before selecting parts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ICUC",
+      "variant": "MB_WIS_ICUC_BM963_964",
+      "code": "580604",
+      "expectedDescription": "B18 питание датчика пути и скорости: низкое напряжение",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=10",
+      "titleRu": "B18: пониженное напряжение питания",
+      "titleEn": "B18 supply voltage low",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 10 / 580604",
+        "ru": {
+          "scope": "Actros серии 963 с применимой комбинацией приборов A1/ICUC. Daimler WIS AD00.19-W-5003-18H, 0100 от 22.09.2012, PDF стр. 10. Установленный узел и версия блока сверяются по комплектации; серию 964 не добавляем.",
+          "meaning": "ICUC сообщает о пониженном напряжении питания датчика пути и скорости B18. Код не доказывает отказ датчика.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и связанные предупреждения панели. Сверить установленное оборудование по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A1/ICUC. Daimler WIS AD00.19-W-5003-18H 0100 (2012-09-22), PDF p. 10. Confirm fitted build and ECU.",
+          "meaning": "ICUC reports low supply voltage for the B18 travel and speed sensor; this does not establish sensor failure.",
+          "checks": "Save the full code, status, reporting ECU and dashboard warnings. Confirm equipment before selecting parts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave28-cab.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "ICUC",
+      "variant": "MB_WIS_ICUC_BM963_964",
+      "code": "D20402",
+      "expectedDescription": "LIN к EAPU A18: сбой",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=10",
+      "titleRu": "A18 EAPU: сбой соединения LIN",
+      "titleEn": "A18 LIN link fault",
+      "editorial": {
+        "sourceLocator": "MercedesCabWisReference.kt / PDF page 10 / D20402",
+        "ru": {
+          "scope": "Actros серии 963 с применимой комбинацией приборов A1/ICUC. Daimler WIS AD00.19-W-5003-18H, 0100 от 22.09.2012, PDF стр. 10. Установленный узел и версия блока сверяются по комплектации; серию 964 не добавляем.",
+          "meaning": "Приборная панель зарегистрировала сбой связи LIN с A18. Этот код не описывает число недоступных каналов данных и не определяет причину сбоя.",
+          "checks": "Сохранить полный код, его статус, имя ЭБУ и связанные предупреждения панели. Сверить установленное оборудование по данным комплектации; не заказывать узел по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros 963 with matching A1/ICUC. Daimler WIS AD00.19-W-5003-18H 0100 (2012-09-22), PDF p. 10. Confirm fitted build and ECU.",
+          "meaning": "ICUC reports an A18 LIN link fault. This does not identify a cause or specify a count of lost links.",
+          "checks": "Save the full code, status, reporting ECU and dashboard warnings. Confirm equipment before selecting parts.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
