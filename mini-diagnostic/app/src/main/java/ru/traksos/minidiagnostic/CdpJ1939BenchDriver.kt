@@ -84,6 +84,8 @@ internal object CdpJ1939BenchDriver {
                             } else {
                                 val complete = completedAt
                                 if(complete != null && t - complete >= QUIET_MS) {
+                                    if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
+                                    if(now() - start >= timeout) { fail("RESPONSE_TIMEOUT"); break }
                                     result = collector.logical(); break
                                 }
                                 pause(20L)
