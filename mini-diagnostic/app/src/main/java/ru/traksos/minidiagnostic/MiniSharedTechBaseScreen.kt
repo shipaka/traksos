@@ -85,6 +85,7 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
         OutlinedTextField(model,{invalidate();confirmed715=false;model=it.take(64)},label={Text("Модель из ТехБазы")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_model"))
         OutlinedTextField(ecu,{invalidate();ecu=it.take(12)},label={Text("ЭБУ, например A16")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_ecu"))
         OutlinedTextField(code,{invalidate();code=it.take(12)},label={Text("Точный код")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("traksos_mini_shared_code"))
+        MiniEbs136ReferencePanel(exactMake, model)
         val active=miniSharedCanShow(online,MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),now)
         if(!online)Text("Нет сети. Полная карточка и схема скрыты; доступна краткая расшифровка в справочнике.")
         else if(!active)Text("Для подробностей нужна действующая подписка мастера.")
@@ -176,6 +177,8 @@ internal fun MiniSharedTechBaseScreen(maker:String,selectedModel:String,initialC
                 }
             }
         }
+        MiniEngine128ReferencePanel(exactMake, model)
+        MiniSuspension150ReferencePanel(exactMake, model)
         if(MiniSharedTechBaseMaterialRules.sameCatalogName(exactMake,MiniSharedPowerShiftNode.MAKE)&&
             model.trim().startsWith("Actros",ignoreCase=true)){
             HorizontalDivider()

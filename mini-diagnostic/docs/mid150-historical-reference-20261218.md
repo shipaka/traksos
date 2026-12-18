@@ -1,0 +1,5 @@
+# MID 150 · brief historical suspension handbook
+
+Autocom 2010 R3, OBD Applications, printed/PDF pages 433–434 (Volvo FH) and 273 (Renault Premium DXi), explicitly confirmed model year 2009 only. The rows are original summaries; ‘ind’ is retained as a source label, not interpreted as a particular part or mode. The catalogue does not prove a live diagnostic profile, transport, wiring, or calibration. Do not copy the dataset to another vehicle or generation.
+
+Native acceptance: open the shared TechBase reader offline and without an adapter. For Volvo FH confirm MY2009 and choose 6×2 / full air; six candidates remain, with both axle positions. Volvo has no Renault sensor filter. For Renault Premium DXi reconfirm the model year, choose 4×2 / rear air; both 1 and 2 sensors must appear. Selecting two sensors shows one candidate; full air with one sensor shows no match and never falls back to rear air. Changing to Kerax or FH4 hides the reference. No TechBase permission or live operation may be changed by this panel.
