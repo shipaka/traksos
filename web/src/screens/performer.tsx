@@ -22,6 +22,7 @@ import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
 import {vehiclePlateSearchKey} from './vehiclePlateSearch.ts';
+import {usePerformerOfferFocus} from './performerOfferFocus.ts';
 import { keepQueueControlVisible } from './queueControlVisibility20261211.ts';
 import { isSubmittedPerformerReview, performerReviewLabel, performerOfferPlace } from './performerReviewSearch20261211.ts';
 
@@ -287,7 +288,8 @@ function MobileWorkSearch({jobs,incoming,intent,jobsError,offersError,jobsLoadin
         :'Только реально поступившие вам предложения'} · {readError?'данные не подтверждены':readLoading?'загрузка…':'найдено '+selected.length}
       </p>
       <div className="work-mobile-searchresults" role="region" aria-label="Найденные заявки"
-        id={scope==='incoming'?'work-mobile-incoming-results':undefined} ref={scope==='incoming'?incomingResults:undefined} tabIndex={-1}>
+        id={scope==='incoming'?'work-mobile-incoming-results':undefined} data-performer-offer-focus={scope==='incoming'?'offer':undefined}
+        data-performer-offer-result={scope==='incoming'&&!readError&&!readLoading?'search':undefined} ref={scope==='incoming'?incomingResults:undefined} tabIndex={-1}>
         {readError?<p role="status">Не удалось загрузить список. Повторите чтение в рабочем столе.</p>:readLoading?<p role="status">Загружаем список…</p>:selected.length===0
           ? <p className="work-mobile-search-empty">Ничего не найдено. Проверьте номер или переключите фильтр.</p>
           : selected.slice(0,limit).map((o:any,index:number)=>scope==='incoming'
@@ -333,23 +335,13 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
   jobsLoading:boolean; offersLoading:boolean; onJobsRetry:()=>void;}) {
   const first = active[0];
   const [searchIntent,setSearchIntent] = useState<{scope:'incoming'|'mine'|'archive';count:number}>({scope:'mine',count:0});
-  const retryOfferFocus=useRef<HTMLButtonElement|null>(null);
-  const incomingHeading=useRef<HTMLHeadingElement>(null);
-  const incomingLauncher=useRef<HTMLButtonElement>(null);
-  useLayoutEffect(()=>{
-    const anchor=retryOfferFocus.current;
-    if(!anchor||offersError||offersLoading)return;
-    retryOfferFocus.current=null;
-    if(document.activeElement!==document.body&&document.activeElement!==anchor)return;
-    const target=document.getElementById('work-mobile-incoming-results')??incomingHeading.current??incomingLauncher.current;
-    target?.focus({preventScroll:true});
-    target?.scrollIntoView({block:'center',behavior:'instant'});
-  },[offersError,offersLoading,incoming.length]);
+  const workRoot=useRef<HTMLElement>(null);
+  usePerformerOfferFocus(workRoot,!!offersError);
   const stage:Record<string,string> = {
     accepted:'Принята — пора выезжать', en_route:'Вы в пути', arrived:'Вы на месте',
     working:'Идёт работа', awaiting_confirmation:'Ждём подтверждения клиента',
   };
-  return <main className="work-mobile" aria-label="Мобильное рабочее место исполнителя">
+  return <main ref={workRoot} className="work-mobile" aria-label="Мобильное рабочее место исполнителя">
     <header className="work-mobile-header">
       <span className="work-mobile-kicker">TrakSos · {p.kind === 'tow' ? 'эвакуация' : 'выездной мастер'}</span>
       <div className="work-mobile-title">
@@ -372,9 +364,8 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
     </section>}
     {offersError&&<section className="card stack" aria-label="Ошибка чтения предложений">
       <p role="status">Не удалось загрузить новые предложения.</p>
-      <button type="button" className="btn ghost" onClick={e=>{
-        retryOfferFocus.current=e.currentTarget;onOfferDone();
-      }}>Повторить загрузку предложений</button>
+      <button type="button" data-performer-offer-focus="retry" className="btn ghost"
+        onClick={onOfferDone}>Повторить загрузку предложений</button>
     </section>}
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
         <span className="work-mobile-kicker">СЕЙЧАС В РАБОТЕ</span>
@@ -422,7 +413,7 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
     <WorkerNotices />
     <MobileWorkSearch jobs={jobs} incoming={incoming} intent={searchIntent} jobsError={jobsError} offersError={offersError} jobsLoading={jobsLoading} offersLoading={offersLoading}/>
     <nav className="work-mobile-launcher" aria-label="Быстрые рабочие действия">
-      <button ref={incomingLauncher} type="button" className="work-mobile-launcher-new"
+      <button data-performer-offer-fallback type="button" className="work-mobile-launcher-new"
         onClick={()=>setSearchIntent(v=>({scope:'incoming',count:v.count+1}))}>
         <span className="work-mobile-launcher-icon"><NavGlyph glyph="⚡"/></span>
         <span>Новые вызовы</span>
@@ -448,8 +439,8 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
         <span>{stage[o.status] || o.status} ›</span></a>)}
     </section>}
     {(online||incoming.length>0) && <section className="work-mobile-list" aria-label="Новые предложения">
-      <h2 ref={incomingHeading} tabIndex={-1}>Новые предложения</h2>
-      <PerformerQueueFilters items={incoming} error={!!offersError} loading={offersLoading}>{items=>items.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} tabIndex={-1}>
+      <h2 data-performer-offer-result tabIndex={-1}>Новые предложения</h2>
+      <PerformerQueueFilters items={incoming} error={!!offersError} loading={offersLoading}>{items=>items.map((a:any)=><div className="card stack" key={a.order_id} id={mobileOfferId(String(a.order_id))} data-performer-offer-focus="offer" tabIndex={-1}>
         <div className="between"><b>{offerLabel(a)}</b>
           {Number.isFinite(a.distance_km) && <span className="pill">{a.distance_km.toFixed(1)} км</span>}</div>
         <span className="note">{performerOfferPlace(a)}{a.destination?' → '+a.destination:''}</span>
