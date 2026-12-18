@@ -29,3 +29,18 @@
  outline:2px solid currentColor;outline-offset:3px;border-radius:4px;
 }
 .tr-staff-workspace button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+
+/* Warm TrakSOS accent with a dark label, only on the two invitation CTAs. */
+html .app:not(.guest-app)[class*="role-"] .tr-staff-workspace section button.btn.staff-accept-invitation:not(.ghost):not(.bad):not(.good):not(:disabled) {
+ min-height:44px;background:#ffb36b!important;color:#221910!important;
+ border-color:#ffd2a5!important;box-shadow:0 6px 16px rgba(0,0,0,.2)!important;
+}
+html .app:not(.guest-app)[class*="role-"] .tr-staff-workspace section button.btn.staff-accept-invitation:not(.ghost):not(.bad):not(.good):not(:disabled):hover {
+ background:#ffc78d!important;color:#221910!important;
+}
+html .app:not(.guest-app)[class*="role-"] .tr-staff-workspace section button.btn.staff-accept-invitation:not(.ghost):not(.bad):not(.good):not(:disabled):active {
+ background:#f49e55!important;color:#221910!important;
+}
+html .app:not(.guest-app)[class*="role-"] .tr-staff-workspace section button.btn.staff-accept-invitation:not(.ghost):not(.bad):not(.good):not(:disabled):focus-visible {
+ outline:2px solid #d5f5ff!important;outline-offset:3px;
+}

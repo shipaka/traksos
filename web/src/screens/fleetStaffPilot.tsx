@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent,ApiError} from '../api.ts';
 import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead,useStaffReadFocus} from './staffCabinetRefresh.tsx';
-import {uncertainStaffWrite,staffDate} from './staffRecovery20261209.ts';
+import {uncertainStaffWrite,staffDate,staffInvitationDeadline} from './staffRecovery20261209.ts';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
@@ -121,8 +121,8 @@ function Workspace({token,selection}:{token:string;selection:Map<string,Mechanic
     <div hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
       {!visible(read.data)&&<p className="empty">Нет действующих назначений. Попросите владельца автопарка пригласить ваш личный аккаунт.</p>}
       {read.data.invitations.map(i=><section className="card stack" key={i.id}>
-        <b>{i.name} · приглашение: {roleNames[i.role]}</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU')}</span>
-        <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
+        <b>{i.name} · приглашение: {roleNames[i.role]}</b><span>{staffInvitationDeadline(i.expiresAt)}</span>
+        <button className="btn staff-accept-invitation" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
       </section>)}
       {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} token={token}/>:
         c.role==='accountant'?<Accountant key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
@@ -158,7 +158,7 @@ function Owner({context,token}:{context:Context;token:string}){
         <p className="note">Несохранённые номер и роль могут сброситься при уходе со страницы, потере сети или повторной проверке рабочего назначения, даже если доступ не изменился. Перед новым приглашением проверьте список.</p>
       </form>
       <h3>Ожидают принятия</h3>{read.data.pending.length===0&&<p>Нет приглашений.</p>}
-      {read.data.pending.map(i=><div className="row" key={i.id}><span>{i.name} · {roleNames[i.role]} · до {new Date(i.expiresAt).toLocaleTimeString('ru-RU')}</span>
+      {read.data.pending.map(i=><div className="row" key={i.id}><span>{i.name} · {roleNames[i.role]} · {staffInvitationDeadline(i.expiresAt)}</span>
         <button className="btn ghost small" disabled={busy} onClick={()=>void run('/invitations/'+i.id+'/revoke',{})}>Отозвать</button></div>)}
       <h3>Сотрудники</h3>{read.data.employees.length===0&&<p>Нет назначенных сотрудников.</p>}
       {read.data.employees.map(m=><div className="card stack" key={m.id}><b>{m.name} · {roleNames[m.role]}</b>
