@@ -1,0 +1,158 @@
+{
+  "status": "editorial_review_not_importable",
+  "runtimeBase": "ecfee99a23ae4748f44514925af3267dadb762b3",
+  "sourcePr": 1775,
+  "scope": "20 existing component cards in six Actros MP4 runtime modules; exact source labels checked in GF00.19-W-2001H and GF00.19-W-1001-15H; original screenshots unavailable. No claim of full DB dedup or rights clearance.",
+  "sourceRecheck": {
+    "url": "https://s492b1fb595fbb703.jimcontent.com/download/version/1668161869/module/14515272978/name/Mercedes-Benz%20Actros%20-%20electronic%20systems%20Model%20963.pdf",
+    "pages": [
+      546,
+      551,
+      552,
+      553
+    ],
+    "status": "text_verified_only"
+  },
+  "rows": [
+    {
+      "id": "TB-963-ELEC-B31-1M1",
+      "component": "B31-1M1",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-01H",
+      "printedPage": 552,
+      "relatedCandidates": [],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-B31-1M3",
+      "component": "B31-1M3",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-01H",
+      "printedPage": 552,
+      "relatedCandidates": [],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-B31-2M1",
+      "component": "B31-2M1",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-02H",
+      "printedPage": 552,
+      "relatedCandidates": [],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-B31-2M2",
+      "component": "B31-2M2",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-02H",
+      "printedPage": 552,
+      "relatedCandidates": [],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-BB-31-A",
+      "component": "BB-31-A",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-04H",
+      "printedPage": 552,
+      "relatedCandidates": [],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-BB-31-B1",
+      "component": "BB-31-B1",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-31H",
+      "printedPage": 553,
+      "relatedCandidates": [],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-BB-31-F",
+      "component": "BB-31-F",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-31H",
+      "printedPage": 553,
+      "relatedCandidates": [],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-XK-BS",
+      "component": "XK-BS",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-2001-08H",
+      "printedPage": 553,
+      "relatedCandidates": [
+        {
+          "id": "actros-963-service-battery-layout",
+          "pr": 1772,
+          "kind": "related_draft_not_duplicate"
+        },
+        {
+          "id": "mb-actros-bm963-sym-battery-low",
+          "pr": 1770,
+          "kind": "related_symptom_not_duplicate"
+        }
+      ],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-X601.14",
+      "component": "X601.14",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-1001-15H",
+      "printedPage": 546,
+      "relatedCandidates": [
+        {
+          "id": "mercedes-actros-mp4-powertrain-a4-mcm",
+          "version": "r1",
+          "kind": "parent_context_only",
+          "condition": "OM471.9 only; confirm actual connector application for engine before runtime link"
+        }
+      ],
+      "ready": false
+    },
+    {
+      "id": "TB-963-ELEC-X602.14",
+      "component": "X602.14",
+      "action": "retain_distinct_editorial_candidate",
+      "existingExactComponentMatch": null,
+      "physicalIllustrationAccepted": false,
+      "sourceSection": "GF00.19-W-1001-15H",
+      "printedPage": 546,
+      "relatedCandidates": [
+        {
+          "id": "mercedes-actros-mp4-powertrain-a4-mcm",
+          "version": "r1",
+          "kind": "parent_context_only",
+          "condition": "OM471.9 only; confirm actual connector application for engine before runtime link"
+        }
+      ],
+      "ready": false
+    }
+  ],
+  "corrections": [
+    "XK-BS — terminal stud for battery sensor electrical line, not arbitrary power ground; seven other items are circuit 31 studs.",
+    "Do not infer connector pinout or MCM connector physical order from functional schematic.",
+    "No public hyperlinks or runtime links generated."
+  ]
+}
