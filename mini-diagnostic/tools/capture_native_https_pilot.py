@@ -905,6 +905,92 @@ MAZ_BATTERY_ID="maz-5440-s-battery-pair"
 MAZ_BATTERY_TITLE="МАЗ-5440С5/С9 · Стартерные батареи в контейнере"
 MAZ_BATTERY_VECTOR=(bytes.fromhex("122336"),bytes.fromhex("273d51"))
 
+def prove_historical_engine_and_suspension(evidence, request_log):
+    """Use only the normal reference reader on the existing disposable Android."""
+    year = "Подтверждён модельный год 2009"
+    eng = "MID 128: варианты двигателя"
+    sus = "MID 150: варианты пневмоподвески"
+
+    def show(label):
+        reveal_reader(label, down_from=(eng, sus, year, "Свернуть варианты двигателя",
+                    "Свернуть варианты подвески", "Колёсная формула", "Тип подвески", "Число датчиков"))
+
+    def open_and_confirm(title, checkbox_tag):
+        show(title)
+        tap(title)
+        show(year)
+        tree,_ = hierarchy()
+        nodes = [n for n in tree.iter("node") if n.get("package")==PACKAGE and
+                 n.get("resource-id")==checkbox_tag and n.get("checkable")=="true" and point(n)]
+        assert len(nodes)==1 and nodes[0].get("checked")=="false", "A different model needs its own year confirmation"
+        adb("shell","input","tap",*map(str,point(nodes[0])))
+
+    def vehicle(make,model):
+        field(make, MAKE_EDITOR, evidence)
+        field(model, MODEL_EDITOR, evidence, from_make=make)
+        guarded_vehicle_pair(make,model)
+
+    def reads():
+        return [r for r in json.loads(request_log.read_text()) if r["route"].startswith("/api/mini/techbase/")]
+
+    before=reads()
+    engine_count=lambda n:f"Справочные варианты: {n}. Сверьте маркировку двигателя."
+    suspension_count=lambda n:f"Справочные варианты: {n}"
+
+    vehicle("Volvo","FH")
+    open_and_confirm(eng,"traksos_mini_engine128_modelyear")
+    show(engine_count(3))
+    show("SCR / AdBlue")
+    tap("SCR / AdBlue")
+    show(engine_count(2))
+    show("D13A · SCR (AdBlue)")
+    show("D13C · SCR (AdBlue)")
+    show(engine_count(2))
+    save(evidence,"mid128-volvo-scr-two",engine_count(2))
+    show("✓ SCR / AdBlue")
+    tap("✓ SCR / AdBlue")
+    show("EGR")
+    tap("EGR")
+    show(engine_count(1))
+    show("D13B · EGR")
+
+    vehicle("Renault Trucks","Premium DXi")
+    open_and_confirm(eng,"traksos_mini_engine128_modelyear")
+    show("DXi 11")
+    tap("DXi 11")
+    show(engine_count(2))
+    show("DXi 11 · управление круизом на руле")
+    show("DXi 11 · управление круизом на панели приборов")
+    show("Свернуть варианты двигателя")
+    tap("Свернуть варианты двигателя")
+
+    open_and_confirm(sus,"traksos_mini_suspension150_modelyear")
+    show(suspension_count(7))
+    show("4×2")
+    tap("4×2")
+    show("Задняя пневмоподвеска")
+    tap("Задняя пневмоподвеска")
+    show(suspension_count(2))
+    show("4×2 · Задняя пневмоподвеска · 1 датчик")
+    show("4×2 · Задняя пневмоподвеска · 2 датчика")
+    show("1 датчик")
+    tap("1 датчик")
+    show(suspension_count(1))
+    show("Полная пневмоподвеска")
+    tap("Полная пневмоподвеска")
+    show("Нет совпадений. Проверьте конфигурацию.")
+    save(evidence,"mid150-renault-incompatible-filters","Нет совпадений. Проверьте конфигурацию.")
+
+    field("Kerax", MODEL_EDITOR, evidence)
+    guarded_vehicle_pair("Renault Trucks","Kerax")
+    reveal_reader("Загрузить из ТехБазы",down_from=("ЭБУ, например A16","Точный код"))
+    tree,_=hierarchy()
+    blocked={"traksos_mini_engine128","traksos_mini_suspension150"}
+    assert not any(n.get("resource-id") in blocked for n in tree.iter("node") if n.get("package")==PACKAGE)
+    assert reads()==before, "Historical panels must not request protected TechBase data"
+    print("PASS Android MID 128/150: Volvo SCR/EGR; Renault DXi 11; Renault suspension ambiguity and incompatible filters")
+
+
 def prove_maz_5440s(evidence):
     # Reopen the ordinary reference catalog. No shell text, intent extras or
     # alternate Latin spellings for MAZ: the actual UI chooses both executions.
@@ -1070,6 +1156,7 @@ def main():
         denied=ORIENTATIONS_DENIED
         reveal_reader(denied)
         save(evidence,"driver-orientation-refused",denied,forbidden=(FIGURE,chosen,"Узлы PowerShift 3 без кода",ZOOM_OPEN,ZOOM_TITLE))
+        prove_historical_engine_and_suspension(evidence,root/"requests.json")
         requests=json.loads((root/"requests.json").read_text())
         for ident in ("volvo-fh4-aux-ka-f45","ford-fmax-electrical-cab-park"):
             for suffix in ("/r1","/r1/illustration"):
