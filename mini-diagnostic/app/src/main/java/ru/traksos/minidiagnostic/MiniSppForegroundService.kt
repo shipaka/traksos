@@ -92,7 +92,8 @@ internal object MiniSppSessionOwner {
     }
     fun stop(c:Context,reason:String="USER_DISCONNECTED"):Boolean{
         val saved=probe?.stop(reason)?:true;probe=null
-        mutable.value=MiniSppSession(state.value.generation+1,message="Bluetooth отключён")
+        mutable.value=MiniSppSession(state.value.generation+1,message="Bluetooth отключён"+
+            (if(saved)"" else "\nОшибка завершения журнала."))
         runCatching{c.stopService(Intent(c,MiniSppForegroundService::class.java))}
         return saved
     }
