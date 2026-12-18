@@ -294,6 +294,35 @@ try{
   await page.getByText('Страница 1 из 4 · Всего: 105').waitFor();
   await page.getByText('OLD-PLATE',{exact:false}).waitFor();
 
+  // QA24H-31-02/03: the inspection-only role receives just its own
+  // ledger, and the net accrual must not be presented as a gross grant.
+  await wait(F,oldF+2);
+  const inspectionFinance=await n(F);
+  await finish(F,inspectionFinance-1,'resolve',{
+    totals:[{kind:'inspection',accrued:'75000',paid:'0',balance:'75000'}],
+    entries:[
+      {id:'qa31-grant',kind:'inspection',entry_type:'accrual',amount_kopecks:'100000',request_id:null,note:'Учебное начисление',created_at:'2026-01-01'},
+      {id:'qa31-adjust',kind:'inspection',entry_type:'adjustment',amount_kopecks:'25000',request_id:null,note:'Учебная корректировка',created_at:'2026-01-02'}
+    ]});
+  await page.getByRole('button',{name:'Финансы',exact:true}).click();
+  const tiles=page.locator('.cabinet-metrics .tile');
+  const inspectionTile=tiles.filter({has:page.getByText('Техосмотры',{exact:true})});
+  const insuranceTile=tiles.filter({has:page.getByText('Страхование',{exact:true})});
+  const totalTile=tiles.filter({hasText:'Общий остаток'});
+  await inspectionTile.getByText(/Начислено с учётом корректировок: 750,00/).waitFor();
+  for(const [width,height] of [[320,568],[568,320],[1440,900],[390,844]]){
+    await page.setViewportSize({width,height});
+    assertion(await insuranceTile.count()===0,'Inspection-only role shows an insurance tile');
+    assertion(await tiles.count()===2,'Inspection-only role needs one direction plus total');
+    assertion(await inspectionTile.locator('.tile-value').innerText()===await totalTile.locator('.tile-value').innerText(),'Net balance was changed by presentation');
+    assertion(/750,00/.test(await totalTile.locator('.tile-value').innerText()),'Expected unchanged 750 ruble balance');
+    await page.getByText('Техосмотр · Начисление',{exact:true}).waitFor();
+    await page.getByText('Техосмотр · Корректировка',{exact:true}).waitFor();
+    await page.getByText('Учебное начисление',{exact:true}).waitFor();
+    await page.getByText('Учебная корректировка',{exact:true}).waitFor();
+  }
+  console.log('PASS QA24H-31-02/03: inspection scope and net accrual label at four sizes');
+
   // #432 INS52: same-scope live updates preserve the actual DOM and draft;
   // account switch / failed read still remove privileged rows.
   const beforeChats=await n(C);
@@ -367,6 +396,9 @@ try{
   await live();await wait(F,financeNext+1);
   await finish(F,financeNext,'resolve',{...finance('12050'),entries:[{id:'entry52',kind:'insurance',entry_type:'accrual',amount_kopecks:'12050',request_id:'QA-052-A',note:null,created_at:'2026-01-01'}]});
   await page.getByText('Дело №QA-052-A',{exact:true}).waitFor();
+  assertion(await page.locator('.cabinet-metrics .tile').count()===3,'Insurer must retain both authorized directions and total');
+  assertion(await page.locator('.cabinet-metrics').getByText(/Начислено с учётом корректировок:/).count()===2,'Both insurer directions must label net accrual');
+
   console.log('PASS: INS52 queue, live focus, search and finance presentation');
 
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
