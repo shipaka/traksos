@@ -95,4 +95,41 @@ class AutocomMetadataDriverTest {
         assertNotNull(r.failure)
         assertEquals(listOf("*20A\r"),p.sent)
     }
+    @Test fun cancelledReadDoesNotRecordOrContinue() {
+        var live=true
+        var sends=0
+        val p=object:AutocomMetadataPort {
+            override fun connected()=live
+            override fun available()=if(sends==0)0 else 6
+            override fun send(bytes:ByteArray){sends++}
+            override fun receive(maxBytes:Int):ByteArray {
+                live=false
+                return bytes("*CDP+\r")
+            }
+        }
+        var time=0L
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true})
+        assertEquals("DISCONNECTED_OR_CANCELLED",r.failure)
+        assertEquals(1,sends)
+        assertEquals(1,r.frames.size)
+        assertTrue(r.observations.isEmpty())
+    }
+    @Test fun expiredReadDoesNotRecordOrContinue() {
+        var time=0L
+        var sends=0
+        val p=object:AutocomMetadataPort {
+            override fun connected()=true
+            override fun available()=if(sends==0)0 else 6
+            override fun send(bytes:ByteArray){sends++}
+            override fun receive(maxBytes:Int):ByteArray {
+                time+=AutocomMetadataDriver.TIMEOUT_MS
+                return bytes("*CDP+\r")
+            }
+        }
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true})
+        assertEquals("TIMEOUT",r.failure)
+        assertEquals(1,sends)
+        assertEquals(1,r.frames.size)
+        assertTrue(r.observations.isEmpty())
+    }
 }
