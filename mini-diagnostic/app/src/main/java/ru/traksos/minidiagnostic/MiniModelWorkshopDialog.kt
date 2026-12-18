@@ -4,10 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String?,initialSystem:TruckSystem,onClose:()->Unit){
@@ -63,11 +62,8 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     }
     val current=chosen
     val currentRow=selected
-    val context=LocalContext.current
-    val technicalAllowed by produceState(BuildConfig.DEBUG,context,current){
-        value=BuildConfig.DEBUG || (BuildConfig.MINI_PILOT_BUILD && MiniFounderGrant.enabled() &&
-            withContext(Dispatchers.IO){MiniFounderGrant.active(context)})
-    }
+    val professionalAccess=rememberMiniProfessionalAccess()
+    val technicalAllowed=professionalAccess.allowed()
     val back:()->Unit={
         when{
             currentRow!=null -> selected=null
@@ -86,6 +82,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if(showAsam){
+            if(!technicalAllowed){
+                MiniProfessionalRepairLocked(professionalAccess)
+                return@MiniReferenceScreen
+            }
             Text(MercedesAsamReference.scope)
             Text("Расположение: электронный отсек со стороны пассажира.")
             Text(MercedesAsamReference.caution)
@@ -307,7 +307,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     MercedesEngineComponentReference.networkMaterials.forEach{v->Text(v.title+" · "+v.url,style=MaterialTheme.typography.bodySmall)}
                 }
                 }
-                if(MercedesAsamReference.candidate(maker,model))OutlinedButton(onClick={asamQuery="";asamPage=0;showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
+                if(MercedesAsamReference.candidate(maker,model)){
+                    if(technicalAllowed)OutlinedButton(onClick={asamQuery="";asamPage=0;showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
+                    else Text("Справочник контактов ASAM доступен только после подтверждения профессионального доступа.",style=MaterialTheme.typography.bodySmall)
+                }
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(kind==VehicleKind.TRUCK && technicalAllowed){
                     MiniPilotWorkshopResearchContent(maker, system)

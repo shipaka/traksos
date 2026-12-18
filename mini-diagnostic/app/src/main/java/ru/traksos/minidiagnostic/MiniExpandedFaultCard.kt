@@ -20,7 +20,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 // Every entry point keeps its exact scope, materials, image and downloaded key.
-// No license/tier gate. The full-screen detail does not start a new ECU operation.
+// Full repair material is gated again inside its own composables so an alternate
+// caller cannot bypass the professional-access decision.
 @Composable
 internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
     extra:@Composable ()->Unit={},image:@Composable ()->Unit={},repair:MiniRepairReference?=null,
@@ -141,6 +142,11 @@ internal fun MiniImportedFaultCards(cards:List<MiniFaultHelp>,details:List<Strin
 
 @Composable
 internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRepairMaterial> = emptyList()){
+    val access=rememberMiniProfessionalAccess()
+    if(!access.allowed()){
+        MiniProfessionalRepairLocked(access)
+        return
+    }
     val context=LocalContext.current
     var notice by remember(repair,materials){mutableStateOf("")}
     if(repair!=null){
@@ -181,6 +187,8 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
 @Composable
 internal fun MiniDownloadedRepairSupplement(key:MiniRepairKey?,bundled:MiniRepairReference?){
     if(key==null)return
+    val access=rememberMiniProfessionalAccess()
+    if(!access.allowed())return
     val data by MiniRepairLocal.current.collectAsState()
     val row=remember(data,key){MiniRepairLocal.find(data,key)}?:return
     val repair=remember(row){MiniRepairLocal.help(row)}
@@ -194,4 +202,17 @@ internal fun MiniDownloadedRepairSupplement(key:MiniRepairKey?,bundled:MiniRepai
     }else if(repair==null)Text("Расширенная инструкция ещё не внесена.")
     else Text("Дополнение совпадает со встроенной справкой.",style=MaterialTheme.typography.bodySmall)
     Text(row.getString("source"),style=MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+internal fun MiniProfessionalRepairLocked(access:MiniProfessionalAccess){
+    MiniFaultSection("Профессиональные материалы"){
+        Text(when(access){
+            MiniProfessionalAccess.CHECKING -> "Проверяем профессиональный доступ…"
+            MiniProfessionalAccess.DENIED_SIGNED_OUT -> "Полные проверки, схемы и контрольные значения доступны после подтверждения профессионального доступа."
+            MiniProfessionalAccess.DENIED_EXPIRED -> "Срок подключённого кабинета истёк. Полные ремонтные материалы скрыты."
+            MiniProfessionalAccess.DENIED_TIER_UNCONFIRMED -> "Кабинет подключён, но профессиональный уровень не подтверждён сервером. Обычный ключ истории не открывает ремонтные материалы."
+            MiniProfessionalAccess.ALLOWED_OWNER -> "Доступ владельца подтверждён."
+        },style=MaterialTheme.typography.bodySmall)
+    }
 }
