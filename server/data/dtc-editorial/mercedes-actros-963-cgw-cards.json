@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave27-network.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CGW",
+      "variant": "MB_WIS_CGW_BM963_964",
+      "code": "01FFFF",
+      "expectedDescription": "Нет CAN-связи с A7 SCA",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=82",
+      "titleRu": "Шлюз A2: нет связи с A7 SCA",
+      "titleEn": "A2 gateway: no communication with A7 SCA",
+      "editorial": {
+        "sourceLocator": "MercedesNetworkWisReference.kt / PDF page 82 / 01FFFF",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A2/CGW и установленным A7 SCA. Daimler WIS AD00.19-W-5003-07H, стр. 82 PDF. Год сам по себе не подтверждает применимость. Только при раздельных модулях кабины и шасси, не подставлять этот модуль в исполнении с единым SAM.",
+          "meaning": "Центральный шлюз A2 не получил обмен по CAN с A7 SCA (модуль сигналов кабины). Код не подтверждает отказ этого блока или физический обрыв шины.",
+          "checks": "Сохранить полный отчёт: статус кода, список недоступных блоков и сопутствующие события. Сверить по комплектации наличие блока и его обозначение. Если пропало несколько блоков, передать мастеру общий отчёт, а не заказывать детали по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable CGW A2 and A7 SCA installed. Daimler WIS AD00.19-W-5003-07H, PDF p. 82. Separate cab/chassis modules only; do not substitute for single SAM.",
+          "meaning": "Central gateway A2 reports interrupted CAN communication with A7 SCA (cab signal acquisition module). This does not establish a failed module or a physical bus break.",
+          "checks": "Save code status and the full module scan. Verify installed equipment and compare which modules were unreachable before selecting a specific diagnostic reference.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-network.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CGW",
+      "variant": "MB_WIS_CGW_BM963_964",
+      "code": "0FFFFF",
+      "expectedDescription": "Нет CAN-связи с A26 CLCS",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=82",
+      "titleRu": "Шлюз A2: нет связи с A26 CLCS",
+      "titleEn": "A2 gateway: no communication with A26 CLCS",
+      "editorial": {
+        "sourceLocator": "MercedesNetworkWisReference.kt / PDF page 82 / 0FFFFF",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A2/CGW и установленным A26 CLCS. Daimler WIS AD00.19-W-5003-07H, стр. 82 PDF. Год сам по себе не подтверждает применимость.",
+          "meaning": "Центральный шлюз A2 не получил обмен по CAN с A26 CLCS (блок регулирования уровня). Код не подтверждает отказ этого блока или физический обрыв шины.",
+          "checks": "Сохранить полный отчёт: статус кода, список недоступных блоков и сопутствующие события. Сверить по комплектации наличие блока и его обозначение. Если пропало несколько блоков, передать мастеру общий отчёт, а не заказывать детали по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable CGW A2 and A26 CLCS installed. Daimler WIS AD00.19-W-5003-07H, PDF p. 82.",
+          "meaning": "Central gateway A2 reports interrupted CAN communication with A26 CLCS (level control module). This does not establish a failed module or a physical bus break.",
+          "checks": "Save code status and the full module scan. Verify installed equipment and compare which modules were unreachable before selecting a specific diagnostic reference.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-network.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CGW",
+      "variant": "MB_WIS_CGW_BM963_964",
+      "code": "10FFFF",
+      "expectedDescription": "Нет CAN-связи с A18 EAPU",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=82",
+      "titleRu": "Шлюз A2: нет связи с A18 EAPU",
+      "titleEn": "A2 gateway: no communication with A18 EAPU",
+      "editorial": {
+        "sourceLocator": "MercedesNetworkWisReference.kt / PDF page 82 / 10FFFF",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A2/CGW и установленным A18 EAPU. Daimler WIS AD00.19-W-5003-07H, стр. 82 PDF. Год сам по себе не подтверждает применимость.",
+          "meaning": "Центральный шлюз A2 не получил обмен по CAN с A18 EAPU (электронный блок подготовки воздуха). Код не подтверждает отказ этого блока или физический обрыв шины.",
+          "checks": "Сохранить полный отчёт: статус кода, список недоступных блоков и сопутствующие события. Сверить по комплектации наличие блока и его обозначение. Если пропало несколько блоков, передать мастеру общий отчёт, а не заказывать детали по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable CGW A2 and A18 EAPU installed. Daimler WIS AD00.19-W-5003-07H, PDF p. 82.",
+          "meaning": "Central gateway A2 reports interrupted CAN communication with A18 EAPU (electronic air processing unit). This does not establish a failed module or a physical bus break.",
+          "checks": "Save code status and the full module scan. Verify installed equipment and compare which modules were unreachable before selecting a specific diagnostic reference.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-network.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CGW",
+      "variant": "MB_WIS_CGW_BM963_964",
+      "code": "1DFFFF",
+      "expectedDescription": "Нет CAN-связи с A60 ACM",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=82",
+      "titleRu": "Шлюз A2: нет связи с A60 ACM",
+      "titleEn": "A2 gateway: no communication with A60 ACM",
+      "editorial": {
+        "sourceLocator": "MercedesNetworkWisReference.kt / PDF page 82 / 1DFFFF",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A2/CGW и установленным A60 ACM. Daimler WIS AD00.19-W-5003-07H, стр. 82 PDF. Год сам по себе не подтверждает применимость.",
+          "meaning": "Центральный шлюз A2 не получил обмен по CAN с A60 ACM (блок управления доочисткой выхлопа). Код не подтверждает отказ этого блока или физический обрыв шины.",
+          "checks": "Сохранить полный отчёт: статус кода, список недоступных блоков и сопутствующие события. Сверить по комплектации наличие блока и его обозначение. Если пропало несколько блоков, передать мастеру общий отчёт, а не заказывать детали по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable CGW A2 and A60 ACM installed. Daimler WIS AD00.19-W-5003-07H, PDF p. 82.",
+          "meaning": "Central gateway A2 reports interrupted CAN communication with A60 ACM (exhaust aftertreatment control module). This does not establish a failed module or a physical bus break.",
+          "checks": "Save code status and the full module scan. Verify installed equipment and compare which modules were unreachable before selecting a specific diagnostic reference.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-network.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "CGW",
+      "variant": "MB_WIS_CGW_BM963_964",
+      "code": "27FFFF",
+      "expectedDescription": "Нет CAN-связи с A8 SCH",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=82",
+      "titleRu": "Шлюз A2: нет связи с A8 SCH",
+      "titleEn": "A2 gateway: no communication with A8 SCH",
+      "editorial": {
+        "sourceLocator": "MercedesNetworkWisReference.kt / PDF page 82 / 27FFFF",
+        "ru": {
+          "scope": "Actros серии 963 с применимым A2/CGW и установленным A8 SCH. Daimler WIS AD00.19-W-5003-07H, стр. 82 PDF. Год сам по себе не подтверждает применимость. Только при раздельных модулях кабины и шасси, не подставлять этот модуль в исполнении с единым SAM.",
+          "meaning": "Центральный шлюз A2 не получил обмен по CAN с A8 SCH (модуль сигналов шасси). Код не подтверждает отказ этого блока или физический обрыв шины.",
+          "checks": "Сохранить полный отчёт: статус кода, список недоступных блоков и сопутствующие события. Сверить по комплектации наличие блока и его обозначение. Если пропало несколько блоков, передать мастеру общий отчёт, а не заказывать детали по одному коду.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros model 963 with applicable CGW A2 and A8 SCH installed. Daimler WIS AD00.19-W-5003-07H, PDF p. 82. Separate cab/chassis modules only; do not substitute for single SAM.",
+          "meaning": "Central gateway A2 reports interrupted CAN communication with A8 SCH (chassis signal acquisition module). This does not establish a failed module or a physical bus break.",
+          "checks": "Save code status and the full module scan. Verify installed equipment and compare which modules were unreachable before selecting a specific diagnostic reference.",
+          "location": null,
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
