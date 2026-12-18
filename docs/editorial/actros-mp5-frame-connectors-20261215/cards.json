@@ -1,0 +1,667 @@
+[
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B1.X1.3",
+    "componentIds": [
+      "B1.X1.3"
+    ],
+    "title": "Соединение датчика износа №1, передняя ось слева",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Переход жгута на раме в левой передней зоне, рядом с B13.X1.3; фото показывает крепление около кронштейна и пневматических линий.",
+    "summary": "Соединение датчика износа №1, передняя ось слева.",
+    "checks": [
+      "Сопоставить индикацию износа с фактическим состоянием колодок в сервисе. Сохранить DTC и проверить маркировку, фиксацию и внешний участок жгута. Не считать код подтверждением износа или его отсутствия.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "front-left.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [],
+    "functionConfirmed": true
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B2.X1.3",
+    "componentIds": [
+      "B2.X1.3"
+    ],
+    "title": "Соединение датчика износа №1, передняя ось справа",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Правая передняя рамная зона, возле B14.X1.3 и кронштейна.",
+    "summary": "Соединение датчика износа №1, передняя ось справа.",
+    "checks": [
+      "Подтвердить сторону и исполнение тормозов; сравнить сообщение диагностики с результатом осмотра тормозов. Не переносить назначение пинов с левой стороны.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "front-right.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [],
+    "functionConfirmed": true
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B13.X1.3",
+    "componentIds": [
+      "B13.X1.3"
+    ],
+    "title": "Соединение датчика скорости переднего левого колеса",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Левая передняя зона рамы; рядом с соединением B1.X1.3.",
+    "summary": "Соединение датчика скорости переднего левого колеса.",
+    "checks": [
+      "Сохранить данные EBS и точное обозначение стороны. Проверить доступный переход и жгут без вмешательства в тормозные линии. Оценивать сигнал по заводской процедуре, без произвольных норм сопротивления.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "front-left.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [
+      {
+        "id": "mercedes-actros-mp4-ebs-front-wheel-speed",
+        "version": "r1",
+        "kind": "different_generation_and_connector_not_duplicate_sensor"
+      }
+    ],
+    "functionConfirmed": true
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B14.X1.3",
+    "componentIds": [
+      "B14.X1.3"
+    ],
+    "title": "Соединение датчика скорости переднего правого колеса",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Правая передняя зона рамы рядом с B2.X1.3.",
+    "summary": "Соединение датчика скорости переднего правого колеса.",
+    "checks": [
+      "Сохранить DTC и сравнить идентификацию колеса в диагностике с фактической маркировкой. Проверить внешние повреждения и крепление жгута. Не менять датчик только по коду.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "front-right.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [
+      {
+        "id": "mercedes-actros-mp4-ebs-front-wheel-speed",
+        "version": "r1",
+        "kind": "different_generation_and_connector_not_duplicate_sensor"
+      }
+    ],
+    "functionConfirmed": true
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B15.X1.3",
+    "componentIds": [
+      "B15.X1.3"
+    ],
+    "title": "Соединение датчика скорости заднего левого колеса",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Задняя рамная зона, общая группа рядом с B16.X1.3, B7.X1.3, B8.X1.3.",
+    "summary": "Соединение датчика скорости заднего левого колеса.",
+    "checks": [
+      "Определить фактическую ось и вариант EBS; проверить конкретную маркировку и доступный жгут. Не распространять схему двухосного примера на другие осевые формулы.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "rear.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [
+      {
+        "id": "mercedes-actros-mp4-ebs-rear-wheel-speed",
+        "version": "r1",
+        "kind": "different_generation_and_connector_not_duplicate_sensor"
+      }
+    ],
+    "functionConfirmed": true
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B16.X1.3",
+    "componentIds": [
+      "B16.X1.3"
+    ],
+    "title": "Соединение датчика скорости заднего правого колеса",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Задняя рамная зона; отдельный разъём в группе B15/B16/B7/B8.",
+    "summary": "Соединение датчика скорости заднего правого колеса.",
+    "checks": [
+      "При недостоверном сигнале записать исходные данные EBS, проверить жгут и соединение по схеме этой оси. Датчик и переход жгута — разные объекты диагностики.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "rear.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [
+      {
+        "id": "mercedes-actros-mp4-ebs-rear-wheel-speed",
+        "version": "r1",
+        "kind": "different_generation_and_connector_not_duplicate_sensor"
+      }
+    ],
+    "functionConfirmed": true
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B7.X1.3",
+    "componentIds": [
+      "B7.X1.3"
+    ],
+    "title": "Электрическое соединение B7.X1.3",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Задняя группа разъёмов возле B15/B16 и B8; назначение в данном листе не раскрыто.",
+    "summary": "Электрическое соединение B7.X1.3.",
+    "checks": [
+      "Идентифицировать фактическую цепь по VIN и отдельной электросхеме. Не присваивать автоматически назначение датчика износа или скорости.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "rear.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [],
+    "functionConfirmed": false
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-FRAME-B8.X1.3",
+    "componentIds": [
+      "B8.X1.3"
+    ],
+    "title": "Электрическое соединение B8.X1.3",
+    "system": "Рама / соединения датчиков тормозов",
+    "location": "Задняя группа разъёмов возле B15/B16 и B7; назначение в данном листе не раскрыто.",
+    "summary": "Электрическое соединение B8.X1.3.",
+    "checks": [
+      "Сверить маркировку и отдельный лист цепи, не считать взаимозаменяемым с B7.X1.3. Только визуальный осмотр до установления назначения.",
+      "При неисправности тормозной системы не эксплуатировать автомобиль до квалифицированной проверки; не разгерметизировать контуры и не имитировать сигнал датчика."
+    ],
+    "illustration": "rear.svg",
+    "source": {
+      "document": "GF00.19-W-1004-09FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100409fa",
+      "figure": "W54.18-A035-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a03509",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedExisting": [],
+    "functionConfirmed": false
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-CABCHASSIS-body",
+    "title": "Переход кабина–шасси: Надстройка / кузов",
+    "componentIds": [
+      "X12.40",
+      "X72.40",
+      "X73.40",
+      "X81.15",
+      "X82.40",
+      "X83.15"
+    ],
+    "system": "Электрика / переход кабина–шасси",
+    "location": "Общий блок переходных разъёмов в электроотсеке передней части кабины; расположение группы по WIS, конкретное гнездо сверять по маркировке.",
+    "summary": "Функциональная группа надстройка / кузов.",
+    "checks": [
+      "По симптомам определить отказавший потребитель и точный разъём из группы по VIN-схеме. При безопасном отключении проверить доступный фиксатор, жгут, влагу и повреждения. Не использовать распиновку MP4 и не подавать внешнее питание на неизвестные выводы.",
+      "Повторить штатный тест после устранения подтверждённого дефекта."
+    ],
+    "illustration": "electronics.svg",
+    "source": {
+      "document": "GF00.19-W-1004-23FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100423fa",
+      "figure": "W54.18-A041-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a04109",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedEditorial": [
+      {
+        "pr": 1787,
+        "kind": "different_generation_group_compare_before_import"
+      }
+    ]
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-CABCHASSIS-front",
+    "title": "Переход кабина–шасси: Передняя часть",
+    "componentIds": [
+      "X21.18"
+    ],
+    "system": "Электрика / переход кабина–шасси",
+    "location": "Общий блок переходных разъёмов в электроотсеке передней части кабины; расположение группы по WIS, конкретное гнездо сверять по маркировке.",
+    "summary": "Функциональная группа передняя часть.",
+    "checks": [
+      "По симптомам определить отказавший потребитель и точный разъём из группы по VIN-схеме. При безопасном отключении проверить доступный фиксатор, жгут, влагу и повреждения. Не использовать распиновку MP4 и не подавать внешнее питание на неизвестные выводы.",
+      "Повторить штатный тест после устранения подтверждённого дефекта."
+    ],
+    "illustration": "electronics.svg",
+    "source": {
+      "document": "GF00.19-W-1004-23FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100423fa",
+      "figure": "W54.18-A041-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a04109",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedEditorial": [
+      {
+        "pr": 1787,
+        "kind": "different_generation_group_compare_before_import"
+      }
+    ]
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-CABCHASSIS-bumper",
+    "title": "Переход кабина–шасси: Бампер",
+    "componentIds": [
+      "X22.40"
+    ],
+    "system": "Электрика / переход кабина–шасси",
+    "location": "Общий блок переходных разъёмов в электроотсеке передней части кабины; расположение группы по WIS, конкретное гнездо сверять по маркировке.",
+    "summary": "Функциональная группа бампер.",
+    "checks": [
+      "По симптомам определить отказавший потребитель и точный разъём из группы по VIN-схеме. При безопасном отключении проверить доступный фиксатор, жгут, влагу и повреждения. Не использовать распиновку MP4 и не подавать внешнее питание на неизвестные выводы.",
+      "Повторить штатный тест после устранения подтверждённого дефекта."
+    ],
+    "illustration": "electronics.svg",
+    "source": {
+      "document": "GF00.19-W-1004-23FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100423fa",
+      "figure": "W54.18-A041-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a04109",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedEditorial": [
+      {
+        "pr": 1787,
+        "kind": "different_generation_group_compare_before_import"
+      }
+    ]
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-CABCHASSIS-engine",
+    "title": "Переход кабина–шасси: Двигатель",
+    "componentIds": [
+      "X31.18",
+      "X32.40",
+      "X33.40",
+      "X51.18"
+    ],
+    "system": "Электрика / переход кабина–шасси",
+    "location": "Общий блок переходных разъёмов в электроотсеке передней части кабины; расположение группы по WIS, конкретное гнездо сверять по маркировке.",
+    "summary": "Функциональная группа двигатель.",
+    "checks": [
+      "По симптомам определить отказавший потребитель и точный разъём из группы по VIN-схеме. При безопасном отключении проверить доступный фиксатор, жгут, влагу и повреждения. Не использовать распиновку MP4 и не подавать внешнее питание на неизвестные выводы.",
+      "Повторить штатный тест после устранения подтверждённого дефекта."
+    ],
+    "illustration": "electronics.svg",
+    "source": {
+      "document": "GF00.19-W-1004-23FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100423fa",
+      "figure": "W54.18-A041-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a04109",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedEditorial": [
+      {
+        "pr": 1787,
+        "kind": "different_generation_group_compare_before_import"
+      }
+    ]
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-CABCHASSIS-frame",
+    "title": "Переход кабина–шасси: Рама",
+    "componentIds": [
+      "X41.15",
+      "X42.40",
+      "X43.40",
+      "X52.40",
+      "X62.40"
+    ],
+    "system": "Электрика / переход кабина–шасси",
+    "location": "Общий блок переходных разъёмов в электроотсеке передней части кабины; расположение группы по WIS, конкретное гнездо сверять по маркировке.",
+    "summary": "Функциональная группа рама.",
+    "checks": [
+      "По симптомам определить отказавший потребитель и точный разъём из группы по VIN-схеме. При безопасном отключении проверить доступный фиксатор, жгут, влагу и повреждения. Не использовать распиновку MP4 и не подавать внешнее питание на неизвестные выводы.",
+      "Повторить штатный тест после устранения подтверждённого дефекта."
+    ],
+    "illustration": "electronics.svg",
+    "source": {
+      "document": "GF00.19-W-1004-23FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100423fa",
+      "figure": "W54.18-A041-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a04109",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedEditorial": [
+      {
+        "pr": 1787,
+        "kind": "different_generation_group_compare_before_import"
+      }
+    ]
+  },
+  {
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "BM963 с 01.06.2019, V2B или V2F; подтверждать VIN, оснащение и осевую формулу. MP4/BM964 не включены."
+    },
+    "parameters": null,
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "id": "TB-963-MP5-CABCHASSIS-longitudinal",
+    "title": "Переход кабина–шасси: Лонжероны",
+    "componentIds": [
+      "X53.40",
+      "X61.18",
+      "X63.40",
+      "X71.18"
+    ],
+    "system": "Электрика / переход кабина–шасси",
+    "location": "Общий блок переходных разъёмов в электроотсеке передней части кабины; расположение группы по WIS, конкретное гнездо сверять по маркировке.",
+    "summary": "Функциональная группа лонжероны.",
+    "checks": [
+      "По симптомам определить отказавший потребитель и точный разъём из группы по VIN-схеме. При безопасном отключении проверить доступный фиксатор, жгут, влагу и повреждения. Не использовать распиновку MP4 и не подавать внешнее питание на неизвестные выводы.",
+      "Повторить штатный тест после устранения подтверждённого дефекта."
+    ],
+    "illustration": "electronics.svg",
+    "source": {
+      "document": "GF00.19-W-1004-23FA",
+      "revision": "0100",
+      "date": "2020-08-08",
+      "url": "https://emdi.app/en/documents/gf0019w100423fa",
+      "figure": "W54.18-A041-09",
+      "imageUrl": "https://emdi.app/pictures/w5418a04109",
+      "photoInspected": true,
+      "editorialOnly": true
+    },
+    "relatedEditorial": [
+      {
+        "pr": 1787,
+        "kind": "different_generation_group_compare_before_import"
+      }
+    ]
+  }
+]

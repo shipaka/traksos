@@ -1,0 +1,740 @@
+[
+  {
+    "id": "TB-963-MP5-NET-A7",
+    "component": "A7",
+    "title": "ASAM — блок сбора сигналов и управления",
+    "system": "Блоки / кузовная электроника",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; функции зависят от оснащения; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "Обрабатывает сигналы кабинного и рамного оборудования, включая свет, стеклоочистители и ряд опций.",
+    "location": "Пассажирский электроотсек, нижняя зона держателя; сверить маркировку, не искать рамный SCH по аналогии с MP4.",
+    "checks": [
+      "При множественных отказах записать коды всех блоков, проверить установленное исполнение, питание и массу по VIN-схеме, затем состояние CAN1/CAN2. При одном ведущем мосте проверить, реализована ли регулировка уровня в ASAM вместо отдельного A26.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": [
+      {
+        "name": "CAN1",
+        "value": 500,
+        "unit": "кбит/с",
+        "condition": "Интерфейс A7 в GF54.21-W-0018A"
+      },
+      {
+        "name": "CAN2",
+        "value": 500,
+        "unit": "кбит/с",
+        "condition": "Интерфейс A7 в той же редакции"
+      },
+      {
+        "name": "Предельная нагрузка функционального вывода",
+        "value": 0.7,
+        "unit": "А",
+        "condition": "Только описанные функциональные выводы надстройщика, не питание произвольной нагрузки"
+      }
+    ],
+    "illustration": "asam.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "sources": [
+      {
+        "doc": "GF54.21-W-0018A",
+        "rev": "0102",
+        "date": "2019-08-19",
+        "url": "https://emdi.app/fi/documents/gf5421w0018a",
+        "figures": [
+          "W54.21-A040-76"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-CAN1",
+      "TB-963-MP5-NET-CAN2"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-A3a",
+    "component": "A3a",
+    "title": "CPC5 — управление движением",
+    "system": "Блоки / силовая электроника",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; блок A3a, не A3; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "Обрабатывает запросы движения и связывает рамную сеть с сетью силового агрегата.",
+    "location": "Электроотсек со стороны пассажира, в верхней группе оборудования на фото MP5.",
+    "checks": [
+      "При потере связи или ограничении момента сохранить DTC CPC5, MCM и TCM; проверить питание и состояние двух сетей по точному листу. Не переносить распиновку A3 MP4.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": null,
+    "illustration": "cpc.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "sources": [
+      {
+        "doc": "GF30.35-W-4105H",
+        "rev": "0103",
+        "date": "2019-05-08",
+        "url": "https://emdi.app/en-us/documents/gf3035w4105h",
+        "figures": [
+          "W30.35-A001-11"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF82.90-W-0001-05F",
+        "rev": "0100",
+        "date": "2019-03-29",
+        "url": "https://emdi.app/en/documents/gf8290w000105f",
+        "figures": [
+          "W82.90-A007-79",
+          "W82.90-A008-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-CAN3",
+      "TB-963-MP5-NET-CAN4"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-A151",
+    "component": "A151",
+    "title": "IC — центральный блок мультимедийной приборки",
+    "system": "Блоки / приборная панель",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "Только J6B/J6C; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "Обрабатывает данные автомобиля и управляет двумя отдельными дисплеями A153/A154.",
+    "location": "Пассажирский электроотсек, за правой частью панели в показанной леворульной компоновке.",
+    "checks": [
+      "Если один экран не работает, проверить связь A151 и доступные данные другого экрана; при отказе обоих проверить питание и связь центрального блока. Не менять дисплей только по симптомам.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": null,
+    "illustration": "ic.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "sources": [
+      {
+        "doc": "GF54.21-W-6004F",
+        "rev": "0100",
+        "date": "2019-04-29",
+        "url": "https://emdi.app/en/documents/gf5421w6004f",
+        "figures": [
+          "W54.21-A038-76"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF82.90-W-0001-05F",
+        "rev": "0100",
+        "date": "2019-03-29",
+        "url": "https://emdi.app/en/documents/gf8290w000105f",
+        "figures": [
+          "W82.90-A007-79",
+          "W82.90-A008-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A153",
+      "TB-963-MP5-NET-A154",
+      "TB-963-MP5-NET-CAN17"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-A153",
+    "component": "A153",
+    "title": "ICS — дисплей комбинации приборов",
+    "system": "Приборная панель / дисплеи",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "Только J6B/J6C, диагонали не смешивать; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "Показывает состояние автомобиля и информацию движения по данным A151.",
+    "location": "Перед водителем, вместо прежней комбинации приборов.",
+    "checks": [
+      "При чёрном экране сохранить DTC, проверить, отвечает ли A151 и работает ли A154; проверить питание и штатный видеоканал по VIN. Не считать отсутствие показаний доказательством отказа датчиков.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": [
+      {
+        "name": "Диагональ",
+        "value": 10.25,
+        "unit": "дюйм",
+        "condition": "J6B (Multimedia cockpit)"
+      },
+      {
+        "name": "Диагональ",
+        "value": 12,
+        "unit": "дюйм",
+        "condition": "J6C (Multimedia cockpit interactive)"
+      }
+    ],
+    "illustration": "ics.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "sources": [
+      {
+        "doc": "GF54.30-W-6006F",
+        "rev": "0100",
+        "date": "2019-04-27",
+        "url": "https://emdi.app/en/documents/gf5430w6006f",
+        "figures": [
+          "W54.33-A000-80",
+          "W54.33-A001-80"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF54.21-W-6004F",
+        "rev": "0100",
+        "date": "2019-04-29",
+        "url": "https://emdi.app/en/documents/gf5421w6004f",
+        "figures": [
+          "W54.21-A038-76"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A151",
+      "TB-963-MP5-NET-CAN17"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-A154",
+    "component": "A154",
+    "title": "HUS — центральный сенсорный экран",
+    "system": "Приборная панель / дисплеи",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "Только J6B/J6C; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "Отображает мультимедиа, настройки и меню; запросы клавиш передаются A151.",
+    "location": "Центральная часть панели, в зоне прежнего радио; ряд клавиш снизу.",
+    "checks": [
+      "При неработающей функции отделить отказ сенсора или клавиш от отказа конкретного исполнительного блока. Проверить доступность A151 и A154, CAN17 и видеоканал согласно схеме.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": [
+      {
+        "name": "Группы физических клавиш",
+        "value": 9,
+        "unit": "групп",
+        "condition": "Показанное исполнение из GF54.30-W-6007F"
+      }
+    ],
+    "illustration": "hus.svg",
+    "illustrationKind": "original_photo_checked_zone_orientation_not_mounting",
+    "sources": [
+      {
+        "doc": "GF54.30-W-6007F",
+        "rev": "0100",
+        "date": "2019-04-29",
+        "url": "https://emdi.app/en/documents/gf5430w6007f",
+        "figures": [
+          "W54.30-1396-76"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF54.21-W-6004F",
+        "rev": "0100",
+        "date": "2019-04-29",
+        "url": "https://emdi.app/en/documents/gf5421w6004f",
+        "figures": [
+          "W54.21-A038-76"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A151",
+      "TB-963-MP5-NET-CAN17",
+      "TB-963-MP5-NET-A7"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-CAN1",
+    "component": "CAN1",
+    "title": "CAN 1 — сеть наружного оборудования",
+    "system": "Сети / CAN",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; A26 только если установлен; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "В показанной архитектуре соединяет CGW, ASAM, EAPU и CLCS при наличии A26.",
+    "location": "Логическая сеть; трасса жгута и точки соединений не установлены.",
+    "checks": [
+      "Сохранить DTC всех доступных узлов. Проверить, есть ли отдельный A26 на конкретной машине, затем исследовать питание и сеть по VIN. Не выводить физическую топологию из функциональной схемы.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": [
+      {
+        "name": "Скорость обмена",
+        "value": 500,
+        "unit": "кбит/с",
+        "condition": "CAN1 на интерфейсе A7, указанная редакция WIS"
+      }
+    ],
+    "illustration": "can1.svg",
+    "illustrationKind": "original_functional_network_excerpt_not_wiring",
+    "sources": [
+      {
+        "doc": "GF54.21-W-0018A",
+        "rev": "0102",
+        "date": "2019-08-19",
+        "url": "https://emdi.app/fi/documents/gf5421w0018a",
+        "figures": [
+          "W54.21-A040-76"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF42.60-W-0009-03F",
+        "rev": "0100",
+        "date": "2019-04-30",
+        "url": "https://emdi.app/ru/documents/gf4260w000903f",
+        "figures": [
+          "W42.60-A000-79",
+          "W42.60-A001-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A7",
+      "TB-963-MP5-NET-LIN10"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-CAN2",
+    "component": "CAN2",
+    "title": "CAN 2 — сеть оборудования салона",
+    "system": "Сети / CAN",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; состав опций переменный; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "В сети салона участвуют CGW, ASAM и кабинные блоки по комплектации.",
+    "location": "Логическая сеть; трасса не подтверждена.",
+    "checks": [
+      "Если несколько функций кабинного оборудования отказали, сравнить список доступных блоков и DTC, проверить питание и целостность сети по точной схеме; не отсоединять SRS ради поиска неисправности.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": [
+      {
+        "name": "Скорость обмена",
+        "value": 500,
+        "unit": "кбит/с",
+        "condition": "CAN2 на интерфейсе A7"
+      }
+    ],
+    "illustration": "can2.svg",
+    "illustrationKind": "original_functional_network_excerpt_not_wiring",
+    "sources": [
+      {
+        "doc": "GF54.21-W-0018A",
+        "rev": "0102",
+        "date": "2019-08-19",
+        "url": "https://emdi.app/fi/documents/gf5421w0018a",
+        "figures": [
+          "W54.21-A040-76"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF82.90-W-0001-05F",
+        "rev": "0100",
+        "date": "2019-03-29",
+        "url": "https://emdi.app/en/documents/gf8290w000105f",
+        "figures": [
+          "W82.90-A007-79",
+          "W82.90-A008-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A7"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-CAN3",
+    "component": "CAN3",
+    "title": "CAN 3 — рамная сеть",
+    "system": "Сети / CAN",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; A151 только J6B/J6C; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "В представленной схеме объединяет CPC5, CGW, EBS и ряд иных блоков, в J6B/J6C также A151.",
+    "location": "Логическая сеть рамы, не подтверждённая физическая прокладка.",
+    "checks": [
+      "При множественных ошибках связи зафиксировать, какие блоки отсутствуют. Отдельно проверить питание и конкретный сегмент согласно VIN; не считать CAN4 той же шиной.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": null,
+    "illustration": "can3.svg",
+    "illustrationKind": "original_functional_network_excerpt_not_wiring",
+    "sources": [
+      {
+        "doc": "GF30.35-W-4105H",
+        "rev": "0103",
+        "date": "2019-05-08",
+        "url": "https://emdi.app/en-us/documents/gf3035w4105h",
+        "figures": [
+          "W30.35-A001-11"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF82.90-W-0001-05F",
+        "rev": "0100",
+        "date": "2019-03-29",
+        "url": "https://emdi.app/en/documents/gf8290w000105f",
+        "figures": [
+          "W82.90-A007-79",
+          "W82.90-A008-79"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF42.60-W-0009-03F",
+        "rev": "0100",
+        "date": "2019-04-30",
+        "url": "https://emdi.app/ru/documents/gf4260w000903f",
+        "figures": [
+          "W42.60-A000-79",
+          "W42.60-A001-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A3a",
+      "TB-963-MP5-NET-A151",
+      "TB-963-MP5-NET-CAN4",
+      "TB-963-MP5-NET-CAN11"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-CAN4",
+    "component": "CAN4",
+    "title": "CAN 4 — сеть силового агрегата",
+    "system": "Сети / CAN",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; состав силового агрегата по VIN; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "CPC5 связан с MCM и TCM через CAN4; присутствие остальных участников зависит от оборудования.",
+    "location": "Логическая сеть; расположение Z4 и кабелей по VIN.",
+    "checks": [
+      "Сравнить DTC MCM/TCM/CPC5, проверить питание отсутствующего блока и соответствующую ветвь по заводской схеме. Не считать неисправность CPC5 установленной по одному коду связи.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": null,
+    "illustration": "can4.svg",
+    "illustrationKind": "original_functional_network_excerpt_not_wiring",
+    "sources": [
+      {
+        "doc": "GF30.35-W-4105H",
+        "rev": "0103",
+        "date": "2019-05-08",
+        "url": "https://emdi.app/en-us/documents/gf3035w4105h",
+        "figures": [
+          "W30.35-A001-11"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF42.60-W-0009-03F",
+        "rev": "0100",
+        "date": "2019-04-30",
+        "url": "https://emdi.app/ru/documents/gf4260w000903f",
+        "figures": [
+          "W42.60-A000-79",
+          "W42.60-A001-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A3a",
+      "TB-963-MP5-NET-CAN3"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-CAN17",
+    "component": "CAN17",
+    "title": "CAN 17 — пользовательский интерфейс",
+    "system": "Сети / CAN",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "Карточка мультимедийной конфигурации J6B/J6C; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "В мультимедийной кабине объединяет A151, A153, A154 и другие узлы интерфейса. В Classic Cockpit другая конфигурация.",
+    "location": "Логическая сеть; физическая трасса не подтверждена.",
+    "checks": [
+      "Сначала определить J6A/J6B/J6C. При потере функций экрана проверить доступность A151 и CAN17; отдельно учитывать видеоканал HSVL. Не переносить конфигурацию Classic.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": null,
+    "illustration": "can17.svg",
+    "illustrationKind": "original_functional_network_excerpt_not_wiring",
+    "sources": [
+      {
+        "doc": "GF82.90-W-0001-05F",
+        "rev": "0100",
+        "date": "2019-03-29",
+        "url": "https://emdi.app/en/documents/gf8290w000105f",
+        "figures": [
+          "W82.90-A007-79",
+          "W82.90-A008-79"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF54.21-W-6004F",
+        "rev": "0100",
+        "date": "2019-04-29",
+        "url": "https://emdi.app/en/documents/gf5421w6004f",
+        "figures": [
+          "W54.21-A038-76"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF54.30-W-6006F",
+        "rev": "0100",
+        "date": "2019-04-27",
+        "url": "https://emdi.app/en/documents/gf5430w6006f",
+        "figures": [
+          "W54.33-A000-80",
+          "W54.33-A001-80"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF54.30-W-6007F",
+        "rev": "0100",
+        "date": "2019-04-29",
+        "url": "https://emdi.app/en/documents/gf5430w6007f",
+        "figures": [
+          "W54.30-1396-76"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-A151",
+      "TB-963-MP5-NET-A153",
+      "TB-963-MP5-NET-A154"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-LIN10",
+    "component": "LIN10",
+    "title": "LIN 10 — связь EAPU и рычага стояночного тормоза",
+    "system": "Сети / LIN",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F с показанной конфигурацией EAPU/A157; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "На заводской сетевой схеме A18 EAPU связан с A157 по LIN10.",
+    "location": "Логическая связь, точная трасса и контакты не установлены.",
+    "checks": [
+      "При предупреждении о стояночном тормозе записать DTC, не эксплуатировать автомобиль до квалифицированной проверки; проверить штатное питание и связь по VIN без обхода защит и принудительного управления.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": null,
+    "illustration": "lin10.svg",
+    "illustrationKind": "original_functional_network_excerpt_not_wiring",
+    "sources": [
+      {
+        "doc": "GF42.60-W-0009-03F",
+        "rev": "0100",
+        "date": "2019-04-30",
+        "url": "https://emdi.app/ru/documents/gf4260w000903f",
+        "figures": [
+          "W42.60-A000-79",
+          "W42.60-A001-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-CAN1"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  },
+  {
+    "id": "TB-963-MP5-NET-CAN11",
+    "component": "CAN11",
+    "title": "CAN 11 — связь EBS с розеткой ABS прицепа",
+    "system": "Сети / CAN",
+    "vehicle": {
+      "make": "Mercedes-Benz",
+      "model": "Actros MP5",
+      "series": "963",
+      "applicability": "V2B/V2F; соответствующая конфигурация EBS и розетки; точное исполнение по VIN, BM964 и MP4 исключены."
+    },
+    "summary": "В заводской схеме MP5 обозначена отдельная связь EBS с розеткой прицепа X103.7.",
+    "location": "Функциональный участок между A10b и X103.7, не распиновка розетки.",
+    "checks": [
+      "При предупреждении ABS прицепа сохранить DTC тягача/прицепа, проверить состояние штатного разъёма и кабеля. Не выезжать до проверки исправности тормозов; не перемыкать контакты и не имитировать сигналы.",
+      "После квалифицированного устранения причины повторить штатную диагностику и сравнить исходный результат."
+    ],
+    "parameters": null,
+    "illustration": "can11.svg",
+    "illustrationKind": "original_functional_network_excerpt_not_wiring",
+    "sources": [
+      {
+        "doc": "GF82.90-W-0001-05F",
+        "rev": "0100",
+        "date": "2019-03-29",
+        "url": "https://emdi.app/en/documents/gf8290w000105f",
+        "figures": [
+          "W82.90-A007-79",
+          "W82.90-A008-79"
+        ],
+        "editorialOnly": true
+      },
+      {
+        "doc": "GF42.60-W-0009-03F",
+        "rev": "0100",
+        "date": "2019-04-30",
+        "url": "https://emdi.app/ru/documents/gf4260w000903f",
+        "figures": [
+          "W42.60-A000-79",
+          "W42.60-A001-79"
+        ],
+        "editorialOnly": true
+      }
+    ],
+    "related": [
+      "TB-963-MP5-NET-CAN3"
+    ],
+    "partNumbers": null,
+    "analogs": null,
+    "pinout": null,
+    "wireNumbers": null,
+    "dtc": null,
+    "reviewStatus": "editorial_draft",
+    "publicationStatus": "not_published",
+    "rightsStatus": "pending"
+  }
+]
