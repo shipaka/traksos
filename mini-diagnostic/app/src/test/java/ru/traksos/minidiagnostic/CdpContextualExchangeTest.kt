@@ -99,5 +99,18 @@ class CdpContextualExchangeTest {
         assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_87_A4_F2_14_FF_FF_FF_FF_FF_FF","*84 256"))
         assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*609_114_3_81_A4_F2_A1","*6 225 1 2 3 4"))
     }
+    @Test fun pendingResponseKeepsRequestUntilFinalReply(){
+        val tx="*608_19_02_FF"
+        val findings=CdpContextualExchange.review(listOf(true to tx,false to "*127 25 120",false to "*127 25 120",false to "*89 2 255"))
+        assertEquals(listOf(CdpExchangeMeaning.PENDING,CdpExchangeMeaning.PENDING,CdpExchangeMeaning.SERVICE_MATCH),findings.map{it.meaning})
+    }
+    @Test fun pendingWithoutFinalReplyRemainsIncomplete(){
+        val findings=CdpContextualExchange.review(listOf(true to "*608_19_02_FF",false to "*127 25 120"))
+        assertEquals(listOf(CdpExchangeMeaning.PENDING,CdpExchangeMeaning.MISSING_REPLY),findings.map{it.meaning})
+    }
+    @Test fun newRequestDuringPendingIsAmbiguous(){
+        val findings=CdpContextualExchange.review(listOf(true to "*608_19_02_FF",false to "*127 25 120",true to "*608_21_74",false to "*97 116 1"))
+        assertEquals(listOf(CdpExchangeMeaning.PENDING,CdpExchangeMeaning.AMBIGUOUS),findings.map{it.meaning})
+    }
 }
 
