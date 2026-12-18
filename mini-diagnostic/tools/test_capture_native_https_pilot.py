@@ -363,6 +363,7 @@ class NativePilotEvidence(unittest.TestCase):
             t=ET.fromstring(f'<hierarchy><node package="{pilot.PACKAGE}" enabled="{enabled}" bounds="[20,30][80,90]"/></hierarchy>')
             with self.subTest(enabled=enabled), tempfile.TemporaryDirectory() as temp, \
                  patch.object(pilot,"wait_default_network") as network, patch.object(pilot,"adb") as adb, \
+                 patch.object(pilot,"restore_fixture_reverse") as restore, \
                  patch.object(pilot,"reveal_reader") as reveal,patch.object(pilot,"save") as save, \
                  patch.object(pilot,"locate",return_value=(50,60)),patch.object(pilot,"hierarchy",return_value=(t,b"")):
                 if enabled=="true":
@@ -374,9 +375,34 @@ class NativePilotEvidence(unittest.TestCase):
                 self.assertEqual(adb.call_args_list[-1].args[-1],"disable")
                 self.assertEqual([x.args[0] for x in network.call_args_list],
                                  ["online","offline"]+(["online"] if enabled=="false" else []))
+                if enabled=="false":
+                    restore.assert_called_once_with(Path(temp),"reader-after-radio")
+                else:
+                    restore.assert_not_called()
                 reveal.assert_called_once_with(pilot.OFFLINE,top_first=True)
                 self.assertIn(pilot.FIGURE,save.call_args.kwargs["forbidden"])
                 self.assertEqual(json.loads((Path(temp)/"offline-network-probe.json").read_text()),{"defaultNetworkLost":True})
+
+    def test_exact_reverse_is_preserved_or_recreated_only_when_missing(self):
+        exact=b"UsbFfs tcp:18443 tcp:18443\n"
+        other=b"UsbFfs tcp:18443 tcp:19443\nother tcp:18443x tcp:18443\n"
+        for inputs, before, after, recreated in (
+                ([exact,exact],1,1,False),([other,b"",exact],0,1,True),
+                ([other,b"",other],0,0,True),([exact+exact,exact+exact],2,2,False)):
+            with self.subTest(before=before,after=after), tempfile.TemporaryDirectory() as temp, \
+                 patch.object(pilot,"adb",side_effect=inputs) as adb:
+                if after==1:
+                    pilot.restore_fixture_reverse(Path(temp),"test-transition")
+                else:
+                    with self.assertRaises(RuntimeError):
+                        pilot.restore_fixture_reverse(Path(temp),"test-transition")
+                order=[("reverse","--list")]
+                if recreated:
+                    order.append(("reverse","tcp:18443","tcp:18443"))
+                order.append(("reverse","--list"))
+                self.assertEqual([x.args for x in adb.call_args_list],order)
+                self.assertEqual(json.loads((Path(temp)/"fixture-reverse.jsonl").read_text()),
+                                 {"stage":"test-transition","before":before,"after":after})
 
     def test_pixels_require_two_exact_colours_below_the_heading(self):
         import struct,zlib
