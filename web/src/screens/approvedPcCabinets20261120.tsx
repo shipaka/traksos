@@ -22,6 +22,7 @@ import {ApprovedEmptyScene} from '../approvedEmptyScene.tsx';
 import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {rememberWorkContext,takeWorkContext} from './performerWorkReturn.ts';
 import {OfferForm} from './search.tsx';
+import {usePerformerOfferFocus} from './performerOfferFocus.ts';
 import {isSubmittedPerformerReview,performerReviewLabel,performerOfferPlace} from './performerReviewSearch20261211.ts';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability, StationQueueFreshness, useStationQueue} from './base.tsx';
@@ -496,6 +497,8 @@ function PerformDesk({tow}:{tow:boolean}){
   const jobs=useLoad(()=>get<any[]>('/api/orders?as=performer'),[],e=>e.type==='order'||e.type==='connection_restored');
   const auctions=useLoad(()=>get<any[]>('/api/performer/auctions'),[],e=>e.type==='auction'||e.type==='order'||e.type==='connection_restored');
   const [mode,setMode]=useState<'work'|'offers'>('work');
+  const offerRoot=useRef<HTMLElement>(null);
+  usePerformerOfferFocus(offerRoot,!!auctions.error);
   const [returned,setReturned]=useState(()=>takeWorkContext('desktop'));
   const [chosen,setChosen]=useState(returned?.orderId??'');
   const [preserveReturn,setPreserveReturn]=useState(!!returned);
@@ -523,7 +526,7 @@ function PerformDesk({tow}:{tow:boolean}){
     if(document.activeElement===document.body)target.focus({preventScroll:true});
   },[returned,preserveReturn,verifiedJobs,selected]);
   const offers=auctions.error?[]:auctions.data||[];
-  return <main className="approved-pc approved-pc-performer">
+  return <main ref={offerRoot} className="approved-pc approved-pc-performer">
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
     <Tabs label="Очереди исполнителя" items={[[ 'work','Текущая работа · '+(verifiedJobs?current.length:'—')+'  |  Запланировано · '+(verifiedJobs?planned.length:'—'),null ],
       ['offers','Новые предложения',auctions.data&&!auctions.error?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
@@ -540,10 +543,10 @@ function PerformDesk({tow}:{tow:boolean}){
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
       <a className="approved-pc-small-link" href="#/work/me">Мои параметры →</a></Pane>}
       center={<Pane title={'Новые предложения · '+(auctions.data&&!auctions.error?offers.length:'—')}>
-        {auctions.error&&<LoadingBlock error={auctions.error} retry={auctions.reload}/>}
-        <PerformerQueueFilters items={offers} error={!!auctions.error} loading={!auctions.data&&!auctions.error}>{items=>
-          items.map((a:any)=><article key={a.order_id} className="approved-pc-offer">
-            <Photo v={a}/><div><h3>Заявка №{text(a.number||a.order_id)}</h3>
+        {auctions.error&&<p className="approved-pc-empty"><span role="status">Не удалось загрузить новые предложения.</span> <button type="button" className="approved-pc-retry" data-performer-offer-focus="retry" onClick={auctions.reload}>Обновить</button></p>}
+        <PerformerQueueFilters items={offers} error={!!auctions.error} loading={!auctions.data&&!auctions.error} focusEmptyResult>{items=>
+          items.map((a:any)=><article key={a.order_id} className="approved-pc-offer" data-performer-offer-focus="offer">
+            <Photo v={a}/><div><h3 tabIndex={-1} data-performer-offer-result>Заявка №{text(a.number||a.order_id)}</h3>
               <p>{vehicleLabel(a)} · {text(a.description||a.needName,'Описание в заявке')}</p>
               <p>{performerOfferPlace(a)}</p>
               {a.my_price!=null&&<b>Отклик отправлен. Ожидаем выбора клиента.</b>}
