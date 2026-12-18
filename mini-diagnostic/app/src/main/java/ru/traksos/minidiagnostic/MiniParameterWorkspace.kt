@@ -407,7 +407,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                 Text("Длительность: "+duration+" с")
                 Slider(value=duration.toFloat(),onValueChange={duration=it.roundToInt()},valueRange=1f..60f,steps=58,enabled=!preparingCapture)
                 Button(onClick={
-                    if(preparingCapture)return@Button
+                    if(preparingCapture || recording!=null)return@Button
                     val channels=graphs.filter{it.id in selected}.flatMap{it.channels}
                     val r=MiniParameterRecorder(MiniParameterOrigin.DEMO,system,channels,duration)
                     r.accept(0L,System.currentTimeMillis(),preview.lastOrNull()?.values.orEmpty(),demoQuality)
