@@ -66,4 +66,41 @@ class AutocomJournalStatsTest {
             assertTrue(journal.statistics().rows.isEmpty())
         }finally{dir.deleteRecursively()}
     }
+    @Test fun interruptedOpenedSessionIsDistinctFromActiveAndFinished(){
+        val interrupted=row(1,"10 EVENT SPP_CONNECTED\n20 RX AA BB")
+        val active=row(2,"10 EVENT SPP_CONNECTED",true)
+        val finished=row(3,"10 EVENT SPP_CONNECTED\n20 END USER_DISCONNECTED",true)
+        val s=AutocomJournalStats(listOf(interrupted,active,finished),3,100,0)
+        assertEquals(3,s.connected)
+        assertEquals(1,s.incomplete)
+        assertEquals(1,s.activeSessions)
+        assertTrue(interrupted.incomplete)
+        assertEquals(2L,interrupted.capturedRxBytes)
+        assertFalse(finished.active)
+        assertFalse(finished.incomplete)
+        assertTrue(s.csv().contains("INCOMPLETE,false,2,false,true"))
+        assertTrue(s.csv().contains("ACTIVE,true,0,false,false"))
+    }
+    @Test fun captureLimitIsVisibleWithoutClaimingActualLostBytes(){
+        val exact=List(4096){"FF"}.joinToString(" ")
+        val r=row(1,"1 EVENT SPP_CONNECTED\n2 RX $exact\n3 EVENT RX_CAPTURE_LIMIT\n4 END USER_DISCONNECTED")
+        val s=AutocomJournalStats(listOf(r),1,100,0)
+        assertEquals(4096L,r.capturedRxBytes)
+        assertTrue(r.rxLimitReached)
+        assertEquals(1,s.rxLimited)
+        assertTrue(s.csv().contains("USER_DISCONNECTED,false,4096,true,false"))
+        assertFalse(s.csv().contains("FF FF"))
+    }
+    @Test fun malformedWireRowsCannotContributeSuccessfulConnectionMetrics(){
+        val header="START UTC_EPOCH_MS=1 MODE=link"
+        val open="1 EVENT SPP_CONNECTED"
+        for(bad in listOf("RX Z0","RX 000","RX 00  01","RX 00 ","RX ff",
+            "TX_ATTEMPT G0","EVENT invalid","EVENT RX_CAPTURE_LIMIT",
+            "RX "+List(4097){"00"}.joinToString(" "))){
+            assertNull(bad.take(80),AutocomJournalStats.parse(sequenceOf(header,open,"2 $bad")))
+        }
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"1 RX 00")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"1 END SPP_CONNECTED")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,open,"2 RX 00","3 EVENT RX_CAPTURE_LIMIT","4 RX 00")))
+    }
 }

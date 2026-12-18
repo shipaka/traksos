@@ -76,7 +76,10 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                     }
                 }
                 Text("Обрывы после открытия: ${s.drops} · отменено до открытия: ${s.cancelled}",style=MaterialTheme.typography.bodySmall)
-                if(s.other>0)Text("Незавершённые / прочие: ${s.other}",style=MaterialTheme.typography.bodySmall)
+                if(s.other>0)Text("Прочие попытки без открытия: ${s.other}",style=MaterialTheme.typography.bodySmall)
+                if(s.activeSessions>0)Text("Активных сеансов: ${s.activeSessions}",style=MaterialTheme.typography.bodySmall)
+                if(s.incomplete>0)Text("Журналы без завершения: ${s.incomplete}. Сеанс мог прерваться.",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                if(s.rxLimited>0)Text("Лимит записи RX достигнут в ${s.rxLimited} сеансах. Входящие данные могут быть неполными.",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 if(s.unreadable>0)Text("Не удалось разобрать записей: ${s.unreadable}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 TextButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                     Text(if(expanded)"Скрыть график подключения" else "График подключения")

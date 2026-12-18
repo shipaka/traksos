@@ -46,17 +46,25 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var autoSaved by remember { mutableStateOf(false) }
     var autoMessage by remember { mutableStateOf("") }
     var gapsOpen by remember { mutableStateOf(false) }
+    var offlineSourcesOpen by remember { mutableStateOf(false) }
     val scope=rememberCoroutineScope()
     var fileBusy by remember { mutableStateOf(false) }
     var fileMessage by remember { mutableStateOf("") }
+
+    fun invalidateRecordedReview() {
+        result=null;pendingSummary=null;resultTime=0L
+        saved=false;saveMessage="";privateOpen=false;privateSaved=false
+        autoKeys=emptyList();autoSaved=false;autoMessage=""
+    }
+
     val filePicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val cdpText = format == AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII
         if(uri!=null && !fileBusy &&
             (cdpText || format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS))){
             val chosenRoute=route
             val chosenFormat=format
-            fileBusy=true;fileMessage="";result=null
-            if(cdpText){input="";saved=false;saveMessage=""}
+            // A rejected replacement must not leave the previous file available for review.
+            fileBusy=true;fileMessage="";input="";invalidateRecordedReview()
             scope.launch {
                 try {
                     val parsed=withContext(Dispatchers.IO){
@@ -66,10 +74,10 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     }
                     if(route==chosenRoute && format==chosenFormat){
                         if(parsed==null)fileMessage=if(cdpText)
-                            "TXT отклонён: ожидаются две строки одной пары MR/БС Actros MP3."
+                            "TXT отклонён: ожидаются две строки поддерживаемой пары Actros MP3."
                             else "Файл отклонён: размер, CRC, порядок или неполное окно"
                         else {
-                            input=parsed;result=null;saved=false;saveMessage=""
+                            input=parsed
                             fileMessage=if(cdpText) "TXT загружен для офлайн-разбора; источник не подтверждён."
                                 else "Контейнер разобран; источник не подтверждён"
                         }
@@ -84,9 +92,12 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             Text(kind.title + " · " + AutocomRecordedRouter.captureContextLabel(format,vehicleLabel))
             if(!canSaveToVehicleHistory) Text("Запись не привязывается к выбранной машине и не отправляется в её историю.")
             Text("Ручной импорт. Выбор разъёма и формата не подтверждает совместимость. Не подключайте неподтверждённый кабель.")
+            OutlinedButton(onClick={offlineSourcesOpen=true},enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){
+                Text("Каталог и стадии записи")
+            }
             AutocomRecordedRouter.routes(kind).forEach { option ->
                 OutlinedButton(onClick={
-                    route=option;format=AutocomRecordedFormat.UNKNOWN;input="";source="";result=null;fileMessage=""
+                    route=option;format=AutocomRecordedFormat.UNKNOWN;input="";source="";fileMessage="";invalidateRecordedReview()
                 },enabled=!fileBusy,modifier=Modifier.fillMaxWidth()) { Text((if(route==option) "✓ " else "")+option.title) }
             }
             if(route==AutocomRecordedRoute.TRAILER_FRONT)
@@ -95,26 +106,26 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 Text("CAN и K-line — только готовые записи известного формата. Выбор сервисного порта не определяет распиновку или протокол.")
             Text("Происхождение импортируемой записи")
             MiniCaptureOrigin.entries.forEach { option ->
-                TextButton(enabled=!fileBusy,onClick={origin=option;result=null;saved=false;saveMessage=""}) {
+                TextButton(enabled=!fileBusy,onClick={origin=option;invalidateRecordedReview()}) {
                     Text((if(origin==option)"✓ " else "")+option.title)
                 }
             }
             Text("Выбор адаптера на главном экране не доказывает происхождение записи.")
             Text("Формат готовой записи")
             AutocomRecordedRouter.formats(route).forEach { option ->
-                TextButton(onClick={format=option;input="";source="";result=null;fileMessage=""},enabled=!fileBusy) {
+                TextButton(onClick={format=option;input="";source="";fileMessage="";invalidateRecordedReview()},enabled=!fileBusy) {
                     Text((if(format==option) "✓ " else "")+option.title)
                 }
             }
             if(format==AutocomRecordedFormat.J1939_DM1 || format==AutocomRecordedFormat.J1939_DM2) {
-                OutlinedTextField(source,{if(it.length<=3){source=it;result=null}},
+                OutlinedTextField(source,{if(it.length<=3){source=it;invalidateRecordedReview()}},
                     label={Text("Адрес источника SA, 0–253")},singleLine=true,enabled=!fileBusy)
             }
             if(format==AutocomRecordedFormat.UDS_ISOTP || format==AutocomRecordedFormat.CAN_ENVELOPE_UDS || format==AutocomRecordedFormat.CAN_WINDOW_UDS) {
-                OutlinedTextField(source,{if(it.length<=160){source=it;result=null}},label={Text("CAN ID ответов, через запятую")},singleLine=true,enabled=!fileBusy)
+                OutlinedTextField(source,{if(it.length<=160){source=it;invalidateRecordedReview()}},label={Text("CAN ID ответов, через запятую")},singleLine=true,enabled=!fileBusy)
             }
             if(format==AutocomRecordedFormat.KWP_TRACE) {
-                OutlinedTextField(source,{if(it.length<=16){source=it;result=null}},label={Text("Адрес тестера и ЭБУ: HEX HEX")},singleLine=true,enabled=!fileBusy)
+                OutlinedTextField(source,{if(it.length<=16){source=it;invalidateRecordedReview()}},label={Text("Адрес тестера и ЭБУ: HEX HEX")},singleLine=true,enabled=!fileBusy)
             }
             Text(when(format) {
                 AutocomRecordedFormat.UDS_IDENTITY -> "Готовые UDS PDU: время в мс, заявленный CAN ID ответа (одинаковый в TX/RX), TX или RX, слитный HEX. Один DID из списка F187/F189/F18A/F191–F195. Не VIN и не серийный номер."
@@ -126,7 +137,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 AutocomRecordedFormat.KWP_PASSIVE -> "KLINE1 число_фрагментов потери ошибки незавершённость; затем строки время_мс HEX (до 32 байт). Начало на известной границе кадра, без TX/RX и без инициализации."
                 AutocomRecordedFormat.KWP_TRACE -> "Запись с известной границы кадра: время мс, TX/RX, слитный HEX. Физические адреса задаются вручную; без эха, инициализации и нативного формата Autocom."
                 AutocomRecordedFormat.KWP -> "Полный кадр с контрольной суммой; без интерпретации DTC."
-                AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII -> "Вставьте две строки из одной пары USB-кадров: TX номер_кадра запрос и RX номер_кадра ответ. Только записанное чтение MR/БС Actros MP3. Команды не отправляются."
+                AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII -> "Вставьте запрос и соответствующий ему ответ из одной пары USB-захвата: TX номер_кадра запрос и RX номер_кадра ответ. Принадлежность ответа выбранному блоку отдельно не проверяется. Поддерживаются MR, БС, GS, FR, INS, подвеска, FM, GM и EAPU Actros MP3. Команды не отправляются."
                 AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
                 else -> "Полный собранный ответ в HEX, не исходный экспорт Autocom."
             })
@@ -142,7 +153,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 if(fileBusy)Text("Чтение файла…")
                 if(fileMessage.isNotEmpty())Text(fileMessage)
             }
-            OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;fileMessage="";saved=false;saveMessage="";autoMessage="";autoKeys=emptyList()}},
+            OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;fileMessage="";invalidateRecordedReview()}},
                 label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
             if(format==AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII){
                 Text("Для TXT нажмите «Разобрать». Проверка CAN/K-line-контейнера к этому формату не применяется.")
@@ -156,7 +167,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     if(check.candidates.isNotEmpty()){
                         Text("Возможные форматы — подтвердите по источнику записи:")
                         check.candidates.forEach{candidate->
-                            TextButton(enabled=!fileBusy,onClick={format=candidate;source="";result=null;fileMessage="";saved=false;privateSaved=false}){
+                            TextButton(enabled=!fileBusy,onClick={format=candidate;source="";fileMessage="";invalidateRecordedReview()}){
                                 Text(candidate.title)
                             }
                         }
@@ -165,7 +176,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             Button(onClick={
                 val selectedRoute=route;val selectedFormat=format;val selectedOrigin=origin;val raw=input;val sa=source
-                fileBusy=true;result=null;autoMessage="";autoKeys=emptyList();autoSaved=false
+                fileBusy=true;invalidateRecordedReview()
                 scope.launch{
                     try{
                         val review=withContext(Dispatchers.Default){AutocomRecordedRouter.review(kind,selectedRoute,selectedFormat,raw,sa)}
@@ -260,6 +271,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false},
             diagnosticEvidence=if(current.outcome==AutocomRecordedOutcome.DECODED)MiniImportedDmEvidence.parse(format,input,source) else null)
     }
+    if(offlineSourcesOpen) MiniOfflineDiagnosticSources(kind){offlineSourcesOpen=false}
     if(gapsOpen) MiniGapDialog(kind,route,format,origin,if(autoSaved)emptyList() else result?.researchHints.orEmpty()){gapsOpen=false}
     if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить историю импорта?")},
         text={Text("Локальные сводки импорта будут удалены. Отдельно сохранённые файлы и отчёты кабинета не затрагиваются.")},
