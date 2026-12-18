@@ -62,16 +62,17 @@ object DemoReports {
 // Bounded, versioned line records, URL-escaped fields. Snapshot descriptions persist as read;
 // do not reconstruct old records from the current dictionary or current selected model.
 object DemoReportCodec {
+    const val LIMIT=200
     private fun enc(s:String)=URLEncoder.encode(s,"UTF-8")
     private fun dec(s:String)=URLDecoder.decode(s,"UTF-8")
     private fun fields(xs:List<String>)=xs.joinToString("\t"){enc(it)}
-    fun encode(reports:List<DemoReport>):String = reports.take(50).joinToString("\n"){r ->
+    fun encode(reports:List<DemoReport>):String = reports.take(LIMIT).joinToString("\n"){r ->
         fields(listOf("1",r.id,r.dateMs.toString(),r.targetId,r.maker,r.model,r.examplePart.orEmpty(),r.serial,
             if(r.automatic)"1" else "0",r.canErrors?.toString().orEmpty(),r.supplyMv?.toString().orEmpty(),
             r.minimumMv?.toString().orEmpty(),r.faults.size.toString())+
             r.faults.flatMap { listOf(it.code,it.component,it.description,if(it.active)"1" else "0",if(it.reference)"1" else "0") })
     }
-    fun decode(raw:String):List<DemoReport> = raw.lineSequence().take(100).mapNotNull { line ->
+    fun decode(raw:String):List<DemoReport> = raw.lineSequence().take(LIMIT*2).mapNotNull { line ->
         if(line.length>64_000) null else runCatching {
             val f=line.split('\t').map(::dec)
             require(f.size>=13 && f[0]=="1")
@@ -83,5 +84,5 @@ object DemoReportCodec {
             DemoReport(f[1],f[2].toLong(),f[3],f[4],f[5],f[6].ifEmpty{null},f[7],flag(f[8]),
                 num(f[9]),num(f[10]),num(f[11]),faults)
         }.getOrNull()
-    }.distinctBy { it.id }.take(50).toList()
+    }.distinctBy { it.id }.take(LIMIT).toList()
 }
