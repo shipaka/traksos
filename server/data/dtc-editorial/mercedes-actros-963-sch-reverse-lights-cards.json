@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-wave27-chassis.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "SCH",
+      "variant": "MB_WIS_SCH_BM963_964",
+      "code": "02F2E3",
+      "expectedDescription": "E3e5 левый фонарь заднего хода: КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=96",
+      "titleRu": "E3e5, левый фонарь заднего хода: признак КЗ на плюс",
+      "titleEn": "E3e5, left reverse light: short-to-positive indication",
+      "editorial": {
+        "sourceLocator": "MercedesChassisWisReference.kt / PDF page 96 / 02F2E3",
+        "ru": {
+          "scope": "Actros серии 963 с отдельным блоком шасси A8/SCH. Не для единого SAM или блока кабины SCA. Daimler WIS AD00.19-W-5003-32H (0100, 22.09.2012); версия блока и комплектация проверяются по машине.",
+          "meaning": "A8 сообщает: признак КЗ на плюс в цепи E3e5. По одному коду нельзя решить, отказал ли сам источник света или повреждена его цепь.",
+          "location": "Задний фонарь тягача, левый борт по ходу движения. Не фонарь прицепа.",
+          "checks": "Записать полный код и имя блока, сверить сторону и исполнение заднего фонаря. На безопасно припаркованном тягаче осмотреть фонарь снаружи на повреждения или влагу; не менять его только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with separate chassis module A8/SCH, not single SAM or cab SCA. Daimler WIS AD00.19-W-5003-32H (0100, 2012-09-22). Confirm vehicle build and ECU.",
+          "meaning": "A8 reports short-to-positive indication for the E3e5 circuit. This does not distinguish a failed light source from a circuit fault.",
+          "location": "Rear tractor light, left side in direction of travel, not the trailer light.",
+          "checks": "Record the full code and reporting unit. Match the rear lamp side and configuration; with the vehicle safely parked, inspect the lamp externally for damage or moisture. Do not replace it from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-chassis.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "SCH",
+      "variant": "MB_WIS_SCH_BM963_964",
+      "code": "02F2E4",
+      "expectedDescription": "E3e5 левый фонарь заднего хода: КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=96",
+      "titleRu": "E3e5, левый фонарь заднего хода: признак КЗ на массу",
+      "titleEn": "E3e5, left reverse light: short-to-ground indication",
+      "editorial": {
+        "sourceLocator": "MercedesChassisWisReference.kt / PDF page 96 / 02F2E4",
+        "ru": {
+          "scope": "Actros серии 963 с отдельным блоком шасси A8/SCH. Не для единого SAM или блока кабины SCA. Daimler WIS AD00.19-W-5003-32H (0100, 22.09.2012); версия блока и комплектация проверяются по машине.",
+          "meaning": "A8 сообщает: признак КЗ на массу в цепи E3e5. По одному коду нельзя решить, отказал ли сам источник света или повреждена его цепь.",
+          "location": "Задний фонарь тягача, левый борт по ходу движения. Не фонарь прицепа.",
+          "checks": "Записать полный код и имя блока, сверить сторону и исполнение заднего фонаря. На безопасно припаркованном тягаче осмотреть фонарь снаружи на повреждения или влагу; не менять его только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with separate chassis module A8/SCH, not single SAM or cab SCA. Daimler WIS AD00.19-W-5003-32H (0100, 2012-09-22). Confirm vehicle build and ECU.",
+          "meaning": "A8 reports short-to-ground indication for the E3e5 circuit. This does not distinguish a failed light source from a circuit fault.",
+          "location": "Rear tractor light, left side in direction of travel, not the trailer light.",
+          "checks": "Record the full code and reporting unit. Match the rear lamp side and configuration; with the vehicle safely parked, inspect the lamp externally for damage or moisture. Do not replace it from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-chassis.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "SCH",
+      "variant": "MB_WIS_SCH_BM963_964",
+      "code": "02F2E5",
+      "expectedDescription": "E3e5 левый фонарь заднего хода: обрыв",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=96",
+      "titleRu": "E3e5, левый фонарь заднего хода: признак обрыва",
+      "titleEn": "E3e5, left reverse light: open-circuit indication",
+      "editorial": {
+        "sourceLocator": "MercedesChassisWisReference.kt / PDF page 96 / 02F2E5",
+        "ru": {
+          "scope": "Actros серии 963 с отдельным блоком шасси A8/SCH. Не для единого SAM или блока кабины SCA. Daimler WIS AD00.19-W-5003-32H (0100, 22.09.2012); версия блока и комплектация проверяются по машине.",
+          "meaning": "A8 сообщает: признак обрыва в цепи E3e5. По одному коду нельзя решить, отказал ли сам источник света или повреждена его цепь.",
+          "location": "Задний фонарь тягача, левый борт по ходу движения. Не фонарь прицепа.",
+          "checks": "Записать полный код и имя блока, сверить сторону и исполнение заднего фонаря. На безопасно припаркованном тягаче осмотреть фонарь снаружи на повреждения или влагу; не менять его только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with separate chassis module A8/SCH, not single SAM or cab SCA. Daimler WIS AD00.19-W-5003-32H (0100, 2012-09-22). Confirm vehicle build and ECU.",
+          "meaning": "A8 reports open-circuit indication for the E3e5 circuit. This does not distinguish a failed light source from a circuit fault.",
+          "location": "Rear tractor light, left side in direction of travel, not the trailer light.",
+          "checks": "Record the full code and reporting unit. Match the rear lamp side and configuration; with the vehicle safely parked, inspect the lamp externally for damage or moisture. Do not replace it from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-chassis.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "SCH",
+      "variant": "MB_WIS_SCH_BM963_964",
+      "code": "05F2E3",
+      "expectedDescription": "E4e5 правый фонарь заднего хода: КЗ на плюс",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=96",
+      "titleRu": "E4e5, правый фонарь заднего хода: признак КЗ на плюс",
+      "titleEn": "E4e5, right reverse light: short-to-positive indication",
+      "editorial": {
+        "sourceLocator": "MercedesChassisWisReference.kt / PDF page 96 / 05F2E3",
+        "ru": {
+          "scope": "Actros серии 963 с отдельным блоком шасси A8/SCH. Не для единого SAM или блока кабины SCA. Daimler WIS AD00.19-W-5003-32H (0100, 22.09.2012); версия блока и комплектация проверяются по машине.",
+          "meaning": "A8 сообщает: признак КЗ на плюс в цепи E4e5. По одному коду нельзя решить, отказал ли сам источник света или повреждена его цепь.",
+          "location": "Задний фонарь тягача, правый борт по ходу движения. Не фонарь прицепа.",
+          "checks": "Записать полный код и имя блока, сверить сторону и исполнение заднего фонаря. На безопасно припаркованном тягаче осмотреть фонарь снаружи на повреждения или влагу; не менять его только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with separate chassis module A8/SCH, not single SAM or cab SCA. Daimler WIS AD00.19-W-5003-32H (0100, 2012-09-22). Confirm vehicle build and ECU.",
+          "meaning": "A8 reports short-to-positive indication for the E4e5 circuit. This does not distinguish a failed light source from a circuit fault.",
+          "location": "Rear tractor light, right side in direction of travel, not the trailer light.",
+          "checks": "Record the full code and reporting unit. Match the rear lamp side and configuration; with the vehicle safely parked, inspect the lamp externally for damage or moisture. Do not replace it from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-chassis.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "SCH",
+      "variant": "MB_WIS_SCH_BM963_964",
+      "code": "05F2E4",
+      "expectedDescription": "E4e5 правый фонарь заднего хода: КЗ на массу",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=96",
+      "titleRu": "E4e5, правый фонарь заднего хода: признак КЗ на массу",
+      "titleEn": "E4e5, right reverse light: short-to-ground indication",
+      "editorial": {
+        "sourceLocator": "MercedesChassisWisReference.kt / PDF page 96 / 05F2E4",
+        "ru": {
+          "scope": "Actros серии 963 с отдельным блоком шасси A8/SCH. Не для единого SAM или блока кабины SCA. Daimler WIS AD00.19-W-5003-32H (0100, 22.09.2012); версия блока и комплектация проверяются по машине.",
+          "meaning": "A8 сообщает: признак КЗ на массу в цепи E4e5. По одному коду нельзя решить, отказал ли сам источник света или повреждена его цепь.",
+          "location": "Задний фонарь тягача, правый борт по ходу движения. Не фонарь прицепа.",
+          "checks": "Записать полный код и имя блока, сверить сторону и исполнение заднего фонаря. На безопасно припаркованном тягаче осмотреть фонарь снаружи на повреждения или влагу; не менять его только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with separate chassis module A8/SCH, not single SAM or cab SCA. Daimler WIS AD00.19-W-5003-32H (0100, 2012-09-22). Confirm vehicle build and ECU.",
+          "meaning": "A8 reports short-to-ground indication for the E4e5 circuit. This does not distinguish a failed light source from a circuit fault.",
+          "location": "Rear tractor light, right side in direction of travel, not the trailer light.",
+          "checks": "Record the full code and reporting unit. Match the rear lamp side and configuration; with the vehicle safely parked, inspect the lamp externally for damage or moisture. Do not replace it from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-wave27-chassis.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "SCH",
+      "variant": "MB_WIS_SCH_BM963_964",
+      "code": "05F2E5",
+      "expectedDescription": "E4e5 правый фонарь заднего хода: обрыв",
+      "sourceUrl": "https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=96",
+      "titleRu": "E4e5, правый фонарь заднего хода: признак обрыва",
+      "titleEn": "E4e5, right reverse light: open-circuit indication",
+      "editorial": {
+        "sourceLocator": "MercedesChassisWisReference.kt / PDF page 96 / 05F2E5",
+        "ru": {
+          "scope": "Actros серии 963 с отдельным блоком шасси A8/SCH. Не для единого SAM или блока кабины SCA. Daimler WIS AD00.19-W-5003-32H (0100, 22.09.2012); версия блока и комплектация проверяются по машине.",
+          "meaning": "A8 сообщает: признак обрыва в цепи E4e5. По одному коду нельзя решить, отказал ли сам источник света или повреждена его цепь.",
+          "location": "Задний фонарь тягача, правый борт по ходу движения. Не фонарь прицепа.",
+          "checks": "Записать полный код и имя блока, сверить сторону и исполнение заднего фонаря. На безопасно припаркованном тягаче осмотреть фонарь снаружи на повреждения или влагу; не менять его только по коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros series 963 with separate chassis module A8/SCH, not single SAM or cab SCA. Daimler WIS AD00.19-W-5003-32H (0100, 2012-09-22). Confirm vehicle build and ECU.",
+          "meaning": "A8 reports open-circuit indication for the E4e5 circuit. This does not distinguish a failed light source from a circuit fault.",
+          "location": "Rear tractor light, right side in direction of travel, not the trailer light.",
+          "checks": "Record the full code and reporting unit. Match the rear lamp side and configuration; with the vehicle safely parked, inspect the lamp externally for damage or moisture. Do not replace it from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
