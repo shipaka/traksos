@@ -13,7 +13,7 @@ class MiniParameterHistoryPaginationTest {
         assertEquals(1,miniHistoryLastPage(9))
         assertEquals(1,miniHistoryLastPage(16))
         assertEquals(2,miniHistoryLastPage(17))
-        assertEquals(6,miniHistoryLastPage(50))
+        assertEquals(24,miniHistoryLastPage(MINI_PARAMETER_HISTORY_CAPACITY))
     }
     @Test fun deletionFromLastPageClampsIndex(){
         assertEquals(0,1.coerceAtMost(miniHistoryLastPage(8)))
