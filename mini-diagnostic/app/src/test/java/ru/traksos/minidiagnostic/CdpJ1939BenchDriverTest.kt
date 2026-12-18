@@ -214,7 +214,7 @@ class CdpJ1939BenchDriverTest {
     @Test fun scanExceptionPreservesEarlierRouteAndStops() {
         val p=Fake(replies=listOf("*1\r","*2\r","*#\r","*1\r"))
         var attempts=0
-        val scan=CdpJ1939AutoScan.run(CdpJ1939Route.entries.toSet(),{true}){route->
+        val scan=CdpJ1939AutoScan.run(setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250),{true}){route->
             if(++attempts==1)p.run(true,route) else throw java.io.IOException("link")
         }
         check(!scan.complete)
