@@ -24,6 +24,7 @@ class CdpJ1939BenchDriverTest {
         }
         var onRead: (() -> Unit)? = null
         var reads=0
+        fun injectInput(){rx.add(42.toByte())}
         override fun receive(maxBytes:Int):ByteArray {
             reads++
             val chunk=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
@@ -220,5 +221,11 @@ class CdpJ1939BenchDriverTest {
         check(!scan.complete)
         check(scan.entries.size==1)
         check(attempts==2)
+    }
+    @Test fun unexpectedInputDuringStagePreventsBusWrite(){
+        val p=Fake()
+        val r=CdpJ1939BenchDriver.run(p,{p.time},{p.time+=it},{p.enabled},stage={p.injectInput()})
+        check(r.transportFailure!=null)
+        check(p.sent==listOf("*20A\r","*201\r"))
     }
 }
