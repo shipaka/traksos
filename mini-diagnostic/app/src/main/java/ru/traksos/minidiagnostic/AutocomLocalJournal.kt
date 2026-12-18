@@ -61,8 +61,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         check(existing.sumOf{it.length()}<=MAX_TOTAL_BYTES-MAX_BYTES){"JOURNAL_STORAGE_FULL"}
         val file=File(directory,UUID.randomUUID().toString()+".log")
         check(file.createNewFile()){"JOURNAL_CREATE"}
-        val session=Session(file,monotonic)
-        try { session.start(mode,wallTime) }
+        val session=try { Session(file,monotonic).also{it.start(mode,wallTime)} }
         catch(e:Exception) {
             // A failed START must not consume capacity with an empty orphan file.
             if(file.length()==0L) file.delete()
