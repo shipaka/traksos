@@ -71,6 +71,7 @@ internal object AutocomMetadataDriver {
                     val chunk = try { port.receive(max) }
                         catch (_: Exception) { return report("RX_IO") }
                         ?: return report("EOF")
+                    if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
                     if (chunk.isEmpty() || chunk.size > max) return report("INVALID_READ_SIZE")
                     received += chunk.size
                     val at = now()
