@@ -26,6 +26,31 @@ class CdpActrosMp3RecordedReplyTest {
         )) assertNull(input, CdpActrosMp3RecordedReply.parse(capture(input.substringBefore(" "),input.substringAfter(" "))))
     }
 
+    @Test fun shortPositiveBrakeReplyDecodesButNoReplyDoesNot() {
+        val format = AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII
+        val positive = capture("A4","*2 225")
+        val parsed = CdpActrosMp3RecordedReply.parse(positive)!!
+        assertEquals("БС (A4)", parsed.block)
+        assertTrue(parsed.codes.isEmpty())
+        fun read(pair:String) = CdpActrosMp3RecordedReply.readInput(ByteArrayInputStream(pair.toByteArray()))
+        fun review(pair:String) =
+            AutocomRecordedRouter.review(VehicleKind.TRUCK, AutocomRecordedRoute.TRUCK_PORT, format, pair)
+        assertEquals(positive, read(positive))
+        val decoded = review(positive)
+        assertEquals(AutocomRecordedOutcome.DECODED, decoded.outcome)
+        assertEquals("БС (A4) · в записанном ответе кодов ошибок нет", decoded.details.first())
+
+        for (invalid in listOf(
+            positive.substringBefore("\n"), capture("A4",""), capture("A4","*!"),
+            capture("A4","*2 127"), capture("A4","*2 225 0"),
+            capture("A4","*6 225"), capture("A8","*2 225"), capture("BA","*2 225")
+        )) {
+            assertNull(invalid, CdpActrosMp3RecordedReply.parse(invalid))
+            assertNull(invalid, read(invalid))
+            assertEquals(invalid, AutocomRecordedOutcome.REJECTED, review(invalid).outcome)
+        }
+    }
+
     @Test fun localTextAcceptsExactPairAndRejectsBinaryOrOversizedInput() {
         val pair = capture("A4","*6 225 11 22 17 0").replace("\n","\r\n")
         val bom = byteArrayOf(0xEF.toByte(),0xBB.toByte(),0xBF.toByte())

@@ -73,6 +73,11 @@ public final class CdpActrosMp3RecordedReply {
             count = 34;
         } else if ("A4".equalsIgnoreCase(words[0])) {
             block = "БС (A4)";
+            // A complete, positive BS response can contain no DTC records.
+            // Silence, the adapter's error marker, and truncated replies must still fail.
+            if (words.length == 3 && "*2".equals(words[1]) && "225".equals(words[2])) {
+                return new Result(block, Collections.emptyList());
+            }
             count = 6;
         } else return null;
         if (words.length != count + 1 || !("*" + count).equals(words[1]) || !"225".equals(words[2])) return null;

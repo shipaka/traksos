@@ -51,7 +51,8 @@ object AutocomRecordedRouter {
             val r = CdpActrosMp3RecordedReply.parse(input)
                 ?: return rejected("Нужны две строки из захвата: записанный запрос чтения MR/БС Actros MP3 и его ответ CDP+. Неподтверждённый формат не означает пустую память ошибок.")
             return AutocomRecordedResult(AutocomRecordedOutcome.DECODED, listOf(
-                r.block + " · коды из записи: " + r.codes.joinToString(", "),
+                if (r.codes.isEmpty()) r.block + " · в записанном ответе кодов ошибок нет"
+                else r.block + " · коды из записи: " + r.codes.joinToString(", "),
                 "Запись Actros MP3 не привязана к выбранной машине. Статус ошибок, шина и связь здесь не проверялись."
             ))
         }
