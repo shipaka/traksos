@@ -101,6 +101,8 @@ function WarrantyClaimSession({id}:{id:string}){
   const [action,setAction]=useState<WarrantyAction>('evidence');
   const c=info.data;
   const noteField=useRef<HTMLTextAreaElement>(null),noteFocused=useRef(false);
+  const retryButton=useRef<HTMLButtonElement>(null),claimTitle=useRef<HTMLHeadingElement>(null);
+  const retryHadFocus=useRef(false);
   const dirty=Object.values(drafts).some(v=>!!v?.trim());
   useDraftWarning(dirty);
   useLayoutEffect(()=>{
@@ -114,6 +116,15 @@ function WarrantyClaimSession({id}:{id:string}){
     }
     if(c&&noteFocused.current&&document.activeElement===document.body)noteField.current?.focus({preventScroll:true});
   },[c,info.error,info.retryableError]);
+  useLayoutEffect(()=>{
+    if(info.loading||!retryHadFocus.current)return;
+    retryHadFocus.current=false;
+    if(document.activeElement!==document.body)return;
+    if(info.error){retryButton.current?.focus({preventScroll:true});return;}
+    const field=noteField.current;
+    if(field&&!field.disabled&&field.value.trim())field.focus();
+    else claimTitle.current?.focus();
+  },[c,info.error,info.loading]);
   useEffect(()=>{
     if(!pending||!c||!me?.id)return;
     if(eventMatches(c.events,me.id,pending.action,pending.note,pending.choice)>pending.previous){
@@ -124,7 +135,7 @@ function WarrantyClaimSession({id}:{id:string}){
   const back=mode==='admin'?'admin':mode==='moderator'?'moderation':mode==='performer'?'work/jobs':'orders';
   if(!c)return <main className="stack"><h1>Претензия к качеству</h1><Loading error={info.error}/>
     {info.error&&info.retryableError&&dirty&&<p role="status">Черновик не отправлен. Вернём текст после проверки этой претензии; не закрывайте страницу.</p>}
-    {info.error&&<button className="btn ghost" onClick={()=>void info.reload()}>Повторить загрузку претензии</button>}
+    {info.error&&<button ref={retryButton} className="btn ghost" onClick={e=>{retryHadFocus.current=document.activeElement===e.currentTarget;void info.reload();}}>Повторить загрузку претензии</button>}
     <a className="btn ghost" href={'#/'+back}>В рабочий раздел</a></main>;
   const performer=c.performerId===me?.id;
   const involved=c.clientId===me?.id||performer;
@@ -152,7 +163,7 @@ function WarrantyClaimSession({id}:{id:string}){
     else if(rejected){setReceipt('Запись отклонена. Проверьте поля и повторите отправку.');}
     else{setPending(frozen);await info.reload();}
   };
-  return <main className="stack"><a href="#/notifications">← Уведомления</a><a href={'#/'+back}>В рабочий раздел</a><h1>Претензия №{c.number}</h1>
+  return <main className="stack"><a href="#/notifications">← Уведомления</a><a href={'#/'+back}>В рабочий раздел</a><h1 ref={claimTitle} tabIndex={-1}>Претензия №{c.number}</h1>
     <section className="card stack"><b>{statusText[c.status]??'Уточняется'}</b>
       <p className="note">Подана: {warrantyDate(c.createdAt)}</p><p>{warrantyNext(c.status,staff,performer)}</p>
       <a href={'#/order/'+encodeURIComponent(c.orderId)}>Исходная заявка №{c.orderNumber}</a>
