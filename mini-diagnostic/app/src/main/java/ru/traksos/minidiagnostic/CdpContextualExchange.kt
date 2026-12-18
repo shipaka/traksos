@@ -147,8 +147,9 @@ internal object CdpContextualExchange {
                 }
                 out.add(finding)
                 // NRC 0x78 is intermediate, not a completed exchange.
-                if(finding.meaning!=CdpExchangeMeaning.PENDING){
-                    pending=null;overlap=false
+                // Without a verified session boundary, overlapping requests cannot be resynchronized.
+                if(!overlap && finding.meaning!=CdpExchangeMeaning.PENDING){
+                    pending=null
                 }
             }
         }
