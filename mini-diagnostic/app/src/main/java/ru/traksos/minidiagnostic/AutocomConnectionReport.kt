@@ -43,6 +43,10 @@ internal object AutocomConnectionReport {
         manual:Boolean,type:AutocomDeviceType,cache:AutocomSppCache,
         outcome:MiniBenchOutcome?,retryAttempt:Int,journalCount:Int):String =
         listOf("TrakSOS · Autocom · снимок состояния v1",
+            "1. Телефон: "+phoneStage(health,selected),
+            "2. Autocom: "+adapterStage(health,phase,selected),
+            "3. Блок автомобиля: этим отчётом не проверяется.",
+            "",
             "Bluetooth: "+health.name,
             "Состояние владельца SPP: "+phase.name,
             "Устройство выбрано: "+if(selected)"да" else "нет",
@@ -54,10 +58,5 @@ internal object AutocomConnectionReport {
             "Локальных сеансов: "+journalCount.coerceAtLeast(0),
             "Кеш UUID не подтверждает доступность сервиса.",
             "Связь с ЭБУ: не подтверждена этим отчётом."
-        ).plus(listOf(
-            "",
-            "1. Телефон: "+phoneStage(health,selected),
-            "2. Autocom: "+adapterStage(health,phase,selected),
-            "3. Блок автомобиля: этим отчётом не проверяется."
-        )).joinToString("\n")
+        ).joinToString("\n")
 }

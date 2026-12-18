@@ -179,6 +179,29 @@ def launch():
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity")
 
+AUTOCOM_REPORT_STAGES = (
+    "1. Телефон: Нет доступа к ближайшим устройствам.",
+    "2. Autocom: Открытый канал не подтверждён.",
+    "3. Блок автомобиля: этим отчётом не проверяется.",
+)
+
+def visible_report_summary(root):
+    # The accessibility tree can contain labels clipped by the report viewport.
+    selected=largest_app_scroll_viewport(root)
+    if not selected:
+        return False
+    viewport,(left,top,right,bottom)=selected
+    for label in AUTOCOM_REPORT_STAGES:
+        boxes=[bounds(node) for node in viewport.iter("node")
+               if node.get("package")==PACKAGE and node.get("text")==label and bounds(node)]
+        if len(boxes)!=1:
+            return False
+        x1,y1,x2,y2=boxes[0]
+        if not (left<=x1<x2<=right and top+4<=y1<y2<=bottom-4):
+            return False
+    text=labels(root)
+    return not re.search(r"(?i)(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}",text)
+
 def save(output, name, *expected, forbidden=()):
     root, raw = wait_for(*expected)
     observed = labels(root)
@@ -326,7 +349,17 @@ def main():
             raise RuntimeError("Home connection action must be fully visible without a swipe at 320 dp / 1.4")
         tap(compact_label)
         completed.append(save(output,"12a-narrow-connection-details","Состояние соединения","К подключению","Закрыть"))
-        back()
+        root,_=hierarchy()
+        if narrow_tile_action(root,"Отчёт о соединении")!=("ready",):
+            raise RuntimeError("The Autocom report action must be visible without scrolling")
+        tap("Отчёт о соединении")
+        completed.append(save(output,"12a1-autocom-report","Отчёт о соединении Autocom","Скопировать",
+                              *AUTOCOM_REPORT_STAGES))
+        if not visible_report_summary(ET.parse(output/"12a1-autocom-report.xml").getroot()):
+            raise RuntimeError("The Autocom report summary is clipped or contains an identifier")
+        tap("Скопировать")
+        completed.append(save(output,"12a2-autocom-report-copy","Отчёт скопирован"))
+        tap("Закрыть")
         wait_for(compact_label,"Подключение")
         reveal_narrow_tile("База ошибок")
         completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))

@@ -31,6 +31,17 @@ class AutocomConnectionReportTest {
         assertFalse(report(MiniBluetoothHealth.READY,active,false).contains("SPP открыт"))
         assertTrue(report(MiniBluetoothHealth.READY,MiniSppPhase.FAILED).contains("не открылся или оборвался"))
     }
+    @Test fun theSummaryPrecedesTechnicalDetailsEvenWithoutPermissions(){
+        val text=AutocomConnectionReport.render(MiniBluetoothHealth.PERMISSION_REQUIRED,MiniSppPhase.IDLE,
+            false,false,AutocomDeviceType.UNKNOWN,AutocomSppCache.UNKNOWN,null,0,0)
+        val sections=text.split("\n\n",limit=2)
+        assertEquals(2,sections.size)
+        assertEquals(listOf("TrakSOS · Autocom · снимок состояния v1",
+            "1. Телефон: Нет доступа к ближайшим устройствам.",
+            "2. Autocom: Открытый канал не подтверждён.",
+            "3. Блок автомобиля: этим отчётом не проверяется."),sections.first().lines())
+        assertTrue(sections.last().startsWith("Bluetooth: PERMISSION_REQUIRED"))
+    }
     @Test fun cachedSppDoesNotImplyLiveConnection(){
         val r=AutocomConnectionReport.render(MiniBluetoothHealth.READY,MiniSppPhase.IDLE,true,true,
             AutocomDeviceType.DUAL,AutocomSppCache.PRESENT,null,99,-1)
