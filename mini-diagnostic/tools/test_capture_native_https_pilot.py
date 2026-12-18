@@ -209,18 +209,48 @@ class NativePilotEvidence(unittest.TestCase):
         self.assertIsNone(pilot.visible_editor_target(tree,label.get("text")))
 
     def test_field_does_not_send_back_when_ime_is_closed(self):
-        for on in (False,True):
+        for dump,on in (("mInputShown=false mShowRequested=true",False),
+                        ("mInputShown=true",True),
+                        ("mInputShown=true mIsInputViewShown=false",False)):
             t=self.form("model")
             pilot.visible_editor_node(t,"Модель из ТехБазы").set("text","")
-            dump="mInputShown=true" if on else "mInputShown=false mShowRequested=true"
             with self.subTest(on=on),patch.object(pilot,"locate",return_value=(35,46)), \
                  patch.object(pilot,"guarded_reader_edit",return_value=t) as edit, \
                  patch.object(pilot,"adb",return_value=dump.encode()) as adb, \
-                 patch.object(pilot,"wait_for",return_value=(t,b"")),patch.object(pilot,"back") as back:
+                 patch.object(pilot,"await_reader_after_input") as confirm,patch.object(pilot,"back") as back:
                 pilot.field("Actros MP4","Модель из ТехБазы")
+                confirm.assert_called_once_with("Модель из ТехБазы","Actros MP4",None)
                 self.assertEqual(edit.call_args.args,("Модель из ТехБазы","Actros MP4"))
                 self.assertIn(("shell","input","text","Actros%sMP4"),[c.args for c in adb.call_args_list])
                 self.assertEqual(back.call_count,int(on))
+
+    def test_settling_requires_exact_owned_heading_not_a_foreign_substring(self):
+        heading=root(pilot.PACKAGE,pilot.READER)
+        wrong=root("other.app",pilot.READER+" · предыдущий экран")
+        with patch.object(pilot,"hierarchy",side_effect=[(wrong,b""),(heading,b"")]) as tree, \
+             patch.object(pilot.time,"sleep"),patch.object(pilot,"back") as back:
+            pilot.await_reader_after_input("Точный код","SYNTHETIC",None)
+            self.assertEqual(tree.call_count,2)
+            back.assert_not_called()
+        with patch.object(pilot,"hierarchy",return_value=(wrong,b"")), \
+             patch.object(pilot.time,"monotonic",side_effect=[0,0,20]),patch.object(pilot.time,"sleep"):
+            with self.assertRaises(RuntimeError):
+                pilot.await_reader_after_input("Точный код","SYNTHETIC",None)
+
+    def test_settling_can_use_exact_editor_inside_the_tagged_reader(self):
+        t=self.form("code")
+        t[0].set("text","")
+        port=next(n for n in t.iter("node") if n.get("class")=="android.widget.ScrollView")
+        port.set("resource-id",pilot.READER_PORT_TAG)
+        fields=[n for n in port.iter("node") if n.get("class")=="android.widget.EditText"]
+        edits=[n for n in fields if n.get("focused")=="true"]
+        self.assertEqual(len(edits),1)
+        edits[0].set("resource-id",pilot.READER_TAG_PREFIX+"code")
+        edits[0].set("text","SYNTHETIC")
+        self.assertFalse(pilot.owns_reader(t))
+        self.assertIs(pilot.tagged_reader_editor(t,"Точный код"),edits[0])
+        with patch.object(pilot,"hierarchy",return_value=(t,b"")):
+            pilot.await_reader_after_input("Точный код","SYNTHETIC",None)
 
     def test_field_refuses_foreign_screen_instead_of_typing(self):
         with patch.object(pilot,"locate",return_value=(3,5)), \
@@ -327,7 +357,7 @@ class NativePilotEvidence(unittest.TestCase):
         with (patch.object(pilot,"locate",return_value=(35,46)),
               patch.object(pilot,"guarded_reader_edit",side_effect=[before,empty,after]) as guard,
               patch.object(pilot,"adb",return_value=b"mInputShown=false") as adb,
-              patch.object(pilot,"wait_for",return_value=(after,b""))):
+              patch.object(pilot,"hierarchy",return_value=(after,b""))):
             pilot.field("A99",label)
             self.assertEqual([x.args for x in adb.call_args_list][:4],[
                 ("shell","input","tap","35","46"),("shell","input","keyevent","KEYCODE_MOVE_END"),

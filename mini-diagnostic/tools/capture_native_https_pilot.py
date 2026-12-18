@@ -329,7 +329,10 @@ def owns_reader(tree):
 def ime_is_visible(tree, input_method_dump=""):
     if any("inputmethod" in n.get("package","").lower() and point(n) for n in tree.iter("node")):
         return True
-    return bool(re.search(r"\b(?:mInputShown|mIsInputViewShown)=true\b",input_method_dump))
+    # The service dump can contain stale or conflicting state. Without a
+    # visible keyboard node, do not treat mixed flags as permission to Back.
+    flags=re.findall(r"\b(?:mInputShown|mIsInputViewShown)=(true|false)\b",input_method_dump)
+    return bool(flags) and all(flag=="true" for flag in flags)
 
 READER_FIELDS={"Марка из ТехБазы":"make","Модель из ТехБазы":"model","ЭБУ, например A16":"ecu","Точный код":"code"}
 
@@ -605,6 +608,27 @@ def model_focus_action(tree,make,pos):
         return ("keyevent","KEYCODE_TAB")
     return ("tap",*map(str,pos))
 
+def await_reader_after_input(label,expected,evidence,timeout=18):
+    # The native IME can clip the heading while the exact owned editor
+    # remains visible. A generic substring match is not reader ownership.
+    deadline=time.monotonic()+timeout
+    last=None
+    while time.monotonic()<deadline:
+        try:
+            last,_=hierarchy()
+        except (subprocess.SubprocessError,ET.ParseError):
+            time.sleep(.4)
+            continue
+        editor=tagged_reader_editor(last,label)
+        if owns_reader(last) or (editor is not None and editor.get("text")==expected):
+            record_focus(evidence,label,"reader-after-input",last)
+            return
+        time.sleep(.4)
+    if last is not None:
+        record_focus(evidence,label,"reader-after-input-unconfirmed",last)
+    raise RuntimeError("The exact Mini reader did not settle after diagnostic input")
+
+
 def field(text,label,evidence=None,*,from_make=None):
     pos=locate(label,reader_only=True,top_first=True,editable=True)
     record_focus(evidence,label,"before-tap")
@@ -674,11 +698,11 @@ def field(text,label,evidence=None,*,from_make=None):
         ime_dump=adb("shell","dumpsys","input_method",timeout=8).decode(errors="replace")
     except subprocess.SubprocessError:
         ime_dump=""
-    if ime_is_visible(tree,ime_dump):
+    dismiss=ime_is_visible(tree,ime_dump)
+    record_focus(evidence,label,"ime-back" if dismiss else "ime-no-back",tree)
+    if dismiss:
         back()
-    tree,_=wait_for(READER)
-    if not owns_reader(tree):
-        raise RuntimeError("Mini left the material reader after diagnostic input")
+    await_reader_after_input(label,text,evidence)
 
 
 def account(key,evidence,*,role):
