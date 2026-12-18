@@ -58,41 +58,88 @@ public final class CdpActrosMp3RecordedReply {
         if (!tx[1].matches("[1-9][0-9]{0,8}") || !rx[1].matches("[1-9][0-9]{0,8}") ||
             Integer.parseInt(rx[1]) <= Integer.parseInt(tx[1])) return null;
         final String wire = tx[2].toUpperCase(java.util.Locale.ROOT);
-        if (!wire.matches("\\*609_114_3_87_(A8|A4)_F2_A1(?:_FF){6}")) return null;
-        final String address = wire.split("_")[4];
-        return parseReply(address, rx[2]);
+        final Profile profile = Profile.find(wire);
+        return profile == null ? null : parseReply(profile, rx[2]);
     }
 
-    private static Result parseReply(String address, String input) {
-        final String[] words = (address + " " + input.trim()).split("[ \\t]+");
-        if (words.length < 3) return null;
+    // These profiles belong to the recorded MP3 import only. Matching the entire TX
+    // envelope prevents a reply from another service, target, or family being decoded.
+    private enum Profile {
+        MR("MR (A8)", a1("114", "A8"), 4, 4, 5, 8),
+        BS("БС (A4)", a1("114", "A4"), 4, 0, 1),
+        GS("GS (89)", a1("114", "89"), 4, 0),
+        FR("FR (02)", a1("115", "02"), 5, 0, 2),
+        INS("INS (15)", "*608_84_15_F2_18_02_FF_FF", 3, 0),
+        SUSPENSION("Подвеска (91)", "*608_80_91_F2_04_18_02_FF_FF", 3, 2, 6),
+        FM("FM (3D)", "*608_84_3D_F2_18_02_FF_FF", 3, 2, 3),
+        GM("GM (BA)", "*608_84_BA_F2_18_02_FF_FF", 3, 2, 3, 5),
+        EAPU("EAPU (40)", "*608_80_40_F2_04_18_02_FF_FF", 3, 1);
+
         final String block;
+        final String request;
+        final int width;
+        final int[] observedCounts;
+
+        Profile(String block, String request, int width, int... observedCounts) {
+            this.block = block;
+            this.request = request;
+            this.width = width;
+            this.observedCounts = observedCounts;
+        }
+
+        static String a1(String family, String target) {
+            return "*609_" + family + "_3_87_" + target + "_F2_A1_FF_FF_FF_FF_FF_FF";
+        }
+
+        static Profile find(String request) {
+            for (Profile profile : values()) if (profile.request.equals(request)) return profile;
+            return null;
+        }
+
+        boolean observed(int count) {
+            for (int observed : observedCounts) if (count == observed) return true;
+            return false;
+        }
+    }
+
+    private static Result parseReply(Profile profile, String input) {
+        final String[] words = input.trim().split("[ \\t]+");
+        if (words.length < 2) return null;
+        final boolean countedHex = profile.width == 3;
         final int count;
-        if ("A8".equalsIgnoreCase(words[0])) {
-            block = "MR (A8)";
-            count = 34;
-        } else if ("A4".equalsIgnoreCase(words[0])) {
-            block = "БС (A4)";
-            // A complete, positive BS response can contain no DTC records.
-            // Silence, the adapter's error marker, and truncated replies must still fail.
-            if (words.length == 3 && "*2".equals(words[1]) && "225".equals(words[2])) {
-                return new Result(block, Collections.emptyList());
-            }
-            count = 6;
-        } else return null;
-        if (words.length != count + 1 || !("*" + count).equals(words[1]) || !"225".equals(words[2])) return null;
+        if (countedHex) {
+            // *88 is a reply family, not a byte count. Its next byte explicitly counts DTC records.
+            if (!"*88".equals(words[0])) return null;
+            count = decimal(words[1], 255);
+        } else {
+            // The first token represents the total size, including itself and the positive reply tag.
+            if (!"225".equals(words[1]) || (words.length - 2) % profile.width != 0
+                    || !("*" + words.length).equals(words[0])) return null;
+            count = (words.length - 2) / profile.width;
+        }
+        // Fail closed on layouts outside the observed profile, rather than inventing records.
+        if (!profile.observed(count) || words.length != 2 + count * profile.width) return null;
+
         final List<String> codes = new ArrayList<>();
         final HashSet<String> seen = new HashSet<>();
-        for (int i = 3; i < words.length; i += 4) {
-            final int high = decimal(words[i], 99);
-            final int low = decimal(words[i + 1], 99);
-            // The two remaining bytes are present but their semantics are not established.
-            if (high < 0 || low < 0 || decimal(words[i + 2], 255) < 0 || decimal(words[i + 3], 255) < 0) return null;
-            final String dtc = pad(high) + pad(low);
+        for (int i = 2; i < words.length; i += profile.width) {
+            final int high = decimal(words[i], countedHex ? 255 : 99);
+            final int low = decimal(words[i + 1], countedHex ? 255 : 99);
+            if (high < 0 || low < 0) return null;
+            // Remaining bytes are present, but not translated into status or other metadata.
+            for (int extra = 2; extra < profile.width; extra++) {
+                if (decimal(words[i + extra], 255) < 0) return null;
+            }
+            final String dtc = countedHex ? hexByte(high) + hexByte(low) : pad(high) + pad(low);
             if ("0000".equals(dtc) || !seen.add(dtc)) return null;
             codes.add(dtc);
         }
-        return new Result(block, codes);
+        return new Result(profile.block, codes);
+    }
+
+    private static String hexByte(int n) {
+        final String digits = "0123456789ABCDEF";
+        return "" + digits.charAt(n >> 4) + digits.charAt(n & 15);
     }
 
     private static int decimal(String s, int maximum) {

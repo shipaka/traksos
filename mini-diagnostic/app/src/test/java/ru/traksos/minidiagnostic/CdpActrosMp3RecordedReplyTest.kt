@@ -51,6 +51,52 @@ class CdpActrosMp3RecordedReplyTest {
         }
     }
 
+    private fun exchange(request:String, reply:String) = "TX 10 $request\nRX 20 $reply"
+
+    @Test fun shorterMrListsAndFiveByteFrDoNotShareRecordWidths() {
+        val four = "1 2 0 1 3 4 0 1 5 6 0 1 7 8 0 1"
+        assertEquals(listOf("0102", "0304", "0506", "0708"),
+            CdpActrosMp3RecordedReply.parse(capture("A8","*18 225 $four"))!!.codes)
+        assertEquals(listOf("0102", "0304", "0506", "0708", "0910"),
+            CdpActrosMp3RecordedReply.parse(capture("A8","*22 225 $four 9 10 0 1"))!!.codes)
+        fun fr(reply:String) = capture("02", reply).replace("_114_", "_115_")
+        assertEquals(listOf("0123", "4567"),
+            CdpActrosMp3RecordedReply.parse(fr("*12 225 1 23 0 1 255 45 67 0 1 255"))!!.codes)
+        assertEquals("FR (02)", CdpActrosMp3RecordedReply.parse(fr("*2 225"))!!.block)
+        assertNull(CdpActrosMp3RecordedReply.parse(fr("*10 225 1 23 0 1 45 67 0 1")))
+        assertNull(CdpActrosMp3RecordedReply.parse(fr("*12 225 1 23 0 1 256 45 67 0 1 255")))
+        assertNull(CdpActrosMp3RecordedReply.parse(capture("02", "*2 225")))
+        assertEquals("GS (89)", CdpActrosMp3RecordedReply.parse(capture("89", "*2 225"))!!.block)
+        assertNull(CdpActrosMp3RecordedReply.parse(capture("89", "*6 225 11 22 17 0")))
+    }
+
+    @Test fun countedHexResponsesRetainBlockAndRadix() {
+        fun expect(req:String, reply:String, block:String, codes:List<String>) {
+            val result = CdpActrosMp3RecordedReply.parse(exchange(req, reply))!!
+            assertEquals(block, result.block)
+            assertEquals(codes, result.codes)
+        }
+        expect("*608_84_15_F2_18_02_FF_FF", "*88 0", "INS (15)", emptyList())
+        expect("*608_80_91_F2_04_18_02_FF_FF", "*88 2 170 1 37 187 15 37", "Подвеска (91)", listOf("AA01", "BB0F"))
+        expect("*608_84_3D_F2_18_02_FF_FF", "*88 2 170 1 37 187 15 37", "FM (3D)", listOf("AA01", "BB0F"))
+        expect("*608_84_BA_F2_18_02_FF_FF", "*88 3 170 1 37 187 15 37 173 255 37", "GM (BA)", listOf("AA01", "BB0F", "ADFF"))
+        expect("*608_80_40_F2_04_18_02_FF_FF", "*88 1 11 14 37", "EAPU (40)", listOf("0B0E"))
+    }
+
+    @Test fun malformedOrCrossProfileCountedRepliesAreRejected() {
+        val gm = "*608_84_BA_F2_18_02_FF_FF"
+        val eapu = "*608_80_40_F2_04_18_02_FF_FF"
+        val ins = "*608_84_15_F2_18_02_FF_FF"
+        for ((request, reply) in listOf(
+            gm to "*88 0", gm to "*88 3 170 1 37 187 15 37",
+            gm to "*88 2 170 1 37 187 15 37 0", gm to "*87 2 170 1 37 187 15 37",
+            gm to "*88 2 170 1 37 170 1 37", gm to "*88 2 0 0 37 187 15 37",
+            gm to "*88 2 256 1 37 187 15 37", eapu to "*88 1 11 14 256",
+            ins to "*2 225", ins.replace("_18_", "_14_") to "*88 0",
+            eapu.replace("_04_", "_03_") to "*88 1 11 14 37"
+        )) assertNull(CdpActrosMp3RecordedReply.parse(exchange(request, reply)))
+    }
+
     @Test fun localTextAcceptsExactPairAndRejectsBinaryOrOversizedInput() {
         val pair = capture("A4","*6 225 11 22 17 0").replace("\n","\r\n")
         val bom = byteArrayOf(0xEF.toByte(),0xBB.toByte(),0xBF.toByte())
