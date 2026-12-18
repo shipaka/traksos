@@ -681,18 +681,24 @@ def field(text,label,evidence=None,*,from_make=None):
         raise RuntimeError("Mini left the material reader after diagnostic input")
 
 
-def account(key,evidence):
+def account(key,evidence,*,role):
+    if role not in ("master","driver") or not re.fullmatch(r"[a-f0-9]{64}",key):
+        raise RuntimeError("Fixture account format")
+    # Keep the fixed CI loopback alive at the account boundary, including
+    # after clearing app data before the independent driver scenario.
+    restore_fixture_reverse(evidence,f"before-{role}")
     startup(evidence)
     tap("Войти")
     tap("Ключ подписки")
-    if not re.fullmatch(r"[a-f0-9]{64}",key):
-        raise RuntimeError("Fixture key format")
     # Avoid recording the entered secret in hierarchy/screenshot evidence.
     try:
         adb("shell", "input", "text", key)
     except Exception:
         raise RuntimeError("Could not enter the ephemeral fixture key") from None
     back()
+    # Check again immediately before the single real UI submit. A missing
+    # loopback listener must not look like a rejected subscription key.
+    restore_fixture_reverse(evidence,f"before-{role}-submit")
     tap("Войти по ключу")
     wait_for("Кабинет подключён")
     back()
@@ -1171,8 +1177,7 @@ def main():
         adb("shell","wm","size","1080x2340")
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
-        restore_fixture_reverse(evidence,"before-master")
-        account(keys["master"],evidence)
+        account(keys["master"],evidence,role="master")
         catalog_master(evidence,scene["doorTitle"])
         reader()
         field("Actros MP4","Модель из ТехБазы",evidence)
@@ -1253,7 +1258,7 @@ def main():
         prove_historical_engine_and_suspension(evidence,root/"requests.json")
 
         adb("shell","pm","clear",PACKAGE)
-        account(keys["driver"],evidence)
+        account(keys["driver"],evidence,role="driver")
         catalog_driver(evidence)
         reader()
         tap("Сверены Actros 963 (MP4) и коробка 715",check=True)

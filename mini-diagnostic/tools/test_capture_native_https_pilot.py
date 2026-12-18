@@ -398,6 +398,38 @@ class NativePilotEvidence(unittest.TestCase):
                          view(duplicate=True),view(identified=False)):
             self.assertFalse(pilot.fully_visible_readonly_reference(rejected,label))
 
+    def test_account_checks_fixture_before_start_and_one_submit_for_each_role(self):
+        for role in ("master","driver"):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as temp:
+                seen=[]
+                evidence=Path(temp)
+                with patch.object(pilot,"restore_fixture_reverse",side_effect=lambda p,s:seen.append(("reverse",p,s))), \
+                     patch.object(pilot,"startup",side_effect=lambda p:seen.append(("startup",p))), \
+                     patch.object(pilot,"tap",side_effect=lambda s:seen.append(("tap",s))), \
+                     patch.object(pilot,"adb",side_effect=lambda *a:seen.append(("input",a[:3]))), \
+                     patch.object(pilot,"wait_for",side_effect=lambda s:seen.append(("wait",s))), \
+                     patch.object(pilot,"back",side_effect=lambda:seen.append(("back",))):
+                    pilot.account("a"*64,evidence,role=role)
+                self.assertEqual(seen,[
+                    ("reverse",evidence,f"before-{role}"),("startup",evidence),
+                    ("tap","Войти"),("tap","Ключ подписки"),("input",("shell","input","text")),
+                    ("back",),("reverse",evidence,f"before-{role}-submit"),("tap","Войти по ключу"),
+                    ("wait","Кабинет подключён"),("back",)])
+
+    def test_account_does_not_submit_or_retry_when_fixture_is_unavailable(self):
+        for failing_guard in (0,1):
+            with self.subTest(failing_guard=failing_guard), tempfile.TemporaryDirectory() as temp, \
+                 patch.object(pilot,"restore_fixture_reverse",side_effect=[None]*failing_guard+[RuntimeError("test fixture unavailable")]), \
+                 patch.object(pilot,"startup") as startup, patch.object(pilot,"tap") as tap, \
+                 patch.object(pilot,"adb") as adb, patch.object(pilot,"wait_for") as wait, \
+                 patch.object(pilot,"back"):
+                with self.assertRaisesRegex(RuntimeError,"test fixture unavailable"):
+                    pilot.account("a"*64,Path(temp),role="driver")
+                self.assertEqual(startup.call_count,failing_guard)
+                self.assertEqual(adb.call_count,failing_guard)
+                self.assertNotIn(("Войти по ключу",),[c.args for c in tap.call_args_list])
+                wait.assert_not_called()
+
     def test_exact_reverse_is_preserved_or_recreated_only_when_missing(self):
         exact=b"UsbFfs tcp:18443 tcp:18443\n"
         other=b"UsbFfs tcp:18443 tcp:19443\nother tcp:18443x tcp:18443\n"
