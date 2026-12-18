@@ -28,4 +28,14 @@ class MiniDiagnosticHintsTest {
         assertFalse(MiniGapQueue.valid(k.copy(token="SA 3 DM2 9D0003 CM 0")))
         assertFalse(MiniGapQueue.valid(k.copy(format=AutocomRecordedFormat.UDS)))
     }
+    @Test fun invalidRawBytesNeverBecomeTechBaseTokens(){
+        for(raw in listOf(listOf(-1,48),listOf(256,48),listOf(160,48,256))){
+            val table=LegacyTruckCapture.Table(128,listOf(LegacyTruckDtc(160,LegacyIdKind.SID,0,true,null,raw)))
+            assertTrue(MiniDiagnosticHints.j1587(table).isEmpty())
+        }
+    }
+    @Test fun deduplicationPreservesOrderAndLimit(){
+        val hints=(0..255).map{MiniDiagnosticHints.uds(it.toString(16).padStart(8,'0'))!!}
+        assertEquals(hints.take(128),MiniDiagnosticHints.bounded(hints.flatMap{listOf(it,it)}))
+    }
 }
