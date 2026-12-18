@@ -13,6 +13,21 @@ DUMP = call("shell", "uiautomator", "dump", ui.DUMP, timeout=20)
 CAT = call("shell", "cat", ui.DUMP)
 
 
+class AutocomReportViewportTest(unittest.TestCase):
+    def test_requires_all_three_stages_visible_without_identifiers(self):
+        tree=ET.Element("hierarchy")
+        port=ET.SubElement(tree,"node",{"scrollable":"true","package":ui.PACKAGE,"bounds":"[20,100][600,600]"})
+        stage=[]
+        for i,label in enumerate(ui.AUTOCOM_REPORT_STAGES):
+            stage.append(ET.SubElement(port,"node",{"package":ui.PACKAGE,"text":label,
+                "bounds":f"[25,{120+i*80}][570,{170+i*80}]"}))
+        self.assertTrue(ui.visible_report_summary(tree))
+        stage[2].set("bounds","[25,588][570,600]")
+        self.assertFalse(ui.visible_report_summary(tree))
+        stage[2].set("bounds","[25,280][570,330]")
+        ET.SubElement(port,"node",{"package":ui.PACKAGE,"text":"adapter 01:23:45:67:89:AB"})
+        self.assertFalse(ui.visible_report_summary(tree))
+
 class FreshHierarchyTest(unittest.TestCase):
     def test_removes_previous_xml_before_each_dump(self):
         with patch.object(ui, "adb", side_effect=[b"", b"ok", GOOD]) as adb:

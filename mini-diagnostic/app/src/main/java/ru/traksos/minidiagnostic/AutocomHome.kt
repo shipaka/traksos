@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.UUID
@@ -572,6 +575,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }.getOrDefault(MiniBluetoothHealth.UNKNOWN)
     }
+    fun openConnectionReport(){
+        val d=selected
+        val link=MiniSppSessionOwner.state.value
+        val phase=AutocomConnectionReport.phaseForSelection(link.phase,d!=null&&d==link.device)
+        val deviceType=AutocomConnectionReport.type(if(allowed())runCatching{d?.type}.getOrNull() else null)
+        val cache=AutocomConnectionReport.cache(if(allowed())runCatching{d?.uuids?.map{it.uuid.toString()}}.getOrNull() else null)
+        connectionSnapshot=AutocomConnectionReport.render(currentHealth(),phase,
+            d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journalCount)
+    }
     fun refresh() {
         if (busy || sppOpened || benchState.adapter != MiniAdapterKind.AUTOCOM) return
         bluetoothHealth=currentHealth()
@@ -847,6 +859,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if(connectionDetails)AlertDialog(
         onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            if(adapterKind==MiniAdapterKind.AUTOCOM){
+                OutlinedButton(onClick={connectionDetails=false;openConnectionReport()},
+                    modifier=Modifier.padding(top=6.dp).fillMaxWidth().heightIn(min=48.dp)){Text("Отчёт о соединении")}
+            }
             MiniConnectionBanner(connectionUi.clientView())
             Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Связь с адаптером сохраняется при переключении приложений. При обрыве служба выполняет до трёх повторов Bluetooth без команд ЭБУ. Активная диагностика автоматически не возобновляется. Отключите адаптер вручную, когда закончите.")
             Text("Технические данные сохраняются в журнале и доступны для экспорта в истории.")
@@ -965,16 +981,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
     connectionSnapshot?.let{snapshot->
+        var copyStatus by remember(snapshot){mutableStateOf("")}
         AlertDialog(onDismissRequest={connectionSnapshot=null},
             title={Text("Отчёт о соединении Autocom")},
-            text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text("Снимок на момент открытия, без сырых данных и идентификаторов.")
-                SelectionContainer{Text(snapshot)}
-                OutlinedButton(onClick={
-                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
-                        ?.setPrimaryClip(ClipData.newPlainText("TrakSOS Autocom",snapshot))
-                },modifier=Modifier.fillMaxWidth()){Text("Скопировать отчёт")}
-            }},confirmButton={TextButton(onClick={connectionSnapshot=null}){Text("Закрыть")}})
+            text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()).padding(vertical=6.dp),
+                verticalArrangement=Arrangement.spacedBy(6.dp)){
+                snapshot.substringBefore("\n\n").lineSequence().drop(1).forEach{Text(it)}
+                if(copyStatus.isNotEmpty())Text(copyStatus,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
+                Text("Снимок на момент открытия. Без идентификаторов и сырых данных.",
+                    style=MaterialTheme.typography.bodySmall)
+                SelectionContainer{Text(snapshot.substringAfter("\n\n"))}
+            }},confirmButton={TextButton(onClick={
+                val ok=runCatching{
+                    val clipboard=context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    requireNotNull(clipboard).setPrimaryClip(ClipData.newPlainText("TrakSOS Autocom",snapshot))
+                }.isSuccess
+                copyStatus=if(ok)"Отчёт скопирован" else "Не удалось скопировать отчёт"
+            }){Text("Скопировать")}},dismissButton={TextButton(onClick={connectionSnapshot=null}){Text("Закрыть")}})
     }
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if(usbProbeOpen)AutocomUsbProbeDialog(isolated={MiniSppSessionOwner.state.value.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED)},onClose={usbProbeOpen=false})
@@ -1180,18 +1203,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         MiniSettingsAction("Технический раздел",
-            if(advanced)"Скрыть инструменты" else "Отчёт о соединении и экспериментальные инструменты",
+            if(advanced)"Скрыть инструменты" else "Экспериментальные инструменты для стенда",
             settingsEnabled){advanced=!advanced}
         if (advanced) {
             Text("Стендовые инструменты. Не используйте экспериментальные операции как подтверждение диагностики автомобиля.",
                 style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick={
-                val d=selected
-                val deviceType=AutocomConnectionReport.type(if(allowed())runCatching{d?.type}.getOrNull() else null)
-                val cache=AutocomConnectionReport.cache(if(allowed())runCatching{d?.uuids?.map{it.uuid.toString()}}.getOrNull() else null)
-                connectionSnapshot=AutocomConnectionReport.render(currentHealth(),MiniSppSessionOwner.state.value.phase,
-                    d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journalCount)
-            },enabled=settingsEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отчёт о соединении (без идентификаторов)")}
             OutlinedButton(onClick={identityConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&settingsEnabled&&allowed(),modifier=Modifier.fillMaxWidth()){Text("Определить модель и прошивку CDP+ (эксперимент)")}
             OutlinedButton(onClick={j1939BenchConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&settingsEnabled&&!sppOpened&&allowed()&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("J1939 · эксперимент на изолированном стенде")}
             OutlinedButton(onClick = { metadataConfirm = true },
