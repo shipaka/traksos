@@ -37,3 +37,17 @@ internal object CdpJ1939AutoScan {
         return CdpJ1939ScanReport(entries.toList(),active())
     }
 }
+
+/** One address can occur on different buses. Count route/source observations, not vehicles. */
+internal fun CdpJ1939ScanReport.overview():String {
+    val outcomes=entries.map { CdpFieldDiagnostic.classify(it.report,it.route) }
+    val answered=outcomes.count { it.ecuCount>0 }
+    val partial=outcomes.count { it.stage==CdpFieldStage.DM1_PARTIAL }
+    val rejected=outcomes.count { it.stage==CdpFieldStage.INIT_REJECTED }
+    return listOf(
+        "Маршрутов с ответом DM1 · $answered",
+        "Из них с неполными данными · $partial",
+        "Отказов при открытии · $rejected",
+        "Остальных без данных DM1 · "+(entries.size-answered-rejected)
+    ).joinToString("\n")
+}

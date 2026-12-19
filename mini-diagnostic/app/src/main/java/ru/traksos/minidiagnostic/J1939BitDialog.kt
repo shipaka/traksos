@@ -42,14 +42,15 @@ internal fun J1939BitDialog(onClose:()->Unit) {
         }
     }
     val frame=remember(pgn,data){ J1939BitCatalog.frame(pgn,data) }
-    val found=remember(catalog,query,pgn,data) {
-        if(data.isNotBlank() && frame==null) emptyList()
-        else catalog.search(query,frame?.pgn ?: (if(pgn.isBlank()) null else (pgn.toIntOrNull() ?: -1)))
-    }
+    val selectedPgn=frame?.pgn ?: (if(pgn.isBlank()) null else (pgn.toIntOrNull() ?: -1))
+    val found=remember(catalog,query,selectedPgn) { catalog.search(query,selectedPgn) }
+    val extra=remember(query,selectedPgn) { J1939ExtraFields.search(query,selectedPgn) }
+    val payload=remember(frame) { frame?.bytes?.map { it.toInt() and 255 } }
+    val total=found.size+extra.size
     MiniScrollableDialog("J1939 · состояния по записи",onClose,spacing=8) {
-        Text("Доступно полей · ${catalog.fields.size}. Разбор офлайн без команд адаптеру.")
+        Text("Доступно полей · ${catalog.fields.size+J1939ExtraFields.fields.size}. Разбор офлайн без команд адаптеру.")
         if(catalog===J1939BitCatalog.builtIn) {
-            Text("Встроены четыре поля PGN 65265. Для расширенного поиска откройте ${J1939BitCatalog.FILE}.",style=MaterialTheme.typography.bodySmall)
+            Text("Встроены поля PGN 65265 и дополнительные группы J1939. Для расширенного поиска откройте ${J1939BitCatalog.FILE}.",style=MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick={picker.launch(arrayOf("*/*"))},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                 Text(if(busy)"Проверка таблицы…" else "Открыть таблицу состояний")
             }
@@ -69,8 +70,18 @@ internal fun J1939BitDialog(onClose:()->Unit) {
         if(data.isNotBlank() && frame==null) Text("Проверьте HEX, длину и соответствие PGN идентификатору.",color=MaterialTheme.colorScheme.error)
         else {
             frame?.let { f -> Text("PGN ${f.pgn} · байтов ${f.bytes.size}"+(f.source?.let{" · SA $it"}?:"")) }
-            Text("Найдено полей · ${found.size}. Источник и применимость к машине проверяются отдельно.")
-            for(f in found.take(limit)) {
+            Text("Найдено полей · ${total}. Источник и применимость к машине проверяются отдельно.")
+            for(f in extra.take(limit)) {
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("PGN ${f.pgn} · SPN ${f.spn}",style=MaterialTheme.typography.bodySmall)
+                        Text(f.name,style=MaterialTheme.typography.titleMedium)
+                        payload?.let { Text(f.value(it),color=MaterialTheme.colorScheme.primary) }
+                        Text("С байта ${f.first}",style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            for(f in found.take((limit-extra.size).coerceAtLeast(0))) {
                 OutlinedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
                         Text("${f.group} · PGN ${f.pgn} · SPN ${f.spn}",style=MaterialTheme.typography.bodySmall)
@@ -80,7 +91,7 @@ internal fun J1939BitDialog(onClose:()->Unit) {
                     }
                 }
             }
-            if(limit<found.size) TextButton(onClick={limit+=20}){ Text("Ещё 20") }
+            if(limit<total) TextButton(onClick={limit+=20}){ Text("Ещё 20") }
         }
     }
 }
