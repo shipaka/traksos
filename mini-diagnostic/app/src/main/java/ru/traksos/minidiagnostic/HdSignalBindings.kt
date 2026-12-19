@@ -69,9 +69,14 @@ internal class HdSignalBindings private constructor(
             (pgn == null || it.pgn == pgn) && (spn == null || it.spn == spn || (spn == 4154 && it.spn == 513))
         }
     }
-    private fun classify(protocol: String) = rules.firstOrNull {
-        it.second.containsMatchIn(protocol.lowercase(Locale.ROOT))
-    }?.first
+    // Exact names from Scan.mdb sections 050/051/053/069/111. Do not infer by ID alone.
+    private fun classify(protocol: String) = when (val name = protocol.lowercase(Locale.ROOT)) {
+        "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
+        "9hdren_mid185_1" -> Family.AIR
+        "9hdscaoc9_euro6_1", "9hdscaoc9_euro6_2" -> Family.ENGINE
+        else -> rules.firstOrNull { it.second.containsMatchIn(name) }?.first
+    }
+
 
     // A group can carry fields for unrelated systems.
     private fun applies(family: Family, field: MiniJ1939Signal): Boolean {
@@ -121,6 +126,16 @@ internal class HdSignalBindings private constructor(
                         if (field.spn == 513) {
                             append("\nSPN 4154 · B1 >> 4, только 0–7 · прибавить n × 0,125 % к SPN 513")
                             observed?.let { append("\nУточнённый момент · " + (it.preciseTorque?.let { n -> "$n %" } ?: "недоступно")) }
+                        }
+                    }
+                    val fields = selected.filter { applies(family,it) }
+                    for (calc in HdDerivedFields.all) {
+                        if (fields.none { it.pgn == calc.pgn && it.spn in calc.inputs }) continue
+                        append("\nРасчёт Mini · ${calc.label} · ${calc.formula}")
+                        observed?.let { frame ->
+                            val n = calc.value(frame)
+                            append(" · " + (n?.let { String.format(Locale.ROOT,"%.3f",it) + " " + calc.unit }
+                                ?: "недоступно"))
                         }
                     }
                 }
