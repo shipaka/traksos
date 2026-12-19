@@ -240,6 +240,7 @@ class CdpJ1939BenchDriverTest {
             val p = seriesPort(listOf(rpmReply, last))
             val ref = checkNotNull(series(p).reference)
             check(ref.failure == failure && ref.closeConfirmed)
+            if (failure == "SERIES_SOURCE_UNCONFIRMED") check(ref.rejectedSources == setOf(1))
             check(p.sent.count { it == CdpJ1939ParameterRead.EEC1.command + "\r" } == 2)
         }
     }

@@ -7,7 +7,12 @@ package ru.traksos.minidiagnostic
 internal data class MiniJ1939Signal(val pgn:Int,val spn:Int,val channel:String,
     val offset:Int,val length:Int,val scale:Double,val bias:Double=0.0,val maxRaw:Long=when(length){1->250L;2->64255L;4->0xFAFFFFFFL;else->error("Unsupported field length")},
     val bitShift:Int=0,val bitMask:Long=if(length==4)0xFFFFFFFFL else 65535L,val noxReady:Boolean=false)
-internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:Map<String,Double?>)
+internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:Map<String,Double?>,
+    val torqueFraction: Double? = null) {
+    val preciseTorque: Double? get() = torqueFraction?.let { fraction ->
+        values["engine_torque_percent"]?.plus(fraction)
+    }
+}
 internal object MiniJ1939Parameters {
     val signals=listOf(
         // Additional standard fields: CANboat, DEIF and FMS cross-reference.
@@ -95,7 +100,10 @@ internal object MiniJ1939Parameters {
                 (payload[5].toInt() and 31)==31 && (payload[6].toInt() and 31)==31)
             f.channel to if(raw<=f.maxRaw && ready)raw*f.scale+f.bias else null
         }
-        return MiniJ1939Observation(source,pgn,values)
+        // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.
+        val fraction = if (pgn == 61444) ((payload[0].toInt() and 255) ushr 4)
+            .takeIf { it < 8 }?.times(0.125) else null
+        return MiniJ1939Observation(source,pgn,values,fraction)
     }
 }
 internal data class MiniJ1939ImportedRow(val timeMs:Long,val observation:MiniJ1939Observation)

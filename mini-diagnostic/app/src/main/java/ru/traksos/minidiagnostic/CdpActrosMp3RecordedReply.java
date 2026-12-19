@@ -17,6 +17,11 @@ public final class CdpActrosMp3RecordedReply {
     // Only the two-line offline import, not an Autocom log or transport stream.
     // Read one extra byte beyond the maximum so truncation never looks valid.
     public static String readInput(InputStream input) throws IOException {
+        String text = readAscii(input);
+        return text != null && parse(text) != null ? text : null;
+    }
+
+    static String readAscii(InputStream input) throws IOException {
         final byte[] bytes = new byte[MAX_PAIR_LENGTH + 4];
         int size = 0;
         while (size < bytes.length) {
@@ -33,7 +38,7 @@ public final class CdpActrosMp3RecordedReply {
             if (!isInputCharacter(c)) return null;
         }
         final String text = new String(bytes,offset,size-offset,StandardCharsets.US_ASCII);
-        return parse(text) != null ? text : null;
+        return text;
     }
 
     public static final class Result {

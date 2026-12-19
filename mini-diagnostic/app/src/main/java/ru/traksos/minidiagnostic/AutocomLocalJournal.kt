@@ -114,7 +114,23 @@ internal class AutocomLocalJournal(private val directory:File) {
             require(code.matches(Regex("[A-Z0-9_]{1,64}")))
             append("${(monotonic()-start).coerceAtLeast(0)} EVENT $code")
         }
-        // One optional batch after the wire exchange. Never crowd out raw frames or END.
+        // Keep parsed samples until a normal summary or an early END wins the lock.
+        private val staged = mutableListOf<String>()
+        private var stagedCount = 0
+        @Synchronized fun stageSample(offset: Long, route: CdpJ1939Route,
+            read: CdpJ1939ParameterRead, reply: CdpJ1939ParameterReply) {
+            if (closed || stagedCount >= 5) return
+            val rows = J1939SnapshotLog.rows(route, read, reply)
+            stagedCount++
+            staged.addAll(rows.map { "SAMPLE=$stagedCount OFFSET_MS=$offset $it" })
+        }
+
+        @Synchronized fun completeSeries(summary: String): Boolean {
+            val saved = snapshot(staged + summary)
+            staged.clear()
+            stagedCount = 0
+            return saved
+        }
         @Synchronized fun roomForSample(): Boolean =
             !closed && !writeFailed && MAX_BYTES - size >= 96 * 1024
 
@@ -143,6 +159,10 @@ internal class AutocomLocalJournal(private val directory:File) {
         }
         @Synchronized fun finish(outcome:String,detail:String):Boolean {
             if(closed)return false
+            if (stagedCount != 0) {
+                try { completeSeries("SERIES_END COUNT=$stagedCount STATUS=INTERRUPTED") }
+                catch (_: Exception) { writeFailed = true }
+            }
             closed=true
             val safe=outcome.takeIf{it.matches(Regex("[A-Z0-9_]{1,64}"))}?:"UNKNOWN"
             val clean=detail.take(300).map{if(it.isISOControl()) ' ' else it}.joinToString("")

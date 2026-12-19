@@ -296,7 +296,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     seriesRead = seriesRead, roomForSample = session::roomForSample,
                     onParameter = { read, reply ->
                         val time = SystemClock.elapsedRealtime()
-                        if (seriesRead != null) sampleTimes.add(time)
+                        if (seriesRead != null) {
+                            sampleTimes.add(time)
+                            session.stageSample(time - sampleTimes.first(), route, read, reply)
+                        }
                         preview(J1939SnapshotPreview(route, read, reply, time, sampleTimes.size))
                     }) { command ->
                     report("J1939 · " + route.label + " · " + command)
@@ -339,6 +342,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 if(includeParameters) {
                     if (seriesRead != null) {
                         lines.add("Серия · ${seriesRead.title} · ответов ${ref?.series?.size ?: 0} из 5")
+                        val useful = ref?.series.orEmpty().count { J1939SnapshotLog.useful(it) }
+                        lines.add("Замеров с доступными значениями · $useful")
+                        if (!ref?.rejectedSources.isNullOrEmpty())
+                            lines.add("Источники отклонённого ответа · " + ref?.rejectedSources?.joinToString())
                         lines.add(when (ref?.failure) {
                             "SERIES_SOURCE_UNCONFIRMED" -> "Состав источников изменился или не подтверждён. Серия остановлена."
                             "SERIES_NO_DATA" -> "Нет данных. Серия остановлена."
@@ -359,6 +366,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             is CdpJ1939ParameterReply.Data -> {
                                 for(obs in reply.readings.take(12)) {
                                     lines.add("Источник 0x" + obs.source.toString(16).uppercase())
+                                    obs.preciseTorque?.let {
+                                        lines.add("Уточнённый момент · " + java.text.DecimalFormat("0.###").format(it) + " % (513 + 4154)")
+                                    }
                                     for((id,value) in obs.values) {
                                         val meta=catalog[id]
                                         lines.add((meta?.title?:id) + ": " +
@@ -388,21 +398,24 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 lines.add("Все выбранные J1939-маршруты отклонены адаптером. Не повторяйте тот же поиск. Если штатный Autocom читает этот автомобиль, нужен его фактический протокол и штатный обмен (например, K-Line/KWP для соответствующего исполнения Actros).")
             }
             if (includeParameters && scan.entries.isNotEmpty()) {
-                val rows = scan.entries.flatMap { entry ->
-                    if (seriesRead != null) {
-                        val replies = entry.report.reference?.series.orEmpty()
-                        val history = replies.flatMapIndexed { index, reply ->
-                            val elapsed = sampleTimes.getOrNull(index)?.let { it - sampleTimes.first() }
-                            J1939SnapshotLog.rows(entry.route, seriesRead, reply).map {
-                                "SAMPLE=${index + 1} OFFSET_MS=${elapsed ?: "NA"} $it"
-                            }
-                        }
-                        history + "SERIES_END COUNT=${replies.size} PGN=${seriesRead.pgn} STATUS=${entry.report.reference?.failure ?: entry.report.transportFailure ?: if (replies.size == 5) "COMPLETE" else "INCOMPLETE"}"
-                    } else CdpJ1939ParameterRead.entries.flatMap { read ->
+                val saved = if (seriesRead != null) {
+                    val entry = scan.entries.single()
+                    val ref = entry.report.reference
+                    val replies = ref?.series.orEmpty()
+                    val useful = replies.count { J1939SnapshotLog.useful(it) }
+                    val status = ref?.failure ?: entry.report.transportFailure ?: when {
+                        replies.size != 5 -> "INCOMPLETE"
+                        useful == 0 -> "ALL_UNAVAILABLE"
+                        useful < replies.size -> "PARTIAL"
+                        else -> "COMPLETE"
+                    }
+                    val rejected = ref?.rejectedSources.orEmpty().sorted().joinToString(",").ifEmpty { "-" }
+                    session.completeSeries("SERIES_END COUNT=${replies.size} PGN=${seriesRead.pgn} STATUS=$status VALID=$useful REJECTED_SA=$rejected")
+                } else session.snapshot(scan.entries.flatMap { entry ->
+                    CdpJ1939ParameterRead.entries.flatMap { read ->
                         J1939SnapshotLog.rows(entry.route, read, entry.report.reference?.parameters?.get(read))
                     }
-                }
-                val saved = session.snapshot(rows)
+                })
                 lines.add(if (saved) "Расшифровка снимка записана в журнал Bluetooth. PGN взят из запроса, источник не подтверждает модель ЭБУ."
                     else "Для расшифровки снимка не хватило места в журнале. Проверьте исходные ответы.")
             }
