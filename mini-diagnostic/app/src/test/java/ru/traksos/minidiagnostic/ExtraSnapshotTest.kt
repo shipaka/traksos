@@ -38,6 +38,32 @@ class ExtraSnapshotTest {
         assertTrue(r.additional.any{it.contains("50.0%")})
         assertTrue(r.additional.any{it.contains("XPI")})
         assertTrue(r.additional.any{it.contains("зарядка")})
-        assertEquals("*607",sent.last())
+        assertEquals(listOf("*607","*65B_6E_250","*608V00_FE_CA","*608V00_FF_86","*608V00_FF_87","*608V00_FF_81","*607"),sent)
+        assertTrue(r.parameters.isEmpty())
+    }
+    @Test fun emsGuardAndStop(){
+        for(source in listOf("00","01")){
+            val sent=mutableListOf<String>()
+            val r=CdpJ1939ReferenceSession.run({b,_ ->
+                val cmd=String(b).trim()
+                sent.add(cmd)
+                when(cmd){
+                    "*607"->"1"
+                    "*65B_6E_250"->"2"
+                    "*608V00_FE_CA"->source+" 00 00"
+                    "*608V00_FF_86"->"00 56"
+                    else->error("Unexpected request $cmd")
+                }
+            },activeDm1Only=true,includeParameters=true,extra=ExtraSnapshot.SCANIA)
+            assertTrue(r.closeConfirmed)
+            assertEquals("*607",sent.last())
+            if(source=="00"){
+                assertEquals("EXTRA_INVALID",r.failure)
+                assertEquals(5,sent.size)
+            }else{
+                assertEquals(4,sent.size)
+                assertTrue(r.additional.single().contains("пропущен"))
+            }
+        }
     }
 }

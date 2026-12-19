@@ -312,7 +312,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             val lines = mutableListOf(if(includeStored) "Автоматический поиск J1939 · экспериментальное чтение DM1/DM2" else "Автоматический поиск J1939 · экспериментальное чтение DM1",
                 "Проверено маршрутов: " + scan.entries.size + " / " + pilotRoutes.size)
-            val extended = if(includeParameters && seriesRead==null)
+            val emsOnly = extra==ExtraSnapshot.SCANIA
+            val extended = if(!emsOnly && includeParameters && seriesRead==null)
                 ExtendedReading.cached(appContext.noBackupFilesDir) else null
             for(entry in scan.entries) {
                 val r = entry.report
@@ -353,7 +354,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             "Не запрашивались: нет подтверждённых данных DM1." else "Чтение не подтверждено.")
                     }
                 }
-                if(includeParameters) {
+                if(includeParameters && !emsOnly) {
                     if (seriesRead != null) {
                         lines.add("Серия · ${seriesRead.title} · ответов ${ref?.series?.size ?: 0} из 5")
                         val useful = ref?.series.orEmpty().count { J1939SnapshotLog.useful(it) }
@@ -431,6 +432,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     }
                     val rejected = ref?.rejectedSources.orEmpty().sorted().joinToString(",").ifEmpty { "-" }
                     session.completeSeries("SERIES_END COUNT=${replies.size} PGN=${seriesRead.pgn} STATUS=$status VALID=$useful REJECTED_SA=$rejected")
+                } else if(emsOnly) {
+                    session.snapshot(scan.entries.flatMap { entry ->
+                        val ref=entry.report.reference
+                        val sent=ref?.steps.orEmpty().count { ExtraSnapshot.SCANIA.permits(it.command) }
+                        listOf("EXTRA Scania EMS S8 · "+entry.route.label+" · попыток "+sent+" из 3")+
+                            ref?.additional.orEmpty().map{"EXTRA "+it}
+                    })
                 } else session.snapshot(scan.entries.flatMap { entry ->
                     CdpJ1939ParameterRead.entries.flatMap { read ->
                         J1939SnapshotLog.rows(entry.route, read, entry.report.reference?.parameters?.get(read))
@@ -1032,7 +1040,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Показывать параметры по мере получения (эксперимент)")
                 }
                 if (includeParameterPilot) {
-                    Text("После основных параметров выберите одну дополнительную группу J1939. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
+                    Text("Scania EMS S8 опрашивается отдельно. Остальные группы дополняют основной снимок. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
                     if(extraMode==null) Text("Дополнительная группа не выбрана")
                     for (profile in ExtraSnapshot.values()){
                         Row(verticalAlignment=Alignment.CenterVertically){
@@ -1040,12 +1048,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             Text(profile.title)
                         }
                     }
-                    if(extraMode==ExtraSnapshot.SCANIA) Text("Только при подтверждённом интерфейсе Scania EMS S8. После DM1 с адресом 00 запрашиваются FF86, FF87 и FF81. Поддержка конкретным тягачом и адаптером не проверена.")
+                    if(extraMode==ExtraSnapshot.SCANIA) Text("Только при подтверждённом интерфейсе Scania EMS S8. При наличии SA 00 в DM1 запрашиваются только FF86, FF87 и FF81 без общего опроса параметров. Поддержка конкретным тягачом и адаптером не проверена.")
                     if(extraMode==ExtraSnapshot.STANDARD) Text("АКБ и ЭБУ в В, моточасы, температура воздуха и давление. Только J1939. Для MP3 с K-Line выберите отдельный снимок Actros.")
-                    Text("Разовый снимок всех групп или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
+                    Text("Разовый снимок выбранного профиля или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         RadioButton(selected=seriesChoice==null,onClick={seriesChoice=null})
-                        Text("Основные группы один раз")
+                        Text(if(extraMode==ExtraSnapshot.SCANIA) "Только EMS S8 · один снимок" else "Основные группы один раз")
                     }
                     for (group in CdpJ1939ParameterRead.entries) {
                         Row(verticalAlignment=Alignment.CenterVertically) {

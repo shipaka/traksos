@@ -149,7 +149,8 @@ internal object CdpJ1939ReferenceSession {
                 if(includeParameters && failure==null && dm1!=null) {
                     val sources=dm1.ecus.map{it.source}.toSet()
                     var baseline: Set<Int>? = null
-                    val reads: List<CdpJ1939ParameterRead> = if (seriesRead == null) CdpJ1939ParameterRead.entries.toList()
+                    val reads: List<CdpJ1939ParameterRead> = if(extra==ExtraSnapshot.SCANIA) emptyList()
+                        else if (seriesRead == null) CdpJ1939ParameterRead.entries.toList()
                         else List(5) { seriesRead }
                     for(read in reads) {
                         if(failure!=null) break
