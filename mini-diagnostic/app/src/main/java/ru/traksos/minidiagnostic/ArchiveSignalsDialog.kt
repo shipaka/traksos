@@ -28,9 +28,19 @@ internal fun ArchiveSignalsDialog(log:File?,close:()->Unit){
         reading=true
         try{
             table=withContext(Dispatchers.IO){
-                val bytes=ByteArray(134814)
+                val bytes:ByteArray
                 val stream=if(uri==null)cache.inputStream() else requireNotNull(context.contentResolver.openInputStream(uri))
-                java.io.DataInputStream(stream).use{it.readFully(bytes);require(it.read()==-1)}
+                bytes=stream.use { input ->
+                    val buffer=ByteArray(136629)
+                    var n=0
+                    while(n<buffer.size){
+                        val count=input.read(buffer,n,buffer.size-n)
+                        if(count<0)break
+                        require(count>0)
+                        n+=count
+                    }
+                    buffer.copyOf(n)
+                }
                 val parsed=ArchiveSignals.load(bytes)
                 if(uri!=null){
                     val tmp=File.createTempFile("signals",".tmp",context.noBackupFilesDir)
@@ -40,7 +50,7 @@ internal fun ArchiveSignalsDialog(log:File?,close:()->Unit){
             }
             status=""
         }catch(e:CancellationException){throw e}
-        catch(e:Exception){status="Нужен исходный Mini-1384.csv без пересохранения."}
+        catch(e:Exception){status="Нужен исходный Mini-1384-v2.csv или Mini-1384.csv без пересохранения."}
         finally{reading=false}
     }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
@@ -68,7 +78,7 @@ internal fun ArchiveSignalsDialog(log:File?,close:()->Unit){
         Column{
             val t=table
             if(status.isNotEmpty())Text(status)
-            if(t==null)Text("Импортируйте Mini-1384.csv. Таблица останется на телефоне до удаления.")
+            if(t==null)Text("Импортируйте Mini-1384-v2.csv или Mini-1384.csv. Таблица останется на телефоне до удаления.")
             Row{
                 TextButton(enabled=!reading,onClick={picker.launch(arrayOf("*/*"))}){Text(if(reading)"Загрузка…" else "Импорт CSV")}
                 if(t!=null)TextButton(enabled=!reading,onClick={

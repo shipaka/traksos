@@ -22,9 +22,9 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
             "Hour" to "ч","Volt" to "В","Ampere" to "А","KiloMetrePerHour" to "км/ч","Litre" to "л","None" to "",
             "PartsPerMillion" to "ppm","MegaPascal" to "МПа","Ohm" to "Ом","KiloMetre" to "км","Second" to "с")
         fun load(bytes:ByteArray):ArchiveSignals{
-            require(bytes.size==134814)
+            require(bytes.size==134814 || bytes.size==136628)
             val digest=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){(it.toInt() and 255).toString(16).padStart(2,'0')}
-            require(digest=="0b25ad5144c76010197cb94d9fb312e1739645f0eba2e99fa21889aed8c92762")
+            require(digest=="4d7d22797bde5e2e731bebfcc5de877cc44e75b9a561bf524dc0c047528f812d" || digest=="0b25ad5144c76010197cb94d9fb312e1739645f0eba2e99fa21889aed8c92762")
             val fields=String(bytes,Charsets.UTF_8).lineSequence().drop(1).filter{it.isNotBlank()}.map{line->
                 val p=line.split(';',limit=10)
                 val title=p[9].substringBeforeLast(';').substringBeforeLast(';').trim('"').ifBlank{"Название неизвестно"}
@@ -39,6 +39,20 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
             val parts=s.split(' ')
             if(parts.size>4096 || parts.any{it.length!=2 || it.toIntOrNull(16) !in 0..255})return null
             return ByteArray(parts.size){parts[it].toInt(16).toByte()}
+        }
+        fun segments(raw:String):Map<Int,ByteArray>{
+                val parts=raw.split('&')
+                if(parts.size>64)return emptyMap()
+                val replies=linkedMapOf<Int,ByteArray>()
+                for(part in parts){
+                    if(part.trim()=="#")continue
+                    val v=bytes(part.trim().removeSuffix("#").trim().replace(Regex(" +")," "))?:return emptyMap()
+                    if(v.size!=9)return emptyMap()
+                    val sa=v[0].toInt() and 255
+                    if(sa>253 || sa in replies)return emptyMap()
+                    replies[sa]=v.copyOfRange(1,9)
+                }
+                return replies
         }
         fun replay(log:String,accept:(Int,Int,ByteArray)->Unit){
             if(!log.lineSequence().firstOrNull().orEmpty().endsWith(" MODE=j1939pilot"))return
@@ -56,17 +70,7 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
                     return
                 }
                 if(sources.isEmpty() || key==0xFECB)return
-                val parts=raw.split('&')
-                if(parts.size>64)return
-                val replies=linkedMapOf<Int,ByteArray>()
-                for(part in parts){
-                    if(part.trim()=="#")continue
-                    val v=bytes(part.trim().removeSuffix("#").trim().replace(Regex(" +")," "))?:return
-                    if(v.size!=9)return
-                    val sa=v[0].toInt() and 255
-                    if(sa>253 || sa in replies)return
-                    replies[sa]=v.copyOfRange(1,9)
-                }
+                val replies=segments(raw)
                 for((sa,data) in replies)if(sa in sources)accept(key,sa,data)
             }
             for(line in log.lineSequence()){

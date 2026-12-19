@@ -312,6 +312,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             val lines = mutableListOf(if(includeStored) "Автоматический поиск J1939 · экспериментальное чтение DM1/DM2" else "Автоматический поиск J1939 · экспериментальное чтение DM1",
                 "Проверено маршрутов: " + scan.entries.size + " / " + pilotRoutes.size)
+            val extended = if(includeParameters && seriesRead==null)
+                ExtendedReading.cached(appContext.noBackupFilesDir) else null
             for(entry in scan.entries) {
                 val r = entry.report
                 val ref = r.reference
@@ -372,10 +374,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     } else {
                     lines.add("Параметры · разовый экспериментальный снимок, не поток и не идентификация ЭБУ")
                     val catalog=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.associateBy{it.id}
+                    if(extended==null) lines.add("Дополнительные поля доступны после импорта Mini-1384-v2.csv в Истории")
                     for(read in CdpJ1939ParameterRead.entries) {
                         lines.add(read.title + " · PGN " + read.pgn)
                         when(val reply=ref?.parameters?.get(read)) {
                             is CdpJ1939ParameterReply.Data -> {
+                                val raw = ref?.steps?.singleOrNull { it.command == read.command }?.logicalReply
+                                val segments = if(extended!=null && raw!=null) ArchiveSignals.segments(raw) else emptyMap()
                                 for(obs in reply.readings.take(12)) {
                                     lines.add("Источник 0x" + obs.source.toString(16).uppercase())
                                     obs.preciseTorque?.let {
@@ -386,6 +391,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                                         lines.add((meta?.title?:id) + ": " +
                                             (if(value==null) "недоступно" else java.text.DecimalFormat("0.###").format(value) + " " + (meta?.unit?:"")) +
                                             " (кандидат)")
+                                    }
+                                    segments[obs.source]?.let { data ->
+                                        lines.addAll(ExtendedReading.rows(extended?.groups?.get(read.pgn).orEmpty(),read.pgn,data))
                                     }
                                 }
                                 if(reply.readings.size>12) lines.add("Остальные источники в сыром журнале.")
