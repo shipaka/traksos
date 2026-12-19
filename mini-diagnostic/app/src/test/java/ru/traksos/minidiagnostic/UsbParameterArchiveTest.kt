@@ -35,6 +35,13 @@ class UsbParameterArchiveTest {
         assertEquals(0,r.answers)
         assertEquals(3,r.rejected)
     }
+    @Test fun overlappingAddressesHaveNoReliableAttribution() {
+        val other=tx.replace("_A8_","_A4_")
+        val r=read(5 to tx,5 to other,-5 to rx,5 to tx,-5 to rx,-5 to rx,5 to other,-5 to rx)
+        assertEquals(3,r.rejected)
+        assertEquals(1,r.answers)
+        assertTrue("ЭБУ A4" in r.rows.single())
+    }
     @Test fun blankAndChanges() {
         val q="*608_80_91_F2_03_22_1D_01\r"
         val r=read(5 to q,-5 to "*98 29 1 34 200 97 0 0 140\r",

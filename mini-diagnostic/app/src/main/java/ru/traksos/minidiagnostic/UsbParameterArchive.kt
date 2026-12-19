@@ -35,6 +35,8 @@ internal object UsbParameterArchive {
         val tx=Line()
         val rx=Line()
         var pending:Request?=null
+        // Replies contain no ECU address. Quarantine the whole overlapping burst.
+        var outstanding=0
     }
     private val syntax=Regex("""\*608_(80|82|83|87)_([0-9A-F]{2})_F2_([0-9A-F]{2}(?:_[0-9A-F]{2}){1,7})""")
     private fun request(line:String, frame:Int, time:Long):Request? {
@@ -137,12 +139,22 @@ internal object UsbParameterArchive {
                 if (ep==129 && (i-offset)%64<2) continue
                 val line=if (ep==2) device.tx else device.rx
                 line.feed(packet[i].toInt() and 255,frame) { text,start ->
-                    val old=device.pending
-                    device.pending=null
                     if (ep==2) {
-                        device.pending=request(text,start,time)
-                        if (device.pending!=null) rejected++
-                    } else if (old!=null && start>old.frame) response(old,text,usb,time)
+                        val next=request(text,start,time)
+                        if (next!=null) rejected++
+                        if (device.outstanding>0) {
+                            device.outstanding++
+                            device.pending=null
+                        } else if (next!=null) {
+                            device.outstanding=1
+                            device.pending=next
+                        }
+                    } else if (device.outstanding>0) {
+                        val old=device.pending
+                        device.pending=null
+                        device.outstanding--
+                        if (old!=null && start>old.frame) response(old,text,usb,time)
+                    }
                 }
             }
         }
