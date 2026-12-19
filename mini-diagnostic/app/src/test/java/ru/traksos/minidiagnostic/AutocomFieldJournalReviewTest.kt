@@ -129,4 +129,64 @@ START UTC_EPOCH_MS=0 MODE=identity
         assertTrue(r.limited)
         assertTrue(r.sessions.isEmpty())
     }
+    private fun sessionCopy(number:Int):String = "--- SESSION "+observed.substringAfter("--- SESSION ")
+        .replace("00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-"+number.toString().padStart(12,'0'))
+
+    @Test fun duplicateSessionNeverIncreasesSuccessfulCount(){
+        val r=review(observed+sessionCopy(1)+sessionCopy(2)+sessionCopy(1))
+        assertFalse(r.limited)
+        assertEquals(1,r.sessions.size)
+        assertEquals(0,r.skipped)
+        assertEquals(listOf(1,2,4),r.failures.map{it.ordinal})
+        assertTrue(r.failures.all{it.reason==AutocomFieldJournalReview.Rejection.DUPLICATE_SESSION})
+        assertEquals(3,r.rejected)
+    }
+    @Test fun duplicateWithDifferentModeOrIncompleteDataIsAlsoAmbiguous(){
+        val r=review(observed.replace("MODE=identity","MODE=link")+sessionCopy(1).substringBefore("746 END")+sessionCopy(2))
+        assertEquals(1,r.sessions.size)
+        assertEquals(0,r.skipped)
+        assertEquals(listOf(1,2),r.failures.map{it.ordinal})
+        assertTrue(r.failures.all{it.reason==AutocomFieldJournalReview.Rejection.DUPLICATE_SESSION})
+    }
+    @Test fun truncatedTerminalRowIsNotSuccessEvenWhenItLooksComplete(){
+        for(tail in listOf("", " Model and firmware obtained; adapter only.", " Model")){
+            val r=review(observed.substringBefore("746 END")+"746 END SPP_CONNECTED"+tail)
+            assertFalse(r.limited)
+            assertTrue(r.sessions.isEmpty())
+            assertEquals(AutocomFieldJournalReview.Rejection.INCOMPLETE,r.failures.single().reason)
+        }
+        assertEquals(1,review(observed.replace("\n","\r\n")).sessions.size)
+    }
+    @Test fun corruptedUtf8OrEmbeddedControlCannotValidateSession(){
+        val prefix=observed.substringBefore("746 END")+"746 END SPP_CONNECTED "
+        val bytes=prefix.toByteArray()+byteArrayOf(0xc3.toByte(),0x28,10)+sessionCopy(2).toByteArray()
+        val r=AutocomFieldJournalReview.review(bytes.inputStream())
+        assertEquals(1,r.sessions.size)
+        assertEquals(AutocomFieldJournalReview.Rejection.MALFORMED_TEXT,r.failures.single().reason)
+        val control=review(observed.replace("Model and firmware","Model\u0000 and firmware"))
+        assertTrue(control.sessions.isEmpty())
+        assertEquals(AutocomFieldJournalReview.Rejection.MALFORMED_TEXT,control.failures.single().reason)
+    }
+    @Test fun overflowClockAndInvalidUuidCannotBecomeEvidence(){
+        val r=review(observed.replace("UTC_EPOCH_MS=0","UTC_EPOCH_MS=9223372036854775808"))
+        assertEquals(AutocomFieldJournalReview.Rejection.INVALID_START,r.failures.single().reason)
+        assertTrue(r.sessions.isEmpty())
+        val malformed=review(observed.replace("00000000-0000-0000-0000-000000000001","-".repeat(36)))
+        assertTrue(malformed.limited)
+        assertTrue(malformed.sessions.isEmpty())
+    }
+    @Test fun oversizedSessionIsRejectedWithoutLosingAdjacentCapture(){
+        val huge="0 EVENT "+"A".repeat(1024)+"\n"
+        val r=review(observed.substringBefore("418 EVENT").replace("MODE=identity","MODE=link")+
+            huge.repeat(260)+sessionCopy(2))
+        assertFalse(r.limited)
+        assertEquals(1,r.sessions.size)
+        assertEquals(0,r.skipped)
+        assertEquals(AutocomFieldJournalReview.Rejection.SESSION_LIMIT,r.failures.single().reason)
+    }
+    @Test fun malformedBoundaryDiscardsImportInsteadOfJoiningSessions(){
+        val r=review(observed+sessionCopy(2).replace(".log ---",".log --"))
+        assertTrue(r.limited)
+        assertTrue(r.sessions.isEmpty())
+    }
 }
