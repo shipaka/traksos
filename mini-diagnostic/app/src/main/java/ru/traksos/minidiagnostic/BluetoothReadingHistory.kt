@@ -16,6 +16,9 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
     OutlinedButton(onClick={open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
         Text("Сеансы Bluetooth · параметры и пропуски")
     }
+    var expanded by remember { mutableStateOf(false) }
+    OutlinedButton(onClick={expanded=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){Text("J1939 · справочник 1 384 полей")}
+    if(expanded) ArchiveSignalsDialog(null){expanded=false}
     if(!open)return
     var sessions by remember(revision){mutableStateOf<List<Pair<File,String>>?>(null)}
     var file by remember(revision){mutableStateOf<File?>(null)}
@@ -44,6 +47,8 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
         }catch(e:CancellationException){throw e}
         catch(e:Exception){error=true}
     }
+    var detail by remember(file){mutableStateOf(false)}
+    if(detail && file!=null){ArchiveSignalsDialog(file){detail=false};return}
     var options by remember(file){mutableStateOf(emptyList<Pair<String,String>>())}
     var picked by remember(file){mutableStateOf<Pair<String,String>?>(null)}
     if(options.isNotEmpty()){
@@ -97,6 +102,7 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                 Text(sessions?.firstOrNull{it.first==file}?.second.orEmpty())
                 val data=rows
                 if(data==null)Text("Обработка…") else {
+                    if(data.first().startsWith("J1939")) TextButton(onClick={detail=true}){Text("Пересчитать по расширенной таблице")}
                     val filtered=remember(data,query){data.drop(1).filter{it.contains(query.trim(),ignoreCase=true)}}
                     OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("Параметр, PGN или SA")})
                     key(query){
