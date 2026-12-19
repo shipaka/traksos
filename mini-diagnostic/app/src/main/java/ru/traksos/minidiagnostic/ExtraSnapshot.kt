@@ -3,7 +3,15 @@ package ru.traksos.minidiagnostic
 // Fixed opt-in J1939 PGNs. Contextual replies do not contain a full CAN identifier.
 internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
     SCANIA("Scania EMS S8 · эксперимент",listOf(0xFF86,0xFF87,0xFF81)),
-    STANDARD("Mercedes · стандарт J1939",listOf(65271,65253,65269));
+    STANDARD("Mercedes · стандарт J1939",listOf(65271,65253,65269)),
+    FUEL("Топливо · расход и счётчики",listOf(65266,65257,65276)),
+    INJECTION("Топливо · давление и фильтры",listOf(65243,65130)),
+    INTAKE("Двигатель · нагрузка и наддув",listOf(61443,65270,64976)),
+    GEAR("КПП · скорости валов и масло",listOf(61442,61445,65272)),
+    BRAKE("Тормоза · воздух и педаль",listOf(65198,61441)),
+    DRIVE("Движение · пробег и концевики",listOf(65248,65265)),
+    SCR("Выхлоп · AdBlue, DPF и SCR",listOf(65110,64891,64946,64830)),
+    NOX("Выхлоп · датчики NOx",listOf(61454,61455));
 
     fun request(pgn:Int):String {
         require(pgn in keys)
@@ -17,14 +25,16 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
         if(parts.size>64) return null
         val rows=mutableListOf<String>()
         val seen=mutableSetOf<Int>()
+        val ignored=mutableListOf<String>()
+        var missing=0
         for(segment in parts){
             val part=segment.trim()
-            if(part=="#")continue
+            if(part=="#"){missing++;continue}
             val f=part.removeSuffix("#").trimEnd().split(Regex(" +"))
             if(f.size!=9 || f.any{!it.matches(Regex("[A-Fa-f0-9]{2}"))})return null
             val source=f.first().toInt(16)
             if(source>253 || !seen.add(source))return null
-            if(source !in sources || (this==SCANIA && source!=0)) continue
+            if(source !in sources || (this==SCANIA && source!=0)){ignored.add(f.first());continue}
             val hex=f.drop(1).joinToString(" ").uppercase()
             val label="PGN "+pgn.toString(16).uppercase()+" · SA "+f.first()+" · "
             if(this==SCANIA){
@@ -41,6 +51,50 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                         "engine_total_hours"->"Наработка" to "ч"
                         "ambient_air_temp"->"Наружный воздух" to "°C"
                         "barometric"->"Атмосферное давление" to "кПа"
+                        "fuel_level_1"->"Уровни топлива · Бак 1" to "%"
+                        "fuel_level_2"->"Уровни топлива · Бак 2" to "%"
+                        "fuel_economy_instant"->"Топливная экономичность · Мгновенная" to "км/л"
+                        "engine_total_revolutions"->"Суммарное число оборотов двигателя · Счётчик" to "об"
+                        "engine_trip_fuel"->"Счётчики топлива · За поездку" to "л"
+                        "engine_total_fuel"->"Счётчики топлива · Суммарный" to "л"
+                        "vehicle_trip_distance"->"Пробег автомобиля · За поездку" to "км"
+                        "vehicle_total_distance"->"Пробег автомобиля · Суммарный" to "км"
+                        "gearbox_oil_pressure"->"Давление масла КПП · Давление" to "бар"
+                        "gearbox_oil_level"->"Уровень масла КПП · Уровень" to "%"
+                        "gearbox_filter_delta"->"Перепад на фильтре КПП · Перепад" to "бар"
+                        "pedal"->"Положение педали · Педаль акселератора" to "%"
+                        "engine_load"->"Нагрузка двигателя · Нагрузка" to "%"
+                        "rail_actual"->"Высокий контур · давление в рампе · Фактическое" to "бар"
+                        "fuel_filter_delta"->"Перепад на топливном фильтре · Перепад" to "бар"
+                        "fuel_pump_intake_abs"->"Вход насоса · абсолютное давление · Абсолютное" to "бар"
+                        "fuel_filter_suction_delta"->"Перепад на топливном фильтре · Перепад на стороне всасывания" to "бар"
+                        "boost_gauge"->"Наддув · избыточное давление · Фактическое" to "кПа"
+                        "manifold_temp"->"Температура во впускном коллекторе · В коллекторе" to "°C"
+                        "air_filter_delta"->"Перепад на воздушном фильтре · Перепад" to "кПа"
+                        "fuel_rate"->"Расход топлива · Текущий расход" to "л/ч"
+                        "manifold_abs"->"Впускной коллектор · абсолютное давление (SPN 3563) · Абсолютное" to "кПа"
+                        "brake_switch"->"Концевики педалей · Тормоз" to "0/1"
+                        "clutch_switch"->"Концевики педалей · Сцепление" to "0/1"
+                        "cruise_active"->"Круиз-контроль · состояние · Активен" to "0/1"
+                        "parking_brake"->"Стояночный тормоз · Включён" to "0/1"
+                        "vehicle_speed"->"Расчётная скорость автомобиля · Скорость" to "км/ч"
+                        "brake_pedal"->"Положение тормозной педали · Положение" to "%"
+                        "brake_air1"->"Давление в рабочих контурах / ресиверах · Контур 1" to "бар"
+                        "brake_air2"->"Давление в рабочих контурах / ресиверах · Контур 2" to "бар"
+                        "input_speed"->"Скорости валов · Первичный" to "об/мин"
+                        "output_speed"->"Скорости валов · Выходной" to "об/мин"
+                        "clutch_slip"->"Проскальзывание сцепления / гидротрансформатора · Проскальзывание" to "%"
+                        "gearbox_temp"->"Температура масла КПП · Масло" to "°C"
+                        "gearbox_ratio"->"Передаточное отношение КПП · Фактическое" to "1"
+                        "def_level"->"Уровень AdBlue · Уровень" to "%"
+                        "def_temp"->"Температура AdBlue · В баке" to "°C"
+                        "dpf_soot"->"Загрузка DPF по расчёту ЭБУ · Сажа" to "%"
+                        "dpf_ash"->"Загрузка DPF по расчёту ЭБУ · Зола" to "%"
+                        "dpf_delta"->"Перепад давления DPF · Перепад давления" to "кПа"
+                        "scr_in_temp"->"Температуры выхлопа · Перед SCR" to "°C"
+                        "scr_out_temp"->"Температуры выхлопа · После SCR" to "°C"
+                        "at1_nox_in"->"NOx · вход и выход системы нейтрализации · Вход · SPN 3216" to "ppm"
+                        "at1_nox_out"->"NOx · вход и выход системы нейтрализации · Выход · SPN 3226" to "ppm"
                         else->continue
                     }
                     val v=if(value==null) "недоступно" else java.text.DecimalFormat("0.###").format(value)+" "+field.second
@@ -48,6 +102,9 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                 }
             }
         }
+        val tag="PGN "+pgn.toString(16).uppercase()
+        if(ignored.isNotEmpty()) rows.add(tag+ (if(rows.isEmpty()) " · нет данных от ожидаемого источника" else "")+" · пропущены SA "+ignored.joinToString(", "))
+        if(missing>0) rows.add(tag+" · без ответа × "+missing)
         return rows.ifEmpty{listOf("PGN "+pgn.toString(16).uppercase()+" · нет данных от ожидаемого источника")}
     }
 }

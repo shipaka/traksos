@@ -148,18 +148,6 @@ internal object CdpJ1939ReferenceSession {
                 val dm1=results[CdpEmissionRead.DM1] as? CdpJ1939Reply.Data
                 if(includeParameters && failure==null && dm1!=null) {
                     val sources=dm1.ecus.map{it.source}.toSet()
-                    if(extra!=null){
-                        if(extra==ExtraSnapshot.SCANIA && 0 !in sources){
-                            additional.add("Нет SA 00 в DM1. Опрос EMS пропущен.")
-                        }else for(pgn in extra.keys){
-                            if(!active()){failure="CANCELLED";break}
-                            val raw=step(extra.request(pgn),10000)
-                            if(raw==null){failure="EXTRA_NO_RESPONSE";break}
-                            val values=extra.decode(pgn,raw,sources)
-                            if(values==null){failure="EXTRA_INVALID";break}
-                            additional.addAll(values)
-                        }
-                    }
                     var baseline: Set<Int>? = null
                     val reads: List<CdpJ1939ParameterRead> = if (seriesRead == null) CdpJ1939ParameterRead.entries.toList()
                         else List(5) { seriesRead }
@@ -195,6 +183,19 @@ internal object CdpJ1939ReferenceSession {
                         }
                         if(decoded==CdpJ1939ParameterReply.Invalid || decoded==CdpJ1939ParameterReply.AdapterError) {
                             failure="PARAMETER_INVALID_OR_ADAPTER_ERROR"; break
+                        }
+                    }
+                    if(extra!=null && failure==null){
+                        if(extra==ExtraSnapshot.SCANIA && 0 !in sources){
+                            additional.add("Нет SA 00 в DM1. Опрос EMS пропущен.")
+                        }else for(pgn in extra.keys){
+                            if(!active()){failure="CANCELLED";break}
+                            val label="PGN "+pgn.toString(16).uppercase()
+                            val raw=step(extra.request(pgn),10000)
+                            if(raw==null){additional.add("$label · ответ не получен, опрос остановлен");failure="EXTRA_NO_RESPONSE";break}
+                            val values=extra.decode(pgn,raw,sources)
+                            if(values==null){additional.add("$label · отказ или неверный формат, опрос остановлен");failure="EXTRA_INVALID";break}
+                            additional.addAll(values)
                         }
                     }
                 }

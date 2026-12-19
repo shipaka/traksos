@@ -1,0 +1,42 @@
+package ru.traksos.minidiagnostic
+import org.junit.Assert.*
+import org.junit.Test
+
+class HdSnapshotTest {
+    @Test fun coverage(){
+        val groups=ExtraSnapshot.values().filter{it!=ExtraSnapshot.SCANIA}
+        val extra=groups.flatMap{it.keys}
+        val base=CdpJ1939ParameterRead.entries.map{it.pgn}
+        assertEquals(24,extra.distinct().size)
+        assertEquals(27,(extra+base).distinct().size)
+        for(g in groups) for(k in g.keys){
+            val rows=g.decode(k,"00 FF FF FF FF FF FF FF FF",setOf(0))!!
+            assertEquals(MiniJ1939Parameters.signals.count{it.pgn==k},rows.size)
+            assertTrue(rows.all{it.contains("недоступно")})
+        }
+    }
+    @Test fun mixed(){
+        val r=ExtraSnapshot.BRAKE.decode(65198,"0B FF FF 64 7D FF FF FF FF & 03 FF FF 64 7D FF FF FF FF & #",setOf(11))!!
+        assertEquals(4,r.size)
+        assertTrue(r[0].contains("8 бар"))
+        assertTrue(r[1].contains("10 бар"))
+        assertTrue(r[2].contains("03"))
+        assertTrue(r[3].contains("без ответа"))
+    }
+    @Test fun retainBaseOnRejection(){
+        val r=CdpJ1939ReferenceSession.run({b,_ ->
+            when(String(b).trim()){
+                "*607"->"1"
+                "*65B_6E_250"->"2"
+                "*608V00_FE_CA"->"00 00 00"
+                "*608V00_F0_04"->"00 FF FF FF 00 32 FF FF FF"
+                ExtraSnapshot.GEAR.request(61442)->"!"
+                else->"#"
+            }
+        },activeDm1Only=true,includeParameters=true,extra=ExtraSnapshot.GEAR)
+        assertTrue(r.closeConfirmed)
+        assertEquals("EXTRA_INVALID",r.failure)
+        val data=r.parameters[CdpJ1939ParameterRead.EEC1] as CdpJ1939ParameterReply.Data
+        assertEquals(1600.0,data.readings.single().values.getValue("rpm")!!,0.0)
+    }
+}

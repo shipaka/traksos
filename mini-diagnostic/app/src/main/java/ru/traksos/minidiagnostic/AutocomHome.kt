@@ -320,7 +320,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     lines.add(extra.title+" · экспериментальный опрос. PGN взят из запроса.")
                     val extraRows=ref?.additional.orEmpty()
                     if(extraRows.isEmpty()) lines.add("Дополнительные данные не получены. Проверьте ответ DM1 и журнал.")
-                    else lines.addAll(extraRows)
+                    else lines.addAll(extraRows.take(60))
+                    if(extraRows.size>60) lines.add("Показано 60 из "+extraRows.size+" строк. Подробности в журнале.")
                 }
                 r.identity.failure?.let{lines.add("Идентификация: " + it)}
                 r.transportFailure?.let{lines.add("Транспорт: " + it)}
@@ -1016,7 +1017,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Показывать параметры по мере получения (эксперимент)")
                 }
                 if (includeParameterPilot) {
-                    Text("Дополнительно к стандартным данным · один подтверждённый маршрут")
+                    Text("После основных параметров выберите одну дополнительную группу J1939. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
+                    if(extraMode==null) Text("Дополнительная группа не выбрана")
                     for (profile in ExtraSnapshot.values()){
                         Row(verticalAlignment=Alignment.CenterVertically){
                             Checkbox(checked=extraMode==profile,onCheckedChange={extraMode=if(it) profile else null;seriesChoice=null})
@@ -1028,7 +1030,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Разовый снимок всех групп или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         RadioButton(selected=seriesChoice==null,onClick={seriesChoice=null})
-                        Text("Все группы один раз")
+                        Text("Основные группы один раз")
                     }
                     for (group in CdpJ1939ParameterRead.entries) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
