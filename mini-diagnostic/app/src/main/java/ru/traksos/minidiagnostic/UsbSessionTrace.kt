@@ -6,6 +6,8 @@ internal class UsbSessionTrace {
     private class State {
         var pending:Tx?=null
         var waiting=0
+        var pending255:Tx?=null
+        var frame255=0
         var channel:String?=null
     }
     private val devices=mutableMapOf<String,State>()
@@ -16,6 +18,7 @@ internal class UsbSessionTrace {
     private var accepted=0
     private var initRefusals=0
     private var laterRefusals=0
+    private var delayed=0
     private var overlap=0
     private var omitted=0
     private fun add(message:String) {
@@ -34,6 +37,16 @@ internal class UsbSessionTrace {
     }
     fun line(usb:String,tx:Boolean,text:String,frame:Int,us:Long) {
         val state=devices.getOrPut(usb) { State() }
+        val prior=state.pending255
+        state.pending255=null
+        if (!tx && prior!=null && text=="*!" && frame>state.frame255 && us>=prior.us) {
+            delayed++
+            val dt=us-prior.us
+            add("USB $usb · TX "+prior.frame+" → RX "+state.frame255+" → RX $frame\n"+
+                prior.label+" · последовательность *255 → *! · "+(dt/1000)+","+
+                (dt%1000).toString().padStart(3,'0')+" мс · назначение *255 не установлено")
+            return
+        }
         if (tx) {
             if (state.waiting>0) {
                 if (state.pending!=null) overlap++
@@ -44,7 +57,9 @@ internal class UsbSessionTrace {
             }
             if (text=="*607" || text.startsWith("*607_") || text.startsWith("*64") || text.startsWith("*65"))
                 state.channel=null
-            val q=describe(text,frame,us) ?: return
+            val q=if (text=="*608_08_80_40_F2_03_17_03_0D")
+                Tx("ЭБУ 40 · 17 030D",frame,us,false)
+            else describe(text,frame,us) ?: return
             if (q.opening) attempts++
             state.pending=q
             state.waiting=1
@@ -69,6 +84,9 @@ internal class UsbSessionTrace {
                 else -> "неизвестный ответ"
             }
             add("$prefix\nОткрытие · "+q.label+" · $result · $timing")
+        } else if (text=="*255" && q.label=="ЭБУ 40 · 17 030D") {
+            state.pending255=q
+            state.frame255=frame
         } else if (text=="!") {
             add("$prefix\nНеполный формат ответа · "+q.label)
         } else if (text=="*!") {
@@ -79,7 +97,7 @@ internal class UsbSessionTrace {
     }
     fun rows():List<String> {
         if (attempts==0 && events.isEmpty() && overlap==0) return emptyList()
-        val out=mutableListOf("Открытий · $attempts · подтверждено *2 · $accepted\nОтказ *! при открытии · $initRefusals · на запросе 608/609 · $laterRefusals\nБез подтверждения или явного отказа · "+(attempts-accepted-initRefusals)+" · перекрытий · $overlap")
+        val out=mutableListOf("Открытий · $attempts · подтверждено *2 · $accepted\nОтказ *! при открытии · $initRefusals · на запросе 608/609 · $laterRefusals\nОтдельно *255 → *! · $delayed\nБез подтверждения или явного отказа · "+(attempts-accepted-initRefusals)+" · перекрытий · $overlap")
         out.addAll(events)
         for ((usb,state) in devices) state.pending?.takeIf { it.opening }?.let {
             out.add("USB $usb · TX "+it.frame+" · "+it.label+" · запись закончилась без ответа")

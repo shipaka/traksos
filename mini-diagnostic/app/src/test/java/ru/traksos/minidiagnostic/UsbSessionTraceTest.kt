@@ -21,6 +21,21 @@ class UsbSessionTraceTest {
         assertTrue(rows[2].contains("21 03"))
         assertTrue(rows[3].contains("J1939"))
     }
+    @Test fun delayedPairRequiresSameDeviceAndAdjacentInput() {
+        val t=UsbSessionTrace()
+        val q="*608_08_80_40_F2_03_17_03_0D"
+        t.line("1/5",true,q,1,1)
+        t.line("1/5",false,"*255",2,2)
+        t.line("1/9",false,"*!",3,3)
+        assertTrue(t.rows().isEmpty())
+        t.line("1/5",false,"*!",4,4)
+        assertTrue(t.rows().last().contains("TX 1 → RX 2 → RX 4"))
+        t.line("1/5",true,q,5,5)
+        t.line("1/5",false,"*255",6,6)
+        t.line("1/5",true,"*203",7,7)
+        t.line("1/5",false,"*!",8,8)
+        assertEquals(2,t.rows().size)
+    }
     @Test fun noInferredAck() {
         val t=UsbSessionTrace()
         t.line("1/9",true,open,1,10)
