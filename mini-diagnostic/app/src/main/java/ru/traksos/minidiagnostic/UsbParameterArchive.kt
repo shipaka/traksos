@@ -101,7 +101,9 @@ internal object UsbParameterArchive {
             }
         }
     }
+    private data class OutTransfer(val usb:String,val irp:Long)
     private class Device {
+        var transportBlocked=false
         val tx=Line()
         val rx=Line()
         var pending:Request?=null
@@ -210,9 +212,11 @@ internal object UsbParameterArchive {
                     // Never carry an ECU association across this boundary.
                     device.pending=null
                     device.outstanding=0
+                    device.transportBlocked=false
                     statuses.boundary(usb)
                     trace.boundary(usb)
                 }
+                if (device.transportBlocked) return@feed
                 statuses.line(usb,ep==2,text,start,firstUs)
                 trace.line(usb,ep==2,text,start,firstUs)
                 if (ep==2) {
@@ -242,6 +246,20 @@ internal object UsbParameterArchive {
             stream.readFully(header)
             require(header.le(0,4)==0xa1b2c3d4L && header.le(4,2)==2L && header.le(6,2)==4L &&
                 header.le(20,4)==249L)
+            val pendingOut=mutableSetOf<OutTransfer>()
+            var outSubmitted=0
+            var outConfirmed=0
+            var unmatchedCompletions=0
+            var failedIn=0
+            var failedUnmatchedOut=0
+            fun blockDevice(usb:String) {
+                // Partial lines, outstanding requests, channel and fault state cannot
+                // survive a transport failure. A new exact identity echo is required.
+                if (usb !in devices) require(devices.size<128)
+                devices[usb]=Device().also { it.transportBlocked=true }
+                statuses.boundary(usb)
+                trace.boundary(usb)
+            }
             while (true) {
                 val first=stream.read()
                 if (first<0) break
@@ -258,8 +276,51 @@ internal object UsbParameterArchive {
                 if (ep!=2 && ep!=129) continue
                 val offset=packet.le(0,2).toInt()
                 require(offset in 27..n.toInt() && packet.le(23,4)==n-offset)
-                if (offset==n.toInt()) continue
+                val size=n.toInt()-offset
                 val usb=packet.le(17,2).toString()+"/"+packet.le(19,2)
+                // USBPcap: info bit 0 is completion (PDO -> FDO). The status
+                // field is defined only for completion, not a submitted URB.
+                // https://desowin.org/usbpcap/captureformat.html
+                val info=packet[16].toInt() and 255
+                require(packet.le(14,2)==9L && info in 0..1)
+                val completion=info==1
+                val status=packet.le(10,4)
+                val key=OutTransfer(usb,packet.le(2,8))
+                if (ep==2 && completion) {
+                    require(size==0) { "Unexpected USB OUT completion payload" }
+                    if (pendingOut.remove(key)) {
+                        // A response may already have been aggregated. Reject the
+                        // entire import rather than leave a false request association.
+                        require(status==0L) { "Observed USB OUT completed with error" }
+                        outConfirmed++
+                    } else {
+                        unmatchedCompletions++
+                        if (status!=0L) {
+                            failedUnmatchedOut++
+                            blockDevice(usb)
+                        }
+                    }
+                    continue
+                }
+                if (ep==129 && !completion) {
+                    require(size==0) { "Unexpected USB IN submission payload" }
+                    continue
+                }
+                if (ep==129 && status!=0L) {
+                    failedIn++
+                    blockDevice(usb)
+                    continue
+                }
+                if (size==0) continue
+                if (ep==2) {
+                    // A payload-only export omits completions and can reuse an IRP.
+                    // Such submissions remain observations, never confirmations.
+                    outSubmitted++
+                    if (key !in pendingOut) require(pendingOut.size<4096)
+                    pendingOut.add(key)
+                } else {
+                    require(size%64!=1) { "Incomplete FTDI status header" }
+                }
                 val device=devices.getOrPut(usb) { require(devices.size<128); Device() }
                 val time=header.le(0,4)*1_000_000+header.le(4,4)
                 for (i in offset until n.toInt()) {
@@ -267,7 +328,12 @@ internal object UsbParameterArchive {
                     consume(device,usb,ep,frame,time,packet[i].toInt() and 255)
                 }
             }
-            "USBPcap · номера TX/RX — кадры файла"
+            "USBPcap · номера TX/RX — кадры файла"+
+                "\nEP02 OUT · отправок $outSubmitted · успешных завершений $outConfirmed"+
+                " · без пары завершения "+(outSubmitted-outConfirmed)+
+                " · завершений без запроса $unmatchedCompletions"+
+                "\nОшибок IN · $failedIn · OUT без запроса · $failedUnmatchedOut"+
+                "\nОтправка без завершения — только наблюдение в архиве, не подтверждение USB-передачи."
         }
         val rows=groups.map { (key,s) ->
             buildString {
