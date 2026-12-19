@@ -177,6 +177,8 @@ private fun UsbArchiveView(back:()->Unit) {
     val scope=rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var baseline by remember { mutableStateOf<UsbParameterArchive.Result?>(null) }
+    var compareNext by remember { mutableStateOf(false) }
     var report by remember { mutableStateOf<UsbParameterArchive.Result?>(null) }
     var error by remember { mutableStateOf(false) }
     val open=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -184,23 +186,30 @@ private fun UsbArchiveView(back:()->Unit) {
             busy=true
             error=false
             query=""
-            report=null
+            val previous=if (compareNext) report else null
             scope.launch {
                 try {
-                    report=withContext(Dispatchers.IO) {
+                    val parsed=withContext(Dispatchers.IO) {
                         requireNotNull(context.contentResolver.openInputStream(uri)).use {
                             UsbParameterArchive.parse(it) { ensureActive() }
                         }
                     }
+                    baseline=previous
+                    report=parsed
                 } catch (e:CancellationException) { throw e }
                 catch (_:Exception) { error=true }
                 finally { busy=false }
             }
         }
     }
-    val rows=remember(report,query) {
+    val combined=remember(baseline,report) {
+        val a=baseline
+        val b=report
+        if (a!=null && b!=null) UsbParameterArchive.compare(a,b) else b?.rows.orEmpty()
+    }
+    val rows=remember(combined,query) {
         val terms=query.trim().split(Regex("\\s+"))
-        report?.rows.orEmpty().filter { row -> terms.all { row.contains(it,true) } }
+        combined.filter { row -> terms.all { row.contains(it,true) } }
     }
     AlertDialog(onDismissRequest=back,title={ Text("Параметры из USBPcap") },
         text={
@@ -209,10 +218,17 @@ private fun UsbArchiveView(back:()->Unit) {
                     Text("Autocom · классический .pcap до 64 МиБ. Только чтение файла. Отчёт удаляется при выходе.")
                     Text("Сравнение с Actros MP3 по адресу, запросу и длине. Совпадение не подтверждает модель. Байты считаются с 1 после эха.")
                     if (busy) LinearProgressIndicator()
-                    if (error) Text("Не удалось разобрать файл. Нужен полный USBPcap в формате PCAP LE, без усечения и без PCAPNG.")
-                    report?.let {
-                        Text("Ответов 21/22 с эхом · "+it.answers+" · без принятой пары · "+it.rejected)
-                        if (it.answers==0) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
+                    if (error) Text("Файл не принят. Предыдущий отчёт сохранён до выхода. Нужен полный USBPcap в формате PCAP LE, без усечения и без PCAPNG.")
+                    if (!busy) report?.let {
+                        baseline?.let { a ->
+                            Text("A · ответов "+a.answers+" · без принятой пары "+a.rejected)
+                            Text("Сравнение A и B · только известные форматы MP3 21 03/07 и 22 1Dxx/1E04. Разность сырых U16 LE показана только для постоянных полей без FFFF.")
+                            TextButton(onClick={ report=a; baseline=null; query="" }) { Text("Вернуться к A") }
+                        }
+                        if (baseline==null && it.samples.isNotEmpty())
+                            TextButton(onClick={ compareNext=true; open.launch(arrayOf("*/*")) }) { Text("Сравнить с другой записью") }
+                        Text((if (baseline!=null) "B · " else "")+"Ответов 21/22 с эхом · "+it.answers+" · без принятой пары · "+it.rejected)
+                        if (it.answers==0 && baseline==null) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
                         else {
                             OutlinedTextField(query,{ q -> query=q.take(80) },singleLine=true,
                                 label={ Text("Блок или группа") },placeholder={ Text("A4 1D04") })
@@ -227,5 +243,5 @@ private fun UsbArchiveView(back:()->Unit) {
             }
         },
         dismissButton={ TextButton(onClick=back) { Text("Назад") } },
-        confirmButton={ TextButton(enabled=!busy,onClick={open.launch(arrayOf("*/*"))}) { Text("Открыть PCAP") } })
+        confirmButton={ TextButton(enabled=!busy,onClick={compareNext=false; open.launch(arrayOf("*/*"))}) { Text(if (baseline==null) "Открыть PCAP" else "Новая запись A") } })
 }

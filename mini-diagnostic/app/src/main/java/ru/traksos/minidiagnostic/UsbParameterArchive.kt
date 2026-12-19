@@ -3,11 +3,80 @@ package ru.traksos.minidiagnostic
 import java.io.DataInputStream
 import java.io.InputStream
 
-/** Classic LE USBPcap, observed CDP+ FTDI bulk endpoints only. No raw payload leaves parse(). */
+/** Classic LE USBPcap, observed CDP+ FTDI bulk endpoints only. Only aggregate fields for selected MP3 formats are retained for comparison. */
 internal object UsbParameterArchive {
-    data class Result(val rows: List<String>, val answers: Int, val rejected: Int)
+    data class Result(val rows: List<String>, val answers: Int, val rejected: Int,
+        val samples:List<Sample> = emptyList())
+    data class Sample(val key:String, val usb:String, val count:Int, val blank:Int,
+        val bytes:List<Int?>, val fields:List<Field>)
+    data class Field(val low:Int?,val high:Int?,val missing:Int) {
+        fun display():String {
+            val range=when {
+                low==null -> "нет значения"
+                low==high -> low.toString()
+                else -> "$low…$high"
+            }
+            return range + if (missing>0) " · FFFF × $missing" else ""
+        }
+    }
+    private class Word {
+        var low=65535
+        var high=-1
+        var missing=0
+        fun add(n:Int) {
+            if (n==65535) missing++
+            else { low=minOf(low,n); high=maxOf(high,n) }
+        }
+        fun freeze()=Field(low.takeIf { high>=0 },high.takeIf { it>=0 },missing)
+    }
+
+    fun compare(a:Result,b:Result):List<String> {
+        val left=a.samples.groupBy { it.key }
+        val right=b.samples.groupBy { it.key }
+        return (left.keys+right.keys).sorted().map { key ->
+            val x=left[key].orEmpty()
+            val y=right[key].orEmpty()
+            buildString {
+                append(key)
+                fun show(tag:String,list:List<Sample>) {
+                    if (list.isEmpty()) append("\n$tag · нет группы")
+                    for (s in list) {
+                        append("\n$tag · USB "+s.usb+" · ответов "+s.count+" · все FF "+s.blank)
+                        s.fields.forEachIndexed { i,f -> append("\nU16 LE "+(i+1)+" · "+f.display()) }
+                    }
+                }
+                show("A",x)
+                show("B",y)
+                if (x.size>1 || y.size>1) append("\nНесколько USB-устройств · разность не вычисляется")
+                else if (x.size==1 && y.size==1) {
+                    val l=x.single()
+                    val r=y.single()
+                    if (l.count==l.blank || r.count==r.blank) {
+                        append("\nНет двух непустых выборок")
+                    } else {
+                        val changed=l.bytes.indices.filter { l.bytes[it]==null || r.bytes[it]==null }
+                        val different=l.bytes.indices.filter { it !in changed && l.bytes[it]!=r.bytes[it] }
+                        if (changed.isNotEmpty()) append("\nНестабильные байты · "+changed.joinToString { (it+1).toString() })
+                        if (different.isNotEmpty()) append("\nРазличаются байты · "+different.joinToString { (it+1).toString() })
+                        if (changed.isEmpty() && different.isEmpty()) append("\nНепустые ответы совпадают")
+                    }
+                    for (i in l.fields.indices) {
+                        val u=l.fields[i]
+                        val v=r.fields[i]
+                        val from=u.low ?: continue
+                        val to=v.low ?: continue
+                        if (u.missing==0 && v.missing==0 && u.high==from && v.high==to)
+                            append("\nB − A · U16 LE "+(i+1)+" · "+(to-from))
+                    }
+                }
+            }
+        }
+    }
     private data class Request(val ecu:String, val bytes:ByteArray, val frame:Int, val time:Long)
     private class Stats(val first:Int, size:Int) {
+        var sampleKey:String?=null
+        var usb=""
+        var words=emptyList<Word>()
         var count=0
         var last=first
         var blank=0
@@ -99,6 +168,15 @@ internal object UsbParameterArchive {
             rejected--
             if (service=="22" && id.startsWith("F1")) return
             val payload=bytes.copyOfRange(q.bytes.size,bytes.size)
+            if (known!=null && (service=="21" && id in setOf("03","07") ||
+                    service=="22" && (id.startsWith("1D") || id=="1E04"))) {
+                stat.sampleKey="ЭБУ "+q.ecu+" · $service $id · $size Б\n$label"
+                stat.usb=usb
+                if (service=="22" && id.startsWith("1D") && size==4) {
+                    if (stat.words.isEmpty()) stat.words=listOf(Word(),Word())
+                    stat.words.forEachIndexed { i,w -> w.add(payload.le(i*2,2).toInt()) }
+                }
+            }
             if (payload.all { it.toInt()==-1 }) {
                 stat.blank++
                 return
@@ -170,11 +248,21 @@ internal object UsbParameterArchive {
                         append(if (positions.isEmpty()) "\nБез изменений среди непустых ответов"
                             else "\nМенялись байты · "+positions.joinToString { (it+1).toString() })
                     }
+                    if (s.words.isNotEmpty()) {
+                        append("\nГипотеза · два сырых U16 LE без единиц")
+                        s.words.forEachIndexed { i,w -> append("\nПоле "+(i+1)+" · "+w.freeze().display()) }
+                    }
                     if (s.low<=s.high) append("\nB4 + 256 × B5 · "+s.low+
                         (if (s.low==s.high) "" else "–"+s.high)+" · гипотеза о модели MR")
                 }
             }
         }
-        return Result(rows,answers,rejected)
+        val samples=groups.values.mapNotNull { s ->
+            val key=s.sampleKey ?: return@mapNotNull null
+            Sample(key,s.usb,s.count,s.blank,s.changed.indices.map { i ->
+                if (s.changed[i]) null else s.previous?.get(i)?.toInt()?.and(255)
+            },s.words.map { it.freeze() })
+        }
+        return Result(rows,answers,rejected,samples)
     }
 }
