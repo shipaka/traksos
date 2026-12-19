@@ -16,10 +16,7 @@ internal object CdpJ1939BenchDriver {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         require(!(includeStored || includeParameters) || activeDm1Only)
         val identity = AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
-        val model = identity.observations.singleOrNull { it.key == BenchMetaKey.DEVICE }?.value
-        val firmware = identity.observations.singleOrNull { it.key == BenchMetaKey.FIRMWARE }?.value
-        if(identity.failure != null || identity.traceTruncated || model != "CDP+" ||
-            firmware !in setOf("3200","3201"))
+        if (PhoneAdapterCheck.from(identity) != PhoneAdapterCheck.MATCH)
             return CdpJ1939BenchReport(identity,null,"IDENTITY_OR_FIRMWARE_UNCONFIRMED")
         var transportFailure: String? = null
         var lastClock = -1L
