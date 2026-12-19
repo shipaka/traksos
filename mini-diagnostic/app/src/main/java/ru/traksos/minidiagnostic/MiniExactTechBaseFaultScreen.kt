@@ -96,6 +96,7 @@ private fun MiniExactTechBaseFaultScreen(code:MiniImportedFaultCode,onClose:()->
                     label={Text("Поколение, если известно")},singleLine=true,modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(query.variant,{update(query.copy(variant=miniDtcRetainInvalidInput(it)))},
                     label={Text("Вариант ЭБУ, если известен")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                MiniOfflineDtcLabels(query,code,ecu,online,connectionEpoch,now)
                 Button(onClick={reset();busy=true;pending=scoped;++attempt},enabled=scoped.valid()&&!busy,
                     modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_exact_techbase_find")){
                     Text("Открыть карточку")
