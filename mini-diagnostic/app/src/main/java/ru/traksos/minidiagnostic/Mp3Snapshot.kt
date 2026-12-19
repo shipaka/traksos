@@ -13,28 +13,41 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
             return false to "Нужен подтверждённый CDP+ 3201. Опрос блока не начат."
         fun ready()=active() && port.connected()
+        var replyMs=0L
         fun ask(command:String, timeoutMs:Long=3500L):String{
             check(ready() && port.available()==0)
+            val started=clock()
             port.send((command+"\r").toByteArray(Charsets.US_ASCII))
-            val until=clock()+timeoutMs
+            var idle=0
+            var previous=started
+            fun elapsed():Long{
+                val now=clock()
+                check(now>=previous)
+                previous=now
+                return now-started
+            }
             val buf=StringBuilder()
-            while(ready() && clock()<until){
+            while(ready() && elapsed()<timeoutMs){
                 val n=port.available()
-                if(n==0){pause(10);continue}
+                if(n==0){if(++idle>timeoutMs/10+1)break;pause(10);continue}
                 check(n in 1..96)
                 val bytes=checkNotNull(port.receive(n))
                 check(bytes.size in 1..n)
                 for((i,b) in bytes.withIndex()){
                     if(b.toInt()==13){
                         check(i==bytes.lastIndex && buf.isNotEmpty())
+                        val received=elapsed()
+                        if(received>=timeoutMs)error("timeout")
                         pause(100)
                         check(ready() && port.available()==0)
+                        replyMs=received
                         return buf.toString()
                     }
                     check(b.toInt() in 32..126 && buf.length<95)
                     buf.append(b.toInt().toChar())
                 }
             }
+            if(!ready())error("disconnected")
             error("timeout")
         }
         var stage="питание адаптера"
@@ -45,19 +58,19 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             progress("$label · $stage")
             val supply=AutocomMetadata.parse(MetadataField.SUPPLY,ask("*203")+"\r") as? MetadataValue.Voltage
                 ?: return false to "Нет подтверждённого ответа питания CDP+. Опрос блока не начат."
-            lines.add("Питание на входе CDP+ · "+java.lang.String.format(java.util.Locale.ROOT,"%.2f",supply.centivolts/100.0)+" В · оценка адаптера")
+            lines.add("Питание на входе CDP+ · "+java.lang.String.format(java.util.Locale.ROOT,"%.2f",supply.centivolts/100.0)+" В · оценка адаптера · $replyMs мс")
             stage="открытие"
             // Actros-28: adapter acknowledgement up to 3613 ms, then ~3 s before 2103.
-            val start=clock()
             val opened=ask(init,5000L)
-            val elapsed=clock()-start
+            val elapsed=replyMs
             if(opened!="*2")return false to lines.plus("Открытие не подтверждено · $elapsed мс. Запрос 2103 не отправлен.").joinToString("\n")
-            lines.add("Адаптер подтвердил открытие · $elapsed мс с проверкой тишины")
+            lines.add("Адаптер подтвердил открытие · $elapsed мс")
             progress(lines.joinToString("\n")+"\nОжидание перед 2103")
             stage="пауза перед идентификацией"
             repeat(30){check(ready() && port.available()==0);pause(100)}
             fun fetch(cmd:String,echo:List<Int>):String {
                 val r=ask(cmd)
+                lines.add("$stage · ответ за $replyMs мс")
                 if(r=="*255"){
                     lines.add("$stage · *255, окончательный ответ не подтверждён.")
                     error("PENDING")
@@ -88,7 +101,13 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             }
             complete=true
         } catch(e:Exception){
-            lines.add("Остановка · $stage. Не получен ожидаемый ответ. Повтора нет.")
+            val reason=when(e.message){
+                "timeout"->"истекло время ожидания полного ответа"
+                "disconnected"->"опрос отменён или связь потеряна"
+                "PENDING","REJECTED"->"чтение не подтверждено"
+                else->"не получен ожидаемый ответ"
+            }
+            lines.add("Остановка · $stage. $reason. Повтора нет.")
         } finally {
             if(synced && active()) closed=runCatching{ask(close)=="*1"}.getOrDefault(false)
         }

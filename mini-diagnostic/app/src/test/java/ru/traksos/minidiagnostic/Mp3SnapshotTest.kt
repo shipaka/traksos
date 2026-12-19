@@ -3,7 +3,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Mp3SnapshotTest {
-    private class Port(val corrupt:Boolean=false,val fw:String="3201",val delayMs:Long=0,val id:String="*97 3 57 50 13 245 1"):AutocomMetadataPort {
+    private class Port(val corrupt:Boolean=false,val fw:String="3201",val delayMs:Long=0,val readDelay:Long=0,val id:String="*97 3 57 50 13 245 1"):AutocomMetadataPort {
         val sent=mutableListOf<String>()
         var queue=""
         var now=0L
@@ -12,6 +12,7 @@ class Mp3SnapshotTest {
         override fun connected()=true
         override fun available()=if(now>=due)queue.length else 0
         override fun receive(maxBytes:Int):ByteArray {
+            if(sent.last().startsWith("*64")) now+=readDelay
             val part=queue.take(minOf(2,maxBytes))
             queue=queue.drop(part.length)
             return part.toByteArray()
@@ -52,6 +53,22 @@ class Mp3SnapshotTest {
         assertFalse(r.first)
         assertTrue(r.second.contains("*255"))
         assertTrue(p.sent.last().contains("_21_03"))
+    }
+    @Test fun deadlineIsAtLastByte(){
+        val timely=run(Port(delayMs=4990),Mp3Snapshot.MR)
+        assertTrue(timely.first)
+        assertTrue(timely.second.contains("4990 мс"))
+        val late=Port(delayMs=4990,readDelay=5)
+        val stopped=run(late,Mp3Snapshot.MR)
+        assertFalse(stopped.first)
+        assertTrue(stopped.second.contains("истекло время"))
+        assertEquals(Mp3Snapshot.MR.init,late.sent.last())
+    }
+    @Test fun frozenClock(){
+        val p=Port(delayMs=100)
+        val result=Mp3Snapshot.MR.read(p,{p.now},{ if(p.sent.lastOrNull()?.startsWith("*64")!=true)p.now+=it },{true},{})
+        assertFalse(result.first)
+        assertEquals(Mp3Snapshot.MR.init,p.sent.last())
     }
     @Test fun noRetryAfterTimeout(){
         val p=Port(delayMs=5100L)
