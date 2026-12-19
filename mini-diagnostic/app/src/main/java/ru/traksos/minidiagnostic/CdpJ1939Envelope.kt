@@ -39,9 +39,9 @@ internal object CdpJ1939Envelope {
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
-    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false): ByteArray? = if(command == RESET_OR_CLOSE ||
+    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false, extra:ExtraSnapshot?=null): ByteArray? = if(command == RESET_OR_CLOSE ||
         command == route.initCommand || CdpEmissionRead.entries.any { (it != CdpEmissionRead.DM2 || includeStored) && request(it) == command } ||
-        (includeParameters && CdpJ1939ParameterRead.entries.any{it.command==command}))
+        (includeParameters && (CdpJ1939ParameterRead.entries.any{it.command==command} || extra?.permits(command)==true)))
         (command + "\r").toByteArray(Charsets.US_ASCII) else null
 
     // Source-address + hex payload, grouped by '&'. Only strict unambiguous
@@ -95,7 +95,7 @@ internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply:
 internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
     val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean,
     val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap(),
-    val series: List<CdpJ1939ParameterReply> = emptyList())
+    val series: List<CdpJ1939ParameterReply> = emptyList(), val additional:List<String> = emptyList())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
@@ -103,9 +103,12 @@ internal object CdpJ1939ReferenceSession {
         activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
         includeStored: Boolean = false, includeParameters: Boolean = false,
         seriesRead: CdpJ1939ParameterRead? = null, nextSample: () -> Boolean = { false },
+        extra:ExtraSnapshot?=null,
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || includeParameters)
+        require(extra==null || (includeParameters && seriesRead==null))
+        val additional=mutableListOf<String>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
@@ -114,7 +117,7 @@ internal object CdpJ1939ReferenceSession {
         var initAttempted = false
         var closed = false
         fun step(command: String, timeout: Long): String? {
-            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored,includeParameters)),timeout) }
+            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra)),timeout) }
                 catch(_: Exception) { null }
             val bounded = response?.takeIf { it.length <= 16384 }
             steps.add(CdpJ1939ReferenceStep(command,bounded))
@@ -143,10 +146,23 @@ internal object CdpJ1939ReferenceSession {
                 val dm1=results[CdpEmissionRead.DM1] as? CdpJ1939Reply.Data
                 if(includeParameters && failure==null && dm1!=null) {
                     val sources=dm1.ecus.map{it.source}.toSet()
+                    if(extra!=null){
+                        if(extra==ExtraSnapshot.SCANIA && 0 !in sources){
+                            additional.add("Нет SA 00 в DM1. Опрос EMS пропущен.")
+                        }else for(pgn in extra.keys){
+                            if(!active()){failure="CANCELLED";break}
+                            val raw=step(extra.request(pgn),10000)
+                            if(raw==null){failure="EXTRA_NO_RESPONSE";break}
+                            val values=extra.decode(pgn,raw,sources)
+                            if(values==null){failure="EXTRA_INVALID";break}
+                            additional.addAll(values)
+                        }
+                    }
                     var baseline: Set<Int>? = null
                     val reads: List<CdpJ1939ParameterRead> = if (seriesRead == null) CdpJ1939ParameterRead.entries.toList()
                         else List(5) { seriesRead }
                     for(read in reads) {
+                        if(failure!=null) break
                         if (series.isNotEmpty() && (!active() || !nextSample())) {
                             failure = "SERIES_STOPPED"
                             break
@@ -184,6 +200,6 @@ internal object CdpJ1939ReferenceSession {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList())
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),additional.toList())
     }
 }
