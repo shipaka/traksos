@@ -6,7 +6,7 @@ import java.io.InputStream
 /** Classic LE USBPcap, observed CDP+ FTDI bulk endpoints only. Only aggregate fields for selected MP3 formats are retained for comparison. */
 internal object UsbParameterArchive {
     data class Result(val rows: List<String>, val answers: Int, val rejected: Int,
-        val samples:List<Sample> = emptyList(),val sessions:List<String> = emptyList())
+        val samples:List<Sample> = emptyList(),val sessions:List<String> = emptyList(),val faults:List<String> = emptyList())
     data class Sample(val key:String, val usb:String, val count:Int, val blank:Int,
         val bytes:List<Int?>, val fields:List<Field>)
     data class Field(val low:Int?,val high:Int?,val missing:Int) {
@@ -266,6 +266,6 @@ internal object UsbParameterArchive {
                 if (s.changed[i]) null else s.previous?.get(i)?.toInt()?.and(255)
             },s.words.map { it.freeze() })
         }
-        return Result(rows,answers,rejected,samples,trace.rows())
+        return Result(rows,answers,rejected,samples,trace.rows(),trace.faults.rows())
     }
 }
