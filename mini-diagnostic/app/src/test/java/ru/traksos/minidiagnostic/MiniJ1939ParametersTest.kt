@@ -81,4 +81,16 @@ class MiniJ1939ParametersTest {
         assertEquals(fields.size,fields.map{it.pgn to it.spn}.distinct().size)
         assertTrue(fields.all{it.length in listOf(1,2,4)&&it.offset>=0&&it.offset+it.length<=8})
     }
+
+    @Test fun eec1HighResolutionKeepsIntegerAndInvalidCodesSeparate() {
+        for (n in 0..15) {
+            fun read(base: Int) = checkNotNull(MiniJ1939Parameters.decode(61444 shl 8, true,
+                byteArrayOf(((n shl 4) or 3).toByte(),125,base.toByte(),0,50,0,0,0),0))
+            val valid = read(135)
+            assertEquals(10.0, valid.values["engine_torque_percent"]!!, 0.0)
+            if (n < 8) assertEquals(10.0 + n * 0.125, valid.preciseTorque!!, 0.0)
+            else assertNull(valid.preciseTorque)
+            for (bad in 251..255) assertNull(read(bad).preciseTorque)
+        }
+    }
 }

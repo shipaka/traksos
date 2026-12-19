@@ -156,4 +156,38 @@ class AutocomLocalJournalTest {
         assertFalse(text.contains("XXXX"))
         assertTrue(text.contains("END FAILED"))
     }
+
+    @Test fun cancelKeepsOnlyStagedSamplesAndOneTerminalRecord() {
+        val dir = folder.newFolder()
+        val journal = AutocomLocalJournal(dir)
+        val session = journal.begin("j1939pilot", 12L) { 0L }
+        val read = CdpJ1939ParameterRead.EEC1
+        val route = CdpJ1939Route.CAN_6_14_250
+        val good = CdpJ1939ParameterParser.parse(read, "00 50 7D 87 00 32 FF FF FF", setOf(0))
+        val missing = CdpJ1939ParameterParser.parse(read, "00 FF FF FF FF FF FF FF FF", setOf(0))
+        assertTrue(J1939SnapshotLog.useful(good))
+        assertFalse(J1939SnapshotLog.useful(missing))
+        session.stageSample(0, route, read, good)
+        session.stageSample(1250, route, read, missing)
+        assertTrue(journal.end(session, "CANCELLED"))
+        session.stageSample(2000, route, read, good)
+        val text = export(AutocomLocalJournal(dir))
+        assertTrue(text.contains("TORQUE_513_PLUS_4154=10.625"))
+        assertTrue(text.contains("SAMPLE=2 OFFSET_MS=1250"))
+        assertTrue(text.contains("QUALITY=ALL_UNAVAILABLE"))
+        assertTrue(text.contains("SERIES_END COUNT=2 STATUS=INTERRUPTED"))
+        assertFalse(text.contains("SAMPLE=3"))
+        assertEquals(1, text.lines().count { " END " in it })
+    }
+
+    @Test fun completedSeriesIsNotAppendedAgainAtEnd() {
+        val journal = AutocomLocalJournal(folder.newFolder())
+        val s = journal.begin("j1939pilot", 0L) { 0L }
+        s.stageSample(0, CdpJ1939Route.CAN_6_14_250, CdpJ1939ParameterRead.ET1, CdpJ1939ParameterReply.NoData)
+        assertTrue(s.completeSeries("SERIES_END COUNT=1 STATUS=SERIES_NO_DATA"))
+        assertTrue(journal.end(s, "FAILED"))
+        val text = export(journal)
+        assertEquals(1, text.lines().count { "SAMPLE=1 " in it })
+        assertFalse(text.contains("INTERRUPTED"))
+    }
 }
