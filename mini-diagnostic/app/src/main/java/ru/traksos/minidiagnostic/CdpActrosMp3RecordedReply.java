@@ -22,7 +22,12 @@ public final class CdpActrosMp3RecordedReply {
     }
 
     static String readAscii(InputStream input) throws IOException {
-        final byte[] bytes = new byte[MAX_PAIR_LENGTH + 4];
+        return readAscii(input, MAX_PAIR_LENGTH);
+    }
+
+    static String readAscii(InputStream input, int limit) throws IOException {
+        if (limit < 1 || limit > 16384) return null;
+        final byte[] bytes = new byte[limit + 4];
         int size = 0;
         while (size < bytes.length) {
             final int count = input.read(bytes,size,bytes.length-size);
@@ -32,7 +37,7 @@ public final class CdpActrosMp3RecordedReply {
         }
         final int offset = size >= 3 && (bytes[0]&255)==0xEF
             && (bytes[1]&255)==0xBB && (bytes[2]&255)==0xBF ? 3 : 0;
-        if (size-offset > MAX_PAIR_LENGTH) return null;
+        if (size-offset > limit) return null;
         for (int i=offset;i<size;i++) {
             final int c = bytes[i]&255;
             if (!isInputCharacter(c)) return null;
