@@ -13,10 +13,10 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
             return false to "Нужен подтверждённый CDP+ 3201. Опрос блока не начат."
         fun ready()=active() && port.connected()
-        fun ask(command:String):String{
+        fun ask(command:String, timeoutMs:Long=3500L):String{
             check(ready() && port.available()==0)
             port.send((command+"\r").toByteArray(Charsets.US_ASCII))
-            val until=clock()+3500
+            val until=clock()+timeoutMs
             val buf=StringBuilder()
             while(ready() && clock()<until){
                 val n=port.available()
@@ -47,7 +47,15 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
                 ?: return false to "Нет подтверждённого ответа питания CDP+. Опрос блока не начат."
             lines.add("Питание на входе CDP+ · "+java.lang.String.format(java.util.Locale.ROOT,"%.2f",supply.centivolts/100.0)+" В · оценка адаптера")
             stage="открытие"
-            check(ask(init)=="*2")
+            // Actros-28: adapter acknowledgement up to 3613 ms, then ~3 s before 2103.
+            val start=clock()
+            val opened=ask(init,5000L)
+            val elapsed=clock()-start
+            if(opened!="*2")return false to lines.plus("Открытие не подтверждено · $elapsed мс. Запрос 2103 не отправлен.").joinToString("\n")
+            lines.add("Адаптер подтвердил открытие · $elapsed мс с проверкой тишины")
+            progress(lines.joinToString("\n")+"\nОжидание перед 2103")
+            stage="пауза перед идентификацией"
+            repeat(30){check(ready() && port.available()==0);pause(100)}
             fun fetch(cmd:String,echo:List<Int>):String {
                 val r=ask(cmd)
                 synced=true
@@ -59,7 +67,7 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             stage="2103"
             val id=fetch("*608_87_"+addr+"_F2_21_03_FF_FF_FF_FF_FF",listOf(97,3))
             val key="$name $addr · 2103"
-            lines.add("2103 · $id")
+            lines.add("Блок $addr ответил · 2103 · $id")
             if(this==MR) lines.add(BrandParameterCalc.decode(key,id))
             for(i in groups){
                 stage="1D0$i"

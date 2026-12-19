@@ -3,11 +3,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Mp3SnapshotTest {
-    private class Port(val corrupt:Boolean=false,val fw:String="3201"):AutocomMetadataPort {
+    private class Port(val corrupt:Boolean=false,val fw:String="3201",val delayMs:Long=0,val id:String="*97 3 57 50 13 245 1"):AutocomMetadataPort {
         val sent=mutableListOf<String>()
         var queue=""
+        var now=0L
+        var due=0L
+        val times=mutableListOf<Long>()
         override fun connected()=true
-        override fun available()=queue.length
+        override fun available()=if(now>=due)queue.length else 0
         override fun receive(maxBytes:Int):ByteArray {
             val part=queue.take(minOf(2,maxBytes))
             queue=queue.drop(part.length)
@@ -16,21 +19,38 @@ class Mp3SnapshotTest {
         override fun send(bytes:ByteArray){
             val q=String(bytes).removeSuffix("\r")
             sent.add(q)
+            times.add(now)
+            due=now+(if(q.startsWith("*64"))delayMs else 0L)
             queue=when {
                 q==BenchMetaKey.DEVICE.command -> "*CDP+"
                 q==BenchMetaKey.FIRMWARE.command -> "*"+fw
                 q=="*203"->"*0 2445"
                 q.startsWith("*64")->"*2"
                 q.startsWith("*607")->"*1"
-                q.contains("_21_03")->"*97 3 57 50 13 245 1"
+                q.contains("_21_03")->id
                 corrupt->"*98 29 99 0 0 0 0"
                 else->"*98 29 "+q.substringAfter("1D_").take(2).toInt()+" 208 7 0 0"
             }+"\r"
         }
     }
     private fun run(p:Port,m:Mp3Snapshot):Pair<Boolean,String>{
-        var t=0L
-        return m.read(p,{t},{t+=it},{true},{})
+        return m.read(p,{p.now},{p.now+=it},{true},{})
+    }
+    @Test fun lateAckAndFailedIdentification(){
+        val p=Port(delayMs=3613L,id="*!")
+        val r=run(p,Mp3Snapshot.MR)
+        assertFalse(r.first)
+        assertTrue(r.second.contains("подтвердил открытие"))
+        assertTrue(r.second.contains("Остановка · 2103"))
+        val i=p.sent.indexOf(Mp3Snapshot.MR.init)
+        assertTrue(p.times[i+1]-p.times[i]>=6613L)
+        assertTrue(p.sent.none{it.contains("_22_")})
+    }
+    @Test fun noRetryAfterTimeout(){
+        val p=Port(delayMs=5100L)
+        assertFalse(run(p,Mp3Snapshot.BS).first)
+        assertEquals(Mp3Snapshot.BS.init,p.sent.last())
+        assertEquals(1,p.sent.count{it==Mp3Snapshot.BS.init})
     }
     @Test fun allRoutes(){
         for(m in Mp3Snapshot.values()){
