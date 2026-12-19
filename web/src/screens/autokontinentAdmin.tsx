@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ApiError, get, getSessionEpoch, getToken } from '../api.ts';
+import { get, getSessionEpoch, getToken } from '../api.ts';
 
 type Candidate = {
   partId: string; article: string; brand: string | null; description: string | null;
@@ -12,12 +12,13 @@ type SupplierOffer = {
 
 const PATH = '/api/admin/shop/supplier/autokontinent';
 function errorMessage(error: unknown) {
-  if (error instanceof ApiError) {
-    if (error.status === 401 || error.status === 403) return 'Нет доступа. Войдите в кабинет администратора.';
-    if (error.status === 404 || error.code === 'autokontinent_not_configured') return 'Проверка Автоконтинента на этом сервере ещё не настроена.';
-    if (error.code === 'autokontinent_authentication') return 'Автоконтинент не подтвердил авторизацию. Проверьте настройку подключения.';
-    if (error.code === 'autokontinent_busy') return 'Сервис занят. Повторите проверку чуть позже.';
-    if (error.code === 'bad_article') return 'Проверьте артикул.';
+  if (error && typeof error === 'object') {
+    const { status, code } = error as { status?: unknown; code?: unknown };
+    if (status === 401 || status === 403) return 'Нет доступа. Войдите в кабинет администратора.';
+    if (status === 404 || code === 'autokontinent_not_configured') return 'Проверка Автоконтинента на этом сервере ещё не настроена.';
+    if (code === 'autokontinent_authentication') return 'Автоконтинент не подтвердил авторизацию. Проверьте настройку подключения.';
+    if (code === 'autokontinent_busy') return 'Сервис занят. Повторите проверку чуть позже.';
+    if (code === 'bad_article') return 'Проверьте артикул.';
   }
   return 'Не удалось получить данные поставщика. Повторите проверку.';
 }
