@@ -178,6 +178,7 @@ private fun UsbArchiveView(back:()->Unit) {
     var query by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var baseline by remember { mutableStateOf<UsbParameterArchive.Result?>(null) }
+    var faults by remember { mutableStateOf(false) }
     var timeline by remember { mutableStateOf(false) }
     var compareNext by remember { mutableStateOf(false) }
     var report by remember { mutableStateOf<UsbParameterArchive.Result?>(null) }
@@ -195,6 +196,7 @@ private fun UsbArchiveView(back:()->Unit) {
                             UsbParameterArchive.parse(it) { ensureActive() }
                         }
                     }
+                    faults=false
                     timeline=false
                     baseline=previous
                     report=parsed
@@ -204,10 +206,12 @@ private fun UsbArchiveView(back:()->Unit) {
             }
         }
     }
-    val combined=remember(baseline,report,timeline) {
+    val combined=remember(baseline,report,timeline,faults) {
         val a=baseline
         val b=report
-        if (timeline) {
+        if (faults) {
+            if (a==null) b?.faults.orEmpty() else a.faults.map { "A · $it" } + b?.faults.orEmpty().map { "B · $it" }
+        } else if (timeline) {
             if (a==null) b?.sessions.orEmpty() else
                 a.sessions.map { "A · $it" } + b?.sessions.orEmpty().map { "B · $it" }
         } else if (a!=null && b!=null) UsbParameterArchive.compare(a,b) else b?.rows.orEmpty()
@@ -228,22 +232,28 @@ private fun UsbArchiveView(back:()->Unit) {
                         baseline?.let { a ->
                             Text("A · ответов "+a.answers+" · без принятой пары "+a.rejected)
                             Text("Сравнение A и B · только известные форматы MP3 21 03/07 и 22 1Dxx/1E04. Разность сырых U16 LE показана только для постоянных полей без FFFF.")
-                            TextButton(onClick={ report=a; baseline=null; timeline=false; query="" }) { Text("Вернуться к A") }
+                            TextButton(onClick={ report=a; baseline=null; faults=false; timeline=false; query="" }) { Text("Вернуться к A") }
                         }
-                        if (baseline==null && it.samples.isNotEmpty())
+                        if (baseline==null && (it.samples.isNotEmpty() || it.faults.isNotEmpty() || it.sessions.isNotEmpty()))
                             TextButton(onClick={ compareNext=true; open.launch(arrayOf("*/*")) }) { Text("Сравнить с другой записью") }
                         Text((if (baseline!=null) "B · " else "")+"Ответов 21/22 с эхом · "+it.answers+" · без принятой пары · "+it.rejected)
+                        if (it.faults.isNotEmpty() || baseline?.faults?.isNotEmpty()==true) {
+                            TextButton(onClick={ faults=!faults; timeline=false; query="" }) {
+                                Text(if (faults) "К параметрам" else "Списки ошибок и подробности")
+                            }
+                            if (faults) Text("Форматы Actros MP3 · 18/58 и 17/57. Сравнение соседних списков на одном USB и адресе внутри файла. Исчезновение кода не подтверждает ремонт.")
+                        }
                         if (it.sessions.isNotEmpty() || baseline?.sessions?.isNotEmpty()==true) {
-                            TextButton(onClick={ timeline=!timeline; query="" }) {
+                            TextButton(onClick={ timeline=!timeline; faults=false; query="" }) {
                                 Text(if (timeline) "Вернуться к параметрам" else "Открытия и отказы адаптера")
                             }
                             if (timeline) Text("Время между первыми USB-кадрами запроса и ответа. *2 подтверждает открытие со стороны адаптера. Ответ блока устанавливается отдельно. Отказ *! не указывает причину.")
                         }
-                        if (!timeline && it.answers==0 && baseline==null) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
+                        if (!timeline && !faults && it.answers==0 && baseline==null) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
                         else {
                             OutlinedTextField(query,{ q -> query=q.take(80) },singleLine=true,
                                 label={ Text("Блок или группа") },placeholder={ Text("A4 1D04") })
-                            Text((if (timeline) "Строк · " else "Групп · ")+rows.size)
+                            Text((if (timeline || faults) "Строк · " else "Групп · ")+rows.size)
                         }
                     }
                 }

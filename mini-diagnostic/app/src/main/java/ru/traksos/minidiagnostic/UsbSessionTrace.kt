@@ -2,7 +2,8 @@ package ru.traksos.minidiagnostic
 
 /** Passive USB timeline. Keep transport stages separate; never retain response text. */
 internal class UsbSessionTrace {
-    private data class Tx(val label:String,val frame:Int,val us:Long,val opening:Boolean)
+    val faults=UsbFaultHistory()
+    private data class Tx(val label:String,val frame:Int,val us:Long,val opening:Boolean,val faultRequest:String?=null)
     private class State {
         var pending:Tx?=null
         var waiting=0
@@ -49,19 +50,22 @@ internal class UsbSessionTrace {
         }
         if (tx) {
             if (state.waiting>0) {
+                faults.boundary(usb)
                 if (state.pending!=null) overlap++
                 state.pending=null
                 state.channel=null
                 state.waiting++
                 return
             }
-            if (text=="*607" || text.startsWith("*607_") || text.startsWith("*64") || text.startsWith("*65"))
+            if (text=="*607" || text.startsWith("*607_") || text.startsWith("*64") || text.startsWith("*65")) {
                 state.channel=null
+                faults.boundary(usb)
+            }
             val q=if (text=="*608_08_80_40_F2_03_17_03_0D")
                 Tx("ЭБУ 40 · 17 030D",frame,us,false)
             else describe(text,frame,us) ?: return
             if (q.opening) attempts++
-            state.pending=q
+            state.pending=if (faults.relevant(text)) q.copy(faultRequest=text) else q
             state.waiting=1
             return
         }
@@ -72,10 +76,12 @@ internal class UsbSessionTrace {
         val dt=us-q.us
         val prefix="USB $usb · TX "+q.frame+" → RX $frame"
         if (frame<=q.frame || dt<0) {
+            faults.boundary(usb)
             add("$prefix · порядок не подтверждён")
             state.channel=null
             return
         }
+        q.faultRequest?.let { faults.pair(usb,it,text,q.frame) }
         val timing=(dt/1000).toString()+","+(dt%1000).toString().padStart(3,'0')+" мс"
         if (q.opening) {
             val result=when(text) {
