@@ -12,7 +12,9 @@ internal object CdpJ1939BenchDriver {
     private const val MAX_REPLY = 16386
     private const val QUIET_MS = 100L
     fun run(port: AutocomMetadataPort, clock: () -> Long, pause: (Long) -> Unit,
-        active: () -> Boolean, activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false, stage: (String) -> Unit = {}): CdpJ1939BenchReport {
+        active: () -> Boolean, activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false,
+        onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> },
+        stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         require(!(includeStored || includeParameters) || activeDm1Only)
         val identity = AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
@@ -88,7 +90,7 @@ internal object CdpJ1939BenchDriver {
                     }
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
-        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters)
+        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter)
         return CdpJ1939BenchReport(identity,reference,transportFailure)
     }
 }
