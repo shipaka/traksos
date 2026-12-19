@@ -50,6 +50,7 @@ private fun MiniExactTechBaseFaultScreen(code:MiniImportedFaultCode,onClose:()->
         var card by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
         var busy by remember{mutableStateOf(false)}
         var online by remember(cm){mutableStateOf(miniHasServerNetwork(cm))}
+        var connectionEpoch by remember(cm){mutableLongStateOf(0L)}
         var notice by remember{mutableStateOf("")}
         val scoped=MiniExactFaultScope(query,code.protocol,ecu)
         fun reset(){
@@ -58,9 +59,9 @@ private fun MiniExactTechBaseFaultScreen(code:MiniImportedFaultCode,onClose:()->
         fun update(value:MiniDtcQuery){
             reset();query=value
         }
-        LaunchedEffect(cm){miniSharedNetworkChanges(cm).collect{if(online!=it){card=null;online=it}}}
+        LaunchedEffect(cm){miniSharedNetworkChanges(cm).collect{if(online!=it){card=null;online=it;++connectionEpoch}}}
         LaunchedEffect(context){MiniExactFaultCache.clear(context)}
-        LaunchedEffect(pending,attempt,online){
+        LaunchedEffect(pending,attempt,connectionEpoch){
             val lookup=pending ?: return@LaunchedEffect
             card=null;notice="";busy=false
             if(!allowed||!online)return@LaunchedEffect
