@@ -3,17 +3,19 @@ package ru.traksos.minidiagnostic
 import org.junit.Test
 
 class AddressedFaultReadTest {
-    private class Port(val replies:List<String>,val size:Int=1):AutocomMetadataPort {
+    private class Port(val replies:List<String>,val size:Int=1,val delays:List<Long> = emptyList()):AutocomMetadataPort {
         var time=0L
+        var due=0L
         var live=true
         var pending=""
         val tx=mutableListOf<String>()
         override fun connected()=live
-        override fun available()=pending.length
+        override fun available()=if(time>=due)pending.length else 0
         override fun send(bytes:ByteArray){
             val q=bytes.toString(Charsets.US_ASCII)
             check(q.endsWith("\r") && pending.isEmpty())
             tx.add(q.dropLast(1))
+            due=time+(delays.getOrNull(tx.lastIndex)?:0L)
             pending=replies.getOrNull(tx.lastIndex)?.plus("\r").orEmpty()
         }
         override fun receive(maxBytes:Int):ByteArray {
@@ -44,8 +46,59 @@ class AddressedFaultReadTest {
             check(p.tx.none{it.contains("_14_") || it.contains("_21_") || it.contains("_22_") || it.startsWith("*65B")})
         }
     }
+    @Test fun exactUsbExchangesThroughFirstListThenRecordedClose(){
+        // Real on-wire command and reply strings. Delays rounded up in ms.
+        // Trim intervening actions before close, never replay the full PC session.
+        fun verify(profile:AddressedFaultProfile,commands:List<String>,answers:List<String>,times:List<Long>){
+            val p=Port(listOf("*CDP+","*3201")+answers,1,listOf(0L,0L)+times)
+            val result=p.run(profile)
+            check(result.first){result.second}
+            check(p.tx.drop(2)==commands)
+        }
+        // A TX 55152, 55180, 56056, 56072, 62184
+        verify(AddressedFaultProfile.MR,
+            listOf("*203","*64B_07_87_A8_F2_3E_FF_FF_FF_FF_FF_FF","*203","*609_114_3_87_A8_F2_A1_FF_FF_FF_FF_FF_FF","*607_87_A8_F2_82_FF_FF_FF_FF_FF_FF"),
+            listOf("*0 2446","*2","*1 2445","*34 225 63 27 64 0 2 4 64 0 84 15 64 0 39 6 66 0 28 4 66 0 60 29 64 0 10 15 0 4 25 9 1 105","*1"),
+            listOf(16L,962L,16L,786L,164L))
+        // A TX 65552, 65570, 66394, 66418, 84310
+        verify(AddressedFaultProfile.BS,
+            listOf("*203","*644_07_87_A4_F2_3E_FF_FF_FF_FF_FF_FF","*203","*609_114_3_87_A4_F2_A1_FF_FF_FF_FF_FF_FF","*607_87_A4_F2_82_FF_FF_FF_FF_FF_FF"),
+            listOf("*0 2445","*2","*1 2446","*6 225 43 40 66 0","*1"),
+            listOf(17L,898L,17L,228L,131L))
+        // B TX 15632, 15650, 16292, 16310, 43464
+        verify(AddressedFaultProfile.MR,
+            listOf("*203","*64B_07_87_A8_F2_3E_FF_FF_FF_FF_FF_FF","*203","*609_114_3_87_A8_F2_A1_FF_FF_FF_FF_FF_FF","*607_87_A8_F2_82_FF_FF_FF_FF_FF_FF"),
+            listOf("*0 2545","*2","*1 2552","*22 225 67 21 64 0 63 27 64 0 84 15 64 0 28 4 66 0 39 9 66 0","*1"),
+            listOf(16L,948L,17L,484L,179L))
+        // B TX 48372, 48390, 48910, 48924, 65290
+        verify(AddressedFaultProfile.BS,
+            listOf("*203","*644_07_87_A4_F2_3E_FF_FF_FF_FF_FF_FF","*203","*609_114_3_87_A4_F2_A1_FF_FF_FF_FF_FF_FF","*607_87_A4_F2_82_FF_FF_FF_FF_FF_FF"),
+            listOf("*0 2543","*2","*1 2542","*2 225","*1"),
+            listOf(16L,899L,17L,260L,164L))
+        // B TX 75948, 75968, 76530, 76554, 84172
+        verify(AddressedFaultProfile.GS,
+            listOf("*203","*644_07_81_89_F2_3E","*203","*609_114_3_87_89_F2_A1_FF_FF_FF_FF_FF_FF","*607_81_89_F2_82"),
+            listOf("*0 2550","*2","*1 2542","*2 225","*1"),
+            listOf(17L,881L,17L,276L,114L))
+        // B TX 133668, 133686, 134202, 134220, 141572
+        verify(AddressedFaultProfile.FR,
+            listOf("*203","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*203","*609_115_3_87_02_F2_A1_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF"),
+            listOf("*0 2543","*2","*1 2548","*12 225 5 8 66 0 255 40 41 1 1 255","*1"),
+            listOf(16L,915L,17L,308L,163L))
+    }
+    @Test fun manualChoiceNeverBorrowsAnotherVehiclesAddress(){
+        var matched=0
+        for(truck in TruckCatalog.candidates)for(model in truck.families)for(year in TruckReadChoice.years){
+            val profiles=AddressedVehicle.profiles(truck.maker,model,year)
+            if(truck.maker=="Mercedes-Benz" && model=="Actros MP3" && year==2013){
+                check(profiles.map{it.name}==listOf("MR","BS","GS","FR"))
+                matched++
+            }else check(profiles.isEmpty())
+        }
+        check(matched==1 && AddressedVehicle.profiles(null,null,null).isEmpty())
+    }
     @Test fun stopBeforeRequests(){
-        for((index,bad)in listOf(1 to "*3200",2 to "*1 2445",2 to "*0 6001",3 to "*!",3 to "*2 ",4 to "*0 2445",4 to "*255")){
+        for((index,bad)in listOf(1 to "*3200",2 to "*1 2445",2 to "*0 6001",2 to "*0 0",4 to "*1 0",3 to "*!",3 to "*2 ",4 to "*0 2445",4 to "*255")){
             val p=Port(base.take(index)+bad)
             check(!p.run().first && p.tx.size==index+1)
         }

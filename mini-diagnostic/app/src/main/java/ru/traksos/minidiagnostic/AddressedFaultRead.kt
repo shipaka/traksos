@@ -2,15 +2,27 @@ package ru.traksos.minidiagnostic
 
 // Closed set. A vehicle name, a catalog entry or a received address cannot
 // construct a new wire command. Each profile binds opening, read, parser and close.
+internal enum class AddressedVehicle(val make:String,val model:String,val year:Int) {
+    ACTROS_MP3_2013("Mercedes-Benz","Actros MP3",2013);
+    override fun toString()="$make $model · $year"
+
+    companion object {
+        fun profiles(make:String?,model:String?,year:Int?):List<AddressedFaultProfile>{
+            val exact=entries.singleOrNull { it.make==make && it.model==model && it.year==year }?:return emptyList()
+            return AddressedFaultProfile.entries.filter{it.vehicle==exact}
+        }
+    }
+}
+
 internal enum class AddressedFaultProfile(
-    val vehicle:String, val label:String, val opening:String, val closing:String,
+    val vehicle:AddressedVehicle, val label:String, val opening:String, val closing:String,
     private val format:CdpActrosMp3RecordedReply.Profile
 ) {
     // First list requests in original captures A 56072/66418 and B 16310/48924/76554/134220.
-    MR("Mercedes-Benz Actros MP3 · 2013","MR · двигатель · A8",Mp3Snapshot.MR.init,Mp3Snapshot.MR.close,CdpActrosMp3RecordedReply.Profile.MR),
-    BS("Mercedes-Benz Actros MP3 · 2013","BS · тормоза · A4",Mp3Snapshot.BS.init,Mp3Snapshot.BS.close,CdpActrosMp3RecordedReply.Profile.BS),
-    GS("Mercedes-Benz Actros MP3 · 2013","GS · коробка · 89",Mp3Snapshot.GS.init,Mp3Snapshot.GS.close,CdpActrosMp3RecordedReply.Profile.GS),
-    FR("Mercedes-Benz Actros MP3 · 2013","FR · 02","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF",CdpActrosMp3RecordedReply.Profile.FR);
+    MR(AddressedVehicle.ACTROS_MP3_2013,"MR · двигатель · A8",Mp3Snapshot.MR.init,Mp3Snapshot.MR.close,CdpActrosMp3RecordedReply.Profile.MR),
+    BS(AddressedVehicle.ACTROS_MP3_2013,"BS · тормоза · A4",Mp3Snapshot.BS.init,Mp3Snapshot.BS.close,CdpActrosMp3RecordedReply.Profile.BS),
+    GS(AddressedVehicle.ACTROS_MP3_2013,"GS · коробка · 89",Mp3Snapshot.GS.init,Mp3Snapshot.GS.close,CdpActrosMp3RecordedReply.Profile.GS),
+    FR(AddressedVehicle.ACTROS_MP3_2013,"FR · 02","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF",CdpActrosMp3RecordedReply.Profile.FR);
 
     val request get()=format.request
     fun summary(raw:String):String? {
@@ -29,7 +41,7 @@ internal object AddressedFaultRead {
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
             return false to "CDP+ 3201 не подтверждён. Опрос блока не начат."
-        val lines=mutableListOf(profile.vehicle,profile.label)
+        val lines=mutableListOf(profile.vehicle.toString(),profile.label)
         var stage="проверка адаптера"
         var previous=-1L
         var attempted=false
@@ -86,6 +98,7 @@ internal object AddressedFaultRead {
         fun status():Mp3AdapterStatus {
             val s=checkNotNull(Mp3AdapterStatus.parse(exchange("*203",2200)+"\r"))
             lines.add(s.display())
+            check(s.centivolts>0)
             return s
         }
         try {
@@ -97,7 +110,7 @@ internal object AddressedFaultRead {
                 lines.add(if(ack=="*!")"Адаптер отказал при открытии." else "Открытие не подтверждено.")
             }else{
                 stage="статус после открытия"
-                progress(lines.plus("Ожидание статуса блока").joinToString("\n"))
+                progress(lines.plus("Ожидание статуса адаптера").joinToString("\n"))
                 quiet(2900)
                 if(!status().busy)lines.add("Адаптер свободен. Запрос списка не отправлен.")
                 else {

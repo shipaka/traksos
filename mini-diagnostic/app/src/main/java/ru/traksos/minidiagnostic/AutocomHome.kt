@@ -592,7 +592,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var j1939BenchConfirm by remember { mutableStateOf(false) }
     var phoneCatalogOpen by remember { mutableStateOf(false) }
     var mpCheckOnly by remember { mutableStateOf(false) }
-    var faultPicker by remember { mutableStateOf(false) }
+    var faultVehicle by remember { mutableStateOf<AddressedVehicle?>(null) }
     var faultChoice by remember { mutableStateOf<AddressedFaultProfile?>(null) }
     var faultConfirmed by remember { mutableStateOf(false) }
     var mpPicker by remember { mutableStateOf(false) }
@@ -1018,11 +1018,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     )
     if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
-    if(faultPicker) AlertDialog(onDismissRequest={faultPicker=false},
-        title={Text("Actros MP3 · 2013 · ошибки")},
+    faultVehicle?.let { vehicle -> AlertDialog(onDismissRequest={faultVehicle=null},
+        title={Text("$vehicle · ошибки")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
             Text("Один блок через CDP+ 3201. Экспериментальный режим по записям USB. Связь по Bluetooth с автомобилем ещё не проверена. Без стирания, повторов и перебора контактов.")
-            for(profile in AddressedFaultProfile.entries) TextButton(onClick={faultChoice=profile;faultConfirmed=false}){
+            for(profile in AddressedVehicle.profiles(vehicle.make,vehicle.model,vehicle.year)) TextButton(onClick={faultChoice=profile;faultConfirmed=false}){
                 Text((if(faultChoice==profile)"✓ " else "")+profile.label)
             }
             Row(verticalAlignment=Alignment.CenterVertically){
@@ -1031,9 +1031,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }},
         confirmButton={TextButton(enabled=faultChoice!=null&&faultConfirmed&&!busy&&!sppOpened&&!parameterRecording&&!journalExporting,onClick={
-            faultChoice?.let{ faultPicker=false;runProbe("mp3snapshot",mp=Mp3Operation.Faults(it)) }
+            faultChoice?.takeIf{it.vehicle==vehicle}?.let{
+                faultVehicle=null
+                step=MiniMobileStep.ADAPTER
+                runProbe("mp3snapshot",mp=Mp3Operation.Faults(it))
+            }
         }){Text("Прочитать список")}},
-        dismissButton={TextButton(onClick={faultPicker=false}){Text("Отмена")}})
+        dismissButton={TextButton(onClick={faultVehicle=null}){Text("Отмена")}}) }
     if(mpPicker) AlertDialog(onDismissRequest={mpPicker=false},
         title={Text("Actros MP3 · 2013")},
         text={Column(Modifier.heightIn(max=360.dp).verticalScroll(rememberScrollState())){
@@ -1259,7 +1263,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
                                 Button(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptySet();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;extraMode=null;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
                                 OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
-                                OutlinedButton(onClick={faultChoice=null;faultConfirmed=false;faultPicker=true},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · ошибки одного блока")}
+                                OutlinedButton(onClick={faultChoice=null;faultConfirmed=false;faultVehicle=AddressedVehicle.ACTROS_MP3_2013},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · ошибки одного блока")}
                                 OutlinedButton(onClick={mpChoice=null;mpCheckOnly=false;mpPicker=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · параметры Bluetooth")}
                                 OutlinedButton(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptySet();includeStoredPilot=false;seriesChoice=null;includeParameterPilot=true;extraMode=ExtraSnapshot.SCANIA;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Scania EMS S8 · параметры Bluetooth")}
                                 Text("Только J1939, не универсальная диагностика. Для Actros MP2/MP3, старых Iveco и других OEM-систем сначала уточните диагностическую линию и профиль.",style=MaterialTheme.typography.bodySmall)
@@ -1541,6 +1545,25 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val ready=adapterKind==MiniAdapterKind.AUTOCOM && allowed() && bluetoothHealth==MiniBluetoothHealth.READY &&
                     selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true
                 if(!ready) Text("Для чтения выберите Autocom на шаге подключения.")
+                val profiles=AddressedVehicle.profiles(makerName,family,readYear)
+                if(profiles.isEmpty()){
+                    Text("Для выбранной модели и года адресный профиль Bluetooth не подтверждён.",style=MaterialTheme.typography.bodySmall)
+                    if(makerName=="Mercedes-Benz" && family in listOf("Actros","Actros 3") && readYear==2013)
+                        Text("Если это MP3, выберите «Actros MP3» в списке семейств.")
+                }else if(sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED){
+                    OutlinedButton(onClick={disconnectLink()},enabled=!busy&&!journalExporting&&!parameterRecording){
+                        Text("Освободить соединение для адресного опроса")
+                    }
+                }else{
+                    OutlinedButton(onClick={
+                        faultChoice=null
+                        faultConfirmed=false
+                        faultVehicle=profiles.first().vehicle
+                    },enabled=ready&&!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text("Адресное чтение ошибок · блоков "+profiles.size)
+                    }
+                }
                 Button(onClick={
                     readChoice=choice
                     extraMode=null
