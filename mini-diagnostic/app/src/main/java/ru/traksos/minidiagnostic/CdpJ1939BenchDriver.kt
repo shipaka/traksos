@@ -58,13 +58,19 @@ internal object CdpJ1939BenchDriver {
                         port.send(frame)
                         val collector = CdpJ1939RawReply()
                         var received = 0
-                        var polls = 0
+                        var idlePolls = 0
                         var completedAt: Long? = null
                         var result: String? = null
                         while(transportFailure == null) {
                             if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
                             val t = now()
-                            if(++polls > 1024 || t - start >= timeout) { fail("RESPONSE_TIMEOUT"); break }
+                            // Received bytes are bounded by MAX_REPLY. Count only idle
+                            // polls for the frozen-clock fallback, independent of SPP chunking.
+                            // The deadline applies through CR. The silence check can finish
+                            // afterwards but must never extend the window for another byte.
+                            if(completedAt == null && t - start >= timeout) {
+                                fail("RESPONSE_TIMEOUT"); break
+                            }
                             val available = port.available()
                             if(available < 0) { fail("INVALID_AVAILABLE"); break }
                             if(available > 0) {
@@ -82,7 +88,11 @@ internal object CdpJ1939BenchDriver {
                                 received += chunk.size
                                 when(collector.feed(chunk)) {
                                     CdpRawReplyState.INVALID -> { fail("INVALID_FRAME"); break }
-                                    CdpRawReplyState.COMPLETE -> completedAt = now()
+                                    CdpRawReplyState.COMPLETE -> {
+                                        val end = now()
+                                        if(end - start >= timeout) { fail("RESPONSE_TIMEOUT"); break }
+                                        completedAt = end
+                                    }
                                     CdpRawReplyState.WAITING -> Unit
                                 }
                             } else {
@@ -102,6 +112,7 @@ internal object CdpJ1939BenchDriver {
                                     }
                                     break
                                 }
+                                if(++idlePolls > 1024) { fail("RESPONSE_TIMEOUT"); break }
                                 pause(20L)
                             }
                         }

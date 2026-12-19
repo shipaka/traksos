@@ -7,6 +7,8 @@ class CdpJ1939BenchDriverTest {
         listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02\r","*#\r","*#\r","*#\r","*1\r")) : AutocomMetadataPort {
         var time=0L
         var initDelay=0L
+        var initReadMs=0L
+        var chunkSize=3
         private var readyAt=0L
         var enabled=true
         val sent=mutableListOf<String>()
@@ -25,7 +27,9 @@ class CdpJ1939BenchDriverTest {
             }
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
-        override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
+        override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,chunkSize)){rx.removeFirst()}.also {
+            if(sent.last().startsWith("*65B_")) time += initReadMs
+        }
         fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false,parameters:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored,includeParameters=parameters)
     }
     @Test fun boundedSameSocketIdentityAndSyntheticExchange() {
@@ -299,5 +303,57 @@ class CdpJ1939BenchDriverTest {
         val result=CdpFieldDiagnostic.classify(close.run(true),route)
         check(result.initReplyMs==0L && result.dm1ReplyMs==0L)
         check(!result.closeAcknowledged && result.stage==CdpFieldStage.DM1_PARTIAL)
+    }
+
+    @Test fun multiSourceRepliesAreIndependentOfSppChunkSize() {
+        val sources = (0..63).toList()
+        val dm1 = "*" + sources.joinToString("&") { "$it 0 255 110 0 3 2 255 255" } + "\r"
+        val dm2 = "*" + sources.joinToString("&") { it.toString(16).padStart(2,'0') + " 00 FF BE 00 04 01" } + "\r"
+        check(dm1.length > 1024 && dm2.length > 1024)
+        for(route in CdpJ1939Route.entries) for(size in listOf(1,3,256)) {
+            val p = Fake(replies=listOf("*1\r","*2\r",dm1,dm2,"*1\r"))
+            p.chunkSize = size
+            val report = p.run(true,route,stored=true)
+            val session = checkNotNull(report.reference)
+            check(report.transportFailure == null && session.closeConfirmed && session.failure == null)
+            for((read,spn) in listOf(CdpEmissionRead.DM1 to 110, CdpEmissionRead.DM2 to 190)) {
+                val ecus = (session.results[read] as CdpJ1939Reply.Data).ecus
+                check(ecus.map { it.source } == sources && ecus.all { it.codes.single().spn == spn })
+            }
+            check(p.sent.size == 7)
+        }
+    }
+
+    @Test fun deadlineIsForCrAndQuietGuardStillRejectsExtraInput() {
+        val timely = Fake(replies=listOf("*1\r","*!\r","*1\r"))
+        timely.initDelay = 9980
+        val report = timely.run(true)
+        check(report.transportFailure == null && report.initReplyMs == 9980L)
+        check(report.reference?.failure == "INIT_UNCONFIRMED" && report.reference.closeConfirmed)
+        check(timely.sent.none { it.startsWith("*608") })
+        for(delay in listOf(20L,21L)) {
+            val late = Fake(replies=listOf("*1\r","*2\r"))
+            late.initDelay = 9980
+            late.initReadMs = delay
+            val failure = late.run(true)
+            check(failure.transportFailure == "RESPONSE_TIMEOUT" && failure.initReplyMs == null)
+            check(late.sent.size == 4)
+        }
+        val extra = Fake(replies=listOf("*1\r","*2\rX"))
+        extra.initDelay = 9980
+        val rejected = extra.run(true)
+        check(rejected.transportFailure == "EXTRA_INPUT" && rejected.initReplyMs == null)
+        check(extra.sent.size == 4)
+    }
+
+    @Test fun missingCrCannotExhaustMemoryOrHangWithStoppedClock() {
+        val over = Fake(replies=listOf("*1\r","*" + "2".repeat(16385) + "\r"))
+        over.chunkSize = 1
+        check(over.run(true).transportFailure == "INVALID_FRAME" && over.sent.size == 4)
+        val p = Fake(replies=listOf("*1\r","*2"))
+        val report = CdpJ1939BenchDriver.run(p,{p.time},{
+            if(p.sent.lastOrNull()?.startsWith("*65B_") != true) p.time += it
+        },{true},activeDm1Only=true)
+        check(report.transportFailure == "RESPONSE_TIMEOUT" && p.sent.size == 4)
     }
 }
