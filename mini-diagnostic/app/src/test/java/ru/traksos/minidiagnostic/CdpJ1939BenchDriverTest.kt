@@ -6,15 +6,18 @@ class CdpJ1939BenchDriverTest {
     private class Fake(private val firmware:String="3201",private val replies:List<String?> =
         listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02\r","*#\r","*#\r","*#\r","*1\r")) : AutocomMetadataPort {
         var time=0L
+        var initDelay=0L
+        private var readyAt=0L
         var enabled=true
         val sent=mutableListOf<String>()
         private val rx=ArrayDeque<Byte>()
         private var next=0
         override fun connected()=enabled
-        override fun available()=rx.size
+        override fun available()=if(time>=readyAt) rx.size else 0
         override fun send(bytes:ByteArray) {
             val s=bytes.toString(Charsets.US_ASCII)
             sent.add(s)
+            readyAt = if(s.startsWith("*65B_")) time + initDelay else time
             val reply=when(s) {
                 "*20A\r" -> "*CDP+\r"
                 "*201\r" -> "*"+firmware+"\r"
@@ -260,5 +263,41 @@ class CdpJ1939BenchDriverTest {
             seriesRead = CdpJ1939ParameterRead.EEC1)
         check(r.reference?.series?.size == 1)
         check(p.sent.last() == CdpJ1939ParameterRead.EEC1.command + "\r")
+    }
+    @Test fun recordedDelaysAndRejectionsOnAllSixRoutes() {
+        // Durations from nine distinct support sessions, excluding duplicate ZIP exports.
+        val delays = mapOf("6E_250" to listOf(7964,8311,7856,8204), "6E_500" to listOf(8167,7878,7896),
+            "3B_250" to listOf(7902,8193,8004,7837,8321), "3B_500" to listOf(7905,7890,8286),
+            "BC_250" to listOf(7851), "BC_500" to listOf(7891))
+        var attempts=0
+        for((id, values) in delays) {
+            val route=CdpJ1939Route.entries.single { it.initCommand=="*65B_$id" }
+            for(ms in values) {
+                val fake=Fake(replies=listOf("*1\r","*!\r","*1\r"))
+                fake.initDelay=ms.toLong()
+                val report=fake.run(pilot=true,route=route)
+                val result=CdpFieldDiagnostic.classify(report,route)
+                check(result.stage==CdpFieldStage.INIT_REJECTED && result.closeAcknowledged)
+                check(result.transportFailure==null && result.dm1ReplyMs==null)
+                check(requireNotNull(result.initReplyMs) in ms.toLong()..(ms+19L))
+                check(fake.sent==listOf("*20A\r","*201\r","*607\r","*65B_$id\r","*607\r"))
+                attempts++
+            }
+        }
+        check(attempts==17)
+    }
+
+    @Test fun nonCanonicalAcknowledgementsDoNotAdvanceScan() {
+        val route=CdpJ1939Route.CAN_6_14_250
+        val reset=Fake(replies=listOf("*1 \r"))
+        check(reset.run(true).reference?.failure=="RESET_UNCONFIRMED" && reset.sent.size==3)
+        val init=Fake(replies=listOf("*1\r","* 2\r","*1\r"))
+        val bad=init.run(true)
+        check(CdpFieldDiagnostic.classify(bad,route).stage==CdpFieldStage.INIT_UNKNOWN_REPLY)
+        check(init.sent.none { it.startsWith("*608V") })
+        val close=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 00 00 00 00\r","*1 \r"))
+        val result=CdpFieldDiagnostic.classify(close.run(true),route)
+        check(result.initReplyMs==0L && result.dm1ReplyMs==0L)
+        check(!result.closeAcknowledged && result.stage==CdpFieldStage.DM1_PARTIAL)
     }
 }

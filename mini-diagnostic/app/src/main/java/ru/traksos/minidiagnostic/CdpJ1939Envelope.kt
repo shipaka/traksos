@@ -124,11 +124,11 @@ internal object CdpJ1939ReferenceSession {
         }
         try {
             if(!active()) failure = "CANCELLED"
-            else if(step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() != "1") failure = "RESET_UNCONFIRMED"
+            else if(step(CdpJ1939Envelope.RESET_OR_CLOSE,2200) != "1") failure = "RESET_UNCONFIRMED"
             else if(!active()) failure = "CANCELLED"
             else {
                 initAttempted = true
-                if(step(route.initCommand,10000)?.trim() != "2") failure = "INIT_UNCONFIRMED"
+                if(step(route.initCommand,10000) != "2") failure = "INIT_UNCONFIRMED"
                 else for(read in if(activeDm1Only) {
                     if(includeStored) listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2) else listOf(CdpEmissionRead.DM1)
                 } else listOf(CdpEmissionRead.DM12,CdpEmissionRead.DM42,CdpEmissionRead.DM45,CdpEmissionRead.DM48)) {
@@ -184,7 +184,7 @@ internal object CdpJ1939ReferenceSession {
                 }
             }
         } finally {
-            if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "1"
+            if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200) == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
         return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources)

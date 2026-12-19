@@ -51,8 +51,16 @@ internal object CdpContextualExchange {
         val parsed=CdpReplyParser.parse(rx+"\r")
         if(parsed is CdpReply.AdapterError)return result(CdpExchangeMeaning.ADAPTER_ERROR,parsed.reason)
         val meta=BenchMetaKey.entries.firstOrNull{it.command==tx}
-        if(meta!=null && AutocomBenchCapture.parseObservation(meta,rx)!=null)
-            return result(CdpExchangeMeaning.ADAPTER_ID,if(meta==BenchMetaKey.VOLTAGE)"Назначение *203 зависит от прошивки" else meta.name)
+        if(meta!=null) {
+            val value=AutocomBenchCapture.parseObservation(meta,rx)
+                ?: return result(CdpExchangeMeaning.UNKNOWN)
+            val detail=if(meta==BenchMetaKey.VOLTAGE) {
+                val cv=value.value.toInt()
+                val status=if(value.prefix==0) "свободен" else "занят"
+                "Статус Autocom · $status · ${cv/100},${(cv%100).toString().padStart(2,'0')} В по данным адаптера"
+            } else meta.name
+            return result(CdpExchangeMeaning.ADAPTER_ID,detail)
+        }
         if(addressed==null && CdpAddressedKwpRequest.hasAddressed608Prefix(tx))
             return result(CdpExchangeMeaning.UNKNOWN,"Неверная длина или заголовок адресного запроса")
         // The observed Actros profile uses tester F2; no cross-brand inference.
@@ -135,14 +143,28 @@ internal object CdpContextualExchange {
         val out=mutableListOf<CdpExchangeFinding>()
         var pending:String?=null
         var overlap=false
+        // Interpret ambiguous 60b/60bc only inside the exact contiguous
+        // version sequence seen on both Actros captures. No loose matching.
+        var versionStep=0
         for((tx,frame) in lines){
             if(tx){
-                if(pending!=null)overlap=true
+                if(pending!=null){overlap=true;versionStep=0}
                 pending=frame
             }else{
+                val previous=versionStep
+                versionStep=when {
+                    overlap -> 0
+                    pending=="*201" && frame=="*3201" -> 1
+                    previous==1 && pending=="*60b" && frame=="*128" -> 2
+                    else -> 0
+                }
                 out.add(when{
                     overlap->CdpExchangeFinding(CdpExchangeMeaning.AMBIGUOUS)
                     pending==null->CdpExchangeFinding(CdpExchangeMeaning.UNASSOCIATED)
+                    previous==2 && pending=="*60bc" && frame=="*121" -> {
+                        out[out.lastIndex]=CdpExchangeFinding(CdpExchangeMeaning.ADAPTER_ID,"eOBD · 128")
+                        CdpExchangeFinding(CdpExchangeMeaning.ADAPTER_ID,"Версии Autocom · OBD 3201 · eOBD 128 · eOBD WoW 121")
+                    }
                     else->interpret(pending,frame)
                 })
                 pending=null;overlap=false

@@ -4,12 +4,20 @@ package ru.traksos.minidiagnostic
 internal enum class CdpFieldStage {
     IDENTITY_FAILED, RESET_UNCONFIRMED, INIT_NOT_ATTEMPTED,
     INIT_REJECTED, INIT_NO_REPLY, INIT_UNKNOWN_REPLY,
-    READ_NOT_ATTEMPTED, READ_NO_REPLY, READ_NO_DATA, READ_INVALID, ECU_DATA
+    READ_NOT_ATTEMPTED, READ_NO_REPLY, READ_NO_DATA, READ_INVALID, READ_ADAPTER_ERROR,
+    DM1_CODES, DM1_ZERO_RECORD, DM1_PARTIAL
 }
 internal data class CdpFieldOutcome(val stage: CdpFieldStage, val closeAcknowledged: Boolean,
-    val transportFailure: String?, val ecuCount: Int) {
+    val transportFailure: String?, val ecuCount: Int, val codeCount: Int = 0,
+    val initReplyMs: Long? = null, val dm1ReplyMs: Long? = null) {
     val event: String get() = "J1939_STAGE_" + stage.name
-    fun message(): String = when(stage) {
+    fun message(): String = listOfNotNull(
+        description(),
+        initReplyMs?.let { "Ответ на инициализацию за $it мс." },
+        dm1ReplyMs?.let { "Ответ на DM1 за $it мс." }
+    ).joinToString(" ")
+
+    private fun description(): String = when(stage) {
         CdpFieldStage.IDENTITY_FAILED -> "Модель или версия адаптера не подтверждена; запросы ЭБУ не отправлялись."
         CdpFieldStage.RESET_UNCONFIRMED -> "Сброс адаптера не подтверждён."
         CdpFieldStage.INIT_NOT_ATTEMPTED -> "Инициализация сети не начата."
@@ -19,15 +27,18 @@ internal data class CdpFieldOutcome(val stage: CdpFieldStage, val closeAcknowled
         CdpFieldStage.READ_NOT_ATTEMPTED -> "Адаптер подтвердил инициализацию, но отдельное чтение DM1 не начато."
         CdpFieldStage.READ_NO_REPLY -> "Инициализация подтверждена; ответ на чтение DM1 не получен."
         CdpFieldStage.READ_NO_DATA -> "Инициализация подтверждена; DM1 без данных. Это не отсутствие ошибок."
-        CdpFieldStage.READ_INVALID -> "Инициализация подтверждена; ответ DM1 неизвестен или отклонён."
-        CdpFieldStage.ECU_DATA -> "Получены кандидаты данных DM1 от источников: $ecuCount. Это не идентификация модели ЭБУ и не полный скан."
+        CdpFieldStage.READ_INVALID -> "Ответ DM1 не удалось разобрать."
+        CdpFieldStage.READ_ADAPTER_ERROR -> "Адаптер вернул ошибку при чтении DM1. Список ошибок ЭБУ не получен."
+        CdpFieldStage.DM1_CODES -> "DM1 · источников $ecuCount, записей с кодами $codeCount. Подробности ниже."
+        CdpFieldStage.DM1_ZERO_RECORD -> "В ответах DM1 нет активных кодов. Проверено источников: $ecuCount. Другие блоки могут не отвечать."
+        CdpFieldStage.DM1_PARTIAL -> "Неполные данные DM1. Источников $ecuCount, распознано записей с кодами $codeCount. Проверьте исходные ответы в журнале."
     }
 }
 internal object CdpFieldDiagnostic {
     fun classify(r: CdpJ1939BenchReport, route: CdpJ1939Route): CdpFieldOutcome {
         val ref = r.reference
-        fun outcome(stage: CdpFieldStage, count: Int = 0) =
-            CdpFieldOutcome(stage, ref?.closeConfirmed == true, r.transportFailure, count)
+        fun outcome(stage: CdpFieldStage, count: Int = 0, codes: Int = 0) =
+            CdpFieldOutcome(stage, ref?.closeConfirmed == true, r.transportFailure, count, codes, r.initReplyMs, r.dm1ReplyMs)
         if (ref == null) return outcome(CdpFieldStage.IDENTITY_FAILED)
         if (ref.failure == "RESET_UNCONFIRMED") return outcome(CdpFieldStage.RESET_UNCONFIRMED)
         val init = ref.steps.singleOrNull { it.command == route.initCommand }
@@ -39,13 +50,40 @@ internal object CdpFieldDiagnostic {
             else -> return outcome(CdpFieldStage.INIT_UNKNOWN_REPLY)
         }
         return when(val reply = ref.results[CdpEmissionRead.DM1]) {
-            is CdpJ1939Reply.Data -> outcome(CdpFieldStage.ECU_DATA, reply.ecus.size)
+            is CdpJ1939Reply.Data -> {
+                val codes = reply.ecus.sumOf { it.codes.size }
+                val incomplete = !ref.closeConfirmed || ref.failure != null || r.transportFailure != null ||
+                    reply.noDataSegments != 0 || reply.ecus.any { ecu ->
+                        ecu.unresolvedRecords != 0 || !completeRecords(ecu)
+                    }
+                val stage = when {
+                    reply.ecus.isEmpty() -> CdpFieldStage.READ_NO_DATA
+                    incomplete -> CdpFieldStage.DM1_PARTIAL
+                    codes > 0 -> CdpFieldStage.DM1_CODES
+                    else -> CdpFieldStage.DM1_ZERO_RECORD
+                }
+                outcome(stage, reply.ecus.size, codes)
+            }
             CdpJ1939Reply.NoData -> outcome(CdpFieldStage.READ_NO_DATA)
-            CdpJ1939Reply.Invalid, CdpJ1939Reply.AdapterError -> outcome(CdpFieldStage.READ_INVALID)
+            CdpJ1939Reply.AdapterError -> outcome(CdpFieldStage.READ_ADAPTER_ERROR)
+            CdpJ1939Reply.Invalid -> outcome(CdpFieldStage.READ_INVALID)
             null -> outcome(if(ref.steps.any { it.command == CdpJ1939Envelope.request(CdpEmissionRead.DM1) })
                 CdpFieldStage.READ_NO_REPLY else CdpFieldStage.READ_NOT_ATTEMPTED)
         }
     }
+    // A lamp-only reply, FF placeholder, or mixed padding must never turn
+    // into an all-clear. Only one explicit zero record per source qualifies.
+    private fun completeRecords(ecu: CdpJ1939EcuReply): Boolean {
+        val bytes = ecu.bytes
+        val body = if (bytes.size == 8 && bytes.takeLast(2) == listOf(255,255))
+            bytes.dropLast(2) else bytes
+        if (body.size < 6) return false
+        if (ecu.codes.isNotEmpty()) return body.size == 2 + 4 * ecu.codes.size
+        // No lamp in the ON state (01 in any two-bit pair).
+        return body.size == 6 && body.drop(2).all { it == 0 } &&
+            (0..6 step 2).none { ((body[0] shr it) and 3) == 1 }
+    }
+
     fun allRejected(scan: CdpJ1939ScanReport): Boolean =
         scan.complete && scan.entries.isNotEmpty() && scan.entries.all {
             val result = classify(it.report,it.route)

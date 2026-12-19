@@ -6,7 +6,9 @@ package ru.traksos.minidiagnostic
 internal data class CdpJ1939BenchReport(
     val identity: AutocomDriverReport,
     val reference: CdpJ1939ReferenceReport?,
-    val transportFailure: String?
+    val transportFailure: String?,
+    val initReplyMs: Long? = null,
+    val dm1ReplyMs: Long? = null
 )
 internal object CdpJ1939BenchDriver {
     private const val MAX_REPLY = 16386
@@ -24,6 +26,8 @@ internal object CdpJ1939BenchDriver {
         if (PhoneAdapterCheck.from(identity) != PhoneAdapterCheck.MATCH)
             return CdpJ1939BenchReport(identity,null,"IDENTITY_OR_FIRMWARE_UNCONFIRMED")
         var transportFailure: String? = null
+        var initReplyMs: Long? = null
+        var dm1ReplyMs: Long? = null
         var lastClock = -1L
         fun now(): Long {
             val t = clock()
@@ -84,7 +88,14 @@ internal object CdpJ1939BenchDriver {
                             } else {
                                 val complete = completedAt
                                 if(complete != null && t - complete >= QUIET_MS) {
-                                    result = collector.logical(); break
+                                    // Measure through the CR, excluding the quiet guard. Never
+                                    // publish timing for a reply rejected by the guard.
+                                    result = collector.logical()
+                                    when (command) {
+                                        route.initCommand -> initReplyMs = complete - start
+                                        CdpJ1939Envelope.request(CdpEmissionRead.DM1) -> dm1ReplyMs = complete - start
+                                    }
+                                    break
                                 }
                                 pause(20L)
                             }
@@ -103,6 +114,6 @@ internal object CdpJ1939BenchDriver {
                 }
                 usable() && roomForSample()
             })
-        return CdpJ1939BenchReport(identity,reference,transportFailure)
+        return CdpJ1939BenchReport(identity,reference,transportFailure,initReplyMs,dm1ReplyMs)
     }
 }
