@@ -20,18 +20,39 @@ internal object BluetoothReadingReview {
         var sent=false
         var end="Окончание сеанса не записано"
         var last=""
+        // A CR can be followed by extra bytes in a separate SPP read. Do not
+        // publish a list before the next TX or END bounds the whole exchange.
+        var badList=false
+        var profileSeen=false
+        var listProfile:AddressedFaultProfile?=null
+        fun finishList(){
+            val selected=listProfile?:return
+            listProfile=null
+            val result=when {
+                !sent || badList || !rx.endsWith("\r") || rx.count{it=='\r'}!=1 ->
+                    "Список не подтверждён · неполный или неоднозначный обмен"
+                rx=="*!\r"->"Отказ при чтении списка"
+                rx=="*255\r"->"Промежуточный ответ. Список не подтверждён."
+                else->selected.summary(rx.dropLast(1))?:"Неподтверждённый формат списка"
+            }
+            out.add(result)
+        }
         for(line in log.lineSequence()){
             val v=line.split(" ",limit=3)
-            if(v.size!=3)continue
+            if(v.size!=3){if(listProfile!=null && line.isNotBlank())badList=true;continue}
             val data=v[2]
+            if(v[1]=="TX_ATTEMPT" || v[1]=="END")finishList()
             when(v[1]){
-                "END"-> end=when(data.substringBefore(' ')){
+                "END"-> { end=when(data.substringBefore(' ')){
                     "SPP_CONNECTED"->"Сеанс завершён"
                     "CANCELLED"->"Сеанс отменён"
                     else->"Сеанс не завершён успешно"
-                }
+                }; break }
                 "TX_ATTEMPT"->{
-                    tx=fromHex(data)?.removeSuffix("\r").orEmpty()
+                    val wire=fromHex(data)
+                    tx=wire?.removeSuffix("\r").orEmpty()
+                    listProfile=faults?.takeIf{wire==it.request+"\r"}
+                    badList=false
                     sent=false
                     rx=""
                     last=when{
@@ -42,27 +63,23 @@ internal object BluetoothReadingReview {
                         else->last
                     }
                 }
-                "RX"->if(mp && sent && tx.isNotEmpty()){
-                    val limit=if(tx==faults?.request)256 else 96
+                "RX"->if(mp && tx.isNotEmpty()){
+                    val limit=if(listProfile!=null)256 else 96
                     val part=fromHex(data,limit)
-                    if(part==null || rx.length+part.length>limit){tx="";continue}
+                    if(!sent || part==null || rx.length+part.length>limit){badList=true;tx="";continue}
                     rx+=part
-                    if(rx.endsWith("\r")){
-                        val selected=faults
-                        val result=if(selected!=null && tx==selected.request){
-                            selected.summary(rx.dropLast(1)) ?: when(rx){
-                                "*!\r"->"Отказ при чтении списка"
-                                "*255\r"->"Промежуточный ответ. Список не подтверждён."
-                                else->"Неподтверждённый формат списка"
-                            }
-                        }else mpRow(block,tx,rx)
-                        if(result!=null)out.add(result)
+                    if(listProfile==null && rx.endsWith("\r")){
+                        mpRow(block,tx,rx)?.let{out.add(it)}
                         tx=""
                     }
                 }
                 "EVENT"->when{
-                    data=="TX_OK"->sent=true
-                    mp && data.startsWith("MP3_FAULTS_")->faults=AddressedFaultProfile.entries.singleOrNull { it.name==data.removePrefix("MP3_FAULTS_") }
+                    data=="TX_OK"->{if(sent)badList=true;sent=true}
+                    mp && data.startsWith("MP3_FAULTS_")->{
+                        if(profileSeen)badList=true
+                        faults=if(profileSeen)null else AddressedFaultProfile.entries.singleOrNull { it.name==data.removePrefix("MP3_FAULTS_") }
+                        profileSeen=true
+                    }
                     data.startsWith("MP3_SNAPSHOT_")->block=Mp3Snapshot.values().find{it.name==data.removePrefix("MP3_SNAPSHOT_")}
                     data.startsWith("J1939_ROUTE_")->out.add("Маршрут "+data.removePrefix("J1939_ROUTE_"))
                     data.startsWith("J1939_SNAPSHOT_V1 ")->{
@@ -91,6 +108,7 @@ internal object BluetoothReadingReview {
                 }
             }
         }
+        if(listProfile!=null)out.add("Список не подтверждён · обрыв журнала")
         if(!mp && !log.contains(" EVENT J1939_SNAPSHOT_V1 EXTRA ")){
             val recovered=mutableListOf<String>()
             var count=0
