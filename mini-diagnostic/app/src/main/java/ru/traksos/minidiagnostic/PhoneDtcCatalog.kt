@@ -98,6 +98,32 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
     val referencePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { readReference(uri) }
     }
+    var calcOpen by remember { mutableStateOf(false) }
+    var selectedField by remember { mutableStateOf(BrandParameterCalc.examples.keys.first()) }
+    var rawBytes by remember { mutableStateOf("") }
+    if (calcOpen) {
+        val calcList=androidx.compose.foundation.lazy.rememberLazyListState()
+        LaunchedEffect(selectedField){calcList.scrollToItem(0)}
+        AlertDialog(onDismissRequest={calcOpen=false}, title={Text("Разбор параметров")},
+            text={LazyColumn(state=calcList,verticalArrangement=Arrangement.spacedBy(8.dp)){
+                item {
+                    Text("Офлайн · без опроса автомобиля")
+                    Text(selectedField, style=MaterialTheme.typography.titleMedium)
+                    val scania=selectedField.startsWith("EMS")
+                    Text(if(scania) "Scania EMS S8 · CAN Interface 03:05. Введите 8 байтов без CAN ID. Пример учебный. Применимость к тягачу не проверена."
+                        else "Actros MP3 2013 · только поле данных ответа без заголовка и эха. Пример из записи.")
+                    OutlinedTextField(rawBytes,{rawBytes=it.take(100)},label={Text("Данные HEX")},singleLine=true)
+                    TextButton(onClick={rawBytes=BrandParameterCalc.examples.getValue(selectedField)}){Text(if(scania) "Учебный пример" else "Пример из записи")}
+                    Text(BrandParameterCalc.decode(selectedField,rawBytes))
+                    Text("Выберите блок и группу",style=MaterialTheme.typography.titleSmall)
+                }
+                items(BrandParameterCalc.examples.keys.toList()){ key ->
+                    TextButton(onClick={selectedField=key;rawBytes=""}) { Text(key) }
+                }
+            }},
+            confirmButton={TextButton(onClick={calcOpen=false}){Text("Назад")}})
+        return
+    }
     var mp3 by remember { mutableStateOf(false) }
     var detailed by remember { mutableStateOf(false) }
     val results = remember(index, query, trucks, mp3, showReference, reference, detailed) {
@@ -109,6 +135,7 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
+                    TextButton(onClick={calcOpen=true}) { Text("Параметры Mercedes и Scania") }
                     Text("Справочник работает без сети. Выбор строки не отправляет команд в автомобиль.")
                     if (!mp3) TextButton(onClick = { showReference = !showReference; query = "" }) {
                         Text(if (showReference) "Вернуться к каталогу" else "Темы диагностики по маркам")
