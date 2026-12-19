@@ -12,7 +12,8 @@ assert.equal(db.pathname,'/traksos_mini_native_stand'); // helpers reset the sch
 const work=process.env.QA_MINI_NATIVE_DIR;
 assert.ok(work);
 const {setup}=await import('./helpers.ts');
-const {dtcRevision}=await import('../src/domain/sharedDtcCatalog.ts');
+const {dtcIdentity,dtcRevision}=await import('../src/domain/sharedDtcCatalog.ts');
+const {TECHBASE_CATALOG}=await import('../src/domain/techbase.ts');
 const t=await setup();
 let server;
 try{
@@ -136,11 +137,38 @@ try{
  const typed=await get(dtc+'?'+pair,master);assert.equal(typed.status,200);
  assert.deepEqual((await typed.json()).records.map(row=>row.ecu),['TESTPAIR']);
  assert.equal((await get(dtc+'?'+pair,driver)).status,403);
+ const offline='/api/mini/techbase/offline-dtc';
+ const fixtureScope={kind:'truck',make:'Native QA',model:'T1',year:'2013',variant:'V1',generation:'G1'};
+ const selector=new URLSearchParams(fixtureScope);
+ const fixtureId='qa-native-offline-package-card';
+ for(const audience of ['driver','master']){
+  const a={id:'qa-native-pack-'+audience,vehicle_kind:fixtureScope.kind,vehicle_make:fixtureScope.make,
+   vehicle_model:fixtureScope.model,generation:fixtureScope.generation,year_from:2013,year_to:2013,
+   component_variant:fixtureScope.variant,system_name:'QA System',evidence_url:'https://example.invalid/synthetic'};
+  const d={protocol:'UDS',make:'NATIVE-QA-'+audience.toUpperCase(),ecu:'QAECU',code:'0001AF',
+   title_en:'Synthetic package label',title_ru:'Стендовая краткая подпись',detail_en:null,detail_ru:null,
+   source_url:'https://example.invalid/synthetic',source_license:'Synthetic fixture',review_state:'approved',applicability:[a]};
+  const key=[d.protocol,d.make,d.ecu,d.code];
+  await t.db.query(`insert into diagnostic_codes(protocol,make,ecu,code,title_en,title_ru,source_url,source_license,review_state)
+    values($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[...key,d.title_en,d.title_ru,d.source_url,d.source_license,d.review_state]);
+  await t.db.query(`insert into diagnostic_code_applicability(id,protocol,make,ecu,code,vehicle_kind,vehicle_make,vehicle_model,generation,year_from,year_to,component_variant,system_name,evidence_url)
+    values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,[a.id,...key,a.vehicle_kind,a.vehicle_make,a.vehicle_model,
+    a.generation,a.year_from,a.year_to,a.component_variant,a.system_name,a.evidence_url]);
+  await t.db.query(`insert into diagnostic_code_publication(protocol,make,ecu,code,content_sha256,audience,permission_basis)
+    values($1,$2,$3,$4,$5,$6,'Synthetic fixture')`,[...key,dtcRevision(d),audience]);
+  if(audience==='master')TECHBASE_CATALOG.push({id:fixtureId,title:'Стендовая подробная карточка',audience,kind:'truck',
+   vehicleMake:a.vehicle_make,models:[a.vehicle_model],modelYearFrom:2013,modelYearTo:2013,componentMake:null,
+   system:a.system_name,type:'wiring',language:'RU',source:'Synthetic fixture',url:'https://example.invalid/',
+   access:'open',applicability:'model',warning:'Только стенд.',reviewedOn:'2026-12-20',
+   illustratedMaterial:{status:'approved',version:'r1',caption:'Только стенд.',path:['Узел А','Линия','Узел Б'],
+    notes:{purpose:'QA master-only note',placement:'Стенд',signal:'Стенд',checks:'Стенд'},
+    relatedDtc:[{recordId:dtcIdentity(d),recordRevision:dtcRevision(d),applicabilityId:a.id}]}});
+ }
  const logs=[];
  server=https.createServer({key:await readFile(work+'/leaf.key'),cert:await readFile(work+'/leaf.crt')},async(req,res)=>{
   const url=new URL(req.url??'/','https://127.0.0.1');
   const route=url.pathname;
-  if(req.method!=='GET'||(!['/api/mini/subscription','/api/mini/techbase/fault','/api/mini/techbase/orientations',structure,dtc].includes(route)&&
+  if(req.method!=='GET'||(!['/api/mini/subscription','/api/mini/techbase/fault','/api/mini/techbase/orientations',structure,dtc,offline].includes(route)&&
    !/^\/api\/mini\/techbase\/materials\/[a-z\d-]+\/r[1-9]\d*(?:\/illustration)?$/.test(route))){res.writeHead(404).end();return}
   try{
    const key=req.headers['x-mini-subscription-key']??'';
@@ -161,6 +189,35 @@ try{
   }catch{res.writeHead(502).end();}
  });
  server.listen(18443,'127.0.0.1');await once(server,'listening');
+ // Exercise the actual authenticated HTTP entrypoints through the runner's TLS proxy.
+ const ca=await readFile(work+'/ca.crt');
+ const tlsGet=(path,key)=>new Promise((resolve,reject)=>{
+  const req=https.get('https://127.0.0.1:18443'+path,{ca,headers:{'x-mini-subscription-key':key}},res=>{
+   const parts=[];
+   res.on('data',part=>parts.push(part));res.on('error',reject);
+   res.on('end',()=>{try{resolve({status:res.statusCode,body:JSON.parse(Buffer.concat(parts).toString('utf8'))});}catch(err){reject(err);}});
+  });
+  req.on('error',reject);req.setTimeout(10000,()=>req.destroy(new Error('TLS acceptance timed out')));
+ });
+ for(const key of [master,driver]){
+  const pack=await tlsGet(offline+'?'+selector,key);
+  assert.equal(pack.status,200);
+  const {schema,scope,records,version}=pack.body;
+  assert.equal(schema,1);assert.deepEqual(scope,{...fixtureScope,year:2013});
+  assert.deepEqual(records,[{protocol:'UDS',make:'NATIVE-QA-DRIVER',ecu:'QAECU',code:'0001AF',title:'Стендовая краткая подпись'}]);
+  assert.equal(version,createHash('sha256').update(JSON.stringify({schema,scope,records})).digest('hex'));
+  assert.doesNotMatch(JSON.stringify(pack.body),/QA master-only note|https:\/\//);
+ }
+ assert.equal((await tlsGet(offline+'?'+selector,'')).status,403);
+ assert.equal((await tlsGet(offline+'?'+new URLSearchParams({...fixtureScope,variant:'V2'}),driver)).status,404);
+ assert.equal((await tlsGet(offline+'?'+selector+'&variant=V1',master)).status,400);
+ const scopedCode=dtc+'?'+selector+'&code=0001AF';
+ const exact=await tlsGet(scopedCode,master);assert.equal(exact.status,200);
+ assert.deepEqual(exact.body.records.map(row=>row.materials.map(m=>[m.id,m.version])),[[[fixtureId,'r1']]]);
+ const rich=await tlsGet(full+fixtureId+'/r1',master);assert.equal(rich.status,200);
+ assert.equal(rich.body.material.illustratedMaterial.notes.purpose,'QA master-only note');
+ assert.equal((await tlsGet(full+fixtureId+'/r1',driver)).status,403);
+ console.log('PASS HTTPS: exact package scope and version; separate master card and driver denial');
  await writeFile(work+'/keys.json',JSON.stringify({master,driver}),{mode:0o600,flag:'wx'});
  console.log('READY: disposable PostgreSQL, exact materials and TLS listener');
  await Promise.race([once(process,'SIGTERM'),once(process,'SIGINT')]);
