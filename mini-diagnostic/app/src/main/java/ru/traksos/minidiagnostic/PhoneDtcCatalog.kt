@@ -135,7 +135,7 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                     TextButton(enabled=!readingLog,onClick={logPicker.launch(arrayOf("*/*"))}){
                         Text(if(readingLog) "Читаю…" else "Разобрать журнал с телефона")
                     }
-                    Text("Actros MP3 · samples.csv или Scania · candump ID#HEX, до 4 МиБ.",style=MaterialTheme.typography.bodySmall)
+                    Text("Actros MP3 · samples.csv, Mini-MP3-280.csv или Scania · candump ID#HEX, до 4 МиБ.",style=MaterialTheme.typography.bodySmall)
                     Text(selectedField, style=MaterialTheme.typography.titleMedium)
                     val scania=selectedField.startsWith("EMS")
                     Text(if(scania) "Scania EMS S8 · CAN Interface 03:05. Введите 8 байтов без CAN ID. Пример учебный. Применимость к тягачу не проверена."

@@ -13,6 +13,20 @@ class BrandLogReaderTest {
         assertTrue(result[1].contains("2000 / 0"))
         assertTrue(result[2].contains("BS A4"))
     }
+    @Test fun pairs(){
+        val header="Запись;TX оригинала;RX оригинала;Адрес;Запрос;Данные HEX;U16 LE 1 (сырое);U16 LE 2 (сырое);В плане Mini;Эхо совпало\n"
+        val row="B;110486;110608;91;22_1D_01;22 C8 61 00 00 8C;;;нет;да\n"
+        val result=read(header+row+row.replace("да","нет")+row.replace("B;","A;"))
+        assertEquals(3,result.size)
+        assertTrue(result[1].contains("51234 / 97 / 35840"))
+        assertTrue(result[1].contains("110608"))
+    }
+    @Test fun priorityOnly(){
+        val rows=read(listOf("10FF8700","10FF8701","11FF8700","30FF8700").joinToString("\n"){it+"#7DFFFFFFFFFFFFFF"})
+        assertEquals(2,rows.size)
+        assertTrue(rows.last().contains("10FF8700"))
+        assertTrue(rows.last().contains("50.0%"))
+    }
     @Test fun log(){
         val r=read("(1.12) can0 18FF8700#7DFFFFFFFFFFFFFF\n18DAFA00#7DFFFFFFFFFFFFFF\n18FF8700#00\n18FF8700#7dffffffffffffff")
         assertEquals(2,r.size)

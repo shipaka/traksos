@@ -12,6 +12,15 @@ internal object BrandParameterCalc {
         "GS 89 · 1D01" to "29 00 FF FF",
         "GS 89 · 1D02" to "00 00 29 00",
         "GS 89 · 1D03" to "00 00 00 00",
+        "BS A4 · 2103" to "0A 03 0E FF FF",
+        "GS 89 · 2103" to "13 31 0D 06 46",
+        "Адрес 02 · 2103" to "3B 31 0D 01 90",
+        "MR A8 · 2107" to "6A FF FF FF FF",
+        "BS A4 · 1D06" to "FF FF FF FF",
+        "BS A4 · 1D08" to "FF FF FF FF",
+        "BS A4 · 1D0A" to "FF FF FF FF",
+        "Адрес 91 · 1D01" to "22 C8 61 00 00 8C",
+        "Адрес 91 · 1E04" to "7F",
         "EMS S8 · 18FF8600" to "56 FF FF FF FF FF FF FF",
         "EMS S8 · 18FF8700" to "7D FF FF FF FF FF FF FF",
         "EMS S8 · 0CFF8100" to "A1 20 FF FF FF FF FF FF"
@@ -28,6 +37,11 @@ internal object BrandParameterCalc {
             val value=b[i]+256*b[i+1]
             return if(value==65535) "FFFF · без значения" else value.toString()
         }
+        if(key.startsWith("Адрес 91 · 1D01"))
+            return "Три сырых слова LE · ${word(0)} / ${word(2)} / ${word(4)}. Структура и единицы неизвестны."
+        if(key.endsWith(" · 1E04"))return "Байт после эха 62 1E 04 · $hex. Назначение неизвестно."
+        if(key.endsWith(" · 2107"))return "Байт 1 · ${b[0]} (сырой код). Назначение неизвестно."
+        if(key.endsWith(" · 2103") && !key.startsWith("MR "))return "Идентификация · 5 байт. Назначение полей не подтверждено."
         return when(key.substringAfter(" · ")) {
             "2103" -> "Байты 4–5 · U16 LE = ${word(3)}. В журнале MR число 501 совпало с моделью. Гипотеза."
             "18FF8600" -> {
