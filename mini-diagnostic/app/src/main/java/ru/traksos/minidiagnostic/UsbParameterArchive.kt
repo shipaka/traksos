@@ -6,7 +6,7 @@ import java.io.InputStream
 /** Classic LE USBPcap, observed CDP+ FTDI bulk endpoints only. Only aggregate fields for selected MP3 formats are retained for comparison. */
 internal object UsbParameterArchive {
     data class Result(val rows: List<String>, val answers: Int, val rejected: Int,
-        val samples:List<Sample> = emptyList(),val sessions:List<String> = emptyList(),val faults:List<String> = emptyList(),val statuses:List<String> = emptyList())
+        val samples:List<Sample> = emptyList(),val sessions:List<String> = emptyList(),val faults:List<String> = emptyList(),val statuses:List<String> = emptyList(),val source:String="USBPcap")
     data class Sample(val key:String, val usb:String, val count:Int, val blank:Int,
         val bytes:List<Int?>, val fields:List<Field>)
     data class Field(val low:Int?,val high:Int?,val missing:Int) {
@@ -41,13 +41,13 @@ internal object UsbParameterArchive {
                 fun show(tag:String,list:List<Sample>) {
                     if (list.isEmpty()) append("\n$tag · нет группы")
                     for (s in list) {
-                        append("\n$tag · USB "+s.usb+" · ответов "+s.count+" · все FF "+s.blank)
+                        append("\n$tag · "+(if (s.usb.startsWith("SPP")) "" else "USB ")+s.usb+" · ответов "+s.count+" · все FF "+s.blank)
                         s.fields.forEachIndexed { i,f -> append("\nU16 LE "+(i+1)+" · "+f.display()) }
                     }
                 }
                 show("A",x)
                 show("B",y)
-                if (x.size>1 || y.size>1) append("\nНесколько USB-устройств · разность не вычисляется")
+                if (x.size>1 || y.size>1) append(if ((x+y).any { it.usb.startsWith("SPP") }) "\nНесколько источников · разность не вычисляется" else "\nНесколько USB-устройств · разность не вычисляется")
                 else if (x.size==1 && y.size==1) {
                     val l=x.single()
                     val r=y.single()
@@ -131,9 +131,9 @@ internal object UsbParameterArchive {
     fun parse(input:InputStream, checkActive:()->Unit={}):Result {
         val stream=DataInputStream(input.buffered())
         val header=ByteArray(24)
-        stream.readFully(header)
-        require(header.le(0,4)==0xa1b2c3d4L && header.le(4,2)==2L && header.le(6,2)==4L &&
-            header.le(20,4)==249L)
+        stream.mark(1)
+        val spp=stream.read()=='T'.code
+        stream.reset()
         val devices=mutableMapOf<String,Device>()
         val groups=linkedMapOf<String,Stats>()
         val packet=ByteArray(65535)
@@ -198,62 +198,76 @@ internal object UsbParameterArchive {
                 }
             }
         }
-        while (true) {
-            val first=stream.read()
-            if (first<0) break
-            frame++
-            if (frame%512==0) checkActive()
-            header[0]=first.toByte()
-            stream.readFully(header,1,15)
-            val n=header.le(8,4)
-            total+=16+n
-            require(total<=64L*1024*1024 && n in 27L..65535L && n==header.le(12,4))
-            stream.readFully(packet,0,n.toInt())
-            if (packet[22].toInt()!=3) continue
-            val ep=packet[21].toInt() and 255
-            if (ep!=2 && ep!=129) continue
-            val offset=packet.le(0,2).toInt()
-            require(offset in 27..n.toInt() && packet.le(23,4)==n-offset)
-            if (offset==n.toInt()) continue
-            val usb=packet.le(17,2).toString()+"/"+packet.le(19,2)
-            val device=devices.getOrPut(usb) { require(devices.size<128); Device() }
-            val time=header.le(0,4)*1_000_000+header.le(4,4)
-            for (i in offset until n.toInt()) {
-                if (ep==129 && (i-offset)%64<2) continue
-                val line=if (ep==2) device.tx else device.rx
-                line.feed(packet[i].toInt() and 255,frame,time) { text,start,firstUs ->
-                    val identity=ep==129 && text=="*CDP+" && device.identityFrame>0 &&
-                        start>device.identityFrame && firstUs>=device.identityTime
-                    device.identityFrame=if (ep==2 && text=="*20A") start else 0
-                    device.identityTime=firstUs
-                    if (identity) {
-                        // Only the adjacent, exact identity echo can end quarantine.
-                        // Never carry an ECU association across this boundary.
+        fun consume(device:Device,usb:String,ep:Int,frame:Int,time:Long,value:Int) {
+            val line=if (ep==2) device.tx else device.rx
+            line.feed(value,frame,time) { text,start,firstUs ->
+                val identity=ep==129 && text=="*CDP+" && device.identityFrame>0 &&
+                    start>device.identityFrame && firstUs>=device.identityTime
+                device.identityFrame=if (ep==2 && text=="*20A") start else 0
+                device.identityTime=firstUs
+                if (identity) {
+                    // Only the adjacent, exact identity echo can end quarantine.
+                    // Never carry an ECU association across this boundary.
+                    device.pending=null
+                    device.outstanding=0
+                    statuses.boundary(usb)
+                    trace.boundary(usb)
+                }
+                statuses.line(usb,ep==2,text,start,firstUs)
+                trace.line(usb,ep==2,text,start,firstUs)
+                if (ep==2) {
+                    val next=request(text,start,time)
+                    if (next!=null) rejected++
+                    if (device.outstanding>0) {
+                        device.outstanding++
                         device.pending=null
-                        device.outstanding=0
-                        statuses.boundary(usb)
-                        trace.boundary(usb)
+                    } else if (next!=null) {
+                        device.outstanding=1
+                        device.pending=next
                     }
-                    statuses.line(usb,ep==2,text,start,firstUs)
-                    trace.line(usb,ep==2,text,start,firstUs)
-                    if (ep==2) {
-                        val next=request(text,start,time)
-                        if (next!=null) rejected++
-                        if (device.outstanding>0) {
-                            device.outstanding++
-                            device.pending=null
-                        } else if (next!=null) {
-                            device.outstanding=1
-                            device.pending=next
-                        }
-                    } else if (device.outstanding>0) {
-                        val old=device.pending
-                        device.pending=null
-                        device.outstanding--
-                        if (old!=null && start>old.frame) response(old,text,usb,time)
-                    }
+                } else if (device.outstanding>0) {
+                    val old=device.pending
+                    device.pending=null
+                    device.outstanding--
+                    if (old!=null && start>old.frame) response(old,text,usb,time)
                 }
             }
+        }
+        val source=if (spp) {
+            MiniSppArchive.read(stream,checkActive) { name,tx,row,us,bytes ->
+                val device=devices.getOrPut(name) { Device() }
+                for (value in bytes) consume(device,name,if (tx) 2 else 129,row,us,value.toInt() and 255)
+            }
+        } else {
+            stream.readFully(header)
+            require(header.le(0,4)==0xa1b2c3d4L && header.le(4,2)==2L && header.le(6,2)==4L &&
+                header.le(20,4)==249L)
+            while (true) {
+                val first=stream.read()
+                if (first<0) break
+                frame++
+                if (frame%512==0) checkActive()
+                header[0]=first.toByte()
+                stream.readFully(header,1,15)
+                val n=header.le(8,4)
+                total+=16+n
+                require(total<=64L*1024*1024 && n in 27L..65535L && n==header.le(12,4))
+                stream.readFully(packet,0,n.toInt())
+                if (packet[22].toInt()!=3) continue
+                val ep=packet[21].toInt() and 255
+                if (ep!=2 && ep!=129) continue
+                val offset=packet.le(0,2).toInt()
+                require(offset in 27..n.toInt() && packet.le(23,4)==n-offset)
+                if (offset==n.toInt()) continue
+                val usb=packet.le(17,2).toString()+"/"+packet.le(19,2)
+                val device=devices.getOrPut(usb) { require(devices.size<128); Device() }
+                val time=header.le(0,4)*1_000_000+header.le(4,4)
+                for (i in offset until n.toInt()) {
+                    if (ep==129 && (i-offset)%64<2) continue
+                    consume(device,usb,ep,frame,time,packet[i].toInt() and 255)
+                }
+            }
+            "USBPcap · номера TX/RX — кадры файла"
         }
         val rows=groups.map { (key,s) ->
             buildString {
@@ -282,6 +296,10 @@ internal object UsbParameterArchive {
                 if (s.changed[i]) null else s.previous?.get(i)?.toInt()?.and(255)
             },s.words.map { it.freeze() })
         }
-        return Result(rows,answers,rejected,samples,trace.rows(),trace.faults.rows(),statuses.rows())
+        fun display(lines:List<String>)=if (!spp) lines else lines.map {
+            it.replace("USB SPP №","SPP №").replace("кадры запросов","строки запросов")
+        }
+        return Result(display(rows),answers,rejected,samples,display(trace.rows()),
+            display(trace.faults.rows()),display(statuses.rows()),source)
     }
 }
