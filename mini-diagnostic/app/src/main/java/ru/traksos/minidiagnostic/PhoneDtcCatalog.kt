@@ -101,6 +101,29 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
     var calcOpen by remember { mutableStateOf(false) }
     var selectedField by remember { mutableStateOf(BrandParameterCalc.examples.keys.first()) }
     var rawBytes by remember { mutableStateOf("") }
+    var decoded by remember { mutableStateOf(emptyList<String>()) }
+    var readingLog by remember { mutableStateOf(false) }
+    val logPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){ uri ->
+        if(uri!=null) scope.launch {
+            readingLog=true
+            try {
+                decoded=withContext(Dispatchers.IO){
+                    requireNotNull(context.contentResolver.openInputStream(uri)).use { BrandLogReader.read(it) }
+                }
+            } catch(e: CancellationException){ throw e }
+            catch(e: Exception){ decoded=listOf("Не удалось открыть журнал. Проверьте доступ и размер до 4 МиБ.") }
+            finally { readingLog=false }
+        }
+    }
+    if (calcOpen && decoded.isNotEmpty()){
+        AlertDialog(onDismissRequest={decoded=emptyList()},title={Text("Данные из журнала")},
+            text={LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)){
+                item { Text("Сгруппировано по ID и данным. Первые 500 сочетаний. Для Mercedes единицы неизвестны. Для Scania требуется совместимый CAN Interface 03:05.") }
+                items(decoded){ line -> Text(line); HorizontalDivider() }
+            }},
+            confirmButton={TextButton(onClick={decoded=emptyList()}){Text("Назад")}})
+        return
+    }
     if (calcOpen) {
         val calcList=androidx.compose.foundation.lazy.rememberLazyListState()
         LaunchedEffect(selectedField){calcList.scrollToItem(0)}
@@ -108,6 +131,10 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
             text={LazyColumn(state=calcList,verticalArrangement=Arrangement.spacedBy(8.dp)){
                 item {
                     Text("Офлайн · без опроса автомобиля")
+                    TextButton(enabled=!readingLog,onClick={logPicker.launch(arrayOf("*/*"))}){
+                        Text(if(readingLog) "Читаю…" else "Разобрать журнал с телефона")
+                    }
+                    Text("Actros MP3 · samples.csv или Scania · candump ID#HEX, до 4 МиБ.",style=MaterialTheme.typography.bodySmall)
                     Text(selectedField, style=MaterialTheme.typography.titleMedium)
                     val scania=selectedField.startsWith("EMS")
                     Text(if(scania) "Scania EMS S8 · CAN Interface 03:05. Введите 8 байтов без CAN ID. Пример учебный. Применимость к тягачу не проверена."
