@@ -212,4 +212,52 @@ class CdpJ1939BenchDriverTest {
         check(r.reference?.closeConfirmed == true)
         check(p.sent.takeLast(2) == listOf("*608V00_F0_04\r","*607\r"))
     }
+
+    private val rpmReply = "*00 FF FF FF 00 32 FF FF FF\r"
+    private fun seriesPort(samples: List<String>) = Fake(replies =
+        listOf("*1\r", "*2\r", "*00 00 FF 6E 00 03 02 FF FF\r") + samples + listOf("*1\r"))
+
+    private fun series(p: Fake, room: () -> Boolean = { true }) =
+        CdpJ1939BenchDriver.run(p, { p.time }, { p.time += it }, { p.enabled },
+            activeDm1Only = true, includeParameters = true,
+            seriesRead = CdpJ1939ParameterRead.EEC1, roomForSample = room)
+
+    @Test fun seriesIsBoundedAndUsesOneGroup() {
+        val p = seriesPort(List(5) { rpmReply })
+        val ref = checkNotNull(series(p).reference)
+        check(ref.failure == null && ref.closeConfirmed)
+        check(ref.series.size == 5 && p.time >= 4000)
+        check(p.sent.takeLast(6) == List(5) { CdpJ1939ParameterRead.EEC1.command + "\r" } + "*607\r")
+        check(ref.parameters.keys == setOf(CdpJ1939ParameterRead.EEC1))
+    }
+
+    @Test fun seriesStopsOnUnmatchedSourceOrEmptyReply() {
+        for ((last, failure) in listOf(
+            rpmReply.replace("*00", "*01") to "SERIES_SOURCE_UNCONFIRMED",
+            "*#\r" to "SERIES_NO_DATA",
+            "*00 00 FF\r" to "PARAMETER_INVALID_OR_ADAPTER_ERROR"
+        )) {
+            val p = seriesPort(listOf(rpmReply, last))
+            val ref = checkNotNull(series(p).reference)
+            check(ref.failure == failure && ref.closeConfirmed)
+            check(p.sent.count { it == CdpJ1939ParameterRead.EEC1.command + "\r" } == 2)
+        }
+    }
+
+    @Test fun seriesStopsBeforeNextRequestIfStorageIsLow() {
+        val p = seriesPort(listOf(rpmReply))
+        val ref = checkNotNull(series(p) { false }.reference)
+        check(ref.failure == "SERIES_STOPPED" && ref.closeConfirmed && ref.series.size == 1)
+    }
+
+    @Test fun cancellationDuringPauseSendsNothingFurther() {
+        val p = seriesPort(listOf(rpmReply))
+        val r = CdpJ1939BenchDriver.run(p, { p.time }, {
+            p.time += it
+            if (it == 50L && p.sent.lastOrNull() == CdpJ1939ParameterRead.EEC1.command + "\r") p.enabled = false
+        }, { p.enabled }, activeDm1Only = true, includeParameters = true,
+            seriesRead = CdpJ1939ParameterRead.EEC1)
+        check(r.reference?.series?.size == 1)
+        check(p.sent.last() == CdpJ1939ParameterRead.EEC1.command + "\r")
+    }
 }

@@ -9,7 +9,8 @@ internal data class J1939SnapshotPreview(
     val route: CdpJ1939Route,
     val read: CdpJ1939ParameterRead,
     val reply: CdpJ1939ParameterReply,
-    val receivedMs: Long
+    val receivedMs: Long,
+    val sample: Int = 0
 ) {
     companion object {
         private val catalog by lazy {
@@ -56,7 +57,8 @@ internal fun J1939SnapshotPanel(rows: List<J1939SnapshotPreview>) {
             now = SystemClock.elapsedRealtime()
         }
     }
-    Text("Разовый снимок · ${rows.last().route.label}\nПредварительные значения. Повторного опроса нет.")
+    if (rows.last().sample > 0) Text("Серия · ${rows.last().sample} из 5 · ${rows.last().route.label}\nПредварительные значения")
+    else Text("Разовый снимок · ${rows.last().route.label}\nПредварительные значения. Повторного опроса нет.")
     for (row in rows.asReversed()) {
         val body = remember(row) { row.body() }
         Text("${row.read.title} · PGN ${row.read.pgn} · ${row.age(now)}\n$body")

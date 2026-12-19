@@ -94,15 +94,19 @@ internal fun interface CdpJ1939ReferencePort {
 internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply: String?)
 internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
     val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean,
-    val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap())
+    val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap(),
+    val series: List<CdpJ1939ParameterReply> = emptyList())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
     fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
         activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
         includeStored: Boolean = false, includeParameters: Boolean = false,
+        seriesRead: CdpJ1939ParameterRead? = null, nextSample: () -> Boolean = { false },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
         require(!(includeStored || includeParameters) || activeDm1Only)
+        require(seriesRead == null || includeParameters)
+        val series = mutableListOf<CdpJ1939ParameterReply>()
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
         val parameters = linkedMapOf<CdpJ1939ParameterRead,CdpJ1939ParameterReply>()
@@ -139,14 +143,37 @@ internal object CdpJ1939ReferenceSession {
                 val dm1=results[CdpEmissionRead.DM1] as? CdpJ1939Reply.Data
                 if(includeParameters && failure==null && dm1!=null) {
                     val sources=dm1.ecus.map{it.source}.toSet()
-                    for(read in CdpJ1939ParameterRead.entries) {
+                    var baseline: Set<Int>? = null
+                    val reads: List<CdpJ1939ParameterRead> = if (seriesRead == null) CdpJ1939ParameterRead.entries.toList()
+                        else List(5) { seriesRead }
+                    for(read in reads) {
+                        if (series.isNotEmpty() && (!active() || !nextSample())) {
+                            failure = "SERIES_STOPPED"
+                            break
+                        }
                         if(!active()) { failure="CANCELLED"; break }
                         val raw=step(read.command,10000)
                         if(raw==null) { failure="PARAMETER_NO_RESPONSE"; break }
                         val decoded=CdpJ1939ParameterParser.parse(read,raw,sources)
+                        if (seriesRead != null) {
+                            val data = decoded as? CdpJ1939ParameterReply.Data
+                            val matched = data?.readings?.map { it.source }?.toSet().orEmpty()
+                            if (data != null && (data.unassociatedSources.isNotEmpty() ||
+                                data.noDataSegments != 0 || matched.isEmpty() ||
+                                (baseline != null && baseline != matched))) {
+                                failure = "SERIES_SOURCE_UNCONFIRMED"
+                                break
+                            }
+                            if (data != null) baseline = matched
+                            series.add(decoded)
+                        }
                         parameters[read]=decoded
                         // A display failure must not interrupt reset or change the wire sequence.
                         if (active()) try { onParameter(read, decoded) } catch (_: Exception) { }
+                        if (seriesRead != null && decoded == CdpJ1939ParameterReply.NoData) {
+                            failure = "SERIES_NO_DATA"
+                            break
+                        }
                         if(decoded==CdpJ1939ParameterReply.Invalid || decoded==CdpJ1939ParameterReply.AdapterError) {
                             failure="PARAMETER_INVALID_OR_ADAPTER_ERROR"; break
                         }
@@ -157,6 +184,6 @@ internal object CdpJ1939ReferenceSession {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap())
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList())
     }
 }

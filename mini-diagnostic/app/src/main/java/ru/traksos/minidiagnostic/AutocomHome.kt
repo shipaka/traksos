@@ -68,10 +68,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         retained = false
         return session?.let { journal.end(it,outcome,detail) } ?: true
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot).count { it } <= 1)
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
         require(!(includeStored || includeParameters) || j1939Pilot)
+        require(seriesRead == null || (includeParameters && pilotRoutes.size == 1))
         stop("REPLACED")
         val holdLink = !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
         val token = epoch
@@ -188,7 +189,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, ::report) { row ->
+                if (j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, ::report) { row ->
                     handler.post { if (token == epoch) onSnapshot(row) }
                 }
                 else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
@@ -262,7 +263,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
     private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, report: (String) -> Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, report: (String) -> Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = socket.inputStream
         val output = socket.outputStream
         session.event(if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
@@ -285,13 +286,18 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
             if(includeParameters) session.event("J1939_PARAMETER_SNAPSHOT_OPT_IN")
+            if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
+            val sampleTimes = mutableListOf<Long>()
             val scan = CdpJ1939AutoScan.run(pilotRoutes,current) { route ->
                 session.event("J1939_ROUTE_" + route.name)
                 report("Автоматический поиск J1939: " + route.label)
                 CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,
                     activeDm1Only=true,route=route,includeStored=includeStored,includeParameters=includeParameters,
+                    seriesRead = seriesRead, roomForSample = session::roomForSample,
                     onParameter = { read, reply ->
-                        preview(J1939SnapshotPreview(route, read, reply, SystemClock.elapsedRealtime()))
+                        val time = SystemClock.elapsedRealtime()
+                        if (seriesRead != null) sampleTimes.add(time)
+                        preview(J1939SnapshotPreview(route, read, reply, time, sampleTimes.size))
                     }) { command ->
                     report("J1939 · " + route.label + " · " + command)
                 }
@@ -331,6 +337,20 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     }
                 }
                 if(includeParameters) {
+                    if (seriesRead != null) {
+                        lines.add("Серия · ${seriesRead.title} · ответов ${ref?.series?.size ?: 0} из 5")
+                        lines.add(when (ref?.failure) {
+                            "SERIES_SOURCE_UNCONFIRMED" -> "Состав источников изменился или не подтверждён. Серия остановлена."
+                            "SERIES_NO_DATA" -> "Нет данных. Серия остановлена."
+                            "SERIES_STOPPED" -> "Серия остановлена из-за отмены, потери связи или ограничения журнала."
+                            else -> "Предварительные значения по порядку получения"
+                        })
+                        ref?.series?.forEachIndexed { index, reply ->
+                            val elapsed = sampleTimes.getOrNull(index)?.let { it - sampleTimes.first() }
+                            lines.add("№${index + 1} · +${elapsed ?: "?"} мс")
+                            lines.add(J1939SnapshotPreview(entry.route, seriesRead, reply, 0).body())
+                        }
+                    } else {
                     lines.add("Параметры · разовый экспериментальный снимок, не поток и не идентификация ЭБУ")
                     val catalog=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.associateBy{it.id}
                     for(read in CdpJ1939ParameterRead.entries) {
@@ -357,6 +377,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         }
                     }
                 }
+                    }
                 lines.add(if(ref?.closeConfirmed==true) "Завершение подтверждено ответом адаптера." else "Завершение не подтверждено.")
             }
             lines.add(if(scan.complete) "Проверка выбранных маршрутов завершена; это не полная диагностика."
@@ -368,7 +389,16 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             if (includeParameters && scan.entries.isNotEmpty()) {
                 val rows = scan.entries.flatMap { entry ->
-                    CdpJ1939ParameterRead.entries.flatMap { read ->
+                    if (seriesRead != null) {
+                        val replies = entry.report.reference?.series.orEmpty()
+                        val history = replies.flatMapIndexed { index, reply ->
+                            val elapsed = sampleTimes.getOrNull(index)?.let { it - sampleTimes.first() }
+                            J1939SnapshotLog.rows(entry.route, seriesRead, reply).map {
+                                "SAMPLE=${index + 1} OFFSET_MS=${elapsed ?: "NA"} $it"
+                            }
+                        }
+                        history + "SERIES_END COUNT=${replies.size} PGN=${seriesRead.pgn} STATUS=${entry.report.reference?.failure ?: entry.report.transportFailure ?: if (replies.size == 5) "COMPLETE" else "INCOMPLETE"}"
+                    } else CdpJ1939ParameterRead.entries.flatMap { read ->
                         J1939SnapshotLog.rows(entry.route, read, entry.report.reference?.parameters?.get(read))
                     }
                 }
@@ -510,6 +540,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptySet<CdpJ1939Route>()) }
     var includeStoredPilot by remember { mutableStateOf(false) }
+    var seriesChoice by remember { mutableStateOf<CdpJ1939ParameterRead?>(null) }
     var includeParameterPilot by remember { mutableStateOf(false) }
     var routeReviewOpen by remember { mutableStateOf(false) }
     var profileOpen by remember { mutableStateOf(false) }
@@ -648,7 +679,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         status="Bluetooth отключён"
         lastReport=status
     }
-    fun runProbe(mode: String, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false) {
+    fun runProbe(mode: String, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen) return
         val ownerPhase=MiniSppSessionOwner.state.value.phase
         if(ownerPhase==MiniSppPhase.CONNECTING){status="Дождитесь переподключения Bluetooth или отмените его.";return}
@@ -672,7 +703,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return
         }
         val token = benchState.epoch
-        probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters,
+        probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead,
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             onSnapshot = { row ->
                 if (busy && benchState.epoch == token && mode == "j1939pilot" && includeParameters) {
@@ -944,17 +975,30 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Также читать ранее активные ошибки DM2 (эксперимент)")
                 }
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Checkbox(checked=includeParameterPilot,onCheckedChange={includeParameterPilot=it})
-                    Text("Показывать параметры по мере получения (разовый снимок, эксперимент)")
+                    Checkbox(checked=includeParameterPilot,onCheckedChange={includeParameterPilot=it; seriesChoice=null})
+                    Text("Показывать параметры по мере получения (эксперимент)")
+                }
+                if (includeParameterPilot) {
+                    Text("Разовый снимок всех групп или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        RadioButton(selected=seriesChoice==null,onClick={seriesChoice=null})
+                        Text("Все группы один раз")
+                    }
+                    for (group in CdpJ1939ParameterRead.entries) {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            RadioButton(selected=seriesChoice==group,onClick={seriesChoice=group},enabled=confirmedRoutes.size==1)
+                            Text(group.title)
+                        }
+                    }
                 }
                 Text("Приложение само последовательно переключит выбранные маршруты, прочитает DM1, завершит каждый сеанс и сохранит журнал. Это активные запросы, не пассивное прослушивание. При точном отказе *! и подтверждённом закрытии сеанса будет проверен следующий выбранный маршрут. При непонятном ответе, тайм-ауте или неподтверждённом закрытии поиск остановится. Нет записи и очистки ошибок. Если маршруты неизвестны, отмените.")
             }
         },
-        confirmButton = { TextButton(enabled=confirmedRoutes.isNotEmpty(),onClick = {
+        confirmButton = { TextButton(enabled=confirmedRoutes.isNotEmpty() && (seriesChoice==null || confirmedRoutes.size==1),onClick = {
             val routes=confirmedRoutes.toSet()
             j1939PilotConfirm=false
             if(sppOpened && !busy && !parameterRecording && !journalExporting) disconnectLink()
-            if(!busy && !parameterRecording && !journalExporting && !sppOpened) runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot)
+            if(!busy && !parameterRecording && !journalExporting && !sppOpened) runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot,seriesRead=seriesChoice)
         }) { Text("Начать поиск") } },
         dismissButton = { TextButton(onClick = { j1939PilotConfirm = false }) { Text("Отмена") } }
     )
@@ -1107,7 +1151,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                              OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
-                                Button(onClick={confirmedRoutes=emptySet();includeStoredPilot=false;includeParameterPilot=false;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
+                                Button(onClick={confirmedRoutes=emptySet();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
                                 Text("Только J1939, не универсальная диагностика. Для Actros MP2/MP3, старых Iveco и других OEM-систем сначала уточните диагностическую линию и профиль.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подбор протокола по марке · K-Line / KWP (справочно)")}
                             }
@@ -1294,7 +1338,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         Button(onClick={
                             confirmedRoutes=emptySet()
                             includeStoredPilot=false
-                            includeParameterPilot=false
+                            seriesChoice=null; includeParameterPilot=false
                             j1939PilotConfirm=true
                         },enabled=!busy&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
                             modifier=Modifier.fillMaxWidth()){Text("Прочитать ошибки J1939")}

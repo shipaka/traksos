@@ -115,6 +115,9 @@ internal class AutocomLocalJournal(private val directory:File) {
             append("${(monotonic()-start).coerceAtLeast(0)} EVENT $code")
         }
         // One optional batch after the wire exchange. Never crowd out raw frames or END.
+        @Synchronized fun roomForSample(): Boolean =
+            !closed && !writeFailed && MAX_BYTES - size >= 96 * 1024
+
         @Synchronized fun snapshot(rows: List<String>): Boolean {
             check(!closed) { "SESSION_CLOSED" }
             if (rows.isEmpty()) return false
