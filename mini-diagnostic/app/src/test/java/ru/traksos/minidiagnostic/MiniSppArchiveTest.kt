@@ -38,4 +38,13 @@ class MiniSppArchiveTest {
         assertTrue(r.sessions.any { "отказ *!" in it && "SPP №2" in it })
         assertEquals(0,r.answers)
     }
+    @Test fun connectionIsNotAParameterResponse() {
+        val link=start+"0 EVENT SPP_CONNECTED\n"
+        val r=read(link+end+link+tx("*20A")+rx("*CD")+rx("P+\r")+end+
+            start+tx("*201")+rx("*3201\r")+end)
+        assertTrue("Подключение SPP · 2 · из них без обмена · 1" in r.source)
+        assertTrue("CDP+ · 1 · с ответом 3201 · 1" in r.source)
+        assertEquals(0,r.answers)
+        assertTrue("журнал пуст" in read("").source)
+    }
 }

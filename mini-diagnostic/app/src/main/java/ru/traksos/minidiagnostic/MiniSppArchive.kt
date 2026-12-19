@@ -30,14 +30,47 @@ internal object MiniSppArchive {
         var bad=false
         var ignored=0
         var imported=0
+        var links=0
+        var connected=false
+        var linkOnly=0
+        var models=0
+        var versions=0
+        var headerSeen=false
+        fun metadata() {
+            var key=""
+            val reply=StringBuilder()
+            var model=false
+            var firmware=false
+            fun finishReply() {
+                if (key=="*20A\r" && reply.toString()=="*CDP+\r") model=true
+                if (key=="*201\r" && reply.toString()=="*3201\r") firmware=true
+                reply.setLength(0)
+            }
+            for (record in chunks) {
+                if (record.tx) {
+                    finishReply()
+                    key=if (record.bytes.size==5) String(record.bytes,Charsets.US_ASCII) else ""
+                } else if (key.isNotEmpty()) {
+                    if (reply.length+record.bytes.size>32) key=""
+                    else reply.append(String(record.bytes,Charsets.US_ASCII))
+                }
+            }
+            finishReply()
+            if (model) models++
+            if (firmware) versions++
+        }
         var pending:Chunk?=null
         var last=-1L
         var sessionBytes=0
         fun flush() {
             if (number==0) return
+            if (connected && ended && !bad) links++
+            if (connected && ended && !bad && pending==null && chunks.isEmpty()) linkOnly++
+            connected=false
             if (bad || !ended || pending!=null || chunks.none { it.tx }) ignored++
             else {
                 imported++
+                metadata()
                 for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
             }
             chunks.clear()
@@ -50,7 +83,7 @@ internal object MiniSppArchive {
         }
         fun consume(line:String) {
             position++
-            if (position==1) { require(line==HEADER); return }
+            if (position==1) { require(line==HEADER); headerSeen=true; return }
             if (marker.matches(line)) {
                 flush()
                 number++
@@ -71,6 +104,7 @@ internal object MiniSppArchive {
             val kind=parts[1]
             val value=parts[2]
             // Snapshot and graph events may carry an earlier sample time.
+            if (kind=="EVENT" && value=="SPP_CONNECTED") connected=true
             if (kind=="EVENT" && value!="TX_OK") return
             if (ms<last) { bad=true; return }
             last=ms
@@ -117,7 +151,8 @@ internal object MiniSppArchive {
         }
         if (used!=0) bad=true
         flush()
-        require(number>0)
-        return "Bluetooth SPP · принято сеансов $imported · пропущено $ignored из $number. Номера TX/RX — строки TXT. Пропущены незавершённые, повреждённые или без подтверждённых передач."
+        require(headerSeen)
+        if (number==0) return "Bluetooth SPP · журнал пуст"
+        return "Bluetooth SPP · принято сеансов $imported · пропущено $ignored из $number. \nПодключение SPP · $links · из них без обмена · $linkOnly\nСеансы с ответом CDP+ · $models · с ответом 3201 · $versions\nНомера TX/RX — строки TXT. Пропущены незавершённые, повреждённые или без подтверждённых передач."
     }
 }
