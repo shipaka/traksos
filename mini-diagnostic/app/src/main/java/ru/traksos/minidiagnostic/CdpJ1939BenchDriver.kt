@@ -13,10 +13,13 @@ internal object CdpJ1939BenchDriver {
     private const val QUIET_MS = 100L
     fun run(port: AutocomMetadataPort, clock: () -> Long, pause: (Long) -> Unit,
         active: () -> Boolean, activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false,
+        seriesRead: CdpJ1939ParameterRead? = null,
+        roomForSample: () -> Boolean = { true },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> },
         stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         require(!(includeStored || includeParameters) || activeDm1Only)
+        require(seriesRead == null || (activeDm1Only && includeParameters))
         val identity = AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if (PhoneAdapterCheck.from(identity) != PhoneAdapterCheck.MATCH)
             return CdpJ1939BenchReport(identity,null,"IDENTITY_OR_FIRMWARE_UNCONFIRMED")
@@ -90,7 +93,16 @@ internal object CdpJ1939BenchDriver {
                     }
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
-        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter)
+        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,
+            seriesRead=seriesRead, nextSample={
+                // Keep cancellation responsive during the inter-sample pause.
+                var remaining = 20
+                while (remaining > 0 && usable()) {
+                    pause(50L)
+                    remaining--
+                }
+                usable() && roomForSample()
+            })
         return CdpJ1939BenchReport(identity,reference,transportFailure)
     }
 }
