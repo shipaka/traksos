@@ -107,8 +107,7 @@ internal object BluetoothReadingReview {
     }
     private fun mpRow(m:Mp3Snapshot?,tx:String,rx:String):String?{
         if(tx=="*203"){
-            val supply=AutocomMetadata.parse(MetadataField.SUPPLY,rx) as? MetadataValue.Voltage ?:return null
-            return "Питание CDP+ · "+java.lang.String.format(java.util.Locale.ROOT,"%.2f",supply.centivolts/100.0)+" В"
+            return Mp3AdapterStatus.parse(rx)?.display() ?: "Статус CDP+ не распознан"
         }
         if(m==null || !tx.startsWith("*608_") || !tx.contains("_"+m.addr+"_F2_"))return null
         if(tx=="*608_87_"+m.addr+"_F2_21_03_FF_FF_FF_FF_FF"){

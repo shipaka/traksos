@@ -3,7 +3,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Mp3SnapshotTest {
-    private class Port(val corrupt:Boolean=false,val fw:String="3201",val delayMs:Long=0,val readDelay:Long=0,val id:String="*97 3 57 50 13 245 1"):AutocomMetadataPort {
+    private class Port(val corrupt:Boolean=false,val fw:String="3201",val delayMs:Long=0,val readDelay:Long=0,val before:String="*0 2445",val inside:String="*1 2549",val id:String="*97 3 57 50 13 245 1"):AutocomMetadataPort {
         val sent=mutableListOf<String>()
         var queue=""
         var now=0L
@@ -25,7 +25,7 @@ class Mp3SnapshotTest {
             queue=when {
                 q==BenchMetaKey.DEVICE.command -> "*CDP+"
                 q==BenchMetaKey.FIRMWARE.command -> "*"+fw
-                q=="*203"->"*0 2445"
+                q=="*203"->if(sent.any{it.startsWith("*64")})inside else before
                 q.startsWith("*64")->"*2"
                 q.startsWith("*607")->"*1"
                 q.contains("_21_03")->id
@@ -76,6 +76,20 @@ class Mp3SnapshotTest {
         assertEquals(Mp3Snapshot.BS.init,p.sent.last())
         assertEquals(1,p.sent.count{it==Mp3Snapshot.BS.init})
     }
+    @Test fun statusGuard(){
+        val busy=Port(before="*1 2445")
+        assertFalse(run(busy,Mp3Snapshot.BS).first)
+        assertEquals("*203",busy.sent.last())
+        for(raw in listOf("*0 2445","*2 2445","*1 6001","*255","*!")){
+            val p=Port(inside=raw)
+            assertFalse(run(p,Mp3Snapshot.MR).first)
+            assertEquals("*203",p.sent.last())
+            assertTrue(p.sent.none{it.contains("_22_")})
+        }
+        assertNull(Mp3AdapterStatus.parse("*1 2549"))
+        val log="START MODE=mp3snapshot\n1 TX_ATTEMPT 2A 32 30 33 0D\n2 EVENT TX_OK\n3 RX 2A 31 20 32\n4 RX 35 34 39 0D"
+        assertTrue(BluetoothReadingReview.rows(log).any{it.contains("25.49 В") && it.contains("занят")})
+    }
     @Test fun allRoutes(){
         for(m in Mp3Snapshot.values()){
             val p=Port()
@@ -83,15 +97,17 @@ class Mp3SnapshotTest {
             assertTrue(r.second,r.first)
             assertTrue(r.second.contains("2000 / 0"))
             assertEquals(m.close,p.sent.last())
+            assertTrue(r.second.contains("25.49 В"))
+            p.sent.forEachIndexed{i,q->if(q.contains("_22_"))assertEquals("*203",p.sent[i-1])}
             assertTrue(r.second.contains("24.45 В"))
-            assertEquals(6+m.groups.size,p.sent.size)
+            assertEquals(6+2*m.groups.size,p.sent.size)
             assertTrue(p.sent.none{it.contains("_14_")})
         }
     }
     @Test fun wrongEcho(){
         val p=Port(true)
         assertFalse(run(p,Mp3Snapshot.BS).first)
-        assertEquals(7,p.sent.size)
+        assertEquals(8,p.sent.size)
         assertEquals(Mp3Snapshot.BS.close,p.sent.last())
     }
     @Test fun unknownFirmware(){

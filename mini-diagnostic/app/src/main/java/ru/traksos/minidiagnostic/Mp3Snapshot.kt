@@ -56,9 +56,10 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
         var closed=false
         try{
             progress("$label · $stage")
-            val supply=AutocomMetadata.parse(MetadataField.SUPPLY,ask("*203")+"\r") as? MetadataValue.Voltage
+            val supply=Mp3AdapterStatus.parse(ask("*203")+"\r")
                 ?: return false to "Нет подтверждённого ответа питания CDP+. Опрос блока не начат."
-            lines.add("Питание на входе CDP+ · "+java.lang.String.format(java.util.Locale.ROOT,"%.2f",supply.centivolts/100.0)+" В · оценка адаптера · $replyMs мс")
+            lines.add(supply.display()+" · $replyMs мс")
+            if(supply.busy)return false to lines.plus("Адаптер уже занят. Открытие не отправлено.").joinToString("\n")
             stage="открытие"
             // Actros-28: adapter acknowledgement up to 3613 ms, then ~3 s before 2103.
             val opened=ask(init,5000L)
@@ -93,7 +94,13 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             for(i in groups){
                 stage="1D0$i"
                 progress(lines.joinToString("\n")+"\nЗапрос $stage")
-                pause(300)
+                pause(200)
+                stage="статус перед 1D0$i"
+                synced=false
+                val state=Mp3AdapterStatus.parse(ask("*203",2200L)+"\r")?:error("status")
+                lines.add("Перед 1D0$i · "+state.display()+" · $replyMs мс")
+                if(!state.busy)error("idle")
+                stage="1D0$i"
                 val cmd=if(this==GS) "*608_83_89_F2_22_1D_0$i" else "*608_87_"+addr+"_F2_22_1D_0"+i+"_FF_FF_FF_FF"
                 synced=false
                 val hex=fetch(cmd,listOf(98,29,i))
@@ -102,6 +109,8 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             complete=true
         } catch(e:Exception){
             val reason=when(e.message){
+                "idle"->"адаптер сообщил, что свободен. Продолжение сеанса не подтверждено"
+                "status"->"неизвестный ответ на *203"
                 "timeout"->"истекло время ожидания полного ответа"
                 "disconnected"->"опрос отменён или связь потеряна"
                 "PENDING","REJECTED"->"чтение не подтверждено"
