@@ -37,12 +37,16 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             }
             error("timeout")
         }
-        var stage="открытие"
+        var stage="питание адаптера"
         var synced=false
         var complete=false
         var closed=false
         try{
             progress("$label · $stage")
+            val supply=AutocomMetadata.parse(MetadataField.SUPPLY,ask("*203")+"\r") as? MetadataValue.Voltage
+                ?: return false to "Нет подтверждённого ответа питания CDP+. Опрос блока не начат."
+            lines.add("Питание на входе CDP+ · "+java.lang.String.format(java.util.Locale.ROOT,"%.2f",supply.centivolts/100.0)+" В · оценка адаптера")
+            stage="открытие"
             check(ask(init)=="*2")
             fun fetch(cmd:String,echo:List<Int>):String {
                 val r=ask(cmd)
