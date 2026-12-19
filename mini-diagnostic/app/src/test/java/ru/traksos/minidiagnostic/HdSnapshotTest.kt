@@ -4,11 +4,17 @@ import org.junit.Test
 
 class HdSnapshotTest {
     @Test fun coverage(){
-        val groups=ExtraSnapshot.values().filter{it!=ExtraSnapshot.SCANIA}
+        val groups=ExtraSnapshot.values().filterNot{it.shortProfile}
         val extra=groups.flatMap{it.keys}
         val base=CdpJ1939ParameterRead.entries.map{it.pgn}
         assertEquals(24,extra.distinct().size)
         assertEquals(27,(extra+base).distinct().size)
+        val engine=ExtraSnapshot.ENGINE
+        assertEquals(5,engine.keys.distinct().size)
+        assertTrue((base+extra).containsAll(engine.keys))
+        val missing=engine.keys.flatMap{engine.decode(it,"00 FF FF FF FF FF FF FF FF",setOf(0))!!}
+        assertEquals(17,missing.size)
+        assertTrue(missing.all{it.endsWith("нет данных")})
         for(g in groups) for(k in g.keys){
             val rows=g.decode(k,"00 FF FF FF FF FF FF FF FF",setOf(0))!!
             assertEquals(MiniJ1939Parameters.signals.count{it.pgn==k},rows.size)
