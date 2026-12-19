@@ -33,6 +33,7 @@ internal class UsbStatusSeries {
         if (pad!=if (mode=="87") "_FF_FF_FF_FF" else "") return null
         return "$ecu · 22 1D$id"
     }
+    fun boundary(usb:String) { devices.remove(usb) }
     fun line(usb:String,tx:Boolean,text:String,frame:Int,us:Long) {
         val s=devices.getOrPut(usb) { State() }
         if (tx) {

@@ -36,6 +36,10 @@ internal class UsbSessionTrace {
         val width=when(fields.firstOrNull()) { "21" -> 2; "22" -> 3; else -> 1 }
         return Tx("ЭБУ $ecu · "+fields.take(width).joinToString(" "),frame,us,false)
     }
+    fun boundary(usb:String) {
+        devices.remove(usb)
+        faults.boundary(usb)
+    }
     fun line(usb:String,tx:Boolean,text:String,frame:Int,us:Long) {
         val state=devices.getOrPut(usb) { State() }
         val prior=state.pending255

@@ -107,6 +107,8 @@ internal object UsbParameterArchive {
         var pending:Request?=null
         // Replies contain no ECU address. Quarantine the whole overlapping burst.
         var outstanding=0
+        var identityFrame=0
+        var identityTime=0L
     }
     private val syntax=Regex("""\*608_(80|82|83|87)_([0-9A-F]{2})_F2_([0-9A-F]{2}(?:_[0-9A-F]{2}){1,7})""")
     private fun request(line:String, frame:Int, time:Long):Request? {
@@ -220,6 +222,18 @@ internal object UsbParameterArchive {
                 if (ep==129 && (i-offset)%64<2) continue
                 val line=if (ep==2) device.tx else device.rx
                 line.feed(packet[i].toInt() and 255,frame,time) { text,start,firstUs ->
+                    val identity=ep==129 && text=="*CDP+" && device.identityFrame>0 &&
+                        start>device.identityFrame && firstUs>=device.identityTime
+                    device.identityFrame=if (ep==2 && text=="*20A") start else 0
+                    device.identityTime=firstUs
+                    if (identity) {
+                        // Only the adjacent, exact identity echo can end quarantine.
+                        // Never carry an ECU association across this boundary.
+                        device.pending=null
+                        device.outstanding=0
+                        statuses.boundary(usb)
+                        trace.boundary(usb)
+                    }
                     statuses.line(usb,ep==2,text,start,firstUs)
                     trace.line(usb,ep==2,text,start,firstUs)
                     if (ep==2) {
