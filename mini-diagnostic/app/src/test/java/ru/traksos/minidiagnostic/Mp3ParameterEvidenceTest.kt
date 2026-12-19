@@ -37,4 +37,30 @@ class Mp3ParameterEvidenceTest {
         assertEquals(null, Mp3ParameterEvidence.match("A8", request, short.copyOf().apply { this[2] = 2 }))
         assertEquals(null, Mp3ParameterEvidence.match("A8", request, short.copyOf().apply { this[0] = 0x7f }))
     }
+
+    @Test fun seriesCoverage() {
+        val rows = Mp3ParameterEvidence.series
+        assertEquals(24, rows.size)
+        assertEquals(323, rows.sumOf { it.count })
+        assertEquals(46, rows.filter { it.allFF }.sumOf { it.count })
+        for (group in Mp3ParameterEvidence.catalog.filterNot { it.reference }) {
+            val key = "${group.ecu} ${group.service.toString(16)} ${group.identifier}"
+            val matches = rows.filter { it.key == key }
+            assertEquals(group.first, matches.filter { it.vehicle == 1 }.sumOf { it.count })
+            assertEquals(group.second, matches.filter { it.vehicle == 2 }.sumOf { it.count })
+        }
+    }
+
+    @Test fun distinguishWithinAndAcrossVehicles() {
+        val archive = Mp3ParameterEvidence
+        assertEquals(20, archive.details("").size)
+        assertEquals(3, archive.details("1D01").size)
+        assertEquals(1, archive.details("91 изменение").size)
+        assertEquals(0, archive.details("BS изменение").size)
+        assertEquals(2, archive.details("BS различие").size)
+        assertEquals(3, archive.details("только FF").size)
+        assertEquals(1, archive.details("MR 501").size)
+        assertEquals(0, archive.details("F186").size)
+        assertEquals(0, archive.details("Scania").size)
+    }
 }

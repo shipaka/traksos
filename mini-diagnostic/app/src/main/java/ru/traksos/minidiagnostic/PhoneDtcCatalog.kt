@@ -99,7 +99,9 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
         if (uri != null) scope.launch { readReference(uri) }
     }
     var mp3 by remember { mutableStateOf(false) }
-    val results = remember(index, query, trucks, mp3, showReference, reference) {
+    var detailed by remember { mutableStateOf(false) }
+    val results = remember(index, query, trucks, mp3, showReference, reference, detailed) {
+        if (mp3 && detailed) Mp3ParameterEvidence.details(query) else
         if (showReference) (reference ?: overview).search(query) else
         if(mp3) Mp3ParameterEvidence.search(query) else index?.find(query, trucks).orEmpty()
     }
@@ -117,10 +119,14 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                             else "Указатель справки. Темы и единицы относятся ко всему материалу. Поддержка конкретного блока требует проверки.")
                         if (referenceMessage.isNotEmpty()) Text(referenceMessage)
                     }
-                    if (!showReference) TextButton(onClick = { mp3 = !mp3; query = "" }) {
+                    if (!showReference) TextButton(onClick = { mp3 = !mp3; detailed = false; query = "" }) {
                         Text(if(mp3) "Вернуться к каталогу" else "Actros MP3 · параметры из записи")
                     }
-                    if(mp3) Text("Actros MP3 2013 · архив двух машин. После длины в байтах указаны ответы первой / второй машины. F1xx выделены отдельно. Опроса машины нет.")
+                    if (mp3) TextButton(onClick = { detailed = !detailed; query = "" }) {
+                        Text(if (detailed) "К сводке блоков" else "Сравнить группы по машинам")
+                    }
+                    if (mp3 && detailed) Text("Actros MP3 2013 · архив USB без F1xx. Время дано по медиане. Интервал между запросами и время до конца ответа измерены на ноутбуке. Поиск по группе или слову «изменение».")
+                    else if(mp3) Text("Actros MP3 2013 · архив двух машин. После длины в байтах указаны ответы первой / второй машины. F1xx выделены отдельно. Опроса машины нет.")
                     else if (!showReference && message.isNotEmpty()) Text(message)
                     if (showReference || mp3 || index != null) {
                         OutlinedTextField(query, { query = it.take(80) }, singleLine = true,
