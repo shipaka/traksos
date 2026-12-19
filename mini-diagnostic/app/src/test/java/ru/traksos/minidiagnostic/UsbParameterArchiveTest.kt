@@ -58,4 +58,26 @@ class UsbParameterArchiveTest {
     @Test(expected=java.io.EOFException::class) fun incomplete() {
         UsbParameterArchive.parse(capture(5 to tx).dropLast(1).toByteArray().inputStream())
     }
+    @Test fun compareWordsWithoutCountingMissingAsData() {
+        val q="*608_87_A4_F2_22_1D_04_FF_FF_FF_FF\r"
+        val a=read(14 to q,-14 to "*98 29 4 15 0 255 255\r")
+        val b=read(5 to q,-5 to "*98 29 4 14 0 14 0\r")
+        val row=UsbParameterArchive.compare(a,b).single()
+        assertTrue("FFFF × 1" in row)
+        assertTrue("B − A · U16 LE 1 · -1" in row)
+        assertFalse("B − A · U16 LE 2" in row)
+        assertTrue("Различаются байты · 1, 3, 4" in row)
+    }
+    @Test fun suppressAmbiguousOrChangingSamples() {
+        val q="*608_87_A4_F2_22_1D_02_FF_FF_FF_FF\r"
+        val value="*98 29 2 0 0 14 0\r"
+        val a=read(1 to q,-1 to value,2 to q,-2 to value)
+        val b=read(5 to q,-5 to value,5 to q,-5 to "*98 29 2 1 0 14 0\r")
+        assertTrue("Несколько USB" in UsbParameterArchive.compare(a,b).single())
+        val same=UsbParameterArchive.compare(b,b).single()
+        assertTrue("Нестабильные байты · 1" in same)
+        assertFalse("B − A · U16 LE 1" in same)
+        assertTrue("B − A · U16 LE 2 · 0" in same)
+        assertTrue("нет группы" in UsbParameterArchive.compare(b,read()).single())
+    }
 }
