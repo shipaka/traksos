@@ -56,17 +56,24 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { read(uri) }
     }
-    val results = remember(index, query, trucks) { index?.find(query, trucks).orEmpty() }
+    var mp3 by remember { mutableStateOf(false) }
+    val results = remember(index, query, trucks, mp3) {
+        if(mp3) Mp3ParameterEvidence.search(query) else index?.find(query, trucks).orEmpty()
+    }
     AlertDialog(onDismissRequest = onClose, title = { Text("Каталог блоков") },
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
                     Text("Справочник работает без сети. Выбор строки не отправляет команд в автомобиль.")
-                    if (message.isNotEmpty()) Text(message)
-                    if (index != null) {
+                    TextButton(onClick = { mp3 = !mp3; query = "" }) {
+                        Text(if(mp3) "Вернуться к каталогу" else "Actros MP3 · параметры из записи")
+                    }
+                    if(mp3) Text("Запись 18.12.2026 · Actros MP3 2013. Это архив. Группы включают идентификацию. Текущая машина не опрашивается.")
+                    else if (message.isNotEmpty()) Text(message)
+                    if (mp3 || index != null) {
                         OutlinedTextField(query, { query = it.take(80) }, singleLine = true,
-                            label = { Text("ID, раздел, протокол") }, placeholder = { Text("053 scaems") })
-                        TextButton(onClick = { trucks = !trucks }) {
+                            label = { Text(if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(mp3) "BS" else "053 scaems") })
+                        if (!mp3) TextButton(onClick = { trucks = !trucks }) {
                             Text(if (trucks) "Грузовые · показать все" else "Все · только грузовые")
                         }
                         Text("Найдено " + results.size)
