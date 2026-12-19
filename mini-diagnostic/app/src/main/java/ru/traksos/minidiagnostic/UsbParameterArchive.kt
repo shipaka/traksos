@@ -6,7 +6,7 @@ import java.io.InputStream
 /** Classic LE USBPcap, observed CDP+ FTDI bulk endpoints only. Only aggregate fields for selected MP3 formats are retained for comparison. */
 internal object UsbParameterArchive {
     data class Result(val rows: List<String>, val answers: Int, val rejected: Int,
-        val samples:List<Sample> = emptyList())
+        val samples:List<Sample> = emptyList(),val sessions:List<String> = emptyList())
     data class Sample(val key:String, val usb:String, val count:Int, val blank:Int,
         val bytes:List<Int?>, val fields:List<Field>)
     data class Field(val low:Int?,val high:Int?,val missing:Int) {
@@ -88,14 +88,15 @@ internal object UsbParameterArchive {
     private class Line {
         val text=StringBuilder()
         var start=0
+        var firstUs=0L
         var overflow=false
-        fun feed(b:Int,frame:Int,emit:(String,Int)->Unit) {
+        fun feed(b:Int,frame:Int,time:Long,emit:(String,Int,Long)->Unit) {
             if (b==13) {
-                if (overflow || text.isNotEmpty()) emit(if (overflow) "" else text.toString(),start)
+                if (overflow || text.isNotEmpty()) emit(if (overflow) "" else text.toString(),start,firstUs)
                 overflow=false
                 text.setLength(0)
             } else if (!overflow && !(b==10 && text.isEmpty())) {
-                if (text.isEmpty()) start=frame
+                if (text.isEmpty()) { start=frame; firstUs=time }
                 if (b !in 32..126 || text.length>=2048) overflow=true else text.append(b.toChar())
             }
         }
@@ -138,6 +139,7 @@ internal object UsbParameterArchive {
         var total=24L
         var rejected=0
         var answers=0
+        val trace=UsbSessionTrace()
         fun response(q:Request,line:String,usb:String,time:Long) {
             if (time-q.time !in 0L..10_000_000L || !line.startsWith("*")) return
             val fields=line.drop(1).split(' ')
@@ -216,7 +218,8 @@ internal object UsbParameterArchive {
             for (i in offset until n.toInt()) {
                 if (ep==129 && (i-offset)%64<2) continue
                 val line=if (ep==2) device.tx else device.rx
-                line.feed(packet[i].toInt() and 255,frame) { text,start ->
+                line.feed(packet[i].toInt() and 255,frame,time) { text,start,firstUs ->
+                    trace.line(usb,ep==2,text,start,firstUs)
                     if (ep==2) {
                         val next=request(text,start,time)
                         if (next!=null) rejected++
@@ -263,6 +266,6 @@ internal object UsbParameterArchive {
                 if (s.changed[i]) null else s.previous?.get(i)?.toInt()?.and(255)
             },s.words.map { it.freeze() })
         }
-        return Result(rows,answers,rejected,samples)
+        return Result(rows,answers,rejected,samples,trace.rows())
     }
 }

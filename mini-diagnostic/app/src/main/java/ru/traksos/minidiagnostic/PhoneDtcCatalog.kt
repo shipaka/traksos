@@ -178,6 +178,7 @@ private fun UsbArchiveView(back:()->Unit) {
     var query by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var baseline by remember { mutableStateOf<UsbParameterArchive.Result?>(null) }
+    var timeline by remember { mutableStateOf(false) }
     var compareNext by remember { mutableStateOf(false) }
     var report by remember { mutableStateOf<UsbParameterArchive.Result?>(null) }
     var error by remember { mutableStateOf(false) }
@@ -194,6 +195,7 @@ private fun UsbArchiveView(back:()->Unit) {
                             UsbParameterArchive.parse(it) { ensureActive() }
                         }
                     }
+                    timeline=false
                     baseline=previous
                     report=parsed
                 } catch (e:CancellationException) { throw e }
@@ -202,10 +204,13 @@ private fun UsbArchiveView(back:()->Unit) {
             }
         }
     }
-    val combined=remember(baseline,report) {
+    val combined=remember(baseline,report,timeline) {
         val a=baseline
         val b=report
-        if (a!=null && b!=null) UsbParameterArchive.compare(a,b) else b?.rows.orEmpty()
+        if (timeline) {
+            if (a==null) b?.sessions.orEmpty() else
+                a.sessions.map { "A · $it" } + b?.sessions.orEmpty().map { "B · $it" }
+        } else if (a!=null && b!=null) UsbParameterArchive.compare(a,b) else b?.rows.orEmpty()
     }
     val rows=remember(combined,query) {
         val terms=query.trim().split(Regex("\\s+"))
@@ -223,16 +228,22 @@ private fun UsbArchiveView(back:()->Unit) {
                         baseline?.let { a ->
                             Text("A · ответов "+a.answers+" · без принятой пары "+a.rejected)
                             Text("Сравнение A и B · только известные форматы MP3 21 03/07 и 22 1Dxx/1E04. Разность сырых U16 LE показана только для постоянных полей без FFFF.")
-                            TextButton(onClick={ report=a; baseline=null; query="" }) { Text("Вернуться к A") }
+                            TextButton(onClick={ report=a; baseline=null; timeline=false; query="" }) { Text("Вернуться к A") }
                         }
                         if (baseline==null && it.samples.isNotEmpty())
                             TextButton(onClick={ compareNext=true; open.launch(arrayOf("*/*")) }) { Text("Сравнить с другой записью") }
                         Text((if (baseline!=null) "B · " else "")+"Ответов 21/22 с эхом · "+it.answers+" · без принятой пары · "+it.rejected)
-                        if (it.answers==0 && baseline==null) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
+                        if (it.sessions.isNotEmpty() || baseline?.sessions?.isNotEmpty()==true) {
+                            TextButton(onClick={ timeline=!timeline; query="" }) {
+                                Text(if (timeline) "Вернуться к параметрам" else "Открытия и отказы адаптера")
+                            }
+                            if (timeline) Text("Время между первыми USB-кадрами запроса и ответа. *2 подтверждает открытие со стороны адаптера. Ответ блока устанавливается отдельно. Отказ *! не указывает причину.")
+                        }
+                        if (!timeline && it.answers==0 && baseline==null) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
                         else {
                             OutlinedTextField(query,{ q -> query=q.take(80) },singleLine=true,
                                 label={ Text("Блок или группа") },placeholder={ Text("A4 1D04") })
-                            Text("Групп · "+rows.size)
+                            Text((if (timeline) "Строк · " else "Групп · ")+rows.size)
                         }
                     }
                 }
