@@ -16,6 +16,7 @@ import java.io.File
 
 @Composable
 internal fun PhoneDtcCatalog(onClose: () -> Unit) {
+    var usb by remember { mutableStateOf(false) }
     val context = LocalContext.current.applicationContext
     val file = File(context.noBackupFilesDir, "systems-1219.csv")
     var index by remember { mutableStateOf<PhoneCatalogIndex?>(null) }
@@ -109,11 +110,17 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
         if (showReference) (reference ?: overview).search(query) else
         if(mp3) Mp3ParameterEvidence.search(query) else index?.find(query, trucks).orEmpty()
     }
+    if (usb) {
+        UsbArchiveView { usb = false }
+        return
+    }
     AlertDialog(onDismissRequest = onClose, title = { Text("Каталог блоков") },
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
                     Text("Справочник работает без сети. Выбор строки не отправляет команд в автомобиль.")
+                    if (!mp3 && !showReference && !math && !trailer)
+                        TextButton(onClick = { usb = true }) { Text("Параметры из USBPcap") }
                     if (!mp3 && !showReference && !math) TextButton(onClick = { trailer = !trailer; query = "" }) {
                         Text(if (trailer) "К каталогу" else "Прицепы · коды Knorr и Haldex")
                     }
@@ -162,4 +169,63 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
             if (showReference) TextButton(enabled = !referenceLoading, onClick = { referencePicker.launch(arrayOf("*/*")) }) { Text("Импорт справки") }
             else if (!trailer && !math) TextButton(enabled = !loading, onClick = { picker.launch(arrayOf("*/*")) }) { Text("Импорт CSV") } },
         confirmButton = { TextButton(onClick = onClose) { Text("Закрыть") } })
+}
+
+@Composable
+private fun UsbArchiveView(back:()->Unit) {
+    val context=LocalContext.current.applicationContext
+    val scope=rememberCoroutineScope()
+    var query by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var report by remember { mutableStateOf<UsbParameterArchive.Result?>(null) }
+    var error by remember { mutableStateOf(false) }
+    val open=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri!=null && !busy) {
+            busy=true
+            error=false
+            query=""
+            report=null
+            scope.launch {
+                try {
+                    report=withContext(Dispatchers.IO) {
+                        requireNotNull(context.contentResolver.openInputStream(uri)).use {
+                            UsbParameterArchive.parse(it) { ensureActive() }
+                        }
+                    }
+                } catch (e:CancellationException) { throw e }
+                catch (_:Exception) { error=true }
+                finally { busy=false }
+            }
+        }
+    }
+    val rows=remember(report,query) {
+        val terms=query.trim().split(Regex("\\s+"))
+        report?.rows.orEmpty().filter { row -> terms.all { row.contains(it,true) } }
+    }
+    AlertDialog(onDismissRequest=back,title={ Text("Параметры из USBPcap") },
+        text={
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max=480.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                item {
+                    Text("Autocom · классический .pcap до 64 МиБ. Только чтение файла. Отчёт удаляется при выходе.")
+                    Text("Сравнение с Actros MP3 по адресу, запросу и длине. Совпадение не подтверждает модель. Байты считаются с 1 после эха.")
+                    if (busy) LinearProgressIndicator()
+                    if (error) Text("Не удалось разобрать файл. Нужен полный USBPcap в формате PCAP LE, без усечения и без PCAPNG.")
+                    report?.let {
+                        Text("Ответов 21/22 с эхом · "+it.answers+" · без принятой пары · "+it.rejected)
+                        if (it.answers==0) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
+                        else {
+                            OutlinedTextField(query,{ q -> query=q.take(80) },singleLine=true,
+                                label={ Text("Блок или группа") },placeholder={ Text("A4 1D04") })
+                            Text("Групп · "+rows.size)
+                        }
+                    }
+                }
+                items(rows) { row ->
+                    Text(row,style=MaterialTheme.typography.bodyMedium)
+                    HorizontalDivider()
+                }
+            }
+        },
+        dismissButton={ TextButton(onClick=back) { Text("Назад") } },
+        confirmButton={ TextButton(enabled=!busy,onClick={open.launch(arrayOf("*/*"))}) { Text("Открыть PCAP") } })
 }

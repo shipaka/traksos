@@ -1,0 +1,180 @@
+package ru.traksos.minidiagnostic
+
+import java.io.DataInputStream
+import java.io.InputStream
+
+/** Classic LE USBPcap, observed CDP+ FTDI bulk endpoints only. No raw payload leaves parse(). */
+internal object UsbParameterArchive {
+    data class Result(val rows: List<String>, val answers: Int, val rejected: Int)
+    private data class Request(val ecu:String, val bytes:ByteArray, val frame:Int, val time:Long)
+    private class Stats(val first:Int, size:Int) {
+        var count=0
+        var last=first
+        var blank=0
+        var previous:ByteArray?=null
+        val changed=BooleanArray(size)
+        var low=Int.MAX_VALUE
+        var high=Int.MIN_VALUE
+    }
+    private class Line {
+        val text=StringBuilder()
+        var start=0
+        var overflow=false
+        fun feed(b:Int,frame:Int,emit:(String,Int)->Unit) {
+            if (b==13) {
+                if (overflow || text.isNotEmpty()) emit(if (overflow) "" else text.toString(),start)
+                overflow=false
+                text.setLength(0)
+            } else if (!overflow && !(b==10 && text.isEmpty())) {
+                if (text.isEmpty()) start=frame
+                if (b !in 32..126 || text.length>=2048) overflow=true else text.append(b.toChar())
+            }
+        }
+    }
+    private class Device {
+        val tx=Line()
+        val rx=Line()
+        var pending:Request?=null
+        // Replies contain no ECU address. Quarantine the whole overlapping burst.
+        var outstanding=0
+    }
+    private val syntax=Regex("""\*608_(80|82|83|87)_([0-9A-F]{2})_F2_([0-9A-F]{2}(?:_[0-9A-F]{2}){1,7})""")
+    private fun request(line:String, frame:Int, time:Long):Request? {
+        val (mode,ecu,tail)=syntax.matchEntire(line)?.destructured ?: return null
+        val body=tail.split('_')
+        val data=if (mode=="80") body.drop(1) else body
+        val length=when(data.firstOrNull()) { "21" -> 2; "22" -> 3; else -> return null }
+        if (mode=="80" && body.first().toInt(16)!=length) return null
+        if (mode!="80" && mode.last().digitToInt()!=body.size) return null
+        if (data.size<length || data.drop(length).any { it!="FF" }) return null
+        return Request(ecu,ByteArray(length){data[it].toInt(16).toByte()},frame,time)
+    }
+    private fun ByteArray.le(i:Int,n:Int):Long {
+        var x=0L
+        for (j in 0 until n) x=x or ((this[i+j].toLong() and 255L) shl (8*j))
+        return x
+    }
+    private fun hex(b:Byte)=(b.toInt() and 255).toString(16).uppercase().padStart(2,'0')
+
+    fun parse(input:InputStream, checkActive:()->Unit={}):Result {
+        val stream=DataInputStream(input.buffered())
+        val header=ByteArray(24)
+        stream.readFully(header)
+        require(header.le(0,4)==0xa1b2c3d4L && header.le(4,2)==2L && header.le(6,2)==4L &&
+            header.le(20,4)==249L)
+        val devices=mutableMapOf<String,Device>()
+        val groups=linkedMapOf<String,Stats>()
+        val packet=ByteArray(65535)
+        var frame=0
+        var total=24L
+        var rejected=0
+        var answers=0
+        fun response(q:Request,line:String,usb:String,time:Long) {
+            if (time-q.time !in 0L..10_000_000L || !line.startsWith("*")) return
+            val fields=line.drop(1).split(' ')
+            if (fields.size !in (q.bytes.size+1)..258) return
+            val bytes=ByteArray(fields.size)
+            for ((i,field) in fields.withIndex()) {
+                if (field.length !in 1..3 || !field.all { it in '0'..'9' }) return
+                val value=field.toInt()
+                if (value>255) return
+                bytes[i]=value.toByte()
+            }
+            if (bytes[0].toInt()!=q.bytes[0].toInt()+64) return
+            for (i in 1 until q.bytes.size) if (bytes[i]!=q.bytes[i]) return
+            val size=bytes.size-q.bytes.size
+            val id=q.bytes.drop(1).joinToString(""){hex(it)}
+            val service=hex(q.bytes[0])
+            val known=Mp3ParameterEvidence.match(q.ecu,q.bytes,bytes)
+            val label=if (known==null) "Нет совпадения с MP3" else
+                "Совпадение формата MP3 · " + (Mp3ParameterEvidence.blocks.find { it.ecu==q.ecu }?.name ?: q.ecu)
+            val key="USB $usb · ЭБУ "+q.ecu+" · $service $id · $size Б\n$label"
+            val stat=groups.getOrPut(key) {
+                require(groups.size<1024)
+                Stats(q.frame,size)
+            }
+            stat.count++
+            stat.last=q.frame
+            answers++
+            rejected--
+            if (service=="22" && id.startsWith("F1")) return
+            val payload=bytes.copyOfRange(q.bytes.size,bytes.size)
+            if (payload.all { it.toInt()==-1 }) {
+                stat.blank++
+                return
+            }
+            stat.previous?.let { old ->
+                for (i in payload.indices) if (old[i]!=payload[i]) stat.changed[i]=true
+            }
+            stat.previous=payload
+            if (known!=null && q.ecu=="A8" && service=="21" && id=="03" && size==5) {
+                val n=payload.le(3,2).toInt()
+                if (n!=65535) {
+                    stat.low=minOf(stat.low,n)
+                    stat.high=maxOf(stat.high,n)
+                }
+            }
+        }
+        while (true) {
+            val first=stream.read()
+            if (first<0) break
+            frame++
+            if (frame%512==0) checkActive()
+            header[0]=first.toByte()
+            stream.readFully(header,1,15)
+            val n=header.le(8,4)
+            total+=16+n
+            require(total<=64L*1024*1024 && n in 27L..65535L && n==header.le(12,4))
+            stream.readFully(packet,0,n.toInt())
+            if (packet[22].toInt()!=3) continue
+            val ep=packet[21].toInt() and 255
+            if (ep!=2 && ep!=129) continue
+            val offset=packet.le(0,2).toInt()
+            require(offset in 27..n.toInt() && packet.le(23,4)==n-offset)
+            if (offset==n.toInt()) continue
+            val usb=packet.le(17,2).toString()+"/"+packet.le(19,2)
+            val device=devices.getOrPut(usb) { require(devices.size<128); Device() }
+            val time=header.le(0,4)*1_000_000+header.le(4,4)
+            for (i in offset until n.toInt()) {
+                if (ep==129 && (i-offset)%64<2) continue
+                val line=if (ep==2) device.tx else device.rx
+                line.feed(packet[i].toInt() and 255,frame) { text,start ->
+                    if (ep==2) {
+                        val next=request(text,start,time)
+                        if (next!=null) rejected++
+                        if (device.outstanding>0) {
+                            device.outstanding++
+                            device.pending=null
+                        } else if (next!=null) {
+                            device.outstanding=1
+                            device.pending=next
+                        }
+                    } else if (device.outstanding>0) {
+                        val old=device.pending
+                        device.pending=null
+                        device.outstanding--
+                        if (old!=null && start>old.frame) response(old,text,usb,time)
+                    }
+                }
+            }
+        }
+        val rows=groups.map { (key,s) ->
+            buildString {
+                append(key)
+                append("\nОтветов "+s.count+" · кадры запросов "+s.first+"–"+s.last)
+                if (" · 22 F1" in key) append("\nСлужебное поле · содержимое скрыто")
+                else {
+                    if (s.blank>0) append("\nВсе байты FF · "+s.blank+" ответов без измерения")
+                    if (s.count-s.blank>=2) {
+                        val positions=s.changed.indices.filter { s.changed[it] }
+                        append(if (positions.isEmpty()) "\nБез изменений среди непустых ответов"
+                            else "\nМенялись байты · "+positions.joinToString { (it+1).toString() })
+                    }
+                    if (s.low<=s.high) append("\nB4 + 256 × B5 · "+s.low+
+                        (if (s.low==s.high) "" else "–"+s.high)+" · гипотеза о модели MR")
+                }
+            }
+        }
+        return Result(rows,answers,rejected)
+    }
+}
