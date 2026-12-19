@@ -95,7 +95,8 @@ internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply:
 internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
     val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean,
     val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap(),
-    val series: List<CdpJ1939ParameterReply> = emptyList(), val additional:List<String> = emptyList())
+    val series: List<CdpJ1939ParameterReply> = emptyList(),
+    val rejectedSources: Set<Int> = emptySet(), val additional:List<String> = emptyList())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
@@ -110,6 +111,7 @@ internal object CdpJ1939ReferenceSession {
         require(extra==null || (includeParameters && seriesRead==null))
         val additional=mutableListOf<String>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
+        var rejectedSources: Set<Int> = emptySet()
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
         val parameters = linkedMapOf<CdpJ1939ParameterRead,CdpJ1939ParameterReply>()
@@ -177,6 +179,7 @@ internal object CdpJ1939ReferenceSession {
                             if (data != null && (data.unassociatedSources.isNotEmpty() ||
                                 data.noDataSegments != 0 || matched.isEmpty() ||
                                 (baseline != null && baseline != matched))) {
+                                rejectedSources = matched + data.unassociatedSources
                                 failure = "SERIES_SOURCE_UNCONFIRMED"
                                 break
                             }
@@ -200,6 +203,6 @@ internal object CdpJ1939ReferenceSession {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),additional.toList())
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap(),series.toList(),rejectedSources,additional.toList())
     }
 }

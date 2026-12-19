@@ -36,6 +36,7 @@ internal data class J1939SnapshotPreview(
             val shown = if (details) result.readings else result.readings.take(2)
             for (obs in shown) {
                 appendLine("Источник 0x" + obs.source.toString(16).uppercase().padStart(2, '0'))
+                obs.preciseTorque?.let { appendLine("Уточнённый момент · ${format.format(it)} % (513 + 4154)") }
                 for ((id, value) in obs.values) {
                     val field = catalog[id]
                     val number = if (value == null || !value.isFinite()) "недоступно"

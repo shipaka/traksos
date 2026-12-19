@@ -8,6 +8,11 @@ internal object J1939SnapshotLog {
             .flatMap { it.channels }.associate { it.id to it.unit }
     }
 
+    fun useful(reply: CdpJ1939ParameterReply): Boolean =
+        reply is CdpJ1939ParameterReply.Data && reply.readings.any { obs ->
+            obs.values.values.any { it != null && it.isFinite() }
+        }
+
     fun rows(route: CdpJ1939Route, read: CdpJ1939ParameterRead,
              reply: CdpJ1939ParameterReply?): List<String> {
         val prefix = "ROUTE=${route.name} REQUESTED_PGN=${read.pgn}"
@@ -36,7 +41,10 @@ internal object J1939SnapshotLog {
                             "SPN${signal.spn}=$number[$unit]"
                         }
                     }
-                    add("$context STATUS=CANDIDATE " + values.joinToString(" "))
+                    val quality = if (obs.values.values.any { it != null && it.isFinite() }) "AVAILABLE" else "ALL_UNAVAILABLE"
+                    val extra = if (obs.pgn == 61444)
+                        " SPN4154=${obs.torqueFraction ?: "NA"}[%] TORQUE_513_PLUS_4154=${obs.preciseTorque ?: "NA"}[%]" else ""
+                    add("$context STATUS=CANDIDATE " + values.joinToString(" ") + extra + " QUALITY=$quality")
                 }
             }
         }

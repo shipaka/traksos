@@ -23,21 +23,76 @@ public final class PhoneCatalogIndex {
         while((line=reader.readLine())!=null) index.rows.add(line.split(";",-1));
         return index;
     }
-    public List<String> find(String query, boolean trucks) {return search(rows,query,trucks);}
-    static List<String> search(List<String[]> rows,String query,boolean trucks) {
-        String[] words=query.trim().toLowerCase(Locale.ROOT).split("\\s+");
-        List<String> result=new ArrayList<>();
-        outer: for(String[] r:rows) {
-            if(trucks && !"HD".equals(r[8])) continue;
-            for(String w:words) {
-                if(w.matches("[a-f0-9]{2}")) {
-                    if(!r[1].equalsIgnoreCase(w)) continue outer;
-                } else if(!r[0].equals(w) && !r[2].toLowerCase(Locale.ROOT).contains(w)
-                      && !r[1].equalsIgnoreCase(w)) continue outer;
+    private static String speed(String[] r) {
+        String[] parts = r[4].split("_", 4);
+        if (parts.length == 4 && ("6*".equals(parts[0]) || "68".equals(parts[0]) || "6A".equals(parts[0]))
+                && "1".equals(parts[1]) && ("250".equals(parts[2]) || "500".equals(parts[2]))) return parts[2];
+        return "?";
+    }
+
+    private static String family(String protocol) {
+        String p = protocol.toLowerCase(Locale.ROOT);
+        if (p.startsWith("8hd") || p.startsWith("9hd")) p = p.substring(3);
+        if (p.startsWith("sca")) return "scania скания";
+        if (p.startsWith("volvo")) return "volvo вольво";
+        if (p.startsWith("mb")) return "mercedes мерседес";
+        if (p.startsWith("ren")) return "renault рено";
+        if (p.startsWith("man")) return "man ман";
+        return "";
+    }
+
+    private static boolean matches(String[] r, String word) {
+        if (word.equals("250") || word.equals("500") || word.equals("?")) return word.equals(speed(r));
+        if (word.startsWith("sim=")) return word.substring(4).equals(r[3]);
+        if (word.startsWith("id=")) return word.substring(3).equalsIgnoreCase(r[1]);
+        if (word.startsWith("sec=")) return word.substring(4).equals(r[0]);
+        if (word.length() == 2 && Character.digit(word.charAt(0),16) >= 0 && Character.digit(word.charAt(1),16) >= 0) return r[1].equalsIgnoreCase(word);
+        if (word.length() == 3 && Character.isDigit(word.charAt(0)) && Character.isDigit(word.charAt(1)) && Character.isDigit(word.charAt(2)))
+            return word.equals(r[0]) || word.equalsIgnoreCase(r[1]);
+        return r[1].equalsIgnoreCase(word) || r[2].toLowerCase(Locale.ROOT).contains(word)
+            || (!word.isEmpty() && Arrays.asList(family(r[2]).split(" ")).contains(word));
+    }
+
+    public List<String> find(String query, boolean trucks) { return search(rows, query, trucks); }
+
+    static List<String> search(List<String[]> rows, String query, boolean trucks) {
+        String[] words = query.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        Map<List<String>, List<String[]>> groups = new LinkedHashMap<>();
+        Map<String, Set<List<String>>> alternatives = new HashMap<>();
+        outer: for (String[] r : rows) {
+            if (r.length < 9 || (trucks && !"HD".equals(r[8]))) continue;
+            // Keep every unrecognized ID intact. Only HD rows have been studied for reuse.
+            List<String> key = Arrays.asList(r[1], r[2], r[3], r[4], r[8], "HD".equals(r[8]) ? "" : r[7]);
+            Set<List<String>> profiles = alternatives.get(r[1]);
+            if (profiles == null) {
+                profiles = new HashSet<>();
+                alternatives.put(r[1], profiles);
             }
-            result.add(r[0]+" · "+r[1]+" · "+r[2]+"\nВариант "+r[3]+" · № "+r[7]+
-                (r[5].isEmpty()?"":"\nСовпадает с ID Actros "+r[5]+". Назначение может отличаться.")+
-                (r[6].isEmpty()?"":"\nТот же профиль в разделах "+r[6]));
+            profiles.add(key);
+            for (String w : words) if (!matches(r, w)) continue outer;
+            List<String[]> found = groups.get(key);
+            if (found == null) {
+                found = new ArrayList<>();
+                groups.put(key, found);
+            }
+            found.add(r);
+        }
+        List<String> result = new ArrayList<>();
+        for (List<String[]> found : groups.values()) {
+            String[] r = found.get(0);
+            StringBuilder title = new StringBuilder(r[1]).append(" · ").append(r[2])
+                .append("\nВариант ").append(r[3]);
+            String rate = speed(r);
+            title.append(" · ").append("?".equals(rate) ? "скорость неизвестна" : rate + " кбит/с по каталогу");
+            for (String[] item : found)
+                title.append("\nРаздел ").append(item[0]).append(" · № ").append(item[7]);
+            int count = alternatives.get(r[1]).size();
+            if (count > 1) title.append("\nПрофилей с этим ID до поиска · ").append(count)
+                .append(". Нужна идентификация ЭБУ.");
+            if (r[1].length() > 8) title.append("\nСоставной ID каталога. Не использовать как CAN ID.");
+            if (!r[5].isEmpty()) title.append("\nСовпадает с ID Actros ").append(r[5]).append(". Назначение может отличаться.");
+            if (!r[6].isEmpty()) title.append("\nТот же профиль в разделах ").append(r[6]);
+            result.add(title.toString());
         }
         return result;
     }

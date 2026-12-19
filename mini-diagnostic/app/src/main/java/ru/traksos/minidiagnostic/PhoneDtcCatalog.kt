@@ -184,11 +184,14 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                     else if (!showReference && message.isNotEmpty()) Text(message)
                     if (showReference || mp3 || index != null) {
                         OutlinedTextField(query, { query = it.take(80) }, singleLine = true,
-                            label = { Text(if(showReference) "Марка или тема" else if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(showReference) "Scania давление" else if(mp3) "BS 1D04" else "053 scaems") })
+                            label = { Text(if(showReference) "Марка или тема" else if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(showReference) "Scania давление" else if(mp3) "BS 1D04" else "Скания 500 EMS") })
                         if (!mp3 && !showReference) TextButton(onClick = { trucks = !trucks }) {
                             Text(if (trucks) "Грузовые · показать все" else "Все · только грузовые")
                         }
-                        Text("Найдено " + results.size)
+                        if (!mp3 && !showReference) {
+                            Text("Фильтры · sec=053, id=00, sim=1, 250, 500 или ? для неизвестной скорости. Семейство определяется по имени профиля. Одинаковые грузовые профили объединены. Подключение по этим данным не подтверждено.")
+                        }
+                        Text((if (mp3 || showReference) "Найдено " else "Профилей ") + results.size)
                     }
                 }
                 items(results) { row ->
