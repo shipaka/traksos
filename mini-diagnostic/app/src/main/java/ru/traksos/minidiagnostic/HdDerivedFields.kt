@@ -1,0 +1,34 @@
+package ru.traksos.minidiagnostic
+
+/** Derived quantities, never additional OEM signals. Both operands belong to one observation. */
+internal object HdDerivedFields {
+    class Calculation(val pgn: Int, val inputs: List<Int>, val label: String,
+                      val formula: String, val unit: String, private val operation: (Double, Double) -> Double?) {
+        private val channels = inputs.map { id ->
+            MiniJ1939Parameters.signals.single { it.pgn == pgn && it.spn == id }.channel
+        }
+
+        fun value(frame: MiniJ1939Observation): Double? {
+            if (frame.pgn != pgn) return null
+            val a = frame.values[channels.first()] ?: return null
+            val b = frame.values[channels.last()] ?: return null
+            return operation(a,b)?.takeIf { it.isFinite() }
+        }
+    }
+
+    private fun difference(group: Int, a: Int, b: Int, name: String, unit: String) =
+        Calculation(group,listOf(a,b),name,"SPN $a − SPN $b ($unit)",unit) { x,y -> x-y }
+
+    val all = listOf(
+        difference(61444,513,512,"Фактический момент минус запрос водителя без дробной поправки","п.п."),
+        difference(65262,175,110,"Температура масла минус температура ОЖ","°C"),
+        difference(65271,168,158,"Напряжение батареи минус питание ЭБУ","В"),
+        difference(65198,1087,1088,"Давление в контуре 1 минус контур 2","бар"),
+        Calculation(61442,listOf(161,191),"Отношение оборотов валов","SPN 161 / SPN 191 при выходных оборотах > 0","") {
+            x,y -> if (y > 0) x/y else null
+        },
+        Calculation(65266,listOf(184),"Мгновенный расход","100 / SPN 184 при экономичности > 0 (л/100 км)","л/100 км") {
+            x,_ -> if (x > 0) 100/x else null
+        }
+    )
+}

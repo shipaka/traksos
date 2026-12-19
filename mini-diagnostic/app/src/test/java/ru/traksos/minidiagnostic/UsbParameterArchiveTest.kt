@@ -80,4 +80,14 @@ class UsbParameterArchiveTest {
         assertTrue("B − A · U16 LE 2 · 0" in same)
         assertTrue("нет группы" in UsbParameterArchive.compare(b,read()).single())
     }
+    @Test fun resyncOnlyAfterExactIdentityOnSameDevice() {
+        val result=read(5 to tx,5 to tx,-5 to rx,
+            5 to "*20A\r",-6 to "*CDP+\r",5 to "*203\r",-5 to "*1 2600\r",
+            5 to "*20A\r",-5 to "*CDP+\r",5 to "*203\r",-5 to "*1 2541\r",
+            5 to tx,-5 to rx)
+        assertEquals(1,result.answers)
+        assertEquals(2,result.rejected)
+        assertTrue(result.statuses.any { "25,41 В" in it })
+        assertFalse(result.statuses.any { "26,00 В" in it })
+    }
 }

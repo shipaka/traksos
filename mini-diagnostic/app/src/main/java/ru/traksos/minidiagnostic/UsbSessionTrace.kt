@@ -3,7 +3,28 @@ package ru.traksos.minidiagnostic
 /** Passive USB timeline. Keep transport stages separate; never retain response text. */
 internal class UsbSessionTrace {
     val faults=UsbFaultHistory()
-    private data class Tx(val label:String,val frame:Int,val us:Long,val opening:Boolean,val faultRequest:String?=null)
+    private data class Tx(val label:String,val frame:Int,val us:Long,val opening:Boolean,val faultRequest:String?=null,val route:CdpJ1939Route?=null)
+    private class RouteStats {
+        var sent=0
+        var opened=0
+        var refused=0
+        var shortest=Long.MAX_VALUE
+        var longest=0L
+        fun reply(text:String,us:Long) {
+            if (text=="*2") opened++
+            if (text=="*!") {
+                refused++
+                shortest=minOf(shortest,us)
+                longest=maxOf(longest,us)
+            }
+        }
+        fun summary(route:CdpJ1939Route)=buildString {
+            append("65B · "+route.routeCode+" · "+route.kbps+" кбит/с · попыток $sent")
+            append("\nОткрыто *2 · $opened · отказ *! · $refused · без однозначного результата "+(sent-opened-refused))
+            if (refused>0) append("\nДо *! · "+(shortest/1000.0)+"–"+(longest/1000.0)+" мс")
+        }
+    }
+    private val routes=linkedMapOf<CdpJ1939Route,RouteStats>()
     private class State {
         var pending:Tx?=null
         var waiting=0
@@ -29,12 +50,16 @@ internal class UsbSessionTrace {
         val old=legacy.matchEntire(text)
         if (old!=null) return Tx("*"+old.groupValues[1]+" · ЭБУ "+old.groupValues[2],frame,us,true)
         val route=CdpJ1939Route.entries.firstOrNull { it.initCommand==text }
-        if (route!=null) return Tx("J1939 "+route.routeCode+" · "+route.kbps+" кбит/с",frame,us,true)
+        if (route!=null) return Tx("J1939 "+route.routeCode+" · "+route.kbps+" кбит/с",frame,us,true,route=route)
         val m=addressed.matchEntire(text) ?: return null
         val (_,mode,ecu,tail)=m.destructured
         val fields=tail.split('_').drop(if(mode=="80") 1 else 0)
         val width=when(fields.firstOrNull()) { "21" -> 2; "22" -> 3; else -> 1 }
         return Tx("ЭБУ $ecu · "+fields.take(width).joinToString(" "),frame,us,false)
+    }
+    fun boundary(usb:String) {
+        devices.remove(usb)
+        faults.boundary(usb)
     }
     fun line(usb:String,tx:Boolean,text:String,frame:Int,us:Long) {
         val state=devices.getOrPut(usb) { State() }
@@ -65,6 +90,7 @@ internal class UsbSessionTrace {
                 Tx("ЭБУ 40 · 17 030D",frame,us,false)
             else describe(text,frame,us) ?: return
             if (q.opening) attempts++
+            q.route?.let { routes.getOrPut(it) { RouteStats() }.sent++ }
             state.pending=if (faults.relevant(text)) q.copy(faultRequest=text) else q
             state.waiting=1
             return
@@ -84,6 +110,7 @@ internal class UsbSessionTrace {
         q.faultRequest?.let { faults.pair(usb,it,text,q.frame) }
         val timing=(dt/1000).toString()+","+(dt%1000).toString().padStart(3,'0')+" мс"
         if (q.opening) {
+            q.route?.let { routes.getValue(it).reply(text,dt) }
             val result=when(text) {
                 "*2" -> { accepted++; state.channel=q.label; "подтверждение *2" }
                 "*!" -> { initRefusals++; "отказ *!" }
@@ -109,6 +136,7 @@ internal class UsbSessionTrace {
             out.add("USB $usb · TX "+it.frame+" · "+it.label+" · запись закончилась без ответа")
         }
         if (omitted>0) out.add("Событий сверх лимита списка · $omitted")
+        routes.forEach { (route,stats) -> out.add(stats.summary(route)) }
         return out
     }
 }

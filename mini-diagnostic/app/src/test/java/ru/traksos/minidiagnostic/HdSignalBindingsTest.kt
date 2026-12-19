@@ -38,4 +38,23 @@ class HdSignalBindingsTest {
         assertNotNull(query("sa=00","18daff00#507d870032ffffff").error)
         assertNotNull(query("spn=190","spn=513").error)
     }
+
+    @Test fun exactCatalogVariants() {
+        for (profile in listOf("9hdrenaultmid144","9hdvolvomid144_nr2","9hdvolvomid144_fe_fl")) {
+            assertTrue(query("spn=168").accepts(profile,true))
+            assertFalse(query("spn=168").accepts(profile+"_other",true))
+        }
+        assertTrue(query("spn=1088").accepts("9hdren_mid185_1",true))
+        assertTrue(query("spn=513","sa=00",frame).describe("9hdscaoc9_euro6_2").contains("10.000 п.п."))
+    }
+
+    @Test fun derivedFromOneFrame() {
+        fun ratio(input: String) = query("spn=161","sa=00","0cf00200#"+input)
+            .describe("9hdzf_astronic2_man").substringAfter("Расчёт Mini")
+        assertTrue(ratio("ff401fffff803eff").contains("2.000"))
+        assertTrue(ratio("ff0000ffff803eff").contains("недоступно"))
+        assertTrue(ratio("ff401fffffffffff").contains("недоступно"))
+        assertTrue(query("spn=184","sa=00","18fef200#ffff0004ffffffff")
+            .describe("9hdscaoc9_euro6_1").contains("50.000 л/100 км"))
+    }
 }
