@@ -10,8 +10,10 @@ class ArchiveSignalsTest {
         assertNull(f.value(ByteArray(4)))
         assertEquals("недоступно",f.value(byteArrayOf(0,0,0,0,-5)))
         assertNull(f.copy(offset=9).value(ByteArray(8)))
-        assertEquals("недоступно",f.copy(spn=3216).value(ByteArray(8){0}))
-        assertEquals("0 об/мин",f.copy(spn=3216,offset=0).value(byteArrayOf(0,0,0,0,21,31,31,0)))
+        val nox=ArchiveSignals.Field(61454,3216,"NOx",0,2,BigDecimal("0.05"),BigDecimal("-200"),"ppm",64255)
+        assertEquals("NOx · готовность не подтверждена",nox.value(ByteArray(8)))
+        assertEquals("недоступно",nox.value(ByteArray(8){-1}))
+        assertEquals("0 ppm",nox.value(byteArrayOf(-96,15,0,0,21,31,31,0)))
     }
     @Test fun replay(){
         fun hex(s:String)=s.toByteArray().joinToString(" "){"%02X".format(it)}
