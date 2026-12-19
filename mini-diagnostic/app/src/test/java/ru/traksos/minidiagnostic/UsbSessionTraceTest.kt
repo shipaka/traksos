@@ -46,4 +46,17 @@ class UsbSessionTraceTest {
         assertTrue(t.rows().first().contains("подтверждено *2 · 0"))
         assertTrue(t.rows().last().contains("без ответа"))
     }
+    @Test fun splitByExactSelectorAndSpeed() {
+        val trace=UsbSessionTrace()
+        val slow=CdpJ1939Route.CAN_6_14_250.initCommand
+        trace.line("1/1",true,slow,1,1000)
+        trace.line("1/1",false,"*!",2,7901000)
+        trace.line("1/1",true,slow,3,8000000)
+        trace.line("1/1",false,"*2",4,8200000)
+        trace.line("1/2",true,CdpJ1939Route.CAN_6_14_500.initCommand,5,8300000)
+        val rows=trace.rows().filter { it.startsWith("65B") }
+        assertEquals(2,rows.size)
+        assertTrue("попыток 2" in rows[0] && "7900.0–7900.0" in rows[0])
+        assertTrue("без однозначного результата 1" in rows[1] && "До *!" !in rows[1])
+    }
 }
