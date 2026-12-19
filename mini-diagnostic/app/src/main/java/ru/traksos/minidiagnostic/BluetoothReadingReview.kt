@@ -100,6 +100,7 @@ internal object BluetoothReadingReview {
                 out.addAll(recovered)
             }
         }
+        out.addAll(0,LinkStages.rows(log))
         if(out.isEmpty())out.add("Нет расшифрованных параметров в журнале")
         val prefix=if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else "J1939"
         return listOf(prefix+"\n"+end+if(last.isEmpty())"" else "\nПоследняя попытка · $last")+out

@@ -58,7 +58,15 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             repeat(30){check(ready() && port.available()==0);pause(100)}
             fun fetch(cmd:String,echo:List<Int>):String {
                 val r=ask(cmd)
+                if(r=="*255"){
+                    lines.add("$stage · *255, окончательный ответ не подтверждён.")
+                    error("PENDING")
+                }
                 synced=true
+                if(r=="*!"){
+                    lines.add("$stage · отказ адаптера *! после открытия. Причина неизвестна.")
+                    error("REJECTED")
+                }
                 require(r.matches(Regex("""\*[0-9]{1,3}( [0-9]{1,3}){6}""")))
                 val v=r.drop(1).split(" ").map{it.toInt()}
                 require(v.all{it in 0..255} && v.take(echo.size)==echo)

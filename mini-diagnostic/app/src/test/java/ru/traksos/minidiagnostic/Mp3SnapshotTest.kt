@@ -46,6 +46,13 @@ class Mp3SnapshotTest {
         assertTrue(p.times[i+1]-p.times[i]>=6613L)
         assertTrue(p.sent.none{it.contains("_22_")})
     }
+    @Test fun pendingDoesNotTriggerMoreCommands(){
+        val p=Port(id="*255")
+        val r=run(p,Mp3Snapshot.MR)
+        assertFalse(r.first)
+        assertTrue(r.second.contains("*255"))
+        assertTrue(p.sent.last().contains("_21_03"))
+    }
     @Test fun noRetryAfterTimeout(){
         val p=Port(delayMs=5100L)
         assertFalse(run(p,Mp3Snapshot.BS).first)
