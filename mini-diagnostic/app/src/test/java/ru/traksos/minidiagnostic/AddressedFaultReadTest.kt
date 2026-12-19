@@ -174,6 +174,12 @@ class AddressedFaultReadTest {
         check(empty(header+response+end))
         check(empty(header+response+"6 TX_ATTEMPT "+hex(p.closing+"\r")+"\n7 EVENT TX_OK\n"+end))
         check(!empty(header+response))
+        check(!empty(header+response+"8 END FAILED"))
+        check(!empty(header+response+"8 END CANCELLED"))
+        check(!empty(header+response+"6 TX_ATTEMPT "+hex(AddressedFaultProfile.GM.closing+"\r")+"\n"+end))
+        val extra=Port(base+"*88 0\r*!",1)
+        val stopped=extra.run(p)
+        check(!stopped.first && !stopped.second.contains("пустой список") && extra.tx.last()==p.request)
         for(extra in listOf("6 RX 2a 21 0d","6 RX ff","6 RX GG","6 EVENT TX_OK","6 EVENT MP3_FAULTS_INS")){
             check(!empty(header+response+extra+"\n"+end))
         }

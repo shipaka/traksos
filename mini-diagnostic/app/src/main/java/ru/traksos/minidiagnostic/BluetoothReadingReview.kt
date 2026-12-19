@@ -8,7 +8,7 @@ internal object BluetoothReadingReview {
         "NOT_OBSERVED" to "Ответ не записан","SKIPPED_LIMIT" to "Достигнут лимит журнала")
     private fun fromHex(raw:String,maxBytes:Int=96):String? {
         if(raw.length !in 2 until (3*maxBytes))return null
-        return raw.split(" ").map { if(it.length!=2)return null else (it.toIntOrNull(16)?:return null).toChar() }.joinToString("")
+        return raw.split(" ").map { if(it.length!=2 || it.any{c->c !in "0123456789abcdefABCDEF"})return null else (it.toIntOrNull(16)?:return null).toChar() }.joinToString("")
     }
     fun rows(log:String):List<String>{
         val out=mutableListOf<String>()
@@ -25,14 +25,19 @@ internal object BluetoothReadingReview {
         var badList=false
         var profileSeen=false
         var listProfile:AddressedFaultProfile?=null
-        fun finishList(){
+        fun finishList(boundary:String,data:String){
             val selected=listProfile?:return
             listProfile=null
+            // The live driver can see pending input during the silence guard
+            // without reading it. In that case END FAILED alone must not validate RX.
+            val accepted=if(boundary=="TX_ATTEMPT")fromHex(data)==selected.closing+"\r"
+                else data.substringBefore(' ')=="SPP_CONNECTED"
             val result=when {
                 !sent || badList || !rx.endsWith("\r") || rx.count{it=='\r'}!=1 ->
                     "Список не подтверждён · неполный или неоднозначный обмен"
                 rx=="*!\r"->"Отказ при чтении списка"
                 rx=="*255\r"->"Промежуточный ответ. Список не подтверждён."
+                !accepted->"Приём списка не подтверждён драйвером"
                 else->selected.summary(rx.dropLast(1))?:"Неподтверждённый формат списка"
             }
             out.add(result)
@@ -41,7 +46,7 @@ internal object BluetoothReadingReview {
             val v=line.split(" ",limit=3)
             if(v.size!=3){if(listProfile!=null && line.isNotBlank())badList=true;continue}
             val data=v[2]
-            if(v[1]=="TX_ATTEMPT" || v[1]=="END")finishList()
+            if(v[1]=="TX_ATTEMPT" || v[1]=="END")finishList(v[1],data)
             when(v[1]){
                 "END"-> { end=when(data.substringBefore(' ')){
                     "SPP_CONNECTED"->"Сеанс завершён"
