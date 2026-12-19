@@ -28,6 +28,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
     var historyOpen by remember { mutableStateOf(false) }
     var clearHistoryConfirm by remember { mutableStateOf(false) }
     var vendorOpen by remember { mutableStateOf(false) }
+    var bitsOpen by remember { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
     var processing by remember{mutableStateOf(false)}
@@ -68,6 +69,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(vehicleKey!=null && system!=TruckSystem.UNKNOWN)Text("Сохранение в сводку: "+system.title+" · указанный вручную источник.")
                 else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
                 OutlinedButton(onClick={vendorOpen=true},enabled=!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Справочник конкретного блока") }
+                OutlinedButton(onClick={bitsOpen=true},enabled=!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("J1939 · состояния по записи") }
                 TruckOfflineProtocol.entries.forEach { p ->
                     OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },enabled=!processing,modifier=Modifier.fillMaxWidth()) {
                         Text((if(protocol==p) "✓ " else "")+p.title)
@@ -195,6 +197,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(clearMessage.isNotEmpty())Text(clearMessage)
                 Text("Хранятся до ${MiniTruckObservationStore.LIMIT} записей только на телефоне. При заполнении старые записи не удаляются. Не вводите VIN или персональные данные.")
     }
+    if(bitsOpen) J1939BitDialog { bitsOpen=false }
     if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
     if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить локальный журнал?")},
         text={Text("Все сохранённые наблюдения этого журнала будут удалены с телефона.")},
