@@ -44,6 +44,46 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
         }catch(e:CancellationException){throw e}
         catch(e:Exception){error=true}
     }
+    var options by remember(file){mutableStateOf(emptyList<Pair<String,String>>())}
+    var picked by remember(file){mutableStateOf<Pair<String,String>?>(null)}
+    if(options.isNotEmpty()){
+        val selection=picked
+        val path=File(androidx.compose.ui.platform.LocalContext.current.noBackupFilesDir,"systems-1219.csv")
+        var matches by remember(selection){mutableStateOf<List<String>?>(null)}
+        var filter by remember(selection){mutableStateOf("")}
+        LaunchedEffect(selection){
+            if(selection!=null){
+                matches=withContext(Dispatchers.IO){
+                    try{
+                        if(!path.isFile) listOf("Откройте каталог блоков и импортируйте systems.csv. Затем вернитесь к записи.")
+                        else path.inputStream().use{PhoneCatalogIndex.load(it)}.find(selection.second,true).toList()
+                    }catch(e:CancellationException){throw e}
+                    catch(e:Exception){listOf("Ошибка чтения systems.csv. Проверьте импорт каталога.")}
+                }
+            }
+        }
+        fun previous(){if(picked!=null)picked=null else options=emptyList()}
+        AlertDialog(onDismissRequest={previous()},title={Text(if(selection==null)"Выберите показание" else "Профили по сигналу")},
+            text={Column{
+                if(selection==null){
+                    LazyColumn{items(options){pair->TextButton(onClick={picked=pair}){Text(pair.first)}}}
+                }else{
+                    Text(selection.first)
+                    Text(selection.second+" · совпадение по функции. Модель ЭБУ и линия связи не подтверждены.",style=MaterialTheme.typography.bodySmall)
+                    val found=matches
+                    if(found==null)Text("Поиск…")
+                    else{
+                        OutlinedTextField(filter,{filter=it.take(60)},label={Text("Фильтр по тексту профиля")},singleLine=true)
+                        val visible=remember(found,filter){found.filter{it.contains(filter.trim(),ignoreCase=true)}}
+                        key(filter){LazyColumn{
+                            if(visible.isEmpty())item{Text("Совпадений нет")}
+                            items(visible){line->Text(line);HorizontalDivider()}
+                        }}
+                    }
+                }
+            }},confirmButton={TextButton(onClick={previous()}){Text("Назад")}})
+        return
+    }
     fun back(){if(file==null)open=false else file=null}
     AlertDialog(onDismissRequest={back()},title={Text("История Bluetooth")},text={
         Column{
@@ -63,7 +103,12 @@ internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,e
                         LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
                             item{Text(data.first());Text("Архив · источник не подтверждает модель блока",style=MaterialTheme.typography.bodySmall)}
                             if(filtered.isEmpty())item{Text("Совпадений нет")}
-                            items(filtered){Text(it);HorizontalDivider()}
+                            items(filtered){line->
+                                Text(line)
+                                val hits=remember(line){ReadingProfileMatch.links(line)}
+                                if(hits.isNotEmpty()) TextButton(onClick={options=hits}){Text("Сопоставить с каталогом")}
+                                HorizontalDivider()
+                            }
                         }
                     }
                 }

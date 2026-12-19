@@ -36,7 +36,7 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
             if(source>253 || !seen.add(source))return null
             if(source !in sources || (this==SCANIA && source!=0)){ignored.add(f.first());continue}
             val hex=f.drop(1).joinToString(" ").uppercase()
-            val label="PGN "+pgn.toString(16).uppercase()+" · SA "+f.first()+" · "
+            val label="PGN "+pgn+" · SA "+f.first()+" · "
             if(this==SCANIA){
                 val id=when(pgn){0xFF86->"18FF8600";0xFF87->"18FF8700";else->"0CFF8100"}
                 val result=BrandParameterCalc.decode("EMS S8 · "+id,hex)
@@ -98,11 +98,12 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                         else->continue
                     }
                     val v=if(value==null) "недоступно" else java.text.DecimalFormat("0.###").format(value)+" "+field.second
-                    rows.add(label+field.first+" · "+v)
+                    val spn=MiniJ1939Parameters.signals.first{it.pgn==pgn && it.channel==id}.spn
+                    rows.add(label+"SPN "+spn+" · "+field.first+" · "+v)
                 }
             }
         }
-        val tag="PGN "+pgn.toString(16).uppercase()
+        val tag="PGN "+pgn
         if(ignored.isNotEmpty()) rows.add(tag+ (if(rows.isEmpty()) " · нет данных от ожидаемого источника" else "")+" · пропущены SA "+ignored.joinToString(", "))
         if(missing>0) rows.add(tag+" · без ответа × "+missing)
         return rows.ifEmpty{listOf("PGN "+pgn.toString(16).uppercase()+" · нет данных от ожидаемого источника")}

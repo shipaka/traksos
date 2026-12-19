@@ -60,16 +60,16 @@ internal object BluetoothReadingReview {
                         val fields=row.split(' ').associate{it.substringBefore('=') to it.substringAfter('=')}
                         val state=fields["STATUS"]
                         if(row.startsWith("SERIES_END")){out.add("Серия · "+state+" · получено "+fields["COUNT"]);continue}
-                        val head=listOfNotNull(fields["SAMPLE"]?.let{"Замер $it"},fields["REQUESTED_PGN"]?.let{"PGN $it"},
+                        val head=listOfNotNull(fields["ROUTE"],fields["SAMPLE"]?.let{"Замер $it"},fields["REQUESTED_PGN"]?.let{"PGN $it"},
                             fields["SA"]?.toIntOrNull()?.let{"SA "+it.toString(16).uppercase().padStart(2,'0')}).joinToString(" · ")
                         if(state=="CANDIDATE"){
                             val values=fields.mapNotNull{(key,value)->
                                 if(!key.startsWith("SPN"))return@mapNotNull null
                                 val spn=key.drop(3).toIntOrNull()?:return@mapNotNull null
-                                val name=signals[spn]?.let{names[it.channel]?.title}?:key
+                                val name=if(spn==4154) "Добавка к моменту" else signals[spn]?.let{names[it.channel]?.title}?:"Показание"
                                 val number=value.substringBefore('[')
                                 val unit=value.substringAfter('[',"").substringBefore(']').replace('_',' ')
-                                "$name · "+if(number=="NA")"недоступно" else "$number $unit"
+                                "SPN $spn · $name · "+if(number=="NA")"недоступно" else "$number $unit"
                             }
                             out.add((listOf(head)+values).joinToString("\n"))
                         }else if(state=="DATA"){
