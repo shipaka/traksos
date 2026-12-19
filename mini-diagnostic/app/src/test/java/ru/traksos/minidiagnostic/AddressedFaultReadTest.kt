@@ -85,13 +85,28 @@ class AddressedFaultReadTest {
             listOf("*203","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*203","*609_115_3_87_02_F2_A1_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF"),
             listOf("*0 2543","*2","*1 2548","*12 225 5 8 66 0 255 40 41 1 1 255","*1"),
             listOf(16L,915L,17L,308L,163L))
+        // A TX 39714, 39730, 40310, 40330, 52682
+        verify(AddressedFaultProfile.GM,
+            listOf("*203","*644_07_81_BA_F2_3E","*203","*608_84_BA_F2_18_02_FF_FF","*607_81_BA_F2_82"),
+            listOf("*0 2471","*2","*1 2468","*88 5 64 68 101 65 68 229 16 35 38 178 35 37 160 97 37","*1"),
+            listOf(17L,832L,17L,179L,113L))
+        // B TX 69066, 69084, 69560, 69578, 71132
+        verify(AddressedFaultProfile.INS,
+            listOf("*203","*644_07_81_15_F2_3E","*203","*608_84_15_F2_18_02_FF_FF","*607_81_15_F2_82"),
+            listOf("*0 2544","*2","*1 2542","*88 0","*1"),
+            listOf(17L,882L,16L,195L,114L))
+        // B TX 145272, 145290, 145764, 145782, 157926
+        verify(AddressedFaultProfile.GM,
+            listOf("*203","*644_07_81_BA_F2_3E","*203","*608_84_BA_F2_18_02_FF_FF","*607_81_BA_F2_82"),
+            listOf("*0 2543","*2","*1 2540","*88 3 112 68 99 113 68 99 21 64 37","*1"),
+            listOf(17L,833L,16L,162L,177L))
     }
     @Test fun manualChoiceNeverBorrowsAnotherVehiclesAddress(){
         var matched=0
         for(truck in TruckCatalog.candidates)for(model in truck.families)for(year in TruckReadChoice.years){
             val profiles=AddressedVehicle.profiles(truck.maker,model,year)
             if(truck.maker=="Mercedes-Benz" && model=="Actros MP3" && year==2013){
-                check(profiles.map{it.name}==listOf("MR","BS","GS","FR"))
+                check(profiles.map{it.name}==listOf("MR","BS","GS","FR","GM","INS"))
                 matched++
             }else check(profiles.isEmpty())
         }
@@ -126,5 +141,49 @@ class AddressedFaultReadTest {
             "4 RX "+hex(mr.take(7)),"5 RX "+hex(mr.drop(7)+"\r"),"6 END SPP_CONNECTED").joinToString("\n")
         check(BluetoothReadingReview.rows(log).any{it.contains("6327")})
         check(BluetoothReadingReview.rows(log.replace("FAULTS_MR","FAULTS_BS")).none{it.contains("6327")})
+    }
+
+    @Test fun countedHexAndA1StaySeparate(){
+        val gm=AddressedFaultProfile.GM
+        val ins=AddressedFaultProfile.INS
+        val a="*88 5 64 68 101 65 68 229 16 35 38 178 35 37 160 97 37"
+        val b="*88 3 112 68 99 113 68 99 21 64 37"
+        check(gm.summary(a)?.contains("4044, 4144, 1023, B223, A061")==true)
+        check(gm.summary(b)?.contains("7044, 7144, 1540")==true)
+        check(ins.summary("*88 0")?.contains("пустой список")==true)
+        for(p in AddressedFaultProfile.entries){
+            if(p!=ins)check(p.summary("*88 0")==null)
+            if(p!=gm)check(p.summary(a)==null)
+        }
+        for(reply in listOf("*88","*88 0 0","*88 00","*88 2 0 0 0 0 0 0","*2 225",a+" 0",a.replace("178","256"),b.replace("113","112"))){
+            for(p in listOf(ins,gm)){
+                val port=Port(base+reply)
+                val result=port.run(p)
+                check(!result.first && !result.second.contains("пустой список") && port.tx.last()==p.request)
+            }
+        }
+    }
+
+    @Test fun extraRxAfterEmptyIsNotAValidEmptyList(){
+        fun hex(s:String)=s.toByteArray().joinToString(" "){it.toInt().toString(16).padStart(2,'0')}
+        val p=AddressedFaultProfile.INS
+        val header="START MODE=mp3snapshot\n1 EVENT MP3_FAULTS_INS\n2 TX_ATTEMPT "+hex(p.request+"\r")+"\n3 EVENT TX_OK\n"
+        val response="4 RX "+hex("*88 ")+"\n5 RX "+hex("0\r")+"\n"
+        val end="8 END SPP_CONNECTED"
+        fun empty(s:String)=BluetoothReadingReview.rows(s).any{it.contains("пустой список")}
+        check(empty(header+response+end))
+        check(empty(header+response+"6 TX_ATTEMPT "+hex(p.closing+"\r")+"\n7 EVENT TX_OK\n"+end))
+        check(!empty(header+response))
+        check(!empty(header+response+"8 END FAILED"))
+        check(!empty(header+response+"8 END CANCELLED"))
+        check(!empty(header+response+"6 TX_ATTEMPT "+hex(AddressedFaultProfile.GM.closing+"\r")+"\n"+end))
+        val extra=Port(base+"*88 0\r*!",1)
+        val stopped=extra.run(p)
+        check(!stopped.first && !stopped.second.contains("пустой список") && extra.tx.last()==p.request)
+        for(extra in listOf("6 RX 2a 21 0d","6 RX ff","6 RX GG","6 EVENT TX_OK","6 EVENT MP3_FAULTS_INS")){
+            check(!empty(header+response+extra+"\n"+end))
+        }
+        check(!empty(header.replace("TX_OK","TX_FAILED")+response+end))
+        check(!empty(header.replace("MP3_FAULTS_INS","MP3_FAULTS_GM")+response+end))
     }
 }

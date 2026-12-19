@@ -22,14 +22,19 @@ internal enum class AddressedFaultProfile(
     MR(AddressedVehicle.ACTROS_MP3_2013,"MR · двигатель · A8",Mp3Snapshot.MR.init,Mp3Snapshot.MR.close,CdpActrosMp3RecordedReply.Profile.MR),
     BS(AddressedVehicle.ACTROS_MP3_2013,"BS · тормоза · A4",Mp3Snapshot.BS.init,Mp3Snapshot.BS.close,CdpActrosMp3RecordedReply.Profile.BS),
     GS(AddressedVehicle.ACTROS_MP3_2013,"GS · коробка · 89",Mp3Snapshot.GS.init,Mp3Snapshot.GS.close,CdpActrosMp3RecordedReply.Profile.GS),
-    FR(AddressedVehicle.ACTROS_MP3_2013,"FR · 02","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF",CdpActrosMp3RecordedReply.Profile.FR);
+    FR(AddressedVehicle.ACTROS_MP3_2013,"FR · 02","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF",CdpActrosMp3RecordedReply.Profile.FR),
+    // A 40330, B 145782 and B 69578. Counted 58 replies, no session escalation.
+    GM(AddressedVehicle.ACTROS_MP3_2013,"GM · BA","*644_07_81_BA_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM),
+    INS(AddressedVehicle.ACTROS_MP3_2013,"INS · 15","*644_07_81_15_F2_3E","*607_81_15_F2_82",CdpActrosMp3RecordedReply.Profile.INS);
 
     val request get()=format.request
     fun summary(raw:String):String? {
-        if(raw.length !in 6..255 || !raw.matches(Regex("""\*(0|[1-9][0-9]{0,2})( (0|[1-9][0-9]{0,2}))+""")))return null
+        // *88 0 is a complete five-character empty reply only for a matching profile.
+        val minLength=if(format.width==3)5 else 6
+        if(raw.length !in minLength..255 || !raw.matches(Regex("""\*(0|[1-9][0-9]{0,2})( (0|[1-9][0-9]{0,2}))+""")))return null
         val parsed=CdpActrosMp3RecordedReply.parseReply(format,raw)?:return null
         return label+"\n"+if(parsed.codes.isEmpty())"Блок вернул пустой список. Другие блоки не проверялись."
-            else "Коды из списка · "+parsed.codes.joinToString(", ")+"\nАктивность кодов не определена."
+            else (if(format.width==3)"Коды HEX · " else "Коды из списка · ")+parsed.codes.joinToString(", ")+"\nАктивность кодов не определена."
     }
 }
 
