@@ -15,6 +15,11 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
 }
 internal object MiniJ1939Parameters {
     val signals=listOf(
+        // ERC1, Detroit Diesel DDEC VI 7SA827 (03/07), pp. 6-51–52; Eaton TRIG0930.
+        MiniJ1939Signal(61440,520,"retarder_torque",1,1,1.0,-125.0),
+        MiniJ1939Signal(61440,1716,"retarder_selection",6,1,0.4),
+        MiniJ1939Signal(61440,571,"retarder_brake_assist",0,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(61440,572,"retarder_shift_assist",0,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
         // Additional standard fields: CANboat, DEIF and FMS cross-reference.
         MiniJ1939Signal(61444,512,"driver_torque_demand",1,1,1.0,-125.0),
         MiniJ1939Signal(65263,98,"engine_oil_level",2,1,0.4),

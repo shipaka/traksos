@@ -11,6 +11,7 @@ internal class HdSignalBindings private constructor(
         ENGINE("motor", "Двигатель", setOf(61443,61444,65243,65253,65257,65262,65263,65266,65270,65276,64976,65130)),
         GEAR("gear", "Коробка передач", setOf(61442,61445,65272)),
         BRAKE("brake", "Тормоза", setOf(61441,65265)),
+        RETARDER("retarder", "Тормоз-замедлитель", setOf(61440)),
         AIR("air", "Пневмосистема", setOf(65198)),
         EXHAUST("exhaust", "Очистка выхлопа", setOf(65110,64891,64946,64830,61454,61455)),
         VEHICLE("vehicle", "Общие данные машины", setOf(65248,65265,65269,65271,65276))
@@ -46,7 +47,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, brake, air, exhaust, vehicle или unknown")
+                return bad("block=motor, gear, brake, retarder, air, exhaust, vehicle или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -71,6 +72,8 @@ internal class HdSignalBindings private constructor(
     }
     // Exact names from Scan.mdb sections 050/051/053/069/111. Do not infer by ID alone.
     private fun classify(protocol: String) = when (val name = protocol.lowercase(Locale.ROOT)) {
+        "9hdmanintarder", "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
+        "9hdvolvobus_mid222_retarder_1", "9hdvolvobus_retarder_at2412c_1", "9hdvolvomid222_pid" -> Family.RETARDER
         "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
         "9hdren_mid185_1" -> Family.AIR
         "9hdscaoc9_euro6_1", "9hdscaoc9_euro6_2" -> Family.ENGINE

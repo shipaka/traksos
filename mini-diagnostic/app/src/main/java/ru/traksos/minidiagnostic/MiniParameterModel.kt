@@ -74,6 +74,10 @@ internal object MiniParameterCatalog {
         graph("brake_circuits","Давление в рабочих контурах / ресиверах","бар","brake_air1" to "Контур 1","brake_air2" to "Контур 2"),
         graph("brake_pedal","Положение тормозной педали","%","brake_pedal" to "Положение"),
         graph("vehicle_speed","Расчётная скорость автомобиля","км/ч","vehicle_speed" to "Скорость"),
+        graph("retarder_torque","Тормоз-замедлитель","%","retarder_torque" to "Фактический момент"),
+        graph("retarder_selection","Выбор немоторного замедлителя","%","retarder_selection" to "Выбранный уровень"),
+        graph("retarder_assist","Разрешение помощи замедлителя","0/1",
+            "retarder_brake_assist" to "При торможении","retarder_shift_assist" to "При переключении"),
         graph("parking_brake","Стояночный тормоз","0/1","parking_brake" to "Включён")
     )))
     private val suspension=listOf(MiniParameterGroup("Пневмоподвеска",listOf(
@@ -195,6 +199,7 @@ internal object MiniParameterDemo {
                 "fuel_temp" -> 42+2*wave
                 "intake_temp" -> 25+wave
                 "charge_temp" -> 40+6*wave
+                "retarder_torque" -> -30.0+15.0*wave
                 "gearbox_ratio" -> 3.2+0.1*wave
                 "manifold_abs" -> 160+40*wave
                 "def_temp" -> 20+2*wave
