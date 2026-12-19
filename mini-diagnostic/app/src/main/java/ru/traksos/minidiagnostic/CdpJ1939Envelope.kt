@@ -149,7 +149,7 @@ internal object CdpJ1939ReferenceSession {
                 if(includeParameters && failure==null && dm1!=null) {
                     val sources=dm1.ecus.map{it.source}.toSet()
                     var baseline: Set<Int>? = null
-                    val reads: List<CdpJ1939ParameterRead> = if(extra==ExtraSnapshot.SCANIA) emptyList()
+                    val reads: List<CdpJ1939ParameterRead> = if(extra?.shortProfile==true) emptyList()
                         else if (seriesRead == null) CdpJ1939ParameterRead.entries.toList()
                         else List(5) { seriesRead }
                     for(read in reads) {
@@ -187,8 +187,8 @@ internal object CdpJ1939ReferenceSession {
                         }
                     }
                     if(extra!=null && failure==null){
-                        if(extra==ExtraSnapshot.SCANIA && 0 !in sources){
-                            additional.add("Нет SA 00 в DM1. Опрос EMS пропущен.")
+                        if(extra.shortProfile && 0 !in sources){
+                            additional.add("Нет SA 00 в DM1. Опрос двигателя пропущен.")
                         }else for(pgn in extra.keys){
                             if(!active()){failure="CANCELLED";break}
                             val label="PGN "+pgn.toString(16).uppercase()

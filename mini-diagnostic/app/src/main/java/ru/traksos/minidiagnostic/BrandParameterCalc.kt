@@ -55,12 +55,12 @@ internal object BrandParameterCalc {
                 }
                 "Цилиндры · ${if(n==15) "нет данных" else n.toString()}\nСистема впрыска · $injection\nБайт 1 · младшие и старшие 4 бита"
             }
-            "18FF8700" -> when(b[0]) {
+            "18FF8700" -> (when(b[0]) {
                 254 -> "Ошибка сигнала"
                 255 -> "Нет данных"
                 in 0..250 -> "Уровень AdBlue · ${b[0]*4/10}.${b[0]*4%10}%\nБайт 1 × 0,4%"
                 else -> "Вне диапазона 0…250"
-            }
+            } + "\n" + EngineUnits.dln7(b)).trimEnd()
             "0CFF8100" -> {
                 if(b[0]!=161) return "Не подтверждена версия DLN2 A1"
                 val state=(b[1] ushr 2) and 15

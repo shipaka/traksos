@@ -3,6 +3,7 @@ package ru.traksos.minidiagnostic
 // Fixed opt-in J1939 PGNs. Contextual replies do not contain a full CAN identifier.
 internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
     SCANIA("Scania EMS S8 · эксперимент",listOf(0xFF86,0xFF87,0xFF81)),
+    ENGINE("Mercedes / Scania · двигатель J1939",listOf(61444,65262,65263,65270,65271)),
     STANDARD("Mercedes · стандарт J1939",listOf(65271,65253,65269)),
     FUEL("Топливо · расход и счётчики",listOf(65266,65257,65276)),
     INJECTION("Топливо · давление и фильтры",listOf(65243,65130)),
@@ -13,6 +14,7 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
     SCR("Выхлоп · AdBlue, DPF и SCR",listOf(65110,64891,64946,64830)),
     NOX("Выхлоп · датчики NOx",listOf(61454,61455));
 
+    val shortProfile get()=this==SCANIA || this==ENGINE
     fun request(pgn:Int):String {
         require(pgn in keys)
         return "*608V00_"+pgn.toString(16).uppercase().chunked(2).joinToString("_")
@@ -34,10 +36,12 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
             if(f.size!=9 || f.any{!it.matches(Regex("[A-Fa-f0-9]{2}"))})return null
             val source=f.first().toInt(16)
             if(source>253 || !seen.add(source))return null
-            if(source !in sources || (this==SCANIA && source!=0)){ignored.add(f.first());continue}
+            if(source !in sources || (shortProfile && source!=0)){ignored.add(f.first());continue}
             val hex=f.drop(1).joinToString(" ").uppercase()
             val label="PGN "+pgn+" · SA "+f.first()+" · "
-            if(this==SCANIA){
+            if(this==ENGINE){
+                rows.addAll(EngineUnits.decode(pgn,f.drop(1).map{it.toInt(16)}).map{label+it})
+            }else if(this==SCANIA){
                 val id=when(pgn){0xFF86->"18FF8600";0xFF87->"18FF8700";else->"0CFF8100"}
                 val result=BrandParameterCalc.decode("EMS S8 · "+id,hex)
                 rows.add(label+result.replace("\n"," · "))
