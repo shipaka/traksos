@@ -6,14 +6,15 @@ internal object BluetoothReadingReview {
     private val status=mapOf("INVALID" to "Неверный формат","NO_DATA" to "Нет данных",
         "ADAPTER_ERROR" to "Отказ адаптера","NO_DM1_MATCH" to "Источник не совпал с DM1",
         "NOT_OBSERVED" to "Ответ не записан","SKIPPED_LIMIT" to "Достигнут лимит журнала")
-    private fun fromHex(raw:String):String? {
-        if(raw.length !in 2..287)return null
+    private fun fromHex(raw:String,maxBytes:Int=96):String? {
+        if(raw.length !in 2 until (3*maxBytes))return null
         return raw.split(" ").map { if(it.length!=2)return null else (it.toIntOrNull(16)?:return null).toChar() }.joinToString("")
     }
     fun rows(log:String):List<String>{
         val out=mutableListOf<String>()
         val mp=log.lineSequence().firstOrNull()?.endsWith(" MODE=mp3snapshot")==true
         var block:Mp3Snapshot?=null
+        var faults:AddressedFaultProfile?=null
         var tx=""
         var rx=""
         var sent=false
@@ -34,6 +35,7 @@ internal object BluetoothReadingReview {
                     sent=false
                     rx=""
                     last=when{
+                        tx==faults?.request->"Список ошибок"
                         tx.startsWith("*608V00_")->"Запрос PGN "+tx.removePrefix("*608V00_").replace("_","")
                         tx.contains("_22_1D_")->"Группа 1D"+tx.substringAfter("_22_1D_").take(2)
                         tx.contains("_21_03")->"Идентификация 2103"
@@ -41,17 +43,26 @@ internal object BluetoothReadingReview {
                     }
                 }
                 "RX"->if(mp && sent && tx.isNotEmpty()){
-                    val part=fromHex(data)
-                    if(part==null || rx.length+part.length>96){tx="";continue}
+                    val limit=if(tx==faults?.request)256 else 96
+                    val part=fromHex(data,limit)
+                    if(part==null || rx.length+part.length>limit){tx="";continue}
                     rx+=part
                     if(rx.endsWith("\r")){
-                        val result=mpRow(block,tx,rx)
+                        val selected=faults
+                        val result=if(selected!=null && tx==selected.request){
+                            selected.summary(rx.dropLast(1)) ?: when(rx){
+                                "*!\r"->"Отказ при чтении списка"
+                                "*255\r"->"Промежуточный ответ. Список не подтверждён."
+                                else->"Неподтверждённый формат списка"
+                            }
+                        }else mpRow(block,tx,rx)
                         if(result!=null)out.add(result)
                         tx=""
                     }
                 }
                 "EVENT"->when{
                     data=="TX_OK"->sent=true
+                    mp && data.startsWith("MP3_FAULTS_")->faults=AddressedFaultProfile.entries.singleOrNull { it.name==data.removePrefix("MP3_FAULTS_") }
                     data.startsWith("MP3_SNAPSHOT_")->block=Mp3Snapshot.values().find{it.name==data.removePrefix("MP3_SNAPSHOT_")}
                     data.startsWith("J1939_ROUTE_")->out.add("Маршрут "+data.removePrefix("J1939_ROUTE_"))
                     data.startsWith("J1939_SNAPSHOT_V1 ")->{
@@ -102,7 +113,7 @@ internal object BluetoothReadingReview {
         }
         out.addAll(0,LinkStages.rows(log))
         if(out.isEmpty())out.add("Нет расшифрованных параметров в журнале")
-        val prefix=if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else "J1939"
+        val prefix=if(faults!=null)"MP3 · список ошибок · "+faults?.label else if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else "J1939"
         return listOf(prefix+"\n"+end+if(last.isEmpty())"" else "\nПоследняя попытка · $last")+out
     }
     private fun mpRow(m:Mp3Snapshot?,tx:String,rx:String):String?{
