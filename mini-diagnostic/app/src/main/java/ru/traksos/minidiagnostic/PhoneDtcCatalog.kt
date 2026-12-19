@@ -23,6 +23,12 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
     var trucks by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("Открываем каталог…") }
     var loading by remember { mutableStateOf(true) }
+    val referenceFile = File(context.noBackupFilesDir, "reference-1219.csv")
+    val overview = remember { ParameterReference.summary() }
+    var reference by remember { mutableStateOf<ParameterReference?>(null) }
+    var showReference by remember { mutableStateOf(false) }
+    var referenceMessage by remember { mutableStateOf("") }
+    var referenceLoading by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     suspend fun read(uri: Uri?) {
         loading = true
@@ -56,8 +62,45 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { read(uri) }
     }
+    suspend fun readReference(uri: Uri?) {
+        referenceLoading = true
+        try {
+            reference = withContext(Dispatchers.IO) {
+                val input = if (uri == null) {
+                    if (!referenceFile.exists()) return@withContext null
+                    referenceFile.inputStream()
+                } else requireNotNull(context.contentResolver.openInputStream(uri))
+                val bytes = ByteArray(ParameterReference.SIZE)
+                input.use {
+                    java.io.DataInputStream(it).readFully(bytes)
+                    require(it.read() == -1)
+                }
+                val result = ParameterReference.load(bytes)
+                if (uri != null) {
+                    val temp = File.createTempFile("ref", ".tmp", context.noBackupFilesDir)
+                    try {
+                        temp.writeBytes(bytes)
+                        check(temp.renameTo(referenceFile))
+                    } finally { temp.delete() }
+                }
+                result
+            }
+            referenceMessage = ""
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            referenceMessage = "Импорт не удался. Выберите исходный reference.csv из комплекта Mini."
+        } finally {
+            referenceLoading = false
+        }
+    }
+    LaunchedEffect(referenceFile) { readReference(null) }
+    val referencePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch { readReference(uri) }
+    }
     var mp3 by remember { mutableStateOf(false) }
-    val results = remember(index, query, trucks, mp3) {
+    val results = remember(index, query, trucks, mp3, showReference, reference) {
+        if (showReference) (reference ?: overview).search(query) else
         if(mp3) Mp3ParameterEvidence.search(query) else index?.find(query, trucks).orEmpty()
     }
     AlertDialog(onDismissRequest = onClose, title = { Text("Каталог блоков") },
@@ -65,15 +108,24 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
                     Text("Справочник работает без сети. Выбор строки не отправляет команд в автомобиль.")
-                    TextButton(onClick = { mp3 = !mp3; query = "" }) {
+                    if (!mp3) TextButton(onClick = { showReference = !showReference; query = "" }) {
+                        Text(if (showReference) "Вернуться к каталогу" else "Темы диагностики по маркам")
+                    }
+                    if (showReference) {
+                        Text(if (reference == null)
+                            "Сводка по 849 материалам. Числа показывают, в скольких материалах встречается тема. Для поиска по системам загрузите reference.csv."
+                            else "Указатель справки. Темы и единицы относятся ко всему материалу. Поддержка конкретного блока требует проверки.")
+                        if (referenceMessage.isNotEmpty()) Text(referenceMessage)
+                    }
+                    if (!showReference) TextButton(onClick = { mp3 = !mp3; query = "" }) {
                         Text(if(mp3) "Вернуться к каталогу" else "Actros MP3 · параметры из записи")
                     }
                     if(mp3) Text("Actros MP3 2013 · архив двух машин. После длины в байтах указаны ответы первой / второй машины. F1xx выделены отдельно. Опроса машины нет.")
-                    else if (message.isNotEmpty()) Text(message)
-                    if (mp3 || index != null) {
+                    else if (!showReference && message.isNotEmpty()) Text(message)
+                    if (showReference || mp3 || index != null) {
                         OutlinedTextField(query, { query = it.take(80) }, singleLine = true,
-                            label = { Text(if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(mp3) "BS 1D04" else "053 scaems") })
-                        if (!mp3) TextButton(onClick = { trucks = !trucks }) {
+                            label = { Text(if(showReference) "Марка или тема" else if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(showReference) "Scania давление" else if(mp3) "BS 1D04" else "053 scaems") })
+                        if (!mp3 && !showReference) TextButton(onClick = { trucks = !trucks }) {
                             Text(if (trucks) "Грузовые · показать все" else "Все · только грузовые")
                         }
                         Text("Найдено " + results.size)
@@ -85,6 +137,8 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                 }
             }
         },
-        dismissButton = { TextButton(enabled = !loading, onClick = { picker.launch(arrayOf("*/*")) }) { Text("Импорт CSV") } },
+        dismissButton = {
+            if (showReference) TextButton(enabled = !referenceLoading, onClick = { referencePicker.launch(arrayOf("*/*")) }) { Text("Импорт справки") }
+            else TextButton(enabled = !loading, onClick = { picker.launch(arrayOf("*/*")) }) { Text("Импорт CSV") } },
         confirmButton = { TextButton(onClick = onClose) { Text("Закрыть") } })
 }
