@@ -540,6 +540,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var makerName by rememberSaveable { mutableStateOf<String?>(null) }
     val maker=TruckCatalog.candidates.firstOrNull{it.maker==makerName}
     var family by rememberSaveable { mutableStateOf<String?>(null) }
+    var readYear by rememberSaveable(kind,makerName,family) { mutableStateOf<Int?>(null) }
+    var yearPicker by remember(kind,makerName,family) { mutableStateOf(false) }
+    val manualRead = remember(kind,maker,family,readYear) {
+        if(kind==VehicleKind.TRUCK) TruckReadChoice.manual(maker,family,readYear) else null
+    }
+    var readChoice by remember { mutableStateOf(TruckReadChoice.automatic) }
     var demo by remember { mutableStateOf(false) }
     var offlineOpen by remember { mutableStateOf(false) }
     var benchOpen by remember { mutableStateOf(false) }
@@ -715,6 +721,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             MiniSppSessionOwner.connect(context,device)
             return
         }
+        val readLabel = if(mode=="j1939pilot") readChoice.label + "\n" else ""
         val token = benchState.epoch
         probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead,
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
@@ -729,7 +736,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
                 snapshots = emptyList()
-                benchState = next; status = reply.message; lastReport = reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
+                benchState = next; status = reply.message; lastReport = readLabel + reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
                 if(mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
                     diagnosticArea=MiniDiagnosticArea.GENERAL
                     step=MiniMobileStep.VEHICLE
@@ -955,7 +962,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
         title = { MiniConnectionDialogTitle("Чтение ошибок автомобиля") },
-        text = { Text("Прямое чтение ЭБУ пока недоступно: не подтверждены команды выбора грузового CAN-канала и завершения сеанса для CDP+. Проверка Bluetooth не требует отдельной коробки; сохранённые коды можно расшифровать вручную.") },
+        text = { Text("На экране выбора грузовика доступен пробный опрос J1939 по подтверждённым маршрутам. Для остальных протоколов доступен разбор записи. Связь с адаптером ещё не означает, что ЭБУ ответил.") },
         confirmButton = { TextButton(onClick = { liveInfo = false; if (kind == VehicleKind.TRUCK) offlineOpen = true else routeReviewOpen = true }) { Text("Разобрать запись") } },
         dismissButton = { TextButton(onClick = { liveInfo = false }) { Text("Закрыть") } }
     )
@@ -970,7 +977,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
     if (j1939PilotConfirm) AlertDialog(
         onDismissRequest = { j1939PilotConfirm = false },
-        title = { MiniConnectionDialogTitle("Автоматический поиск J1939") },
+        title = { MiniConnectionDialogTitle(readChoice.label) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if(sppOpened) Text("После подтверждения Mini закроет соединение ожидания и заново подключится к выбранному адаптеру для чтения.")
@@ -1164,7 +1171,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                              OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
-                                Button(onClick={confirmedRoutes=emptySet();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
+                                Button(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptySet();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
+                                OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
                                 Text("Только J1939, не универсальная диагностика. Для Actros MP2/MP3, старых Iveco и других OEM-систем сначала уточните диагностическую линию и профиль.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подбор протокола по марке · K-Line / KWP (справочно)")}
                             }
@@ -1349,12 +1357,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true &&
                         bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                         Button(onClick={
+                            readChoice=TruckReadChoice.automatic
                             confirmedRoutes=emptySet()
                             includeStoredPilot=false
                             seriesChoice=null; includeParameterPilot=false
                             j1939PilotConfirm=true
                         },enabled=!busy&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
-                            modifier=Modifier.fillMaxWidth()){Text("Прочитать ошибки J1939")}
+                            modifier=Modifier.fillMaxWidth()){Text("Автопоиск J1939 без выбора модели")}
                         Text("Экспериментальный опрос сети. Выбранный блок не ограничивает список ответов.",style=MaterialTheme.typography.bodySmall)
                     }
                     if(lastMode=="j1939pilot" && lastReport.isNotBlank()){
@@ -1425,6 +1434,32 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             },onClose={familyMenu=false})
                     }
                 }
+            }
+            Text("3. Год выпуска",fontWeight=FontWeight.Bold)
+            OutlinedButton(onClick={yearPicker=true},enabled=!busy&&!lastVehicleSaving&&family!=null,
+                modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text(readYear?.toString() ?: "Выбрать год")
+            }
+            if(yearPicker) MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
+                onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
+            manualRead?.let { choice ->
+                Text(choice.label,fontWeight=FontWeight.Bold)
+                Text(if(choice.references.isEmpty()) "Для этой модели нет точного совпадения в справочнике K-Line."
+                    else "Справочные разъёмы K-Line · применимость нужно сверить\n"+choice.references.joinToString("\n"),
+                    style=MaterialTheme.typography.bodySmall)
+                Text("Опрос J1939 собирает ответы всей сети. Марка и год не определяют контакты и скорость.",style=MaterialTheme.typography.bodySmall)
+                val ready=adapterKind==MiniAdapterKind.AUTOCOM && allowed() && bluetoothHealth==MiniBluetoothHealth.READY &&
+                    selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true
+                if(!ready) Text("Для чтения выберите Autocom на шаге подключения.")
+                Button(onClick={
+                    readChoice=choice
+                    confirmedRoutes=emptySet()
+                    includeStoredPilot=false
+                    seriesChoice=null
+                    includeParameterPilot=false
+                    j1939PilotConfirm=true
+                },enabled=ready&&!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
+                    modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Читать J1939 для выбранной машины")}
             }
             OutlinedTextField(vehicleAlias,{if(!lastVehicleSaving && it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
