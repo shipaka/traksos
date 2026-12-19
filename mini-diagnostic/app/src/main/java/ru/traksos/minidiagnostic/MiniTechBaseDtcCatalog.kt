@@ -3,7 +3,8 @@ package ru.traksos.minidiagnostic
 import org.json.JSONObject
 
 internal data class MiniDtcQuery(val bySpn:Boolean=true,val value:String="",val fmi:String="",
-    val filterVehicle:Boolean=false,val kind:String="truck",val make:String="",val model:String="",val year:String="") {
+    val filterVehicle:Boolean=false,val kind:String="truck",val make:String="",val model:String="",val year:String="",
+    val generation:String="",val variant:String="") {
     fun selectFormat(bySpn:Boolean):MiniDtcQuery =
         if(this.bySpn==bySpn)this else copy(bySpn=bySpn,value="",fmi="")
     private fun validNumber(text:String,max:Int,maxLength:Int)=text.length in 1..maxLength&&
@@ -13,7 +14,8 @@ internal data class MiniDtcQuery(val bySpn:Boolean=true,val value:String="",val 
     fun yearInputValid():Boolean=year.isBlank()||year.length==4&&year.all{it in '0'..'9'}&&(year.toIntOrNull()?:0) in 1900..2100
     fun valid():Boolean =
         codeInputValid()&&(!bySpn||fmiInputValid())&&
-        (!filterVehicle||(kind=="truck"||kind=="trailer")&&checkedText(make,120)&&checkedText(model,120)&&yearInputValid())
+        (!filterVehicle||(kind=="truck"||kind=="trailer")&&checkedText(make,120)&&checkedText(model,120)&&yearInputValid()&&
+            (generation.isEmpty()||checkedText(generation,120))&&(variant.isEmpty()||checkedText(variant,120)))
 
     fun fields():Map<String,String> = buildMap{
         require(valid())
@@ -24,6 +26,8 @@ internal data class MiniDtcQuery(val bySpn:Boolean=true,val value:String="",val 
         if(filterVehicle){
             put("kind",kind);put("make",make.trim());put("model",model.trim())
             if(year.isNotBlank())put("year",year)
+            if(generation.isNotBlank())put("generation",generation.trim())
+            if(variant.isNotBlank())put("variant",variant.trim())
         }
     }
 }
