@@ -100,7 +100,8 @@ internal object CdpJ1939ReferenceSession {
     // This is static evidence, not a physical validation of a truck or cable.
     fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
         activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
-        includeStored: Boolean = false, includeParameters: Boolean = false): CdpJ1939ReferenceReport {
+        includeStored: Boolean = false, includeParameters: Boolean = false,
+        onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
         require(!(includeStored || includeParameters) || activeDm1Only)
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
@@ -144,6 +145,8 @@ internal object CdpJ1939ReferenceSession {
                         if(raw==null) { failure="PARAMETER_NO_RESPONSE"; break }
                         val decoded=CdpJ1939ParameterParser.parse(read,raw,sources)
                         parameters[read]=decoded
+                        // A display failure must not interrupt reset or change the wire sequence.
+                        if (active()) try { onParameter(read, decoded) } catch (_: Exception) { }
                         if(decoded==CdpJ1939ParameterReply.Invalid || decoded==CdpJ1939ParameterReply.AdapterError) {
                             failure="PARAMETER_INVALID_OR_ADAPTER_ERROR"; break
                         }

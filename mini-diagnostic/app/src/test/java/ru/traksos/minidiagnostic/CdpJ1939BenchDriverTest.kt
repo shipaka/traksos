@@ -178,4 +178,38 @@ class CdpJ1939BenchDriverTest {
         }
         check(CdpJ1939Envelope.wire("*608V00_FE_CC",includeParameters=true)==null)
     }
+
+    @Test fun previewBeforeCloseWithoutExtraCommands() {
+        val replies = listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r",
+            "*00 FF FF FF 00 32 FF FF FF\r","*#\r","*#\r","*1\r")
+        val baseline = Fake(replies = replies)
+        baseline.run(pilot = true, parameters = true)
+        val p = Fake(replies = replies)
+        val events = mutableListOf<Pair<String, J1939SnapshotPreview>>()
+        val r = CdpJ1939BenchDriver.run(p, { p.time }, { p.time += it }, { p.enabled },
+            activeDm1Only = true, includeParameters = true, onParameter = { read, reply ->
+                events.add(p.sent.last() to J1939SnapshotPreview(CdpJ1939Route.CAN_6_14_250, read, reply, p.time))
+            })
+        check(r.reference?.closeConfirmed == true)
+        check(p.sent == baseline.sent)
+        check(events.map { it.first } == CdpJ1939ParameterRead.entries.map { it.command + "\r" })
+        val first = events.first().second
+        check(first.body().contains("1600"))
+        check(first.body().contains("недоступно"))
+        check(first.age(first.receivedMs + 2100) == "2 с назад")
+        check(events.last().second.body() == "Нет данных")
+    }
+
+    @Test fun failingPreviewDoesNotPreventCloseOrRetryInvalidReply() {
+        val p = Fake(replies = listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*00 00 FF\r","*1\r"))
+        var seen = 0
+        val r = CdpJ1939BenchDriver.run(p, { p.time }, { p.time += it }, { p.enabled },
+            activeDm1Only = true, includeParameters = true, onParameter = { _, _ ->
+                seen++
+                error("preview")
+            })
+        check(seen == 1)
+        check(r.reference?.closeConfirmed == true)
+        check(p.sent.takeLast(2) == listOf("*608V00_F0_04\r","*607\r"))
+    }
 }

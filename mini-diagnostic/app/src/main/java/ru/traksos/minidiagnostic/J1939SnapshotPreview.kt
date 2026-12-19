@@ -1,0 +1,64 @@
+package ru.traksos.minidiagnostic
+
+import android.os.SystemClock
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
+
+internal data class J1939SnapshotPreview(
+    val route: CdpJ1939Route,
+    val read: CdpJ1939ParameterRead,
+    val reply: CdpJ1939ParameterReply,
+    val receivedMs: Long
+) {
+    companion object {
+        private val catalog by lazy {
+            TruckSystem.values().flatMap { MiniParameterCatalog.graphs(it) }
+                .flatMap { it.channels }.associateBy { it.id }
+        }
+    }
+
+    fun age(now: Long): String {
+        val elapsed = (now - receivedMs).coerceAtLeast(0)
+        return if (elapsed < 1000) "только что" else "${elapsed / 1000} с назад"
+    }
+
+    fun body(): String = when (val result = reply) {
+        CdpJ1939ParameterReply.Invalid -> "Формат ответа не распознан"
+        CdpJ1939ParameterReply.NoData -> "Нет данных"
+        CdpJ1939ParameterReply.AdapterError -> "Ошибка адаптера"
+        is CdpJ1939ParameterReply.Data -> buildString {
+            val format = java.text.DecimalFormat("0.###")
+            for (obs in result.readings.take(2)) {
+                appendLine("Источник 0x" + obs.source.toString(16).uppercase().padStart(2, '0'))
+                for ((id, value) in obs.values) {
+                    val field = catalog[id]
+                    val number = if (value == null || !value.isFinite()) "недоступно"
+                        else (format.format(value) + " " + field?.unit.orEmpty()).trimEnd()
+                    appendLine("${field?.title ?: id} · $number")
+                }
+            }
+            if (result.readings.size > 2) appendLine("Ещё источников в журнале · ${result.readings.size - 2}")
+            if (result.unassociatedSources.isNotEmpty())
+                appendLine("Без совпадения с DM1 · ${result.unassociatedSources.size}")
+            if (result.noDataSegments > 0) appendLine("Пустых сегментов · ${result.noDataSegments}")
+        }.trimEnd().ifEmpty { "Нет подтверждённых источников" }
+    }
+}
+
+@Composable
+internal fun J1939SnapshotPanel(rows: List<J1939SnapshotPreview>) {
+    if (rows.isEmpty()) return
+    var now by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            now = SystemClock.elapsedRealtime()
+        }
+    }
+    Text("Разовый снимок · ${rows.last().route.label}\nПредварительные значения. Повторного опроса нет.")
+    for (row in rows.asReversed()) {
+        val body = remember(row) { row.body() }
+        Text("${row.read.title} · PGN ${row.read.pgn} · ${row.age(now)}\n$body")
+    }
+}
