@@ -290,7 +290,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             val sampleTimes = mutableListOf<Long>()
             val scan = CdpJ1939AutoScan.run(pilotRoutes,current) { route ->
                 session.event("J1939_ROUTE_" + route.name)
-                report("Автоматический поиск J1939: " + route.label)
+                report("Опрос J1939 · " + route.label)
                 CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,
                     activeDm1Only=true,route=route,includeStored=includeStored,includeParameters=includeParameters,
                     seriesRead = seriesRead, roomForSample = session::roomForSample,
@@ -305,8 +305,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     report("J1939 · " + route.label + " · " + command)
                 }
             }
-            val lines = mutableListOf(if(includeStored) "Автоматический поиск J1939 · экспериментальное чтение DM1/DM2" else "Автоматический поиск J1939 · экспериментальное чтение DM1",
-                "Проверено маршрутов: " + scan.entries.size + " / " + pilotRoutes.size)
+            val lines = mutableListOf(if(includeStored) "J1939 · экспериментальное чтение DM1/DM2" else "J1939 · экспериментальное чтение DM1",
+                "Проверено маршрутов: " + scan.entries.size + " / " + pilotRoutes.size,scan.overview())
             for(entry in scan.entries) {
                 val r = entry.report
                 val ref = r.reference
@@ -326,6 +326,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             for(ecu in reply.ecus.take(12)) {
                                 lines.add("ЭБУ 0x" + ecu.source.toString(16).uppercase() +
                                     ": записей " + ecu.codes.size + "; неразобранных " + ecu.unresolvedRecords)
+                                J1939ExtraFields.lampSummary(read.pgn,ecu.bytes)?.let { lines.add(it) }
                                 for(code in ecu.codes.take(8)) lines.add("SPN " + code.spn + " FMI " + code.fmi +
                                     " OC " + (code.occurrences?.toString()?:"?") + " (кандидат)")
                                 if(ecu.codes.size>8) lines.add("Остальные записи в сыром журнале.")
@@ -731,7 +732,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             },
             progress = { message ->
-                if (busy && benchState.epoch == token) status = message
+                if (busy && benchState.epoch == token) status = readLabel + message
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
