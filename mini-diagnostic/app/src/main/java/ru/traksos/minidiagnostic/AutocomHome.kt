@@ -361,6 +361,16 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 session.event("J1939_ALL_INIT_REJECTED")
                 lines.add("Все выбранные J1939-маршруты отклонены адаптером. Не повторяйте тот же поиск. Если штатный Autocom читает этот автомобиль, нужен его фактический протокол и штатный обмен (например, K-Line/KWP для соответствующего исполнения Actros).")
             }
+            if (includeParameters && scan.entries.isNotEmpty()) {
+                val rows = scan.entries.flatMap { entry ->
+                    CdpJ1939ParameterRead.entries.flatMap { read ->
+                        J1939SnapshotLog.rows(entry.route, read, entry.report.reference?.parameters?.get(read))
+                    }
+                }
+                val saved = session.snapshot(rows)
+                lines.add(if (saved) "Расшифровка снимка записана в журнал Bluetooth. PGN взят из запроса, источник не подтверждает модель ЭБУ."
+                    else "Для расшифровки снимка не хватило места в журнале. Проверьте исходные ответы.")
+            }
             return MiniBenchResult(if(scan.complete && scan.hasEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
         }
         val label="Изолированный стенд J1939"
