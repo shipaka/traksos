@@ -15,6 +15,12 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.GM to ("*88 3 112 68 99 113 68 99 21 64 37" to "7044, 7144, 1540"),
         AddressedFaultProfile.INS to ("*88 0" to "пустой список")
     )
+    // Remaining original list replies, including a leading zero and the second BS result.
+    private val additional=mapOf(
+        AddressedFaultProfile.GM to ("*88 5 64 68 101 65 68 229 16 35 38 178 35 37 160 97 37" to "4044, 4144, 1023, B223, A061"),
+        AddressedFaultProfile.MR to ("*34 225 63 27 64 0 2 4 64 0 84 15 64 0 39 6 66 0 28 4 66 0 60 29 64 0 10 15 0 4 25 9 1 105" to "6327, 0204, 8415, 3906, 2804, 6029, 1015, 2509"),
+        AddressedFaultProfile.BS to ("*2 225" to "пустой список")
+    )
     private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1"):String {
         val dir=folder.newFolder()
         val journal=AutocomLocalJournal(dir)
@@ -52,7 +58,7 @@ class AddressedArchiveIntegrationTest {
 
     private fun read(log:String)=UsbParameterArchive.parse(log.byteInputStream())
     @Test fun sixBlocksSurviveDriverJournalAndImport(){
-        for((profile,sample)in samples){
+        for((profile,sample)in samples.toList()+additional.toList()){
             val result=read(capture(profile,sample.first))
             check(result.answers==0)
             val row=result.faults.single()
@@ -91,5 +97,24 @@ class AddressedArchiveIntegrationTest {
         val rows=trace.faults.rows()
         check(rows.size==4 && rows.all{"A1/E1" in it})
         check(rows.any{"0508, 4041" in it})
+    }
+
+    @Test fun addressedModeIsRecognizedButNotCountedAsAnotherLinkOrMetadataCheck(){
+        val text=capture(AddressedFaultProfile.INS,"*88 0")
+        val row=checkNotNull(AutocomJournalStats.parse(text.substringAfter(".log ---\n").trimEnd().lineSequence()))
+        check(row.mode=="mp3snapshot" && row.openedMs!=null && row.endedMs!=null)
+        check(AutocomJournalStats(listOf(row),1,0L,0).attempts.isEmpty())
+        val review=AutocomFieldJournalReview.review(text.byteInputStream())
+        check(review.skipped==1 && review.rejected==0 && review.sessions.isEmpty())
+    }
+
+    @Test fun sameUuidCannotDoubleCountOrSilentlyChangeAnAddressedList(){
+        val text=capture(AddressedFaultProfile.INS,"*88 0")
+        val again=text.substring(text.indexOf("--- SESSION "))
+        check("пустой список" in read(text+"\n"+again).faults.single())
+        val changed=again.replace("MP3_FAULTS_INS","MP3_FAULTS_GM")
+        check(changed!=again)
+        check(runCatching{read(text+"\n"+changed)}.exceptionOrNull() is IllegalArgumentException)
+        check(read(text.replace("MODE=mp3snapshot","MODE=mp3snapshotx")).faults.isEmpty())
     }
 }
