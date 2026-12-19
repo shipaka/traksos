@@ -489,6 +489,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var metadataConfirm by remember { mutableStateOf(false) }
     var identityConfirm by remember { mutableStateOf(false) }
     var j1939BenchConfirm by remember { mutableStateOf(false) }
+    var phoneCatalogOpen by remember { mutableStateOf(false) }
     var j1939PilotConfirm by remember { mutableStateOf(false) }
     var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptySet<CdpJ1939Route>()) }
@@ -898,11 +899,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
     )
     if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
+    if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
     if (j1939PilotConfirm) AlertDialog(
         onDismissRequest = { j1939PilotConfirm = false },
         title = { MiniConnectionDialogTitle("Автоматический поиск J1939") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                if(sppOpened) Text("После подтверждения Mini закроет соединение ожидания и заново подключится к выбранному адаптеру для чтения.")
                 Text("Это только J1939, не поиск всех протоколов. Выберите маршруты, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. На Actros MP2/MP3 разъём может использовать K-Line; наличие 16 контактов не подтверждает CAN. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
                 for(route in CdpJ1939Route.entries) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
@@ -926,7 +929,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         confirmButton = { TextButton(enabled=confirmedRoutes.isNotEmpty(),onClick = {
             val routes=confirmedRoutes.toSet()
             j1939PilotConfirm=false
-            runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot)
+            if(sppOpened && !busy && !parameterRecording && !journalExporting) disconnectLink()
+            if(!busy && !parameterRecording && !journalExporting && !sppOpened) runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot)
         }) { Text("Начать поиск") } },
         dismissButton = { TextButton(onClick = { j1939PilotConfirm = false }) { Text("Отмена") } }
     )
@@ -1223,6 +1227,34 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=settingsEnabled,settings=true)
         else MiniReleaseButton(enabled=settingsEnabled)
         MiniSettingsAction("О разработчике","Реквизиты и информация о приложении",settingsEnabled){developerOpen=true}
+        }
+        if(tab==MiniMobileTab.DIAGNOSTICS && adapterKind==MiniAdapterKind.AUTOCOM &&
+            step in listOf(MiniMobileStep.ADAPTER, MiniMobileStep.VEHICLE, MiniMobileStep.SYSTEM)){
+            OutlinedButton(onClick={phoneCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                Text("Каталог блоков Autocom")
+            }
+            if(step!=MiniMobileStep.ADAPTER){
+                if(busy && lastMode=="j1939pilot"){
+                    Text(status)
+                    OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить чтение")}
+                } else {
+                    if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true &&
+                        bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
+                        Button(onClick={
+                            confirmedRoutes=emptySet()
+                            includeStoredPilot=false
+                            includeParameterPilot=false
+                            j1939PilotConfirm=true
+                        },enabled=!busy&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
+                            modifier=Modifier.fillMaxWidth()){Text("Прочитать ошибки J1939")}
+                        Text("Экспериментальный опрос сети. Выбранный блок не ограничивает список ответов.",style=MaterialTheme.typography.bodySmall)
+                    }
+                    if(lastMode=="j1939pilot" && lastReport.isNotBlank()){
+                        Text("Последний сеанс J1939",fontWeight=FontWeight.Bold)
+                        Text(lastReport)
+                    }
+                }
+            }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
