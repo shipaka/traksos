@@ -13,8 +13,8 @@ internal object Mp3RecordedParameters {
     private val decimal = Regex("0|[1-9][0-9]{0,2}")
 
     fun read(input: InputStream): String? {
-        val text = CdpActrosMp3RecordedReply.readAscii(input) ?: return null
-        return text.takeIf { CdpActrosMp3RecordedReply.parse(it) != null || analyze(it) != null }
+        val text = CdpActrosMp3RecordedReply.readAscii(input, TruckOfflineReview.MAX_INPUT) ?: return null
+        return text.takeIf { CdpActrosMp3RecordedReply.parse(it) != null || analyze(it) != null || Mp3RecordedFaultSeries.analyze(it) != null }
     }
 
     private fun sample(tx: String, rx: String): Sample? {

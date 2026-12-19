@@ -66,7 +66,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     }
                     if(route==chosenRoute && format==chosenFormat){
                         if(parsed==null)fileMessage=if(cdpText)
-                            "TXT отклонён: ожидается пара DTC или 1–5 пар параметров Actros MP3 одного блока."
+                            "TXT отклонён: ожидается один-два списка DTC или 1–5 пар параметров Actros MP3 одного блока."
                             else "Файл отклонён: размер, CRC, порядок или неполное окно"
                         else {
                             input=parsed;result=null;saved=false;saveMessage=""
@@ -126,7 +126,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 AutocomRecordedFormat.KWP_PASSIVE -> "KLINE1 число_фрагментов потери ошибки незавершённость; затем строки время_мс HEX (до 32 байт). Начало на известной границе кадра, без TX/RX и без инициализации."
                 AutocomRecordedFormat.KWP_TRACE -> "Запись с известной границы кадра: время мс, TX/RX, слитный HEX. Физические адреса задаются вручную; без эха, инициализации и нативного формата Autocom."
                 AutocomRecordedFormat.KWP -> "Полный кадр с контрольной суммой; без интерпретации DTC."
-                AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII -> "Вставьте одну пару ошибок или до пяти пар параметров одного блока из одного USB-захвата по порядку. Формат каждой пары: TX номер_кадра запрос и RX номер_кадра ответ. Принадлежность ответа выбранному блоку отдельно не проверяется. Поддерживаются MR, БС, GS, FR, INS, подвеска, FM, GM и EAPU Actros MP3. Команды не отправляются."
+                AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII -> "Вставьте один-два списка ошибок с подробными ответами или до пяти пар параметров одного блока из одного USB-захвата по порядку. Формат каждой пары: TX номер_кадра запрос и RX номер_кадра ответ. Принадлежность ответа выбранному блоку отдельно не проверяется. Поддерживаются MR, БС, GS, FR, INS, подвеска, FM, GM и EAPU Actros MP3. Команды не отправляются."
                 AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
                 else -> "Полный собранный ответ в HEX, не исходный экспорт Autocom."
             })
@@ -145,7 +145,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;fileMessage="";saved=false;saveMessage="";autoMessage="";autoKeys=emptyList()}},
                 label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
             if(format==AutocomRecordedFormat.CDP_ACTROS_MP3_ASCII){
-                Text("Для TXT нажмите «Разобрать». Проверка CAN/K-line-контейнера к этому формату не применяется.")
+                Text("Для TXT нажмите «Разобрать». Для сравнения используйте только пары чтения из одного сеанса. Подробные ответы размещайте сразу после своего списка.")
             }else{
                 var inspected by remember(kind,route,format,input){mutableStateOf<MiniCaptureInspectionResult?>(null)}
                 OutlinedButton(onClick={inspected=MiniCaptureInspection.inspect(kind,route,input)},
