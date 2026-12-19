@@ -254,7 +254,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             { Thread.sleep(it) }, current, identityOnly = identityOnly) { report(render(it)) }
         val complete = result.failure == null && result.observations.size == (if(identityOnly) 2 else 4)
         return MiniBenchResult(if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
-            render(result) + "\n" + (if (complete) (if(identityOnly) "Модель и прошивка получены. " else "Все четыре ответа метаданных получены. ") else "Обмен не завершён. ") +
+            (if (identityOnly) PhoneAdapterCheck.from(result).summary + "\n" else "") + render(result) + "\n" + (if (complete) (if(identityOnly) "Модель и прошивка получены. " else "Все четыре ответа метаданных получены. ") else "Обмен не завершён. ") +
                 "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.")
     }
 
@@ -893,8 +893,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     )
     if (identityConfirm) AlertDialog(
         onDismissRequest = { identityConfirm = false },
-        title = { MiniConnectionDialogTitle("Определить CDP+ и прошивку") },
-        text = { Text("Экспериментальная проверка только известных адаптеров CDP+/DS150E. Автомобиль должен стоять, двигатель выключен; используйте штатный кабель и питание, завершите все диагностические сеансы и закройте другие программы. Запрашиваются только модель и прошивка адаптера; CAN-сеанс не открывается. Если не уверены в модели или состоянии сеанса, отмените проверку. Ответы сохраняются локально в журнале. Это не чтение ЭБУ.") },
+        title = { MiniConnectionDialogTitle("Проверить мой Autocom") },
+        text = { Text("Mini проверит модель и прошивку CDP+/DS150E. Проверка не определяет подлинность устройства. Соединение ожидания будет закрыто. Автомобиль должен стоять, двигатель выключен; используйте штатный кабель и питание, завершите все диагностические сеансы и закройте другие программы. Запрашиваются только модель и прошивка адаптера; CAN-сеанс не открывается. Если не уверены в модели или состоянии сеанса, отмените проверку. Ответы сохраняются локально в журнале. Это не чтение ЭБУ.") },
         confirmButton = { TextButton(onClick = { identityConfirm = false; runProbe("identity") }) { Text("Подтверждаю, определить") } },
         dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
     )
@@ -1196,7 +1196,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 connectionSnapshot=AutocomConnectionReport.render(currentHealth(),MiniSppSessionOwner.state.value.phase,
                     d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journalCount)
             },enabled=settingsEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отчёт о соединении (без идентификаторов)")}
-            OutlinedButton(onClick={identityConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&settingsEnabled&&allowed(),modifier=Modifier.fillMaxWidth()){Text("Определить модель и прошивку CDP+ (эксперимент)")}
+            OutlinedButton(onClick={identityConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&settingsEnabled&&allowed(),modifier=Modifier.fillMaxWidth()){Text("Проверить мой Autocom")}
             OutlinedButton(onClick={j1939BenchConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&settingsEnabled&&!sppOpened&&allowed()&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("J1939 · эксперимент на изолированном стенде")}
             OutlinedButton(onClick = { metadataConfirm = true },
                 enabled = selected != null && settingsEnabled && allowed(), modifier = Modifier.fillMaxWidth()) {
@@ -1230,6 +1230,31 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && adapterKind==MiniAdapterKind.AUTOCOM &&
             step in listOf(MiniMobileStep.ADAPTER, MiniMobileStep.VEHICLE, MiniMobileStep.SYSTEM)){
+            val knownAdapter = selected?.let { device ->
+                CdpAdapterDiscovery.hint(runCatching { device.name }.getOrNull()) != CdpFamilyHint.UNKNOWN
+            } == true
+            OutlinedButton(onClick={identityConfirm=true},enabled=knownAdapter && allowed() &&
+                bluetoothHealth==MiniBluetoothHealth.READY && !busy && !journalExporting && !parameterRecording &&
+                ownedLink.phase!=MiniSppPhase.CONNECTING,modifier=Modifier.fillMaxWidth()){
+                Text("Проверить мой Autocom")
+            }
+            if(selected==null) Text("Сначала выберите сопряжённый адаптер Bluetooth.")
+            else if(!allowed()) Text("Разрешите доступ к Bluetooth для проверки.")
+            else if(!knownAdapter) Text("Имя устройства не распознано как Autocom. Совместимость не определена.")
+            else if(bluetoothHealth!=MiniBluetoothHealth.READY) Text("Для проверки включите Bluetooth и проверьте разрешения.")
+            if(lastMode=="identity"){
+                if(busy && step!=MiniMobileStep.ADAPTER){
+                    Text(status)
+                    OutlinedButton(onClick={cancelProbe()}) { Text("Отменить проверку") }
+                } else if(!busy && lastReport.isNotBlank()){
+                    OutlinedCard(Modifier.fillMaxWidth()){
+                        Column(Modifier.padding(12.dp)){
+                            Text("Последняя проверка адаптера",fontWeight=FontWeight.Bold)
+                            Text(lastReport.substringBefore(AutocomTimedTrace.PROBE_HEADER).trim().take(900))
+                        }
+                    }
+                }
+            }
             OutlinedButton(onClick={phoneCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                 Text("Каталог блоков Autocom")
             }
