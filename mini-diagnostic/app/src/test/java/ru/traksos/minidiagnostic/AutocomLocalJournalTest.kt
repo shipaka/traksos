@@ -111,4 +111,49 @@ class AutocomLocalJournalTest {
         assertFalse(j.end(s,"FAILED","limit"))
         assertTrue(export(j).contains("END FAILED limit"))
     }
+
+    @Test fun pilotSnapshotSurvivesReopenWithoutChangingRawOrStats() {
+        val dir = folder.newFolder()
+        val journal = AutocomLocalJournal(dir)
+        val session = journal.begin("j1939pilot", 123L) { 5L }
+        session.bytes("RX", byteArrayOf(1,2))
+        val read = CdpJ1939ParameterRead.EEC1
+        val reply = CdpJ1939ParameterParser.parse(read,
+            "00 FF FF FF 00 00 FF FF FF&01 00 00 00 00 00 00 00 00&#", setOf(0))
+        val rows = J1939SnapshotLog.rows(CdpJ1939Route.CAN_6_14_250, read, reply)
+        assertTrue(session.snapshot(rows))
+        assertTrue(journal.end(session, "SPP_CONNECTED", "x".repeat(500)))
+        val reopened = AutocomLocalJournal(dir)
+        val text = export(reopened)
+        assertTrue(text.contains("RX 01 02"))
+        assertTrue(text.contains("J1939_SNAPSHOT_V1 ROUTE=CAN_6_14_250 REQUESTED_PGN=61444"))
+        assertTrue(text.contains("EMPTY_SEGMENTS=1"))
+        assertTrue(text.contains("SA=0 STATUS=CANDIDATE"))
+        assertTrue(text.contains("SPN190=0.0["))
+        assertTrue(text.contains("SPN513=NA["))
+        assertTrue(text.contains("SA=1 STATUS=NO_DM1_MATCH"))
+        assertFalse(text.contains("SA=1 STATUS=CANDIDATE"))
+        assertEquals(0, reopened.statistics().unreadable)
+        assertTrue(runCatching { session.snapshot(rows) }.isFailure)
+    }
+
+    @Test fun distinctParameterFailures() {
+        val replies = listOf(null, CdpJ1939ParameterReply.Invalid,
+            CdpJ1939ParameterReply.NoData, CdpJ1939ParameterReply.AdapterError)
+        assertEquals(listOf("NOT_OBSERVED","INVALID","NO_DATA","ADAPTER_ERROR"),
+            replies.map { J1939SnapshotLog.rows(CdpJ1939Route.CAN_6_14_250,
+                CdpJ1939ParameterRead.ET1, it).single().substringAfter("STATUS=") })
+    }
+
+    @Test fun oversizedSnapshotIsSkippedAsAWhole() {
+        val journal = AutocomLocalJournal(folder.newFolder())
+        val session = journal.begin("j1939pilot", 0L) { 0L }
+        assertTrue(runCatching { session.snapshot(listOf("bad\n0 END FAILED")) }.isFailure)
+        assertFalse(session.snapshot(List(100) { "X".repeat(1024) }))
+        assertTrue(journal.end(session, "FAILED"))
+        val text = export(journal)
+        assertTrue(text.contains("STATUS=SKIPPED_LIMIT"))
+        assertFalse(text.contains("XXXX"))
+        assertTrue(text.contains("END FAILED"))
+    }
 }

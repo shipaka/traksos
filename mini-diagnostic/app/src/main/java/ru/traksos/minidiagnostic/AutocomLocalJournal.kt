@@ -114,6 +114,30 @@ internal class AutocomLocalJournal(private val directory:File) {
             require(code.matches(Regex("[A-Z0-9_]{1,64}")))
             append("${(monotonic()-start).coerceAtLeast(0)} EVENT $code")
         }
+        // One optional batch after the wire exchange. Never crowd out raw frames or END.
+        @Synchronized fun snapshot(rows: List<String>): Boolean {
+            check(!closed) { "SESSION_CLOSED" }
+            if (rows.isEmpty()) return false
+            val elapsed = (monotonic() - start).coerceAtLeast(0)
+            val prefix = "$elapsed EVENT J1939_SNAPSHOT_V1 "
+            val budget = minOf(64 * 1024, MAX_BYTES - size - 2048)
+            val data = StringBuilder()
+            var used = 0
+            for (row in rows) {
+                require(row.length in 1..2048 && row.none { it.isISOControl() })
+                val line = prefix + row
+                used += line.toByteArray(Charsets.UTF_8).size + 1
+                if (used > budget) {
+                    val skipped = prefix + "STATUS=SKIPPED_LIMIT"
+                    if (skipped.length + 1 <= budget) append(skipped)
+                    return false
+                }
+                if (data.isNotEmpty()) data.append('\n')
+                data.append(line)
+            }
+            append(data.toString())
+            return true
+        }
         @Synchronized fun finish(outcome:String,detail:String):Boolean {
             if(closed)return false
             closed=true
