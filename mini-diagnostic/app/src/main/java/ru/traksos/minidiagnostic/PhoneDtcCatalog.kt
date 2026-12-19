@@ -68,11 +68,11 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                     TextButton(onClick = { mp3 = !mp3; query = "" }) {
                         Text(if(mp3) "Вернуться к каталогу" else "Actros MP3 · параметры из записи")
                     }
-                    if(mp3) Text("Запись 18.12.2026 · Actros MP3 2013. Это архив. Группы включают идентификацию. Текущая машина не опрашивается.")
+                    if(mp3) Text("Actros MP3 2013 · архив двух машин. После длины в байтах указаны ответы первой / второй машины. F1xx выделены отдельно. Опроса машины нет.")
                     else if (message.isNotEmpty()) Text(message)
                     if (mp3 || index != null) {
                         OutlinedTextField(query, { query = it.take(80) }, singleLine = true,
-                            label = { Text(if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(mp3) "BS" else "053 scaems") })
+                            label = { Text(if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(mp3) "BS 1D04" else "053 scaems") })
                         if (!mp3) TextButton(onClick = { trucks = !trucks }) {
                             Text(if (trucks) "Грузовые · показать все" else "Все · только грузовые")
                         }
