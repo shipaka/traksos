@@ -6,7 +6,7 @@ import java.io.InputStream
 /** Classic LE USBPcap, observed CDP+ FTDI bulk endpoints only. Only aggregate fields for selected MP3 formats are retained for comparison. */
 internal object UsbParameterArchive {
     data class Result(val rows: List<String>, val answers: Int, val rejected: Int,
-        val samples:List<Sample> = emptyList(),val sessions:List<String> = emptyList(),val faults:List<String> = emptyList())
+        val samples:List<Sample> = emptyList(),val sessions:List<String> = emptyList(),val faults:List<String> = emptyList(),val statuses:List<String> = emptyList())
     data class Sample(val key:String, val usb:String, val count:Int, val blank:Int,
         val bytes:List<Int?>, val fields:List<Field>)
     data class Field(val low:Int?,val high:Int?,val missing:Int) {
@@ -140,6 +140,7 @@ internal object UsbParameterArchive {
         var rejected=0
         var answers=0
         val trace=UsbSessionTrace()
+        val statuses=UsbStatusSeries()
         fun response(q:Request,line:String,usb:String,time:Long) {
             if (time-q.time !in 0L..10_000_000L || !line.startsWith("*")) return
             val fields=line.drop(1).split(' ')
@@ -219,6 +220,7 @@ internal object UsbParameterArchive {
                 if (ep==129 && (i-offset)%64<2) continue
                 val line=if (ep==2) device.tx else device.rx
                 line.feed(packet[i].toInt() and 255,frame,time) { text,start,firstUs ->
+                    statuses.line(usb,ep==2,text,start,firstUs)
                     trace.line(usb,ep==2,text,start,firstUs)
                     if (ep==2) {
                         val next=request(text,start,time)
@@ -266,6 +268,6 @@ internal object UsbParameterArchive {
                 if (s.changed[i]) null else s.previous?.get(i)?.toInt()?.and(255)
             },s.words.map { it.freeze() })
         }
-        return Result(rows,answers,rejected,samples,trace.rows(),trace.faults.rows())
+        return Result(rows,answers,rejected,samples,trace.rows(),trace.faults.rows(),statuses.rows())
     }
 }
