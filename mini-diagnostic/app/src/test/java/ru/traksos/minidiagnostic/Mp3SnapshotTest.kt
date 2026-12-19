@@ -19,6 +19,7 @@ class Mp3SnapshotTest {
             queue=when {
                 q==BenchMetaKey.DEVICE.command -> "*CDP+"
                 q==BenchMetaKey.FIRMWARE.command -> "*"+fw
+                q=="*203"->"*0 2445"
                 q.startsWith("*64")->"*2"
                 q.startsWith("*607")->"*1"
                 q.contains("_21_03")->"*97 3 57 50 13 245 1"
@@ -38,14 +39,15 @@ class Mp3SnapshotTest {
             assertTrue(r.second,r.first)
             assertTrue(r.second.contains("2000 / 0"))
             assertEquals(m.close,p.sent.last())
-            assertEquals(5+m.groups.size,p.sent.size)
+            assertTrue(r.second.contains("24.45 В"))
+            assertEquals(6+m.groups.size,p.sent.size)
             assertTrue(p.sent.none{it.contains("_14_")})
         }
     }
     @Test fun wrongEcho(){
         val p=Port(true)
         assertFalse(run(p,Mp3Snapshot.BS).first)
-        assertEquals(6,p.sent.size)
+        assertEquals(7,p.sent.size)
         assertEquals(Mp3Snapshot.BS.close,p.sent.last())
     }
     @Test fun unknownFirmware(){
