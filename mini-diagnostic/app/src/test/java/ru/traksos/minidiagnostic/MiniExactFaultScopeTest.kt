@@ -34,19 +34,6 @@ class MiniExactFaultScopeTest {
         assertFalse(scope.copy(protocol="OEM").valid())
     }
 
-    @Test fun cacheIdentitySeparatesVehicleEcuAccountServerAndExpiry(){
-        val origin="https://example.invalid"
-        val key=scope.cacheKey(origin,"account-a",100L)
-        assertTrue(key.matches(Regex("[0-9a-f]{64}")))
-        assertNotEquals(key,scope.cacheKey(origin,"account-b",100L))
-        assertNotEquals(key,scope.cacheKey("https://other.invalid","account-a",100L))
-        assertNotEquals(key,scope.cacheKey(origin,"account-a",101L))
-        assertNotEquals(key,scope.copy(ecu="BS").cacheKey(origin,"account-a",100L))
-        assertNotEquals(key,scope.copy(vehicle=q.copy(variant="V2")).cacheKey(origin,"account-a",100L))
-        assertNotEquals(key,scope.copy(vehicle=q.copy(year="2014")).cacheKey(origin,"account-a",100L))
-        assertNotEquals(key,scope.copy(vehicle=q.copy(model="T2")).cacheKey(origin,"account-a",100L))
-    }
-
     @Test fun derivesOnlyTypedImportedCodes(){
         assertEquals(MiniImportedFaultCode("UDS","0001AF"),
             MiniImportedFaultCode.fromDisplay(TruckOfflineProtocol.UDS,"0001AF"))

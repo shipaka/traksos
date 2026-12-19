@@ -174,35 +174,12 @@ object MiniPrivateHistory {
         return readMiniDtcResults(response).also{requireSharedReaderCredential(c,credential)}
     }
 
-    internal fun exactTechBaseFault(c:Context,scope:MiniExactFaultScope,online:Boolean):MiniSharedTechBaseMaterial? {
+    internal fun exactTechBaseFault(c:Context,scope:MiniExactFaultScope):MiniSharedTechBaseMaterial? {
         require(scope.valid())
         val credential=sharedReaderCredential(c)
-        val cacheGeneration=MiniExactFaultCache.generation()
-        val key=scope.cacheKey(BuildConfig.MINI_API_URL,credential.second,expiry(c))
-        if(!online){
-            val cached=MiniExactFaultCache.read(c,key,System.currentTimeMillis())
-            requireSharedReaderCredential(c,credential)
-            return cached.takeIf{MiniExactFaultCache.generation()==cacheGeneration}
-        }
-        try {
-            val result=sharedTechBaseCodes(c,scope.vehicle,1,credential)
-            val link=scope.select(result)
-            val card=link?.let{
-                sharedTechBaseRead(c,scope.vehicle.make.trim(),scope.vehicle.model.trim(),
-                    "/api/mini/techbase/materials/"+it.id+"/"+it.version,it.id,credential)
-            }
-            return synchronized(lock){
-                requireSharedReaderCredential(c,credential)
-                if(cacheGeneration!=MiniExactFaultCache.generation())return@synchronized null
-                MiniExactFaultCache.replace(c,key,cacheGeneration,System.currentTimeMillis(),card)
-                card
-            }
-        } catch(e:MiniHttpFailure){
-            if(e.status in setOf(401,403))MiniExactFaultCache.clear(c)
-            else if(e.status in setOf(404,409))
-                MiniExactFaultCache.replace(c,key,cacheGeneration,System.currentTimeMillis(),null)
-            throw e
-        }
+        val link=scope.select(sharedTechBaseCodes(c,scope.vehicle,1,credential))?:return null
+        return sharedTechBaseRead(c,scope.vehicle.make.trim(),scope.vehicle.model.trim(),
+            "/api/mini/techbase/materials/"+link.id+"/"+link.version,link.id,credential)
     }
 
     internal fun sharedTechBaseCodeMaterial(c:Context,id:String,version:String):MiniSharedTechBaseMaterial {

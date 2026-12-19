@@ -49,36 +49,27 @@ private fun MiniExactTechBaseFaultScreen(code:MiniImportedFaultCode,onClose:()->
         var pending by remember{mutableStateOf<MiniExactFaultScope?>(null)}
         var card by remember{mutableStateOf<MiniSharedTechBaseMaterial?>(null)}
         var busy by remember{mutableStateOf(false)}
-        var cached by remember{mutableStateOf(false)}
-        var recheckOnConnect by remember{mutableStateOf(false)}
         var online by remember(cm){mutableStateOf(miniHasServerNetwork(cm))}
         var notice by remember{mutableStateOf("")}
         val scoped=MiniExactFaultScope(query,code.protocol,ecu)
         fun reset(){
-            pending=null;card=null;busy=false;cached=false;recheckOnConnect=false;notice=""
+            pending=null;card=null;busy=false;notice=""
         }
         fun update(value:MiniDtcQuery){
             reset();query=value
         }
-        LaunchedEffect(cm){miniSharedNetworkChanges(cm).collect{online=it}}
-        LaunchedEffect(online,recheckOnConnect,busy){
-            if(online&&recheckOnConnect&&!busy&&pending!=null&&allowed){
-                recheckOnConnect=false;card=null;cached=false;busy=true;notice="";++attempt
-            }
-        }
-        LaunchedEffect(pending,attempt){
+        LaunchedEffect(cm){miniSharedNetworkChanges(cm).collect{if(online!=it){card=null;online=it}}}
+        LaunchedEffect(context){MiniExactFaultCache.clear(context)}
+        LaunchedEffect(pending,attempt,online){
             val lookup=pending ?: return@LaunchedEffect
-            if(!allowed)return@LaunchedEffect
+            card=null;notice="";busy=false
+            if(!allowed||!online)return@LaunchedEffect
+            busy=true
             val observedAttempt=attempt
-            val network=miniHasServerNetwork(cm)
             try {
-                val found=withContext(Dispatchers.IO){MiniPrivateHistory.exactTechBaseFault(context,lookup,network)}
+                val found=withContext(Dispatchers.IO){MiniPrivateHistory.exactTechBaseFault(context,lookup)}
                 card=found
-                cached=!network&&found!=null
-                recheckOnConnect=!network
-                if(found==null)notice=if(network)
-                    "Для точного сочетания машины, ЭБУ и кода нет одной подтверждённой карточки."
-                else "Нет сети и сохранённой карточки для этого сочетания."
+                if(found==null)notice="Для точного сочетания машины, ЭБУ и кода нет одной подтверждённой карточки."
             }catch(e:CancellationException){throw e}
             catch(e:Exception){notice=miniSharedFailureText((e as? MiniPrivateHistory.MiniHttpFailure)?.status)}
             finally{if(attempt==observedAttempt&&pending==lookup)busy=false}
@@ -109,15 +100,10 @@ private fun MiniExactTechBaseFaultScreen(code:MiniImportedFaultCode,onClose:()->
                     Text("Открыть карточку")
                 }
                 if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
-                if(cached)Text("Офлайн-копия · актуальность не проверена",style=MaterialTheme.typography.bodySmall)
-                card?.let{MiniTechBaseMaterialDetails(it)}
+                if(!online)Text("Подробная карточка открывается с интернетом. Запрос повторится при подключении.")
+                else card?.let{MiniTechBaseMaterialDetails(it)}
             }
             if(notice.isNotEmpty())Text(notice)
-            OutlinedButton(onClick={
-                    MiniExactFaultCache.clear(context);reset();notice="Кэш карточек очищен. История и настройки не изменены."
-                },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_exact_techbase_clear")){
-                Text("Очистить кэш")
-            }
         }
     }
 }
