@@ -151,9 +151,13 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
             confirmButton={TextButton(onClick={calcOpen=false}){Text("Назад")}})
         return
     }
+    var trailer by remember { mutableStateOf(false) }
+    var math by remember { mutableStateOf(false) }
     var mp3 by remember { mutableStateOf(false) }
     var detailed by remember { mutableStateOf(false) }
-    val results = remember(index, query, trucks, mp3, showReference, reference, detailed) {
+    val results = remember(index, query, trucks, mp3, showReference, reference, detailed, trailer, math) {
+        if (trailer) TrailerCodeReference.search(query) else
+        if (math) OemReferenceMath.lookup(query.ifBlank { "calc=help" }.trim().lowercase(java.util.Locale.ROOT).split(Regex("\\s+")).toTypedArray()) else
         if (mp3 && detailed) Mp3ParameterEvidence.details(query) else
         if (showReference) (reference ?: overview).search(query) else
         if(mp3) Mp3ParameterEvidence.search(query) else index?.find(query, trucks).orEmpty()
@@ -164,7 +168,15 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                 item {
                     TextButton(onClick={calcOpen=true}) { Text("Параметры Mercedes и Scania") }
                     Text("Справочник работает без сети. Выбор строки не отправляет команд в автомобиль.")
-                    if (!mp3) TextButton(onClick = { showReference = !showReference; query = "" }) {
+                    if (!mp3 && !showReference && !math) TextButton(onClick = { trailer = !trailer; query = "" }) {
+                        Text(if (trailer) "К каталогу" else "Прицепы · коды Knorr и Haldex")
+                    }
+                    if (!mp3 && !showReference && !trailer) TextButton(onClick = { math = !math; query = "" }) {
+                        Text(if (math) "К каталогу" else "Расчёты по замерам Autocom")
+                    }
+                    if (trailer) Text("Введите обозначение системы и код с дисплея или число вспышек по группам. CN обозначает совместимость, а не ошибку.")
+                    if (math) Text("Введите calc= и название расчёта, затем значения через пробел. Очистите поле для списка.")
+                    if (!mp3 && !trailer && !math) TextButton(onClick = { showReference = !showReference; query = "" }) {
                         Text(if (showReference) "Вернуться к каталогу" else "Темы диагностики по маркам")
                     }
                     if (showReference) {
@@ -173,7 +185,7 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                             else "Указатель справки. Темы и единицы относятся ко всему материалу. Поддержка конкретного блока требует проверки.")
                         if (referenceMessage.isNotEmpty()) Text(referenceMessage)
                     }
-                    if (!showReference) TextButton(onClick = { mp3 = !mp3; detailed = false; query = "" }) {
+                    if (!showReference && !trailer && !math) TextButton(onClick = { mp3 = !mp3; detailed = false; query = "" }) {
                         Text(if(mp3) "Вернуться к каталогу" else "Actros MP3 · параметры из записи")
                     }
                     if (mp3) TextButton(onClick = { detailed = !detailed; query = "" }) {
@@ -181,17 +193,17 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                     }
                     if (mp3 && detailed) Text("Actros MP3 2013 · архив USB без F1xx. Время дано по медиане. Интервал между запросами и время до конца ответа измерены на ноутбуке. Поиск по группе или слову «изменение».")
                     else if(mp3) Text("Actros MP3 2013 · архив двух машин. После длины в байтах указаны ответы первой / второй машины. F1xx выделены отдельно. Опроса машины нет.")
-                    else if (!showReference && message.isNotEmpty()) Text(message)
-                    if (showReference || mp3 || index != null) {
+                    else if (!showReference && !math && !trailer && message.isNotEmpty()) Text(message)
+                    if (trailer || math || showReference || mp3 || index != null) {
                         OutlinedTextField(query, { query = it.take(80) }, singleLine = true,
-                            label = { Text(if(showReference) "Марка или тема" else if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(showReference) "Scania давление" else if(mp3) "BS 1D04" else "Скания 500 EMS") })
-                        if (!mp3 && !showReference) TextButton(onClick = { trucks = !trucks }) {
+                            label = { Text(if(trailer) "Система и код" else if(math) "Расчёт" else if(showReference) "Марка или тема" else if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(trailer) "MODAL 01" else if(math) "calc=traxon 19" else if(showReference) "Scania давление" else if(mp3) "BS 1D04" else "Скания 500 EMS") })
+                        if (!mp3 && !showReference && !trailer && !math) TextButton(onClick = { trucks = !trucks }) {
                             Text(if (trucks) "Грузовые · показать все" else "Все · только грузовые")
                         }
-                        if (!mp3 && !showReference) {
+                        if (!mp3 && !showReference && !trailer && !math) {
                             Text("Фильтры · sec=053, id=00, sim=1, 250, 500 или ? для неизвестной скорости. Семейство определяется по имени профиля. Одинаковые грузовые профили объединены. Подключение по этим данным не подтверждено.")
                         }
-                        Text((if (mp3 || showReference) "Найдено " else "Профилей ") + results.size)
+                        Text((if (trailer || math || mp3 || showReference) "Найдено " else "Профилей ") + results.size)
                     }
                 }
                 items(results) { row ->
@@ -202,6 +214,6 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
         },
         dismissButton = {
             if (showReference) TextButton(enabled = !referenceLoading, onClick = { referencePicker.launch(arrayOf("*/*")) }) { Text("Импорт справки") }
-            else TextButton(enabled = !loading, onClick = { picker.launch(arrayOf("*/*")) }) { Text("Импорт CSV") } },
+            else if (!trailer && !math) TextButton(enabled = !loading, onClick = { picker.launch(arrayOf("*/*")) }) { Text("Импорт CSV") } },
         confirmButton = { TextButton(onClick = onClose) { Text("Закрыть") } })
 }

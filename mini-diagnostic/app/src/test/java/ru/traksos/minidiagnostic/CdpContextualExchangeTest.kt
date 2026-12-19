@@ -99,5 +99,27 @@ class CdpContextualExchangeTest {
         assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_87_A4_F2_14_FF_FF_FF_FF_FF_FF","*84 256"))
         assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*609_114_3_81_A4_F2_A1","*6 225 1 2 3 4"))
     }
-}
+    @Test fun batteryAndBusyAreIndependent() {
+        val zero=CdpContextualExchange.interpret("*203","*0 2501")
+        val one=CdpContextualExchange.interpret("*203","*1 2501")
+        assertTrue("свободен" in zero.detail && "25,01 В" in zero.detail)
+        assertTrue("занят" in one.detail && "25,01 В" in one.detail)
+        for(raw in listOf("*3 2501","*1 6001","*1 -1","*2501","*1 2501 0"))
+            assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*203",raw))
+        assertFalse("В по данным" in CdpContextualExchange.interpret("*201","*0 2501").detail)
+    }
 
+    @Test fun onlyCompleteAdjacentVersionTriplesQualify() {
+        val log="TX *201\nRX *3201\nTX *60b\nRX *128\nTX *60bc\nRX *121"
+        fun review(s:String)=requireNotNull(CdpTranscriptReview.review(s)).contextualFindings
+        val found=review(log)
+        assertEquals(3,found.size)
+        assertTrue(found.all{it.meaning==CdpExchangeMeaning.ADAPTER_ID})
+        assertTrue("eOBD WoW 121" in found.last().detail)
+        for(broken in listOf("TX *607\n$log",log.replace("*128","*114"),
+            log.replace("TX *60bc","RX *!\nTX *60bc"),log.replace("*3201","*3200"),
+            log.replace("TX *60b\n","TX *60b\nTX *60b\n"),"TX *60bc\nRX *121")) {
+            assertFalse(review(broken).any{"WoW" in it.detail})
+        }
+    }
+}
