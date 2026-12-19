@@ -1,0 +1,146 @@
+package ru.traksos.minidiagnostic
+
+// Closed set. A vehicle name, a catalog entry or a received address cannot
+// construct a new wire command. Each profile binds opening, read, parser and close.
+internal enum class AddressedVehicle(val make:String,val model:String,val year:Int) {
+    ACTROS_MP3_2013("Mercedes-Benz","Actros MP3",2013);
+    override fun toString()="$make $model · $year"
+
+    companion object {
+        fun profiles(make:String?,model:String?,year:Int?):List<AddressedFaultProfile>{
+            val exact=entries.singleOrNull { it.make==make && it.model==model && it.year==year }?:return emptyList()
+            return AddressedFaultProfile.entries.filter{it.vehicle==exact}
+        }
+    }
+}
+
+internal enum class AddressedFaultProfile(
+    val vehicle:AddressedVehicle, val label:String, val opening:String, val closing:String,
+    private val format:CdpActrosMp3RecordedReply.Profile
+) {
+    // First list requests in original captures A 56072/66418 and B 16310/48924/76554/134220.
+    MR(AddressedVehicle.ACTROS_MP3_2013,"MR · двигатель · A8",Mp3Snapshot.MR.init,Mp3Snapshot.MR.close,CdpActrosMp3RecordedReply.Profile.MR),
+    BS(AddressedVehicle.ACTROS_MP3_2013,"BS · тормоза · A4",Mp3Snapshot.BS.init,Mp3Snapshot.BS.close,CdpActrosMp3RecordedReply.Profile.BS),
+    GS(AddressedVehicle.ACTROS_MP3_2013,"GS · коробка · 89",Mp3Snapshot.GS.init,Mp3Snapshot.GS.close,CdpActrosMp3RecordedReply.Profile.GS),
+    FR(AddressedVehicle.ACTROS_MP3_2013,"FR · 02","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF",CdpActrosMp3RecordedReply.Profile.FR);
+
+    val request get()=format.request
+    fun summary(raw:String):String? {
+        if(raw.length !in 6..255 || !raw.matches(Regex("""\*(0|[1-9][0-9]{0,2})( (0|[1-9][0-9]{0,2}))+""")))return null
+        val parsed=CdpActrosMp3RecordedReply.parseReply(format,raw)?:return null
+        return label+"\n"+if(parsed.codes.isEmpty())"Блок вернул пустой список. Другие блоки не проверялись."
+            else "Коды из списка · "+parsed.codes.joinToString(", ")+"\nАктивность кодов не определена."
+    }
+}
+
+// One selected ECU per connection. Never proceed to another route after a failure.
+internal object AddressedFaultRead {
+    fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
+             active:()->Boolean,progress:(String)->Unit):Pair<Boolean,String>{
+        val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
+        if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
+            identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
+            return false to "CDP+ 3201 не подтверждён. Опрос блока не начат."
+        val lines=mutableListOf(profile.vehicle.toString(),profile.label)
+        var stage="проверка адаптера"
+        var previous=-1L
+        var attempted=false
+        var closed=false
+        var decoded=false
+        fun now():Long {
+            val t=clock()
+            check(t>=0 && t>=previous)
+            previous=t
+            return t
+        }
+        fun ready()=active() && port.connected()
+        fun quiet(ms:Long) {
+            val start=now()
+            var ticks=0
+            while(true){
+                check(ready() && port.available()==0)
+                val left=ms-(now()-start)
+                if(left<=0)return
+                check(++ticks<=ms/20+2)
+                pause(minOf(left,20L))
+            }
+        }
+        fun exchange(cmd:String,limit:Long):String {
+            check(ready() && port.available()==0)
+            val start=now()
+            if(cmd==profile.opening)attempted=true
+            port.send((cmd+"\r").toByteArray(Charsets.US_ASCII))
+            val collector=CdpJ1939RawReply()
+            var room=256
+            var idle=0
+            while(ready() && now()-start<limit){
+                val n=port.available()
+                check(n>=0 && room>0)
+                if(n==0){check(++idle<=limit/10+1);pause(10);continue}
+                val max=minOf(n,room)
+                val chunk=checkNotNull(port.receive(max))
+                check(chunk.size in 1..max)
+                room-=chunk.size
+                when(collector.feed(chunk)){
+                    CdpRawReplyState.INVALID->error("frame")
+                    CdpRawReplyState.WAITING->Unit
+                    CdpRawReplyState.COMPLETE->{
+                        val elapsed=now()-start
+                        check(elapsed<limit)
+                        quiet(100)
+                        lines.add("$stage · $elapsed мс")
+                        return "*"+checkNotNull(collector.logical())
+                    }
+                }
+            }
+            error("timeout")
+        }
+        fun status():Mp3AdapterStatus {
+            val s=checkNotNull(Mp3AdapterStatus.parse(exchange("*203",2200)+"\r"))
+            lines.add(s.display())
+            check(s.centivolts>0)
+            return s
+        }
+        try {
+            progress(lines.joinToString("\n"))
+            if(status().busy)return false to lines.plus("Адаптер занят. Опрос не начат.").joinToString("\n")
+            stage="открытие"
+            val ack=exchange(profile.opening,5000)
+            if(ack!="*2"){
+                lines.add(if(ack=="*!")"Адаптер отказал при открытии." else "Открытие не подтверждено.")
+            }else{
+                stage="статус после открытия"
+                progress(lines.plus("Ожидание статуса адаптера").joinToString("\n"))
+                quiet(2900)
+                if(!status().busy)lines.add("Адаптер свободен. Запрос списка не отправлен.")
+                else {
+                    stage="список ошибок"
+                    val reply=exchange(profile.request,3500)
+                    val summary=profile.summary(reply)
+                    decoded=summary!=null
+                    lines.add(summary?:when(reply){
+                        "*!"->"Адаптер отказал при чтении списка."
+                        "*255"->"Получен промежуточный ответ. Итог неизвестен."
+                        else->"Формат списка не подтверждён. Сохраните журнал."
+                    })
+                    // Never write on ambiguous input or after a pending response.
+                    if(decoded || reply=="*!"){
+                        stage="завершение"
+                        closed=exchange(profile.closing,3500)=="*1"
+                    }
+                }
+            }
+        }catch(_:Exception){
+            lines.add("Остановка · $stage. Проверьте журнал и связь с адаптером.")
+        }
+        if(attempted && !closed)lines.add("Завершение не подтверждено. Повторный опрос не выполняется.")
+        if(closed)lines.add("Завершение подтверждено.")
+        return (decoded && closed) to lines.joinToString("\n")
+    }
+}
+
+// Preserve distinct user choices, including the identity-only short BS opening.
+internal sealed class Mp3Operation {
+    data class Snapshot(val block:Mp3Snapshot,val onlyIdentity:Boolean):Mp3Operation()
+    data class Faults(val profile:AddressedFaultProfile):Mp3Operation()
+}
