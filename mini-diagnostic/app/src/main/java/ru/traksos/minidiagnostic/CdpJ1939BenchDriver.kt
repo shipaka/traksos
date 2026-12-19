@@ -92,6 +92,8 @@ internal object CdpJ1939BenchDriver {
                                     // Measure through the CR, excluding the quiet guard. Never
                                     // publish timing for a reply rejected by the guard.
                                     val logical = checkNotNull(collector.logical())
+                                    // Preserve the reset/init handshake byte-for-byte. An invalid
+                                    // data reply follows the existing invalid-read/close path.
                                     result = if (command.startsWith("*608V"))
                                         CdpJ1939WireNumbers.canonical(logical) ?: ""
                                     else logical
