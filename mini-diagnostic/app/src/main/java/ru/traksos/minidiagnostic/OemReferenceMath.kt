@@ -20,7 +20,8 @@ internal object OemReferenceMath {
 
     @JvmStatic fun lookup(words: Array<String>): List<String> {
         val key = words.first().substringAfter('=')
-        if (key == "help") return notes.values.map { it + warning }
+        if (key == "help") return (notes + OemSampleMath.notes).map { (id,text) -> "calc=$id · $text$warning" }
+        if (key in OemSampleMath.notes) return listOf(OemSampleMath.calculate(key, words.drop(1)) + warning)
         if (key == "conflicts") return listOf("Haldex ABS · 4439 · противоречия в таблице\n" +
             suspect.joinToString("\n") + "\nСверить размер и число зубьев по независимому источнику." + warning)
         val note = notes[key] ?: return listOf("Доступные расчёты · calc=help")

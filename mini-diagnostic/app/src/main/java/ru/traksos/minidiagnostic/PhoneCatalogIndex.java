@@ -58,6 +58,11 @@ public final class PhoneCatalogIndex {
     static List<String> search(List<String[]> rows, String query, boolean trucks) {
         String[] words = query.trim().toLowerCase(Locale.ROOT).split("\\s+");
         if (words.length > 0 && words[0].startsWith("calc=")) return OemReferenceMath.lookup(words);
+        String oem = null;
+        for (String word : words) if (word.startsWith("oem=")) {
+            if (oem != null || word.length() == 4) return Collections.singletonList("Укажите один расчёт, например oem=level");
+            oem = word.substring(4);
+        }
         HdSignalBindings binding = HdSignalBindings.prepare(words);
         if (binding.getError() != null) return Collections.singletonList(binding.getError());
         Map<List<String>, List<String[]>> groups = new LinkedHashMap<>();
@@ -73,7 +78,8 @@ public final class PhoneCatalogIndex {
             }
             profiles.add(key);
             if (!binding.accepts(r[2], "HD".equals(r[8]))) continue;
-            for (String w : words) if (!HdSignalBindings.special(w) && !matches(r, w)) continue outer;
+            if (oem != null && (!"HD".equals(r[8]) || !OemSampleMath.references(r[2]).contains(oem))) continue;
+            for (String w : words) if (!w.startsWith("oem=") && !HdSignalBindings.special(w) && !matches(r, w)) continue outer;
             List<String[]> found = groups.get(key);
             if (found == null) {
                 found = new ArrayList<>();
@@ -99,6 +105,8 @@ public final class PhoneCatalogIndex {
             if ("HD".equals(r[8])) title.append(binding.describe(r[2]));
             if (r[2].startsWith("8hdmb_ngt_") || r[2].startsWith("9hdmb_ngt_"))
                 title.append("\nСправка по клапану насоса · calc=ngt");
+            if ("HD".equals(r[8])) for (String key : OemSampleMath.references(r[2]))
+                title.append("\nПо названию системы · calc=").append(key).append(" · поиск oem=").append(key);
             if (result.isEmpty()) title.append("\nСправочные расчёты Autocom · calc=help");
             result.add(title.toString());
         }
