@@ -28,6 +28,7 @@ internal object LinkStages {
                 reply=="*!\r"->"отказ адаптера *! · причина неизвестна"
                 reply=="*255\r*!\r"->"после *255 получен отказ *!"
                 reply=="*255\r"->"*255 · итог не подтверждён"
+                reply=="*1\r" && label.startsWith("Закрытие")->"завершение подтверждено"
                 reply=="*2\r" && label.startsWith("Открытие")->"адаптер подтвердил открытие · ответ ЭБУ проверяется отдельно"
                 label.startsWith("2103") && reply.matches(Regex("""\*97 3( [0-9]{1,3}){5}\r""")) &&
                     reply.drop(1).trim().split(" ").all{it.toInt() in 0..255}->"эхо 61 03 получено"
@@ -58,8 +59,10 @@ internal object LinkStages {
                         val route=CdpJ1939Route.entries.firstOrNull{it.initCommand==cmd}?:continue
                         label="Открытие 65B · "+route.label
                     }else{
-                        val block=Mp3Snapshot.values().firstOrNull{it.init==cmd}
-                        if(block!=null)label="Открытие MP3 · "+block.addr
+                        val block=Mp3Snapshot.values().firstOrNull{it.init==cmd || it.identificationInit==cmd}
+                        val closed=Mp3Snapshot.values().firstOrNull{it.close==cmd || it.identificationClose==cmd}
+                        if(closed!=null)label="Закрытие MP3 · "+closed.addr
+                        else if(block!=null)label="Открытие MP3 · "+block.addr
                         else for(m in Mp3Snapshot.values())if(cmd=="*608_87_"+m.addr+"_F2_21_03_FF_FF_FF_FF_FF")
                             label="2103 · "+m.addr
                     }

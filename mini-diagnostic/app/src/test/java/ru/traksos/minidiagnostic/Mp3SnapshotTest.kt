@@ -90,6 +90,30 @@ class Mp3SnapshotTest {
         val log="START MODE=mp3snapshot\n1 TX_ATTEMPT 2A 32 30 33 0D\n2 EVENT TX_OK\n3 RX 2A 31 20 32\n4 RX 35 34 39 0D"
         assertTrue(BluetoothReadingReview.rows(log).any{it.contains("25.49 В") && it.contains("занят")})
     }
+    @Test fun identifyOnlyUsesShortSessions(){
+        for(m in Mp3Snapshot.values()){
+            val p=Port(id=when(m){
+                Mp3Snapshot.MR->"*97 3 57 50 13 245 1"
+                Mp3Snapshot.BS->"*97 3 10 3 14 255 255"
+                Mp3Snapshot.GS->"*97 3 19 49 13 6 70"
+            })
+            val result=m.read(p,{p.now},{p.now+=it},{true},{},identifyOnly=true)
+            assertTrue(result.second,result.first)
+            assertEquals(6,p.sent.size)
+            assertEquals(listOf("*203",m.identificationInit,"*608_87_"+m.addr+"_F2_21_03_FF_FF_FF_FF_FF",m.identificationClose),p.sent.drop(2))
+            assertTrue(result.second.contains("эхо 61 03"))
+        }
+        assertEquals("*644_07_81_A4_F2_3E",Mp3Snapshot.BS.identificationInit)
+        assertEquals("*607_81_A4_F2_82",Mp3Snapshot.BS.identificationClose)
+    }
+    @Test fun noFallbackOnRejection(){
+        val p=Port(id="*!")
+        val result=Mp3Snapshot.BS.read(p,{p.now},{p.now+=it},{true},{},identifyOnly=true)
+        assertFalse(result.first)
+        assertEquals(6,p.sent.size)
+        assertEquals("*607_81_A4_F2_82",p.sent.last())
+        assertFalse(p.sent.contains(Mp3Snapshot.BS.init))
+    }
     @Test fun allRoutes(){
         for(m in Mp3Snapshot.values()){
             val p=Port()

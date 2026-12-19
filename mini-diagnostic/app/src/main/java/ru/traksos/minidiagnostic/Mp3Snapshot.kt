@@ -5,9 +5,13 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
     BS("BS · тормоза","A4","*644_07_87_A4_F2_3E_FF_FF_FF_FF_FF_FF","*607_87_A4_F2_82_FF_FF_FF_FF_FF_FF",listOf(2,4)),
     GS("GS · коробка","89","*644_07_81_89_F2_3E","*607_81_89_F2_82",listOf(1,2,3));
 
+    // Short identification sessions in recording B: TX 14274, 47540, 74614.
+    val identificationInit get()=if(this==BS) "*644_07_81_A4_F2_3E" else init
+    val identificationClose get()=if(this==BS) "*607_81_A4_F2_82" else close
+
     fun read(port:AutocomMetadataPort, clock:()->Long, pause:(Long)->Unit, active:()->Boolean,
-             progress:(String)->Unit):Pair<Boolean,String>{
-        val lines=mutableListOf("Actros MP3 · $label · экспериментальный снимок")
+             progress:(String)->Unit,identifyOnly:Boolean=false):Pair<Boolean,String>{
+        val lines=mutableListOf("Actros MP3 · $label · "+if(identifyOnly)"проверка связи с блоком" else "экспериментальный снимок")
         val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
@@ -62,7 +66,7 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             if(supply.busy)return false to lines.plus("Адаптер уже занят. Открытие не отправлено.").joinToString("\n")
             stage="открытие"
             // Actros-28: adapter acknowledgement up to 3613 ms, then ~3 s before 2103.
-            val opened=ask(init,5000L)
+            val opened=ask(if(identifyOnly) identificationInit else init,5000L)
             val elapsed=replyMs
             if(opened!="*2")return false to lines.plus("Открытие не подтверждено · $elapsed мс. Запрос 2103 не отправлен.").joinToString("\n")
             lines.add("Адаптер подтвердил открытие · $elapsed мс")
@@ -90,8 +94,9 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             val id=fetch("*608_87_"+addr+"_F2_21_03_FF_FF_FF_FF_FF",listOf(97,3))
             val key="$name $addr · 2103"
             lines.add("Блок $addr ответил · 2103 · $id")
-            if(this==MR) lines.add(BrandParameterCalc.decode(key,id))
-            for(i in groups){
+            if(identifyOnly)lines.add("Получено эхо 61 03. Ошибки и параметры не запрашивались.")
+            if(this==MR && !identifyOnly) lines.add(BrandParameterCalc.decode(key,id))
+            if(!identifyOnly)for(i in groups){
                 stage="1D0$i"
                 progress(lines.joinToString("\n")+"\nЗапрос $stage")
                 pause(200)
@@ -118,8 +123,9 @@ internal enum class Mp3Snapshot(val label:String,val addr:String,val init:String
             }
             lines.add("Остановка · $stage. $reason. Повтора нет.")
         } finally {
-            if(synced && active()) closed=runCatching{ask(close)=="*1"}.getOrDefault(false)
+            if(synced && active()) closed=runCatching{ask(if(identifyOnly) identificationClose else close)=="*1"}.getOrDefault(false)
         }
+        if(closed)lines.add("Адаптер подтвердил завершение сеанса.")
         if(!closed)lines.add("Завершение сеанса не подтверждено. Не повторяйте опрос автоматически.")
         return (complete && closed) to lines.joinToString("\n")
     }
