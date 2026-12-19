@@ -12,6 +12,23 @@ internal object Mp3RecordedFaultSeries {
 
     private fun hex(value: Int) = value.toString(16).uppercase().padStart(2, '0')
 
+    // Observed only in the nine-byte detail body of these three MP3 profiles.
+    // 23/23 tails were calendar-compatible, but year and time base are unknown.
+    fun possibleTime(tail: List<Int>): String? {
+        if (tail.size != 4) return null
+        val (month, dayTicks, hour, minute) = tail
+        if (month !in 1..12 || dayTicks % 4 != 0 || hour !in 0..23 || minute !in 0..59) return null
+        val day = dayTicks / 4
+        val limit = when (month) {
+            2 -> 29
+            4, 6, 9, 11 -> 30
+            else -> 31
+        }
+        if (day !in 1..limit) return null
+        fun pad(value: Int) = value.toString().padStart(2, '0')
+        return pad(day) + "." + pad(month) + " " + pad(hour) + ":" + pad(minute)
+    }
+
     fun analyze(text: String): List<String>? {
         if (text.length > TruckOfflineReview.MAX_INPUT ||
             text.any { it !in ' '..'~' && it !in "\r\n\t" }) return null
@@ -70,6 +87,11 @@ internal object Mp3RecordedFaultSeries {
                         detail.drop(1).joinToString(" ") { hex(it) }
                 }
                 rows.add(code + " · байт состояния " + hex(status) + info)
+                if (detail != null && detail.first() == status) {
+                    possibleTime(detail.takeLast(4))?.let {
+                        rows.add("Возможная отметка ЭБУ · $it · гипотеза без года и часового пояса")
+                    }
+                }
             }
         }
         if (history.size == 2) {

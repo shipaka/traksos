@@ -26,4 +26,13 @@ class Mp3RecordedFaultSeriesTest {
         assertNull(review(first, detail.replace(" 42", " 256")))
         assertNull(review(first, detail, detail.replace("TX 3","TX 5").replace("RX 4","RX 6")))
     }
+
+    @Test fun tentativeClockIsStrictAndRequiresMatchingStatus() {
+        assertEquals("18.12 16:06", Mp3RecordedFaultSeries.possibleTime(listOf(12,72,16,6)))
+        for (invalid in listOf(listOf(0,4,0,0), listOf(2,120,1,1), listOf(4,124,1,1),
+                listOf(12,71,16,6), listOf(12,72,24,1), listOf(12,72,1,60)))
+            assertNull(Mp3RecordedFaultSeries.possibleTime(invalid))
+        assertTrue(checkNotNull(review(first,detail)).any { it.contains("11.12 11:42") })
+        assertFalse(checkNotNull(review(first,detail.replace("101","37"))).any { it.contains("11.12") })
+    }
 }
