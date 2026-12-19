@@ -1,21 +1,33 @@
 package ru.traksos.minidiagnostic
 
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.security.MessageDigest
 
 /** Stream a local v1 export. Only confirmed byte records reach the shared CDP parser. */
 internal object MiniSppArchive {
     private const val HEADER="TRAKSOS AUTOCOM JOURNAL v1"
-    private val marker=Regex("""--- SESSION [0-9a-f-]{36}\.log ---""")
-    private val start=Regex("""START UTC_EPOCH_MS=[0-9]+ MODE=[a-zA-Z0-9_]+""")
+    private val marker=Regex("""--- SESSION ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.log ---""")
+    private const val DESCRIPTION="Raw adapter observations; not verified ECU diagnostics."
+    private val start=Regex("""START UTC_EPOCH_MS=([0-9]+) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot)""")
+    private val end=Regex("""[A-Z0-9_]{1,64}(?: .*)?""")
+    private val event=Regex("""[A-Z0-9_]{1,64}""")
+    private fun hex(c:Char):Int = when(c) {
+        in '0'..'9' -> c-'0'
+        in 'a'..'f' -> c-'a'+10
+        in 'A'..'F' -> c-'A'+10
+        else -> -1
+    }
     private data class Chunk(val tx:Boolean,val line:Int,val ms:Long,val bytes:ByteArray)
     private fun unpack(value:String):ByteArray {
         require(value.length in 2..12287 && value.length%3==2)
         return ByteArray((value.length+1)/3) { i ->
             val p=i*3
             require(i==0 || value[p-1]==' ')
-            val hi=value[p].digitToIntOrNull(16)
-            val lo=value[p+1].digitToIntOrNull(16)
-            require(hi!=null && lo!=null)
+            val hi=hex(value[p])
+            val lo=hex(value[p+1])
+            require(hi>=0 && lo>=0)
             (hi*16+lo).toByte()
         }
     }
@@ -29,6 +41,10 @@ internal object MiniSppArchive {
         var ended=false
         var bad=false
         var ignored=0
+        var duplicates=0
+        val seen=mutableMapOf<String,ByteArray>()
+        val digest=MessageDigest.getInstance("SHA-256")
+        var currentId:String?=null
         var imported=0
         var links=0
         var connected=false
@@ -63,16 +79,30 @@ internal object MiniSppArchive {
         var last=-1L
         var sessionBytes=0
         fun flush() {
-            if (number==0) return
-            if (connected && ended && !bad) links++
-            if (connected && ended && !bad && pending==null && chunks.isEmpty()) linkOnly++
-            connected=false
-            if (bad || !ended || pending!=null || chunks.none { it.tx }) ignored++
-            else {
-                imported++
-                metadata()
-                for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
+            val uuid=currentId ?: return
+            val fingerprint=digest.digest()
+            val old=seen.putIfAbsent(uuid,fingerprint)
+            // parse() owns its aggregation: a conflict discards the entire import, not
+            // merely the later occurrence. No arbitrary version of a UUID is trusted.
+            require(old==null || MessageDigest.isEqual(old,fingerprint)) {
+                "Conflicting SPP session UUID: $uuid"
             }
+            if (old!=null) {
+                duplicates++
+                ignored++
+            } else {
+                val complete=started && ended && !bad && pending==null
+                if (connected && complete) links++
+                if (connected && complete && chunks.isEmpty()) linkOnly++
+                if (!complete || !connected || chunks.none { it.tx }) ignored++
+                else {
+                    imported++
+                    metadata()
+                    for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
+                }
+            }
+            currentId=null
+            connected=false
             chunks.clear()
             started=false
             ended=false
@@ -81,20 +111,56 @@ internal object MiniSppArchive {
             last=-1L
             sessionBytes=0
         }
-        fun consume(line:String) {
+        var descriptionAllowed=false
+        val decoder=Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+        fun consume(buf:ByteArray,length:Int,terminated:Boolean) {
             position++
-            if (position==1) { require(line==HEADER); headerSeen=true; return }
-            if (marker.matches(line)) {
-                flush()
-                number++
-                require(number<=AutocomLocalJournal.MAX_SESSIONS)
+            // CRLF and LF exports are equivalent; keep all nonempty record bytes,
+            // including damaged records, for duplicate/conflict detection.
+            val size=if (terminated && length>0 && buf[length-1]==13.toByte()) length-1 else length
+            val line=runCatching { decoder.reset().decode(ByteBuffer.wrap(buf,0,size)).toString() }.getOrNull()
+            if (!headerSeen) {
+                require(position==1 && terminated && line==HEADER)
+                headerSeen=true
+                descriptionAllowed=true
                 return
             }
-            if (line.isBlank() || number==0 || bad) return
-            sessionBytes+=line.length+1
-            if (sessionBytes>AutocomLocalJournal.MAX_BYTES || ended) { bad=true; return }
+            if (terminated && line==HEADER) {
+                flush()
+                descriptionAllowed=true
+                return
+            }
+            if (terminated && line!=null) {
+                val match=marker.matchEntire(line)
+                if (match!=null) {
+                    flush()
+                    number++
+                    require(number<=AutocomLocalJournal.MAX_SESSIONS)
+                    currentId=match.groupValues[1]
+                    descriptionAllowed=false
+                    return
+                }
+                // A broken session marker must not silently join two sessions.
+                require(!line.startsWith("--- SESSION ")) { "Invalid SPP session UUID" }
+            }
+            if (currentId==null) {
+                require(terminated && (line=="" || (descriptionAllowed && line==DESCRIPTION)))
+                if (line==DESCRIPTION) descriptionAllowed=false
+                return
+            }
+            if (terminated && size==0) return
+            digest.update(buf,0,size)
+            // Newline and a torn final record have distinct fingerprints.
+            if (terminated) digest.update(10.toByte())
+            sessionBytes+=size+1
+            if (!terminated || line==null || sessionBytes>AutocomLocalJournal.MAX_BYTES ||
+                ended || line.any { it.isISOControl() }) bad=true
+            if (bad || line==null) return
             if (!started) {
-                started=start.matches(line)
+                val match=start.matchEntire(line)
+                started=match?.groupValues?.get(1)?.toLongOrNull()?.let { it>=0 }==true
                 bad=!started
                 return
             }
@@ -104,31 +170,37 @@ internal object MiniSppArchive {
             val kind=parts[1]
             val value=parts[2]
             // Snapshot and graph events may carry an earlier sample time.
-            if (kind=="EVENT" && value=="SPP_CONNECTED") connected=true
-            if (kind=="EVENT" && value!="TX_OK") return
+            if (kind=="EVENT" && value!="TX_OK" && value!="SPP_CONNECTED") {
+                if (!event.matches(value) && !value.startsWith("J1939_SNAPSHOT_V1 ")) bad=true
+                return
+            }
             if (ms<last) { bad=true; return }
             last=ms
             when(kind) {
                 "TX_ATTEMPT" -> {
                     val bytes=runCatching { unpack(value) }.getOrNull()
                     if (bytes==null) { bad=true; return }
-                    if (pending!=null || bytes.last().toInt()!=13 ||
+                    if (!connected || pending!=null || bytes.last().toInt()!=13 ||
                         bytes.count { it.toInt()==13 }!=1) bad=true
                     else pending=Chunk(true,position,ms,bytes)
                 }
                 "EVENT" -> {
-                    val sent=pending
-                    if (sent==null) bad=true else chunks.add(sent)
-                    pending=null
+                    if (value=="SPP_CONNECTED") {
+                        if (connected) bad=true else connected=true
+                    } else {
+                        val sent=pending
+                        if (!connected || sent==null) bad=true else chunks.add(sent)
+                        pending=null
+                    }
                 }
                 "RX" -> {
-                    if (pending!=null) bad=true
+                    if (!connected || pending!=null) bad=true
                     else {
                         val bytes=runCatching { unpack(value) }.getOrNull()
                         if (bytes==null) bad=true else chunks.add(Chunk(false,position,ms,bytes))
                     }
                 }
-                "END" -> ended=true
+                "END" -> if (end.matches(value)) ended=true else bad=true
                 else -> bad=true
             }
         }
@@ -142,17 +214,17 @@ internal object MiniSppArchive {
             require(total<=AutocomLocalJournal.MAX_EXPORT_BYTES)
             if (total%32768==0) active()
             if (b==10) {
-                consume(String(buf,0,used,Charsets.UTF_8).removeSuffix("\r"))
+                consume(buf,used,true)
                 used=0
             } else {
                 require(used<buf.size)
                 buf[used++]=b.toByte()
             }
         }
-        if (used!=0) bad=true
+        if (used!=0) consume(buf,used,false)
         flush()
         require(headerSeen)
         if (number==0) return "Bluetooth SPP · журнал пуст"
-        return "Bluetooth SPP · принято сеансов $imported · пропущено $ignored из $number. \nПодключение SPP · $links · из них без обмена · $linkOnly\nСеансы с ответом CDP+ · $models · с ответом 3201 · $versions\nНомера TX/RX — строки TXT. Пропущены незавершённые, повреждённые или без подтверждённых передач."
+        return "Bluetooth SPP · принято сеансов $imported · пропущено $ignored из $number · повторы UUID $duplicates. \nПодключение SPP · $links · из них без обмена · $linkOnly\nСеансы с ответом CDP+ · $models · с ответом 3201 · $versions\nНомера TX/RX — строки TXT. Пропущены незавершённые, повреждённые или без подтверждённых передач."
     }
 }
