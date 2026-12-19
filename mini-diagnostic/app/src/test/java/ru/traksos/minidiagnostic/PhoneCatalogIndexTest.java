@@ -42,4 +42,14 @@ public class PhoneCatalogIndexTest {
         assertTrue(PhoneCatalogIndex.search(data,"id=18DAF101",true).isEmpty());
         assertTrue(PhoneCatalogIndex.search(data,"мерседес ?",true).get(0).contains("CAN ID"));
     }
+    @Test public void searchBySignalKeepsConflicts(){
+        List<String[]> data=Arrays.asList(
+            new String[]{"053","00","8hdscaems_emd1_1","1","68_1_500_x","","","10","HD"},
+            new String[]{"053","00","8hdscagmsopc4_1","1","68_1_500_x","","","11","HD"});
+        List<String> hits=PhoneCatalogIndex.search(data,"Скания 500 EMS spn=190",true);
+        assertEquals(1,hits.size());
+        assertTrue(hits.get(0).contains("PGN 61444"));
+        assertTrue(hits.get(0).contains("до поиска · 2"));
+        assertTrue(PhoneCatalogIndex.search(data,"block=gear spn=190",false).isEmpty());
+    }
 }

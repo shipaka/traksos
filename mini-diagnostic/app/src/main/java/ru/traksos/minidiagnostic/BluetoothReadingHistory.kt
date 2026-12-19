@@ -1,0 +1,73 @@
+package ru.traksos.minidiagnostic
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.*
+import java.io.File
+
+@Composable
+internal fun BluetoothReadingHistory(journal:AutocomLocalJournal,revision:Long,enabled:Boolean){
+    var open by remember{mutableStateOf(false)}
+    OutlinedButton(onClick={open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+        Text("Сеансы Bluetooth · параметры и пропуски")
+    }
+    if(!open)return
+    var sessions by remember(revision){mutableStateOf<List<Pair<File,String>>?>(null)}
+    var file by remember(revision){mutableStateOf<File?>(null)}
+    var rows by remember(file){mutableStateOf<List<String>?>(null)}
+    var query by remember(file){mutableStateOf("")}
+    var error by remember(file){mutableStateOf(false)}
+    LaunchedEffect(revision,file){
+        try{
+            val target=file
+            if(target==null) sessions=withContext(Dispatchers.IO){
+                val fmt=java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss",java.util.Locale.ROOT)
+                journal.readingFiles().mapNotNull{f->
+                    val head=runCatching{f.bufferedReader().use{it.readLine()}}.getOrNull()?:return@mapNotNull null
+                    val label=when(head.substringAfter(" MODE=")){
+                        "j1939pilot"->"J1939"
+                        "mp3snapshot"->"Actros MP3"
+                        else->return@mapNotNull null
+                    }
+                    val date=head.substringAfter("UTC_EPOCH_MS=").substringBefore(' ').toLongOrNull()?:f.lastModified()
+                    f to (label+" · "+fmt.format(java.util.Date(date)))
+                }
+            }else rows=withContext(Dispatchers.IO){
+                require(target.length() in 1L..AutocomLocalJournal.MAX_BYTES.toLong())
+                BluetoothReadingReview.rows(target.readText())
+            }
+        }catch(e:CancellationException){throw e}
+        catch(e:Exception){error=true}
+    }
+    fun back(){if(file==null)open=false else file=null}
+    AlertDialog(onDismissRequest={back()},title={Text("История Bluetooth")},text={
+        Column{
+            if(error) Text("Запись недоступна")
+            else if(file==null){
+                val list=sessions
+                if(list==null)Text("Читаю журнал…")
+                else if(list.isEmpty())Text("Нет сохранённых сеансов MP3 или J1939")
+                else LazyColumn{items(list){(f,label)->TextButton(onClick={file=f}){Text(label)}}}
+            }else{
+                Text(sessions?.firstOrNull{it.first==file}?.second.orEmpty())
+                val data=rows
+                if(data==null)Text("Обработка…") else {
+                    val filtered=remember(data,query){data.drop(1).filter{it.contains(query.trim(),ignoreCase=true)}}
+                    OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("Параметр, PGN или SA")})
+                    key(query){
+                        LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                            item{Text(data.first());Text("Архив · источник не подтверждает модель блока",style=MaterialTheme.typography.bodySmall)}
+                            if(filtered.isEmpty())item{Text("Совпадений нет")}
+                            items(filtered){Text(it);HorizontalDivider()}
+                        }
+                    }
+                }
+            }
+        }
+    },confirmButton={TextButton(onClick={back()}){Text(if(file==null)"Закрыть" else "К списку")}})
+}
