@@ -19,6 +19,13 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=190","sa=00","0cf00400#ffffffffffffffff")
             .describe("8hdmb_mcm_1").contains("недоступно"))
     }
+    @Test fun mixedGroups() {
+        assertFalse(query("spn=95").accepts("8hdmb_bus_cpc_1",true))
+        assertTrue(query("spn=95").accepts("8hdmb_mcm_1",true))
+        assertFalse(query("spn=96").accepts("8hdmb_mcm_1",true))
+        assertFalse(query("spn=598").accepts("8hdmb_ebs_1",true))
+        assertTrue(query("spn=1087").accepts("9hdsca_aps2_1",true))
+    }
     @Test fun noGuessing() {
         for (name in listOf("8hdscagmsopc4_1","9hdzf_astronic2_man","9hdallison_gen5_styr")) {
             assertTrue(query("pgn=61445").accepts(name,true))

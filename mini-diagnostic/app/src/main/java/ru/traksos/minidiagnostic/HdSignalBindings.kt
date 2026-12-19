@@ -8,7 +8,7 @@ internal class HdSignalBindings private constructor(
     private val observed: MiniJ1939Observation?, val error: String?
 ) {
     private enum class Family(val key: String, val label: String, val groups: Set<Int>) {
-        ENGINE("motor", "Двигатель", setOf(61443,61444,65243,65253,65257,65262,65263,65266,65270,64976,65130)),
+        ENGINE("motor", "Двигатель", setOf(61443,61444,65243,65253,65257,65262,65263,65266,65270,65276,64976,65130)),
         GEAR("gear", "Коробка передач", setOf(61442,61445,65272)),
         BRAKE("brake", "Тормоза", setOf(61441,65265)),
         AIR("air", "Пневмосистема", setOf(65198)),
@@ -21,9 +21,9 @@ internal class HdSignalBindings private constructor(
             Family.ENGINE to "mb_(?:bus_)?mcm|volvo(?:bus)?_?(?:mid128|d5k|d8k|d9b|d11k|d13c|d13k)|ren_mid128|renault_dti(?:8|11|13)|manedc(?:17|7|7c32v35v8)|scaems",
             Family.GEAR to "mb_tcm|volvo(?:bus)?_?(?:mid130|tecu|ishift|geartronic)|renault_?(?:mid130|tecu|optidriver2)|scagms(?:opc4|opc5|tms1|zf3)|zf_astronic2|allison_gen5",
             Family.BRAKE to "mb_(?:bus_)?(?:abs|ebs)|volvo(?:bus)?_(?:mid136|abs|ebs|ebsgen3)|ren_(?:ebsbasic|ebsfull)|renault_ebs|man_ebs5|scaebs7",
-            Family.AIR to "mb_eapu|volvo_apm|renault_apm|scaaps[12]",
+            Family.AIR to "mb_eapu|volvo_apm|renault_apm|sca_?aps[12]|volvo_mid185_airdrier",
             Family.EXHAUST to "mb_(?:bus_)?acm|volvo(?:bus)?_?(?:mid233|acm)|ren_adblue|renault_acm|manadbluev28bosch|scaeec3",
-            Family.VEHICLE to "volvo_vmcu|renault_vmcu|mb_cpc|manffr|manptm5?|scacoo[678]"
+            Family.VEHICLE to "volvo_vmcu|renault_vmcu|mb_(?:bus_)?cpc|volvobus_mid144_vecu|manffr|manptm5?|sca_?coo[678]"
         ).map { (family, pattern) -> family to Regex("^[89]hd(?:$pattern)(?:_|$)") }
 
         private val metadata by lazy {
@@ -73,13 +73,23 @@ internal class HdSignalBindings private constructor(
         it.second.containsMatchIn(protocol.lowercase(Locale.ROOT))
     }?.first
 
+    // A group can carry fields for unrelated systems.
+    private fun applies(family: Family, field: MiniJ1939Signal): Boolean {
+        if (field.pgn !in family.groups) return false
+        return when {
+            field.pgn == 65276 -> (field.spn == 95) == (family == Family.ENGINE)
+            family == Family.BRAKE && field.pgn == 65265 -> field.spn in setOf(597,70,84)
+            else -> true
+        }
+    }
+
     fun accepts(protocol: String, hd: Boolean): Boolean {
         if (error != null) return false
         if (!detailed && requested == null) return true
         if (!hd) return false
         val family = classify(protocol)
         if (requested != null && (family?.key ?: "unknown") != requested) return false
-        return !detailed || (family != null && selected.any { it.pgn in family.groups })
+        return !detailed || (family != null && selected.any { applies(family,it) })
     }
 
     private val descriptions = mutableMapOf<Family, String>()
@@ -90,13 +100,13 @@ internal class HdSignalBindings private constructor(
                 append("\n${family.label} · block=${family.key}")
                 if (!detailed) {
                     append("\nСправочно J1939 · PGN " + family.groups.sorted().joinToString())
-                    selected.firstOrNull { it.pgn in family.groups }?.let {
+                    selected.firstOrNull { applies(family,it) }?.let {
                         append("\nПоиск формулы · spn=${it.spn} или pgn=${it.pgn}")
                     }
                 } else {
                     append("\nСправочные формулы J1939. Совместимость с ЭБУ не подтверждена.")
                     observed?.let { append("\nКадр · SA 0x" + it.source.toString(16).uppercase().padStart(2,'0')) }
-                    for (field in selected.filter { it.pgn in family.groups }) {
+                    for (field in selected.filter { applies(family,it) }) {
                         val meta = metadata[field.channel]
                         val unit = meta?.third.orEmpty()
                         append("\nPGN ${field.pgn} · SPN ${field.spn} · ${meta?.first ?: field.channel} · ${meta?.second.orEmpty()}")

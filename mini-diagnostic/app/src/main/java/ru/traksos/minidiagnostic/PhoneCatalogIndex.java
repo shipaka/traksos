@@ -57,6 +57,7 @@ public final class PhoneCatalogIndex {
 
     static List<String> search(List<String[]> rows, String query, boolean trucks) {
         String[] words = query.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        if (words.length > 0 && words[0].startsWith("calc=")) return OemReferenceMath.lookup(words);
         HdSignalBindings binding = HdSignalBindings.prepare(words);
         if (binding.getError() != null) return Collections.singletonList(binding.getError());
         Map<List<String>, List<String[]>> groups = new LinkedHashMap<>();
@@ -96,6 +97,9 @@ public final class PhoneCatalogIndex {
             if (!r[5].isEmpty()) title.append("\nСовпадает с ID Actros ").append(r[5]).append(". Назначение может отличаться.");
             if (!r[6].isEmpty()) title.append("\nТот же профиль в разделах ").append(r[6]);
             if ("HD".equals(r[8])) title.append(binding.describe(r[2]));
+            if (r[2].startsWith("8hdmb_ngt_") || r[2].startsWith("9hdmb_ngt_"))
+                title.append("\nСправка по клапану насоса · calc=ngt");
+            if (result.isEmpty()) title.append("\nСправочные расчёты Autocom · calc=help");
             result.add(title.toString());
         }
         return result;
