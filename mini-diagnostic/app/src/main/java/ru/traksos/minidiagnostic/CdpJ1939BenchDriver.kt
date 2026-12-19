@@ -91,7 +91,10 @@ internal object CdpJ1939BenchDriver {
                                 if(complete != null && t - complete >= QUIET_MS) {
                                     // Measure through the CR, excluding the quiet guard. Never
                                     // publish timing for a reply rejected by the guard.
-                                    result = collector.logical()
+                                    val logical = checkNotNull(collector.logical())
+                                    result = if (command.startsWith("*608V"))
+                                        CdpJ1939WireNumbers.canonical(logical) ?: ""
+                                    else logical
                                     when (command) {
                                         route.initCommand -> initReplyMs = complete - start
                                         CdpJ1939Envelope.request(CdpEmissionRead.DM1) -> dm1ReplyMs = complete - start

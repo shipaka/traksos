@@ -80,6 +80,26 @@ internal object BluetoothReadingReview {
                 }
             }
         }
+        if(!mp && !log.contains(" EVENT J1939_SNAPSHOT_V1 EXTRA ")){
+            val recovered=mutableListOf<String>()
+            var count=0
+            ArchiveSignals.replay(log){pgn,sa,payload->
+                if(sa==0 && payload.size==8){
+                    val profile=listOf(ExtraSnapshot.ENGINE,ExtraSnapshot.SCANIA).firstOrNull{pgn in it.keys}
+                    if(profile!=null){
+                        count++
+                        if(count<=20){
+                            val raw="00 "+payload.joinToString(" "){(it.toInt() and 255).toString(16).padStart(2,'0')}
+                            recovered.addAll(profile.decode(pgn,raw,setOf(0)).orEmpty())
+                        }
+                    }
+                }
+            }
+            if(recovered.isNotEmpty()){
+                out.add("Пересчёт из RX · SA 00 · первые ${minOf(20,count)} из $count ответов. Профиль по запросу, марка не подтверждена.")
+                out.addAll(recovered)
+            }
+        }
         if(out.isEmpty())out.add("Нет расшифрованных параметров в журнале")
         val prefix=if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else "J1939"
         return listOf(prefix+"\n"+end+if(last.isEmpty())"" else "\nПоследняя попытка · $last")+out
@@ -90,6 +110,15 @@ internal object BluetoothReadingReview {
             return "Питание CDP+ · "+java.lang.String.format(java.util.Locale.ROOT,"%.2f",supply.centivolts/100.0)+" В"
         }
         if(m==null || !tx.startsWith("*608_") || !tx.contains("_"+m.addr+"_F2_"))return null
+        if(tx=="*608_87_"+m.addr+"_F2_21_03_FF_FF_FF_FF_FF"){
+            if(rx=="*!\r")return "2103 · адаптер отказал при идентификации блока "+m.addr
+            val v=rx.removeSuffix("\r").removePrefix("*").split(" ").mapNotNull{it.toIntOrNull()}
+            if(!rx.matches(Regex("""\*[0-9]{1,3}( [0-9]{1,3}){6}\r""")) || v.take(2)!=listOf(97,3) || v.any{it !in 0..255})
+                return "2103 · ответ не распознан"
+            val key=m.name+" "+m.addr+" · 2103"
+            val hex=v.drop(2).joinToString(" "){it.toString(16).uppercase().padStart(2,'0')}
+            return "$key · $hex\n"+BrandParameterCalc.decode(key,hex)
+        }
         val group=m.groups.firstOrNull{tx.contains("_22_1D_0"+it)}?:return null
         val key=m.name+" "+m.addr+" · 1D0"+group
         val a=rx.removeSuffix("\r").removePrefix("*").split(" ").mapNotNull{it.toIntOrNull()}

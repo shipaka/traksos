@@ -119,7 +119,7 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
             var collector=CdpJ1939RawReply()
             fun flush(){
                 val key=pgn?:return
-                val raw=collector.logical()?:return
+                val raw=CdpJ1939WireNumbers.canonical(collector.logical()?:return)?:return
                 if(!sent)return
                 if(key==0xFECA){
                     val dm1=CdpJ1939Envelope.parseLogical(raw) as? CdpJ1939Reply.Data ?:return
