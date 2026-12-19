@@ -15,10 +15,9 @@ import kotlinx.coroutines.withContext
 internal fun MiniOfflineDtcLabels(query:MiniDtcQuery,code:MiniImportedFaultCode,ecu:String,online:Boolean,connectionEpoch:Long,now:Long){
     val c=LocalContext.current
     val current=MiniOfflineDtcScope.from(query)
-    var cleared by remember{mutableLongStateOf(0L)}
     Text("Подписи кодов без интернета",style=MaterialTheme.typography.titleMedium)
     if(current==null)Text("Для пакета укажите точные марку, модель, год и вариант ЭБУ.")
-    else key(current,cleared){
+    else key(current){
         var requested by remember{mutableStateOf(false)}
         var attempt by remember{mutableLongStateOf(0L)}
         var pack by remember{mutableStateOf<MiniOfflineDtcPack?>(null)}
@@ -60,9 +59,14 @@ internal fun MiniOfflineDtcLabels(query:MiniDtcQuery,code:MiniImportedFaultCode,
                 modifier=Modifier.testTag("traksos_mini_offline_dtc_label"))
         }
     }
-    OutlinedButton(onClick={MiniOfflineDtcStore.clear(c);++cleared},
+}
+
+@Composable
+internal fun MiniClearOfflineDtcLabelsButton(onCleared:()->Unit,cleared:Boolean){
+    val c=LocalContext.current
+    OutlinedButton(onClick={MiniOfflineDtcStore.clear(c);onCleared()},
         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("traksos_mini_offline_dtc_clear")){
         Text("Очистить кэш подписей")
     }
-    if(cleared!=0L)Text("Очистка не затрагивает журналы диагностики и настройки.",style=MaterialTheme.typography.bodySmall)
+    if(cleared)Text("Очистка не затрагивает журналы диагностики и настройки.",style=MaterialTheme.typography.bodySmall)
 }
