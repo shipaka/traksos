@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(61,MiniJ1939Parameters.signals.size)
+        assertEquals(65,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -92,5 +92,19 @@ class MiniJ1939ParametersTest {
             else assertNull(valid.preciseTorque)
             for (bad in 251..255) assertNull(read(bad).preciseTorque)
         }
+    }
+
+    @Test fun erc1SwitchesAndTorqueAreIndependent() {
+        for (hi in 0..15) {
+            val values = MiniJ1939Parameters.decode(0x0CF0000F,true,
+                bytes((hi shl 4) or 15,75,255,255,255,255,125,255),15)!!.values
+            assertEquals(-50.0,values["retarder_torque"]!!,0.0)
+            assertEquals(50.0,values["retarder_selection"]!!,0.0)
+            fun state(n:Int) = n.takeIf { it < 2 }?.toDouble()
+            assertEquals(state(hi and 3),values["retarder_brake_assist"])
+            assertEquals(state(hi shr 2),values["retarder_shift_assist"])
+        }
+        for (bad in 251..255) assertTrue(MiniJ1939Parameters.decode(0x0CF0000F,true,
+            bytes(255,bad,0,0,0,0,bad,0),15)!!.values.values.all { it == null })
     }
 }

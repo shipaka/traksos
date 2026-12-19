@@ -57,4 +57,16 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=184","sa=00","18fef200#ffff0004ffffffff")
             .describe("9hdscaoc9_euro6_1").contains("50.000 л/100 км"))
     }
+
+    @Test fun retarderScope() {
+        val q = query("block=retarder","spn=520","sa=0f","0cf0000f#ff4bffffffff7dff")
+        for (name in listOf("9hdmanintarder","9hdmanpritarder_1","9hdscagmsret_1",
+            "9hdscagmsret_opc5_1","9hdvolvobus_mid222_retarder_1","9hdvolvobus_retarder_at2412c_1",
+            "9hdvolvomid222_pid")) {
+            assertTrue(q.accepts(name,true))
+            assertTrue(q.describe(name).contains("-50.0 %"))
+            assertFalse(q.accepts(name+"_dtc",true))
+        }
+        assertFalse(q.accepts("8hdmb_ebs_1",true))
+    }
 }
