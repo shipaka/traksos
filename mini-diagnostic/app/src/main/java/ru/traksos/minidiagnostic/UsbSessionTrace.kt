@@ -26,6 +26,7 @@ internal class UsbSessionTrace {
     }
     private val routes=linkedMapOf<CdpJ1939Route,RouteStats>()
     private class State {
+        val precheck=Mp3PrecheckTrace()
         var pending:Tx?=null
         var waiting=0
         var pending255:Tx?=null
@@ -63,6 +64,7 @@ internal class UsbSessionTrace {
     }
     fun line(usb:String,tx:Boolean,text:String,frame:Int,us:Long) {
         val state=devices.getOrPut(usb) { State() }
+        state.precheck.line(tx,text,frame,us)?.let { add("USB $usb · $it") }
         val prior=state.pending255
         state.pending255=null
         if (!tx && prior!=null && text=="*!" && frame>state.frame255 && us>=prior.us) {
@@ -131,6 +133,8 @@ internal class UsbSessionTrace {
     fun rows():List<String> {
         if (attempts==0 && events.isEmpty() && overlap==0) return emptyList()
         val out=mutableListOf("Открытий · $attempts · подтверждено *2 · $accepted\nОтказ *! при открытии · $initRefusals · на запросе 608/609 · $laterRefusals\nОтдельно *255 → *! · $delayed\nБез подтверждения или явного отказа · "+(attempts-accepted-initRefusals)+" · перекрытий · $overlap")
+        val refused=routes.values.sumOf { it.refused }
+        if(refused>0) out[0]+="\nОтказы 65B · $refused. Они не показывают результат адресного опроса блоков."
         out.addAll(events)
         for ((usb,state) in devices) state.pending?.takeIf { it.opening }?.let {
             out.add("USB $usb · TX "+it.frame+" · "+it.label+" · запись закончилась без ответа")
