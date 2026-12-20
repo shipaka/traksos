@@ -398,6 +398,7 @@ jobs:
           node e2e/vehicle-policy-renewal-recovery-20261213.mjs
           node e2e/garage-driver-assignment-recovery-20261213.mjs
           node e2e/garage-details-edit-guard-20261213.mjs
+          node e2e/shop-catalog-photo-layout.mjs
           node e2e/techbase-audience-context-20261213.mjs
           node e2e/abit-m240-card-readback-20261214.mjs
           node e2e/techbase-dtc-page-keyboard-20261213.mjs
