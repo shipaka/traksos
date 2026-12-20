@@ -312,4 +312,52 @@ class AutocomLocalJournalTest {
         assertArrayEquals(raw,output.copyOfRange(offset,offset+raw.size))
         assertArrayEquals(raw,file.readBytes())
     }
+    @Test fun onlyConfirmedMissingDirectoryIsAnEmptyJournal(){
+        val dir=File(folder.newFolder(),"autocom")
+        val j=AutocomLocalJournal(dir)
+        assertEquals(0,j.count())
+        assertEquals(0,j.statistics().files)
+        assertTrue(j.readingFiles().isEmpty())
+        assertTrue(j.clear())
+        assertTrue(export(j).startsWith("TRAKSOS AUTOCOM JOURNAL v1"))
+        assertFalse(dir.exists())
+        assertTrue(j.end(j.begin("link",1){0L},"FAILED"))
+        assertEquals(1,j.count())
+    }
+
+    @Test fun replacedDirectoryIsNotReportedAsEmptyOrCleared(){
+        val dir=File(folder.newFolder(),"autocom")
+        dir.writeText("preserve")
+        val j=AutocomLocalJournal(dir)
+        assertTrue(runCatching{j.count()}.isFailure)
+        assertTrue(runCatching{j.statistics()}.isFailure)
+        assertTrue(runCatching{j.readingFiles()}.isFailure)
+        assertTrue(runCatching{j.clear()}.isFailure)
+        assertTrue(runCatching{j.begin("link",1){0L}}.isFailure)
+        val out=ByteArrayOutputStream()
+        assertTrue(runCatching{j.exportTo(out)}.isFailure)
+        assertEquals(0,out.size())
+        assertEquals("preserve",dir.readText())
+    }
+
+    @Test fun malformedSessionEntryCannotHideOrDeleteValidRecords(){
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        val s=j.begin("link",1){0L}
+        assertTrue(j.end(s,"FAILED"))
+        val good=File(dir,s.fileName)
+        val original=good.readBytes()
+        val broken=File(dir,java.util.UUID.randomUUID().toString()+".log")
+        assertTrue(broken.mkdir())
+        assertTrue(runCatching{j.count()}.isFailure)
+        assertTrue(runCatching{j.clear()}.isFailure)
+        val out=ByteArrayOutputStream()
+        assertTrue(runCatching{j.exportTo(out)}.isFailure)
+        assertEquals(0,out.size())
+        assertArrayEquals(original,good.readBytes())
+        assertTrue(broken.isDirectory)
+        assertTrue(broken.delete())
+        assertEquals(1,j.count())
+        assertTrue(export(j).contains("END FAILED"))
+    }
 }

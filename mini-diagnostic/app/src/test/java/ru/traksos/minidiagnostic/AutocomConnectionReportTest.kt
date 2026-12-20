@@ -24,8 +24,14 @@ class AutocomConnectionReportTest {
         assertTrue(r.contains("Состояние владельца SPP: IDLE"))
         assertTrue(r.contains("NOT_OBSERVED"))
         assertTrue(r.contains("переподключения: 3"))
-        assertTrue(r.contains("Локальных сеансов: 0"))
+        assertTrue(r.contains("Локальных сеансов: неизвестно"))
         assertTrue(r.contains("Связь с ЭБУ: не подтверждена"))
         assertFalse(r.contains("00001101"))
+    }
+    @Test fun confirmedEmptyAndUnknownCountsAreDistinct(){
+        val r=AutocomConnectionReport.render(MiniBluetoothHealth.READY,MiniSppPhase.IDLE,false,false,
+            AutocomDeviceType.UNKNOWN,AutocomSppCache.UNKNOWN,null,0,0)
+        assertTrue(r.contains("Локальных сеансов: 0"))
+        assertFalse(r.contains("Локальных сеансов: неизвестно"))
     }
 }

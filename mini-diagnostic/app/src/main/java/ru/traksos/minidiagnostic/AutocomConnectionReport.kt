@@ -31,7 +31,7 @@ internal object AutocomConnectionReport {
             "SPP в кеше UUID: "+cache.name,
             "Последняя проверка интерфейса: "+(outcome?.name?:"NOT_OBSERVED"),
             "Попыток автоматического переподключения: "+retryAttempt.coerceIn(0,3),
-            "Локальных сеансов: "+journalCount.coerceAtLeast(0),
+            "Локальных сеансов: "+(journalCount.takeIf{it>=0}?.toString()?:"неизвестно"),
             "Кеш UUID не подтверждает доступность сервиса.",
             "Связь с ЭБУ: не подтверждена этим отчётом."
         ).joinToString("\n")

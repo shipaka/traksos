@@ -571,12 +571,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var connectionDetails by remember { mutableStateOf(false) }
     var connectionSnapshot by remember { mutableStateOf<String?>(null) }
     var foreground by remember { mutableStateOf(true) }
-    var journalCount by remember { mutableStateOf(0) }
+    var journalCount by remember { mutableStateOf(-1) }
     var journalRevision by remember { mutableLongStateOf(0L) }
     val journalScope = rememberCoroutineScope()
     LaunchedEffect(journal, journalRevision) {
         val count = withContext(Dispatchers.IO) { runCatching { journal.count() }.getOrNull() }
-        if (count != null) journalCount = count
+        journalCount = count ?: -1
     }
     var journalMessage by remember { mutableStateOf("") }
     var journalExporting by remember { mutableStateOf(false) }
@@ -1362,7 +1362,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Технический журнал",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                Text("Autocom · $journalCount сеансов",style=MaterialTheme.typography.bodyMedium)
+                Text(if(journalCount>=0)"Autocom · $journalCount сеансов" else "Autocom · количество сеансов неизвестно",
+                    style=MaterialTheme.typography.bodyMedium)
+                if(journalCount<0)TextButton(onClick={journalRevision++},enabled=!busy&&!journalExporting){
+                    Text("Повторить чтение журнала")
+                }
                 Text("Запросы, ответы, ошибки и отмены сохраняются локально. Журнал не удаляется при смене адаптера. Автоматической отправки нет.",style=MaterialTheme.typography.bodySmall)
                 Text("Сырые данные могут содержать идентификаторы. Проверьте файл перед передачей.",style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick={saveJournal(false)},enabled=!busy&&!journalExporting&&!parameterRecording&&journalCount>0,modifier=Modifier.fillMaxWidth()){
