@@ -73,12 +73,27 @@ export class ShopService {
 
   private cols = 'id, category, name, spec, description, price, stock, lead_days, is_kit, active, sort, photo_mime, updated_at, brand, article, search_terms';
 
+  /** Public browse uses only the approved local retail catalogue and no order/supplier service. */
+  async publicCatalogue(query: string) {
+    if (process.env.TRAKSOS_PUBLIC_SHOP_BROWSE !== '1') return { available: false, items: [] };
+    const q = query.trim().slice(0, 100);
+    const rows = await this.db.query<{name:string; brand:string|null; article:string|null; category:string; price:number}>(
+      `select name, brand, article, category, price from shop_products
+       where active and ($1 = '' or strpos(lower(concat_ws(' ', name, brand, article)), lower($1)) > 0)
+       order by sort, name, id limit 48`, [q]);
+    return { available: true, items: rows.map(p => ({
+      name: p.name, brand: p.brand, article: p.article,
+      category: SHOP_CATEGORIES[p.category] ?? 'Запчасти',
+      retailPrice: p.price,
+    })) };
+  }
+
   /** Витрина: выключен — только табличка «скоро» */
   async catalog(light = false) {
     const s = await this.settings.get('shop');
-    const base = { checkoutIdempotencyVersion: 1, enabled: s.enabled, closedTitle: s.closedTitle, closedText: s.closedText, note: s.note, categories: SHOP_CATEGORIES, categoryGroups: SHOP_CATEGORY_GROUPS,
+    const base = { checkoutIdempotencyVersion: 1, enabled: s.enabled && process.env.TRAKSOS_PUBLIC_SHOP_BROWSE !== '1', closedTitle: s.closedTitle, closedText: s.closedText, note: s.note, categories: SHOP_CATEGORIES, categoryGroups: SHOP_CATEGORY_GROUPS,
       delivery: { pickup: s.pickup, pickupAddress: s.pickupAddress, delivery: s.delivery, deliveryPrice: s.deliveryPrice, deliveryNote: s.deliveryNote, withMaster: s.withMaster } };
-    if (!s.enabled) return { ...base, products: [] };
+    if (!base.enabled) return { ...base, products: [] };
     if (light) {
       const kits = await this.db.query(`select ${this.cols} from shop_products where active and is_kit order by sort, name limit 8`);
       return { ...base, products: kits.map(view) };
@@ -477,7 +492,7 @@ export class ShopService {
           return {row:visible,reused:true};
         }
       }
-      if (!s.enabled) throw conflict('shop_closed', s.closedTitle);
+      if (process.env.TRAKSOS_PUBLIC_SHOP_BROWSE === '1' || !s.enabled) throw conflict('shop_closed', s.closedTitle);
       if ((p.delivery === 'pickup' && !s.pickup) || (p.delivery === 'delivery' && !s.delivery) || (p.delivery === 'master' && !s.withMaster)) throw bad('bad_delivery', 'Такой способ получения сейчас недоступен');
       if (p.delivery === 'delivery' && !p.address?.trim()) throw bad('need_address', 'Куда привезти?');
       if(p.vehicleId&&p.garageTrailerId)throw bad('shop_asset','Выберите одну карточку техники');
