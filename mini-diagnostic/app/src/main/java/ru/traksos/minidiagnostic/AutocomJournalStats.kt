@@ -26,7 +26,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
         rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:"INCOMPLETE",r.active,r.closeUnconfirmed).joinToString(",")).append('\n')}
     }
     companion object{
-        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot)")
+        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench|j1939pilot|mp3snapshot|addressedblocked)")
         private val timed=Regex("([0-9]{1,19}) (EVENT|TX_ATTEMPT|RX|END) (.+)")
         private val opened=Regex("([0-9]{1,19}) EVENT SPP_CONNECTED")
         private val end=Regex("([0-9]{1,19}) END ([A-Z0-9_]{1,64})(?: (.*))?")
@@ -35,6 +35,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
             if(!iterator.hasNext())return null
             val h=start.matchEntire(iterator.next())?:return null
             val at=h.groupValues[1].toLongOrNull()?:return null
+            val blocked=h.groupValues[2]=="addressedblocked"
             var open:Long?=null
             var finish:Long?=null
             var outcome:String?=null
@@ -45,6 +46,8 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
                 if(line.length>16384)return null
                 val event=timed.matchEntire(line)?:return null
                 val time=event.groupValues[1].toLongOrNull()?:return null
+                if(blocked && (event.groupValues[2]!="END" ||
+                    !event.groupValues[3].startsWith("NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE ")))return null
                 if(time<previous)return null
                 previous=time
                 if(event.groupValues[2]=="END"&&!end.matches(line))return null

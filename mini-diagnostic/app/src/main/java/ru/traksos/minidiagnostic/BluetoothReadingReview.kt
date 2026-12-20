@@ -13,6 +13,12 @@ internal object BluetoothReadingReview {
     fun rows(log:String):List<String>{
         val out=mutableListOf<String>()
         val header=log.lineSequence().firstOrNull().orEmpty()
+        if(header.endsWith(" MODE=addressedblocked")){
+            val lines=log.lineSequence().filter{it.isNotEmpty()}.take(3).toList()
+            val selected=MiniSelectedJournalContext.blocked(lines)
+            return if(selected==null)listOf("Ограничение диагностики","Неполная или неверная запись.")
+                else listOf("Ограничение диагностики",selected,"Запрос не отправлялся. Результат ЭБУ неизвестен.")
+        }
         val mp=header.endsWith(" MODE=mp3snapshot")
         val pilot=header.endsWith(" MODE=j1939pilot")
         if(mp && log.lineSequence().any{it.contains(" EVENT MP3_FAULTS_") || it.endsWith(" EVENT MP3_PRECHECK") || it.endsWith(" EVENT MP3_CHECK_ONLY")}){
