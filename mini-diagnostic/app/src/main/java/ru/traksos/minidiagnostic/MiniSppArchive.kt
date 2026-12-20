@@ -194,6 +194,12 @@ internal object MiniSppArchive {
             val value=parts[2]
             // Snapshot and graph events may carry an earlier sample time.
             if (kind=="EVENT" && value!="TX_OK" && value!="SPP_CONNECTED") {
+                // A failed send or a lost link ends attribution. Never let a
+                // later TX_OK or RX complete a pair across that boundary.
+                if (value=="SPP_DISCONNECTED" || value=="TX_FAILED") {
+                    bad=true
+                    return
+                }
                 if(value=="MP3_CHECK_ONLY"){
                     if(!precheck || checkOnly || pending!=null || chunks.isNotEmpty() || ms<last)bad=true
                     checkOnly=true
