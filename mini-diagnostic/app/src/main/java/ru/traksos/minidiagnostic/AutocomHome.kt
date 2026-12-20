@@ -372,7 +372,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             val shortSnapshot = groupOnly || extra?.shortProfile==true
             val extended = if(!shortSnapshot && includeParameters && seriesRead==null)
                 ExtendedReading.cached(appContext.noBackupFilesDir) else null
-            val lines = mutableListOf(if(includeStored) "J1939 · экспериментальное чтение DM1/DM2" else "J1939 · экспериментальное чтение DM1",
+            val lines = mutableListOf(if(includeStored) "J1939 · чтение DM1/DM2" else "J1939 · чтение DM1",
                 "Проверено маршрутов: " + scan.entries.size + " / " + pilotRoutes.size,scan.overview())
             val assessment=CdpRouteAssessment.from(scan)
             lines.add(assessment.summary())
@@ -391,7 +391,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
                         lines.add("Только выбранная группа · запросов $sent из ${extra.keys.size}")
                     }
-                    lines.add(extra.title+" · экспериментальный опрос. PGN взят из запроса.")
+                    lines.add(extra.title+" · опрос. PGN взят из запроса.")
                     val extraRows=ref?.additional.orEmpty()
                     if(extraRows.isEmpty()) lines.add("Дополнительные данные не получены. Проверьте ответ DM1 и журнал.")
                     else if(extra?.sweep==true) lines.addAll(ref?.fullSummary.orEmpty())
@@ -441,7 +441,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             lines.add(J1939SnapshotPreview(entry.route, seriesRead, reply, 0).body())
                         }
                     } else {
-                    lines.add("Параметры · разовый экспериментальный снимок, не поток и не идентификация ЭБУ")
+                    lines.add("Параметры · разовый замер, не поток и не идентификация ЭБУ")
                     val catalog=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.associateBy{it.id}
                     if(extended==null) lines.add("Дополнительные поля доступны после импорта Mini-1384-v2.csv в Истории")
                     for(read in CdpJ1939ParameterRead.entries) {
@@ -687,6 +687,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var faultRevision by remember { mutableIntStateOf(0) }
     var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
+    var page by rememberSaveable { mutableStateOf(DiagnosticPage.TYPE) }
+    var byBlock by rememberSaveable { mutableStateOf(false) }
+    fun enterDiagnostics(){
+        page=DiagnosticPage.TYPE
+        byBlock=false
+        step=MiniMobileStep.VEHICLE
+        tab=MiniMobileTab.DIAGNOSTICS
+    }
     var system by rememberSaveable { mutableStateOf(TruckSystem.UNKNOWN) }
     var feature by rememberSaveable { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
     var parameterRecording by remember { mutableStateOf(false) }
@@ -944,6 +952,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
     }
     fun previousStep(){
+        if(step==MiniMobileStep.VEHICLE){
+            val parent=page.parent(byBlock,kind==VehicleKind.TRAILER)
+            if(parent==null) tab=MiniMobileTab.HOME else page=parent
+            return
+        }
+        if(step==MiniMobileStep.FUNCTIONS && byBlock && kind==VehicleKind.TRUCK){
+            step=MiniMobileStep.VEHICLE;page=DiagnosticPage.REVIEW
+            return
+        }
         if(step==MiniMobileStep.DETAIL && diagnosticArea==MiniDiagnosticArea.PARAMETERS)step=MiniMobileStep.SYSTEM
         else MiniMobileFlow.previous(step)?.let{step=it}
     }
@@ -1154,7 +1171,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         AlertDialog(onDismissRequest={faultVehicle=null;faultBatch=false},
         title={Text("$vehicle · ошибки")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
-            Text("Один блок через CDP+ 3201. Экспериментальный режим по записям USB. Связь по Bluetooth с автомобилем ещё не проверена. Без стирания и перебора контактов.")
+            Text("Один блок через CDP+ 3201. Связь по Bluetooth с автомобилем ещё не проверена. Без стирания и перебора контактов.")
             if(readable.size>1){
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Checkbox(checked=faultBatch,onCheckedChange={faultBatch=it;faultConfirmed=false;if(it)faultChoice=null})
@@ -1237,10 +1254,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(includeParameterPilot){
                     Text("Для выбранной группы нужен один подтверждённый маршрут. Совместимость с конкретной машиной требует проверки.")
                     OutlinedButton(onClick={chooseGroup=true},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
-                        Text(extraMode?.title ?: "Выбрать группу параметров")
+                        Text(extraMode?.driverTitle() ?: "Выбрать группу параметров")
                     }
-                    if(chooseGroup)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it.sweep},extraMode,
-                        {it.title},onSelect={profile->
+                    if(chooseGroup)DiagnosticParameters(extraMode,
+                        onSelect={profile->
                             extraMode=profile;groupOnly=profile.catalogFields;seriesChoice=null;chooseGroup=false
                         },onClose={chooseGroup=false})
                     if(extraMode!=null) TextButton(onClick={extraMode=null;groupOnly=false}){
@@ -1291,7 +1308,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     else->confirmedRoutes.joinToString(" → "){it.label}
                 })
                 Text(listOfNotNull("DM1",if(includeStoredPilot)"DM2" else null,
-                    if(includeParameterPilot) extraMode?.title ?: seriesChoice?.title ?: "Базовые параметры" else null).joinToString(" · "))
+                    if(includeParameterPilot) extraMode?.driverTitle() ?: seriesChoice?.title ?: "Базовые параметры" else null).joinToString(" · "))
                 Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=confirmedRoutes.isNotEmpty() && ((seriesChoice==null && extraMode==null) || confirmedRoutes.size==1),onClick = {
             val routes=confirmedRoutes.toSet()
             j1939PilotConfirm=false
@@ -1312,7 +1329,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     if (j1939BenchConfirm) AlertDialog(
         onDismissRequest = { j1939BenchConfirm = false },
-        title = { MiniConnectionDialogTitle("Эксперимент J1939 — только стенд") },
+        title = { MiniConnectionDialogTitle("Проверка J1939 — только стенд") },
         text = { Text("Не подключать к автомобилю или реальному ЭБУ. Используйте изолированный CDP+ со штатным стендовым питанием; допустим только отдельный проверенный симулятор ЭБУ на изолированной сети. Закройте другие программы. Сначала проверяются модель и прошивка 3200/3201, затем экспериментальный CAN-сеанс и четыре запроса данных J1939. Нет очистки ошибок или записи настроек, но команды могут переключать состояние адаптера. Физический маршрут и ответы ещё не подтверждены. Все попытки отправки и принятые байты пишутся в локальный журнал. Если стенда нет — отмените.") },
         confirmButton = { TextButton(onClick = { j1939BenchConfirm = false; runProbe("j1939bench") }) { Text("Подтверждаю изолированный стенд") } },
         dismissButton = { TextButton(onClick = { j1939BenchConfirm = false }) { Text("Отмена") } }
@@ -1381,7 +1398,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val keyboardVisible=WindowInsets.ime.getBottom(LocalDensity.current)>0
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
       MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)
-      key(tab,step) {
+      key(tab,step,page) {
       Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=10.dp),
         verticalArrangement = Arrangement.spacedBy(if(tab==MiniMobileTab.HOME) 6.dp else 10.dp)) {
         if(tab==MiniMobileTab.HOME){
@@ -1395,11 +1412,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text(if(founderActive||accountLinked)"Кабинет" else "Войти",style=MaterialTheme.typography.labelLarge)
                 }
             }
-            val resume=MiniWorkspacePreferences.resumeStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family),sppOpened)
+            val resume=MiniWorkspacePreferences.resumeStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family),sppOpened).takeUnless{step==MiniMobileStep.VEHICLE && page==DiagnosticPage.TYPE}
             MiniHomeDashboard(resuming=resume!=null,enabled=!busy&&!parameterRecording,
                 onConnect={
-                    tab=MiniMobileTab.DIAGNOSTICS
-                    step=MiniMobileStep.ADAPTER
+                enterDiagnostics()
+
                     diagnosticArea=MiniDiagnosticArea.GENERAL
                     if(adapterKind==MiniAdapterKind.AUTOCOM && !sppOpened){
                         refresh()
@@ -1417,7 +1434,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS) {
-            if(step==MiniMobileStep.ADAPTER) MiniStepHeader(step) else
+            if(step==MiniMobileStep.VEHICLE){
+                if(page!=DiagnosticPage.TYPE)TextButton(onClick={previousStep()},enabled=!busy&&!lastVehicleSaving&&!journalExporting){Text("‹ Назад")}
+            }else if(step==MiniMobileStep.ADAPTER) MiniStepHeader(step) else
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                     TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording && !journalExporting,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
                     Box(Modifier.weight(1f)){MiniStepHeader(step)}
@@ -1463,7 +1482,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
                                 Button(onClick={groupOnly=false;selectedRead=null;readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;extraMode=null;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
-                                OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
+                                OutlinedButton(onClick={kind=VehicleKind.TRUCK;page=DiagnosticPage.BRAND;byBlock=false;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
                                 OutlinedButton(onClick={faultSelection=null;faultChoice=null;faultConfirmed=false;faultBatch=false;faultVehicle=AddressedVehicle.ACTROS_MP3_2013},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · ошибки одного блока")}
                                 OutlinedButton(onClick={mpChoice=null;mpCheckOnly=false;mpPicker=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · параметры Bluetooth")}
                                 OutlinedButton(onClick={groupOnly=false;selectedRead=null;readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null;includeParameterPilot=true;extraMode=ExtraSnapshot.SCANIA;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Scania EMS S8 · параметры Bluetooth")}
@@ -1504,7 +1523,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
         }
-        if(!sppOpened) OutlinedButton(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Ручной выбор автомобиля / справочник")}
+        if(!sppOpened) OutlinedButton(onClick={enterDiagnostics()},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Перейти к диагностике")}
         Text("Подключение адаптера не означает связь с ЭБУ.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if(tab==MiniMobileTab.HISTORY){
@@ -1580,7 +1599,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         MiniSettingsAction("Технический раздел",
-            if(advanced)"Скрыть инструменты" else "Отчёт о соединении и экспериментальные инструменты",
+            if(advanced)"Скрыть инструменты" else "Отчёт о соединении и дополнительные инструменты",
             settingsEnabled){advanced=!advanced}
         if (advanced) {
             Text("Стендовые инструменты. Не используйте экспериментальные операции как подтверждение диагностики автомобиля.",
@@ -1625,7 +1644,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniSettingsAction("О разработчике","Реквизиты и информация о приложении",settingsEnabled){developerOpen=true}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && adapterKind==MiniAdapterKind.AUTOCOM &&
-            step in listOf(MiniMobileStep.ADAPTER, MiniMobileStep.VEHICLE, MiniMobileStep.SYSTEM)){
+            step in listOf(MiniMobileStep.ADAPTER, MiniMobileStep.SYSTEM)){
             val knownAdapter = selected?.let { device ->
                 CdpAdapterDiscovery.hint(runCatching { device.name }.getOrNull()) != CdpFamilyHint.UNKNOWN
             } == true
@@ -1673,7 +1692,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             j1939PilotConfirm=true
                         },enabled=!busy&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
                             modifier=Modifier.fillMaxWidth()){Text("Автопоиск J1939 без выбора модели")}
-                        Text("Экспериментальный опрос сети. Выбранный блок не ограничивает список ответов.",style=MaterialTheme.typography.bodySmall)
+                        Text("Опрос сети. Выбранный блок не ограничивает список ответов.",style=MaterialTheme.typography.bodySmall)
                     }
                     if(lastMode=="j1939pilot" && lastReport.isNotBlank()){
                         Text("Последний сеанс J1939",fontWeight=FontWeight.Bold)
@@ -1683,20 +1702,85 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
-        Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        if(kind==VehicleKind.TRUCK){
-            FilledTonalButton(onClick={quickTruck=true},enabled=!busy&&!lastVehicleSaving,
-                modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){Text("Найти грузовик по модели")}
-            if(quickTruck) MiniSelectionDialog("Поиск грузовика",MiniTruckPick.all,
-                MiniTruckPick.all.firstOrNull{it.make==makerName && it.model==family},{it.title},
-                onSelect={pick->
-                    if(pick.make!=makerName || pick.model!=family){
-                        makerName=pick.make;family=pick.model;vehicleAlias="";system=TruckSystem.UNKNOWN
-                        readYear=null;showVehicleReads=false
-                    }
-                    quickTruck=false
-                },onClose={quickTruck=false})
+        val canChoose=!busy&&!lastVehicleSaving&&!journalExporting
+        when(page){
+            DiagnosticPage.TYPE -> {
+                Text("Что диагностируем?",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                MiniVehicleTiles(kind,canChoose){option->
+                    kind=option;system=TruckSystem.UNKNOWN;byBlock=false
+                    diagnosticArea=MiniDiagnosticArea.GENERAL
+                    page=if(option==VehicleKind.TRUCK)DiagnosticPage.MODE else DiagnosticPage.REVIEW
+                }
+                OutlinedButton(onClick={step=MiniMobileStep.ADAPTER},enabled=canChoose,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Подключить адаптер")}
+                if(lastVehicleMessage.isNotEmpty())Text(lastVehicleMessage)
+            }
+            DiagnosticPage.MODE -> {
+                Text("Тягач / грузовик",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                DiagnosticChoice("Общая диагностика","Найти ответившие блоки и прочитать ошибки","VCI",canChoose){page=DiagnosticPage.GENERAL}
+                DiagnosticChoice("Ручной поиск","Выбрать блок или марку автомобиля","ENGINE",canChoose){page=DiagnosticPage.MANUAL}
+            }
+            DiagnosticPage.GENERAL -> {
+                Text("Общая диагностика",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                Text("Поиск по сети грузовика без выбора марки и модели.")
+                val ready=adapterKind==MiniAdapterKind.AUTOCOM && allowed() && bluetoothHealth==MiniBluetoothHealth.READY &&
+                    selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true
+                if(!ready)Button(onClick={step=MiniMobileStep.ADAPTER},enabled=canChoose,modifier=Modifier.fillMaxWidth()){Text("Подключить адаптер")}
+                fun openNetwork(profile:ExtraSnapshot?){
+                    selectedRead=null;readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList()
+                    includeStoredPilot=true;includeParameterPilot=profile!=null;seriesChoice=null
+                    extraMode=profile;groupOnly=false;j1939PilotConfirm=true
+                }
+                val start=ready&&canChoose&&ownedLink.phase!=MiniSppPhase.CONNECTING
+                DiagnosticChoice("Ошибки","Активные и сохранённые коды","ABS / EBS",start){openNetwork(null)}
+                DiagnosticChoice("Основные системы","Двигатель, коробка, тормоза и питание","ENGINE",start){openNetwork(ExtraSnapshot.FULL)}
+                DiagnosticChoice("Расширенная проверка","Дополнительно ходовая, кузов и оборудование","BODY",start){openNetwork(ExtraSnapshot.EXTENDED)}
+                if(lastMode=="j1939pilot"){
+                    if(busy){Text(status);OutlinedButton(onClick={cancelProbe()}){Text("Остановить")}}
+                    else if(lastReport.isNotBlank()){Text("Последний сеанс");DiagnosticReportText(lastReport)}
+                }
+                OutlinedButton(onClick={saveJournal(false)},enabled=canChoose&&!sppOpened){Text("Сохранить журнал")}
+                if(journalMessage.isNotBlank())Text(journalMessage)
+            }
+            DiagnosticPage.MANUAL -> {
+                Text("Ручной поиск",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                DiagnosticChoice("По блокам","Сначала выберите систему автомобиля","ENGINE",canChoose){byBlock=true;page=DiagnosticPage.BLOCK}
+                DiagnosticChoice("По маркам","Марка, модель и год выпуска","SERVICE_HERO",canChoose){byBlock=false;system=TruckSystem.UNKNOWN;page=DiagnosticPage.BRAND}
+                TextButton(onClick={quickTruck=true},enabled=canChoose){Text("Найти грузовик по модели")}
+                if(quickTruck) MiniSelectionDialog("Поиск грузовика",MiniTruckPick.all,null,{it.title},
+                    onSelect={pick->makerName=pick.make;family=pick.model;vehicleAlias="";system=TruckSystem.UNKNOWN
+                        readYear=null;byBlock=false;quickTruck=false;page=DiagnosticPage.YEAR},onClose={quickTruck=false})
+            }
+            DiagnosticPage.BLOCK -> {
+                Text("Выберите блок",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                MiniSystemTiles(kind,null,canChoose){system=it;page=DiagnosticPage.BRAND}
+            }
+            DiagnosticPage.BRAND -> {
+                if(byBlock)Text(system.title,color=MaterialTheme.colorScheme.primary)
+                Text("Марка грузовика",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                DiagnosticMakes{item->if(canChoose){
+                    if(makerName!=item.maker){makerName=item.maker;family=null;vehicleAlias="";readYear=null}
+                    page=DiagnosticPage.MODEL
+                }}
+            }
+            DiagnosticPage.MODEL -> {
+                Text(listOfNotNull(if(byBlock)system.title else null,makerName).joinToString(" · "),color=MaterialTheme.colorScheme.primary)
+                Text("Модель",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                maker?.let{candidate->DiagnosticModels(candidate){model->if(canChoose){
+                    if(family!=model){family=model;vehicleAlias="";readYear=null}
+                    page=DiagnosticPage.YEAR
+                }}}
+            }
+            DiagnosticPage.YEAR -> {
+                Text(listOfNotNull(makerName,family).joinToString(" · "),color=MaterialTheme.colorScheme.primary)
+                Text("Год выпуска",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                DiagnosticGrid(TruckReadChoice.years.map{it.toString()},4){if(canChoose){
+                    readYear=it.toInt();page=DiagnosticPage.REVIEW;showVehicleReads=false
+                }}
+            }
+            DiagnosticPage.REVIEW -> Unit
         }
+        if(page==DiagnosticPage.MANUAL){
+
         lastVehicle?.let{previous->
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -1713,7 +1797,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                                 trailerMakerName=previous.maker;trailerModel=previous.model
                                 makerName=null;family=null;vehicleAlias=""
                             }
-                        },enabled=!busy&&!lastVehicleSaving,modifier=Modifier.weight(1f)){Text("Выбрать")}
+                        byBlock=false;page=if(kind==VehicleKind.TRUCK)DiagnosticPage.YEAR else DiagnosticPage.REVIEW
+                    },enabled=!busy&&!lastVehicleSaving,modifier=Modifier.weight(1f)){Text("Выбрать")}
                         TextButton(onClick={
                             lastVehicleSaving=true
                             journalScope.launch{try{
@@ -1726,44 +1811,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
         }
-        if(lastVehicleMessage.isNotEmpty())Text(lastVehicleMessage,style=MaterialTheme.typography.bodySmall)
-        MiniVehicleTiles(kind,!busy&&!lastVehicleSaving){option->
-            if(kind!=option){kind=option;makerName=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
         }
+        if(page==DiagnosticPage.REVIEW){
         if (kind == VehicleKind.TRUCK) {
-            OutlinedCard(Modifier.fillMaxWidth()){
-                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    Text("1. Марка грузовика",fontWeight=FontWeight.Bold)
-                    OutlinedButton(onClick={makerMenu=true},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                        Text(maker?.maker ?: "Выбрать марку")
-                    }
-                    if(makerMenu)MiniSelectionDialog("Марка грузовика",TruckCatalog.candidates,maker,{it.maker},
-                        onSelect={item->
-                            if(maker!=item){makerName=item.maker;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
-                            makerMenu=false
-                        },onClose={makerMenu=false})
-                    Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
-                    if(maker?.maker=="КамАЗ")Text("Моделей: "+KamazModelReference.models.size+" · поколения отдельно. В поиске введите номер модели.",style=MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick={familyMenu=true},enabled=!busy&&!lastVehicleSaving&&maker!=null,
-                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                        Text(family ?: if(maker==null)"Сначала выберите марку" else "Выбрать семейство")
-                    }
-                    maker?.let{item->
-                        if(familyMenu)MiniSelectionDialog("Модель / семейство",item.families,family,{it},
-                            onSelect={model->
-                                if(family!=model){family=model;system=TruckSystem.UNKNOWN;vehicleAlias=""}
-                                familyMenu=false
-                            },onClose={familyMenu=false})
-                    }
-                }
-            }
-            Text("3. Год выпуска",fontWeight=FontWeight.Bold)
-            OutlinedButton(onClick={yearPicker=true},enabled=!busy&&!lastVehicleSaving&&family!=null,
-                modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                Text(readYear?.toString() ?: "Выбрать год")
-            }
-            if(yearPicker) MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
-                onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
+            Text(listOfNotNull(makerName,family).joinToString(" · "),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+            if(byBlock)Text(system.title,color=MaterialTheme.colorScheme.primary)
+            OutlinedButton(onClick={page=DiagnosticPage.YEAR},enabled=canChoose,modifier=Modifier.fillMaxWidth()){Text("Год выпуска · "+readYear)}
+
             if(manualRead!=null){
                 WorkshopDisclosure("Прямое чтение и разъёмы",showVehicleReads,!busy&&!lastVehicleSaving&&!journalExporting){showVehicleReads=!showVehicleReads}
             }
@@ -1832,8 +1886,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             OutlinedTextField(vehicleAlias,{if(!lastVehicleSaving && it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
-            Text("Список систем справочный. Совместимость с ЭБУ пока не подтверждена.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+
         } else {
+            Text("Прицеп / полуприцеп",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                     Text("Марка прицепа / полуприцепа",fontWeight=FontWeight.Bold)
@@ -1859,6 +1914,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         Button(onClick={
+            diagnosticArea=MiniDiagnosticArea.BLOCKS
             val selectedVehicle=if(kind==VehicleKind.TRUCK){
                 val selectedMaker=maker?.maker
                 val selectedModel=family
@@ -1875,7 +1931,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     val ok=withContext(Dispatchers.IO){lastVehicleStore.save(selectedVehicle)}
                     if(ok){lastVehicle=selectedVehicle;lastVehicleMessage=""}
                     else lastVehicleMessage="Не удалось сохранить последний выбор."
-                    step=MiniMobileStep.SYSTEM
+                    step=if(byBlock && kind==VehicleKind.TRUCK)MiniMobileStep.FUNCTIONS else MiniMobileStep.SYSTEM
                 }finally{lastVehicleSaving=false}}
             }
         },enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
@@ -1893,6 +1949,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedButton(onClick={modelCoverageOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Покрытие диагностики: где есть данные")}
             OutlinedButton(onClick={modelWorkshopOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Техническая база модели")}
             OutlinedButton(onClick={partCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Поиск ЭБУ по артикулу")}
+        }
         }
         }
         val selectedReadPanel:@Composable ()->Unit={
@@ -1934,27 +1991,27 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             }
                             Button(onClick={manualRead?.let{openSelectedNetwork(selection,it)}},
                                 enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
-                                Text("Читать ошибки сети J1939")
+                                Text("Прочитать ошибки")
                             }
                             if(scope!=null){
                                 var group by remember(selection){mutableStateOf(suggestedNetworkGroup(scope.name))}
                                 var chooseProfile by remember(selection){mutableStateOf(false)}
                                 OutlinedButton(onClick={chooseProfile=true},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                                    Text("Группа параметров · "+group.title)
+                                    Text("Параметры · "+group.driverTitle())
                                 }
-                                if(chooseProfile)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it.sweep},group,
-                                    {it.title},onSelect={group=it;chooseProfile=false},onClose={chooseProfile=false})
+                                if(chooseProfile)DiagnosticParameters(group,
+                                    onSelect={group=it;chooseProfile=false},onClose={chooseProfile=false})
                                 OutlinedButton(onClick={manualRead?.let{openSelectedNetwork(selection,it,group)}},
                                     enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
                                     Text("Читать ошибки и параметры")
                                 }
                                 OutlinedButton(onClick={manualRead?.let{openSelectedNetwork(selection,it,ExtraSnapshot.EXTENDED)}},
                                     enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
-                                    Text("Расширенный проход · 66 групп J1939")
+                                    Text("Расширенная проверка")
                                 }
-                                Text("Группу можно изменить перед запуском. Параметры относятся к ответившим источникам J1939.",style=MaterialTheme.typography.bodySmall)
+
                             }
-                            Text("Только подтверждённые CAN-маршруты. Ответы всей сети, не только выбранного блока. Без стирания.",style=MaterialTheme.typography.bodySmall)
+                            Text("Сетевой опрос показывает ответы всех доступных блоков.",style=MaterialTheme.typography.bodySmall)
                             if(profiles.isEmpty()){
                                 Text("Точного адресного профиля для этого выбора нет.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={
@@ -2015,7 +2072,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 MiniDiagnosticArea.REPORT -> MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,report=true)
                 MiniDiagnosticArea.BLOCKS,MiniDiagnosticArea.PARAMETERS -> {
                     Text("Выберите систему",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                    Text("Ручной выбор, не результат сканирования ЭБУ.",style=MaterialTheme.typography.bodySmall)
+
                     MiniSystemTiles(kind,maker?.maker,!busy){option->
                         system=option
                         if(diagnosticArea==MiniDiagnosticArea.PARAMETERS){
@@ -2073,7 +2130,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
       }
       }
-      if(!keyboardVisible)MiniMobileNav(tab,!busy && !parameterRecording && !journalExporting){tab=it}
+      if(!keyboardVisible)MiniMobileNav(tab,!busy && !parameterRecording && !journalExporting && !lastVehicleSaving){if(it==MiniMobileTab.DIAGNOSTICS)enterDiagnostics() else tab=it}
     }
     }
     }

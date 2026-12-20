@@ -220,7 +220,7 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
     val connectionAction:@Composable ()->Unit={
         Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
             colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
-            Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+            Text("Начать диагностику",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
         }
         resumeAction()
     }
