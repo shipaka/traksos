@@ -25,6 +25,20 @@ class J1939DtcSnapshotLogTest {
         assertTrue(other.any{it?.contains("3/11 · 500 кбит/с · DM1 · SA 00")==true})
     }
 
+    @Test fun oldStoredRowsRenderSameOfflineDescriptionAsLiveWithoutFormatChange(){
+        val old="DTC ROUTE=${route.name} READ=DM1 SA=0 STATE=COMPLETE COUNT=1 UNRESOLVED=0 CODES=110/3/2"
+        assertEquals(old,rows("00 00 FF 6E 00 03 02").last())
+        val displayed=requireNotNull(J1939DtcSnapshotLog.render(old))
+        assertTrue(displayed.contains(J1939DtcText.candidate(110,3,2)))
+        assertFalse(old.contains("Температура"))
+
+        val unknown=old.replace("110/3/2","524286/20/-")
+        val unknownText=requireNotNull(J1939DtcSnapshotLog.render(unknown))
+        assertTrue(unknownText.contains(J1939DtcText.candidate(524286,20,null)))
+        assertTrue(unknownText.contains("Параметр не расшифрован"))
+        assertTrue(unknownText.contains("Характер неисправности не расшифрован"))
+    }
+
     @Test fun explicitZeroIsNotNoDataOrUnresolvedRecord(){
         assertTrue(render("00 00 FF 00 00 00 00").contains("Явная нулевая запись"))
         for(raw in listOf("00 00 FF","00 00 FF FF FF FF FF","00 00 FF 6E 00 03 82","00 01 FF 00 00 00 00")){

@@ -76,7 +76,7 @@ internal object J1939DtcSnapshotLog {
             val fmi=c.groupValues[2].toIntOrNull()?.takeIf{it in 0..31}?:return null
             val occ=c.groupValues[3]
             if(occ!="-" && (occ.toIntOrNull()?:-1) !in 0..126)return null
-            "SPN $spn · FMI $fmi · OC ${if(occ=="-")"?" else occ} (кандидат)"
+            J1939DtcText.candidate(spn, fmi, occ.toIntOrNull())
         }
         return buildString {
             append("$label · SA ${sa.toString(16).uppercase().padStart(2,'0')}")
