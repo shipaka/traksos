@@ -152,4 +152,13 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=3563").accepts("8hdscaocs_euro6_500k_1",true))
         assertFalse(query("spn=105").accepts("8hdscaocs_euro6_500k_1",true))
     }
+
+    @Test fun identifiedDoesNotMeanDecoded() {
+        val q=query("spn=1587")
+        assertTrue("расхождение" in q.describe("9hdvolvomid219_pid"))
+        assertFalse("расхождение" in q.describe("8hdvolvo_fls_1"))
+        assertTrue(query("spn=241").accepts("9hdvolvomid166_pid",true))
+        assertTrue("Иммобилайзер" in query().describe("9hdvolvomid163_pid"))
+        assertFalse(q.accepts("9hdvolvomid163_pid",true))
+    }
 }

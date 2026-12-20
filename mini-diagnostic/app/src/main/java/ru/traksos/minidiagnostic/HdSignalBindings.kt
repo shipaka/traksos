@@ -32,6 +32,30 @@ internal class HdSignalBindings private constructor(
     }
 
     companion object {
+        // Volvo FM Operator Manual, Information display, plus explicit Scan.mdb and Autocom help names.
+        private val identifiedOnly = mapOf(
+            "9hdvolvo_mid184_fl_fe_1" to "Задняя управляемая ось",
+            "9hdvolvomid184_pid" to "Задняя управляемая ось",
+            "9hdvolvomid163_fe_fl" to "Иммобилайзер",
+            "9hdvolvomid163_pid" to "Иммобилайзер",
+            "9hdvolvomid214_fe_fl" to "Сигнализация",
+            "9hdvolvomid214_pid" to "Сигнализация",
+            "9hdvolvomid232_pid" to "Подушки безопасности",
+            "9hdvolvomid231_pid" to "Телефон",
+            "9hdvolvomid249_fe_fl" to "Оборудование кузова",
+            "9hdvolvomid249_pid" to "Оборудование кузова",
+            "9hdvolvobus_mid249_bodymodule_1" to "Оборудование кузова",
+            "9hdvolvobus_mid250_steeringwheel_1" to "Рулевое колесо",
+            "9hdvolvomid250_pid" to "Рулевое колесо",
+            "9hdvolvobus_mid206_radio_1" to "Радио",
+            "9hdvolvobus_mid203_dynafleet_1" to "Телематика",
+            "9hdvolvomid203_pid" to "Телематика",
+            "9hdvolvobus_mid141_dynafleetgateway_1" to "Телематика",
+            "9hdvolvobus_iocontrolunit_mid187_1" to "Модуль ввода и вывода",
+            "8hdmb_cds_1" to "Центральная память данных",
+            "9hdmb_cds_all" to "Центральная память данных",
+            "9hdmanehla_can_1" to "Электрогидравлическое рулевое управление"
+        )
         private val rules = listOf(
             Family.ENGINE to "mb_(?:bus_)?mcm|volvo(?:bus)?_?(?:mid128|d5k|d8k|d9b|d11k|d13c|d13k)|ren_mid128|renault_dti(?:8|11|13)|manedc(?:17|7|7c32v35v8)|scaems",
             Family.GEAR to "mb_tcm|volvo(?:bus)?_?(?:mid130|tecu|ishift|geartronic)|renault_?(?:mid130|tecu|optidriver2)|scagms(?:opc4|opc5|tms1|zf3)|zf_astronic2|allison_gen5",
@@ -253,6 +277,8 @@ internal class HdSignalBindings private constructor(
         "8hdscaocs_euro6_500k_1","9hdscaocs_euro6_1" -> Family.INTAKE
         "8hdmb_rdf_1" -> Family.RADAR
         "8hdmanlgs_euro6_1","9hdmanlgs_can_1" -> Family.LANE
+        "9hdvolvomid166_pid" -> Family.TIRE
+        "9hdvolvomid219_pid" -> Family.RADAR
         "8hdmb_tpm_1","9hdmantpm_1","9hdvolvo_tpm_1" -> Family.TIRE
         "8hdvolvo_fls_1","8hdrenault_fls_1","9hdscadis2_1","9hdscadis2_2","9hdscadis2_500k_1" -> Family.RADAR
         "8hdvolvo_lpos_1","8hdvolvo_lpos_bus","8hdrenault_lpos_1",
@@ -298,8 +324,12 @@ internal class HdSignalBindings private constructor(
     private val descriptions = mutableMapOf<Family, String>()
     fun describe(protocol: String): String {
         if ("dtc" in protocol.lowercase(Locale.ROOT).split('_')) return "\nПрофиль ошибок DTC · показания не привязаны."
+        val name=protocol.lowercase(Locale.ROOT)
+        identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." }
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена."
-        return descriptions.getOrPut(family) {
+        val note=if(name=="9hdvolvomid219_pid")
+            "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
+        return note + descriptions.getOrPut(family) {
             buildString {
                 append("\n${family.label} · block=${family.key}")
                 if (!detailed) {
