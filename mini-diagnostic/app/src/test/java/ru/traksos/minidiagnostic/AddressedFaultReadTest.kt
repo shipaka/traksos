@@ -301,4 +301,59 @@ class AddressedFaultReadTest {
         val stopped=AddressedFaultRead.read(p,port,{port.time},{port.time+=it;if(port.tx.size==8)port.live=false},{port.live},{},true)
         check(!stopped.first && port.tx.size==8)
     }
+
+    @Test fun firstMeasurementsSurviveJournalTailWithoutGuessingIgnition(){
+        val p=AddressedFaultProfile.BS
+        fun run(reply:String,open:Long,delay:Long):Pair<Boolean,String>{
+            val port=Port(base.take(3)+listOf("*2",reply,"*1","*0 2445","*0 2444"),
+                size=1,delays=listOf(0L,0L,0L,open,delay))
+            val result=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true,true)
+            check(p.request !in port.tx)
+            val tail=result.second.takeLast(300)
+            check("BS · 24.46 В" in tail && "открытие $open мс" in tail && "первый опрос $delay мс" in tail){tail}
+            check("зажигание неизвестно" in tail && "список · не запрошен" in tail)
+            return result.first to tail
+        }
+        // Reverse the observed delays too. Neither a slow positive nor a fast
+        // rejection is evidence of the position of the ignition switch.
+        for((open,delay) in listOf(3560L to 960L,1360L to 200L)){
+            val ok=run("*97 3 10 3 14 255 255",open,delay)
+            check(ok.first && "блок ответил" in ok.second)
+            val refusal=run("*!",open,delay)
+            check(!refusal.first && "отказ адаптера на опросе 1" in refusal.second)
+        }
+    }
+
+    @Test fun summaryKeepsPartialListSeparateFromConfirmedClose(){
+        val port=Port(base+mr)
+        val (ok,detail)=port.run()
+        check(!ok && "6327" in detail)
+        val tail=detail.takeLast(300)
+        check("список · получен" in tail && "закрытие не подтверждено" in tail)
+        check("первый опрос" !in tail)
+        val busy=Port(base.take(2)+"*1 2540")
+        val stopped=busy.run()
+        check(!stopped.first && busy.tx.size==3 && "25.40 В" in stopped.second)
+        check("список · не запрошен" in stopped.second && "открытие " !in stopped.second)
+    }
+
+    @Test fun failedSocketCloseKeepsTimingAndWarningInActualJournal(){
+        val port=Port(base.take(3)+listOf("*2","*!","*1"),delays=listOf(0L,0L,0L,3560L,960L))
+        val result=AddressedFaultRead.read(AddressedFaultProfile.BS,port,
+            {port.time},{port.time+=it},{true},{},true,true)
+        check(!result.first)
+        val close=MiniSppCloseResult(socketClosed=false)
+        val detail=close.detail(AddressedFaultRead.journalDetail(result.second))
+        check(("JOURNAL_LIMIT "+detail).length<=300)
+        val file=java.io.File.createTempFile("mp3-timing",".log")
+        try {
+            val session=AutocomLocalJournal.Session(file){port.time}
+            session.start("mp3snapshot",1796640526170L)
+            check(session.finish(close.terminal("FAILED"),detail))
+            val end=file.readLines().last()
+            check("END FAILED SPP_CLOSE_UNCONFIRMED" in end)
+            check("открытие 3560 мс" in end && "первый опрос 960 мс" in end)
+            check("отказ адаптера на опросе 1" in end && end.endsWith("зажигание неизвестно"))
+        } finally { file.delete() }
+    }
 }

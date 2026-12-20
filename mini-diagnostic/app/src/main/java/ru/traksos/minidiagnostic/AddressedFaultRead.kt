@@ -43,6 +43,9 @@ internal enum class AddressedFaultProfile(
 
 // One selected ECU per connection. Never proceed to another route after a failure.
 internal object AddressedFaultRead {
+    // Socket and storage failures may both prepend markers before finish() takes 300 chars.
+    fun journalDetail(text:String)=text.takeLast(300-"SPP_CLOSE_UNCONFIRMED JOURNAL_LIMIT ".length)
+
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false):Pair<Boolean,String>{
         require(!checkOnly || precheck)
@@ -57,6 +60,27 @@ internal object AddressedFaultRead {
         var closed=false
         var decoded=false
         var listReply:String?=null
+        // Keep the outcome and first measurements together in the journal's
+        // bounded tail. Only finished exchanges count, never infer KL15.
+        var elapsedMs:Long?=null
+        var openedMs:Long?=null
+        var firstQueryMs:Long?=null
+        var supply:String?=null
+        var probe="нет подтверждения"
+        var listState="не запрошен"
+        fun finish(ok:Boolean):Pair<Boolean,String>{
+            val digest=buildList<String> {
+                add(profile.name+" · "+(supply?:"питание неизвестно"))
+                openedMs?.let{add("открытие $it мс")}
+                firstQueryMs?.let{add("первый опрос $it мс")}
+                if(precheck)add("проверка · $probe")
+                add("список · $listState")
+                if(!ok)add("этап · $stage")
+                if(attempted && !closed)add("закрытие не подтверждено")
+                add("зажигание неизвестно")
+            }.joinToString(" / ")
+            return ok to (lines+digest).joinToString("\n")
+        }
         fun now():Long {
             val t=clock()
             check(t>=0 && t>=previous)
@@ -100,6 +124,7 @@ internal object AddressedFaultRead {
                         check(elapsed<limit)
                         quiet(100)
                         check(ready())
+                        elapsedMs=elapsed
                         lines.add("$stage · $elapsed мс")
                         return "*"+checkNotNull(collector.logical())
                     }
@@ -111,30 +136,40 @@ internal object AddressedFaultRead {
             val s=checkNotNull(Mp3AdapterStatus.parse(exchange("*203",2200)+"\r"))
             lines.add(s.display())
             check(s.centivolts>0)
+            if(supply==null)supply=java.lang.String.format(java.util.Locale.ROOT,"%.2f В",s.centivolts/100.0)
             return s
         }
         try {
             progress(lines.joinToString("\n"))
-            if(status().busy)return false to lines.plus("Адаптер занят. Опрос не начат.").joinToString("\n")
+            if(status().busy){
+                lines.add("Адаптер занят. Опрос не начат.")
+                return finish(false)
+            }
             if(precheck){
                 val plan=AddressedPrecheck.forProfile(profile)
                 fun stop(reason:String):Pair<Boolean,String>{
                     lines.add("$stage · $reason. Список не запрашивался.")
                     if(attempted)lines.add("Закрытие предварительного опроса не подтверждено.")
-                    return false to lines.joinToString("\n")
+                    return finish(false)
                 }
                 stage=plan.labels.first()
                 progress(lines.plus(stage).joinToString("\n"))
                 attempted=true
                 val open=exchange(plan.opening,5000)
-                if(open!="*2")return stop(if(open=="*!")"Отказ адаптера" else "Открытие не подтверждено")
+                if(open!="*2"){
+                    if(open=="*!")probe="отказ при открытии"
+                    return stop(if(open=="*!")"Отказ адаптера" else "Открытие не подтверждено")
+                }
+                openedMs=elapsedMs
                 quiet(2900)
                 var first:String?=null
                 for(i in 1..plan.copies){
                     stage=plan.labels[i]
                     progress(lines.plus(stage).joinToString("\n"))
                     val raw=exchange(plan.query,3500)
+                    if(i==1)firstQueryMs=elapsedMs
                     if(raw=="*!"){
+                        probe="отказ адаптера на опросе $i"
                         lines.add("$stage · отказ адаптера")
                         stage=plan.labels[plan.copies+1]
                         attempted=exchange(plan.closing,3500)!="*1"
@@ -144,6 +179,7 @@ internal object AddressedFaultRead {
                     if(first!=null && raw!=first)return stop("Ответы блока различаются")
                     first=raw
                 }
+                probe="блок ответил"
                 stage=plan.labels[plan.copies+1]
                 if(exchange(plan.closing,3500)!="*1")return stop("Нет подтверждения")
                 attempted=false
@@ -155,9 +191,10 @@ internal object AddressedFaultRead {
                 if(status().busy)return stop("Адаптер занят")
                 check(ready() && port.available()==0 && ready())
                 lines.add("Предварительный опрос завершён")
-                if(checkOnly)return true to lines.plus(
-                    "Блок ответил. Сеанс закрыт, адаптер свободен. Список ошибок не запрашивался."
-                ).joinToString("\n")
+                if(checkOnly){
+                    lines.add("Блок ответил. Сеанс закрыт, адаптер свободен. Список ошибок не запрашивался.")
+                    return finish(true)
+                }
                 progress(lines.joinToString("\n"))
             }
             stage="открытие"
@@ -165,15 +202,22 @@ internal object AddressedFaultRead {
             if(ack!="*2"){
                 lines.add(if(ack=="*!")"Адаптер отказал при открытии." else "Открытие не подтверждено.")
             }else{
+                if(!precheck)openedMs=elapsedMs
                 stage="статус после открытия"
                 progress(lines.plus("Ожидание статуса адаптера").joinToString("\n"))
                 quiet(2900)
                 if(!status().busy)lines.add("Адаптер свободен. Запрос списка не отправлен.")
                 else {
                     stage="список ошибок"
+                    listState="нет подтверждения"
                     val reply=exchange(profile.request,3500)
                     val summary=profile.summary(reply)
                     decoded=summary!=null
+                    listState=when {
+                        decoded -> "получен"
+                        reply=="*!" -> "отказ адаптера"
+                        else -> "нет подтверждения"
+                    }
                     if(decoded)listReply=reply else lines.add(when(reply){
                         "*!"->"Адаптер отказал при чтении списка."
                         "*255"->"Получен промежуточный ответ. Итог неизвестен."
@@ -192,7 +236,7 @@ internal object AddressedFaultRead {
         listReply?.let{reply->profile.summary(reply,closed)?.let{lines.add(it)}}
         if(attempted && !closed)lines.add("Завершение не подтверждено. Повторный опрос не выполняется.")
         if(closed)lines.add("Завершение подтверждено.")
-        return (decoded && closed) to lines.joinToString("\n")
+        return finish(decoded && closed)
     }
 }
 
