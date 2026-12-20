@@ -48,7 +48,10 @@ class MiniModelWorkshopIndexTest {
         val engine=MiniModelWorkshopIndex.parameters(TruckSystem.ENGINE)
         assertEquals(190,engine.single{it.id=="rpm"}.signal?.spn)
         assertNull(engine.single{it.id=="rail_target"}.signal)
-        assertTrue(MiniModelWorkshopIndex.parameters(TruckSystem.SUSPENSION).all{it.signal==null})
+        val suspension=MiniModelWorkshopIndex.parameters(TruckSystem.SUSPENSION)
+        assertEquals(1724,suspension.single{it.id=="asc_level_rl"}.signal?.spn)
+        assertEquals(12,suspension.count{it.signal!=null})
+        assertTrue(suspension.filterNot{it.id.startsWith("asc_")}.all{it.signal==null})
         assertTrue(MiniModelWorkshopIndex.parameters(TruckSystem.UNKNOWN).isEmpty())
         assertFalse(TruckCatalog.liveReadAllowed())
     }

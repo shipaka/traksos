@@ -13,9 +13,15 @@ internal class HdSignalBindings private constructor(
         BRAKE("brake", "Тормоза", setOf(61441,65265)),
         RETARDER("retarder", "Тормоз-замедлитель", setOf(61440)),
         TACHO("tacho", "Тахограф", setOf(65132)),
+        DASH("dash","Панель приборов",setOf(65217,65248,65265,65276)),
+        CLIMATE("climate","Климатическая установка",setOf(65269)),
+        SUSPENSION("suspension","Пневмоподвеска",setOf(65112,65113,65114)),
+        REAR("suspension","Задняя пневмоподвеска",setOf(65112,65113,65114)),
+        SINGLE_REAR("suspension","Задняя подвеска с одним датчиком",setOf(65114)),
+        NO_PRESSURE("suspension","Подвеска без датчиков давления",setOf(65113,65114)),
         AIR("air", "Пневмосистема", setOf(65198)),
         EXHAUST("exhaust", "Очистка выхлопа", setOf(65110,64891,64946,64830,61454,61455)),
-        VEHICLE("vehicle", "Общие данные машины", setOf(65248,65265,65269,65271,65276))
+        VEHICLE("vehicle", "Общие данные машины", setOf(65217,65248,65265,65269,65271,65276))
     }
 
     companion object {
@@ -48,7 +54,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, brake, retarder, tacho, air, exhaust, vehicle или unknown")
+                return bad("block=motor, gear, brake, retarder, tacho, suspension, dash, climate, air, exhaust, vehicle или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -73,6 +79,160 @@ internal class HdSignalBindings private constructor(
     }
     // Exact names from Scan.mdb sections 050/051/053/069/111. Do not infer by ID alone.
     private fun classify(protocol: String) = when (val name = protocol.lowercase(Locale.ROOT)) {
+        // FM7, FE, FL and Scania ELC/ICL. A single level sensor cannot locate left vs right.
+        "9hdscaicl2_1",
+        "9hdscaicl2_2",
+        "9hdscaicl3_1",
+        "9hdscaicld1_1" -> Family.DASH
+        "9hdscabussmselc3_1",
+        "9hdscasms_elc4fulluft_1",
+        "9hdscasms_elc4fulluft_500k_1",
+        "9hdscasmselc3helluft_1",
+        "9hdscasmselc3helluft_2",
+        "9hdscasms_elc4fulluft_2",
+        "9hdvolvo_air_fm7_full_air_4x2",
+        "9hdvolvo_air_fm7_full_air_6x2",
+        "9hdvolvo_air_fm7_full_air_6x4",
+        "9hdvolvo_fe_full_air",
+        "9hdvolvo_fe_full_air_crossover",
+        "9hdvolvo_fe_full_bogie_air",
+        "9hdvolvo_fe_full_bogie_air_crossover",
+        "9hdvolvo_fl_full_air" -> Family.SUSPENSION
+        "9hdscasms_elc4halvluft_1",
+        "9hdscasmselc3halvluft_1",
+        "9hdvolvo_air_fm7_rear_4x2_tractor",
+        "9hdvolvo_air_fm7_rear_air_4x2_rigid",
+        "9hdvolvo_air_fm7_rear_air_6x2",
+        "9hdvolvo_air_fm7_rear_air_6x4",
+        "9hdvolvo_fe_rear_air_2sensor",
+        "9hdvolvo_fe_rear_air_2sensor_crossover",
+        "9hdvolvo_fe_rear_bogie_air",
+        "9hdvolvo_fe_rear_bogie_air_crossover",
+        "9hdvolvo_fl_rear_air_2sensor" -> Family.REAR
+        "9hdvolvo_fe_rear_air_1sensor",
+        "9hdvolvo_fe_rear_air_1sensor_crossover",
+        "9hdvolvo_fl_rear_air_1sensor" -> Family.SINGLE_REAR
+        // Exact Scan.mdb profile names. Rear-only and sensorless builds have narrower scopes.
+        "8hdmb_bus_clcs_city",
+        "8hdmb_clcs_1",
+        "8hdmb_clcs_2",
+        "9hdmanecas2wabco_tgx_1",
+        "9hdmanecas2wabco_tgxcan_1",
+        "9hdren_ecs3_1",
+        "9hdren_ecs3_2",
+        "9hdren_ecs3_3",
+        "9hdren_ecs3_4",
+        "9hdren_ecs3_5",
+        "9hdvolvo_ecs2_4x2_full",
+        "9hdvolvo_ecs2_6x2_full_pusher",
+        "9hdvolvo_ecs2_6x2_full_tag_rigid",
+        "9hdvolvo_ecs2_6x4_full",
+        "9hdvolvo_ecs3_4x2_full",
+        "9hdvolvo_ecs3_4x2_full_ind",
+        "9hdvolvo_ecs3_6x2_full_pusher",
+        "9hdvolvo_ecs3_6x2_full_pusher_ind",
+        "9hdvolvo_ecs3_6x2_full_tag_rigid",
+        "9hdvolvo_ecs3_6x2_full_tag_rigid_ind",
+        "9hdvolvo_ecs3_6x2_full_tag_tractor",
+        "9hdvolvo_ecs3_6x2_full_tag_tractor_ind",
+        "9hdvolvo_ecs3_6x4_full",
+        "9hdvolvo_ecs3_6x4_full_ind",
+        "9hdvolvo_ecs3_8x4_tridem_full",
+        "9hdvolvobus_ecsgen2_4x2",
+        "9hdvolvobus_ecsgen2_5_kanals_led",
+        "9hdvolvobus_ecsgen2_6_kanals_led",
+        "9hdvolvobus_ecsgen2_6x2",
+        "9hdvolvobus_ecsgen2_b7_4x2",
+        "9hdvolvobus_ecsgen2_b7_5kanals_led",
+        "9hdvolvobus_ecsgen2_b7_6kanals_led",
+        "9hdvolvobus_ecsgen2_dubbelled",
+        "9hdvolvobus_mid150_b8r_6x2_crossover",
+        "9hdvolvobus_mid150_ecsgen3_b12_4x2",
+        "9hdvolvobus_mid150_ecsgen3_b12_5kanals_led",
+        "9hdvolvobus_mid150_ecsgen3_b12_6kanals_led",
+        "9hdvolvobus_mid150_ecsgen3_b12_6x2",
+        "9hdvolvobus_mid150_ecsgen3_b7_4x2",
+        "9hdvolvobus_mid150_ecsgen3_b7_5kanals_led",
+        "9hdvolvobus_mid150_ecsgen3_b7_6kanals_led",
+        "9hdvolvobus_mid150_ecsgen3_b8r_4x2_crossover",
+        "9hdvolvobus_mid150_ecsgen3_b9_5kanals_led",
+        "9hdvolvobus_mid150_ecsgen3_b9_6kanals_led",
+        "9hdvolvobus_mid150_ecsgen3_b9l_5kanals_led",
+        "9hdvolvobus_mid150_ecsgen3_b9r_4x2",
+        "9hdvolvobus_mid150_ecsgen3_b9r_6x2",
+        "9hdvolvobus_mid150_ecsgen3_dubbelled",
+        "9hdvolvomid150_pid" -> Family.SUSPENSION
+        "8hdmb_icuc_1",
+        "8hdrenault_ic_1",
+        "8hdvolvo_ic_1",
+        "9hdmaninst_highline_tgx_1",
+        "9hdmb_ic_00030b",
+        "9hdmb_icuc_000017",
+        "9hdmb_icuc_all",
+        "9hdren_mid140_1",
+        "9hdren_mid140_10",
+        "9hdren_mid140_11",
+        "9hdren_mid140_12",
+        "9hdren_mid140_13",
+        "9hdren_mid140_14",
+        "9hdren_mid140_2",
+        "9hdren_mid140_3",
+        "9hdren_mid140_4",
+        "9hdren_mid140_5",
+        "9hdren_mid140_6",
+        "9hdren_mid140_7",
+        "9hdren_mid140_8",
+        "9hdren_mid140_9",
+        "9hdvolvo_inst_98_1",
+        "9hdvolvo_inst_high_1",
+        "9hdvolvo_inst_high_fh_v37_05",
+        "9hdvolvo_instrument_fefl3",
+        "9hdvolvo_instrument_fl_fe_1",
+        "9hdvolvo_instrument_fl_fe_2",
+        "9hdvolvo_instrument_fl_fe_3",
+        "9hdvolvo_instrument_fl_fe_4",
+        "9hdvolvobus_mid140_instrument_1",
+        "9hdvolvobus_mid140_instrument_v37_05",
+        "9hdvolvobus_mid234_instrument_1" -> Family.DASH
+        "8hdmbbus_hvac_1",
+        "8hdrenault_ccm_1",
+        "8hdvolvo_ccm_1",
+        "9hdmanbhtc_tgx_1",
+        "9hdmb_hvac_02000d",
+        "9hdmb_hvac_all",
+        "9hdmbbus_hvace_1",
+        "9hdscaclimateacc1_1",
+        "9hdscaclimateacc3_1" -> Family.CLIMATE
+        "9hdvolvo_ecs2_4x2_rear_air_rigid",
+        "9hdvolvo_ecs2_4x2_rear_air_tractor",
+        "9hdvolvo_ecs2_6x2_rear_air_pusher",
+        "9hdvolvo_ecs2_6x2_rear_air_tag_rigid",
+        "9hdvolvo_ecs2_6x4_rear_air",
+        "9hdvolvo_ecs2_8x2_rear_air",
+        "9hdvolvo_ecs2_8x4_rear_air",
+        "9hdvolvo_ecs2_8x4tri_rear_air",
+        "9hdvolvo_ecs3_4x2_rear_air_rigid",
+        "9hdvolvo_ecs3_4x2_rear_air_rigid_ind",
+        "9hdvolvo_ecs3_4x2_rear_air_tractor",
+        "9hdvolvo_ecs3_4x2_rear_air_tractor_ind",
+        "9hdvolvo_ecs3_6x2_rear_air_pusher",
+        "9hdvolvo_ecs3_6x2_rear_air_pusher_ind",
+        "9hdvolvo_ecs3_6x2_rear_air_tag_rigid",
+        "9hdvolvo_ecs3_6x2_rear_air_tag_rigid_ind",
+        "9hdvolvo_ecs3_6x2_rear_air_tag_tractor",
+        "9hdvolvo_ecs3_6x2_rear_air_tag_tractor_ind",
+        "9hdvolvo_ecs3_6x4_rear_air",
+        "9hdvolvo_ecs3_6x4_rear_air_ind",
+        "9hdvolvo_ecs3_8x2_rear_air",
+        "9hdvolvo_ecs3_8x2_rear_air_ind",
+        "9hdvolvo_ecs3_8x4_rear_air",
+        "9hdvolvo_ecs3_8x4_rear_air_ind",
+        "9hdvolvo_ecs3_8x4_tridem_rear_air",
+        "9hdvolvo_ecs3_8x4_tridem_rear_air_ind" -> Family.REAR
+        "9hdvolvobus_ecsgen2_b9_4x2_utan_tryckgivare",
+        "9hdvolvobus_ecsgen2_b9_6x2_utan_tryckgivare",
+        "9hdvolvobus_mid150_ecsgen3_b9_4x2_utan_tryckgivare",
+        "9hdvolvobus_mid150_ecsgen3_b9_6x2_utan_tryckgivare" -> Family.NO_PRESSURE
         // Scan.mdb sections 049, 050, 051, 061, 062, 111 and 120.
         "8hdmb_tco_1", "9hdmb_tco_000206", "9hdmb_tco_all", "9hdrenault_tacho_1",
         "9hdrenaultmid220", "9hdvolvo_tacho_1", "9hdvolvobus_mid220_tachograph_1",
@@ -90,6 +250,10 @@ internal class HdSignalBindings private constructor(
     private fun applies(family: Family, field: MiniJ1939Signal): Boolean {
         if (field.pgn !in family.groups) return false
         return when {
+            family == Family.DASH -> field.spn in setOf(917,918,244,245,84,96,38)
+            family == Family.CLIMATE -> field.spn == 170 || field.spn == 171
+            family == Family.SINGLE_REAR -> field.spn == 1754 || field.spn == 1736
+            family == Family.REAR -> field.spn in setOf(1727,1728,1724,1723,1754,1736)
             field.pgn == 65276 -> (field.spn == 95) == (family == Family.ENGINE)
             family == Family.BRAKE && field.pgn == 65265 -> field.spn in setOf(597,70,84)
             else -> true

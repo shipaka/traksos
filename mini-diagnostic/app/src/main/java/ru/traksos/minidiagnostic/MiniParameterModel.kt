@@ -82,6 +82,12 @@ internal object MiniParameterCatalog {
     )))
     private val suspension=listOf(MiniParameterGroup("Пневмоподвеска",listOf(
         graph("height","Высота кузова","мм","height_target" to "Заданная","height_actual" to "Фактическая"),
+        graph("asc_front_level","Отклонение от нормального уровня 1 · передняя ось","мм","asc_level_fl" to "Слева","asc_level_fr" to "Справа"),
+        graph("asc_rear_level","Отклонение от нормального уровня 1 · задняя ось","мм","asc_level_rl" to "Слева","asc_level_rr" to "Справа"),
+        graph("asc_front_pressure","Давление баллонов · передняя ось","бар","asc_pressure_fl" to "Слева","asc_pressure_fr" to "Справа"),
+        graph("asc_rear_pressure","Давление баллонов · задняя ось","бар","asc_pressure_rl" to "Слева","asc_pressure_rr" to "Справа"),
+        graph("asc_front_flags","Передняя ось относительно заданного уровня","0/1","asc_below_front" to "Ниже","asc_above_front" to "Выше"),
+        graph("asc_rear_flags","Задняя ось относительно заданного уровня","0/1","asc_below_rear" to "Ниже","asc_above_rear" to "Выше"),
         graph("bellows","Давление в пневмобаллонах","бар","bellows_left" to "Слева","bellows_right" to "Справа")
     )))
     private val exhaust=listOf(MiniParameterGroup("SCR / DPF",listOf(
@@ -107,6 +113,8 @@ internal object MiniParameterCatalog {
     private val body=listOf(MiniParameterGroup("Питание, окружающая среда и пробег",listOf(
         graph("battery_potential","Напряжение батареи / вход питания 1","В","battery_potential" to "Напряжение"),
         graph("ambient_air_temp","Температура окружающего воздуха","°C","ambient_air_temp" to "Температура"),
+        graph("cab_temperature","Климат · кабина","°C","cab_temperature" to "Температура воздуха"),
+        graph("vdhr","Пробег с шагом 5 м","км","vdhr_total" to "Суммарный","vdhr_trip" to "За поездку"),
         graph("distance_counters","Пробег автомобиля","км","vehicle_trip_distance" to "За поездку","vehicle_total_distance" to "Суммарный")
     )), MiniParameterGroup("Тахограф · TCO1",listOf(
         graph("tacho_speed","Скорость по тахографу","км/ч","tacho_speed" to "Скорость"),

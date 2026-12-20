@@ -15,6 +15,22 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
 }
 internal object MiniJ1939Parameters {
     val signals=listOf(
+        // SAE J1939-71 MAR2011 ASC1/3/4. ASC3 has rear left 1724 BEFORE rear right 1723.
+        MiniJ1939Signal(65112,1725,"asc_pressure_fl",0,2,0.001),
+        MiniJ1939Signal(65112,1726,"asc_pressure_fr",2,2,0.001),
+        MiniJ1939Signal(65112,1727,"asc_pressure_rl",4,2,0.001),
+        MiniJ1939Signal(65112,1728,"asc_pressure_rr",6,2,0.001),
+        MiniJ1939Signal(65113,1721,"asc_level_fl",0,2,0.1,-3200.0),
+        MiniJ1939Signal(65113,1722,"asc_level_fr",2,2,0.1,-3200.0),
+        MiniJ1939Signal(65113,1724,"asc_level_rl",4,2,0.1,-3200.0),
+        MiniJ1939Signal(65113,1723,"asc_level_rr",6,2,0.1,-3200.0),
+        MiniJ1939Signal(65114,1738,"asc_below_front",1,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65114,1754,"asc_below_rear",1,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65114,1737,"asc_above_front",1,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65114,1736,"asc_above_rear",1,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65217,917,"vdhr_total",0,4,0.005),
+        MiniJ1939Signal(65217,918,"vdhr_trip",4,4,0.005),
+        MiniJ1939Signal(65269,170,"cab_temperature",1,2,0.03125,-273.0),
         // TCO1, FMS Standard v05 §1.1.8 (including both card fields); DDC-SVC-MAN-0054 §6.
         MiniJ1939Signal(65132,1623,"tacho_shaft",4,2,0.125),
         MiniJ1939Signal(65132,1624,"tacho_speed",6,2,1.0/256),
