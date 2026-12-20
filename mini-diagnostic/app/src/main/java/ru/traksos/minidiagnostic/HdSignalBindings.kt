@@ -167,7 +167,7 @@ internal class HdSignalBindings private constructor(
         }
 
         @JvmStatic fun special(term: String) = term.startsWith("pgn=") || term.startsWith("spn=") ||
-            term.startsWith("fit=") || term.startsWith("part=") || term.startsWith("block=") || term.startsWith("sa=") || '#' in term
+            term.startsWith("slot=") || term.startsWith("fit=") || term.startsWith("part=") || term.startsWith("block=") || term.startsWith("sa=") || '#' in term
 
         @JvmStatic fun prepare(terms: Array<String>): HdSignalBindings {
             fun bad(reason: String) = HdSignalBindings(null,null,null,null,reason)
@@ -175,10 +175,16 @@ internal class HdSignalBindings private constructor(
             val byKey = keys.groupBy { if ('#' in it) "#" else it.substringBefore('=') }
             if (byKey.values.any { it.size != 1 }) return bad("Укажите каждый фильтр один раз.")
             fun value(key: String) = byKey[key]?.single()?.substringAfter('=')
+            if ("slot" in byKey) {
+                if(terms.size!=1) return bad("Укажите профиль и SPN отдельно.")
+                val info=HdMeasuredScale.lookup(value("slot").orEmpty())
+                    ?: return bad("Формат slot=протокол:Sim:ID:SPNномер. Для кода состояния добавьте :байт:сдвиг:HEX")
+                return HdSignalBindings(null,null,null,null,null,fit=info)
+            }
             if ("fit" in byKey) {
                 if(terms.size!=1) return bad("Расчёт выполняется отдельно.")
                 val scale=HdMeasuredScale.parse(value("fit").orEmpty())
-                    ?: return bad("Нужен точный профиль и минимум три разных согласованных значения. Формат fit=протокол:Sim:ID:канал:ед:байт:тип:HEX/значение:HEX/значение:HEX/значение")
+                    ?: return bad("Для кодов состояний используйте slot=. Нужен точный профиль и минимум три разных согласованных значения. Формат fit=протокол:Sim:ID:канал:ед:байт:тип:HEX/значение:HEX/значение:HEX/значение")
                 return HdSignalBindings(null,null,null,null,null,fit=scale)
             }
             if ("part" in byKey) {

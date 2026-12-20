@@ -192,6 +192,7 @@ internal object HdAutocomSlots {
         result.toMap()
     }
     fun describe(spn:Int):String {
+        HdAutocomFormats.bySpn[spn]?.let { return "\nАвтоком J1939 · SPN $spn · "+it.description() }
         HdPackedSlots.bySpn[spn]?.let { return "\nАвтоком J1939 · SPN $spn · "+it.describe() }
         val scale=bySpn[spn] ?: return ""
         val caution=when(spn){
