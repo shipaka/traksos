@@ -108,6 +108,13 @@ internal object MiniParameterCatalog {
         graph("battery_potential","Напряжение батареи / вход питания 1","В","battery_potential" to "Напряжение"),
         graph("ambient_air_temp","Температура окружающего воздуха","°C","ambient_air_temp" to "Температура"),
         graph("distance_counters","Пробег автомобиля","км","vehicle_trip_distance" to "За поездку","vehicle_total_distance" to "Суммарный")
+    )), MiniParameterGroup("Тахограф · TCO1",listOf(
+        graph("tacho_speed","Скорость по тахографу","км/ч","tacho_speed" to "Скорость"),
+        graph("tacho_shaft","Выходной вал по тахографу","об/мин","tacho_shaft" to "Обороты"),
+        graph("tacho_travel","Тахограф · движение","0/1","tacho_motion" to "Движение обнаружено",
+            "tacho_reverse" to "Обратное направление","tacho_overspeed" to "Превышение скорости"),
+        graph("tacho_cards","Тахограф · наличие карт","0/1","tacho_card1" to "Водитель 1","tacho_card2" to "Водитель 2"),
+        graph("tacho_analysis","Тахограф · режим анализа","0/1","tacho_analysis" to "Анализ активен")
     )))
     fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
         TruckSystem.ENGINE -> engine

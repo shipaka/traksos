@@ -15,6 +15,15 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
 }
 internal object MiniJ1939Parameters {
     val signals=listOf(
+        // TCO1, FMS Standard v05 §1.1.8 (including both card fields); DDC-SVC-MAN-0054 §6.
+        MiniJ1939Signal(65132,1623,"tacho_shaft",4,2,0.125),
+        MiniJ1939Signal(65132,1624,"tacho_speed",6,2,1.0/256),
+        MiniJ1939Signal(65132,1611,"tacho_motion",0,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65132,1614,"tacho_overspeed",1,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65132,1615,"tacho_card1",1,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65132,1616,"tacho_card2",2,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65132,1619,"tacho_reverse",3,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65132,1620,"tacho_analysis",3,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
         // ERC1, Detroit Diesel DDEC VI 7SA827 (03/07), pp. 6-51–52; Eaton TRIG0930.
         MiniJ1939Signal(61440,520,"retarder_torque",1,1,1.0,-125.0),
         MiniJ1939Signal(61440,1716,"retarder_selection",6,1,0.4),

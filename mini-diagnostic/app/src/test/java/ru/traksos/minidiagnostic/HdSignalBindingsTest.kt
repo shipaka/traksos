@@ -69,4 +69,14 @@ class HdSignalBindingsTest {
         }
         assertFalse(q.accepts("8hdmb_ebs_1",true))
     }
+
+    @Test fun tachographIsSeparateFromVehicleSpeed() {
+        val q=query("block=tacho","spn=1624","sa=22","0cfe6c22#ffffffff401f8050")
+        for (name in listOf("8hdmb_tco_1","9hdrenaultmid220","9hdvolvobus_mid220_tachograph_1")) {
+            assertTrue(q.accepts(name,true))
+            assertTrue(q.describe(name).contains("80.5 км/ч"))
+            assertFalse(q.accepts(name+"_dtc",true))
+            assertFalse(query("spn=84").accepts(name,true))
+        }
+    }
 }
