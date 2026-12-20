@@ -96,7 +96,7 @@ export function useGarageDriverAssignment(reloadGarage:()=>Promise<unknown>){
   }
   function entry(id:string,change:boolean,otherBusy:boolean){
     return <button type="button" className="btn ghost small" aria-disabled={locked||otherBusy} ref={node=>{if(node)entries.current.set(id,node);else entries.current.delete(id);}}
-      onClick={e=>{if(locked||work.current||otherBusy)return;plan('field',id,e.currentTarget);setReceipt('');setDraft({id,phone:'+7 ',phase:'edit',message:''});}}>
+      onClick={e=>{if(locked||work.current||otherBusy)return;plan('field',id,e.currentTarget);if(draft?.id===id){setDraft({...draft});return;}setReceipt('');setDraft({id,phone:'+7 ',phase:'edit',message:''});}}>
       {change?'Сменить водителя':'Назначить водителя'}
     </button>;
   }
