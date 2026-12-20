@@ -54,4 +54,51 @@ class UdsReadCorrelationTest {
         check(pairs(r)[1].contains("CAN $response")&&pairs(r)[1].contains("маска 08 · записей 1"))
         check(r.outcome==AutocomRecordedOutcome.DECODED)
     }
+
+    @Test fun noLateAttachmentToEarlierMultiframeOrUnknownRequest(){
+        check(pairs(review("0 $response 10 0B 59 02 FF 12 34 56",
+            "1 $request 03 19 02 08","2 $response 21 08 22 33 44 08")).isEmpty())
+        check(pairs(review("0 $request 02 22 F1","1 $request 03 19 02 08",list)).isEmpty())
+        check(pairs(review("0 $response 03 7F 19 78","1 $request 03 19 02 08",list)).isEmpty())
+        check(pairs(review(read,"1 $request 03 19 02 08",list,
+            "11 $request 03 19 02 08","12 $response 07 59 02 FF 12 34 56 08")).isEmpty())
+        check(pairs(review(read,"1 $request 03 19 02 08",list,
+            "10002 $request 03 19 02 08","10003 $response 07 59 02 FF 12 34 56 08")).size==1)
+    }
+
+    @Test fun unsupportedFilterCannotBeReportedAsObservedEmpty(){
+        for(mask in listOf("00","08")){
+            check(pairs(review("0 $request 03 19 02 $mask","10 $response 03 59 02 01")).isEmpty())
+            check(pairs(review("0 $request 03 19 01 $mask","10 $response 06 59 01 01 01 00 00")).isEmpty())
+        }
+        check(pairs(review(read,"10 $response 03 59 02 08")).single().contains("записей 0"))
+    }
+
+    @Test fun reciprocalSelectedDirectionsAndInvalidFlowControlRemainUnattributed(){
+        check(pairs(review(read,list,ids="$response,$request")).isEmpty())
+        check(pairs(review(read,"1 $response 10 0B 59 02 FF 12 34 56",
+            "2 $request 33 00 00","3 $response 21 08 22 33 44 08")).isEmpty())
+        check(pairs(review(read,"1 $request 30 00 00",list)).isEmpty())
+        check(pairs(review(read,"0 $response 10 0B 59 02 FF 12 34 56",
+            "1 $response 21 08 22 33 44 08")).isEmpty())
+    }
+
+    @Test fun observedClearAcknowledgementNeverBecomesDtcListOrAuthorization(){
+        val clear="0 $request 04 14 12 34 56"
+        val ack="2 $response 01 54"
+        val r=review(clear,"1 $response 03 7F 14 78",ack)
+        val pair=pairs(r).single()
+        check(pair.contains("стирания · группа 123456"))
+        check(pair.contains("промежуточных 1")&&pair.contains("не доказывает очистку памяти"))
+        check(r.outcome==AutocomRecordedOutcome.PARTIAL)
+        val nrc=pairs(review(clear,"1 $response 03 7F 14 22")).single()
+        check(nrc.contains("NRC 22")&&!nrc.contains("положительное подтверждение"))
+        check(pairs(review(ack)).isEmpty())
+        check(pairs(review(read,ack)).isEmpty())
+        check(pairs(review(clear,list)).isEmpty())
+        check(pairs(review(clear,"1 $request 04 14 12 34 56",ack)).isEmpty())
+        check(pairs(review(clear,"1 $response 02 54 00")).isEmpty())
+        check(pairs(review(clear,"1 $response 03 7F 19 22")).isEmpty())
+        check(pairs(review(clear,"1 $response 03 7F 19 78",ack)).isEmpty())
+    }
 }
