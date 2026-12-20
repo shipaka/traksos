@@ -48,7 +48,8 @@ private fun readImportedSnapshots(context:Context,vehicleKey:String):List<MiniDm
 private fun date(ms:Long)=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(ms))
 
 @Composable
-internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,report:Boolean=false,system:TruckSystem?=null){
+internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,report:Boolean=false,system:TruckSystem?=null,
+                      reader:@Composable ()->Unit = {}){
     val context=LocalContext.current
     var loaded by remember(vehicleKey,revision,system){mutableStateOf<List<MiniDmSnapshot>?>(null)}
     var failure by remember(vehicleKey,revision,system){mutableStateOf(false)}
@@ -57,6 +58,7 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
         loaded=result.getOrNull();failure=result.isFailure
     }
     Text(if(report)"Сводный отчёт" else if(system!=null)"Ошибки блока" else "Общая диагностика",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+    reader()
     Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
             Text("Офлайн · сохранённые наблюдения",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)

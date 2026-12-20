@@ -37,6 +37,8 @@ internal enum class AddressedFaultProfile(
         SUSPENSION,FM->false
     }
 
+    fun screenCodes(raw:String)=CdpActrosMp3RecordedReply.parseAddressed(format,raw)?.codes?.map{"Код $it"}.orEmpty()
+
     val request get()=format.request
     fun summary(raw:String,complete:Boolean=true):String? {
         if(!canReadList)return null
@@ -62,7 +64,7 @@ internal object AddressedFaultRead {
 
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
-             verifyRefusalIdle:Boolean=false,onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
+             verifyRefusalIdle:Boolean=false,onList:(List<String>)->Unit={},onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
         require(!checkOnly || precheck)
         require(!verifyRefusalIdle || !checkOnly)
         if(!profile.canReadList && !checkOnly)return false to "Для этого блока доступна только проверка связи."
@@ -292,7 +294,7 @@ internal object AddressedFaultRead {
         }catch(_:Exception){
             lines.add("Остановка · $stage. Проверьте журнал и связь с адаптером.")
         }
-        listReply?.let{reply->profile.summary(reply,closed)?.let{lines.add(it)}}
+        listReply?.let{reply->onList(profile.screenCodes(reply));profile.summary(reply,closed)?.let{lines.add(it)}}
         if(attempted && !closed)lines.add("Завершение не подтверждено. Повторный опрос не выполняется.")
         if(closed)lines.add("Завершение подтверждено.")
         return finish(decoded && closed)

@@ -223,7 +223,7 @@ def main():
         if args.legacy_smoke:
             tap("Диагностика")
             completed.append(save(output, "legacy-02-connection", "Подключение",
-                                  "Ручной выбор автомобиля / справочник",
+                                  "Выбрать машину",
                                   forbidden=("Разрешить Bluetooth","Нет разрешения Bluetooth")))
             # Read-only: never press search, choose hardware or start a session.
             tap("Главная")
@@ -299,7 +299,7 @@ def main():
         tap("Настройки")
         completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
         tap("Диагностика")
-        completed.append(save(output, "10-connection", "Подключение", "Ручной выбор автомобиля / справочник",
+        completed.append(save(output, "10-connection", "Подключение", "Выбрать машину",
                               "Разрешить Bluetooth","Выбрать адаптер вручную"))
         root,_=wait_for("Разрешить Bluetooth","Найти Bluetooth-адаптер")
         if exact_clickable_enabled(root,"Разрешить Bluetooth") is not True or \
@@ -308,8 +308,8 @@ def main():
         tap("Главная")
         wait_for("Подключение", "База ошибок")
         tap("Подключение")
-        completed.append(save(output, "10b-home-connection", "Подключение", "Ручной выбор автомобиля / справочник"))
-        tap("Ручной выбор автомобиля / справочник")
+        completed.append(save(output, "10b-home-connection", "Подключение", "Выбрать машину"))
+        tap("Выбрать машину")
         completed.append(save(output, "11-vehicle", "Выберите технику"))
         # Offline only. Search by model, verify the exact selection and exercise
         # the system card without pairing a device or starting a CAN session.
@@ -324,18 +324,25 @@ def main():
         wait_for("Год выпуска", "2023")
         tap("2023")
         wait_for("2023")
-        reveal("Открыть диагностику")
-        completed.append(save(output, "11c-vehicle-actions", "Открыть диагностику"))
-        tap("Открыть диагностику")
-        wait_for("Hyundai · HD78", "По блокам")
+        reveal("Читать машину")
+        completed.append(save(output, "11c-vehicle-actions", "Читать машину"))
+        tap("Читать машину")
+        completed.append(save(output, "11ca-reading", "Hyundai · HD78", "Читать машину", "Подключить Autocom",
+                              forbidden=("J1939", "Прямое чтение", "По блокам", "Ошибок нет", "Справочники и поиск ЭБУ")))
+        # No hardware attached. Exercise the existing technical tools separately.
+        tap("Настройки")
+        reveal("Технический раздел")
+        tap("Технический раздел")
+        tap("Диагностика")
+        reveal("По блокам")
         tap("По блокам")
         completed.append(save(output, "11d-systems", "Выберите систему", "Двигатель"))
         tap("Двигатель")
         completed.append(save(output, "11e-engine", "Чтение через Autocom", "Сменить блок", "Двигатель"))
         tap("Ошибки")
-        completed.append(save(output, "11h-errors", "Ошибки блока", "Двигатель", "Справочники блока и коды"))
+        completed.append(save(output, "11h-errors", "Ошибки блока", "Двигатель", "Справочники блока и коды", "Чтение через Autocom"))
         tap("Параметры")
-        completed.append(save(output, "11i-parameters", "Снимок J1939 доступен", "Техническая база и параметры"))
+        completed.append(save(output, "11i-parameters", "Снимок J1939 доступен", "Техническая база и параметры", "Чтение через Autocom"))
         tap("Об ЭБУ")
         completed.append(save(output, "11j-identity", "Информация ЭБУ", "Справочный раздел"))
         tap("Сменить блок")
