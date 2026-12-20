@@ -278,4 +278,11 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=976").accepts("9hdmanksm_1",true))
         assertFalse(query("spn=86").accepts("9hdmanksm_1",true))
     }
+
+    @Test fun nonoxReferenceIsLimitedToFirstBank(){
+        assertTrue(query("spn=4331").accepts("9hdman_nonox_1",true))
+        assertFalse(query("spn=4384").accepts("9hdman_nonox_1",true))
+        assertTrue(query("spn=4384").accepts("8hdmb_acm_2",true))
+        assertTrue(query("block=dosing").describe("9hdman_nonox_1").contains("4186"))
+    }
 }

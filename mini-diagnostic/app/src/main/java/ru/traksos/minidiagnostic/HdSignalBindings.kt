@@ -48,7 +48,8 @@ internal class HdSignalBindings private constructor(
         SINGLE_REAR("suspension","Задняя подвеска с одним датчиком",setOf(65114)),
         NO_PRESSURE("suspension","Подвеска без датчиков давления",setOf(65113,65114)),
         AIR("air", "Пневмосистема", setOf(65198)),
-        EXHAUST("exhaust", "Очистка выхлопа", setOf(65110,64891,64946,64830,61454,61455)),
+        EXHAUST("exhaust", "Очистка выхлопа", setOf(65110,64891,64946,64830,61454,61455,61475,61476,64833,61478,61479,64827)),
+        DOSING("dosing","MAN NONOX · сетевые параметры дозирования",setOf(61475,61476,64833)),
         VEHICLE("vehicle", "Общие данные машины", setOf(65217,65248,65265,65269,65271,65276))
     }
 
@@ -145,7 +146,7 @@ internal class HdSignalBindings private constructor(
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_srs_00000a" to "Система пассивной безопасности SRS",
             "9hdvolvo_srs_1" to "Система пассивной безопасности SRS",
-            "9hdman_nonox_1" to "Дозирование AdBlue NONOX · расчёт по замеру в параметрах CAN, статья 4186",
+
             "9hdvolvo_audio_1" to "Аудиосистема",
             "9hdvolvo_alarm_1" to "Сигнализация",
             "9hdrenault_srs_1" to "Система пассивной безопасности SRS",
@@ -203,7 +204,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, dosing, vehicle, navigation, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -296,6 +297,7 @@ internal class HdSignalBindings private constructor(
         "9hdscagsc_1" -> Family.GAS
         "9hdvolvomid250_pid","9hdvolvobus_mid250_steeringwheel_1" -> Family.KEYS
         "8hdmb_ppc_1" -> Family.PPC
+        "9hdman_nonox_1" -> Family.DOSING
         "9hdsca_epb1_1" -> Family.PARK
         "9hdscaawd_1" -> Family.AWD
         "9hdvolvomid163_fe_fl",
@@ -599,6 +601,8 @@ internal class HdSignalBindings private constructor(
                 if (family == Family.GAS) append("\nДавление у дозирующего клапана не равно давлению в баллоне. Не применять пороги T140.")
                 if (family == Family.KEYS) append("\nКосвенные данные сети. Расположение кнопок на руле и формат ответа MID 250 не подтверждены.")
                 if (family == Family.PPC) append("\nКосвенные данные обычного круиз-контроля. Активность прогнозирующего режима не определяется.")
+                if (family == Family.DOSING) append("\nАвтоком 4186 · объём по замеру в мл. Справочные сигналы J1939 в г/ч не заменяют замер. Формат ответа NONOX не подтверждён.")
+                if (family == Family.EXHAUST || family == Family.DOSING) append("\nПодача и задание передаются разными кадрами. Сверьте номер системы и время. Вторая система только при наличии.")
                 if (family == Family.PARK) append("\nВыключатель и исполнительный механизм передают отдельные состояния.")
                 if (family == Family.AWD) append("\nБлокировка дифференциала сама по себе не подтверждает включение полного привода.")
                 if (family == Family.AXLE) append("\nУгол внутреннего колеса. Сверьте позицию оси по SPN 2928, ось не определяется по имени ЭБУ.")
@@ -640,6 +644,10 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==1812) append(" · 0 относительный, 1 абсолютный")
                         if(field.spn==3785 || field.spn==3795 || (field.pgn==64881 && selected.count { it.pgn==64881 }==1))
                             append(" · 0 норма, 1 не работает, 2 чрезмерный ход, 3 подклинивание, 4–5 резерв, 6 ошибка датчика, 7 нет данных. Номер оси не идентифицирует прицеп.")
+                        when(field.spn){
+                            4332,4349,4385,4402 -> append(" · 0 сон, 1 подготовка, 2 дозирование, 3 ожидается ошибка, 5 защита от нагрева, 6 размораживание, 7 останов, 8 диагностика, 9 тест с подачей, 10 тест без подачи, 14 ошибка. 4 и 11–13 резерв.")
+                            4340,4342,4344,4346,4393,4395,4397,4399 -> append(" · 0 выключен, 1 включён, 2 ошибка")
+                        }
                         if(field.spn==527) append(" · 0 выкл., 1 удержание, 2 ускорение, 3 замедление, 4 возобновление, 5 установка, 6 управление педалью")
                         if(field.spn==976) append(" · 0 выкл., 1–2 удержание, 3–4 ожидание, 5 установка, 6 замедление, 7 возврат, 8 ускорение, 9 педаль, 10–17 программы 1–8, 18–19 память 1–2")
                         if(field.spn==3807) append(" · только запрос, положение тормоза неизвестно")
