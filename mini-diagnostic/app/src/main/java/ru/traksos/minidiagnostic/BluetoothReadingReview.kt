@@ -13,6 +13,20 @@ internal object BluetoothReadingReview {
     fun rows(log:String):List<String>{
         val out=mutableListOf<String>()
         val mp=log.lineSequence().firstOrNull()?.endsWith(" MODE=mp3snapshot")==true
+        if(mp && log.lineSequence().any{it.endsWith(" EVENT MP3_PRECHECK")}){
+            // Apply the same full-session checks as the export. Never publish
+            // an isolated list from a log with a failed preliminary stage.
+            val history=UsbFaultHistory()
+            val wrapper="TRAKSOS AUTOCOM JOURNAL v1\n--- SESSION 00000000-0000-0000-0000-000000000001.log ---\n"
+            val rows=runCatching {
+                MiniSppArchive.read((wrapper+log).byteInputStream(),{},history::beginAddressed){name,tx,line,us,bytes->
+                    history.sppChunk(name,tx,line,bytes,us)
+                }
+                history.finishSpp()
+                history.rows()
+            }.getOrNull().orEmpty()
+            return rows.ifEmpty{listOf("Предварительный опрос · обмен не подтверждён")}
+        }
         var block:Mp3Snapshot?=null
         var faults:AddressedFaultProfile?=null
         var tx=""

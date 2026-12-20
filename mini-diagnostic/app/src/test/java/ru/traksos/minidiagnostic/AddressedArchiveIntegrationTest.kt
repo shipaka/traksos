@@ -21,14 +21,24 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.MR to ("*34 225 63 27 64 0 2 4 64 0 84 15 64 0 39 6 66 0 28 4 66 0 60 29 64 0 10 15 0 4 25 9 1 105" to "6327, 0204, 8415, 3906, 2804, 6029, 1015, 2509"),
         AddressedFaultProfile.BS to ("*2 225" to "пустой список")
     )
-    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap()):String {
+    private val preliminary=mapOf(
+        AddressedFaultProfile.GM to listOf("*2","*98 241 134 0 20 70 18 88 0 20 23 18 8 4 1 0 20 1 20","*1","*0 2469","*0 2471"),
+        AddressedFaultProfile.MR to listOf("*2","*97 3 57 50 13 245 1","*97 3 57 50 13 245 1","*1","*0 2446","*0 2446"),
+        AddressedFaultProfile.BS to listOf("*2","*97 3 10 3 14 255 255","*1","*0 2446","*0 2445"),
+        AddressedFaultProfile.INS to listOf("*2","*98 241 134 0 84 70 54 33 9 18 49 17 8 1 6 0 20 1 20","*1","*0 2542","*0 2544"),
+        AddressedFaultProfile.GS to listOf("*2","*97 3 19 49 13 6 70","*1","*0 2549","*0 2550"),
+        AddressedFaultProfile.FR to listOf("*2","*97 3 59 49 13 1 144","*1","*0 2540","*0 2543")
+    )
+    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false):String {
         val dir=folder.newFolder()
         val journal=AutocomLocalJournal(dir)
         var time=0L
         val session=journal.begin("mp3snapshot",123L){time}
         session.event("SPP_CONNECTED")
         session.event("MP3_FAULTS_"+profile.name)
-        val responses=listOf("*CDP+","*3201","*0 2445","*2","*1 2446",reply,close)
+        if(checked)session.event("MP3_PRECHECK")
+        val responses=listOf("*CDP+","*3201","*0 2445")+
+            (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply,close)
         val port=object:AutocomMetadataPort {
             var next=0
             var pending=""
@@ -48,7 +58,7 @@ class AddressedArchiveIntegrationTest {
                 return bytes
             }
         }
-        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{})
+        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{},checked)
         check(journal.end(session,if(ok)"SPP_CONNECTED" else "FAILED",detail))
         if(overrideReplies.isEmpty() && close=="*1" && reply==samples.getValue(profile).first) {
             check(ok)
@@ -58,6 +68,25 @@ class AddressedArchiveIntegrationTest {
     }
 
     private fun read(log:String)=UsbParameterArchive.parse(log.byteInputStream())
+    @Test fun checkedSessionsSurviveLocalReviewAndReimport(){
+        for((profile,sample) in samples){
+            val log=capture(profile,sample.first,checked=true)
+            val row=read(log).faults.single()
+            check("Предварительный опрос завершён" in row && sample.second in row && "Закрытие подтверждено" in row){row}
+            check(read(log.replace("MP3_PRECHECK","UNRELATED")).faults.isEmpty())
+            val refused=capture(profile,sample.first,overrideReplies=mapOf(4 to "*!",5 to "*1"),checked=true)
+            val failure=read(refused).faults.single()
+            check("Опрос блока 1" in failure && "Отказ адаптера" in failure && "пустой список" !in failure){failure}
+        }
+    }
+
+    @Test fun failedSecondStatusCannotPromoteAStoredEmptyList(){
+        val p=AddressedFaultProfile.INS
+        val log=capture(p,"*88 0",overrideReplies=mapOf(7 to "*1 2446"),checked=true)
+        val row=read(log).faults.single()
+        check("Второй статус" in row && "Адаптер занят" in row && "пустой список" !in row){row}
+    }
+
     @Test fun sixBlocksSurviveDriverJournalAndImport(){
         for((profile,sample)in samples.toList()+additional.toList()){
             val result=read(capture(profile,sample.first))

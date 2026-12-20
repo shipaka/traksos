@@ -20,8 +20,20 @@ internal class AutocomLocalJournal(private val directory:File) {
         private val NAME=Regex("[0-9a-f-]{36}\\.log")
     }
     private var active:Session?=null
-    private fun files()=directory.listFiles()?.filter { it.isFile && NAME.matches(it.name) }
-        ?.sortedWith(compareBy<File>{it.lastModified()}.thenBy{it.name}).orEmpty()
+    private fun files():List<File> {
+        val entries=directory.listFiles()
+        if(entries==null) {
+            // Only a confirmed absent child of a readable parent is an empty
+            // initial journal. An inaccessible or replaced path is not empty.
+            val parent=directory.absoluteFile.parentFile ?: error("JOURNAL_DIRECTORY_UNAVAILABLE")
+            val siblings=parent.list() ?: error("JOURNAL_DIRECTORY_UNAVAILABLE")
+            check(!directory.exists() && directory.name !in siblings){"JOURNAL_DIRECTORY_UNAVAILABLE"}
+            return emptyList()
+        }
+        val candidates=entries.filter{NAME.matches(it.name)}
+        check(candidates.all{it.isFile}){"JOURNAL_ENTRY_UNAVAILABLE"}
+        return candidates.sortedWith(compareBy<File>{it.lastModified()}.thenBy{it.name})
+    }
     internal fun readingFiles():List<File> {
         val (list,current)=synchronized(this){files() to active?.fileName}
         return list.asReversed().filter{it.name!=current}
@@ -106,8 +118,9 @@ internal class AutocomLocalJournal(private val directory:File) {
     }
     @Synchronized fun exportTo(output:OutputStream) {
         check(active==null){"SESSION_ACTIVE"}
+        val exportFiles=files()
         output.write("TRAKSOS AUTOCOM JOURNAL v1\nRaw adapter observations; not verified ECU diagnostics.\n".toByteArray(Charsets.UTF_8))
-        for(file in files()) {
+        for(file in exportFiles) {
             val raw=readBounded(file)
             output.write("\n--- SESSION ${file.name} ---\n".toByteArray(Charsets.UTF_8))
             output.write(raw)

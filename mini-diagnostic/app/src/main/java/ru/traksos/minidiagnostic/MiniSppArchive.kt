@@ -40,6 +40,7 @@ internal object MiniSppArchive {
         var position=0
         var mp3=false
         var selected:AddressedFaultProfile?=null
+        var precheck=false
         var started=false
         var ended=false
         var bad=false
@@ -94,6 +95,13 @@ internal object MiniSppArchive {
                 duplicates++
                 ignored++
             } else {
+                selected?.let { profile ->
+                    val fifth=chunks.asSequence().filter{it.tx}.drop(4).firstOrNull()
+                    if(fifth!=null){
+                        val probe=AddressedPrecheck.forProfile(profile).query+"\r"
+                        if(precheck!=(String(fifth.bytes,Charsets.US_ASCII)==probe))bad=true
+                    }
+                }
                 val complete=started && ended && !bad && pending==null
                 if (connected && complete) links++
                 if (connected && complete && chunks.isEmpty()) linkOnly++
@@ -108,6 +116,7 @@ internal object MiniSppArchive {
             currentId=null
             mp3=false
             selected=null
+            precheck=false
             connected=false
             chunks.clear()
             started=false
@@ -178,6 +187,11 @@ internal object MiniSppArchive {
             val value=parts[2]
             // Snapshot and graph events may carry an earlier sample time.
             if (kind=="EVENT" && value!="TX_OK" && value!="SPP_CONNECTED") {
+                if(value=="MP3_PRECHECK"){
+                    if(selected==null || precheck || pending!=null || chunks.isNotEmpty() || ms<last)bad=true
+                    precheck=true
+                    last=ms
+                }
                 if (value.startsWith("MP3_FAULTS_")) {
                     val profile=AddressedFaultProfile.entries.singleOrNull { "MP3_FAULTS_"+it.name==value }
                     if (!mp3 || !connected || selected!=null || pending!=null || chunks.isNotEmpty() ||

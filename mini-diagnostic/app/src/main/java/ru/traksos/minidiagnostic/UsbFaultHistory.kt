@@ -82,7 +82,7 @@ internal class UsbFaultHistory {
             return
         }
         if(tx){
-            if(exchanges.size==7){invalid=true;return}
+            if(exchanges.size==13){invalid=true;return}
             exchanges.add(Exchange(String(bytes,Charsets.US_ASCII).removeSuffix("\r"),line,us))
         }else if(exchanges.isEmpty())invalid=true
         else if(!invalid)exchanges.last().append(bytes,us)
@@ -98,9 +98,15 @@ internal class UsbFaultHistory {
     private fun summarize(profile:AddressedFaultProfile){
         val q=exchanges
         if(q.isEmpty())return
-        val commands=listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing)
-        val stages=listOf("Модель адаптера","Версия прошивки","Статус до открытия","Открытие блока",
-            "Статус после открытия","Список ошибок","Закрытие")
+        val plan=AddressedPrecheck.forProfile(profile)
+        val checked=q.size>7 || q.getOrNull(4)?.command==plan.query ||
+            (plan.opening!=profile.opening && q.getOrNull(3)?.command==plan.opening)
+        val prefix=if(checked)plan.commands else emptyList()
+        val commands=listOf("*20A","*201","*203")+prefix+listOf(profile.opening,"*203",profile.request,profile.closing)
+        val stages=listOf("Модель адаптера","Версия прошивки","Статус до открытия")+
+            (if(checked)plan.labels else emptyList())+
+            listOf("Открытие блока","Статус после открытия","Список ошибок","Закрытие")
+        val listIndex=commands.lastIndex-1
         fun stop(i:Int,why:String){
             if(count>=256){skipped++;return}
             count++
@@ -108,34 +114,43 @@ internal class UsbFaultHistory {
             addressed.add("$source · TX "+step.frame+"\n"+profile.label+"\n"+stages[i]+" · "+why+
                 step.timing()+"\nСписок ошибок не подтверждён")
         }
-        if(invalid)return stop(q.lastIndex,"Нарушена последовательность обмена")
-        val mismatch=q.indices.firstOrNull { q[it].command!=commands[it] }
-        if(mismatch!=null)return stop(mismatch,"Команда не соответствует выбранному профилю")
-        for(i in 0..4){
+        if(invalid || q.size>commands.size)return stop(0,"Нарушена последовательность обмена")
+        for(i in 0 until listIndex){
             val step=q[i]
+            if(step.command!=commands[i])return stop(i,"Команда не соответствует выбранному профилю")
             val raw=step.reply() ?: return stop(i,step.reason())
-            if(i==2 || i==4){
-                val state=Mp3AdapterStatus.parse(raw+"\r") ?: return stop(i,step.reason())
-                if(state.centivolts<=0)return stop(i,"Напряжение не подтверждено")
-                if(state.busy!=(i==4))return stop(i,if(state.busy)"Адаптер занят" else "Адаптер свободен")
-            }else{
-                val expected=when(i){0->"*CDP+";1->"*3201";else->"*2"}
-                if(raw!=expected)return stop(i,step.reason())
+            when(step.command){
+                "*203" -> {
+                    val state=Mp3AdapterStatus.parse(raw+"\r") ?: return stop(i,step.reason())
+                    if(state.centivolts<=0)return stop(i,"Напряжение не подтверждено")
+                    if(state.busy!=(i==listIndex-1))return stop(i,if(state.busy)"Адаптер занят" else "Адаптер свободен")
+                }
+                plan.query -> {
+                    if(!plan.accepts(raw))return stop(i,step.reason())
+                    if(i>4 && raw!=q[4].reply())return stop(i,"Ответы блока различаются")
+                }
+                else -> {
+                    val expected=when(i){0->"*CDP+";1->"*3201";4+plan.copies->if(checked)"*1" else "*2";else->"*2"}
+                    if(raw!=expected)return stop(i,step.reason())
+                }
             }
             if(i==q.lastIndex)return stop(i,"Следующая отправка не подтверждена")
         }
-        val list=q[5]
-        val observed=list.reply() ?: return stop(5,list.reason())
-        val closing=q.getOrNull(6)
+        for(i in listIndex..q.lastIndex)if(q[i].command!=commands[i])
+            return stop(i,"Команда не соответствует выбранному профилю")
+        val list=q[listIndex]
+        val observed=list.reply() ?: return stop(listIndex,list.reason())
+        val closing=q.getOrNull(listIndex+1)
         if(closing==null && observed!="*!" && observed!="*255")
-            return stop(5,if(profile.summary(observed)==null)"Формат списка не подтверждён"
+            return stop(listIndex,if(profile.summary(observed)==null)"Формат списка не подтверждён"
                 else "Нет записи об отправке закрытия")
         val end=when{
             closing==null -> "Закрытие не подтверждено"
             closing.reply()=="*1" -> "Закрытие подтверждено"+closing.timing()
             else -> "Закрытие не подтверждено · "+closing.reason()+closing.timing()
         }
-        record(source,profile,list.frame,observed,"\nСписок ошибок"+list.timing()+"\n"+end)
+        record(source,profile,list.frame,observed,
+            (if(checked)"\nПредварительный опрос завершён" else "")+"\nСписок ошибок"+list.timing()+"\n"+end)
     }
 
     fun boundary(usb:String) { current.remove(usb) }
