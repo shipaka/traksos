@@ -136,9 +136,18 @@ class AddressedFaultReadTest {
     }
     @Test fun journalUsesSameProfileAndReply(){
         fun hex(s:String)=s.toByteArray().joinToString(" "){it.toInt().toString(16).padStart(2,'0')}
-        val log=listOf("START MODE=mp3snapshot","1 EVENT MP3_FAULTS_MR",
-            "2 TX_ATTEMPT "+hex(AddressedFaultProfile.MR.request+"\r"),"3 EVENT TX_OK",
-            "4 RX "+hex(mr.take(7)),"5 RX "+hex(mr.drop(7)+"\r"),"6 END SPP_CONNECTED").joinToString("\n")
+        val profile=AddressedFaultProfile.MR
+        val log=buildString{
+            append("START UTC_EPOCH_MS=0 MODE=mp3snapshot\n0 EVENT SPP_CONNECTED\n1 EVENT MP3_FAULTS_MR\n")
+            var t=2
+            val cmds=listOf("*20A","*201","*203",profile.opening,"*203",profile.request,profile.closing)
+            for((cmd,reply)in cmds.zip(base+mr+"*1")){
+                append(t++).append(" TX_ATTEMPT ").append(hex(cmd+"\r")).append('\n')
+                append(t++).append(" EVENT TX_OK\n")
+                for(part in (reply+"\r").chunked(7))append(t++).append(" RX ").append(hex(part)).append('\n')
+            }
+            append(t).append(" END SPP_CONNECTED\n")
+        }
         check(BluetoothReadingReview.rows(log).any{it.contains("6327")})
         check(BluetoothReadingReview.rows(log.replace("FAULTS_MR","FAULTS_BS")).none{it.contains("6327")})
     }
@@ -171,8 +180,9 @@ class AddressedFaultReadTest {
         val response="4 RX "+hex("*88 ")+"\n5 RX "+hex("0\r")+"\n"
         val end="8 END SPP_CONNECTED"
         fun empty(s:String)=BluetoothReadingReview.rows(s).any{it.contains("пустой список")}
-        check(empty(header+response+end))
-        check(empty(header+response+"6 TX_ATTEMPT "+hex(p.closing+"\r")+"\n7 EVENT TX_OK\n"+end))
+        // An isolated list is not proof of an addressed session.
+        check(!empty(header+response+end))
+        check(!empty(header+response+"6 TX_ATTEMPT "+hex(p.closing+"\r")+"\n7 EVENT TX_OK\n"+end))
         check(!empty(header+response))
         check(!empty(header+response+"8 END FAILED"))
         check(!empty(header+response+"8 END CANCELLED"))
@@ -185,6 +195,54 @@ class AddressedFaultReadTest {
         }
         check(!empty(header.replace("TX_OK","TX_FAILED")+response+end))
         check(!empty(header.replace("MP3_FAULTS_INS","MP3_FAULTS_GM")+response+end))
+    }
+
+    @Test fun finalQuietCheckMayDisconnectOrCancel(){
+        for(disconnect in listOf(false,true)){
+            val port=Port(base+"*88 0"+"*1")
+            var active=true
+            var lastRx=-1L
+            val wrapped=object:AutocomMetadataPort by port {
+                override fun available():Int{
+                    val n=port.available()
+                    if(port.tx.size==7 && n==0){
+                        if(lastRx<0)lastRx=port.time
+                        if(port.time-lastRx>=100){
+                            if(disconnect)port.live=false else active=false
+                        }
+                    }
+                    return n
+                }
+            }
+            val (ok,detail)=AddressedFaultRead.read(AddressedFaultProfile.INS,wrapped,
+                {port.time},{port.time+=it},{active},{})
+            check(!ok && (!active || !port.live) && "пустой список" !in detail)
+            check("Завершение не подтверждено" in detail)
+        }
+    }
+
+    @Test fun expiryInsideAvailableDoesNotReadLateBytes(){
+        val port=Port(base+mr+"*1")
+        var readLate=false
+        val wrapped=object:AutocomMetadataPort by port {
+            override fun available():Int{
+                if(port.tx.size==6)port.time+=3500
+                return port.available()
+            }
+            override fun receive(maxBytes:Int):ByteArray {
+                if(port.tx.size==6)readLate=true
+                return port.receive(maxBytes)
+            }
+        }
+        val result=AddressedFaultRead.read(AddressedFaultProfile.MR,wrapped,{port.time},{port.time+=it},{true},{})
+        check(!result.first && !readLate && port.tx.size==6)
+    }
+
+    @Test fun lostCloseKeepsCodesButCannotConfirmZero(){
+        val (ok,detail)=Port(base+mr).run()
+        check(!ok && "Частичный результат" in detail && "0204" in detail)
+        val empty=Port(base+"*88 0").run(AddressedFaultProfile.INS)
+        check(!empty.first && "пустой список" !in empty.second && "Отсутствие ошибок не подтверждено" in empty.second)
     }
 
     @Test fun nineRecordedPreliminaryCyclesMatchWireOrder(){
