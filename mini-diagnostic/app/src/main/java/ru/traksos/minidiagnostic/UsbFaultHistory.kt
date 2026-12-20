@@ -207,17 +207,12 @@ internal class UsbFaultHistory {
         val ecu=lists[command]
         if (ecu!=null) {
             boundary(usb)
-            val b=decimal(reply)
-            if (b==null || b.size<2 || b[0]!=88 || b[1]>64 || b.size!=2+3*b[1] || count>=256) {
+            val snapshot=RecordedDtcListComparison.parse("18",reply)
+            if (snapshot==null || count>=256) {
                 skipped++
                 return
             }
-            val codes=linkedMapOf<String,Int>()
-            for (i in 2 until b.size step 3) {
-                val id=hex(b[i])+hex(b[i+1])
-                if (codes.put(id,b[i+2])!=null) { skipped++; return }
-            }
-            val list=ListRead(frame,codes)
+            val list=ListRead(frame,snapshot.records.mapValues { it.value.single() })
             count++
             history.getOrPut("$usb · ЭБУ $ecu") { mutableListOf() }.add(list)
             current[usb]=list

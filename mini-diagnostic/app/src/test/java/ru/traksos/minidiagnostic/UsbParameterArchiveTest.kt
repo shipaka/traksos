@@ -155,4 +155,32 @@ class UsbParameterArchiveTest {
         assertTrue("завершений без запроса 1" in r.source)
         assertTrue("OUT без запроса · 1" in r.source)
     }
+
+    @Test fun fullCountedListsSurviveFtdiAndSplitReads() {
+        val commands=listOf("*608_84_BA_F2_18_02_FF_FF","*608_84_15_F2_18_02_FF_FF",
+            "*608_84_3D_F2_18_02_FF_FF","*608_80_91_F2_04_18_02_FF_FF","*608_80_40_F2_04_18_02_FF_FF")
+        for (n in listOf(64,65,180,255)) {
+            val reply="*88 $n"+(1..n).joinToString("") { " 255 $it 255" }
+            val snapshot=requireNotNull(RecordedDtcListComparison.parse("18",reply))
+            assertEquals(n,snapshot.count())
+            for(command in commands) {
+                val r=read(5 to (command+"\r"),-5 to reply.take(791),-5 to (reply.drop(791)+"\r"))
+                val row=r.faults.single()
+                assertEquals(n,row.lines().count { " · состояние FF" in it })
+                assertTrue(snapshot.records.keys.last() in row)
+            }
+        }
+    }
+
+    @Test fun invalidCountedListsCannotBecomeEmptyOrPartial() {
+        val q="*608_84_BA_F2_18_02_FF_FF\r"
+        for(bad in listOf("*88 1 0 0 1","*88 1 1 2 256","*88 01 1 2 3",
+            "*88 2 1 2 3 1 2 4","*88 255"+" 254 3 4".repeat(254),"*88 256",
+            "*88 0 1","*88 0"+" ".repeat(3100))) {
+            assertNull(RecordedDtcListComparison.parse("18",bad))
+            val rows=read(5 to q,-5 to (bad+"\r")).faults
+            assertFalse(rows.any { " · список " in it || "0 кодов" in it })
+        }
+        assertTrue("0 кодов" in read(5 to q,-5 to "*88 0\r").faults.single())
+    }
 }
