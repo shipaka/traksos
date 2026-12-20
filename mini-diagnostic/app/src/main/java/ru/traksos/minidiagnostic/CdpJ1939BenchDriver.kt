@@ -115,9 +115,7 @@ internal object CdpJ1939BenchDriver {
                                     val logical = checkNotNull(collector.logical())
                                     // Preserve the reset/init handshake byte-for-byte. An invalid
                                     // data reply follows the existing invalid-read/close path.
-                                    result = if (command.startsWith("*608V"))
-                                        CdpJ1939WireNumbers.canonical(logical) ?: ""
-                                    else logical
+                                    result = CdpJ1939WireNumbers.forCommand(command,logical)
                                     when (command) {
                                         route.initCommand -> initReplyMs = complete - start
                                         CdpJ1939Envelope.request(CdpEmissionRead.DM1) -> dm1ReplyMs = complete - start

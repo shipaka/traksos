@@ -55,7 +55,11 @@ internal object CdpJ1939RawReplay {
                     null
                 } else {
                     for (chunk in next.rxChunks) collector.feed(chunk)
-                    collector.logical().also { if (it == null) failure = "INCOMPLETE_OR_INVALID_RX" }
+                    val logical=collector.logical()
+                    if(logical==null) {
+                        failure="INCOMPLETE_OR_INVALID_RX"
+                        null
+                    } else CdpJ1939WireNumbers.forCommand(frame.toString(Charsets.US_ASCII).removeSuffix("\r"),logical)
                 }
             }
         }, { failure == null })
