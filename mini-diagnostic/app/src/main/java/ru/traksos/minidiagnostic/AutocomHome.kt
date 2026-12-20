@@ -75,9 +75,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
         return close.copy(journalSaved=saved)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, mp3: Mp3Operation? = null, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,mp3!=null).count { it } <= 1)
         require(extra==null || (j1939Pilot && includeParameters && seriesRead==null && pilotRoutes.size==1))
+        require(!groupOnly || extra?.shortProfile==false)
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
         require(!(includeStored || includeParameters) || j1939Pilot)
         require(seriesRead == null || (includeParameters && pilotRoutes.size == 1))
@@ -219,7 +220,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, ::report) { row ->
+                if (mp3!=null || j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, pilotRoutes, includeStored, includeParameters, seriesRead, mp3, extra, groupOnly, ::report) { row ->
                     handler.post { if (token == epoch) onSnapshot(row) }
                 }
                 else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
@@ -293,7 +294,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
     private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, report: (String) -> Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, pilot: Boolean, pilotRoutes: Set<CdpJ1939Route>, includeStored: Boolean, includeParameters: Boolean, seriesRead: CdpJ1939ParameterRead?, mp3: Mp3Operation?, extra:ExtraSnapshot?, groupOnly:Boolean, report: (String) -> Unit, preview: (J1939SnapshotPreview) -> Unit): MiniBenchResult {
         val input = socket.inputStream
         val output = socket.outputStream
         session.event(if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
@@ -329,6 +330,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
             if(includeParameters) session.event("J1939_PARAMETER_SNAPSHOT_OPT_IN")
+            if (groupOnly) session.event("J1939_GROUP_ONLY_"+checkNotNull(extra).name)
             if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
             val sampleTimes = mutableListOf<Long>()
             val scan = CdpJ1939AutoScan.adaptive(pilotRoutes,current) { route ->
@@ -336,7 +338,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 report("Опрос J1939 · " + route.label)
                 CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,
                     activeDm1Only=true,route=route,includeStored=includeStored,includeParameters=includeParameters,
-                    extra=extra, seriesRead = seriesRead, roomForSample = session::roomForSample,
+                    extra=extra, groupOnly=groupOnly, seriesRead = seriesRead, roomForSample = session::roomForSample,
                     onDtc = { read, reply ->
                         // Persist immediately after the validated read, not only
                         // once all routes, stored reads and close have succeeded.
@@ -353,7 +355,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     report("J1939 · " + route.label + " · " + command)
                 }
             }
-            val shortSnapshot = extra?.shortProfile==true
+            val shortSnapshot = groupOnly || extra?.shortProfile==true
             val extended = if(!shortSnapshot && includeParameters && seriesRead==null)
                 ExtendedReading.cached(appContext.noBackupFilesDir) else null
             val lines = mutableListOf(if(includeStored) "J1939 · экспериментальное чтение DM1/DM2" else "J1939 · экспериментальное чтение DM1",
@@ -370,6 +372,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 val ref = r.reference
                 lines.add(entry.route.label)
                 if(extra!=null){
+                    if(groupOnly) {
+                        val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
+                        lines.add("Только выбранная группа · запросов $sent из ${extra.keys.size}")
+                    }
                     lines.add(extra.title+" · экспериментальный опрос. PGN взят из запроса.")
                     val extraRows=ref?.additional.orEmpty()
                     if(extraRows.isEmpty()) lines.add("Дополнительные данные не получены. Проверьте ответ DM1 и журнал.")
@@ -480,7 +486,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     session.snapshot(scan.entries.flatMap { entry ->
                         val ref=entry.report.reference
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
-                        listOf("EXTRA "+extra.title+" · "+entry.route.label+" · попыток "+sent+" из "+extra.keys.size)+
+                        listOf("EXTRA "+(if(groupOnly) "Только выбранная группа · " else "")+extra.title+" · "+entry.route.label+" · попыток "+sent+" из "+extra.keys.size)+
                             ref?.additional.orEmpty().map{"EXTRA "+it}
                     },commonSnapshot=extra==ExtraSnapshot.COMMON)
                 } else session.snapshot(scan.entries.flatMap { entry ->
@@ -625,6 +631,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var mpPicker by remember { mutableStateOf(false) }
     var mpChoice by remember { mutableStateOf<Mp3Snapshot?>(null) }
     var extraMode by remember { mutableStateOf<ExtraSnapshot?>(null) }
+    var groupOnly by remember(extraMode) { mutableStateOf(false) }
     var j1939PilotConfirm by remember { mutableStateOf(false) }
     var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptyList<CdpJ1939Route>()) }
@@ -772,7 +779,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lastReport=status
         return close.safeToContinue
     }
-    fun runProbe(mode: String, extra:ExtraSnapshot?=null, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null) {
+    fun runProbe(mode: String, extra:ExtraSnapshot?=null, onlySelected:Boolean=false, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen) return
         if(MiniSppTransportFence.process.closeUnconfirmed()){
             status=MiniSppTransportFence.CLOSE_UNCONFIRMED;lastReport=status
@@ -801,7 +808,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         val readLabel = if(mode=="j1939pilot") readChoice.label + "\n" else ""
         val token = benchState.epoch
-        probe.start(device, extra=extra, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead,
+        probe.start(device, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead,
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             onSnapshot = { row ->
                 if (busy && benchState.epoch == token && mode == "j1939pilot" && includeParameters) {
@@ -1138,12 +1145,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Показывать параметры по мере получения (эксперимент)")
                 }
                 if (includeParameterPilot) {
-                    Text("Общий снимок, питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Остальные группы дополняют основной снимок. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
+                    Text("Общий снимок, питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Для остальных групп можно отключить основной снимок двигателя. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
                     if(extraMode==null) Text("Дополнительная группа не выбрана")
                     for (profile in ExtraSnapshot.values()){
                         Row(verticalAlignment=Alignment.CenterVertically){
                             Checkbox(checked=extraMode==profile,onCheckedChange={extraMode=if(it) profile else null;seriesChoice=null})
                             Text(profile.title)
+                        }
+                        if(extraMode==profile && !profile.shortProfile) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Checkbox(checked=groupOnly,onCheckedChange={groupOnly=it})
+                                Text("Только выбранная группа · без трёх базовых запросов двигателя")
+                            }
+                            if(groupOnly) Text("После чтения ошибок Mini запросит группы PGN " +
+                                profile.keys.joinToString() + ". Запросы общие для линии. Показания разделены по адресам из DM1.")
                         }
                     }
                     if(extraMode==ExtraSnapshot.SCANIA) Text("Только при подтверждённом интерфейсе Scania EMS S8. При наличии SA 00 в DM1 запрашиваются только FF86, FF87 и FF81 без общего опроса параметров. Поддержка конкретным тягачом и адаптером не проверена.")
@@ -1154,7 +1169,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Разовый снимок выбранного профиля или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         RadioButton(selected=seriesChoice==null,onClick={seriesChoice=null})
-                        Text(if(extraMode?.shortProfile==true) "Только выбранный профиль · один снимок" else "Основные группы один раз")
+                        Text(if(groupOnly || extraMode?.shortProfile==true) "Только выбранный профиль · один снимок" else "Основные группы один раз")
                     }
                     for (group in CdpJ1939ParameterRead.entries) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
@@ -1170,7 +1185,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val routes=confirmedRoutes.toSet()
             j1939PilotConfirm=false
             if(sppOpened && !busy && !parameterRecording && !journalExporting) disconnectLink()
-            if(!busy && !parameterRecording && !journalExporting && !sppOpened) runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot,seriesRead=seriesChoice,extra=extraMode)
+            if(!busy && !parameterRecording && !journalExporting && !sppOpened) runProbe("j1939pilot",pilotRoutes=routes,includeStored=includeStoredPilot,includeParameters=includeParameterPilot,seriesRead=seriesChoice,extra=extraMode,onlySelected=groupOnly && extraMode?.shortProfile==false)
             extraMode=null
         }) { Text("Начать поиск") } },
         dismissButton = { TextButton(onClick = { j1939PilotConfirm = false;extraMode=null }) { Text("Отмена") } }

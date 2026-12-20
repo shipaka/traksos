@@ -18,12 +18,13 @@ internal object CdpJ1939BenchDriver {
         seriesRead: CdpJ1939ParameterRead? = null,
         roomForSample: () -> Boolean = { true },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> },
-        extra:ExtraSnapshot?=null,
+        extra:ExtraSnapshot?=null, groupOnly:Boolean=false,
         onDtc: (CdpEmissionRead, CdpJ1939Reply) -> Unit = { _, _ -> },
         stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || (activeDm1Only && includeParameters))
+        require(!groupOnly || (extra?.shortProfile==false && includeParameters && seriesRead==null))
         val identity = AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if (PhoneAdapterCheck.from(identity) != PhoneAdapterCheck.MATCH)
             return CdpJ1939BenchReport(identity,null,"IDENTITY_OR_FIRMWARE_UNCONFIRMED")
@@ -54,7 +55,7 @@ internal object CdpJ1939BenchDriver {
                 else if(pending!=0) fail("UNEXPECTED_INPUT")
                 else {
                     val command = frame.toString(Charsets.US_ASCII).removeSuffix("\r")
-                    val exact = CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra)
+                    val exact = CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra,groupOnly)
                     if(exact == null || !frame.contentEquals(exact)) fail("TX_NOT_ALLOWED")
                     else {
                         stage(command)
@@ -131,7 +132,7 @@ internal object CdpJ1939BenchDriver {
                     }
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
-        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,extra=extra,onDtc=onDtc,
+        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route,includeStored=includeStored,includeParameters=includeParameters,onParameter=onParameter,extra=extra,groupOnly=groupOnly,onDtc=onDtc,
             seriesRead=seriesRead, nextSample={
                 // Keep cancellation responsive during the inter-sample pause.
                 var remaining = 20
