@@ -7,8 +7,13 @@ class HdSnapshotTest {
         val groups=ExtraSnapshot.values().filterNot{it.shortProfile}
         val extra=groups.flatMap{it.keys}
         val base=CdpJ1939ParameterRead.entries.map{it.pgn}
-        assertEquals(24,extra.distinct().size)
-        assertEquals(27,(extra+base).distinct().size)
+        val original=groups.filterNot{it.catalogFields}.flatMap{it.keys}
+        val added=groups.filter{it.catalogFields}.flatMap{it.keys}
+        assertEquals(24,original.distinct().size)
+        assertEquals(27,(original+base).distinct().size)
+        assertEquals(39,added.distinct().size)
+        assertEquals(63,extra.distinct().size)
+        assertEquals(66,(extra+base).distinct().size)
         val engine=ExtraSnapshot.ENGINE
         assertEquals(5,engine.keys.distinct().size)
         assertTrue((base+extra).containsAll(engine.keys))
