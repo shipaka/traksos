@@ -330,6 +330,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,
                     activeDm1Only=true,route=route,includeStored=includeStored,includeParameters=includeParameters,
                     extra=extra, seriesRead = seriesRead, roomForSample = session::roomForSample,
+                    onDtc = { read, reply ->
+                        // Persist immediately after the validated read, not only
+                        // once all routes, stored reads and close have succeeded.
+                        session.snapshot(J1939DtcSnapshotLog.rows(route,read,reply))
+                    },
                     onParameter = { read, reply ->
                         val time = SystemClock.elapsedRealtime()
                         if (seriesRead != null) {
