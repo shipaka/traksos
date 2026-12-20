@@ -55,7 +55,8 @@ internal object MiniFaultPresentation {
                     if(it.active)"Активная в записи" else "Неактивная по записи",system,
                     it.fmi?.let(TruckStandardReference::j1587Fmi)?:"Характер неисправности не расшифрован")
             }
-            TruckOfflineProtocol.UDS -> (UdsDtcDecoder.decode(data) as? UdsDtcResponse.Report)?.records.orEmpty().map{
+            TruckOfflineProtocol.UDS -> (WwhTruckReport.decode(data)?.entries?.map{it.dtc}
+                ?: (UdsDtcDecoder.decode(data) as? UdsDtcResponse.Report)?.records.orEmpty()).map{
                 unknown(it.code,when(it.classification){DtcStatus.ACTIVE->"Активная в записи";DtcStatus.STORED->"Сохранённая в записи";DtcStatus.UNKNOWN->"Статус неизвестен"},system)
             }
             TruckOfflineProtocol.CAN_CAPTURE -> emptyList()

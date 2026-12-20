@@ -34,4 +34,13 @@ class MiniSelectionDialogTest {
         assertEquals(listOf(0),miniSelectionResults(entries,"460 FH4",null).map{it.index})
         assertTrue(miniSelectionResults(entries,"FH6",null).isEmpty())
     }
+    @Test fun groupSearchKeepsOriginalTruckSelections(){
+        val rows=TruckCatalog.candidates.mapIndexed{i,c->MiniSelectionEntry(i,c,c.maker)}
+        fun makers(q:String)=miniSelectionResults(rows,q,null).map{it.item.maker}.toSet()
+        assertEquals(setOf("SITRAK","HOWO","Sinotruk"),makers("синотрак"))
+        assertEquals(setOf("HOWO"),makers("Sinotruk Хово"))
+        assertEquals(setOf("IVECO"),makers("ивеко"))
+        assertEquals(setOf("Hyundai"),makers("хендай"))
+        assertTrue(miniSelectionResults(listOf(MiniSelectionEntry(0,"HOWO","HOWO")),"sinotruk",null).isEmpty())
+    }
 }
