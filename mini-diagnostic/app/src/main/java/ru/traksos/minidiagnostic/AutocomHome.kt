@@ -1153,7 +1153,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val batch=if(target==null)MiniAddressedBatch.start(truck,false) else null
         val profile=target ?: batch?.current ?: truck.addressedProfiles().singleOrNull{it.canReadList}
         scan.confirm=false
-        if(!busy && !journalExporting && !parameterRecording && foreground){
+        if(!busy && !journalExporting && !parameterRecording && foreground && (profile!=null || scan.routes.isNotEmpty())){
             if((sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED) && !disconnectLink()){
                 scan.notice="Не удалось завершить предыдущее подключение. Проверьте адаптер."
             }else{
@@ -1624,6 +1624,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
+        if(truck!=null && truck.addressedProfiles().isEmpty()){
+            var cableSetup by remember(scan){mutableStateOf(false)}
+            MiniSettingsAction("Подключение автомобиля",truck.label,settingsEnabled){cableSetup=true}
+            if(cableSetup)MiniCableSettings(truck,scan){cableSetup=false}
+        }
         MiniSettingsAction("Технический раздел",
             if(advanced)"Вернуть простое чтение" else "Показать дополнительные инструменты в диагностике",
             settingsEnabled){
@@ -1949,7 +1954,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(kind==VehicleKind.TRUCK){
             Button(onClick={openMachine(true)},enabled=truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
                 modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
-            if(!advanced && truck?.addressedProfiles()?.isNotEmpty()==true)
+            if(!advanced && truck?.addressedProfiles()?.any{it.canReadList}==true)
                 OutlinedButton(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
             modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
@@ -2093,7 +2098,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
                 }
-                MiniScanPanel(scan.rows,truck.addressedProfiles(),scan.focus,scan.started,busy,
+                MiniScanPanel(scan.rows,truck.addressedProfiles().filter{it.canReadList},scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
                     {scan.focus=it},{scan.target=it;scan.confirm=true},{cancelProbe()})
             }else if(kind==VehicleKind.TRUCK && !advanced){

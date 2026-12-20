@@ -64,7 +64,7 @@ internal fun MiniScanPanel(rows:List<MiniScanBlock>,profiles:List<AddressedFault
         Text("Не удалось прочитать",style=MaterialTheme.typography.titleMedium)
         failed.forEach{item(it.id,it.title,it.summary,true)}
     }
-    val pending=profiles.filter{profile->rows.none{it.id==profile.name}}
+    val pending=profiles.filter{profile->profile.canReadList && rows.none{it.id==profile.name}}
     if(pending.isNotEmpty()){
         Text(if(started)"Ещё не проверены" else "Выберите отдельный блок",style=MaterialTheme.typography.titleMedium)
         pending.forEach{item(it.name,it.screenName,if(it.canReadList)"Читать блок" else "Только проверка связи")}
@@ -109,7 +109,13 @@ internal fun MiniScanConfirm(truck:MiniSelectedRead,scan:MiniScanState,start:()-
     val count=truck.addressedProfiles().count{it.canReadList}
     val network=target==null && count==0
     var checked by remember{mutableStateOf(false)}
-    var setup by remember{mutableStateOf(false)}
+    if(network && scan.routes.isEmpty()){
+        LaunchedEffect(scan){
+            scan.confirm=false
+            scan.notice="Для этой машины подключение пока не подтверждено. Чтение не началось."
+        }
+        return
+    }
     val title=when{
         target==null -> "Читать машину"
         target.canReadList -> "Читать блок"
@@ -119,24 +125,33 @@ internal fun MiniScanConfirm(truck:MiniSelectedRead,scan:MiniScanState,start:()-
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(truck.label,fontWeight=FontWeight.Bold)
             Text(target?.screenName ?: if(network)"Покажем блоки, которые ответят." else "Доступно блоков для чтения · $count")
-            Text("Пробное чтение без стирания ошибок. Машина неподвижна, стояночный тормоз включён, двигатель выключен. Зажигание по инструкции. Другие сканеры отключены.")
-            if(network){
-                TextButton(onClick={setup=!setup}){
-                    Text(if(setup)"Скрыть настройки" else if(scan.routes.isEmpty())"Настроить подключение" else "Изменить подключение")
-                }
-                if(setup){
-                    Text("Отметьте только варианты, подтверждённые документацией машины и кабеля. Если не уверены, отмените чтение.")
-                    cdpNetworkNote(truck.make,truck.model,truck.year)?.let{Text(it)}
-                    CdpJ1939Route.entries.forEach{route->
-                        WorkshopCheck(route.label,route in scan.routes){value->
-                            scan.routes=if(value)scan.routes+route else scan.routes-route
-                            checked=false
-                        }
-                    }
-                }
-            }
+            Text("Ошибки не стираются. Машина неподвижна, стояночный тормоз включён, двигатель выключен. Зажигание по инструкции. Другие сканеры отключены.")
             WorkshopCheck("Машина и подключение проверены",checked){checked=it}
         }
     },confirmButton={Button(onClick=start,enabled=checked && (!network || scan.routes.isNotEmpty())){Text("Начать")}},
         dismissButton={TextButton(onClick={scan.confirm=false}){Text("Отмена")}})
+}
+
+@Composable
+internal fun MiniCableSettings(truck:MiniSelectedRead,scan:MiniScanState,close:()->Unit){
+    var choices by remember(truck,scan){mutableStateOf(scan.routes)}
+    AlertDialog(onDismissRequest=close,title={Text("Подключение автомобиля")},text={
+        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(truck.label,fontWeight=FontWeight.Bold)
+            Text("Только для текущей машины и адаптера. Выберите варианты, подтверждённые документацией машины и кабеля. При сомнениях отмените настройку.")
+            cdpNetworkNote(truck.make,truck.model,truck.year)?.let{Text(it)}
+            CdpJ1939Route.entries.forEach{route->
+                WorkshopCheck(route.label,route in choices){value->
+                    choices=if(value)choices+route else choices-route
+                }
+            }
+        }
+    },confirmButton={Button(onClick={
+        scan.routes=choices
+        scan.notice=""
+        scan.rows=emptyList()
+        scan.focus=null
+        scan.started=false
+        close()
+    }){Text("Сохранить")}},dismissButton={TextButton(onClick=close){Text("Отмена")}})
 }
