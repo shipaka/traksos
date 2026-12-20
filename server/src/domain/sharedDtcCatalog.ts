@@ -74,6 +74,7 @@ export interface DtcSearchScope {
   j1939Spn?:number;
   exactKeys?:readonly DtcKey[];
   vehicle?:VehicleFilter;
+  exactOfflineVehicle?:true;
 }
 /** Model browsing may return candidates; every explicit extra constraint requires evidence. */
 export function matchesDtcSearchAssociation(a:DtcApplicability,v:VehicleFilter):boolean {
@@ -83,8 +84,11 @@ export function matchesDtcSearchAssociation(a:DtcApplicability,v:VehicleFilter):
     &&(!v.variant||eq(a.component_variant,v.variant))
     &&(v.year===undefined||(a.year_from!==null&&a.year_to!==null&&v.year>=a.year_from&&v.year<=a.year_to));
 }
+export const OFFLINE_JOINED_LIMIT=4096;
+export class OfflineDtcSourceOverflow extends Error {}
 export async function readPublishedDtc(db: Queryable, roles: string[], scope?:DtcSearchScope): Promise<PublishedDtc[]> {
   if (techBaseAudience(roles).length === 0) return [];
+  if(scope?.exactOfflineVehicle&&!scope.vehicle)return [];
   const params:unknown[]=[];
   const filters:string[]=[];
   if(scope){
@@ -111,7 +115,16 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
     if(scope.vehicle){
       const n=params.length;
       params.push(scope.vehicle.kind,scope.vehicle.make.toLowerCase(),scope.vehicle.model.toLowerCase());
-      filters.push('exists (select 1 from diagnostic_code_applicability v where v.protocol=d.protocol and v.make=d.make and v.ecu=d.ecu and v.code=d.code and v.vehicle_kind=$'+(n+1)+' and lower(v.vehicle_make)=$'+(n+2)+' and lower(v.vehicle_model)=$'+(n+3)+')');
+      let exact='';
+      if(scope.exactOfflineVehicle){
+        const {year,variant,generation}=scope.vehicle;
+        if(!year||!variant||generation===undefined||scope.audience!=='driver')return [];
+        params.push(year,variant.toLowerCase(),generation.toLowerCase());
+        exact=' and v.year_from<=$'+(n+4)+' and v.year_to>=$'+(n+4)+
+          ' and lower(v.component_variant)=$'+(n+5)+' and lower(v.generation)=$'+(n+6)+
+          " and length(trim(v.evidence_url))>0";
+      }
+      filters.push('exists (select 1 from diagnostic_code_applicability v where v.protocol=d.protocol and v.make=d.make and v.ecu=d.ecu and v.code=d.code and v.vehicle_kind=$'+(n+1)+' and lower(v.vehicle_make)=$'+(n+2)+' and lower(v.vehicle_model)=$'+(n+3)+exact+')');
     }
   }
   // One SQL statement: publication, description and applicability are from one DB snapshot.
@@ -124,7 +137,9 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
     join diagnostic_code_publication p on p.protocol=d.protocol and p.make=d.make and p.ecu=d.ecu and p.code=d.code
     left join diagnostic_code_applicability a on a.protocol=d.protocol and a.make=d.make and a.ecu=d.ecu and a.code=d.code
     where d.review_state='approved' ${filters.length?'and '+filters.join(' and '):''}
+    ${scope?.exactOfflineVehicle?'limit '+(OFFLINE_JOINED_LIMIT+1):''}
   `,params);
+  if(scope?.exactOfflineVehicle&&rows.length>OFFLINE_JOINED_LIMIT)throw new OfflineDtcSourceOverflow();
   const grouped = new Map<string,{ content:DtcContent; approval:Approval }>();
   for (const r of rows) {
     const id = dtcIdentity(r);
