@@ -1166,6 +1166,7 @@ export function createApp(d: Deps) {
   r.get('/api/legal', false, () => settings.get('legal'));
   // The legacy full catalog endpoint remains for older APK versions. New clients
   // request light configuration then load only one page of products at a time.
+  r.get('/api/public/shop', false, (c: Ctx) => shop.publicCatalogue(c.query.get('q') ?? ''));
   r.get('/api/shop', true, (c: AuthedCtx) => shop.catalog(c.query.get('light') === '1'));
   r.get('/api/shop/search', true, (c: AuthedCtx) => {
     const optionalNumber=(key:string)=>c.query.has(key)?Number(c.query.get(key)):undefined;
