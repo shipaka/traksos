@@ -40,12 +40,33 @@ class J1939DtcSnapshotLogTest {
 
     @Test fun previewCapNeverLosesOriginalCountOrClaimsAllCodesShown(){
         val raw="00 00 FF "+"6E 00 03 02 ".repeat(30).trimEnd()
-        val r=rows(raw)
-        assertEquals(2,r.size)
-        val text=requireNotNull(J1939DtcSnapshotLog.render(r.last()))
+        val full=rows(raw).last()
+        val decoded=requireNotNull(J1939DtcSnapshotLog.render(full))
+        assertEquals(30,decoded.lineSequence().count{it.startsWith("SPN ")})
+        val old=full.substringBefore("CODES=")+"CODES="+List(24){"110/3/2"}.joinToString(",")
+        val text=requireNotNull(J1939DtcSnapshotLog.render(old))
         assertEquals(24,text.lineSequence().count{it.startsWith("SPN ")})
         assertTrue(text.contains("Показано 24 из 30"))
         assertTrue(text.contains("Распознано записей 30"))
+    }
+
+    @Test fun largeListsKeepAllPagesAndRejectBrokenOffsets() {
+        for (read in listOf(CdpEmissionRead.DM1, CdpEmissionRead.DM2)) {
+            for (count in listOf(24,25,100,101,200,446,447)) {
+                val codes=List(count){ CdpJ1939DtcCandidate(524286-it,31,126) }
+                val ecu=CdpJ1939EcuReply(253, emptyList(), codes, 0)
+                val pages=J1939DtcSnapshotLog.rows(route,read,CdpJ1939Reply.Data(listOf(ecu),0)).drop(1)
+                assertTrue(pages.all { it.length <= 2048 })
+                val lines=pages.flatMap { requireNotNull(J1939DtcSnapshotLog.render(it)).lines() }
+                assertEquals(codes.map { "SPN ${it.spn} · FMI 31 · OC 126 (кандидат)" },
+                    lines.filter { it.startsWith("SPN ") })
+                if(count>24) {
+                    assertNull(J1939DtcSnapshotLog.render(pages.first().replace("OFFSET=0","OFFSET=1")))
+                    assertNull(J1939DtcSnapshotLog.render(pages.first().replace("OFFSET=0","OFFSET=500")))
+                    assertNull(J1939DtcSnapshotLog.render(pages.first().replaceFirst("524286/31/126,","")))
+                }
+            }
+        }
     }
 
     @Test fun malformedOrImpossibleDerivedRowsRejected(){
