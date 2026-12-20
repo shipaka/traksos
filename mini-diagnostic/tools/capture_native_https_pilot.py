@@ -1078,6 +1078,9 @@ def prove_offline_package(evidence):
     offline_tap("Разобрать")
     history="Общая история импорта (1)"
     offline_item(history)
+    # The exact lookup lives inside the result card, not the import list.
+    offline_tap("0001AF")
+    offline_item("Неисправность")
     offline_tap("Точная карточка ТехБазы")
     for label,value in (
         ("Марка","Native QA"),("Точная модель","T1"),("Год · обязательно","2013"),
@@ -1100,6 +1103,8 @@ def prove_offline_package(evidence):
         note="Очистка не затрагивает журналы диагностики и настройки."
         offline_item(note)
         save(evidence,"package-cleared",note,forbidden=(short,rich))
+        back()
+        offline_item("Неисправность")
         back()
         offline_tap(history)
         # Verify the same journal includes the actual saved source format.
