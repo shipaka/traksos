@@ -85,6 +85,46 @@ internal object MiniJ1939Parameters {
             maxRaw=when(id){4963->6L;4964->3L;else->2L},bitShift=bit%8,
             bitMask=if(id in 4963..4964) 7L else 3L)
     }
+    // J1939-71 MAR2011. LD feedback, OEL and OWW switch settings are separate groups.
+    private val cabControls=listOf(
+        MiniJ1939Signal(65088,2352,"body_spn_2352",0,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2386,"body_spn_2386",1,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2392,"body_spn_2392",2,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65088,2384,"body_spn_2384",3,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65088,2382,"body_spn_2382",3,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2380,"body_spn_2380",3,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2378,"body_spn_2378",3,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65088,2358,"body_spn_2358",4,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2360,"body_spn_2360",4,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2362,"body_spn_2362",4,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65088,2364,"body_spn_2364",5,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65088,2366,"body_spn_2366",5,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2354,"body_spn_2354",5,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2356,"body_spn_2356",5,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65088,2398,"body_spn_2398",6,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65088,2396,"body_spn_2396",6,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2407,"body_spn_2407",6,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2598,"body_spn_2598",6,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65088,2402,"body_spn_2402",7,1,1.0,maxRaw=2,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65088,2400,"body_spn_2400",7,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65088,2394,"body_spn_2394",7,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(64972,2873,"body_spn_2873",0,1,1.0,maxRaw=14,bitShift=0,bitMask=15),
+        MiniJ1939Signal(64972,2872,"body_spn_2872",0,1,1.0,maxRaw=14,bitShift=4,bitMask=15),
+        MiniJ1939Signal(64972,2876,"body_spn_2876",1,1,1.0,maxRaw=14,bitShift=0,bitMask=15),
+        MiniJ1939Signal(64972,2875,"body_spn_2875",1,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
+        MiniJ1939Signal(64972,2874,"body_spn_2874",1,1,1.0,maxRaw=2,bitShift=6,bitMask=3),
+        MiniJ1939Signal(64972,2878,"body_spn_2878",2,1,0.4,maxRaw=250),
+        MiniJ1939Signal(64972,2877,"body_spn_2877",3,2,1.0,maxRaw=64255),
+        MiniJ1939Signal(64973,2863,"body_spn_2863",0,1,1.0,maxRaw=6,bitShift=4,bitMask=15),
+        MiniJ1939Signal(64973,2866,"body_spn_2866",5,1,1.0,maxRaw=3,bitShift=5,bitMask=7),
+        MiniJ1939Signal(64973,2869,"body_spn_2869",2,1,0.4,maxRaw=250),
+        MiniJ1939Signal(64973,2864,"body_spn_2864",0,1,1.0,maxRaw=6,bitShift=0,bitMask=15),
+        MiniJ1939Signal(64973,2867,"body_spn_2867",5,1,1.0,maxRaw=3,bitShift=2,bitMask=7),
+        MiniJ1939Signal(64973,2870,"body_spn_2870",3,1,0.4,maxRaw=250),
+        MiniJ1939Signal(64973,2865,"body_spn_2865",1,1,1.0,maxRaw=6,bitShift=4,bitMask=15),
+        MiniJ1939Signal(64973,2868,"body_spn_2868",6,1,1.0,maxRaw=3,bitShift=5,bitMask=7),
+        MiniJ1939Signal(64973,2871,"body_spn_2871",4,1,0.4,maxRaw=250)
+    )
     val signals=listOf(
         MiniJ1939Signal(65215,904,"front_axle_speed",0,2,1.0/256),
         // J1939-71 GFP, B, RF, VEP1, EEC1, EAC1. Pressure displayed in bar or kPa by channel.
@@ -322,7 +362,7 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
         MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
         MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
-    ) + doors + stroke + lining + relative + scrDosing + restraints
+    ) + doors + stroke + lining + relative + scrDosing + restraints + cabControls
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
     // No implicit assumption that SA 0 identifies the selected engine.
@@ -353,7 +393,13 @@ internal object MiniJ1939Parameters {
                 4332,4349,4385,4402 -> raw!=4L && raw !in 11L..13L
                 else -> true
             }
-            val validMode=(f.spn!=4963 || raw!=5L) && validScr && (f.spn!=1675 || raw !in 9L..11L) && (pgn!=64881 || raw !in 4L..5L)
+            val validSwitch=when(f.spn){
+                2872 -> raw<=3L || raw==8L || raw==14L
+                2873 -> raw<=4L || raw==14L
+                2876 -> raw<=2L || raw==14L
+                else -> true
+            }
+            val validMode=validSwitch && (f.spn!=4963 || raw!=5L) && validScr && (f.spn!=1675 || raw !in 9L..11L) && (pgn!=64881 || raw !in 4L..5L)
             f.channel to if(validMode && validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.
