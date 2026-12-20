@@ -456,4 +456,36 @@ class CdpJ1939BenchDriverTest {
             check(report.transportFailure!=null && report.reference?.closeConfirmed==false)
         }
     }
+    @Test fun incompleteDm1RetainsEvidenceAndClosesBeforeAllFollowUps() {
+        val cases = mapOf(
+            "00 00 FF" to "только состояние ламп",
+            "00 00 FF FF FF FF FF" to "неоднозначное",
+            "00 01 FF 00 00 00 00" to "включённой лампе",
+            "00 00 FF 6E 00 03 82" to "нераспознанные",
+            "00 00 FF 6E 00 03 02&#" to "Пропущено",
+            "00 00 FF 6E 00 03 02&03 00 FF" to "SA 3"
+        )
+        for (route in CdpJ1939Route.entries) for ((body, reason) in cases) {
+            val p = Fake(replies=listOf("*1\r", "*2\r", "*$body\r", "*1\r"))
+            val observed = mutableListOf<CdpJ1939Reply>()
+            val r = CdpJ1939BenchDriver.run(p,{p.time},{p.time+=it},{p.enabled},
+                activeDm1Only=true,route=route,includeStored=true,includeParameters=true,
+                extra=ExtraSnapshot.SCANIA,onDtc={_,reply -> observed.add(reply)})
+            val ref = checkNotNull(r.reference)
+            check(ref.failure=="DM1_INCOMPLETE" && ref.closeConfirmed && r.transportFailure==null)
+            check(ref.results[CdpEmissionRead.DM1] == observed.single())
+            check(ref.steps[2].logicalReply==body)
+            check(p.sent==listOf("*20A\r","*201\r","*607\r",route.initCommand+"\r","*608V00_FE_CA\r","*607\r"))
+            val field = CdpFieldDiagnostic.classify(r,route)
+            check(field.stage==CdpFieldStage.DM1_PARTIAL && reason in field.message()) { field.message() }
+        }
+    }
+
+    @Test fun explicitZeroAllowsRequestedStoredReadAndParameters() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 00 00 00 00 FF FF\r",
+            "*#\r","*#\r","*#\r","*#\r","*1\r"))
+        val ref=checkNotNull(p.run(pilot=true,stored=true,parameters=true).reference)
+        check(ref.failure==null && ref.closeConfirmed)
+        check(ref.results[CdpEmissionRead.DM2]==CdpJ1939Reply.NoData && ref.parameters.size==3)
+    }
 }
