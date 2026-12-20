@@ -32,9 +32,11 @@ internal class HdSignalBindings private constructor(
         SERVICE("service","Остаток до ТО",setOf(65216)),
         NAV("navigation","Телематика · положение и движение",setOf(65267,65256)),
         DOORS("doors","Автобус · двери DC2",setOf(64933)),
-        ENERGY("energy","Тяговая батарея · запас хода системы",setOf(64617)),
+        ENERGY("energy","Тяговая батарея · запас хода и заряд системы",setOf(64617,64746,64695)),
+        PACK("pack","Сетевой заряд всей тяговой батареи",setOf(64746,64695)),
+        ASSIST("assist","Рулевое управление · сетевой угол и обороты",setOf(61449)),
         TIRE("tire","Контроль шин",setOf(65268)),
-        ADAS("adas","Помощь водителю · сетевые данные ACC и полосы",setOf(65135,61447)),
+        ADAS("adas","Помощь водителю · сетевые данные ACC и полосы",setOf(65135,61447,61449)),
         RADAR("radar","Передний радар",setOf(65135)),
         LANE("lane","Контроль полосы",setOf(61447)),
         LIGHT("light","Управление освещением",setOf(65088)),
@@ -67,29 +69,15 @@ internal class HdSignalBindings private constructor(
             "9hdmb_api2_000201" to "Инвертор тягового привода API2",
             "9hdmb_ata_all" to "Противоугонная сигнализация",
             "9hdmb_atc_00000b" to "Узел сочленения автобуса",
-            "9hdmb_bm01_000500" to "Управление тяговой батареей · BM01",
-            "9hdmb_bm02_000500" to "Управление тяговой батареей · BM02",
-            "9hdmb_bm03_000500" to "Управление тяговой батареей · BM03",
-            "9hdmb_bm04_000500" to "Управление тяговой батареей · BM04",
-            "9hdmb_bm05_000500" to "Управление тяговой батареей · BM05",
-            "9hdmb_bm06_000500" to "Управление тяговой батареей · BM06",
-            "9hdmb_bm07_000500" to "Управление тяговой батареей · BM07",
-            "9hdmb_bm08_000500" to "Управление тяговой батареей · BM08",
-            "9hdmb_bm13_000500" to "Управление тяговой батареей · BM13",
-            "9hdmb_bm14_000500" to "Управление тяговой батареей · BM14",
-            "9hdmb_bm15_000500" to "Управление тяговой батареей · BM15",
-            "9hdmb_bm16_000500" to "Управление тяговой батареей · BM16",
             "9hdmb_ccu_000002" to "Холодильная установка",
             "9hdmb_com_000004" to "Интерфейс связи",
             "9hdmb_com_all" to "Интерфейс связи",
             "9hdmb_dcl1_000002" to "Преобразователь постоянного напряжения DC/DC",
             "9hdmb_edcu_000504" to "Управление электроприводом",
-            "9hdmb_ehps_000008" to "Электрогидравлическое рулевое управление",
             "9hdmb_mdd_000003" to "Дисплей MirrorCam водителя",
             "9hdmb_mdp_000003" to "Дисплей MirrorCam пассажира",
             "9hdmb_srrr_000008" to "Радар ближнего действия · помощь при повороте",
             "9hdmb_tcc_all" to "Мультимедийный центр TCC",
-            "9hdmb_vccu_000008" to "Управление зарядкой",
             "9hdsca_dcs1_1" to "Дверь водителя",
             "9hdsca_pds1_1" to "Дверь пассажира",
             "9hdvolvobus_mid164_cecm-c_chassi_1" to "Блок шасси CECM-C",
@@ -133,7 +121,6 @@ internal class HdSignalBindings private constructor(
             "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
             "9hdrenaultmid214" to "Сигнализация G026",
             "9hdsca_aus4_1" to "Аудиосистема",
-            "9hdsca_bmu5_1" to "Управление тяговой батареей · справка 5903–5906",
             "9hdsca_css2_1" to "Система пассивной безопасности",
             "9hdsca_inl2_1" to "Внутреннее освещение",
             "9hdscaahscts_1" to "Таймер автономного отопителя",
@@ -180,7 +167,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_fnpd_00000b" to "Сенсорная панель управления FNPD",
             "9hdmb_hus_000007" to "Экран мультимедийной системы HUS",
             "9hdmb_wspc_000001" to "Беспроводная интеграция смартфона WSPC",
-            "8hdvolvobus_hpcu_1" to "Управление гибридной силовой установкой HPCU",
             "8hdman_obdu_1" to "Встроенная диагностика OBDU",
             "9hdrenaultmid231" to "Телефонный модуль · MID 231",
             "9hdrenaultmid232" to "Управление подушками безопасности · MID 232",
@@ -188,7 +174,6 @@ internal class HdSignalBindings private constructor(
             "9hdsca_cms_1" to "Управление шасси CMS",
             "9hdscasrc_1" to "Модуль связи SRC",
             "9hdsca_mgu_1" to "Инвертор гибридного привода MGU",
-            "9hdmanehla_can_1" to "Электрогидравлическое рулевое управление"
         )
         private val rules = listOf(
             Family.ENGINE to "mb_(?:bus_)?mcm|volvo(?:bus)?_?(?:mid128|d5k|d8k|d9b|d11k|d13c|d13k)|ren_mid128|renault_dti(?:8|11|13)|manedc(?:17|7|7c32v35v8)|scaems",
@@ -219,7 +204,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, adas, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, adas, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -262,6 +247,22 @@ internal class HdSignalBindings private constructor(
         "8hdmb_dcm2_city",
         "8hdmb_dcm3_city",
         "9hdmb_bus_dcm1_000200" -> Family.DOORS
+        "9hdmb_bm01_000500",
+        "9hdmb_bm02_000500",
+        "9hdmb_bm03_000500",
+        "9hdmb_bm04_000500",
+        "9hdmb_bm05_000500",
+        "9hdmb_bm06_000500",
+        "9hdmb_bm07_000500",
+        "9hdmb_bm08_000500",
+        "9hdmb_bm13_000500",
+        "9hdmb_bm14_000500",
+        "9hdmb_bm15_000500",
+        "9hdmb_bm16_000500",
+        "9hdsca_bmu5_1",
+        "8hdvolvobus_hpcu_1",
+        "9hdmb_vccu_000008" -> Family.PACK
+        "9hdmb_ehps_000008","9hdmanehla_can_1" -> Family.ASSIST
         "9hdmbbus_enm_1",
         "9hdmb_bms_000503" -> Family.ENERGY
         "8hdmanrasec_1",
@@ -506,6 +507,8 @@ internal class HdSignalBindings private constructor(
     private fun applies(family: Family, field: MiniJ1939Signal): Boolean {
         if (field.pgn !in family.groups) return false
         return when {
+            family == Family.STEERING || family == Family.ASSIST -> field.spn in setOf(1807,1811,1812)
+            family == Family.ADAS && field.pgn==61449 -> field.spn in setOf(1808,1809,1810)
             family == Family.PARK -> field.spn == 70 || field.spn == 619
             family == Family.START -> field.spn == 1675
             family == Family.IGNITION -> field.spn in setOf(158,168,1675)
@@ -560,6 +563,21 @@ internal class HdSignalBindings private constructor(
         val note=if(name=="9hdvolvomid219_pid" || name=="9hdrenaultmid219")
             "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
         val scope = when (name) {
+            "9hdmb_bm01_000500",
+            "9hdmb_bm02_000500",
+            "9hdmb_bm03_000500",
+            "9hdmb_bm04_000500",
+            "9hdmb_bm05_000500",
+            "9hdmb_bm06_000500",
+            "9hdmb_bm07_000500",
+            "9hdmb_bm08_000500",
+            "9hdmb_bm13_000500",
+            "9hdmb_bm14_000500",
+            "9hdmb_bm15_000500",
+            "9hdmb_bm16_000500" -> "\nМодуль ${name.split('_')[1].uppercase(Locale.ROOT)} · индивидуальный заряд неизвестен."
+            "9hdmb_vccu_000008" -> "\nVCCU · заряд батареи не определяет состояние зарядной станции."
+            "8hdvolvobus_hpcu_1" -> "\nVolvo HPCU · сетевые данные гибридной установки."
+            "9hdsca_bmu5_1" -> "\nScania BMU5 · сетевые данные тяговой батареи."
             "9hdman_rom_1", "8hdman_rom2_1" -> "\nMAN ROM / ROM2 · только справка по переднему радару."
             "9hdscaa5_1" -> "\nScania A5 · справочно по автоматической коробке Allison."
             "8hdmbskrzhe" -> "\nZHE · справочно для жидкостного отопителя, без подтверждения формата K-line."
@@ -580,6 +598,8 @@ internal class HdSignalBindings private constructor(
                 if (family == Family.AXLE) append("\nУгол внутреннего колеса. Сверьте позицию оси по SPN 2928, ось не определяется по имени ЭБУ.")
                 if (family == Family.SERVICE) append("\nОтрицательный остаток означает просрочку. Для каждого показателя свой код компонента. Только одиночный кадр, без сброса.")
                 if (family == Family.DOORS) append("\nНомера дверей в общем кадре DC2 не задают адрес или номер блока DCM.")
+                if (family == Family.PACK) append("\nКосвенные данные всей системы. Источник и формат ответа блока не подтверждены.")
+                if (family == Family.ASSIST) append("\nКосвенные данные с рулевого колеса. По ним нельзя определить усилие насоса или угол колёс оси.")
                 if (family == Family.ENERGY) append("\nОценка для всей машины. Не заряд отдельного модуля BM.")
                 if (family == Family.NAV) append("\nНавигационные данные из записи могут содержать координаты машины.")
                 if (!detailed) {
@@ -609,6 +629,9 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==585) append(" · долгота от −180 до 180°")
                         if(field.pgn==64933) append(" · 0 нет, 1 да, 2 ошибка, 3 нет данных")
                         if(field.spn==929) append(" · ось = (B1 >> 4) + 1, позиция = (B1 & 15) + 1, F исключено")
+                        if(field.spn==5464) append(if(field.pgn==64695) " · Bus FMS 05, только 0–100 %" else " · SAE J1939-71 2011, только 0–100 %")
+                        if(field.spn==1811) append(" · рабочий интервал от −10 до +10, начало отсчёта зависит от SPN 1812")
+                        if(field.spn==1812) append(" · 0 относительный, 1 абсолютный")
                         if(field.spn==1589) append(" · 1 самая большая дистанция, 5 самая малая. Это ступень настройки, не метры.")
                         if(field.spn==1590) append(" · 0 выключен, 1 скорость, 2 дистанция, 3 обгон, 4 удержание, 5 завершение, 6 отключён или ошибка")
                         if(field.spn==1587) append(" · при B1=FF цель не обнаружена")
