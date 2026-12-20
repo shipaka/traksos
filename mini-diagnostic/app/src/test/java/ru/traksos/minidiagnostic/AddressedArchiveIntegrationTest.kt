@@ -79,6 +79,37 @@ class AddressedArchiveIntegrationTest {
     }
 
     private fun read(log:String)=UsbParameterArchive.parse(log.byteInputStream())
+    private fun local(text:String)=BluetoothReadingReview.rows(text.substringAfter(".log ---\n")).joinToString("\n")
+
+    @Test fun closureFailuresAndCancelledReadsAgreeInBothViews(){
+        for(checked in listOf(false,true)){
+            for((profile,sample) in samples){
+                val full=capture(profile,sample.first,checked=checked)
+                val failed=capture(profile,sample.first,"*!",checked=checked)
+                val cancelled=full.replace("END SPP_CONNECTED","END CANCELLED")
+                check(cancelled!=full)
+                for(log in listOf(failed,cancelled)){
+                    for(view in listOf(local(log),read(log).faults.single())){
+                        check("Закрытие подтверждено" !in view && "пустой список" !in view){view}
+                        if(sample.second=="пустой список")check("Отсутствие ошибок не подтверждено" in view)
+                        else check("Частичный результат" in view && sample.second in view){view}
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun incompleteOrMismatchedDirectHistoryCannotConfirmEmpty(){
+        val full=capture(AddressedFaultProfile.INS,"*88 0")
+        check("пустой список" in local(full))
+        val firstTx=full.lines().first{it.contains(" TX_ATTEMPT ")}
+        for(bad in listOf(full.replace(firstTx,""),full.substringBeforeLast(" END "),
+            full.replace("MP3_FAULTS_INS","MP3_FAULTS_GM"),full.replace("EVENT TX_OK","EVENT TX_FAILED"))){
+            check("пустой список" !in local(bad))
+            check(read(bad).faults.none{"пустой список" in it})
+        }
+    }
+
     @Test fun onlyProbeStopsBeforeSecondOpeningAcrossProfiles(){
         for((profile,sample) in samples){
             val log=capture(profile,sample.first,checked=true,only=true)

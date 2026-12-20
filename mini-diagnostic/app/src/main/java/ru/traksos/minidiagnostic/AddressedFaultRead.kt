@@ -28,12 +28,15 @@ internal enum class AddressedFaultProfile(
     INS(AddressedVehicle.ACTROS_MP3_2013,"INS · 15","*644_07_81_15_F2_3E","*607_81_15_F2_82",CdpActrosMp3RecordedReply.Profile.INS);
 
     val request get()=format.request
-    fun summary(raw:String):String? {
+    fun summary(raw:String,complete:Boolean=true):String? {
         // *88 0 is a complete five-character empty reply only for a matching profile.
         val minLength=if(format.width==3)5 else 6
         if(raw.length !in minLength..255 || !raw.matches(Regex("""\*(0|[1-9][0-9]{0,2})( (0|[1-9][0-9]{0,2}))+""")))return null
         val parsed=CdpActrosMp3RecordedReply.parseReply(format,raw)?:return null
-        return label+"\n"+if(parsed.codes.isEmpty())"Блок вернул пустой список. Другие блоки не проверялись."
+        if(!complete && parsed.codes.isEmpty())
+            return label+"\nСеанс прерван. Отсутствие ошибок не подтверждено."
+        val prefix=if(complete)"" else "Частичный результат. Сеанс не завершён.\n"
+        return label+"\n"+prefix+if(parsed.codes.isEmpty())"Блок вернул пустой список. Другие блоки не проверялись."
             else (if(format.width==3)"Коды HEX · " else "Коды из списка · ")+parsed.codes.joinToString(", ")+"\nАктивность кодов не определена."
     }
 }
@@ -53,20 +56,21 @@ internal object AddressedFaultRead {
         var attempted=false
         var closed=false
         var decoded=false
+        var listReply:String?=null
         fun now():Long {
             val t=clock()
             check(t>=0 && t>=previous)
             previous=t
             return t
         }
-        fun ready()=active() && port.connected()
+        fun ready()=active() && port.connected() && active()
         fun quiet(ms:Long) {
             val start=now()
             var ticks=0
             while(true){
-                check(ready() && port.available()==0)
+                check(ready() && port.available()==0 && ready())
                 val left=ms-(now()-start)
-                if(left<=0)return
+                if(left<=0){check(ready());return}
                 check(++ticks<=ms/20+2)
                 pause(minOf(left,20L))
             }
@@ -82,11 +86,11 @@ internal object AddressedFaultRead {
             var idle=0
             while(ready() && now()-start<limit){
                 val n=port.available()
-                check(ready() && n>=0 && room>0)
+                check(now()-start<limit && ready() && n>=0 && room>0)
                 if(n==0){check(++idle<=limit/10+1);pause(10);continue}
                 val max=minOf(n,room)
                 val chunk=checkNotNull(port.receive(max))
-                check(ready() && chunk.size in 1..max)
+                check(now()-start<limit && ready() && chunk.size in 1..max)
                 room-=chunk.size
                 when(collector.feed(chunk)){
                     CdpRawReplyState.INVALID->error("frame")
@@ -95,6 +99,7 @@ internal object AddressedFaultRead {
                         val elapsed=now()-start
                         check(elapsed<limit)
                         quiet(100)
+                        check(ready())
                         lines.add("$stage · $elapsed мс")
                         return "*"+checkNotNull(collector.logical())
                     }
@@ -169,7 +174,7 @@ internal object AddressedFaultRead {
                     val reply=exchange(profile.request,3500)
                     val summary=profile.summary(reply)
                     decoded=summary!=null
-                    lines.add(summary?:when(reply){
+                    if(decoded)listReply=reply else lines.add(when(reply){
                         "*!"->"Адаптер отказал при чтении списка."
                         "*255"->"Получен промежуточный ответ. Итог неизвестен."
                         else->"Формат списка не подтверждён. Сохраните журнал."
@@ -184,6 +189,7 @@ internal object AddressedFaultRead {
         }catch(_:Exception){
             lines.add("Остановка · $stage. Проверьте журнал и связь с адаптером.")
         }
+        listReply?.let{reply->profile.summary(reply,closed)?.let{lines.add(it)}}
         if(attempted && !closed)lines.add("Завершение не подтверждено. Повторный опрос не выполняется.")
         if(closed)lines.add("Завершение подтверждено.")
         return (decoded && closed) to lines.joinToString("\n")

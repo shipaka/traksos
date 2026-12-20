@@ -13,9 +13,11 @@ internal object BluetoothReadingReview {
     fun rows(log:String):List<String>{
         val out=mutableListOf<String>()
         val mp=log.lineSequence().firstOrNull()?.endsWith(" MODE=mp3snapshot")==true
-        if(mp && log.lineSequence().any{it.endsWith(" EVENT MP3_PRECHECK") || it.endsWith(" EVENT MP3_CHECK_ONLY")}){
+        if(mp && log.lineSequence().any{it.contains(" EVENT MP3_FAULTS_") || it.endsWith(" EVENT MP3_PRECHECK") || it.endsWith(" EVENT MP3_CHECK_ONLY")}){
             // Apply the same full-session checks as the export. Never publish
-            // an isolated list from a log with a failed preliminary stage.
+            // an isolated list from a log without the selected ECU and full wire sequence.
+            if(log.contains("--- SESSION ") || log.contains("TRAKSOS AUTOCOM JOURNAL v1"))
+                return listOf("Ожидался один локальный сеанс")
             val history=UsbFaultHistory()
             val wrapper="TRAKSOS AUTOCOM JOURNAL v1\n--- SESSION 00000000-0000-0000-0000-000000000001.log ---\n"
             val rows=runCatching {
@@ -25,42 +27,18 @@ internal object BluetoothReadingReview {
                 history.finishSpp()
                 history.rows()
             }.getOrNull().orEmpty()
-            return rows.ifEmpty{listOf("Предварительный опрос · обмен не подтверждён")}
+            return rows.ifEmpty{listOf("Адресный опрос · обмен не подтверждён")}
         }
         var block:Mp3Snapshot?=null
-        var faults:AddressedFaultProfile?=null
         var tx=""
         var rx=""
         var sent=false
         var end="Окончание сеанса не записано"
         var last=""
-        // A CR can be followed by extra bytes in a separate SPP read. Do not
-        // publish a list before the next TX or END bounds the whole exchange.
-        var badList=false
-        var profileSeen=false
-        var listProfile:AddressedFaultProfile?=null
-        fun finishList(boundary:String,data:String){
-            val selected=listProfile?:return
-            listProfile=null
-            // The live driver can see pending input during the silence guard
-            // without reading it. In that case END FAILED alone must not validate RX.
-            val accepted=if(boundary=="TX_ATTEMPT")fromHex(data)==selected.closing+"\r"
-                else data.substringBefore(' ')=="SPP_CONNECTED"
-            val result=when {
-                !sent || badList || !rx.endsWith("\r") || rx.count{it=='\r'}!=1 ->
-                    "Список не подтверждён · неполный или неоднозначный обмен"
-                rx=="*!\r"->"Отказ при чтении списка"
-                rx=="*255\r"->"Промежуточный ответ. Список не подтверждён."
-                !accepted->"Приём списка не подтверждён драйвером"
-                else->selected.summary(rx.dropLast(1))?:"Неподтверждённый формат списка"
-            }
-            out.add(result)
-        }
         for(line in log.lineSequence()){
             val v=line.split(" ",limit=3)
-            if(v.size!=3){if(listProfile!=null && line.isNotBlank())badList=true;continue}
+            if(v.size!=3)continue
             val data=v[2]
-            if(v[1]=="TX_ATTEMPT" || v[1]=="END")finishList(v[1],data)
             when(v[1]){
                 "END"-> { end=when(data.substringBefore(' ')){
                     "SPP_CONNECTED"->"Сеанс завершён"
@@ -70,12 +48,9 @@ internal object BluetoothReadingReview {
                 "TX_ATTEMPT"->{
                     val wire=fromHex(data)
                     tx=wire?.removeSuffix("\r").orEmpty()
-                    listProfile=faults?.takeIf{wire==it.request+"\r"}
-                    badList=false
                     sent=false
                     rx=""
                     last=when{
-                        tx==faults?.request->"Список ошибок"
                         tx.startsWith("*608V00_")->"Запрос PGN "+tx.removePrefix("*608V00_").replace("_","")
                         tx.contains("_22_1D_")->"Группа 1D"+tx.substringAfter("_22_1D_").take(2)
                         tx.contains("_21_03")->"Идентификация 2103"
@@ -83,22 +58,17 @@ internal object BluetoothReadingReview {
                     }
                 }
                 "RX"->if(mp && tx.isNotEmpty()){
-                    val limit=if(listProfile!=null)256 else 96
+                    val limit=96
                     val part=fromHex(data,limit)
-                    if(!sent || part==null || rx.length+part.length>limit){badList=true;tx="";continue}
+                    if(!sent || part==null || rx.length+part.length>limit){tx="";continue}
                     rx+=part
-                    if(listProfile==null && rx.endsWith("\r")){
+                    if(rx.endsWith("\r")){
                         mpRow(block,tx,rx)?.let{out.add(it)}
                         tx=""
                     }
                 }
                 "EVENT"->when{
-                    data=="TX_OK"->{if(sent)badList=true;sent=true}
-                    mp && data.startsWith("MP3_FAULTS_")->{
-                        if(profileSeen)badList=true
-                        faults=if(profileSeen)null else AddressedFaultProfile.entries.singleOrNull { it.name==data.removePrefix("MP3_FAULTS_") }
-                        profileSeen=true
-                    }
+                    data=="TX_OK"->sent=true
                     data.startsWith("MP3_SNAPSHOT_")->block=Mp3Snapshot.values().find{it.name==data.removePrefix("MP3_SNAPSHOT_")}
                     data.startsWith("J1939_ROUTE_")->out.add("Маршрут "+data.removePrefix("J1939_ROUTE_"))
                     data.startsWith("J1939_SNAPSHOT_V1 ")->{
@@ -127,7 +97,6 @@ internal object BluetoothReadingReview {
                 }
             }
         }
-        if(listProfile!=null)out.add("Список не подтверждён · обрыв журнала")
         if(!mp && !log.contains(" EVENT J1939_SNAPSHOT_V1 EXTRA ")){
             val recovered=mutableListOf<String>()
             var count=0
@@ -150,7 +119,7 @@ internal object BluetoothReadingReview {
         }
         out.addAll(0,LinkStages.rows(log))
         if(out.isEmpty())out.add("Нет расшифрованных параметров в журнале")
-        val prefix=if(faults!=null)"MP3 · список ошибок · "+faults?.label else if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else "J1939"
+        val prefix=if(mp)"MP3 · "+(block?.label?:"блок неизвестен") else "J1939"
         return listOf(prefix+"\n"+end+if(last.isEmpty())"" else "\nПоследняя попытка · $last")+out
     }
     private fun mpRow(m:Mp3Snapshot?,tx:String,rx:String):String?{

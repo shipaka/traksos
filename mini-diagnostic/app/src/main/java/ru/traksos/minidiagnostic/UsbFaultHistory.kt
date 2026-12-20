@@ -30,14 +30,14 @@ internal class UsbFaultHistory {
     private val byCommand=AddressedFaultProfile.entries.associateBy { it.request }
     private val addressed=mutableListOf<String>()
 
-    private fun record(source:String,profile:AddressedFaultProfile,frame:Int,reply:String?,suffix:String="") {
+    private fun record(source:String,profile:AddressedFaultProfile,frame:Int,reply:String?,suffix:String="",complete:Boolean=true) {
         if(count>=256){skipped++;return}
         count++
         val text=when(reply){
             null->"Обмен не подтверждён"
             "*!"->"Отказ адаптера"
             "*255"->"Итоговый ответ не подтверждён"
-            else->profile.summary(reply)
+            else->profile.summary(reply,complete)
         }
         val mode=if(profile.request.startsWith("*609_"))"A1/E1" else "18/58"
         val body=if(text!=null && text.startsWith(profile.label)) text
@@ -167,11 +167,13 @@ internal class UsbFaultHistory {
                 else "Нет записи об отправке закрытия")
         val end=when{
             closing==null -> "Закрытие не подтверждено"
+            closing.reply()=="*1" && !session.completed -> "Получен ответ на закрытие, итог сеанса не подтверждён"+closing.timing()
             closing.reply()=="*1" -> "Закрытие подтверждено"+closing.timing()
             else -> "Закрытие не подтверждено · "+closing.reason()+closing.timing()
         }
         record(source,profile,list.frame,observed,
-            (if(checked)"\nПредварительный опрос завершён"+times() else "")+"\nСписок ошибок"+list.timing()+"\n"+end)
+            (if(checked)"\nПредварительный опрос завершён"+times() else "")+"\nСписок ошибок"+list.timing()+"\n"+end,
+            complete=session.completed && closing?.reply()=="*1")
     }
 
     fun boundary(usb:String) { current.remove(usb) }
