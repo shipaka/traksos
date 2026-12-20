@@ -140,7 +140,7 @@ internal fun miniPrimaryFunctions():List<MiniDiagnosticFunction> = listOf(
 @Composable
 internal fun MiniFunctionTiles(truck:Boolean=false,onSelect:(MiniDiagnosticFunction)->Unit){
     var showUnavailable by rememberSaveable { mutableStateOf(false) }
-    miniPrimaryFunctions().forEach { fn ->
+    if(!truck)miniPrimaryFunctions().forEach { fn ->
         OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.fillMaxWidth()){
             Row(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(12.dp),
                 horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
@@ -149,8 +149,6 @@ internal fun MiniFunctionTiles(truck:Boolean=false,onSelect:(MiniDiagnosticFunct
                     Text(fn.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
                     Text(fn.subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(when {
-                        truck && fn==MiniDiagnosticFunction.ERRORS -> "Чтение J1939 · история"
-                        truck && fn==MiniDiagnosticFunction.PARAMETERS -> "Снимок J1939 · демо-графики"
                         fn==MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
                         else -> "Справка / офлайн"
                     },
