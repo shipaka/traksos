@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(316,MiniJ1939Parameters.signals.size)
-        assertEquals(316,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(337,MiniJ1939Parameters.signals.size)
+        assertEquals(337,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -194,5 +194,17 @@ class MiniJ1939ExtendedParametersTest {
         val w=read(61441,255,255,255,255,255,255,254,0x6C)
         assertNull(w["ebc1_1836"]);assertNull(w["ebc1_1481"]);check(w,"ebc1_1792",1.0)
         check(read(65192,110,255,255,255,255,255,255,255),"bus_joint_angle",-15.0)
+    }
+
+    @Test fun restraintCodesAreIndependent(){
+        val b=read(64791,0xE4,255,0xD4,255,255,255,255,255)
+        check(b,"srs_4952",0.0);check(b,"srs_4953",1.0);check(b,"srs_4954",2.0)
+        assertNull(b["srs_4955"]);check(b,"srs_4962",1.0)
+        for(code in 0..7){
+            val o=read(64790,code*9,0xE4,0x40,255,255,255,255,255)
+            if(code==5 || code==7) assertNull(o["srs_4963"]) else check(o,"srs_4963",code.toDouble())
+            if(code>3) assertNull(o["srs_4964"]) else check(o,"srs_4964",code.toDouble())
+            check(o,"srs_4972",1.0)
+        }
     }
 }

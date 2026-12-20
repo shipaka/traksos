@@ -33,6 +33,7 @@ internal class HdSignalBindings private constructor(
         AIR_HEAT("heater","Воздушный отопитель",setOf(65133)),
         SERVICE("service","Остаток до ТО",setOf(65216)),
         NAV("navigation","Телематика · положение и движение",setOf(65267,65256)),
+        SRS("srs","Пассивная безопасность · BDS и OCSI",setOf(64790,64791)),
         JOINT("joint","Узел сочленения автобуса",setOf(65192)),
         TIMER("timer","Таймер отопителя · состояние системы",setOf(65133)),
         DOORS("doors","Автобус · двери DC2",setOf(64933)),
@@ -124,11 +125,9 @@ internal class HdSignalBindings private constructor(
             "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
             "9hdrenaultmid214" to "Сигнализация G026",
             "9hdsca_aus4_1" to "Аудиосистема",
-            "9hdsca_css2_1" to "Система пассивной безопасности",
             "9hdsca_inl2_1" to "Внутреннее освещение",
             "9hdscaaus3_1" to "Аудиосистема",
             "9hdscaausm1_1" to "Аудиосистема",
-            "9hdscacss_1" to "Система пассивной безопасности",
             "9hdscalas2_1" to "Замки и сигнализация",
             "9hdscalas_1" to "Замки и сигнализация",
             "9hdvolvo_cciom_1" to "Центральный модуль ввода и вывода шасси",
@@ -144,12 +143,9 @@ internal class HdSignalBindings private constructor(
             "9hdvolvobus_cciom_1" to "Центральный модуль ввода и вывода шасси",
             "8hdmb_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
-            "9hdmb_srs_00000a" to "Система пассивной безопасности SRS",
-            "9hdvolvo_srs_1" to "Система пассивной безопасности SRS",
 
             "9hdvolvo_audio_1" to "Аудиосистема",
             "9hdvolvo_alarm_1" to "Сигнализация",
-            "9hdrenault_srs_1" to "Система пассивной безопасности SRS",
             "9hdrenault_audio_1" to "Аудиосистема",
             "9hdrenault_alarm_1" to "Сигнализация",
             "8hdmb_bus_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
@@ -157,7 +153,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_cgw_citaro_e_020508" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdvolvomid214_fe_fl" to "Сигнализация",
             "9hdvolvomid214_pid" to "Сигнализация",
-            "9hdvolvomid232_pid" to "Подушки безопасности",
             "9hdvolvomid231_pid" to "Телефон",
             "9hdvolvobus_mid206_radio_1" to "Радио",
             "9hdvolvobus_iocontrolunit_mid187_1" to "Модуль ввода и вывода",
@@ -169,7 +164,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_wspc_000001" to "Беспроводная интеграция смартфона WSPC",
             "8hdman_obdu_1" to "Встроенная диагностика OBDU",
             "9hdrenaultmid231" to "Телефонный модуль · MID 231",
-            "9hdrenaultmid232" to "Управление подушками безопасности · MID 232",
             "9hdsca_alm1_1" to "Охранная сигнализация ALM",
             "9hdsca_cms_1" to "Управление шасси CMS",
             "9hdscasrc_1" to "Модуль связи SRC",
@@ -204,7 +198,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, dosing, vehicle, navigation, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, dosing, vehicle, navigation, srs, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -278,6 +272,7 @@ internal class HdSignalBindings private constructor(
         "9hdmand5w_sc_tgx_1",
         "9hdscaahswta1_1",
         "9hdscaahswta2_1" -> Family.HEAT
+        "9hdsca_css2_1","9hdscacss_1","9hdmb_srs_00000a","9hdvolvo_srs_1","9hdrenault_srs_1","9hdvolvomid232_pid","9hdrenaultmid232" -> Family.SRS
         "9hdmb_atc_00000b" -> Family.JOINT
         "9hdscaahscts_1" -> Family.TIMER
         "9hdmanairtronicd2d4_eberspracher_1_tgx_1",
@@ -611,6 +606,7 @@ internal class HdSignalBindings private constructor(
                 if (family == Family.AXLE) append("\nУгол внутреннего колеса. Сверьте позицию оси по SPN 2928, ось не определяется по имени ЭБУ.")
                 if (family == Family.SERVICE) append("\nОтрицательный остаток означает просрочку. Для каждого показателя свой код компонента. Только одиночный кадр, без сброса.")
                 if (family == Family.TIMER) append("\nКосвенные данные отопителя. Время таймера и факт срабатывания по расписанию неизвестны.")
+                if (family == Family.SRS) append("\nСетевые данные J1939. Формат ответа ЭБУ не подтверждён. Положение переключателя не определяет исправность подушки. Для SPN 4964 коды 4–7 не интерпретируются.")
                 if (family == Family.JOINT) append("\nACTL · положительный угол вправо, отрицательный влево. Формат ответа ATC не подтверждён.")
                 if (family == Family.DOORS) append("\nНомера дверей в общем кадре DC2 не задают адрес или номер блока DCM.")
                 if (family == Family.PACK) append("\nКосвенные данные всей системы. Источник и формат ответа блока не подтверждены.")
@@ -656,6 +652,15 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==1836) append(" · 0 данные есть, ABS не активна, 1 регулирует. При отсутствии данных состояние неизвестно.")
                         if(field.spn==1792) append(" · команда индикатору, не подтверждает наличие кода ошибки")
                         if(field.spn==1481) append(" · адрес управляющего устройства может отличаться от отправителя кадра")
+                        val states=when(field.spn){
+                            in 4952..4961 -> "открыт|закрыт|ошибка датчика".split('|')
+                            4962 -> "активирована|отключена|ошибка переключателя".split('|')
+                            4963 -> "пусто|ребёнок|взрослый малой комплекции|взрослый|взрослый крупной комплекции||ошибка классификации".split('|')
+                            4964 -> "пусто|ребёнок|взрослый малой комплекции|взрослый".split('|')
+                            in 4965..4972 -> "пусто|занято|ошибка классификации".split('|')
+                            else -> emptyList<String>()
+                        }
+                        if(states.isNotEmpty()) append(states.mapIndexedNotNull { i,v -> if(v.isEmpty()) null else "$i $v" }.joinToString(", "," · "))
                         if(field.spn==527) append(" · 0 выкл., 1 удержание, 2 ускорение, 3 замедление, 4 возобновление, 5 установка, 6 управление педалью")
                         if(field.spn==976) append(" · 0 выкл., 1–2 удержание, 3–4 ожидание, 5 установка, 6 замедление, 7 возврат, 8 ускорение, 9 педаль, 10–17 программы 1–8, 18–19 память 1–2")
                         if(field.spn==3807) append(" · только запрос, положение тормоза неизвестно")
@@ -664,7 +669,7 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==1587) append(" · при B1=FF цель не обнаружена")
                         if (field.pgn==65088) append(" · 0 выкл., 1 вкл., 2 неисправность, 3 нет данных")
                         if (field.noxReady) append(" · требуется готовность NOx")
-                        observed?.let { append("\nВ кадре · " + (it.values[field.channel]?.let { n -> if(field.pgn==64881) when(n.toInt()){0->"норма";1->"не работает";2->"чрезмерный ход";3->"подклинивание";6->"ошибка датчика";else->"нет данных"} else "$n $unit" } ?: "недоступно")) }
+                        observed?.let { append("\nВ кадре · " + (it.values[field.channel]?.let { n -> if(states.isNotEmpty()) states[n.toInt()] else if(field.pgn==64881) when(n.toInt()){0->"норма";1->"не работает";2->"чрезмерный ход";3->"подклинивание";6->"ошибка датчика";else->"нет данных"} else "$n $unit" } ?: "недоступно")) }
                         if (field.spn == 513) {
                             append("\nSPN 4154 · B1 >> 4, только 0–7 · прибавить n × 0,125 % к SPN 513")
                             observed?.let { append("\nУточнённый момент · " + (it.preciseTorque?.let { n -> "$n %" } ?: "недоступно")) }

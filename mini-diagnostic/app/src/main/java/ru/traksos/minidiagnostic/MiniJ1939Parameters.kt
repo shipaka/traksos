@@ -74,6 +74,17 @@ internal object MiniJ1939Parameters {
             field(aux,4338,3,max=2,mask=7),field(aux,4339,3,max=1,shift=3,mask=7)
         ) + (0..3).map { field(aux,4340+it*2,4+it,max=2,mask=3) }
     }
+    // J1939-71 MAR2011 BDS / OCSI. SPN 4964 has conflicting definitions above 3.
+    private val restraints=(4952..4972).map { id ->
+        val bit=when(id){
+            in 4952..4962 -> (id-4952)*2
+            4963,4964 -> (id-4963)*3
+            else -> 8+(id-4965)*2
+        }
+        MiniJ1939Signal(if(id<=4962) 64791 else 64790,id,"srs_$id",bit/8,1,1.0,
+            maxRaw=when(id){4963->6L;4964->3L;else->2L},bitShift=bit%8,
+            bitMask=if(id in 4963..4964) 7L else 3L)
+    }
     val signals=listOf(
         MiniJ1939Signal(65215,904,"front_axle_speed",0,2,1.0/256),
         // J1939-71 GFP, B, RF, VEP1, EEC1, EAC1. Pressure displayed in bar or kPa by channel.
@@ -311,7 +322,7 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
         MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
         MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
-    ) + doors + stroke + lining + relative + scrDosing
+    ) + doors + stroke + lining + relative + scrDosing + restraints
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
     // No implicit assumption that SA 0 identifies the selected engine.
@@ -342,7 +353,7 @@ internal object MiniJ1939Parameters {
                 4332,4349,4385,4402 -> raw!=4L && raw !in 11L..13L
                 else -> true
             }
-            val validMode=validScr && (f.spn!=1675 || raw !in 9L..11L) && (pgn!=64881 || raw !in 4L..5L)
+            val validMode=(f.spn!=4963 || raw!=5L) && validScr && (f.spn!=1675 || raw !in 9L..11L) && (pgn!=64881 || raw !in 4L..5L)
             f.channel to if(validMode && validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.

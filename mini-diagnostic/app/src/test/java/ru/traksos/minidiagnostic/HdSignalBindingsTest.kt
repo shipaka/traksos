@@ -20,7 +20,12 @@ class HdSignalBindingsTest {
         assertTrue(query("pgn=65132").accepts("9hdscatcosc_500k_1", true))
         assertFalse(query("pgn=65132").accepts("9hdscatcosc_250k_1", true))
         assertFalse(query("block=lane").accepts("9hdrenaultmid232", true))
-        assertTrue(query("block=identified").accepts("9hdrenaultmid232", true))
+        assertFalse(query("block=identified").accepts("9hdrenaultmid232", true))
+        for(p in listOf("9hdsca_css2_1","9hdscacss_1","9hdmb_srs_00000a","9hdvolvo_srs_1","9hdrenault_srs_1","9hdvolvomid232_pid","9hdrenaultmid232")){
+            assertTrue(query("block=srs","spn=4962").accepts(p,true))
+            assertTrue(query("spn=4972").accepts(p,true))
+            assertFalse(query("block=srs").accepts(p+"_dtc",true))
+        }
     }
 
     @Test fun engineReferences() {
