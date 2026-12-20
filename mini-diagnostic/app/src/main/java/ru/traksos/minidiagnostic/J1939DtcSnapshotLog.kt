@@ -6,10 +6,11 @@ package ru.traksos.minidiagnostic
  * Raw TX/RX remains in the same journal; this is not a new wire format.
  */
 internal object J1939DtcSnapshotLog {
-    private const val MAX_SHOWN = 24
+    private const val LEGACY_PREVIEW = 24
+    private const val PAGE_SIZE = 100
     private const val MAX_RECORDS = 447 // parser's bounded source payload
     private val summary = Regex("DTC ROUTE=([A-Z0-9_]+) READ=(DM1|DM2) STATE=(NO_DATA|INVALID|ADAPTER_ERROR|DATA)(?: SOURCES=([0-9]{1,2}) EMPTY=([0-9]{1,2}))?")
-    private val source = Regex("DTC ROUTE=([A-Z0-9_]+) READ=(DM1|DM2) SA=([0-9]{1,3}) STATE=(COMPLETE|PARTIAL) COUNT=([0-9]{1,3}) UNRESOLVED=([0-9]{1,3}) CODES=([0-9/,-]+)")
+    private val source = Regex("DTC ROUTE=([A-Z0-9_]+) READ=(DM1|DM2) SA=([0-9]{1,3}) STATE=(COMPLETE|PARTIAL) COUNT=([0-9]{1,3}) UNRESOLVED=([0-9]{1,3}) CODES=([0-9/,-]+)(?: OFFSET=([0-9]{1,3}))?")
     private val code = Regex("([0-9]{1,6})/([0-9]{1,2})/([0-9]{1,3}|-)")
 
     fun rows(route: CdpJ1939Route, read: CdpEmissionRead, reply: CdpJ1939Reply): List<String> {
@@ -23,10 +24,15 @@ internal object J1939DtcSnapshotLog {
                 add("$head STATE=DATA SOURCES=${reply.ecus.size} EMPTY=${reply.noDataSegments}")
                 for (ecu in reply.ecus) {
                     val state=if(ecu.unresolvedRecords==0 && CdpFieldDiagnostic.completeRecords(ecu)) "COMPLETE" else "PARTIAL"
-                    val codes=ecu.codes.take(MAX_SHOWN).joinToString(",") {
-                        "${it.spn}/${it.fmi}/${it.occurrences ?: "-"}"
-                    }.ifEmpty { "-" }
-                    add("$head SA=${ecu.source} STATE=$state COUNT=${ecu.codes.size} UNRESOLVED=${ecu.unresolvedRecords} CODES=$codes")
+                    val count = ecu.codes.size
+                    val pages = ecu.codes.chunked(PAGE_SIZE).ifEmpty { listOf(emptyList()) }
+                    for ((page, records) in pages.withIndex()) {
+                        val codes = records.joinToString(",") {
+                            "${it.spn}/${it.fmi}/${it.occurrences ?: "-"}"
+                        }.ifEmpty { "-" }
+                        val suffix = if (count > LEGACY_PREVIEW) " OFFSET=${page * PAGE_SIZE}" else ""
+                        add("$head SA=${ecu.source} STATE=$state COUNT=$count UNRESOLVED=${ecu.unresolvedRecords} CODES=$codes$suffix")
+                    }
                 }
             }
         }
@@ -69,7 +75,13 @@ internal object J1939DtcSnapshotLog {
         val unresolved=g[6].toIntOrNull()?.takeIf{it in 0..MAX_RECORDS-count}?:return null
         if(g[4]=="COMPLETE" && unresolved!=0)return null
         val tokens=if(g[7]=="-")emptyList() else g[7].split(',')
-        if(tokens.size!=minOf(count,MAX_SHOWN))return null
+        val offset = g[8].toIntOrNull()
+        if (offset == null) {
+            if (tokens.size != minOf(count, LEGACY_PREVIEW)) return null
+        } else {
+            if (count <= LEGACY_PREVIEW || offset !in 0 until count || offset % PAGE_SIZE != 0) return null
+            if (tokens.size != minOf(count - offset, PAGE_SIZE)) return null
+        }
         val codes=tokens.map { token ->
             val c=code.matchEntire(token)?:return null
             val spn=c.groupValues[1].toIntOrNull()?.takeIf{it in 0..524286}?:return null
@@ -85,9 +97,10 @@ internal object J1939DtcSnapshotLog {
                 "\nЯвная нулевая запись в ответе этого источника · не полный скан автомобиля"
                 else "\nКоды не подтверждены; это не ноль ошибок")
             else {
-                append("\nРаспознано записей $count")
+                if (offset == null) append("\nРаспознано записей $count")
+                else append("\nЗаписи ${offset + 1}–${offset + codes.size} из $count")
                 for(line in codes) append('\n').append(line)
-                if(count>codes.size)append("\nПоказано ${codes.size} из $count; остальные в RX журнала")
+                if(offset == null && count>codes.size)append("\nПоказано ${codes.size} из $count; остальные в RX журнала")
             }
         }
     }

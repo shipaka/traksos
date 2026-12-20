@@ -376,15 +376,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     when(val reply = ref?.results?.get(read)) {
                         is CdpJ1939Reply.Data -> {
                             lines.add("Источников: " + reply.ecus.size + "; сегментов без данных: " + reply.noDataSegments)
-                            for(ecu in reply.ecus.take(12)) {
-                                lines.add("ЭБУ 0x" + ecu.source.toString(16).uppercase() +
-                                    ": записей " + ecu.codes.size + "; неразобранных " + ecu.unresolvedRecords)
-                                J1939ExtraFields.lampSummary(read.pgn,ecu.bytes)?.let { lines.add(it) }
-                                for(code in ecu.codes.take(8)) lines.add("SPN " + code.spn + " FMI " + code.fmi +
-                                    " OC " + (code.occurrences?.toString()?:"?") + " (кандидат)")
-                                if(ecu.codes.size>8) lines.add("Остальные записи в сыром журнале.")
-                            }
-                            if(reply.ecus.size>12) lines.add("Остальные источники в сыром журнале.")
+                            lines.addAll(j1939FaultRows(read, reply))
                         }
                         CdpJ1939Reply.NoData -> lines.add("Нет данных " + read.name + "; это не ноль ошибок.")
                         CdpJ1939Reply.Invalid -> lines.add("Неизвестный ответ.")
@@ -500,28 +492,17 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         r.transportFailure?.let{lines.add("Транспорт: "+it)}
         ref?.failure?.let{lines.add("Сеанс: "+it)}
         ref?.steps?.forEach { step -> lines.add(step.command+" → "+(step.logicalReply?.take(100)?:"нет подтверждённого ответа")) }
-        var shown=0
         ref?.results?.forEach { (read,reply) ->
             when(reply) {
                 is CdpJ1939Reply.Data -> {
                     lines.add(read.name+": источников "+reply.ecus.size+", сегментов без данных "+reply.noDataSegments)
-                    for(ecu in reply.ecus) {
-                        if(shown>=40)break
-                        lines.add("  Адрес 0x"+ecu.source.toString(16).uppercase()+": записей "+ecu.codes.size+", неразобранных "+ecu.unresolvedRecords)
-                        shown++
-                        for(code in ecu.codes) {
-                            if(shown>=40)break
-                            lines.add("  SPN "+code.spn+" FMI "+code.fmi+" OC "+(code.occurrences?.toString()?:"?")+" (кандидат)")
-                            shown++
-                        }
-                    }
+                    lines.addAll(j1939FaultRows(read, reply))
                 }
                 CdpJ1939Reply.NoData -> lines.add(read.name+": нет данных; это не ноль ошибок")
                 CdpJ1939Reply.Invalid -> lines.add(read.name+": неизвестный формат")
                 CdpJ1939Reply.AdapterError -> lines.add(read.name+": ошибка адаптера")
             }
         }
-        if(shown>=40)lines.add("Предпросмотр ограничен; см. сырой журнал.")
         lines.add(if(ref?.closeConfirmed==true) "Получен ожидаемый кандидат ответа завершения." else "Завершение CAN-сеанса не подтверждено.")
         lines.add(if(pilot) "Сокет закрывается. Результаты предварительные; при неподтверждённом завершении на неподвижном автомобиле отсоедините адаптер. Сохраните журнал." else "Сокет закрывается. Не подключайте к автомобилю по результатам этой проверки.")
         val complete = r.transportFailure==null && ref!=null && ref.failure==null && ref.closeConfirmed
@@ -1354,7 +1335,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(lastMode=="j1939pilot" || lastMode=="mp3snapshot"){
             Card(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    SelectionContainer{Text(status)}
+                    SelectionContainer{DiagnosticReportText(status)}
                     if (busy && lastMode=="j1939pilot" && step == MiniMobileStep.ADAPTER) J1939SnapshotPanel(snapshots)
                     if(!busy) OutlinedButton(onClick={saveJournal(true)},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Сохранить журнал диагностики")}
                     if(journalMessage.isNotBlank())Text(journalMessage)
@@ -1457,7 +1438,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Card(Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        SelectionContainer{Text(status)}
+                        SelectionContainer{DiagnosticReportText(status)}
                         if(busy) OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить проверку")}
                     }
                 }
@@ -1524,7 +1505,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(lastMode=="j1939pilot" && lastReport.isNotBlank()){
                         Text("Последний сеанс J1939",fontWeight=FontWeight.Bold)
-                        Text(lastReport)
+                        DiagnosticReportText(lastReport)
                     }
                 }
             }
@@ -1768,4 +1749,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     }
     }
+}
+
+@Composable
+private fun DiagnosticReportText(report: String) {
+    val sections = remember(report) { report.lineSequence().chunked(48).map { it.joinToString("\n") }.toList() }
+    for (section in sections) Text(section)
 }
