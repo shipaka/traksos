@@ -29,7 +29,7 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.GS to listOf("*2","*97 3 19 49 13 6 70","*1","*0 2549","*0 2550"),
         AddressedFaultProfile.FR to listOf("*2","*97 3 59 49 13 1 144","*1","*0 2540","*0 2543")
     )
-    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false):String {
+    private fun capture(profile:AddressedFaultProfile,reply:String,close:String="*1",overrideReplies:Map<Int,String> = emptyMap(),checked:Boolean=false,only:Boolean=false):String {
         val dir=folder.newFolder()
         val journal=AutocomLocalJournal(dir)
         var time=0L
@@ -37,6 +37,8 @@ class AddressedArchiveIntegrationTest {
         session.event("SPP_CONNECTED")
         session.event("MP3_FAULTS_"+profile.name)
         if(checked)session.event("MP3_PRECHECK")
+        if(only)session.event("MP3_CHECK_ONLY")
+        val transmitted=mutableListOf<String>()
         val responses=listOf("*CDP+","*3201","*0 2445")+
             (if(checked)preliminary.getValue(profile) else emptyList())+listOf("*2","*1 2446",reply,close)
         val port=object:AutocomMetadataPort {
@@ -45,6 +47,7 @@ class AddressedArchiveIntegrationTest {
             override fun connected()=true
             override fun available()=pending.length
             override fun send(bytes:ByteArray){
+                transmitted.add(String(bytes,Charsets.US_ASCII).removeSuffix("\r"))
                 session.bytes("TX_ATTEMPT",bytes)
                 session.event("TX_OK")
                 pending=(overrideReplies[next] ?: responses[next])+"\r"
@@ -58,9 +61,17 @@ class AddressedArchiveIntegrationTest {
                 return bytes
             }
         }
-        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{},checked)
+        val (ok,detail)=AddressedFaultRead.read(profile,port,{time},{time+=it},{true},{},checked,only)
         check(journal.end(session,if(ok)"SPP_CONNECTED" else "FAILED",detail))
-        if(overrideReplies.isEmpty() && close=="*1" && reply==samples.getValue(profile).first) {
+        if(only){
+            check(profile.request !in transmitted)
+            if(overrideReplies.isEmpty()){
+                check(ok && transmitted==listOf("*20A","*201","*203")+AddressedPrecheck.forProfile(profile).commands)
+                check("не запрашивался" in detail)
+                val review=BluetoothReadingReview.rows(dir.listFiles()!!.single().readText()).single()
+                check("Блок ответил" in review && "не запрашивался" in review)
+            }else check(!ok)
+        }else if(overrideReplies.isEmpty() && close=="*1" && reply==samples.getValue(profile).first) {
             check(ok)
             check(BluetoothReadingReview.rows(dir.listFiles()!!.single().readText()).any{samples.getValue(profile).second in it})
         }
@@ -68,6 +79,35 @@ class AddressedArchiveIntegrationTest {
     }
 
     private fun read(log:String)=UsbParameterArchive.parse(log.byteInputStream())
+    @Test fun onlyProbeStopsBeforeSecondOpeningAcrossProfiles(){
+        for((profile,sample) in samples){
+            val log=capture(profile,sample.first,checked=true,only=true)
+            val row=read(log).faults.single()
+            check("Блок ответил" in row && "не запрашивался" in row && "пустой список" !in row)
+            check("Предварительное открытие · до последнего RX" in row)
+            check(("Опрос блока 2" in row)==(profile==AddressedFaultProfile.MR))
+            val failed=read(log.replace("END SPP_CONNECTED","END CANCELLED")).faults.single()
+            check("Блок ответил" !in failed && "не завершена" in failed)
+            check(read(log.replace("MP3_PRECHECK","UNKNOWN")).faults.isEmpty())
+            val noMode=read(log.replace("MP3_CHECK_ONLY","UNKNOWN")).faults.single()
+            check("Блок ответил" !in noMode)
+        }
+    }
+
+    @Test fun probeFailuresDoNotBecomeSuccessfulEmptyLists(){
+        val p=AddressedFaultProfile.INS
+        for(replies in listOf(mapOf(3 to "*!"),mapOf(4 to "*!",5 to "*1"),mapOf(5 to "*!"),
+            mapOf(6 to "*1 2446"),mapOf(7 to "*1 2446"))){
+            val row=read(capture(p,"*88 0",overrideReplies=replies,checked=true,only=true)).faults.single()
+            check("не завершена" in row && "пустой список" !in row && "Блок ответил" !in row)
+            if(4 in replies)check("Закрытие подтверждено" in row)
+        }
+        val full=capture(p,"*88 0",checked=true)
+        val marked=full.replace("EVENT MP3_PRECHECK","EVENT MP3_PRECHECK\n0 EVENT MP3_CHECK_ONLY")
+        val rejected=read(marked).faults.single()
+        check("Лишняя команда" in rejected && "пустой список" !in rejected)
+    }
+
     @Test fun checkedSessionsSurviveLocalReviewAndReimport(){
         for((profile,sample) in samples){
             val log=capture(profile,sample.first,checked=true)

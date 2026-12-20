@@ -67,14 +67,14 @@ internal class UsbFaultHistory {
         }
     }
     private var source=""
-    private var selected:AddressedFaultProfile?=null
+    private var selected:MiniSppArchive.AddressedSession?=null
     private var invalid=false
     private val exchanges=mutableListOf<Exchange>()
 
-    fun beginAddressed(name:String,profile:AddressedFaultProfile){
+    fun beginAddressed(name:String,session:MiniSppArchive.AddressedSession){
         finishSpp()
         source=name
-        selected=profile
+        selected=session
     }
     fun sppChunk(name:String,tx:Boolean,line:Int,bytes:ByteArray,us:Long){
         if(name!=source){
@@ -95,26 +95,38 @@ internal class UsbFaultHistory {
         source=""
     }
 
-    private fun summarize(profile:AddressedFaultProfile){
+    private fun summarize(session:MiniSppArchive.AddressedSession){
+        val profile=session.profile
         val q=exchanges
         if(q.isEmpty())return
         val plan=AddressedPrecheck.forProfile(profile)
-        val checked=q.size>7 || q.getOrNull(4)?.command==plan.query ||
-            (plan.opening!=profile.opening && q.getOrNull(3)?.command==plan.opening)
+        val checked=session.precheck
         val prefix=if(checked)plan.commands else emptyList()
         val commands=listOf("*20A","*201","*203")+prefix+listOf(profile.opening,"*203",profile.request,profile.closing)
         val stages=listOf("Модель адаптера","Версия прошивки","Статус до открытия")+
             (if(checked)plan.labels else emptyList())+
             listOf("Открытие блока","Статус после открытия","Список ошибок","Закрытие")
         val listIndex=commands.lastIndex-1
+        val checkEnd=2+prefix.size
+        fun times():String {
+            if(!checked || q.size<5)return ""
+            return "\nПредварительное открытие"+q[3].timing()+
+                (0 until plan.copies).joinToString(""){n->
+                    val query=q.getOrNull(4+n)
+                    if(query?.command==plan.query)"\nОпрос блока "+(n+1)+query.timing() else ""
+                }
+        }
         fun stop(i:Int,why:String){
             if(count>=256){skipped++;return}
             count++
             val step=q[i]
             addressed.add("$source · TX "+step.frame+"\n"+profile.label+"\n"+stages[i]+" · "+why+
-                step.timing()+"\nСписок ошибок не подтверждён")
+                step.timing()+(if(checked && i==4 && q.size==6 && q.last().command==plan.closing &&
+                    q.last().reply()=="*1")"\nЗакрытие подтверждено" else "")+
+                (if(session.checkOnly)"\nПроверка связи не завершена" else "\nСписок ошибок не подтверждён"))
         }
         if(invalid || q.size>commands.size)return stop(0,"Нарушена последовательность обмена")
+        if(session.checkOnly && q.lastIndex>checkEnd)return stop(0,"Лишняя команда в проверке связи")
         for(i in 0 until listIndex){
             val step=q[i]
             if(step.command!=commands[i])return stop(i,"Команда не соответствует выбранному профилю")
@@ -134,6 +146,15 @@ internal class UsbFaultHistory {
                     if(raw!=expected)return stop(i,step.reason())
                 }
             }
+            if(session.checkOnly && i==checkEnd){
+                if(!session.completed)return stop(i,"Итог сеанса не подтверждён")
+                if(count>=256){skipped++;return}
+                count++
+                addressed.add("$source · "+profile.label+times()+
+                    "\nБлок ответил. Закрытие подтверждено. Адаптер свободен."+
+                    "\nСписок ошибок не запрашивался.")
+                return
+            }
             if(i==q.lastIndex)return stop(i,"Следующая отправка не подтверждена")
         }
         for(i in listIndex..q.lastIndex)if(q[i].command!=commands[i])
@@ -150,7 +171,7 @@ internal class UsbFaultHistory {
             else -> "Закрытие не подтверждено · "+closing.reason()+closing.timing()
         }
         record(source,profile,list.frame,observed,
-            (if(checked)"\nПредварительный опрос завершён" else "")+"\nСписок ошибок"+list.timing()+"\n"+end)
+            (if(checked)"\nПредварительный опрос завершён"+times() else "")+"\nСписок ошибок"+list.timing()+"\n"+end)
     }
 
     fun boundary(usb:String) { current.remove(usb) }

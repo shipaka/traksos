@@ -277,6 +277,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         session.event(if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
             else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
         if(mp3 is Mp3Operation.Faults && mp3.precheck)session.event("MP3_PRECHECK")
+        if(mp3 is Mp3Operation.Faults && mp3.checkOnly)session.event("MP3_CHECK_ONLY")
         val port = object : AutocomMetadataPort {
             override fun connected() = socket.isConnected
             override fun available() = input.available()
@@ -299,7 +300,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
                 }
-                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck)
+                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly)
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail)
         }
@@ -1028,7 +1029,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     )
     if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
-    faultVehicle?.let { vehicle -> AlertDialog(onDismissRequest={faultVehicle=null},
+    faultVehicle?.let { vehicle ->
+        val canStart=faultChoice?.vehicle==vehicle && faultConfirmed && !busy && !sppOpened && !parameterRecording && !journalExporting
+        fun startAddressed(checkOnly:Boolean){
+            val profile=faultChoice?.takeIf{it.vehicle==vehicle} ?: return
+            if(!canStart)return
+            faultVehicle=null
+            faultConfirmed=false
+            step=MiniMobileStep.ADAPTER
+            runProbe("mp3snapshot",mp=Mp3Operation.Faults(profile,checkOnly || faultPrecheck,checkOnly))
+        }
+        AlertDialog(onDismissRequest={faultVehicle=null},
         title={Text("$vehicle · ошибки")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
             Text("Один блок через CDP+ 3201. Экспериментальный режим по записям USB. Связь по Bluetooth с автомобилем ещё не проверена. Без стирания и перебора контактов.")
@@ -1037,22 +1048,22 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             Row(verticalAlignment=Alignment.CenterVertically){
                 Checkbox(checked=faultPrecheck,onCheckedChange={faultPrecheck=it;faultConfirmed=false})
-                Text("Предварительный опрос блока")
+                Text("Проверить связь перед чтением списка")
             }
             Text(if(faultPrecheck)"Сначала проверка ответа блока, для MR дважды. После закрытия и двух проверок статуса — чтение списка. При отказе опрос остановится."
-                else "Прямое чтение списка без предварительного опроса блока.")
+                else "Кнопка «Прочитать список» запускает прямое чтение.")
+            Text("«Только связь» проверяет ответ выбранного блока и закрывает сеанс без чтения ошибок.")
             Row(verticalAlignment=Alignment.CenterVertically){
                 Checkbox(checked=faultConfirmed,enabled=faultChoice!=null,onCheckedChange={faultConfirmed=it})
                 Text("Подтверждаю модель, год, блок и штатное подключение. Автомобиль неподвижен, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
             }
         }},
-        confirmButton={TextButton(enabled=faultChoice!=null&&faultConfirmed&&!busy&&!sppOpened&&!parameterRecording&&!journalExporting,onClick={
-            faultChoice?.takeIf{it.vehicle==vehicle}?.let{
-                faultVehicle=null
-                step=MiniMobileStep.ADAPTER
-                runProbe("mp3snapshot",mp=Mp3Operation.Faults(it,faultPrecheck))
+        confirmButton={
+            Column {
+                OutlinedButton(enabled=canStart,onClick={startAddressed(true)},modifier=Modifier.fillMaxWidth()){Text("Только связь")}
+                Button(enabled=canStart,onClick={startAddressed(false)},modifier=Modifier.fillMaxWidth()){Text("Прочитать список")}
             }
-        }){Text("Прочитать список")}},
+        },
         dismissButton={TextButton(onClick={faultVehicle=null}){Text("Отмена")}}) }
     if(mpPicker) AlertDialog(onDismissRequest={mpPicker=false},
         title={Text("Actros MP3 · 2013")},
