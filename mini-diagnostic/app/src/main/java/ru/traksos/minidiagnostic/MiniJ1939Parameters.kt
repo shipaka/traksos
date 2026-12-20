@@ -8,7 +8,8 @@ internal data class MiniJ1939Signal(val pgn:Int,val spn:Int,val channel:String,
     val offset:Int,val length:Int,val scale:Double,val bias:Double=0.0,val maxRaw:Long=when(length){1->250L;2->64255L;4->0xFAFFFFFFL;else->error("Unsupported field length")},
     val bitShift:Int=0,val bitMask:Long=if(length==4)0xFFFFFFFFL else 65535L,val noxReady:Boolean=false)
 internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:Map<String,Double?>,
-    val torqueFraction: Double? = null) {
+    val torqueFraction: Double? = null,val destination:Int?=null) {
+    val destinationLabel:String get()=destination?.let { " · DA 0x"+it.toString(16).uppercase().padStart(2,'0') }.orEmpty()
     // SPN 929 is a packed position, not a continuous measurement.
     val tireLocation:Int? get()=if(pgn==65268) values["tire_location"]?.toInt() else null
     val tireLabel:String get()=if(pgn!=65268) "" else tireLocation?.let {
@@ -124,6 +125,16 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64973,2865,"body_spn_2865",1,1,1.0,maxRaw=6,bitShift=4,bitMask=15),
         MiniJ1939Signal(64973,2868,"body_spn_2868",6,1,1.0,maxRaw=3,bitShift=5,bitMask=7),
         MiniJ1939Signal(64973,2871,"body_spn_2871",4,1,0.4,maxRaw=250)
+    )
+    // SAE J1939-71 MAR2011 AUXIO1..4. First channel occupies the high pair in each byte.
+    private val auxiliary=(1..112).map { n ->
+        val index=if(n<=16) n-1 else (n-17)%32
+        val group=when(n){in 1..16->65241;in 17..48->42752;in 49..80->42496;else->42240}
+        MiniJ1939Signal(group,if(n<=16) 700+n else 3823+n,"aux_io_$n",
+            index/4,1,1.0,maxRaw=2,bitShift=6-2*(index%4),bitMask=3)
+    } + listOf(
+        MiniJ1939Signal(65241,1083,"aux_adc_1",4,2,1.0),
+        MiniJ1939Signal(65241,1084,"aux_adc_2",6,2,1.0)
     )
     val signals=listOf(
         MiniJ1939Signal(65215,904,"front_axle_speed",0,2,1.0/256),
@@ -362,7 +373,7 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
         MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
         MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
-    ) + doors + stroke + lining + relative + scrDosing + restraints + cabControls
+    ) + doors + stroke + lining + relative + scrDosing + restraints + cabControls + auxiliary
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
     // No implicit assumption that SA 0 identifies the selected engine.
@@ -371,8 +382,10 @@ internal object MiniJ1939Parameters {
         val source=id and 255
         if(source!=expectedSource)return null
         val pf=(id ushr 16) and 255
-        if(pf<240)return null
-        val pgn=(id ushr 8) and 0x3FFFF
+        val group=(id ushr 8) and 0x3FFFF
+        val destination=if(pf<240) group and 255 else null
+        val pgn=if(destination==null) group else group and 0x3FF00
+        if(destination!=null && (destination==254 || (pgn!=42240 && pgn!=42496 && pgn!=42752)))return null
         val fields=byPgn[pgn]?:return null
         val values=fields.associate{f->
             var raw=0L
@@ -405,7 +418,7 @@ internal object MiniJ1939Parameters {
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.
         val fraction = if (pgn == 61444) ((payload[0].toInt() and 255) ushr 4)
             .takeIf { it < 8 }?.times(0.125) else null
-        return MiniJ1939Observation(source,pgn,values,fraction)
+        return MiniJ1939Observation(source,pgn,values,fraction,destination)
     }
 }
 internal data class MiniJ1939ImportedRow(val timeMs:Long,val observation:MiniJ1939Observation)

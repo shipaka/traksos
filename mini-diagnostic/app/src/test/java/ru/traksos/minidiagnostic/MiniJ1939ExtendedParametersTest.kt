@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(374,MiniJ1939Parameters.signals.size)
-        assertEquals(374,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(488,MiniJ1939Parameters.signals.size)
+        assertEquals(488,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -215,5 +215,24 @@ class MiniJ1939ExtendedParametersTest {
         assertTrue(read(64972,0x45,0xf3,251,255,255,0,0,0).values.all{it==null})
         val w=read(64973,0x61,0x40,125,0,250,0x68,0x20,255)
         check(w,"body_spn_2863",6.0);check(w,"body_spn_2867",2.0);check(w,"body_spn_2868",1.0)
+    }
+
+    @Test fun auxChannelsAndDestinations(){
+        val v=read(65241,0x1B,255,255,254,52,18,0,251)
+        check(v,"aux_io_1",0.0);check(v,"aux_io_2",1.0);check(v,"aux_io_3",2.0)
+        assertNull(v["aux_io_4"]);check(v,"aux_io_16",2.0)
+        check(v,"aux_adc_1",4660.0);assertNull(v["aux_adc_2"])
+        fun aux(pf:Int,da:Int)=MiniJ1939Parameters.decode(0x18000021 or (pf shl 16) or (da shl 8),true,
+            byteArrayOf(64,0,0,0,0,0,0,2),33)
+        for(pf in 165..167){
+            val first=17+(167-pf)*32
+            val frame=aux(pf,255)!!
+            check(frame.values,"aux_io_$first",1.0);check(frame.values,"aux_io_${first+31}",2.0)
+            assertNull(aux(pf,254))
+        }
+        assertNull(aux(164,1))
+        val r=MiniJ1939Import(listOf(1,2).map { MiniJ1939ImportedRow(0L,aux(167,it)!!) },0)
+        assertEquals(2,MiniJ1939ParameterReport.summarize(r).count{it.signal.spn==3840})
+        assertTrue(MiniJ1939ParameterReport.csv(r).lineSequence().first().endsWith("destination_address"))
     }
 }

@@ -304,4 +304,12 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=2863").accepts("8hdmb_msf_1",true))
         assertFalse(query("spn=2352").accepts("8hdmb_msf_1",true))
     }
+
+    @Test fun ioReferencesAreExact(){
+        for(p in listOf("9hdmb_sch_000354","8hdvolvo_rciom_1","9hdrenault_cciom_1","9hdrenault_ciom_1","9hdrenault_fciom_1","9hdrenault_rciom_1","9hdvolvo_cciom_1","9hdvolvo_ciom_1","9hdvolvo_fciom_1","9hdvolvobus_cciom_1","9hdvolvobus_iocontrolunit_mid187_1")){
+            assertTrue(query("block=io","spn=3935").accepts(p,true))
+            assertFalse(query("block=io").accepts(p+"_dtc",true))
+        }
+        assertFalse(query("block=io").accepts("9hdvolvo_ddm_1",true))
+    }
 }

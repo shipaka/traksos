@@ -28,7 +28,7 @@ internal object MiniJ1939ParameterReport {
                 }
             }.groupBy { sample ->
                 val obs=sample.observation
-                obs.source to (obs.tireLocation ?: obs.axleLocation ?: obs.serviceComponent(signal.spn))
+                obs.source to (obs.destination ?: obs.tireLocation ?: obs.axleLocation ?: obs.serviceComponent(signal.spn))
             }.values.map { group ->
             val values=group.mapNotNull{it.observation.values[signal.channel]}
             MiniJ1939ChannelSummary(signal,channels[signal.channel]?.unit.orEmpty(),
@@ -36,6 +36,7 @@ internal object MiniJ1939ParameterReport {
                 group.last().observation.values[signal.channel],group.first().observation.let {
                     val source=" · SA "+it.source.toString(16).uppercase().padStart(2,'0')
                     when(signal.pgn) {
+                        42240,42496,42752,65241 -> source+it.destinationLabel
                         65268 -> source+it.tireLabel
                         61446,61451 -> source+it.axleLabel
                         65216 -> source+" · компонент "+it.serviceComponent(signal.spn)
@@ -53,12 +54,14 @@ internal object MiniJ1939ParameterReport {
         require(result.error==null&&result.rows.isNotEmpty())
         val signals=MiniJ1939Parameters.signals.associateBy{it.channel}
         val positions=result.rows.any{it.observation.pgn in setOf(65268,61446,61451)}
+        val addressed=result.rows.any{it.observation.destination!=null}
         val service=result.rows.any{it.observation.pgn==65216}
         return buildString{
             append('\uFEFF')
             append("origin;capture_time_ms;source_address;pgn;spn;channel;unit;quality;value")
             if(positions)append(";axle;position")
             if(service)append(";service_component")
+            if(addressed)append(";destination_address")
             append("\r\n")
             result.rows.forEach{row->
                 row.observation.values.forEach{(id,value)->
@@ -73,6 +76,7 @@ internal object MiniJ1939ParameterReport {
                         append(';').append(loc?.let{(it and 15)+1}?.toString().orEmpty())
                     }
                     if(service)append(';').append(row.observation.serviceComponent(signal.spn)?.toString().orEmpty())
+                    if(addressed)append(';').append(row.observation.destination?.toString().orEmpty())
                     append("\r\n")
                 }
             }
