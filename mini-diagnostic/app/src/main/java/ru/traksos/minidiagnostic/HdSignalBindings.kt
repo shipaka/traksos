@@ -17,6 +17,8 @@ internal class HdSignalBindings private constructor(
         FMS("fms","Шлюз FMS",setOf(61444,65217,65265,65253)),
         DASH("dash","Панель приборов",setOf(65217,65248,65265,65276)),
         INTAKE("intake","Давление во впуске",setOf(64976,65270)),
+        PTO("pto","Кузовное оборудование · отбор мощности",setOf(65264)),
+        STEERING("steering","Угол рулевого колеса",setOf(61449)),
         TIRE("tire","Контроль шин",setOf(65268)),
         RADAR("radar","Передний радар",setOf(65135)),
         LANE("lane","Контроль полосы",setOf(61447)),
@@ -42,9 +44,6 @@ internal class HdSignalBindings private constructor(
             "9hdvolvomid214_pid" to "Сигнализация",
             "9hdvolvomid232_pid" to "Подушки безопасности",
             "9hdvolvomid231_pid" to "Телефон",
-            "9hdvolvomid249_fe_fl" to "Оборудование кузова",
-            "9hdvolvomid249_pid" to "Оборудование кузова",
-            "9hdvolvobus_mid249_bodymodule_1" to "Оборудование кузова",
             "9hdvolvobus_mid250_steeringwheel_1" to "Рулевое колесо",
             "9hdvolvomid250_pid" to "Рулевое колесо",
             "9hdvolvobus_mid206_radio_1" to "Радио",
@@ -85,7 +84,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, tire, radar, lane, light, climate, air, exhaust, vehicle или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -277,6 +276,19 @@ internal class HdSignalBindings private constructor(
         "8hdscaocs_euro6_500k_1","9hdscaocs_euro6_1" -> Family.INTAKE
         "8hdmb_rdf_1" -> Family.RADAR
         "8hdmanlgs_euro6_1","9hdmanlgs_can_1" -> Family.LANE
+        "8hdmb_sas_1","9hdmb_sas_000002" -> Family.STEERING
+        "8hdmb_psm_1",
+        "9hdmanksm_1",
+        "9hdmb_psm_020008",
+        "9hdrenault_bbm_1",
+        "9hdrenaultmid249",
+        "9hdsca_bwe_bci2_1",
+        "9hdscabwebci1_1",
+        "9hdscabws1_1",
+        "9hdvolvo_bbm_1",
+        "9hdvolvobus_mid249_bodymodule_1",
+        "9hdvolvomid249_fe_fl",
+        "9hdvolvomid249_pid" -> Family.PTO
         "9hdvolvomid166_pid" -> Family.TIRE
         "9hdvolvomid219_pid" -> Family.RADAR
         "8hdmb_tpm_1","9hdmantpm_1","9hdvolvo_tpm_1" -> Family.TIRE

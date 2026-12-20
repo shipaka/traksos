@@ -161,4 +161,15 @@ class HdSignalBindingsTest {
         assertTrue("Иммобилайзер" in query().describe("9hdvolvomid163_pid"))
         assertFalse(q.accepts("9hdvolvomid163_pid",true))
     }
+
+    @Test fun exactBodyBuilderAndSteeringRoles(){
+        val q=query("block=pto","spn=186")
+        for (p in listOf("8hdmb_psm_1","9hdmanksm_1","9hdrenault_bbm_1","9hdscabws1_1","9hdvolvomid249_pid")){
+            assertTrue(q.accepts(p,true))
+            assertTrue("SPN 186" in q.describe(p))
+            assertFalse(q.accepts(p+"_dtc",true))
+        }
+        assertTrue(query("spn=1807").accepts("8hdmb_sas_1",true))
+        assertFalse(query("spn=1807").accepts("9hdvolvomid184_pid",true))
+    }
 }
