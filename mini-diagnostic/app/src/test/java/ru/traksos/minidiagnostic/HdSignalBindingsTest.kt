@@ -285,4 +285,11 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=4384").accepts("8hdmb_acm_2",true))
         assertTrue(query("block=dosing").describe("9hdman_nonox_1").contains("4186"))
     }
+
+    @Test fun jointAndHeaterScopes(){
+        assertTrue(query("spn=1120").accepts("9hdmb_atc_00000b",true))
+        assertTrue(query("spn=1677").accepts("9hdscaahscts_1",true))
+        assertFalse(query("spn=1687").accepts("9hdscaahscts_1",true))
+        assertFalse(query("spn=1836").accepts("9hdvolvo_mid247_1",true))
+    }
 }
