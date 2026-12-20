@@ -192,6 +192,7 @@ internal object HdAutocomSlots {
         result.toMap()
     }
     fun describe(spn:Int):String {
+        HdPackedSlots.bySpn[spn]?.let { return "\nАвтоком J1939 · SPN $spn · "+it.describe() }
         val scale=bySpn[spn] ?: return ""
         val caution=when(spn){
             584,585 -> " · расхождение с Mini по ширине и множителю"
@@ -202,6 +203,7 @@ internal object HdAutocomSlots {
     }
     fun compare(channel:String,unit:String,type:String,dx:BigDecimal,dy:BigDecimal,b:BigDecimal):String {
         val id=channel.lowercase().takeIf { it.startsWith("spn") }?.drop(3)?.toIntOrNull() ?: return ""
+        HdPackedSlots.bySpn[id]?.let { return HdPackedSlots.compare(it,unit,type,dx,dy,b) }
         val scale=bySpn[id] ?: return "\nДля SPN $id нет извлечённой линейной шкалы."
         val ratio=scale.inUnit(unit)
         val state=when {
