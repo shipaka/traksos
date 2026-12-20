@@ -141,4 +141,12 @@ class MiniJ1939ExtendedParametersTest {
         check(v,"idle_dec",1.0);check(v,"park_hold_request",1.0)
         assertNull(read(65265,0,0,0,0,0,251,20,0)["pto_governor"])
     }
+
+    @Test fun speedDeltaRequiresActiveCruise(){
+        val calc=HdDerivedFields.all.single{it.pgn==65265}
+        fun delta(state:Int)=calc.value(MiniJ1939Parameters.decode(0x18FEF100,true,
+            byteArrayOf(0,-128,80,state.toByte(),0,82,0,0),0)!!)
+        assertEquals(-1.5,delta(1)!!,0.0)
+        assertNull(delta(0));assertNull(delta(3))
+    }
 }
