@@ -36,6 +36,52 @@ internal class HdSignalBindings private constructor(
     companion object {
         // Volvo FM Operator Manual, Information display, plus explicit Scan.mdb and Autocom help names.
         private val identifiedOnly = mapOf(
+            // Mercedes bus and truck systems, Scania, MAN and Volvo. BM numbers are not CAN sources.
+            "8hdmb_com_1" to "Интерфейс связи",
+            "8hdmb_ith_1" to "Автономный отопитель",
+            "8hdmb_ms_1" to "Техническое обслуживание",
+            "8hdmb_ppc_1" to "Прогнозирующее управление движением PPC",
+            "8hdmb_tcc_1" to "Мультимедийный центр TCC",
+            "9hdman_tbm2_1" to "Бортовой телематический модуль TBM2",
+            "9hdmand5w_sc_tgx_1" to "Жидкостный отопитель D5W SC",
+            "9hdmb_api1_000201" to "Инвертор тягового привода API1",
+            "9hdmb_api2_000201" to "Инвертор тягового привода API2",
+            "9hdmb_ata_all" to "Противоугонная сигнализация",
+            "9hdmb_atc_00000b" to "Узел сочленения автобуса",
+            "9hdmb_bm01_000500" to "Управление тяговой батареей · BM01",
+            "9hdmb_bm02_000500" to "Управление тяговой батареей · BM02",
+            "9hdmb_bm03_000500" to "Управление тяговой батареей · BM03",
+            "9hdmb_bm04_000500" to "Управление тяговой батареей · BM04",
+            "9hdmb_bm05_000500" to "Управление тяговой батареей · BM05",
+            "9hdmb_bm06_000500" to "Управление тяговой батареей · BM06",
+            "9hdmb_bm07_000500" to "Управление тяговой батареей · BM07",
+            "9hdmb_bm08_000500" to "Управление тяговой батареей · BM08",
+            "9hdmb_bm13_000500" to "Управление тяговой батареей · BM13",
+            "9hdmb_bm14_000500" to "Управление тяговой батареей · BM14",
+            "9hdmb_bm15_000500" to "Управление тяговой батареей · BM15",
+            "9hdmb_bm16_000500" to "Управление тяговой батареей · BM16",
+            "9hdmb_bms_000503" to "Система управления тяговой батареей",
+            "9hdmb_ccu_000002" to "Холодильная установка",
+            "9hdmb_com_000004" to "Интерфейс связи",
+            "9hdmb_com_all" to "Интерфейс связи",
+            "9hdmb_ctp_000002" to "Телематика",
+            "9hdmb_dcl1_000002" to "Преобразователь постоянного напряжения DC/DC",
+            "9hdmb_edcu_000504" to "Управление электроприводом",
+            "9hdmb_ehps_000008" to "Электрогидравлическое рулевое управление",
+            "9hdmb_ibh_000401" to "Дополнительный жидкостный отопитель",
+            "9hdmb_mdd_000003" to "Дисплей MirrorCam водителя",
+            "9hdmb_mdp_000003" to "Дисплей MirrorCam пассажира",
+            "9hdmb_srrr_000008" to "Радар ближнего действия · помощь при повороте",
+            "9hdmb_tcc_all" to "Мультимедийный центр TCC",
+            "9hdmb_vccu_000008" to "Управление зарядкой",
+            "9hdmbbus_enm_1" to "Управление электроэнергией",
+            "9hdmbbus_ms_all" to "Техническое обслуживание",
+            "9hdsca_dcs1_1" to "Дверь водителя",
+            "9hdsca_epb1_1" to "Стояночный тормоз",
+            "9hdsca_pds1_1" to "Дверь пассажира",
+            "9hdscaawd_1" to "Полный привод",
+            "9hdvolvobus_mid164_cecm-c_chassi_1" to "Блок шасси CECM-C",
+            "9hdvolvomid142_pid" to "Телематика Volvo Link",
             // Exact Scan names. Function only, never infer a decoder from a shared ID.
             "8hdmb_bus_mux1_1" to "Мультиплексный модуль · MUX 1",
             "8hdmb_bus_mux2_1" to "Мультиплексный модуль · MUX 2",
@@ -239,7 +285,7 @@ internal class HdSignalBindings private constructor(
         "9hdvolvo_fe_rear_air_2sensor_crossover",
         "9hdvolvo_fe_rear_bogie_air",
         "9hdvolvo_fe_rear_bogie_air_crossover",
-        "9hdvolvo_fl_rear_air_2sensor" -> Family.REAR
+        "9hdmb_clcr_000107", "9hdvolvo_fl_rear_air_2sensor" -> Family.REAR
         "9hdvolvo_fe_rear_air_1sensor",
         "9hdvolvo_fe_rear_air_1sensor_crossover",
         "9hdvolvo_fl_rear_air_1sensor" -> Family.SINGLE_REAR
@@ -398,8 +444,9 @@ internal class HdSignalBindings private constructor(
         "9hdscaflc1_1","9hdscaflc1_500k_1","8hdmb_mpc_1" -> Family.LANE
         "8hdscavis_1",
         "9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1",
-        "9hdrenaultmid216" -> Family.LIGHT
+        "9hdsca_cuv3_1", "9hdrenaultmid216" -> Family.LIGHT
         "9hdmanintarder", "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
+        "9hdmb_rcm_00000e", "9hdmb_rcm_000014", "9hdman_it3_1",
         "9hdvolvobus_mid222_retarder_1", "9hdvolvobus_retarder_at2412c_1", "9hdvolvomid222_pid" -> Family.RETARDER
         "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
         "9hdren_mid185_1" -> Family.AIR

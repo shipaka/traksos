@@ -192,4 +192,14 @@ class HdSignalBindingsTest {
         assertTrue(query("block=identified").accepts("9hdmb_cgw_all", true))
         assertFalse(query("block=identified").accepts("9hdmb_cgw_all", false))
     }
+
+    @Test fun distinguishBodyAndChassisSystems() {
+        for (p in listOf("9hdmb_rcm_00000e", "9hdmb_rcm_000014", "9hdman_it3_1"))
+            assertTrue(query("pgn=61440").accepts(p, true))
+        assertTrue(query("block=light").accepts("9hdsca_cuv3_1", true))
+        assertFalse(query("block=radar").accepts("9hdmb_srrr_000008", true))
+        assertFalse(query("block=identified").accepts("9hdmb_bm09_000500", true))
+        assertTrue(query("block=identified").accepts("9hdmb_bm16_000500", true))
+        assertFalse(query("spn=1727").accepts("9hdmb_clcr_000107_dtc", true))
+    }
 }
