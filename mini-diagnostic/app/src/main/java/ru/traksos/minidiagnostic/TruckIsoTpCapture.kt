@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 import java.util.Locale
 
 // Offline Classical CAN normal addressing, response IDs explicitly supplied by user.
-// Reverse address shape is reported only; does not validate Flow Control, requests, ECU identity or bus authenticity.
+// Observed reciprocal address transactions are evidence only, not validation of ECU or bus authenticity.
 object TruckIsoTpCapture {
     private data class AddressCoverage(var frames:Int=0,var reports:Int=0,var other:Int=0)
     private data class Pending(val length:Int,val data:ByteArray,var used:Int,var seq:Int,var last:Long)
@@ -32,15 +32,17 @@ object TruckIsoTpCapture {
         val pending=mutableMapOf<Int,Pending>()
         val coverage=ids.associateWith{AddressCoverage()}
         val details=mutableListOf<String>()
+        val correlation=UdsReadCorrelation(ids.toSet())
         val hints=linkedSetOf<MiniGapHint>()
         var previous=-1L
         var decoded=0
         var partial=0
-        fun issue(key:Int,why:String){partial++;coverage.getValue(key).other++;details.add("CAN "+label(key)+" · "+why)}
+        fun issue(key:Int,why:String){correlation.invalidate(key,previous);partial++;coverage.getValue(key).other++;details.add("CAN "+label(key)+" · "+why)}
         fun finish(key:Int,data:ByteArray) {
             val r=TruckOfflineReview.decode(TruckOfflineProtocol.UDS,data.joinToString("") { String.format(Locale.ROOT,"%02X",it.toInt() and 255) })
             details.add("CAN "+label(key)+" · UDS PDU · "+data.size+" байт")
             details.addAll(r.details)
+            correlation.response(key,data,previous)?.let{details.add("CAN "+label(key)+" · "+it)}
             r.researchHints.forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
             when(r.outcome) {
                 TruckReviewOutcome.RECORDS,TruckReviewOutcome.EMPTY_OBSERVATION -> {
@@ -65,12 +67,14 @@ object TruckIsoTpCapture {
             val expired=pending.filterValues { now-it.last>=1000L }.keys.toList()
             expired.forEach { pending.remove(it);issue(it,"Тайм-аут сборки") }
             observedIds[key]=(observedIds[key]?:0)+1
+            correlation.frame(key,b,now,pending.keys)
             val observed=coverage[key]?:continue
             observed.frames++
             val type=b[0] ushr 4
             if(type==0 || type==1) {
                 if(pending.remove(key)!=null)issue(key,"Предыдущее сообщение прервано")
             }
+            if(type==0 || type==1)correlation.beginResponse(key,now)
             when(type) {
                 0 -> {
                     val n=b[0] and 15
