@@ -55,12 +55,38 @@ VIN, серийные номера и команды для воспроизве
   обработчики и физические линии. Повторы строк не устанавливают
   реализацию или установленную версию. Не выбирать реле по совпадению имени.
 
-Не найден вызывающий метод обычной очистки в проверенных библиотеках
-транспорта. Для точного поиска нужен исполняющий диагностический слой
-(файл приложения/модуль, который вызывает транспорт), либо доступный
-схемный экспорт таблиц процедур. Если он уже находится в предоставленном
-комплекте, сначала установить его точное имя и связь с пакетами, не
-повторять захваты Actros. Не обходить защиту и не копировать vendor code.
+### Найден вызывающий диагностический слой (дополнительная сверка)
+
+Во второй странице ранее переданных файлов обнаружены именно диагностические
+сборки. В `diagnosis.dll` разобраны CLR TypeDef/MethodDef/FieldDef (2 814
+типов, 31 642 методов). Проверено 56 выбранных именованных определений,
+29 локальных связей вызова и 31 связь обращения к выбранным полям. Для
+выбранных методов с телом ошибок разбора IL не было. Это статические
+связи внутри сборки, не трасса исполнения и не полная спецификация.
+
+| Участок | Подтверждённая статическая связь |
+|---|---|
+| Обычная очистка | ScanService.eraseDTCFromEcu → OBD1ProtocolContainer2.getEraseFaultCodeCmds и CarInterface.eraseFaultCodes |
+| Источник строк | OBD1ProtocolContainer2.getEraseFaultCodeCmds обращается к полю e_cmds; getR_cmds — к r_cmds |
+| Чтение после очистки | DTCService.eraseAndReadDtcs ссылается на getEraseFaultCodeCmds, getReadFaultCodeCmd и CarInterface.eraseFaultCodes |
+| Опрос ISS | ScanISS.eraseDtcCodes обращается к getStartCmds, getEraseFaultCodeCmds, CarInterface.eraseFaultCodes |
+| Глобальная операция | ScanService.readOrEraseDTCBasedOnScanType обращается к ScanSession.isGlobalEraseSupported / isGlobalEraseExecuted / getP73GlobalEraseProtocolRows и OBDAdjustmentP73.p73QuickScanSystemReadOrErase; также к обычной ветке readOrEraseDTCFromEcu |
+| Сопоставление опроса | ProtocolComparer.compareInitCmds → compareProtocolRow / groupInitCmdsBySize; compareReadDtcCmds → getReadDtcRows / compareProtocolRow |
+
+В `Diagnostic.Protocols.dll` подтверждён самостоятельный тип EraseDtcLine.
+В `Diagnostic.Core.dll` есть свойства QuickScanSystemId у нескольких типов,
+в `Diagnostic.dll` — интерфейс/адаптер EraseFaultCodes. В diagnosis.dll также
+есть getInitCommandsBySimNbr/sortInitCommandsBySimNumber и отдельные
+sendInitCommand/sendJ1939InitCommand. Это уточняет место поиска, но не
+подтверждает электрическое переключение K-Line.
+
+Практический следующий шаг: сопоставить строки e_cmds конкретных OBD
+профилей с r_cmds, стартом/завершением и эталонной трассой, отдельно
+P73. В Scan.mdb/diagnostic.sdf пока не установлен точный источник
+заполнения этих полей; нужен допускаемый экспорт или сверка существующих
+локальных данных по именам профиля. Ни код производителя, ни полные
+строки процедур не копировать в проект. Не превращать факт вызова
+getEraseFaultCodeCmds в универсальную команду для всех блоков.
 
 ## Разделение опроса
 
@@ -89,12 +115,13 @@ VIN, серийные номера и команды для воспроизве
 Локальные только файлы оператора, не прикладывать их к PR:
 
     python mini-diagnostic/tools/autocom_clear_source_audit.py --capture-a LOCAL_A --capture-b LOCAL_B --dll LOCAL_DLL1 LOCAL_DLL2 LOCAL_DLL3
+    python mini-diagnostic/tools/autocom_managed_symbol_audit.py LOCAL_DIAGNOSIS_DLL LOCAL_PROTOCOLS_DLL LOCAL_CORE_DLL
     cd mini-diagnostic/tools
-    python -m unittest -v test_autocom_clear_source_audit
+    python -m unittest -v test_autocom_clear_source_audit test_autocom_managed_symbol_audit
 
 Инструмент рассчитан на предоставленные USBPcap A (устройства 9/14) и B (5),
 не на произвольную трассу. Выход — локальный JSON с ограниченными сведениями
-наблюдений и статическими символами, без исходной полезной нагрузки. 10
+наблюдений и статическими символами, без исходной полезной нагрузки. 18
 синтетических проверок прошли локально, два оригинальных захвата повторно
-проверены. Дополнительно пять Kotlin-регрессий на разделённый KWP-опрос;
+проверены, семь диагностических DLL проверены по CLR-метаданным. Дополнительно пять Kotlin-регрессий на разделённый KWP-опрос;
 Android CI ещё не выполнен. Без физической приёмки, нового APK и выкладки.
