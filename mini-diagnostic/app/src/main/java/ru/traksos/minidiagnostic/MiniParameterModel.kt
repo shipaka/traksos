@@ -112,6 +112,29 @@ internal object MiniParameterCatalog {
         graph("gearbox_filter_delta","Перепад на фильтре КПП","бар","gearbox_filter_delta" to "Перепад")
     )))
     private val body=listOf(
+        MiniParameterGroup("Управляемая ось",listOf(
+            graph("axle_angle","Угол внутреннего колеса","°","axle_angle" to "Угол внутреннего колеса"),
+            graph("axle_location","Положение оси","код","axle_location" to "Положение оси"),
+            graph("axle_state","Состояние управляемой оси","код","axle_state" to "Состояние управляемой оси")
+        )),
+        MiniParameterGroup("Техническое обслуживание",listOf(
+            graph("service_km_id","Компонент ТО по пробегу","код","service_km_id" to "Компонент ТО по пробегу"),
+            graph("service_km","До ТО по пробегу","км","service_km" to "До ТО по пробегу"),
+            graph("service_week_id","Компонент ТО по календарю","код","service_week_id" to "Компонент ТО по календарю"),
+            graph("service_week","До ТО по календарю","нед.","service_week" to "До ТО по календарю"),
+            graph("service_hour_id","Компонент ТО по наработке","код","service_hour_id" to "Компонент ТО по наработке"),
+            graph("service_hour","До ТО по наработке","ч","service_hour" to "До ТО по наработке")
+        )),
+        MiniParameterGroup("Дополнительный отопитель",listOf(
+            graph("heater_coolant","ОЖ на выходе отопителя","°C","heater_coolant" to "ОЖ на выходе отопителя"),
+            graph("heater_air","Воздух на входе отопителя","°C","heater_air" to "Воздух на входе отопителя"),
+            graph("heater_power","Мощность отопителя","%","heater_power" to "Мощность отопителя"),
+            graph("heater_mode","Режим отопителя","код","heater_mode" to "Режим отопителя"),
+            graph("heater_pump","Насос отопителя","0/1","heater_pump" to "Насос отопителя"),
+            graph("heater_vent","Вентиляция кабины","0/1","heater_vent" to "Вентиляция кабины"),
+            graph("heater_engine","Обогрев двигателя","0/1","heater_engine" to "Обогрев двигателя"),
+            graph("heater_cab","Обогрев кабины","0/1","heater_cab" to "Обогрев кабины")
+        )),
         MiniParameterGroup("Навигация и запас хода",listOf(
             graph("nav_lat","Широта","°","nav_lat" to "Широта"),
             graph("nav_lon","Долгота","°","nav_lon" to "Долгота"),
@@ -252,6 +275,10 @@ internal object MiniParameterDemo {
                 "charge_temp" -> 40+6*wave
                 "retarder_torque" -> -30.0+15.0*wave
                 "gear_selected", "gear_current" -> 5.0
+                "axle_angle" -> 5.0*wave
+                "axle_state","heater_mode" -> 1.0
+                "axle_location" -> 16.0
+                "service_hour_id","service_week_id","service_km_id" -> 0.0
                 "nav_lat" -> 0.001*wave
                 "nav_lon" -> 0.001*wave
                 "nav_pitch" -> 2*wave

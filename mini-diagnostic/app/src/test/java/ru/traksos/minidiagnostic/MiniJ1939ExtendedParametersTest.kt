@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(158,MiniJ1939Parameters.signals.size)
-        assertEquals(158,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(175,MiniJ1939Parameters.signals.size)
+        assertEquals(175,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -81,5 +81,21 @@ class MiniJ1939ExtendedParametersTest {
         check(point,"nav_lon",-180.0)
         assertNull(read(65267,0,0,0,0,0,0,0,0)["nav_lat"])
         check(read(64617,0,1,255,255,255,255,255,255),"hv_range",64.0)
+    }
+
+    @Test fun signedServiceAndIndependentHeaterFlags() {
+        val serv = read(65216, 1, 126, 125, 2, 124, 3, 128, 125)
+        check(serv,"service_km",-5.0)
+        check(serv,"service_week",-1.0)
+        check(serv,"service_hour",1.0)
+        val heat = read(65133, 100, 50, 125, 0xF3, 0xE1, 255, 255, 255)
+        check(heat,"heater_power",50.0)
+        check(heat,"heater_mode",3.0)
+        check(heat,"heater_pump",1.0)
+        assertNull(heat["heater_engine"])
+        val axle = read(61451, 0, 125, 0x1F, 0xF1, 255, 255, 255, 255)
+        check(axle,"axle_angle",0.0)
+        assertNull(axle["axle_location"])
+        check(axle,"axle_state",1.0)
     }
 }

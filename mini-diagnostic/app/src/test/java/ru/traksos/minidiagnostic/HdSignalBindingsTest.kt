@@ -10,7 +10,7 @@ class HdSignalBindingsTest {
     @Test fun auxiliaryDisplaysAndSteeredAxlesAreNotSignalSources() {
         for (profile in listOf("9hdmb_ics_000003", "9hdmb_hus_000007", "9hdmb_asa_000005",
             "9hdsca_est1_1", "8hdmanrasec_1", "8hdvolvobus_hpcu_1")) {
-            assertTrue(query("block=identified").accepts(profile, true))
+            assertTrue(query(if (profile in setOf("9hdmb_asa_000005","9hdsca_est1_1","8hdmanrasec_1")) "block=axle" else "block=identified").accepts(profile, true))
             assertFalse(query("block=steering").accepts(profile, true))
             assertFalse(query("block=dash").accepts(profile, true))
         }
@@ -226,5 +226,13 @@ class HdSignalBindingsTest {
         assertFalse(query("block=energy").accepts("9hdmb_bm04_000500",true))
         assertTrue(query("block=energy").accepts("9hdmbbus_enm_1",true))
         assertTrue(query("block=identified").accepts("9hdmb_unimog_stcu_0001",true))
+    }
+
+    @Test fun differentHeaterAndSteeringRoles() {
+        assertTrue(query("spn=2927").accepts("9hdrenaultmid184",true))
+        assertFalse(query("spn=1807").accepts("9hdrenaultmid184",true))
+        assertFalse(query("spn=1687").accepts("9hdscaahsata_1",true))
+        assertTrue(query("spn=1687").accepts("9hdscaahswta1_1",true))
+        assertTrue(query("spn=914").accepts("8hdmb_ms_1",true))
     }
 }
