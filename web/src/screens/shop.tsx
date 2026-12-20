@@ -156,6 +156,18 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
+function CatalogThumb({ product }: { product: any }) {
+  const src = product.hasPhoto ? photoUrl(product) : '';
+  const [failedSrc, setFailedSrc] = useState('');
+  return <div style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--bg-2)',
+    display: 'grid', placeItems: 'center', overflow: 'hidden', fontSize: 22 }}>
+    {src && failedSrc !== src
+      ? <img src={src} alt="" loading="lazy" decoding="async" width={56} height={56}
+          onError={() => setFailedSrc(src)} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      : <span aria-hidden="true">🔧</span>}
+  </div>;
+}
+
 function GalleryPhoto({productId,image,admin=false,onReady,sourcePath}:{productId:string;image:GalleryImage;admin?:boolean;onReady?:()=>void;sourcePath?:string}){
   const [url,setUrl]=useState<string|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0);
   const token=getToken(),epoch=getSessionEpoch();
@@ -407,9 +419,9 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
       ) : (
         <div className="stack">
           {items.map((p: any) => (
-            <div key={p.id} className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
-              <Thumb p={p} />
-              <div className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+            <div key={p.id} className="card" style={{ display: 'grid', gridTemplateColumns: '56px minmax(0, 1fr) auto', alignItems: 'start', gap: 12, padding: 12 }}>
+              <CatalogThumb key={p.id} product={p} />
+              <div className="stack" style={{ gap: 2, minWidth: 0, overflowWrap: 'anywhere' }}>
                 <b>{p.name}</b>
                 {(p.brand || p.article) && <span className="note">{[p.brand, p.article].filter(Boolean).join(' · ')}</span>}
                 {p.spec && <span className="note">{p.spec}</span>}
@@ -417,7 +429,7 @@ export function Shop({renderPartsAssistant}:{renderPartsAssistant?:(vehicle:Part
                 {galleryProduct===p.id&&<ProductGallery key={p.id} productId={p.id}/>}
                 <button className="btn ghost small" aria-expanded={expandedTechnical===p.id} onClick={()=>setExpandedTechnical(x=>x===p.id?null:p.id)}>Характеристики и комплектность</button>
                 {expandedTechnical===p.id&&<ProductTechnicalDetails id={p.id} open/>}
-                <span className="row" style={{ gap: 8 }}><b>{rub(p.price)}</b><span className={`pill ${p.inStock ? 'good' : ''}`}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span></span>
+                <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><b>{rub(p.price)}</b><span style={{ whiteSpace: 'normal', maxWidth: '100%' }} className={`pill ${p.inStock ? 'good' : ''}`}>{p.inStock ? 'в наличии' : `под заказ · от ${p.leadDays} дн.`}</span></span>
               </div>
               <button className="bell" aria-label={`Добавить: ${p.name}`} onClick={() => add(p.id)}>{cart[p.id] ? cart[p.id] : '+'}</button>
             </div>
