@@ -91,7 +91,6 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
             require(fields.size==1384)
             return ArchiveSignals(fields.groupBy{it.pgn})
         }
-        private val request=Regex("""\*608V00_([0-9A-F]{2})_([0-9A-F]{2})\r""")
         private fun bytes(s:String):ByteArray?{
             val parts=s.split(' ')
             if(parts.size>4096 || parts.any{it.length!=2 || it.toIntOrNull(16) !in 0..255})return null
@@ -112,44 +111,12 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
                 return replies
         }
         fun replay(log:String,accept:(Int,Int,ByteArray)->Unit){
-            if(!log.lineSequence().firstOrNull().orEmpty().endsWith(" MODE=j1939pilot"))return
-            var sources=emptySet<Int>()
-            var pgn:Int?=null
-            var sent=false
-            var collector=CdpJ1939RawReply()
-            fun flush(){
-                val key=pgn?:return
-                val raw=CdpJ1939WireNumbers.canonical(collector.logical()?:return)?:return
-                if(!sent)return
-                if(key==0xFECA){
-                    val dm1=CdpJ1939Envelope.parseLogical(raw) as? CdpJ1939Reply.Data ?:return
-                    sources=dm1.ecus.map{it.source}.toSet()
-                    return
-                }
-                if(sources.isEmpty() || key==0xFECB)return
-                val replies=segments(raw)
-                for((sa,data) in replies)if(sa in sources)accept(key,sa,data)
-            }
-            for(line in log.lineSequence()){
-                val f=line.split(" ",limit=3)
-                if(f.size<3)continue
-                when(f[1]){
-                    "TX_ATTEMPT"->{
-                        flush()
-                        collector=CdpJ1939RawReply()
-                        sent=false
-                        val cmd=bytes(f[2])?.toString(Charsets.US_ASCII).orEmpty()
-                        val m=request.matchEntire(cmd)
-                        pgn=m?.let{(it.groupValues[1]+it.groupValues[2]).toInt(16)}
-                        if(pgn==null || pgn==0xFECA)sources=emptySet()
-                    }
-                    "EVENT"->if(f[2]=="TX_OK")sent=true else if(f[2].startsWith("J1939_ROUTE_")){flush();pgn=null;sources=emptySet()}
-                    "RX"->if(sent){val chunk=bytes(f[2]);if(chunk==null)pgn=null else collector.feed(chunk)}else pgn=null
-                    "END"->{flush();return}
-                }
-            }
-            flush()
+            replay(log){_,pgn,sa,payload->accept(pgn,sa,payload)}
         }
+        fun replay(log:String,accept:(CdpJ1939Route,Int,Int,ByteArray)->Unit){
+            for(p in J1939JournalReplay.read(log).parameters)accept(p.route,p.pgn,p.source,p.bytes)
+        }
+
     }
     fun readings(pgn:Int,data:ByteArray):List<String>{
         val fields=groups[pgn]?:return emptyList()

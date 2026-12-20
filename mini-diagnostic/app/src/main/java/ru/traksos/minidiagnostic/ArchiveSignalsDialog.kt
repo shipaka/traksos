@@ -65,11 +65,11 @@ internal fun ArchiveSignalsDialog(log:File?,close:()->Unit){
                 var count=0
                 try{
                     require(log.length() in 1L..AutocomLocalJournal.MAX_BYTES.toLong())
-                    ArchiveSignals.replay(log.readText()){key,sa,bytes->
+                    ArchiveSignals.replay(log.readText()){route,key,sa,bytes->
                         count++
-                        for(r in t.readings(key,bytes)) result.add("Ответ $count · SA "+sa.toString(16).uppercase().padStart(2,'0')+" · "+r)
+                        for(r in t.readings(key,bytes)) result.add("Ответ $count · "+route.label+" · SA "+sa.toString(16).uppercase().padStart(2,'0')+" · "+r)
                     }
-                    result.ifEmpty{listOf("Нет полных ответов с источником из DM1 и известными полями.")}
+                    result.ifEmpty{listOf("Нет подтверждённых последовательностью ответов с источником из DM1 на том же маршруте.")}
                 }catch(e:Exception){listOf("Не удалось прочитать запись")}
             }
         }
