@@ -42,9 +42,9 @@ internal object EngineUnits {
                 field(173,"Температура выхлопа",5,"°C",0.03125,-273.0,true)
             }
             65271->{
-                field(158,"Питание ЭБУ",6,"В",0.05,wide=true)
+                field(158,"Напряжение после замка",6,"В",0.05,wide=true)
                 field(168,"Напряжение АКБ",4,"В",0.05,wide=true)
-                field(167,"Напряжение генератора",2,"В",0.05,wide=true)
+                field(167,"Напряжение системы зарядки",2,"В",0.05,wide=true)
             }
             else->error("Unsupported PGN")
         }
