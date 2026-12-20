@@ -12,11 +12,13 @@ internal enum class MiniObservedFaultStatus(val title:String){
 }
 
 internal fun miniFilterObservedFaults(faults:List<MiniFaultSummary>,system:TruckSystem?,
-    status:MiniObservedFaultStatus,query:String,searchLabel:(MiniFaultSummary)->String):List<MiniFaultSummary> =
-    faults.filter{fault->
+    status:MiniObservedFaultStatus,query:String,searchLabel:(MiniFaultSummary)->String):List<MiniFaultSummary> {
+    val parsed=MiniEcuQuery(query)
+    return faults.filter{fault->
         (system==null || fault.key.system==system) && status.matches(fault.lastActive) &&
-            (query.isBlank() || miniSelectionMatches(searchLabel(fault),query))
+            parsed.matches(fault.key) && (parsed.text.isBlank() || miniSelectionMatches(searchLabel(fault),parsed.text))
     }
+}
 
 // Page and filter are presentation-only. Never lose an observation due to a
 // previously selected filter or a shrinking list after a refresh.

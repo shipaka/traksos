@@ -91,7 +91,7 @@ internal fun DiagnosticModels(maker:TruckCandidate,choose:(String)->Unit){
 
 internal fun ExtraSnapshot.driverTitle()=when(this){
     ExtraSnapshot.FULL -> "Основные системы"
-    ExtraSnapshot.EXTENDED -> "Все доступные системы"
+    ExtraSnapshot.EXTENDED -> "Расширенная проверка"
     ExtraSnapshot.COMMON -> "Двигатель и питание"
     ExtraSnapshot.ENGINE -> "Двигатель · Mercedes и Scania"
     ExtraSnapshot.STANDARD -> "Питание, моточасы и воздух"
