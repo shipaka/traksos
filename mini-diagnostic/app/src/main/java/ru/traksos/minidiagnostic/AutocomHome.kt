@@ -326,7 +326,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             if(includeParameters) session.event("J1939_PARAMETER_SNAPSHOT_OPT_IN")
             if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
             val sampleTimes = mutableListOf<Long>()
-            val scan = CdpJ1939AutoScan.run(pilotRoutes,current) { route ->
+            val scan = CdpJ1939AutoScan.adaptive(pilotRoutes,current) { route ->
                 session.event("J1939_ROUTE_" + route.name)
                 report("Опрос J1939 · " + route.label)
                 CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,
@@ -353,6 +353,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 ExtendedReading.cached(appContext.noBackupFilesDir) else null
             val lines = mutableListOf(if(includeStored) "J1939 · экспериментальное чтение DM1/DM2" else "J1939 · экспериментальное чтение DM1",
                 "Проверено маршрутов: " + scan.entries.size + " / " + pilotRoutes.size,scan.overview())
+            val assessment=CdpRouteAssessment.from(scan)
+            lines.add(assessment.summary())
+            assessment.candidate?.let { session.event("J1939_CANDIDATE_"+it.name) }
+            for(route in scan.skipped) {
+                session.event("J1939_SKIPPED_"+route.name)
+                lines.add("Пропущено · "+route.label+" · эта пара уже ответила на другой скорости.")
+            }
             for(entry in scan.entries) {
                 val r = entry.report
                 val ref = r.reference
@@ -442,12 +449,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     }
                 lines.add(if(ref?.closeConfirmed==true) "Завершение подтверждено ответом адаптера." else "Завершение не подтверждено.")
             }
-            lines.add(if(scan.complete) "Проверка выбранных маршрутов завершена; это не полная диагностика."
+            lines.add(if(scan.complete) "Поиск завершён. Проверены только указанные в отчёте маршруты."
                 else "Поиск остановлен; оставшиеся маршруты не проверялись. На неподвижном автомобиле отсоедините адаптер, если завершение не подтверждено.")
             if(!scan.hasEcuData) lines.add("Данные ЭБУ не получены. Отсутствие ошибок не подтверждено.")
             if(CdpFieldDiagnostic.allRejected(scan)) {
                 session.event("J1939_ALL_INIT_REJECTED")
-                lines.add("Все выбранные J1939-маршруты отклонены адаптером. Не повторяйте тот же поиск. Если штатный Autocom читает этот автомобиль, нужен его фактический протокол и штатный обмен (например, K-Line/KWP для соответствующего исполнения Actros).")
+                lines.add("Все выбранные J1939-маршруты отклонены адаптером. Не повторяйте тот же поиск. Проверьте протокол штатной диагностики. На CAN возможны ISO 15765 или WWH-OBD, на отдельных Actros — K-Line/KWP. Смена скорости не меняет протокол.")
             }
             if (includeParameters && scan.entries.isNotEmpty()) {
                 val saved = if (seriesRead != null) {
@@ -613,7 +620,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var extraMode by remember { mutableStateOf<ExtraSnapshot?>(null) }
     var j1939PilotConfirm by remember { mutableStateOf(false) }
     var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
-    var confirmedRoutes by remember { mutableStateOf(emptySet<CdpJ1939Route>()) }
+    var confirmedRoutes by remember { mutableStateOf(emptyList<CdpJ1939Route>()) }
     var includeStoredPilot by remember { mutableStateOf(false) }
     var seriesChoice by remember { mutableStateOf<CdpJ1939ParameterRead?>(null) }
     var includeParameterPilot by remember { mutableStateOf(false) }
@@ -1098,12 +1105,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if(sppOpened) Text("После подтверждения Mini закроет соединение ожидания и заново подключится к выбранному адаптеру для чтения.")
                 Text("Это только J1939, не поиск всех протоколов. Выберите маршруты, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. На Actros MP2/MP3 разъём может использовать K-Line; наличие 16 контактов не подтверждает CAN. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
+                if(readChoice!==TruckReadChoice.automatic && maker?.maker in setOf("SITRAK","Sinotruk","HOWO")) {
+                    Text("Для SITRAK C7H Nano+TFT (схема 2022-01, лист 10) на XOBD показаны пары 6/14 и 11/12. Контакты 3 и 11 там не образуют пару. Скорость по этой схеме неизвестна. Сверьте исполнение машины и разъём.")
+                }
+                Text("Порядок опроса задаётся порядком отметок. После полного ответа DM1, даже без ошибок, вторая скорость на той же паре будет пропущена. При неполном ответе поиск остановится.")
                 for(route in CdpJ1939Route.entries) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(checked=route in confirmedRoutes,onCheckedChange={ checked ->
                             confirmedRoutes=if(checked) confirmedRoutes+route else confirmedRoutes-route
                         })
-                        Text(route.label + if (route.routeCode == "BC") " · новый, только подтверждённый кабель" else "")
+                        Text((if(route in confirmedRoutes) "№"+(confirmedRoutes.indexOf(route)+1)+" · " else "") + route.label + if (route.routeCode == "BC") " · новый, только подтверждённый кабель" else "")
                     }
                 }
                 Row(verticalAlignment=Alignment.CenterVertically) {
@@ -1300,11 +1311,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                              OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
-                                Button(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptySet();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;extraMode=null;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
+                                Button(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;extraMode=null;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
                                 OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
                                 OutlinedButton(onClick={faultChoice=null;faultConfirmed=false;faultVehicle=AddressedVehicle.ACTROS_MP3_2013},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · ошибки одного блока")}
                                 OutlinedButton(onClick={mpChoice=null;mpCheckOnly=false;mpPicker=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · параметры Bluetooth")}
-                                OutlinedButton(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptySet();includeStoredPilot=false;seriesChoice=null;includeParameterPilot=true;extraMode=ExtraSnapshot.SCANIA;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Scania EMS S8 · параметры Bluetooth")}
+                                OutlinedButton(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null;includeParameterPilot=true;extraMode=ExtraSnapshot.SCANIA;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Scania EMS S8 · параметры Bluetooth")}
                                 Text("Только J1939, не универсальная диагностика. Для Actros MP2/MP3, старых Iveco и других OEM-систем сначала уточните диагностическую линию и профиль.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подбор протокола по марке · K-Line / KWP (справочно)")}
                             }
@@ -1495,7 +1506,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                         Button(onClick={
                             readChoice=TruckReadChoice.automatic
-                            confirmedRoutes=emptySet()
+                            confirmedRoutes=emptyList()
                             includeStoredPilot=false
                             seriesChoice=null; includeParameterPilot=false;extraMode=null
                             j1939PilotConfirm=true
@@ -1610,7 +1621,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Button(onClick={
                     readChoice=choice
                     extraMode=null
-                    confirmedRoutes=emptySet()
+                    confirmedRoutes=emptyList()
                     includeStoredPilot=false
                     seriesChoice=null
                     includeParameterPilot=false
