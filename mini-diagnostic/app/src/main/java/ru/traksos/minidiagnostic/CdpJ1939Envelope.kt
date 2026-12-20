@@ -39,10 +39,20 @@ internal object CdpJ1939Envelope {
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
-    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false, extra:ExtraSnapshot?=null): ByteArray? = if(command == RESET_OR_CLOSE ||
-        command == route.initCommand || CdpEmissionRead.entries.any { (it != CdpEmissionRead.DM2 || includeStored) && request(it) == command } ||
-        (includeParameters && (CdpJ1939ParameterRead.entries.any{it.command==command} || extra?.permits(command)==true)))
-        (command + "\r").toByteArray(Charsets.US_ASCII) else null
+    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
+        includeStored: Boolean = false, includeParameters: Boolean = false,
+        extra:ExtraSnapshot?=null, groupOnly:Boolean=false): ByteArray? {
+        // In a dedicated group read, reject even normally valid base reads
+        // and emissions probes at both the planner and the port boundary.
+        if (groupOnly && (!includeParameters || extra==null || extra.shortProfile)) return null
+        val allowed = command == RESET_OR_CLOSE || command == route.initCommand ||
+            CdpEmissionRead.entries.any {
+                (!groupOnly || it==CdpEmissionRead.DM1 || it==CdpEmissionRead.DM2) &&
+                    (it!=CdpEmissionRead.DM2 || includeStored) && request(it)==command
+            } || (includeParameters && (extra?.permits(command)==true ||
+                (!groupOnly && CdpJ1939ParameterRead.entries.any { it.command==command })))
+        return if (allowed) (command + "\r").toByteArray(Charsets.US_ASCII) else null
+    }
 
     // Source-address + hex payload, grouped by '&'. Only strict unambiguous
     // subset of the observed static parser; no raw '*' prefix or CR stripping.
@@ -104,12 +114,13 @@ internal object CdpJ1939ReferenceSession {
         activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
         includeStored: Boolean = false, includeParameters: Boolean = false,
         seriesRead: CdpJ1939ParameterRead? = null, nextSample: () -> Boolean = { false },
-        extra:ExtraSnapshot?=null,
+        extra:ExtraSnapshot?=null, groupOnly:Boolean=false,
         onDtc: (CdpEmissionRead, CdpJ1939Reply) -> Unit = { _, _ -> },
         onParameter: (CdpJ1939ParameterRead, CdpJ1939ParameterReply) -> Unit = { _, _ -> }): CdpJ1939ReferenceReport {
         require(!(includeStored || includeParameters) || activeDm1Only)
         require(seriesRead == null || includeParameters)
         require(extra==null || (includeParameters && seriesRead==null))
+        require(!groupOnly || extra?.shortProfile==false)
         val additional=mutableListOf<String>()
         val series = mutableListOf<CdpJ1939ParameterReply>()
         var rejectedSources: Set<Int> = emptySet()
@@ -120,7 +131,7 @@ internal object CdpJ1939ReferenceSession {
         var initAttempted = false
         var closed = false
         fun step(command: String, timeout: Long): String? {
-            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra)),timeout) }
+            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra,groupOnly)),timeout) }
                 catch(_: Exception) { null }
             val bounded = response?.takeIf { it.length <= 16384 }
             steps.add(CdpJ1939ReferenceStep(command,bounded))
@@ -160,7 +171,7 @@ internal object CdpJ1939ReferenceSession {
                 if(includeParameters && failure==null && dm1!=null) {
                     val sources=dm1.ecus.map{it.source}.toSet()
                     var baseline: Set<Int>? = null
-                    val reads: List<CdpJ1939ParameterRead> = if(extra?.shortProfile==true) emptyList()
+                    val reads: List<CdpJ1939ParameterRead> = if(groupOnly || extra?.shortProfile==true) emptyList()
                         else if (seriesRead == null) CdpJ1939ParameterRead.entries.toList()
                         else List(5) { seriesRead }
                     for(read in reads) {
