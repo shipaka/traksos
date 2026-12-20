@@ -112,7 +112,14 @@ internal object BluetoothReadingReview {
             val recovered=mutableListOf<String>()
             var count=0
             ArchiveSignals.replay(log){pgn,sa,payload->
-                if(sa==0 && payload.size==8){
+                if(pgn==65271 && payload.size==8){
+                    // VEP1 is standard, and replay already matched this SA to DM1.
+                    count++
+                    if(count<=20){
+                        val raw=(listOf(sa)+payload.map{it.toInt() and 255}).joinToString(" "){it.toString(16).uppercase().padStart(2,'0')}
+                        recovered.addAll(ExtraSnapshot.STANDARD.decode(pgn,raw,setOf(sa)).orEmpty())
+                    }
+                }else if(sa==0 && payload.size==8){
                     val profile=listOf(ExtraSnapshot.ENGINE,ExtraSnapshot.SCANIA).firstOrNull{pgn in it.keys}
                     if(profile!=null){
                         count++
@@ -124,7 +131,8 @@ internal object BluetoothReadingReview {
                 }
             }
             if(recovered.isNotEmpty()){
-                out.add("Пересчёт из RX · SA 00 · первые ${minOf(20,count)} из $count ответов. Профиль по запросу, марка не подтверждена.")
+                out.add("Пересчёт из RX · первые ${minOf(20,count)} из $count ответов. Профиль по запросу, марка не подтверждена.")
+                if(recovered.any{it.startsWith("PGN 65271 · ")})out.add("Питание по данным ЭБУ в момент записи. Положение ключа неизвестно.")
                 out.addAll(recovered)
             }
         }

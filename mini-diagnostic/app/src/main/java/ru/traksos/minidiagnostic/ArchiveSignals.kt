@@ -94,7 +94,7 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
         private val request=Regex("""\*608V00_([0-9A-F]{2})_([0-9A-F]{2})\r""")
         private fun bytes(s:String):ByteArray?{
             val parts=s.split(' ')
-            if(parts.size>4096 || parts.any{it.length!=2 || it.toIntOrNull(16) !in 0..255})return null
+            if(parts.size>4096 || parts.any{it.length!=2 || it.any{c->c !in "0123456789abcdefABCDEF"}})return null
             return ByteArray(parts.size){parts[it].toInt(16).toByte()}
         }
         fun segments(raw:String):Map<Int,ByteArray>{
@@ -130,9 +130,19 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
                 val replies=segments(raw)
                 for((sa,data) in replies)if(sa in sources)accept(key,sa,data)
             }
-            for(line in log.lineSequence()){
+            fun invalidate(){
+                sent=false
+                pgn=null
+                sources=emptySet()
+            }
+            var lastMs=-1L
+            for(line in log.lineSequence().drop(1)){
+                if(line.startsWith("START ") || line.startsWith("--- SESSION "))return
+                if(line.isBlank())continue
                 val f=line.split(" ",limit=3)
-                if(f.size<3)continue
+                val ms=f[0].toLongOrNull()?:return
+                if(ms<0 || ms<lastMs || f.size<3)return
+                lastMs=ms
                 when(f[1]){
                     "TX_ATTEMPT"->{
                         flush()
@@ -143,8 +153,15 @@ internal class ArchiveSignals private constructor(val groups:Map<Int,List<Field>
                         pgn=m?.let{(it.groupValues[1]+it.groupValues[2]).toInt(16)}
                         if(pgn==null || pgn==0xFECA)sources=emptySet()
                     }
-                    "EVENT"->if(f[2]=="TX_OK")sent=true else if(f[2].startsWith("J1939_ROUTE_")){flush();pgn=null;sources=emptySet()}
-                    "RX"->if(sent){val chunk=bytes(f[2]);if(chunk==null)pgn=null else collector.feed(chunk)}else pgn=null
+                    "EVENT"->when {
+                        f[2]=="TX_OK" -> if(sent)invalidate() else sent=true
+                        f[2].startsWith("J1939_ROUTE_")->{flush();invalidate()}
+                        f[2].substringBefore(' ') in setOf("SPP_CONNECTED","SPP_DISCONNECTED","TX_FAILED","CANCELLED")->invalidate()
+                    }
+                    "RX"->{
+                        val chunk=bytes(f[2])
+                        if(!sent || chunk==null)invalidate() else collector.feed(chunk)
+                    }
                     "END"->{flush();return}
                 }
             }
