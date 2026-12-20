@@ -1,0 +1,47 @@
+package ru.traksos.minidiagnostic
+
+/** Only an exact recorded vehicle or an explicitly verified cable for the
+ * current setup may select transport. Scan.mdb system IDs are not CAN IDs. */
+internal sealed class MiniAutoRead {
+    data class Direct(val profiles:List<AddressedFaultProfile>):MiniAutoRead()
+    data class Network(val routes:Set<CdpJ1939Route>):MiniAutoRead()
+    data class Blocked(val reason:String):MiniAutoRead()
+
+    companion object {
+        // Reconciled profile_rows.csv (855 full keys, 215 bus names and
+        // four unassigned suppliers excluded). No exact_read_state export.
+        // Counts identify the missing binding in the journal, never a route.
+        fun candidates(make:String)=when(make){
+            "Volvo" -> 205
+            "Renault Trucks" -> 176
+            "Mercedes-Benz" -> 135
+            "Scania" -> 80
+            "MAN" -> 40
+            else -> 0
+        }
+
+        fun resolve(vehicle:MiniSelectedRead,target:AddressedFaultProfile?,
+                    confirmed:List<CdpJ1939Route>,preferred:CdpJ1939Route?=null):MiniAutoRead {
+            val readable=vehicle.addressedProfiles().filter{it.canReadList}
+            if(target!=null)return if(target in readable) Direct(listOf(target)) else Blocked("NO_EXACT_BLOCK")
+            if(vehicle.system!=null)return Blocked("BLOCK_REQUIRED")
+            if(readable.isNotEmpty())return Direct(readable)
+            if(confirmed.isEmpty())return Blocked(if(candidates(vehicle.make)>0)"NO_EXACT_BINDING" else "NO_VERIFIED_ROUTE")
+            // Reorder only the already verified set. Preserve other buses.
+            val routes=linkedSetOf<CdpJ1939Route>()
+            if(preferred!=null && preferred in confirmed)routes.add(preferred)
+            routes.addAll(confirmed)
+            return Network(routes)
+        }
+    }
+}
+
+internal fun MiniScanState.observeRoute(reply:MiniBenchResult){
+    preferred=null
+    if(reply.outcome!=MiniBenchOutcome.SPP_CONNECTED || reply.transportIssue || reply.journalIssue ||
+        reply.blocks.isEmpty() || reply.blocks.any{!it.complete || !it.responded})return
+    val name=reply.blocks.map{it.id.substringBefore('/')}.distinct().singleOrNull() ?: return
+    preferred=routes.singleOrNull{it.name==name}
+}
+
+internal const val miniReadSafety="Перед чтением остановите машину, включите стояночный тормоз, выключите двигатель. Проверьте подключение и зажигание по инструкции. Отключите другие сканеры."
