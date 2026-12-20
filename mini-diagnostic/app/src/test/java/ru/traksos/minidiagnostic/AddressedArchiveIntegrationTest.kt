@@ -23,6 +23,8 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.BS to ("*2 225" to "пустой список")
     )
     private val preliminary=mapOf(
+        AddressedFaultProfile.SUSPENSION to listOf("*2","*98 241 134 0 20 70 39 23 1 20 80 6 8 1 5 0 20 1 2","*1","*0 2549","*0 2546"),
+        AddressedFaultProfile.FM to listOf("*2","*98 241 134 0 4 70 39 97 2 20 34 6 8 1 4 0 20 1 7","*1","*0 2540","*0 2542"),
         // Reconstructed probe-only path, including synthetic idle checks after close.
         AddressedFaultProfile.EAPU to listOf("*2","*98 241 134 0 4 70 22 100 3 20 80 18 15 1 2 1 20 1 23","*1","*0 2540","*0 2539"),
         AddressedFaultProfile.GM to listOf("*2","*98 241 134 0 20 70 18 88 0 20 23 18 8 4 1 0 20 1 20","*1","*0 2469","*0 2471"),
@@ -110,6 +112,15 @@ class AddressedArchiveIntegrationTest {
             full.replace("MP3_FAULTS_INS","MP3_FAULTS_GM"),full.replace("EVENT TX_OK","EVENT TX_FAILED"))){
             check("пустой список" !in local(bad))
             check(read(bad).faults.none{"пустой список" in it})
+        }
+    }
+
+    @Test fun probeOnlyRequiresBothJournalMarkers(){
+        for(p in listOf(AddressedFaultProfile.SUSPENSION,AddressedFaultProfile.FM)){
+            val log=capture(p,"",checked=true,only=true)
+            check("Блок ответил" in read(log).faults.single())
+            check(read(log.replace("MP3_CHECK_ONLY","UNKNOWN")).faults.isEmpty())
+            check(read(log.replace("MP3_PRECHECK","UNKNOWN")).faults.isEmpty())
         }
     }
 

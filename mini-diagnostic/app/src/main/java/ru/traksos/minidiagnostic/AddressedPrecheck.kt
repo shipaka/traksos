@@ -34,6 +34,8 @@ internal class AddressedPrecheck private constructor(
             AddressedFaultProfile.FR->AddressedPrecheck("*64B_07_81_02_F2_3E",
                 "*608_87_02_F2_21_03_FF_FF_FF_FF_FF","*607_81_02_F2_82")
             AddressedFaultProfile.GM->AddressedPrecheck(p.opening,"*608_83_BA_F2_22_F1_86",p.closing,f186=true)
+            AddressedFaultProfile.SUSPENSION->AddressedPrecheck(p.opening,"*608_83_91_F2_22_F1_86",p.closing,f186=true)
+            AddressedFaultProfile.FM->AddressedPrecheck(p.opening,"*608_83_3D_F2_22_F1_86",p.closing,f186=true)
             AddressedFaultProfile.EAPU->AddressedPrecheck(p.opening,"*608_80_40_F2_03_22_F1_86",p.closing,f186=true)
             AddressedFaultProfile.INS->AddressedPrecheck(p.opening,"*608_83_15_F2_22_F1_86",p.closing,f186=true)
         }

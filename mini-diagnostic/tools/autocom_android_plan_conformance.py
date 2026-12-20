@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline cross-check of seven checked-in Android plans against original USB pairs.
+"""Offline cross-check of seven list plans and two probe-only plans against original USB pairs.
 
 Reports frame positions and counts, never commands, identity payloads, ignition
 state, vehicle authorization or new candidate routes. No adapter I/O.
@@ -17,7 +17,8 @@ from compare_cdp_sessions import frames, payload
 
 SOURCE_NAMES = ("AddressedFaultRead.kt", "AddressedPrecheck.kt", "Mp3Snapshot.kt",
                 "CdpActrosMp3RecordedReply.java")
-PROFILE_NAMES = frozenset(("MR", "BS", "GS", "FR", "GM", "INS", "EAPU"))
+PROFILE_NAMES = frozenset(("MR", "BS", "GS", "FR", "GM", "INS", "EAPU", "SUSPENSION", "FM"))
+PROBE_ONLY = frozenset(("SUSPENSION","FM"))
 CMD = r'"(\*[^"]+)"'
 
 
@@ -180,6 +181,8 @@ def audit(observations, plans):
     rejects=[]
     for dev,pairs in devices.items():
         for name,plan in plans.items():
+            if name in PROBE_ONLY:
+                continue  # Never attribute a list read to a link-only choice.
             n=plan["copies"]
             prefix=[plan["preopen"]]+[plan["query"]]*n
             commands=prefix+[plan["preclose"],"*203","*203",plan["opening"],"*203",plan["request"]]

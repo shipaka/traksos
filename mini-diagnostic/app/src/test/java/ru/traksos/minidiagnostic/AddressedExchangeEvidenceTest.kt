@@ -23,7 +23,7 @@ class AddressedExchangeEvidenceTest {
     }
 
     @Test fun failedOpenPreservesEvidenceWithoutAnotherSend(){
-        for(profile in AddressedFaultProfile.entries)for(pre in listOf(false,true)){
+        for(profile in AddressedFaultProfile.entries)for(pre in if(profile.canReadList)listOf(false,true) else listOf(true)){
             for((raw,delay,expected) in listOf(
                 Triple("",0L,"тайм-аут 5000 мс без полученных байтов"),
                 Triple("*2",0L,"тайм-аут 5000 мс · получено байт 2"),
@@ -33,7 +33,7 @@ class AddressedExchangeEvidenceTest {
                 Triple("*2\r!",0L,"лишние данные после ответа")
             )){
                 val port=Port(raw,delay,1)
-                val (ok,detail)=AddressedFaultRead.read(profile,port,{port.t},{port.t+=it},{true},{},pre)
+                val (ok,detail)=AddressedFaultRead.read(profile,port,{port.t},{port.t+=it},{true},{},pre,!profile.canReadList)
                 val tail=AddressedFaultRead.journalDetail(detail)
                 check(!ok && port.sent==4 && expected in tail && "зажигание неизвестно" in tail){tail}
                 if(delay==4900L)check("отказ ·" in tail)

@@ -27,10 +27,19 @@ internal enum class AddressedFaultProfile(
     GM(AddressedVehicle.ACTROS_MP3_2013,"GM · BA","*644_07_81_BA_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM),
     INS(AddressedVehicle.ACTROS_MP3_2013,"INS · 15","*644_07_81_15_F2_3E","*607_81_15_F2_82",CdpActrosMp3RecordedReply.Profile.INS),
     // B 161632 / 162370 / 165488. Read list only. No follow-up detail or erase.
-    EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40 · проверен формат с одним кодом","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU);
+    EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40 · проверен формат с одним кодом","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU),
+    // Only the F186 probe and close below may be sent. List formats are archive references.
+    SUSPENSION(AddressedVehicle.ACTROS_MP3_2013,"Подвеска · 91 · только связь","*644_07_81_91_F2_3E","*607_81_91_F2_82",CdpActrosMp3RecordedReply.Profile.SUSPENSION),
+    FM(AddressedVehicle.ACTROS_MP3_2013,"FM · 3D · только связь","*644_07_81_3D_F2_3E","*607_81_3D_F2_82",CdpActrosMp3RecordedReply.Profile.FM);
+
+    val canReadList:Boolean get()=when(this){
+        MR,BS,GS,FR,GM,INS,EAPU->true
+        SUSPENSION,FM->false
+    }
 
     val request get()=format.request
     fun summary(raw:String,complete:Boolean=true):String? {
+        if(!canReadList)return null
         // *88 0 is a complete five-character empty reply only for a matching profile.
         val minLength=if(format.width==3)5 else 6
         if(raw.length !in minLength until CdpActrosMp3RecordedReply.LIST_BYTES || !raw.startsWith('*'))return null
@@ -54,6 +63,7 @@ internal object AddressedFaultRead {
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false):Pair<Boolean,String>{
         require(!checkOnly || precheck)
+        if(!profile.canReadList && !checkOnly)return false to "Для этого блока доступна только проверка связи."
         val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
