@@ -383,6 +383,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 val r = entry.report
                 val ref = r.reference
                 lines.add(entry.route.label)
+                if(ref!=null) lines.addAll(networkSourceRows(ref,includeStored,r.transportFailure==null))
                 if(extra!=null){
                     if(groupOnly) {
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
@@ -504,7 +505,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
                         listOf("EXTRA "+(if(groupOnly) "Только выбранная группа · " else "")+extra.title+" · "+entry.route.label+" · попыток "+sent+" из "+extra.keys.size)+
                             ref?.additional.orEmpty().map{"EXTRA "+it}
-                    },commonSnapshot=extra==ExtraSnapshot.COMMON)
+                    },commonSnapshot=extra==ExtraSnapshot.COMMON || extra.catalogFields)
                 } else session.snapshot(scan.entries.flatMap { entry ->
                     CdpJ1939ParameterRead.entries.flatMap { read ->
                         J1939SnapshotLog.rows(entry.route, read, entry.report.reference?.parameters?.get(read))
@@ -1234,9 +1235,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         Text("Один подтверждённый маршрут. После DM1 и выбранного чтения DM2 — 27 стандартных групп по одному разу, до 105 параметров. До 6 минут. При отказе или обрыве опрос остановится.")
                         Text("Двигатель, питание, КПП, тормоза, движение, топливо, впуск, SCR и NOx. Для параметров используются только адреса из DM1. Фирменные запросы EMS S8 сюда не входят.")
                     }
-                    for (profile in ExtraSnapshot.entries.sortedBy { if(it==ExtraSnapshot.FULL) 0 else 1 }){
+                    for (profile in ExtraSnapshot.entries.sortedBy { if(it==extraMode) -1 else if(it==ExtraSnapshot.FULL) 0 else 1 }){
                         Row(verticalAlignment=Alignment.CenterVertically){
-                            Checkbox(checked=extraMode==profile,onCheckedChange={groupOnly=false;extraMode=if(it) profile else null;seriesChoice=null})
+                            Checkbox(checked=extraMode==profile,onCheckedChange={groupOnly=it && profile.catalogFields;extraMode=if(it) profile else null;seriesChoice=null})
                             Text(profile.title)
                         }
                         if(extraMode==profile && !profile.shortProfile) {
