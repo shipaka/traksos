@@ -102,7 +102,7 @@ internal class HdMeasuredScale private constructor(val protocol:String,val repor
 9hdsca_mgu_1|1|18DAFAF0|6A_1_250_*|069 / 1784823|Шаблон без явного адреса""".lines().map { it.split('|') }.groupBy { it.first() }
         }
         fun source(name:String)=rows[name].orEmpty().joinToString("") {
-            "\nSim ${it[1]} · ${it[2]} · Scan ${it[4]} · Init ${it[3]} ${it[5]}\nЗамеры: fit=$name:${it[1]}:${it[2]}:канал:ед:1:u8:HEX/значение:HEX/значение:HEX/значение"
+            "\nSim ${it[1]} · ${it[2]} · Init ${it[3]} ${it[5]}\nЗамеры: fit=$name:${it[1]}:${it[2]}:канал:ед:1:u8:HEX/значение:HEX/значение:HEX/значение"
         }
 
         fun parse(input:String):HdMeasuredScale? {
@@ -110,8 +110,8 @@ internal class HdMeasuredScale private constructor(val protocol:String,val repor
             val p=input.split(':')
             if(p.size !in 10..23) return null
             val v=HdAutocomReference.exact(p[0],p[1],p[2])?.takeIf { it.pending } ?: return null
-            val row=rows[v.protocol]?.singleOrNull { it[1]==v.sim && it[2]==v.id } ?: return null
-            if(!p.slice(3..4).all { it.matches(Regex("[\\p{L}0-9_%°.-]{1,32}")) }) return null
+            rows[v.protocol]?.singleOrNull { it[1]==v.sim && it[2]==v.id } ?: return null
+            if(!p.slice(3..4).all { it.matches(Regex("[\\p{L}0-9_%°./-]{1,32}")) }) return null
             val pos=p[5].toIntOrNull()?.takeIf { it in 1..128 } ?: return null
             val type=p[6]
             if(type !in setOf("u8","s8","u16le","s16le","u16be","s16be")) return null
@@ -147,9 +147,22 @@ internal class HdMeasuredScale private constructor(val protocol:String,val repor
                 val g=d.gcd(n.unscaledValue())
                 return (n.unscaledValue()/g).toString()+if(d==g) "" else "/"+(d/g)
             }
+            val scope=HdScanScope.exact(v.protocol,v.sim,v.id) ?: return null
+            val references=MiniJ1939Parameters.signals.filter { field ->
+                val unit=HdSignalBindings.metadata[field.channel]?.third ?: return@filter false
+                val width=if(wide) 2 else 1
+                type in setOf("u8","u16le") && length==16 && field.length==width &&
+                    field.offset==pos-1 && field.bitShift==0 && field.bitMask>=modulus-1L &&
+                    !field.noxReady && z.toLong()<=field.maxRaw && unit.equals(p[4],true) &&
+                    unit !in setOf("код","№","0/1","") &&
+                    (BigDecimal.valueOf(field.scale)*dx).compareTo(dy)==0 &&
+                    (BigDecimal.valueOf(field.bias)*dx).compareTo(b)==0
+            }.joinToString("") { "\nPGN ${it.pgn} · SPN ${it.spn} · ${it.channel}" }
+            val note=if(references.isEmpty()) "" else
+                "\nСовпадают позиция, единица и линейная формула J1939. Источник сигнала и допустимость значений не подтверждены.$references"
             return HdMeasuredScale(v.protocol,
-                "${v.protocol} · Sim ${v.sim} · ${v.id} · Scan ${row[4]} · ${p[3]} (${p[4]}) · байт $pos $type\n"+
-                "По замерам: y = (${fraction(dy)}) × raw + (${fraction(b)}), raw $x…$z · точек ${points.size}. Заводская формула не подтверждена.")
+                "${v.protocol} · $scope · ${p[3]} (${p[4]}) · байт $pos $type\n"+
+                "По замерам: y = (${fraction(dy)}) × raw + (${fraction(b)}), raw $x…$z · точек ${points.size}. Заводская формула не подтверждена.$note")
         }
     }
 }

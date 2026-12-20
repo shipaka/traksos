@@ -161,7 +161,7 @@ internal class HdSignalBindings private constructor(
             Family.VEHICLE to "volvo_vmcu|renault_vmcu|mb_(?:bus_)?cpc|volvobus_mid144_vecu|manffr|manptm5?|sca_?coo[678]"
         ).map { (family, pattern) -> family to Regex("^[89]hd(?:$pattern)(?:_|$)") }
 
-        private val metadata by lazy {
+        internal val metadata by lazy {
             TruckSystem.values().flatMap { MiniParameterCatalog.graphs(it) }
                 .flatMap { graph -> graph.channels.map { it.id to Triple(graph.title, it.title, it.unit) } }.toMap()
         }
@@ -191,8 +191,8 @@ internal class HdSignalBindings private constructor(
             val kind = value("block")
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
-            if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified","autocom","paired","unpaired"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, io, panel, display, climate, air, exhaust, dosing, vehicle, navigation, srs, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, autocom (справка), paired (с парой), unpaired (без пары), related (похожие профили), identified (без формулы) или unknown")
+            if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("bus","supplier","hdname","unknown","related","identified","autocom","paired","unpaired"))
+                return bad("block=bus, supplier, hdname, motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, io, panel, display, climate, air, exhaust, dosing, vehicle, navigation, srs, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, autocom (справка), paired (с парой), unpaired (без пары), related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -559,6 +559,7 @@ internal class HdSignalBindings private constructor(
         if (!detailed && requested == null) return true
         if (!hd) return false
         val name = protocol.lowercase(Locale.ROOT)
+        if(requested=="bus" || requested=="supplier" || requested=="hdname") return !detailed && HdScanScope.matches(name,requested)
         if (requested=="autocom")return !detailed && HdAutocomReference.documented(name)
         if (requested=="paired" || requested=="unpaired")return !detailed && HdAutocomReference.pending(name,requested=="paired")
         if (requested == "related") return !detailed && HdProfileNeighbours.contains(name)
@@ -570,13 +571,13 @@ internal class HdSignalBindings private constructor(
 
     private val descriptions = mutableMapOf<Family, String>()
     fun describe(protocol: String): String {
-        if ("dtc" in protocol.lowercase(Locale.ROOT).split('_')) return "\nПрофиль ошибок DTC · показания не привязаны."
+        if ("dtc" in protocol.lowercase(Locale.ROOT).split('_')) return "\nПрофиль ошибок DTC · показания не привязаны." + HdScanScope.describe(protocol.lowercase(Locale.ROOT))
         val name=protocol.lowercase(Locale.ROOT)
         if(fit!=null) return if(name==fit.protocol) "\n"+fit.report else ""
-        val related = HdProfileNeighbours.describe(name) + HdAutocomReference.describe(name) + HdMeasuredScale.source(name) +
+        val related = HdScanScope.describe(name) + HdProfileNeighbours.describe(name) + HdAutocomReference.describe(name) + HdMeasuredScale.source(name) +
             (if(name=="9hdmantuer_trw_tgx_1" && partInfo!=null) "\n$partInfo" else "")
         identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." + related }
-        if (name == "8hdman_mms_1") return "\nMMS · ID 4C. Для расшифровки нужны модель блока и идентификатор ПО."
+        if (name == "8hdman_mms_1") return "\nMMS · ID 4C. Для расшифровки нужны модель блока и идентификатор ПО." + related
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена." + related
         val note=if(name=="9hdvolvomid219_pid" || name=="9hdrenaultmid219")
             "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
