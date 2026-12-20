@@ -185,7 +185,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(mp3!=null) 40000L else if (j1939Pilot) (if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Faults && mp3.precheck) 65000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
@@ -269,6 +269,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val output = socket.outputStream
         session.event(if(mp3 is Mp3Operation.Faults) "MP3_FAULTS_"+mp3.profile.name
             else if(mp3 is Mp3Operation.Snapshot) "MP3_SNAPSHOT_"+mp3.block.name else if(pilot) "J1939_DM1_ROUTE_SCAN_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
+        if(mp3 is Mp3Operation.Faults && mp3.precheck)session.event("MP3_PRECHECK")
         val port = object : AutocomMetadataPort {
             override fun connected() = socket.isConnected
             override fun available() = input.available()
@@ -291,7 +292,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
                 }
-                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report)
+                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck)
             }
             return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail)
         }
@@ -594,6 +595,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var mpCheckOnly by remember { mutableStateOf(false) }
     var faultVehicle by remember { mutableStateOf<AddressedVehicle?>(null) }
     var faultChoice by remember { mutableStateOf<AddressedFaultProfile?>(null) }
+    var faultPrecheck by remember { mutableStateOf(false) }
     var faultConfirmed by remember { mutableStateOf(false) }
     var mpPicker by remember { mutableStateOf(false) }
     var mpChoice by remember { mutableStateOf<Mp3Snapshot?>(null) }
@@ -1021,10 +1023,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     faultVehicle?.let { vehicle -> AlertDialog(onDismissRequest={faultVehicle=null},
         title={Text("$vehicle · ошибки")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
-            Text("Один блок через CDP+ 3201. Экспериментальный режим по записям USB. Связь по Bluetooth с автомобилем ещё не проверена. Без стирания, повторов и перебора контактов.")
+            Text("Один блок через CDP+ 3201. Экспериментальный режим по записям USB. Связь по Bluetooth с автомобилем ещё не проверена. Без стирания и перебора контактов.")
             for(profile in AddressedVehicle.profiles(vehicle.make,vehicle.model,vehicle.year)) TextButton(onClick={faultChoice=profile;faultConfirmed=false}){
                 Text((if(faultChoice==profile)"✓ " else "")+profile.label)
             }
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Checkbox(checked=faultPrecheck,onCheckedChange={faultPrecheck=it;faultConfirmed=false})
+                Text("Предварительный опрос блока")
+            }
+            Text(if(faultPrecheck)"Сначала проверка ответа блока, для MR дважды. После закрытия и двух проверок статуса — чтение списка. При отказе опрос остановится."
+                else "Прямое чтение списка без предварительного опроса блока.")
             Row(verticalAlignment=Alignment.CenterVertically){
                 Checkbox(checked=faultConfirmed,enabled=faultChoice!=null,onCheckedChange={faultConfirmed=it})
                 Text("Подтверждаю модель, год, блок и штатное подключение. Автомобиль неподвижен, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
@@ -1034,7 +1042,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             faultChoice?.takeIf{it.vehicle==vehicle}?.let{
                 faultVehicle=null
                 step=MiniMobileStep.ADAPTER
-                runProbe("mp3snapshot",mp=Mp3Operation.Faults(it))
+                runProbe("mp3snapshot",mp=Mp3Operation.Faults(it,faultPrecheck))
             }
         }){Text("Прочитать список")}},
         dismissButton={TextButton(onClick={faultVehicle=null}){Text("Отмена")}}) }
