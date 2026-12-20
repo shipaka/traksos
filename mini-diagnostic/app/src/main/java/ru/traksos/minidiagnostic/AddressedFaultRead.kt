@@ -61,8 +61,10 @@ internal object AddressedFaultRead {
     fun journalDetail(text:String)=text.takeLast(300-"SPP_CLOSE_UNCONFIRMED JOURNAL_LIMIT ".length)
 
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
-             active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false):Pair<Boolean,String>{
+             active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false,
+             verifyRefusalIdle:Boolean=false,onCleanRefusal:()->Unit={}):Pair<Boolean,String>{
         require(!checkOnly || precheck)
+        require(!verifyRefusalIdle || !checkOnly)
         if(!profile.canReadList && !checkOnly)return false to "Для этого блока доступна только проверка связи."
         val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
@@ -181,6 +183,19 @@ internal object AddressedFaultRead {
             if(supply==null)supply=java.lang.String.format(java.util.Locale.ROOT,"%.2f В",s.centivolts/100.0)
             return s
         }
+        // Only an explicit refusal followed by exact close and two idle
+        // status observations can allow the batch to advance. No timeout,
+        // pending or malformed reply is eligible.
+        fun verifyIdleAfterRefusal() {
+            if(!verifyRefusalIdle)return
+            stage="контроль освобождения после отказа"
+            if(status().busy)return
+            quiet(900)
+            if(status().busy)return
+            check(ready() && port.available()==0 && ready())
+            lines.add("Отказ сохранён. Закрытие и свободный адаптер подтверждены.")
+            onCleanRefusal()
+        }
         try {
             progress(lines.joinToString("\n"))
             if(status().busy){
@@ -215,6 +230,7 @@ internal object AddressedFaultRead {
                         lines.add("$stage · отказ адаптера")
                         stage=plan.labels[plan.copies+1]
                         attempted=exchange(plan.closing,3500)!="*1"
+                        if(!attempted)verifyIdleAfterRefusal()
                         return stop(if(attempted)"Нет подтверждения" else "Предварительный сеанс закрыт")
                     }
                     if(!plan.accepts(raw))return stop(if(raw=="*255")"Нет итогового ответа" else "Ответ не соответствует запросу")
@@ -269,6 +285,7 @@ internal object AddressedFaultRead {
                     if(decoded || reply=="*!"){
                         stage="завершение"
                         closed=exchange(profile.closing,3500)=="*1"
+                        if(closed && reply=="*!")verifyIdleAfterRefusal()
                     }
                 }
             }
@@ -285,7 +302,7 @@ internal object AddressedFaultRead {
 // Preserve distinct user choices, including the identity-only short BS opening.
 internal sealed class Mp3Operation {
     data class Snapshot(val block:Mp3Snapshot,val onlyIdentity:Boolean):Mp3Operation()
-    data class Faults(val profile:AddressedFaultProfile,val precheck:Boolean=false,val checkOnly:Boolean=false):Mp3Operation(){
-        init { require(!checkOnly || precheck) }
+    data class Faults(val profile:AddressedFaultProfile,val precheck:Boolean=false,val checkOnly:Boolean=false,val verifyRefusalIdle:Boolean=false):Mp3Operation(){
+        init { require(!checkOnly || precheck); require(!verifyRefusalIdle || !checkOnly) }
     }
 }

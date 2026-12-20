@@ -428,4 +428,24 @@ class AddressedFaultReadTest {
         }
         check(AddressedFaultProfile.GM.summary(gmLong.replace("*88 255","*88 256")+" 1 2 3")==null)
     }
+
+    @Test fun batchOnlyExplicitRefusalWithCloseAndIdleCanAdvance(){
+        val p=AddressedFaultProfile.MR
+        for((tail,expected) in listOf(
+            listOf("*!","*1","*0 2445","*0 2445") to true,
+            listOf("*!","*1","*1 2445") to false,
+            listOf("*!","*1","*0 2445","*1 2445") to false,
+            listOf("*!","*1","*0 2445") to false,
+            listOf("*!","*!") to false,
+            listOf("*255") to false,
+            emptyList<String>() to false)){
+            val port=Port(base+tail)
+            var advance=false
+            val result=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{port.live},{},
+                verifyRefusalIdle=true,onCleanRefusal={advance=true})
+            check(!result.first && advance==expected)
+            if(expected)check(port.tx.takeLast(3)==listOf(p.closing,"*203","*203"))
+            if(tail.firstOrNull()!="*!")check(port.tx.last()==p.request)
+        }
+    }
 }

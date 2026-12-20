@@ -26,4 +26,15 @@ class MiniAddressedBatchTest {
         val next=checkNotNull(batch.finish(ok,true).next)
         check(next.precheck && next.reportPrefix().contains(batch.current.label))
     }
+
+    @Test fun closedRefusalIsNotReadButAllowsNextBlock(){
+        val batch=checkNotNull(MiniAddressedBatch.start(selection,false))
+        val refusal=MiniBenchResult(MiniBenchOutcome.FAILED,"refused",addressedCleanRefusal=true)
+        val finished=batch.finish(refusal,true)
+        check(finished.next!=null && "отказ, сеанс закрыт" in finished.report)
+        check("прочитан" !in finished.report)
+        check(batch.finish(refusal.copy(journalIssue=true),true).next==null)
+        check(batch.finish(refusal.copy(transportIssue=true),true).next==null)
+        check(batch.finish(refusal,false).next==null)
+    }
 }

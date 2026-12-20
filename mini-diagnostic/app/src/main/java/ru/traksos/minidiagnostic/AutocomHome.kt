@@ -223,7 +223,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Faults && mp3.precheck) 65000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
@@ -326,14 +326,15 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
         }
         if(mp3!=null){
+            var cleanRefusal=false
             val (ok,detail)=when(mp3){
                 is Mp3Operation.Snapshot -> {
                     if(mp3.onlyIdentity)session.event("MP3_IDENTITY_ONLY")
                     mp3.block.read(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,identifyOnly=mp3.onlyIdentity)
                 }
-                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly)
+                is Mp3Operation.Faults -> AddressedFaultRead.read(mp3.profile,port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,report,mp3.precheck,mp3.checkOnly,mp3.verifyRefusalIdle){cleanRefusal=true}
             }
-            return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail)
+            return MiniBenchResult(if(ok) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,detail,addressedCleanRefusal=cleanRefusal)
         }
         if(pilot) {
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
@@ -377,7 +378,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             assessment.candidate?.let { session.event("J1939_CANDIDATE_"+it.name) }
             for(route in scan.skipped) {
                 session.event("J1939_SKIPPED_"+route.name)
-                lines.add("Пропущено · "+route.label+" · эта пара уже ответила на другой скорости.")
+                lines.add("Пропущено · "+route.label+" · на этой паре уже получен ответ на другой скорости.")
             }
             for(entry in scan.entries) {
                 val r = entry.report
@@ -514,7 +515,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 lines.add(if (saved) "Расшифровка снимка записана в журнал Bluetooth. PGN взят из запроса, источник не подтверждает модель ЭБУ."
                     else "Для расшифровки снимка не хватило места в журнале. Проверьте исходные ответы.")
             }
-            return MiniBenchResult(if(scan.complete && scan.hasEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
+            if(scan.hasEcuData && !scan.hasCompleteEcuData)
+                lines.add("Получены только неполные данные DM1. Успешное чтение списка не подтверждено.")
+            return MiniBenchResult(if(scan.complete && scan.hasCompleteEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
         }
         val label="Изолированный стенд J1939"
         report(label+": определяем CDP+ и прошивку…")
@@ -867,7 +870,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     lastSelectedReport=lastReport
                     batchPrefix=""
                     finished.next?.let { nextBatch ->
-                        runProbe("mp3snapshot",mp=Mp3Operation.Faults(nextBatch.current,nextBatch.precheck),
+                        runProbe("mp3snapshot",mp=Mp3Operation.Faults(nextBatch.current,nextBatch.precheck,verifyRefusalIdle=true),
                             selection=nextBatch.selection,selectionEvents=nextBatch.selection.journalEvents(nextBatch.current),batch=nextBatch)
                     }
                 }else if(selection!=null)lastSelectedReport=lastReport
@@ -1142,7 +1145,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val batch=MiniAddressedBatch.start(selection,faultPrecheck) ?: return
             faultVehicle=null;faultConfirmed=false;faultBatch=false
             if(faultSelection==null)step=MiniMobileStep.ADAPTER
-            runProbe("mp3snapshot",mp=Mp3Operation.Faults(batch.current,batch.precheck),selection=selection,
+            runProbe("mp3snapshot",mp=Mp3Operation.Faults(batch.current,batch.precheck,verifyRefusalIdle=true),selection=selection,
                 selectionEvents=selection.journalEvents(batch.current),batch=batch)
         }
         AlertDialog(onDismissRequest={faultVehicle=null;faultBatch=false},
@@ -1154,7 +1157,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Checkbox(checked=faultBatch,onCheckedChange={faultBatch=it;faultConfirmed=false;if(it)faultChoice=null})
                     Text("Прочитать все доступные блоки ("+readable.size+")")
                 }
-                if(faultBatch)Text("Каждый блок — отдельное соединение и журнал. При первом отказе или неподтверждённом завершении пакет остановится; остальные блоки не будут отмечены прочитанными.")
+                if(faultBatch)Text("Каждый блок — отдельное соединение и журнал. При явном отказе и подтверждённом закрытии со свободным адаптером пакет перейдёт к следующему блоку. При тайм-ауте, обрыве или неподтверждённом завершении остановится.")
             }
             for(profile in profiles) TextButton(onClick={faultBatch=false;faultChoice=profile;faultConfirmed=false}){
                 Text((if(faultChoice==profile)"✓ " else "")+profile.label)
@@ -1211,7 +1214,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(readChoice!==TruckReadChoice.automatic) {
                     cdpNetworkNote(maker?.maker,family,readYear)?.let { Text(it) }
                 }
-                Text("Порядок опроса задаётся порядком отметок. После полного ответа DM1, даже без ошибок, вторая скорость на той же паре будет пропущена. При неполном ответе поиск остановится.")
+                Text("Порядок опроса задаётся порядком отметок. После полного ответа DM1 вторая скорость на той же паре будет пропущена. При неполном, но корректно оформленном ответе DM1 и подтверждённом закрытии Mini продолжит только на другой выбранной паре. При сбое связи или неподтверждённом закрытии поиск остановится.")
                 for(route in CdpJ1939Route.entries) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(checked=route in confirmedRoutes,onCheckedChange={ checked ->

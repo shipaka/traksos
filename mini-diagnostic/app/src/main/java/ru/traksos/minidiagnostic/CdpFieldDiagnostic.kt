@@ -61,7 +61,7 @@ internal object CdpFieldDiagnostic {
                     else -> CdpFieldStage.DM1_ZERO_RECORD
                 }
                 outcome(stage, reply.ecus.size, codes, when {
-                    ref.failure == "DM1_INCOMPLETE" -> "$issue Дальнейший опрос остановлен."
+                    ref.failure == "DM1_INCOMPLETE" -> "$issue Дальнейший опрос этой линии остановлен."
                     issue != null -> issue
                     !ref.closeConfirmed -> "Закрытие сеанса не подтверждено."
                     ref.failure != null -> "Список DM1 получен. Последующий опрос не завершён."
