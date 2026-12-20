@@ -727,7 +727,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(trailerMaker==null)trailerMakerName=null
         trailerModel=MiniWorkspacePreferences.restoredLabel(trailerModel,trailerMaker?.models.orEmpty())
         val validStep=MiniWorkspacePreferences.restoredStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family))
-        if(validStep!=step){step=validStep;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+        if(validStep in listOf(MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL) && kind==VehicleKind.TRUCK)step=MiniMobileStep.SYSTEM
+        else if(validStep!=step){step=validStep;system=TruckSystem.UNKNOWN;vehicleAlias=""}
     }
     val supportState=mapOf("tab" to tab.name,"step" to step.name,
         "adapter" to (adapterKind?.name ?: "NONE"),"bluetooth" to bluetoothHealth.name,
@@ -830,7 +831,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lastSelectedReport=""
         fun blocked(message:String) {
             status=message
-            if(scan.running){scan.running=false;scan.notice=message}
+            if(scan.running){scan.running=false;scan.notice="Не удалось начать чтение. Проверьте подключение адаптера."}
             if(selection!=null)lastSelectedReport=batchPrefix+message+"\nОпрос ЭБУ не начинался."
             batchPrefix=""
         }
@@ -963,7 +964,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
     }
     fun previousStep(){
-        if(step==MiniMobileStep.SYSTEM && scan.focus!=null)scan.focus=null
+        if(step==MiniMobileStep.SYSTEM && !advanced && scan.focus!=null)scan.focus=null
         else if(step==MiniMobileStep.DETAIL && diagnosticArea==MiniDiagnosticArea.PARAMETERS)step=MiniMobileStep.SYSTEM
         else MiniMobileFlow.previous(step)?.let{step=it}
     }
@@ -1147,7 +1148,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     )
     if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
     if (phoneCatalogOpen) PhoneDtcCatalog { phoneCatalogOpen=false }
-    if(scan.confirm && truck!=null)MiniScanConfirm(truck,scan){
+    if(scan.confirm && truck!=null && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.SYSTEM && !advanced)MiniScanConfirm(truck,scan){
         val target=scan.target
         val batch=if(target==null)MiniAddressedBatch.start(truck,false) else null
         val profile=target ?: batch?.current ?: truck.addressedProfiles().singleOrNull{it.canReadList}
@@ -1462,7 +1463,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(step==MiniMobileStep.ADAPTER) MiniStepHeader(step) else
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                     TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording && !journalExporting,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
-                    Box(Modifier.weight(1f)){if(kind==VehicleKind.TRUCK && step==MiniMobileStep.SYSTEM)Text(if(scan.focus==null)"Чтение" else "Ошибки блока") else MiniStepHeader(step)}
+                    Box(Modifier.weight(1f)){if(kind==VehicleKind.TRUCK && !advanced && step==MiniMobileStep.SYSTEM)Text(if(scan.focus==null)"Чтение" else "Ошибки блока") else MiniStepHeader(step)}
                 }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
@@ -1624,8 +1625,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         MiniSettingsAction("Технический раздел",
-            if(advanced)"Скрыть инструменты" else "Отчёт о соединении и экспериментальные инструменты",
-            settingsEnabled){advanced=!advanced}
+            if(advanced)"Вернуть простое чтение" else "Показать дополнительные инструменты в диагностике",
+            settingsEnabled){
+                advanced=!advanced
+                scan.focus=null
+                scan.confirm=false
+                if(!advanced && kind==VehicleKind.TRUCK && step in listOf(MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL))step=MiniMobileStep.SYSTEM
+            }
         if (advanced) {
             Text("Стендовые инструменты. Не используйте экспериментальные операции как подтверждение диагностики автомобиля.",
                 style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1666,6 +1672,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniSettingsHeading("Приложение")
         if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=settingsEnabled,settings=true)
         else MiniReleaseButton(enabled=settingsEnabled)
+        TextButton(onClick={registryCreditsOpen=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+            Text("Vehicle data by VehiclesDB (vehiclesdb.com) · CC BY 4.0")
+        }
         MiniSettingsAction("О разработчике","Реквизиты и информация о приложении",settingsEnabled){developerOpen=true}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && adapterKind==MiniAdapterKind.AUTOCOM &&
@@ -1673,7 +1682,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val knownAdapter = selected?.let { device ->
                 CdpAdapterDiscovery.hint(runCatching { device.name }.getOrNull()) != CdpFamilyHint.UNKNOWN
             } == true
-            if(step==MiniMobileStep.ADAPTER || (busy && lastMode=="identity")) {
+            if(advanced && (step==MiniMobileStep.ADAPTER || (busy && lastMode=="identity"))) {
             OutlinedButton(onClick={identityConfirm=true},enabled=knownAdapter && allowed() &&
                 bluetoothHealth==MiniBluetoothHealth.READY && !busy && !journalExporting && !parameterRecording &&
                 ownedLink.phase!=MiniSppPhase.CONNECTING,modifier=Modifier.fillMaxWidth()){
@@ -1933,14 +1942,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(ok){lastVehicle=selectedVehicle;lastVehicleMessage=""}
                     else lastVehicleMessage="Не удалось сохранить последний выбор."
                     step=MiniMobileStep.SYSTEM
-                    if(start && scanReady && kind==VehicleKind.TRUCK)scan.confirm=true
+                    if(start && !advanced && scanReady && kind==VehicleKind.TRUCK)scan.confirm=true
                 }finally{lastVehicleSaving=false}}
             }
         }
         if(kind==VehicleKind.TRUCK){
             Button(onClick={openMachine(true)},enabled=truck!=null&&!busy&&!lastVehicleSaving&&!journalExporting,
-                modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text("Читать машину")}
-            if(truck?.addressedProfiles()?.isNotEmpty()==true)
+                modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){Text(if(advanced)"Инструменты диагностики" else "Читать машину")}
+            if(!advanced && truck?.addressedProfiles()?.isNotEmpty()==true)
                 OutlinedButton(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving,modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
         }else Button(onClick={openMachine(false)},enabled=!busy&&!lastVehicleSaving&&MiniMobileFlow.canSelectSystem(kind,maker,family),
             modifier=Modifier.fillMaxWidth()){Text("Выбрать блок")}
@@ -2079,7 +2088,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.SYSTEM){
             Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            if(kind==VehicleKind.TRUCK && truck!=null){
+            if(kind==VehicleKind.TRUCK && truck!=null && !advanced){
                 Text(truck.year.toString())
                 if(!scanReady && !busy){
                     Button(onClick={step=MiniMobileStep.ADAPTER},modifier=Modifier.fillMaxWidth()){Text("Подключить Autocom")}
@@ -2087,7 +2096,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 MiniScanPanel(scan.rows,truck.addressedProfiles(),scan.focus,scan.started,busy,
                     scanReady&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,scan.notice,
                     {scan.focus=it},{scan.target=it;scan.confirm=true},{cancelProbe()})
-            }else if(kind==VehicleKind.TRUCK){
+            }else if(kind==VehicleKind.TRUCK && !advanced){
                 TextButton(onClick={step=MiniMobileStep.VEHICLE}){Text("Укажите модель и год машины")}
             }
             if(kind!=VehicleKind.TRUCK || advanced){

@@ -4,6 +4,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniScanResultTest {
+    @Test fun recordedListsKeepLeadingZeroesAndStaySeparate(){
+        val engine=AddressedFaultProfile.MR.screenCodes("*22 225 67 21 64 0 63 27 64 0 84 15 64 0 28 4 66 0 39 9 66 0")
+        val brakes=AddressedFaultProfile.BS.screenCodes("*6 225 43 40 66 0")
+        val fr=AddressedFaultProfile.FR.screenCodes("*12 225 5 8 66 0 255 40 41 1 1 255")
+        assertEquals(listOf("Код 6721","Код 6327","Код 8415","Код 2804","Код 3909"),engine)
+        assertEquals(listOf("Код 4340"),brakes)
+        assertEquals("Код 0508",fr.first())
+    }
     @Test fun onlyCompleteListsCanBeEmpty(){
         val ok=MiniScanBlock("MR","Двигатель",emptyList(),true)
         assertEquals("Ошибок нет",ok.summary)
