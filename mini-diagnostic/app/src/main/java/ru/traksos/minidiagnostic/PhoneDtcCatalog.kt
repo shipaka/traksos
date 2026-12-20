@@ -202,13 +202,13 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
                     else if(mp3) Text("Actros MP3 2013 · архив двух машин. После длины в байтах указаны ответы первой / второй машины. F1xx выделены отдельно. Опроса машины нет.")
                     else if (!showReference && !math && !trailer && message.isNotEmpty()) Text(message)
                     if (trailer || math || showReference || mp3 || index != null) {
-                        OutlinedTextField(query, { query = it.take(80) }, singleLine = true,
+                        OutlinedTextField(query, { query = it.take(160) }, singleLine = true,
                             label = { Text(if(trailer) "Система и код" else if(math) "Расчёт" else if(showReference) "Марка или тема" else if(mp3) "Блок или параметр" else "ID, раздел, протокол") }, placeholder = { Text(if(trailer) "MODAL 01" else if(math) "calc=traxon 19" else if(showReference) "Scania давление" else if(mp3) "BS 1D04" else "Скания 500 EMS") })
                         if (!mp3 && !showReference && !trailer && !math) TextButton(onClick = { trucks = !trucks }) {
                             Text(if (trucks) "Грузовые · показать все" else "Все · только грузовые")
                         }
                         if (!mp3 && !showReference && !trailer && !math) {
-                            Text("Фильтры · sec=053, id=00, sim=1, 250, 500 или ? для неизвестной скорости. Семейство определяется по имени профиля. Одинаковые грузовые профили объединены. Подключение по этим данным не подтверждено.")
+                            Text("Грузовые · попробуйте sec=111 id=96 sim=1. Для ручного выбора введите proto= и полное имя. Поиск mid=150 проверяет только имя. Текст, MID, скорость и SPN не сужают расчёт общих параметров при id=. Скорость · 250, 500 или ? для неизвестной. Подключение по этим данным не подтверждено.")
                         }
                         Text((if (trailer || math || mp3 || showReference) "Найдено " else "Профилей ") + results.size)
                     }
