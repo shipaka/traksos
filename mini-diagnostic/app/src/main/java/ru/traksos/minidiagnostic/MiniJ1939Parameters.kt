@@ -20,6 +20,18 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
 }
 internal object MiniJ1939Parameters {
     val signals=listOf(
+        // SAE J1939-71 MAR2011 PTO and VDC2. Report switch states only.
+        MiniJ1939Signal(61449,1807,"steering_wheel_angle",0,2,1.0/1024,-31.374),
+        MiniJ1939Signal(65264,90,"pto_oil",0,1,1.0,-40.0),
+        MiniJ1939Signal(65264,186,"pto_speed",1,2,0.125),
+        MiniJ1939Signal(65264,187,"pto_set_speed",3,2,0.125),
+        MiniJ1939Signal(65264,980,"pto_enable",5,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65264,979,"pto_preset",5,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65264,978,"pto_variable",5,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65264,984,"pto_set",6,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65264,983,"pto_coast",6,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65264,982,"pto_resume",6,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65264,981,"pto_accelerate",6,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
         // J1939-71 MAR2011 TIRE, ACC1 and FLI1. Pressure converted from kPa to bar.
         MiniJ1939Signal(65268,929,"tire_location",0,1,1.0,maxRaw=238),
         MiniJ1939Signal(65268,241,"tire_pressure",1,1,0.04),

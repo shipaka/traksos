@@ -20,6 +20,7 @@ internal object HdDerivedFields {
         Calculation(group,listOf(a,b),name,"SPN $a − SPN $b ($unit)",unit) { x,y -> x-y }
 
     val all = listOf(
+        difference(65264,186,187,"Обороты КОМ относительно задания","об/мин"),
         difference(65113,1721,1722,"Уровень слева минус справа спереди","мм"),
         difference(65113,1724,1723,"Уровень слева минус справа сзади","мм"),
         difference(65112,1725,1726,"Давление слева минус справа спереди","бар"),

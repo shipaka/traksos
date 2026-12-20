@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(110,MiniJ1939Parameters.signals.size)
+        assertEquals(121,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -190,5 +190,17 @@ class MiniJ1939ParametersTest {
         assertEquals(1.0,v["lane_left"]!!,0.0)
         assertEquals(1.0,v["lane_risk_left"]!!,0.0)
         assertEquals(0.0,v["lane_right"]!!,0.0)
+    }
+
+    @Test fun ptoAndSteering(){
+        val obs=MiniJ1939Parameters.decode(0x18fef000,true,bytes(120,64,31,32,28,0x39,0x44,255),0)!!
+        assertEquals(80.0,obs.values["pto_oil"]!!,0.0)
+        assertEquals(100.0,HdDerivedFields.all.single{it.pgn==65264}.value(obs)!!,0.0)
+        assertEquals(1.0,obs.values["pto_enable"]!!,0.0)
+        assertNull(obs.values["pto_preset"])
+        assertNull(obs.values["pto_variable"])
+        assertEquals(1.0,obs.values["pto_accelerate"]!!,0.0)
+        val v=MiniJ1939Parameters.decode(0x0cf00913,true,bytes(0,128,255,255,255,255,255,255),19)!!
+        assertEquals(0.626,v.values["steering_wheel_angle"]!!,1e-8)
     }
 }

@@ -139,6 +139,12 @@ internal object MiniParameterCatalog {
         graph("forward_distance","Расстояние до машины впереди","м","forward_distance" to "Дистанция"),
         graph("lane_departure","Выход из полосы","0/1","lane_left" to "Выход слева","lane_right" to "Выход справа"),
         graph("lane_risk","Риск выхода из полосы","0/1","lane_risk_left" to "Риск слева","lane_risk_right" to "Риск справа")
+    )), MiniParameterGroup("Отбор мощности и рулевое управление",listOf(
+        graph("pto_speed","Обороты вала отбора мощности","об/мин","pto_speed" to "Фактические","pto_set_speed" to "Заданные"),
+        graph("pto_oil","Масло коробки отбора мощности","°C","pto_oil" to "Температура масла КОМ"),
+        graph("pto_governor","Переключатели регулятора КОМ","0/1","pto_enable" to "Разрешение","pto_preset" to "Предустановка","pto_variable" to "Плавная регулировка"),
+        graph("pto_switches","Кнопки регулятора КОМ","0/1","pto_set" to "Установка","pto_coast" to "Снижение","pto_resume" to "Возобновление","pto_accelerate" to "Увеличение"),
+        graph("steering_wheel_angle","Рулевое колесо","рад","steering_wheel_angle" to "Угол рулевого колеса")
     )))
     fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
         TruckSystem.ENGINE -> engine
@@ -232,6 +238,9 @@ internal object MiniParameterDemo {
                 "charge_temp" -> 40+6*wave
                 "retarder_torque" -> -30.0+15.0*wave
                 "gear_selected", "gear_current" -> 5.0
+                "steering_wheel_angle" -> 0.3*wave
+                "pto_speed" -> 995.0+5.0*wave
+                "pto_set_speed" -> 1000.0
                 "tire_location" -> 0.0
                 "tire_loss" -> 0.0
                 "tire_temperature" -> 28.0+wave
