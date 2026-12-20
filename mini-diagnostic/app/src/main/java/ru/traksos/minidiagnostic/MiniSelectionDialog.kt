@@ -34,21 +34,17 @@ internal fun <T> miniSelectionResults(entries:List<MiniSelectionEntry<T>>,query:
         return if(current<=0)entries else listOf(entries[current])+entries.take(current)+entries.drop(current+1)
     }
     val filtered=entries.filter { entry ->
-        val search = if(entry.item is TruckCandidate) when(entry.title) {
-            "Sinotruk" -> "Sinotruk Синотрак Синотрук"
-            "SITRAK" -> "SITRAK Ситрак SINOTRUK Синотрак Синотрук"
-            "HOWO" -> "HOWO Хово SINOTRUK Синотрак Синотрук"
-            "Hyundai" -> "Hyundai Хендай Хёндай Хундай"
-            "IVECO" -> "IVECO Ивеко Ивейко"
-            "Isuzu" -> "Isuzu Исузу Исудзу"
-            "Hino" -> "Hino Хино"
-            "Mitsubishi Fuso" -> "Mitsubishi Fuso Митсубиси Фусо"
-            "Scania" -> "Scania Скания"
-            else -> entry.title
-        } else entry.title
-        tokens.all { search.contains(it,ignoreCase=true) }
+        when(val item=entry.item) {
+            is MiniTruckPick -> tokens.all(item::matches)
+            is TruckCandidate -> tokens.all { miniMakeTerms(entry.title).contains(it,true) }
+            is ExtraSnapshot -> tokens.all { token ->
+                entry.title.contains(token,true) || item.keys.any { it.toString().contains(token) }
+            }
+            else -> tokens.all { entry.title.contains(it,ignoreCase=true) }
+        }
     }
-    val (exact,other)=filtered.partition{it.title.equals(query.trim(),ignoreCase=true)}
+    val (exact,other)=filtered.partition{it.title.equals(query.trim(),ignoreCase=true) ||
+        (it.item as? MiniTruckPick)?.exact(query.trim())==true}
     return exact+other
 }
 
@@ -78,7 +74,11 @@ internal fun <T> MiniSelectionDialog(title:String,items:List<T>,selected:T?,
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp)){
             OutlinedTextField(value=query,onValueChange={query=it.take(100)},singleLine=true,
-                label={Text("Поиск по названию")},modifier=Modifier.fillMaxWidth(),
+                label={Text(when(items.firstOrNull()){
+                    is MiniTruckPick -> "Марка или модель"
+                    is ExtraSnapshot -> "Группа или номер PGN"
+                    else -> "Поиск по названию"
+                })},modifier=Modifier.fillMaxWidth(),
                 trailingIcon={if(query.isNotEmpty())TextButton(onClick={query=""}){Text("Сброс")}})
             if(visible==null){
                 Text("Поиск…",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
