@@ -103,6 +103,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
         }
         journalSession = session
+        when(mp3) {
+            is Mp3Operation.Faults -> session.event("SELECTED_MP3_FAULTS_"+mp3.profile.name)
+            is Mp3Operation.Snapshot -> session.event("SELECTED_MP3_SNAPSHOT_"+mp3.block.name)
+            null -> Unit
+        }
         fun fail(reason: String) {
             val close = stop("FAILED",reason,terminal="FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,reason)
@@ -1611,6 +1616,30 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val profiles=AddressedVehicle.profiles(makerName,family,readYear)
                 if(profiles.isEmpty()){
                     Text("Для выбранной модели и года адресный профиль Bluetooth не подтверждён.",style=MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick={
+                        val selectedMake = makerName ?: return@OutlinedButton
+                        val selectedFamily = family ?: return@OutlinedButton
+                        val selectedYear = readYear ?: return@OutlinedButton
+                        val selectedSystem = system.name
+                        journalExporting = true
+                        journalScope.launch {
+                            try {
+                                val saved = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        journal.recordUnsupportedSelection(selectedMake, selectedFamily, selectedYear,
+                                            selectedSystem, System.currentTimeMillis()) { SystemClock.elapsedRealtime() }
+                                    }.getOrDefault(false)
+                                }
+                                journalRevision++
+                                journalMessage = if(saved) "Ограничение записано. Запрос в блок не отправлялся."
+                                    else "Не удалось записать ограничение в журнал."
+                            } finally { journalExporting = false }
+                        }
+                    },enabled=!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text("Записать ограничение в журнал")
+                    }
+                    if(journalMessage.isNotBlank())Text(journalMessage,style=MaterialTheme.typography.bodySmall)
                     if(makerName=="Mercedes-Benz" && family in listOf("Actros","Actros 3") && readYear==2013)
                         Text("Если это MP3, выберите «Actros MP3» в списке семейств.")
                 }else if(sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED){
