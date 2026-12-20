@@ -60,4 +60,14 @@ class CdpRouteAssessmentTest {
         val scan=CdpJ1939AutoScan.adaptive(setOf(a,c),{active}){active=false;report(it,code)}
         check(scan.entries.size==1 && !scan.complete && CdpRouteAssessment.from(scan).candidate==null)
     }
+    @Test fun networkEvidenceStaysScopedToVariant(){
+        check(cdpNetworkNote("SITRAK","C7H",2022)!!.contains("UDS"))
+        check(!cdpNetworkNote("HOWO","TX",2022)!!.contains("500"))
+        check(cdpNetworkNote("Isuzu","N series",2022)!!.contains("ISO CAN"))
+        check(cdpNetworkNote("Isuzu","Giga",2022)==null)
+        check(cdpNetworkNote("Volvo","VNL",2025)!!.contains("Ethernet"))
+        check(cdpNetworkNote("Volvo","VNL",2024)==null)
+        check(cdpNetworkNote("Volvo","FH",2025)==null)
+        check(cdpNetworkNote(null,null,null)==null)
+    }
 }

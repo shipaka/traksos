@@ -1105,8 +1105,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if(sppOpened) Text("После подтверждения Mini закроет соединение ожидания и заново подключится к выбранному адаптеру для чтения.")
                 Text("Это только J1939, не поиск всех протоколов. Выберите маршруты, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. На Actros MP2/MP3 разъём может использовать K-Line; наличие 16 контактов не подтверждает CAN. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
-                if(readChoice!==TruckReadChoice.automatic && maker?.maker in setOf("SITRAK","Sinotruk","HOWO")) {
-                    Text("Для SITRAK C7H Nano+TFT (схема 2022-01, лист 10) на XOBD показаны пары 6/14 и 11/12. Контакты 3 и 11 там не образуют пару. Скорость по этой схеме неизвестна. Сверьте исполнение машины и разъём.")
+                if(readChoice!==TruckReadChoice.automatic) {
+                    cdpNetworkNote(maker?.maker,family,readYear)?.let { Text(it) }
                 }
                 Text("Порядок опроса задаётся порядком отметок. После полного ответа DM1, даже без ошибок, вторая скорость на той же паре будет пропущена. При неполном ответе поиск остановится.")
                 for(route in CdpJ1939Route.entries) {
