@@ -49,6 +49,7 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
     val channels=remember{TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.associateBy{it.id}}
     MiniScrollableDialog("Параметры из CAN-записи",onClose,canClose=!parsing&&!exporting&&pendingExport==null,showConnection=true,spacing=8){
             Text("Офлайн-разбор нормализованной записи одной шины. Не живой сеанс Autocom. Числовые поля не подтверждают точность датчиков или исправность системы.")
+            HaldexTyrePanel()
             Text("Укажите подтверждённый адрес источника нужного блока (десятичный). Для разных блоков разберите запись отдельно. Не определяйте ЭБУ только по адресу.")
             OutlinedTextField(source,{if(it.length<=3 && it.all{c->c in '0'..'9'}){source=it;result=null}},label={Text("SA 0–253")},singleLine=true,enabled=!parsing&&!exporting&&pendingExport==null,modifier=Modifier.fillMaxWidth())
             Text("Формат: время в мс, 8 HEX-цифр CAN ID, байты. Пример: 0 0CF00400 FF FF FF 00 32 FF FF FF")
@@ -103,4 +104,32 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                 }
             }
     }
+}
+
+@Composable
+private fun HaldexTyrePanel() {
+    var open by remember { mutableStateOf(false) }
+    var size by remember { mutableStateOf("") }
+    var rev by remember { mutableStateOf("") }
+    var teeth by remember { mutableStateOf("") }
+    OutlinedButton(onClick = { open = !open }) {
+        Text(if (open) "Свернуть расчёт шин" else "Haldex ABS · коэффициент шин")
+    }
+    if (!open) return
+    Text("Прицеп · Haldex ABS · справка 4439. Используйте обороты на километр из данных шины. Размер служит только для предупреждений.")
+    OutlinedTextField(size, { size = it.take(40) }, label = { Text("Размер, например 305/70 R 22.5") },
+        singleLine = true, modifier = Modifier.fillMaxWidth())
+    HaldexTyreScale.warning(size)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    OutlinedTextField(rev, { if (it.length <= 16) rev = it }, label = { Text("N · обороты на километр") },
+        singleLine = true, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(teeth, { if (it.length <= 9) teeth = it }, label = { Text("T · число зубьев кольца") },
+        singleLine = true, modifier = Modifier.fillMaxWidth())
+    val scale = HaldexTyreScale.calculate(rev, teeth)
+    Text("K = N × T / 100")
+    if (scale != null) {
+        Text("Коэффициент без округления · " + scale.toPlainString().replace('.', ','))
+    } else if (rev.isNotBlank() && teeth.isNotBlank()) {
+        Text("Введите положительное N и целое число зубьев больше нуля.")
+    }
+    Text("Только расчёт. Допустимость значения для конкретного ЭБУ не определена. Запись отключена.")
 }
