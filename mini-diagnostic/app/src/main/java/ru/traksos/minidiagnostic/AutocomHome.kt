@@ -1612,6 +1612,30 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val profiles=AddressedVehicle.profiles(makerName,family,readYear)
                 if(profiles.isEmpty()){
                     Text("Для выбранной модели и года адресный профиль Bluetooth не подтверждён.",style=MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick={
+                        val selectedMake = makerName ?: return@OutlinedButton
+                        val selectedFamily = family ?: return@OutlinedButton
+                        val selectedYear = readYear ?: return@OutlinedButton
+                        val selectedSystem = system.name
+                        journalExporting = true
+                        journalScope.launch {
+                            try {
+                                val saved = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        journal.recordUnsupportedSelection(selectedMake, selectedFamily, selectedYear,
+                                            selectedSystem, System.currentTimeMillis()) { SystemClock.elapsedRealtime() }
+                                    }.getOrDefault(false)
+                                }
+                                journalRevision++
+                                journalMessage = if(saved) "Ограничение записано. Запрос в блок не отправлялся."
+                                    else "Не удалось записать ограничение в журнал."
+                            } finally { journalExporting = false }
+                        }
+                    },enabled=!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording,
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text("Записать ограничение в журнал")
+                    }
+                    if(journalMessage.isNotBlank())Text(journalMessage,style=MaterialTheme.typography.bodySmall)
                     if(makerName=="Mercedes-Benz" && family in listOf("Actros","Actros 3") && readYear==2013)
                         Text("Если это MP3, выберите «Actros MP3» в списке семейств.")
                 }else if(sppOpened || ownedLink.phase==MiniSppPhase.CONNECTED){
