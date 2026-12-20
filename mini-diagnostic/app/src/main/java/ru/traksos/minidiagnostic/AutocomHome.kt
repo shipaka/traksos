@@ -377,7 +377,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             assessment.candidate?.let { session.event("J1939_CANDIDATE_"+it.name) }
             for(route in scan.skipped) {
                 session.event("J1939_SKIPPED_"+route.name)
-                lines.add("Пропущено · "+route.label+" · эта пара уже ответила на другой скорости.")
+                lines.add("Пропущено · "+route.label+" · на этой паре уже получен ответ на другой скорости.")
             }
             for(entry in scan.entries) {
                 val r = entry.report
@@ -513,7 +513,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 lines.add(if (saved) "Расшифровка снимка записана в журнал Bluetooth. PGN взят из запроса, источник не подтверждает модель ЭБУ."
                     else "Для расшифровки снимка не хватило места в журнале. Проверьте исходные ответы.")
             }
-            return MiniBenchResult(if(scan.complete && scan.hasEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
+            if(scan.hasEcuData && !scan.hasCompleteEcuData)
+                lines.add("Получены только неполные данные DM1. Успешное чтение списка не подтверждено.")
+            return MiniBenchResult(if(scan.complete && scan.hasCompleteEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
         }
         val label="Изолированный стенд J1939"
         report(label+": определяем CDP+ и прошивку…")
@@ -1210,7 +1212,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(readChoice!==TruckReadChoice.automatic) {
                     cdpNetworkNote(maker?.maker,family,readYear)?.let { Text(it) }
                 }
-                Text("Порядок опроса задаётся порядком отметок. После полного ответа DM1, даже без ошибок, вторая скорость на той же паре будет пропущена. При неполном ответе поиск остановится.")
+                Text("Порядок опроса задаётся порядком отметок. После полного ответа DM1 вторая скорость на той же паре будет пропущена. При неполном, но корректно оформленном ответе DM1 и подтверждённом закрытии Mini продолжит только на другой выбранной паре. При сбое связи или неподтверждённом закрытии поиск остановится.")
                 for(route in CdpJ1939Route.entries) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Checkbox(checked=route in confirmedRoutes,onCheckedChange={ checked ->
