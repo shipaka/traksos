@@ -223,7 +223,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if(mp3 is Mp3Operation.Faults && mp3.precheck) 72000L else if(mp3 is Mp3Operation.Faults && mp3.verifyRefusalIdle) 47000L else if(mp3!=null) 40000L else if (j1939Pilot) (if(extra==ExtraSnapshot.EXTENDED) 780000L else if(includeParameters) 360000L else if(includeStored) 210000L else 150000L) else if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
@@ -340,6 +340,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             session.event(if(includeStored) "J1939_DM2_OPT_IN" else "J1939_DM1_ONLY")
             if(includeParameters) session.event("J1939_PARAMETER_SNAPSHOT_OPT_IN")
             if (extra==ExtraSnapshot.FULL) session.event("J1939_FULL_STANDARD")
+            if (extra==ExtraSnapshot.EXTENDED) session.event("J1939_EXTENDED_66")
             if (groupOnly) session.event("J1939_GROUP_ONLY_"+checkNotNull(extra).name)
             if (seriesRead != null) session.event("J1939_SERIES_" + seriesRead.name)
             val sampleTimes = mutableListOf<Long>()
@@ -362,7 +363,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         }
                         preview(J1939SnapshotPreview(route, read, reply, time, sampleTimes.size))
                     }) { command ->
-                    val index=if(extra==ExtraSnapshot.FULL) extra.keys.indexOfFirst { extra.request(it)==command } else -1
+                    val index=if(extra?.sweep==true) extra.keys.indexOfFirst { extra.request(it)==command } else -1
                     if(index>=0 && extra!=null)
                         report(route.label+" · группа "+(index+1)+" из "+extra.keys.size+" · PGN "+extra.keys[index])
                     else report("J1939 · " + route.label + " · " + command)
@@ -393,7 +394,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     lines.add(extra.title+" · экспериментальный опрос. PGN взят из запроса.")
                     val extraRows=ref?.additional.orEmpty()
                     if(extraRows.isEmpty()) lines.add("Дополнительные данные не получены. Проверьте ответ DM1 и журнал.")
-                    else if(extra==ExtraSnapshot.FULL) lines.addAll(ref?.fullSummary.orEmpty())
+                    else if(extra?.sweep==true) lines.addAll(ref?.fullSummary.orEmpty())
                     else lines.addAll(extraRows)
                 }
                 r.identity.failure?.let{lines.add("Идентификация: " + it)}
@@ -420,7 +421,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             "Не запрашивались: нет подтверждённых данных DM1." else "Чтение не подтверждено.")
                     }
                 }
-                if(extra==ExtraSnapshot.FULL) lines.addAll(ref?.additional.orEmpty())
+                if(extra?.sweep==true) lines.addAll(ref?.additional.orEmpty())
                 if(includeParameters && !shortSnapshot) {
                     if (seriesRead != null) {
                         lines.add("Серия · ${seriesRead.title} · ответов ${ref?.series?.size ?: 0} из 5")
@@ -498,8 +499,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     }
                     val rejected = ref?.rejectedSources.orEmpty().sorted().joinToString(",").ifEmpty { "-" }
                     session.completeSeries("SERIES_END COUNT=${replies.size} PGN=${seriesRead.pgn} STATUS=$status VALID=$useful REJECTED_SA=$rejected")
-                } else if(extra==ExtraSnapshot.FULL) {
-                    FullJ1939Snapshot.save(session,scan.entries.single())
+                } else if(extra?.sweep==true) {
+                    FullJ1939Snapshot.save(session,scan.entries.single(),extra)
                 } else if(shortSnapshot && extra!=null) {
                     session.snapshot(scan.entries.flatMap { entry ->
                         val ref=entry.report.reference
@@ -1238,12 +1239,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     OutlinedButton(onClick={chooseGroup=true},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
                         Text(extraMode?.title ?: "Выбрать группу параметров")
                     }
-                    if(chooseGroup)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it==ExtraSnapshot.FULL},extraMode,
+                    if(chooseGroup)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it.sweep},extraMode,
                         {it.title},onSelect={profile->
                             extraMode=profile;groupOnly=profile.catalogFields;seriesChoice=null;chooseGroup=false
                         },onClose={chooseGroup=false})
                     if(extraMode!=null) TextButton(onClick={extraMode=null;groupOnly=false}){
                         Text("Вернуться к базовым параметрам")
+                    }
+                    if(extraMode==ExtraSnapshot.EXTENDED) {
+                        Text("Расширенный проход · 66 групп на одном подтверждённом маршруте. Сначала 27 базовых, затем 39 дополнительных. До 13 минут. Можно отменить.")
+                        Text("Только после DM1. При отказе, обрыве или нехватке места опрос остановится. Ответы разделены по адресам. Запросы EMS S8 и идентификация не включены.")
                     }
                     if(extraMode==ExtraSnapshot.FULL) {
                         Text("Один подтверждённый маршрут. После DM1 и выбранного чтения DM2 — 27 стандартных групп по одному разу, до 105 параметров. До 6 минут. При отказе или обрыве опрос остановится.")
@@ -1937,11 +1942,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                                 OutlinedButton(onClick={chooseProfile=true},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                                     Text("Группа параметров · "+group.title)
                                 }
-                                if(chooseProfile)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it==ExtraSnapshot.FULL},group,
+                                if(chooseProfile)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it.sweep},group,
                                     {it.title},onSelect={group=it;chooseProfile=false},onClose={chooseProfile=false})
                                 OutlinedButton(onClick={manualRead?.let{openSelectedNetwork(selection,it,group)}},
                                     enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
                                     Text("Читать ошибки и параметры")
+                                }
+                                OutlinedButton(onClick={manualRead?.let{openSelectedNetwork(selection,it,ExtraSnapshot.EXTENDED)}},
+                                    enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
+                                    Text("Расширенный проход · 66 групп J1939")
                                 }
                                 Text("Группу можно изменить перед запуском. Параметры относятся к ответившим источникам J1939.",style=MaterialTheme.typography.bodySmall)
                             }

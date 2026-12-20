@@ -38,12 +38,18 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
     COURSE("Курс и скорость навигации",listOf(65256),true),
     COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271)),
     IDENTITY("Идентификация ЭБУ J1939 · эксперимент",listOf(64965,65259,65242)),
-    FULL("Все стандартные группы J1939 · один проход",
+    FULL("Стандартный проход J1939 · 27 групп",
         listOf(COMMON,GEAR,BRAKE,DRIVE,FUEL,INJECTION,INTAKE,SCR,NOX,STANDARD)
-            .flatMap { it.keys }.distinct());
+            .flatMap { it.keys }.distinct()),
+    EXTENDED("Расширенный проход J1939 · 66 групп",
+        (FULL.keys+listOf(SUSPENSION,WHEELS,LININGS,TIRES,RETARDER,STEER,LOCKS,PTO,TACHO,
+            SERVICE,HEATER,LIGHTS,DOORS,BODY,ASSIST,PASSIVE,GAS,TRACTION,DOSING1,DOSING2,
+            JOINT,COURSE).flatMap { it.keys }).distinct());
+
+    val sweep get()=this==FULL || this==EXTENDED
 
     val requiresEngineSource get()=this==SCANIA || this==ENGINE
-    val shortProfile get()=requiresEngineSource || this==POWER || this==COMMON || this==FULL || this==IDENTITY
+    val shortProfile get()=requiresEngineSource || this==POWER || this==COMMON || sweep || this==IDENTITY
     fun request(pgn:Int):String {
         require(pgn in keys)
         return "*608V00_"+pgn.toString(16).uppercase().chunked(2).joinToString("_")
@@ -52,6 +58,10 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
 
     fun decode(pgn:Int,raw:String,sources:Set<Int>, group:FullJ1939Snapshot.Group?=null):List<String>? {
         if(pgn !in keys || raw.length !in 1..16384 || raw.any{it.code !in 32..126}) return null
+        if(this==EXTENDED) {
+            val decoder=if(pgn in FULL.keys) FULL else entries.singleOrNull { it.catalogFields && pgn in it.keys } ?: return null
+            return decoder.decode(pgn,raw,sources,group)
+        }
         if(this==IDENTITY) return CdpJ1939Identity.decode(pgn,raw,sources)
         val parts=raw.split('&')
         if(parts.size>64) return null
@@ -84,6 +94,7 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>, val cata
                     for(field in MiniJ1939Parameters.signals.filter { it.pgn==pgn }) {
                         val meta=HdSignalBindings.metadata[field.channel]
                         val title=meta?.let { it.first+" · "+it.second } ?: field.channel
+                        if(obs.values[field.channel]!=null) available++
                         val value=obs.values[field.channel]?.let { formatter.format(it)+" "+meta?.third.orEmpty() } ?: "недоступно"
                         rows.add(label+"SPN "+field.spn+" · "+title+" · "+value)
                     }

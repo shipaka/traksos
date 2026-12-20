@@ -42,7 +42,7 @@ internal fun LiveTruckCard(system:String,maker:String?,year:Int?,ready:Boolean,a
         Text("Группа параметров · "+profile.title)
     }
     if(expanded) for(item in ExtraSnapshot.values()){
-        if(item==ExtraSnapshot.FULL) continue
+        if(item.sweep) continue
         if(item==ExtraSnapshot.SCANIA && !maker.equals("Scania",true)) continue
         TextButton(onClick={profile=item;expanded=false},enabled=available){Text(item.title)}
     }
@@ -52,6 +52,9 @@ internal fun LiveTruckCard(system:String,maker:String?,year:Int?,ready:Boolean,a
     }
     OutlinedButton(onClick={start(ExtraSnapshot.FULL)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){
         Text("Ошибки и параметры J1939 · 27 групп")
+    }
+    OutlinedButton(onClick={start(ExtraSnapshot.EXTENDED)},enabled=enabled,modifier=Modifier.fillMaxWidth()){
+        Text("Расширенный проход · 66 групп J1939")
     }
     if(addressed>0){
         if(!linkFree) Text("Для адресного опроса освободите соединение на шаге подключения.")
