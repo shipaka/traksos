@@ -99,6 +99,59 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
     val referencePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { readReference(uri) }
     }
+    var calcOpen by remember { mutableStateOf(false) }
+    var selectedField by remember { mutableStateOf(BrandParameterCalc.examples.keys.first()) }
+    var rawBytes by remember { mutableStateOf("") }
+    var decoded by remember { mutableStateOf(emptyList<String>()) }
+    var readingLog by remember { mutableStateOf(false) }
+    val logPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){ uri ->
+        if(uri!=null) scope.launch {
+            readingLog=true
+            try {
+                decoded=withContext(Dispatchers.IO){
+                    requireNotNull(context.contentResolver.openInputStream(uri)).use { BrandLogReader.read(it) }
+                }
+            } catch(e: CancellationException){ throw e }
+            catch(e: Exception){ decoded=listOf("Не удалось открыть журнал. Проверьте доступ и размер до 4 МиБ.") }
+            finally { readingLog=false }
+        }
+    }
+    if (calcOpen && decoded.isNotEmpty()){
+        AlertDialog(onDismissRequest={decoded=emptyList()},title={Text("Данные из журнала")},
+            text={LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)){
+                item { Text("Сгруппировано по ID и данным. Первые 500 сочетаний. Для Mercedes единицы неизвестны. Для Scania требуется совместимый CAN Interface 03:05.") }
+                items(decoded){ line -> Text(line); HorizontalDivider() }
+            }},
+            confirmButton={TextButton(onClick={decoded=emptyList()}){Text("Назад")}})
+        return
+    }
+    if (calcOpen) {
+        val calcList=androidx.compose.foundation.lazy.rememberLazyListState()
+        LaunchedEffect(selectedField){calcList.scrollToItem(0)}
+        AlertDialog(onDismissRequest={calcOpen=false}, title={Text("Разбор параметров")},
+            text={LazyColumn(state=calcList,verticalArrangement=Arrangement.spacedBy(8.dp)){
+                item {
+                    Text("Офлайн · без опроса автомобиля")
+                    TextButton(enabled=!readingLog,onClick={logPicker.launch(arrayOf("*/*"))}){
+                        Text(if(readingLog) "Читаю…" else "Разобрать журнал с телефона")
+                    }
+                    Text("Actros MP3 · samples.csv, Mini-MP3-280.csv или Scania · candump ID#HEX, до 4 МиБ.",style=MaterialTheme.typography.bodySmall)
+                    Text(selectedField, style=MaterialTheme.typography.titleMedium)
+                    val scania=selectedField.startsWith("EMS")
+                    Text(if(scania) "Scania EMS S8 · CAN Interface 03:05. Введите 8 байтов без CAN ID. Пример учебный. Применимость к тягачу не проверена."
+                        else "Actros MP3 2013 · только поле данных ответа без заголовка и эха. Пример из записи.")
+                    OutlinedTextField(rawBytes,{rawBytes=it.take(100)},label={Text("Данные HEX")},singleLine=true)
+                    TextButton(onClick={rawBytes=BrandParameterCalc.examples.getValue(selectedField)}){Text(if(scania) "Учебный пример" else "Пример из записи")}
+                    Text(BrandParameterCalc.decode(selectedField,rawBytes))
+                    Text("Выберите блок и группу",style=MaterialTheme.typography.titleSmall)
+                }
+                items(BrandParameterCalc.examples.keys.toList()){ key ->
+                    TextButton(onClick={selectedField=key;rawBytes=""}) { Text(key) }
+                }
+            }},
+            confirmButton={TextButton(onClick={calcOpen=false}){Text("Назад")}})
+        return
+    }
     var trailer by remember { mutableStateOf(false) }
     var math by remember { mutableStateOf(false) }
     var mp3 by remember { mutableStateOf(false) }
@@ -118,6 +171,7 @@ internal fun PhoneDtcCatalog(onClose: () -> Unit) {
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
+                    TextButton(onClick={calcOpen=true}) { Text("Параметры Mercedes и Scania") }
                     Text("Справочник работает без сети. Выбор строки не отправляет команд в автомобиль.")
                     if (!mp3 && !showReference && !math && !trailer)
                         TextButton(onClick = { usb = true }) { Text("Журналы Bluetooth и USBPcap") }
@@ -253,7 +307,7 @@ private fun UsbArchiveView(back:()->Unit) {
                             TextButton(onClick={ faults=!faults; statusView=false; timeline=false; query="" }) {
                                 Text(if (faults) "К параметрам" else "Списки ошибок и подробности")
                             }
-                            if (faults) Text("Форматы Actros MP3 · 18/58 и 17/57. Сравнение соседних списков у одного источника и адреса внутри файла. Исчезновение кода не подтверждает ремонт.")
+                            if (faults) Text("Actros MP3 · списки A1/E1 и 18/58. Для USB также доступны подробности 17/57 и сравнение соседних списков 18/58 одного блока. В Bluetooth проверяются все этапы отдельного опроса. Исчезновение кода не подтверждает ремонт.")
                         }
                         if (it.sessions.isNotEmpty() || baseline?.sessions?.isNotEmpty()==true) {
                             TextButton(onClick={ timeline=!timeline; statusView=false; faults=false; query="" }) {
@@ -261,7 +315,8 @@ private fun UsbArchiveView(back:()->Unit) {
                             }
                             if (timeline) Text("Время от начала запроса до начала ответа по журналу. *2 подтверждает открытие со стороны адаптера. Ответ блока устанавливается отдельно. Отказ *! не указывает причину.")
                         }
-                        if (!statusView && !timeline && !faults && it.answers==0 && baseline==null) Text("Подходящих пар не найдено. Это не результат чтения ошибок.")
+                        if (!statusView && !timeline && !faults && it.answers==0 && baseline==null)
+                            Text(if(it.faults.isNotEmpty()) "Параметров 21/22 нет. Откройте «Списки ошибок и подробности»." else "Подходящих пар не найдено. Это не результат чтения ошибок.")
                         else {
                             OutlinedTextField(query,{ q -> query=q.take(80) },singleLine=true,
                                 label={ Text("Блок или группа") },placeholder={ Text("A4 1D04") })
