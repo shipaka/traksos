@@ -15,12 +15,16 @@ if (-not $Root) {
     if ($env:ProgramData) {
         $Root += Join-Path $env:ProgramData 'Autocom'
         $Root += Join-Path $env:ProgramData 'Delphi'
+        # Shared data may live in a differently named product directory.
+        $Root += $env:ProgramData
     }
+    if ($env:LOCALAPPDATA) { $Root += Join-Path $env:LOCALAPPDATA 'VirtualStore' }
     if (${env:ProgramFiles(x86)}) { $Root += Join-Path ${env:ProgramFiles(x86)} 'Autocom' }
     if ($env:ProgramFiles) { $Root += Join-Path $env:ProgramFiles 'Autocom' }
 }
 
 $pattern = '^(?:(?:Obd|AppLog|CommunicationHub|EOL_HW_dll)\.log|VCILinkNET_[^\/]{1,80}\.log)(?:\.[0-9]{1,3})?$'
+# Native candidate only; the suffix is not proof of a real session.
 $queue = New-Object 'System.Collections.Generic.Queue[object]'
 $visited = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
 $results = New-Object 'System.Collections.Generic.List[object]'
@@ -44,8 +48,10 @@ while ($queue.Count -gt 0) {
             if ($entry.Depth -lt $MaxDepth) {
                 $queue.Enqueue(@{Path=$item.FullName;Depth=($entry.Depth+1)})
             } else { $depthLimited = $true }
-        } elseif ($item.Name -match $pattern) {
+        } elseif ($item.Name -match $pattern -or $item.Extension -ieq '.aclog') {
+            $kind = if ($item.Extension -ieq '.aclog') { 'NativeAclogCandidate' } else { 'ConfiguredLogCandidate' }
             $results.Add([pscustomobject]@{
+                Kind=$kind
                 Path=$item.FullName
                 Bytes=$item.Length
                 Modified=$item.LastWriteTime
@@ -58,7 +64,7 @@ if ($stoppedAtLimit -or $depthLimited) {
     Write-Warning 'Search was bounded. Missing results do not prove that no logs exist; try a specific -Root.'
 }
 if ($results.Count -gt 0) {
-    $results | Sort-Object Modified -Descending | Format-List Path,Bytes,Modified
+    $results | Sort-Object Modified -Descending | Format-List Kind,Path,Bytes,Modified
     Write-Host 'Review locally before sharing. Logs can contain vehicle identifiers or personal data.'
     Write-Host 'No files have been copied, changed or sent.'
 }
