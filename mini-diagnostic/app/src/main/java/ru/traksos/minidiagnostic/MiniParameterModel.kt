@@ -16,17 +16,6 @@ internal object MiniParameterCatalog {
     private fun graph(id:String,title:String,unit:String,vararg names:Pair<String,String>)=
         MiniParameterGraph(id,title,names.map{MiniChannel(it.first,it.second,unit)})
     private val engine=listOf(
-        MiniParameterGroup("Запуск двигателя", listOf(
-            graph("start_mode","Режим стартера","код","start_mode" to "Режим стартера")
-        )),
-        
-        MiniParameterGroup("Газовое топливо", listOf(
-            graph("gas_in","Давление газа перед клапаном, абсолютное","кПа","gas_in" to "Давление газа перед клапаном, абсолютное"),
-            graph("gas_valve_delta","Перепад на газовом клапане","кПа","gas_valve_delta" to "Перепад на газовом клапане"),
-            graph("gas_air_delta","Перепад давлений воздуха и топлива","кПа","gas_air_delta" to "Перепад давлений воздуха и топлива"),
-            graph("gas_out","Давление газа после клапана, абсолютное","кПа","gas_out" to "Давление газа после клапана, абсолютное")
-        )),
-        
         MiniParameterGroup("Топливо и воздух — главное",listOf(
             graph("rail","Высокий контур · давление в рампе","бар","rail_target" to "Заданное","rail_actual" to "Фактическое"),
             graph("low_fuel","Низкий контур · подача топлива","бар","fuel_before_filter" to "До фильтра","fuel_after_filter" to "После фильтра","fuel_supply" to "На входе ТНВД"),
@@ -53,6 +42,17 @@ internal object MiniParameterCatalog {
                 *Array(6){("injector_"+(it+1)) to ("Цилиндр "+(it+1))}),
             graph("turbo","Управление турбиной","%","turbo_target" to "Заданное положение","turbo_actual" to "Фактическое положение")
         )),
+        MiniParameterGroup("Запуск двигателя", listOf(
+            graph("start_mode","Режим стартера","код","start_mode" to "Режим стартера")
+        )),
+        
+        MiniParameterGroup("Газовое топливо", listOf(
+            graph("gas_in","Давление газа перед клапаном, абсолютное","кПа","gas_in" to "Давление газа перед клапаном, абсолютное"),
+            graph("gas_valve_delta","Перепад на газовом клапане","кПа","gas_valve_delta" to "Перепад на газовом клапане"),
+            graph("gas_air_delta","Перепад давлений воздуха и топлива","кПа","gas_air_delta" to "Перепад давлений воздуха и топлива"),
+            graph("gas_out","Давление газа после клапана, абсолютное","кПа","gas_out" to "Давление газа после клапана, абсолютное")
+        )),
+        
         MiniParameterGroup("Температуры и смазка",listOf(
             graph("cooling","Температура двигателя","°C","coolant" to "Охлаждающая жидкость","oil_temp" to "Масло"),
             graph("oil_pressure","Давление масла","бар","oil_pressure" to "Фактическое"),
