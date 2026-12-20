@@ -968,8 +968,20 @@ def prove_offline(evidence):
 
 def offline_item(label, *, edit=False):
     """Find an exact, visible Mini control, using fresh trees after scrolling."""
+    trace=[]
+    markers=("История","Диагностика","Войти","Журнал диагностики",
+             "Записи параметров","Дополнительные технические данные",
+             "Разобрать сохранённый файл","Разбор записанных ответов грузовика",
+             "Журнал неизвестных ответов","Разбор записи по маршруту",
+             "Демонстрационные данные","Формат готовой записи","Карточка ТехБазы")
     for attempt in range(24):
         tree,_=hierarchy()
+        owned=[n for n in tree.iter("node") if n.get("package")==PACKAGE]
+        visible={m: [point(n) for n in owned if point(n) and
+                     m in (n.get("text"),n.get("content-desc"))] for m in markers}
+        trace.append({"step":attempt,"miniNodes":len(owned),
+                      "markers":{m:p for m,p in visible.items() if p},
+                      "scrollPorts":[bounds(n) for n in owned if n.get("scrollable")=="true"]})
         candidates=[]
         for node in tree.iter("node"):
             if node.get("package")!=PACKAGE or not point(node):
@@ -987,6 +999,9 @@ def offline_item(label, *, edit=False):
             adb("shell","input","swipe","500","1730","500","690","300")
         else:
             adb("shell","input","swipe","500","690","500","1730","300")
+    # Only known static labels, coordinates and counts; never dump UI XML here.
+    (Path(os.environ["QA_MINI_NATIVE_DIR"])/"evidence"/"package-ui-navigation.json").write_text(
+        json.dumps(trace,ensure_ascii=False))
     raise RuntimeError("Mini offline acceptance: control not visible: "+label)
 
 def offline_tap(label):
