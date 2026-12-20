@@ -172,4 +172,16 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=1807").accepts("8hdmb_sas_1",true))
         assertFalse(query("spn=1807").accepts("9hdvolvomid184_pid",true))
     }
+
+    @Test fun neighboursDoNotInheritSignals() {
+        val peers = query("block=related")
+        assertTrue(peers.accepts("9hdrenaultmid166", true))
+        assertTrue(peers.describe("9hdrenaultmid166").contains("9hdvolvomid166_pid"))
+        assertFalse(query("spn=241").accepts("9hdrenaultmid166", true))
+        assertFalse(peers.accepts("9hdvolvo_dacu_1", true))
+        assertFalse(peers.accepts("8hdmanserviceresetptm_1", true))
+        assertFalse(peers.accepts("9hdrenaultmid166_dtc", true))
+        assertTrue(query("block=identified").accepts("9hdmb_cgw_all", true))
+        assertFalse(query("block=identified").accepts("9hdmb_cgw_all", false))
+    }
 }
