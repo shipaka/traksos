@@ -8,7 +8,7 @@ internal object IvecoWorkshopR1 {
     private val dailySystems = daily.flatMapIndexed { i, model ->
         val page = listOf(7385,12875,16714,21330)[i]
         fun ref(key:String, system:TruckSystem, name:String) = TruckFamilyReference(
-            "iveco-daily-$page-$key", "IVECO", setOf(model), system, name, TruckReferenceType.CONTROL_UNIT_NAME,
+            "iveco-r1-daily-$page-$key", "IVECO", setOf(model), system, name, TruckReferenceType.CONTROL_UNIT_NAME,
             "Вариант $model по каталогу Jaltest. Сверить по VIN и номеру блока. Канал Autocom не подтверждён.",
             "https://www.jaltest.com/en/coverage/4/29/$page/lcv/iveco-diagnostics/daily/")
         buildList {
