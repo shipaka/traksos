@@ -147,5 +147,9 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=1587").accepts("8hdvolvo_fls_1",true))
         assertTrue(query("spn=3565").accepts("8hdrenault_lpos_1",true))
         assertFalse(q.accepts("9hdscaflc1_1",true))
+        assertTrue(query("spn=1586").accepts("8hdmb_rdf_1",true))
+        assertTrue(query("spn=1700").accepts("8hdmanlgs_euro6_1",true))
+        assertTrue(query("spn=3563").accepts("8hdscaocs_euro6_500k_1",true))
+        assertFalse(query("spn=105").accepts("8hdscaocs_euro6_500k_1",true))
     }
 }

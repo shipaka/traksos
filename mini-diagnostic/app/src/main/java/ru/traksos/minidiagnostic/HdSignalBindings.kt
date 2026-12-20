@@ -16,6 +16,7 @@ internal class HdSignalBindings private constructor(
         SHIFT("shift","Управление переключением передач",setOf(61445)),
         FMS("fms","Шлюз FMS",setOf(61444,65217,65265,65253)),
         DASH("dash","Панель приборов",setOf(65217,65248,65265,65276)),
+        INTAKE("intake","Давление во впуске",setOf(64976,65270)),
         TIRE("tire","Контроль шин",setOf(65268)),
         RADAR("radar","Передний радар",setOf(65135)),
         LANE("lane","Контроль полосы",setOf(61447)),
@@ -60,7 +61,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, tire, radar, lane, light, climate, air, exhaust, vehicle или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, tire, radar, lane, light, climate, air, exhaust, vehicle или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -248,6 +249,10 @@ internal class HdSignalBindings private constructor(
         "9hdrenaultmid179", "9hdvolvobus_mid179_fmsgateway_1",
         "9hdvolvomid179_fe_fl", "9hdvolvomid179_pid" -> Family.FMS
         "9hdvolvomid146_pid" -> Family.CLIMATE
+        // Autocom 5849 (OCS manifold) and 5168 (RDF radar). Topic links only.
+        "8hdscaocs_euro6_500k_1","9hdscaocs_euro6_1" -> Family.INTAKE
+        "8hdmb_rdf_1" -> Family.RADAR
+        "8hdmanlgs_euro6_1","9hdmanlgs_can_1" -> Family.LANE
         "8hdmb_tpm_1","9hdmantpm_1","9hdvolvo_tpm_1" -> Family.TIRE
         "8hdvolvo_fls_1","8hdrenault_fls_1","9hdscadis2_1","9hdscadis2_2","9hdscadis2_500k_1" -> Family.RADAR
         "8hdvolvo_lpos_1","8hdvolvo_lpos_bus","8hdrenault_lpos_1",
@@ -268,6 +273,7 @@ internal class HdSignalBindings private constructor(
     private fun applies(family: Family, field: MiniJ1939Signal): Boolean {
         if (field.pgn !in family.groups) return false
         return when {
+            family == Family.INTAKE -> field.spn==3563 || field.spn==102
             family == Family.FMS -> field.spn in setOf(190,917,84,247)
             family == Family.SHIFT -> field.spn == 523 || field.spn == 524
             family == Family.DASH -> field.spn in setOf(917,918,244,245,84,96,38)
