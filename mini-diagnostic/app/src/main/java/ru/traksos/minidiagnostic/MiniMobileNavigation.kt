@@ -138,7 +138,7 @@ internal fun miniPrimaryFunctions():List<MiniDiagnosticFunction> = listOf(
 )
 
 @Composable
-internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
+internal fun MiniFunctionTiles(truck:Boolean=false,onSelect:(MiniDiagnosticFunction)->Unit){
     var showUnavailable by rememberSaveable { mutableStateOf(false) }
     miniPrimaryFunctions().forEach { fn ->
         OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.fillMaxWidth()){
@@ -148,7 +148,12 @@ internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
                     Text(fn.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
                     Text(fn.subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(if(fn==MiniDiagnosticFunction.PARAMETERS)"Демо · запись" else "Справка / офлайн",
+                    Text(when {
+                        truck && fn==MiniDiagnosticFunction.ERRORS -> "Чтение J1939 · история"
+                        truck && fn==MiniDiagnosticFunction.PARAMETERS -> "Снимок J1939 · демо-графики"
+                        fn==MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
+                        else -> "Справка / офлайн"
+                    },
                         style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
                 }
                 Text("›",color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -174,7 +179,7 @@ internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
 @Composable
 internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
     val explanation=when(fn){
-        MiniDiagnosticFunction.ERRORS -> "Доступен ручной разбор сохранённых ответов. Пока не подтверждён грузовой сеанс CDP+, живой список ошибок не формируется."
+        MiniDiagnosticFunction.ERRORS -> "Ниже можно найти код или разобрать сохранённый ответ. Результаты чтения Autocom показаны в отчёте сеанса."
         MiniDiagnosticFunction.PARAMETERS -> "После проверки профиля ЭБУ здесь будут значения с единицами измерения, графики, время обновления и отметки недоступных параметров. Сейчас реальных данных нет."
         MiniDiagnosticFunction.CALIBRATION -> "Калибровки и адаптации требуют отдельного проверенного профиля, условий безопасности и подтверждения записи. Команды не реализованы."
         MiniDiagnosticFunction.ACTUATORS -> "Тесты исполнительных механизмов требуют точного профиля и контроля условий автомобиля. Команды не реализованы."
@@ -184,7 +189,7 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(fn.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            Text("Живой сеанс ЭБУ не открыт",color=MaterialTheme.colorScheme.primary)
+            Text("Справочный раздел",color=MaterialTheme.colorScheme.primary)
             Text(explanation)
         }
     }
@@ -199,11 +204,11 @@ internal fun miniHomeHeroHeight(heightDp:Int,fontScale:Float):Int =
 
 @Composable
 internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit,
-    resumeAction:@Composable ()->Unit={}){
+    resuming:Boolean=false,resumeAction:@Composable ()->Unit={}){
     val height=LocalConfiguration.current.screenHeightDp
     val scale=LocalDensity.current.fontScale
     val compact=miniHomeCompact(height,scale)
-    val heroHeight=miniHomeHeroHeight(height,scale)
+    val heroHeight=if(resuming && !compact) 76 else miniHomeHeroHeight(height,scale)
     val artwork:@Composable ()->Unit={
         // Approved service-bay category scene, not an exact model photo.
         Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){

@@ -173,7 +173,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                     }
                     val journalNotice=ui.hint.contains("журнал",ignoreCase=true)&&
                         (ui.tone==MiniConnectionTone.ERROR||ui.retainedLink)
-                    if(ui.transportBlocked||journalNotice||wide&&(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
+                    if(ui.transportBlocked||journalNotice||wide&&ui.hint!="Нет разрешения Bluetooth"&&(ui.tone==MiniConnectionTone.ERROR || ui.hint.startsWith("Выберите") ||
                         ui.link=="Не подтверждён"))Text(ui.hint,
                         modifier=Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,bottom=8.dp),
                         color=if(ui.tone==MiniConnectionTone.ERROR||ui.hint.contains("журнал",ignoreCase=true))MaterialTheme.colorScheme.error

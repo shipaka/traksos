@@ -598,7 +598,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var manualSelection by rememberSaveable { mutableStateOf(false) }
     var manualPicker by remember { mutableStateOf(false) }
     var adapterPicker by remember { mutableStateOf(false) }
-    var technicalHistory by remember { mutableStateOf(false) }
+    var historyPart by rememberSaveable { mutableStateOf("") }
+    var quickTruck by remember { mutableStateOf(false) }
     var vehicleExtras by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf("Соединение не проверено") }
     var snapshots by remember { mutableStateOf(emptyList<J1939SnapshotPreview>()) }
@@ -626,6 +627,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val maker=TruckCatalog.candidates.firstOrNull{it.maker==makerName}
     var family by rememberSaveable { mutableStateOf<String?>(null) }
     var readYear by rememberSaveable(kind,makerName,family) { mutableStateOf<Int?>(null) }
+    var showVehicleReads by remember(kind,makerName,family,readYear) { mutableStateOf(false) }
     var yearPicker by remember(kind,makerName,family) { mutableStateOf(false) }
     val manualRead = remember(kind,maker,family,readYear) {
         if(kind==VehicleKind.TRUCK) TruckReadChoice.manual(maker,family,readYear) else null
@@ -1200,11 +1202,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             mpChoice?.let{ mpPicker=false;runProbe("mp3snapshot",mp=Mp3Operation.Snapshot(it,mpCheckOnly)) }
         }){Text(if(mpCheckOnly)"Проверить связь" else "Подтверждаю · прочитать")}},
         dismissButton={TextButton(onClick={mpPicker=false}){Text("Отмена")}})
-    if (j1939PilotConfirm) AlertDialog(
-        onDismissRequest = { j1939PilotConfirm = false;groupOnly=false;extraMode=null },
-        title = { MiniConnectionDialogTitle(selectedRead?.label ?: readChoice.label) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+    if (j1939PilotConfirm) MiniFullscreenDialog("Чтение J1939",{
+        j1939PilotConfirm=false;groupOnly=false;extraMode=null
+    },showConnection=true) {
+        var chooseGroup by remember { mutableStateOf(false) }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(selectedRead?.label ?: readChoice.label,fontWeight=FontWeight.Bold)
+                Text("1 · Маршрут CAN",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 if(sppOpened) Text("После подтверждения Mini закроет соединение ожидания и заново подключится к выбранному адаптеру для чтения.")
                 Text("Это только J1939, не поиск всех протоколов. Выберите маршруты, контакты и скорости которых подтверждены документацией грузовика и штатного кабеля. На Actros MP2/MP3 разъём может использовать K-Line; наличие 16 контактов не подтверждает CAN. Неподвижный автомобиль, стояночный тормоз включён, двигатель выключен, зажигание по инструкции, другие сканеры отключены.")
                 if(selectedRead?.system!=null) Text("Запрос касается всей сети J1939. Выбранная система записывается в журнал как контекст, а не как адрес ЭБУ.")
@@ -1213,33 +1218,36 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
                 Text("Порядок опроса задаётся порядком отметок. После полного ответа DM1, даже без ошибок, вторая скорость на той же паре будет пропущена. При неполном ответе поиск остановится.")
                 for(route in CdpJ1939Route.entries) {
-                    Row(verticalAlignment=Alignment.CenterVertically) {
-                        Checkbox(checked=route in confirmedRoutes,onCheckedChange={ checked ->
-                            confirmedRoutes=if(checked) confirmedRoutes+route else confirmedRoutes-route
-                        })
-                        Text((if(route in confirmedRoutes) "№"+(confirmedRoutes.indexOf(route)+1)+" · " else "") + route.label + if (route.routeCode == "BC") " · новый, только подтверждённый кабель" else "")
+                    val label=(if(route in confirmedRoutes) "№"+(confirmedRoutes.indexOf(route)+1)+" · " else "") + route.label + if (route.routeCode == "BC") " · новый, только подтверждённый кабель" else ""
+                    WorkshopCheck(label,route in confirmedRoutes){checked->
+                        confirmedRoutes=if(checked) confirmedRoutes+route else confirmedRoutes-route
                     }
                 }
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Checkbox(checked=includeStoredPilot,onCheckedChange={includeStoredPilot=it})
-                    Text("Также читать ранее активные ошибки DM2 (эксперимент)")
+                HorizontalDivider()
+                Text("2 · Что прочитать",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
+                Text("Активные ошибки DM1 входят в каждый сеанс.")
+                WorkshopCheck("Ранее активные ошибки DM2",includeStoredPilot){includeStoredPilot=it}
+                WorkshopCheck("Параметры J1939",includeParameterPilot){
+                    includeParameterPilot=it;seriesChoice=null;extraMode=null;groupOnly=false
                 }
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Checkbox(checked=includeParameterPilot,onCheckedChange={includeParameterPilot=it; seriesChoice=null;groupOnly=false;extraMode=null})
-                    Text("Читать параметры J1939 (эксперимент)")
-                }
-                if (includeParameterPilot) {
-                    Text("Полный проход, общий снимок, питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Для остальных групп можно отключить основной снимок двигателя. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
-                    if(extraMode==null) Text("Дополнительная группа не выбрана")
+                if(includeParameterPilot){
+                    Text("Для выбранной группы нужен один подтверждённый маршрут. Совместимость с конкретной машиной требует проверки.")
+                    OutlinedButton(onClick={chooseGroup=true},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+                        Text(extraMode?.title ?: "Выбрать группу параметров")
+                    }
+                    if(chooseGroup)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it==ExtraSnapshot.FULL},extraMode,
+                        {it.title},onSelect={profile->
+                            extraMode=profile;groupOnly=profile.catalogFields;seriesChoice=null;chooseGroup=false
+                        },onClose={chooseGroup=false})
+                    if(extraMode!=null) TextButton(onClick={extraMode=null;groupOnly=false}){
+                        Text("Вернуться к базовым параметрам")
+                    }
                     if(extraMode==ExtraSnapshot.FULL) {
                         Text("Один подтверждённый маршрут. После DM1 и выбранного чтения DM2 — 27 стандартных групп по одному разу, до 105 параметров. До 6 минут. При отказе или обрыве опрос остановится.")
                         Text("Двигатель, питание, КПП, тормоза, движение, топливо, впуск, SCR и NOx. Для параметров используются только адреса из DM1. Фирменные запросы EMS S8 сюда не входят.")
                     }
-                    for (profile in ExtraSnapshot.entries.sortedBy { if(it==extraMode) -1 else if(it==ExtraSnapshot.FULL) 0 else 1 }){
-                        Row(verticalAlignment=Alignment.CenterVertically){
-                            Checkbox(checked=extraMode==profile,onCheckedChange={groupOnly=it && profile.catalogFields;extraMode=if(it) profile else null;seriesChoice=null})
-                            Text(profile.title)
-                        }
+                    extraMode?.let { profile ->
+                        Text("PGN · "+profile.keys.joinToString(),style=MaterialTheme.typography.bodySmall)
                         if(extraMode==profile && !profile.shortProfile) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Checkbox(checked=groupOnly,onCheckedChange={groupOnly=it})
@@ -1267,9 +1275,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
                 Text("Приложение само последовательно переключит выбранные маршруты, прочитает DM1, завершит каждый сеанс и сохранит журнал. Это активные запросы, не пассивное прослушивание. При точном отказе *! и подтверждённом закрытии сеанса будет проверен следующий выбранный маршрут. При непонятном ответе, тайм-ауте или неподтверждённом закрытии поиск остановится. Нет записи и очистки ошибок. Если маршруты неизвестны, отмените.")
-            }
-        },
-        confirmButton = { TextButton(enabled=confirmedRoutes.isNotEmpty() && ((seriesChoice==null && extraMode==null) || confirmedRoutes.size==1),onClick = {
+                HorizontalDivider()
+                Text("3 · Проверка перед запуском",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
+                Text(when{
+                    confirmedRoutes.isEmpty()->"Выберите подтверждённый маршрут CAN."
+                    (seriesChoice!=null || extraMode!=null) && confirmedRoutes.size!=1->"Для выбранного профиля оставьте один маршрут."
+                    else->confirmedRoutes.joinToString(" → "){it.label}
+                })
+                Text(listOfNotNull("DM1",if(includeStoredPilot)"DM2" else null,
+                    if(includeParameterPilot) extraMode?.title ?: seriesChoice?.title ?: "Базовые параметры" else null).joinToString(" · "))
+                Button(modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),enabled=confirmedRoutes.isNotEmpty() && ((seriesChoice==null && extraMode==null) || confirmedRoutes.size==1),onClick = {
             val routes=confirmedRoutes.toSet()
             j1939PilotConfirm=false
             val released=if(sppOpened && !busy && !parameterRecording && !journalExporting) disconnectLink() else !sppOpened
@@ -1284,9 +1299,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     selectionEvents=selection?.journalEvents().orEmpty())
             }
             groupOnly=false;extraMode=null
-        }) { Text("Начать поиск") } },
-        dismissButton = { TextButton(onClick = { j1939PilotConfirm = false;groupOnly=false;extraMode=null }) { Text("Отмена") } }
-    )
+        }) { Text("Начать поиск") }
+        }
+    }
     if (j1939BenchConfirm) AlertDialog(
         onDismissRequest = { j1939BenchConfirm = false },
         title = { MiniConnectionDialogTitle("Эксперимент J1939 — только стенд") },
@@ -1359,8 +1374,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
       MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)
       key(tab,step) {
-      Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=10.dp),
+        verticalArrangement = Arrangement.spacedBy(if(tab==MiniMobileTab.HOME) 6.dp else 10.dp)) {
         if(tab==MiniMobileTab.HOME){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
@@ -1372,7 +1387,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text(if(founderActive||accountLinked)"Кабинет" else "Войти",style=MaterialTheme.typography.labelLarge)
                 }
             }
-            MiniHomeDashboard(enabled=!busy&&!parameterRecording,
+            val resume=MiniWorkspacePreferences.resumeStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family),sppOpened)
+            MiniHomeDashboard(resuming=resume!=null,enabled=!busy&&!parameterRecording,
                 onConnect={
                     tab=MiniMobileTab.DIAGNOSTICS
                     step=MiniMobileStep.ADAPTER
@@ -1383,21 +1399,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 },
                 onFaults={referencePage=MiniReferencePage.FAULTS},
                 onReferences={referencePage=MiniReferencePage.REFERENCES}){
-            val resume=MiniWorkspacePreferences.resumeStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family),sppOpened)
             if(resume!=null){
                 OutlinedButton(onClick={step=resume;tab=MiniMobileTab.DIAGNOSTICS},enabled=!busy&&!parameterRecording,
-                    modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
-                    Text(if(resume==MiniMobileStep.VEHICLE)"Продолжить выбор техники" else "Продолжить диагностику")
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(resume==MiniMobileStep.VEHICLE)"Продолжить выбор техники"
+                        else "Продолжить · "+if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title)
                 }
-                if(resume!=MiniMobileStep.VEHICLE)Text(
-                    if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title,
-                    style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             }
         }
-        if(tab==MiniMobileTab.DIAGNOSTICS)MiniStepHeader(step)
-        if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
-            TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
+        if(tab==MiniMobileTab.DIAGNOSTICS) {
+            if(step==MiniMobileStep.ADAPTER) MiniStepHeader(step) else
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                    TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording && !journalExporting,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
+                    Box(Modifier.weight(1f)){MiniStepHeader(step)}
+                }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
         Text("Подключение",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -1417,6 +1433,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text(if(selected!=null)name?.take(100)?.ifBlank{"Выбранный адаптер"}?:"Выбранный адаптер"
                         else if(bluetoothHealth==MiniBluetoothHealth.READY && devices.isNotEmpty())
                             "Выберите диагностический адаптер"
+                        else if(bluetoothHealth==MiniBluetoothHealth.PERMISSION_REQUIRED) "Нужен доступ к Bluetooth"
+                        else if(bluetoothHealth==MiniBluetoothHealth.OFF) "Bluetooth выключен"
                         else "Адаптер не найден",style=MaterialTheme.typography.titleMedium)
                     Text(if(manualSelection)"Ручной выбор" else "Автоматический выбор Autocom / CDP+",style=MaterialTheme.typography.bodySmall)
                     if(busy){
@@ -1496,16 +1514,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(journalMessage.isNotBlank())Text(journalMessage)
             }
         }
-        MiniJournalStatistics(journal,journalCount,ownedLink.generation,ownedLink.phase)
-        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Моя техника и отчёты")}
-        Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
-        BluetoothReadingHistory(journal, journalRevision, !busy && !journalExporting)
-        MiniParameterHistory()
-        TextButton(onClick={technicalHistory=!technicalHistory},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-            Text(if(technicalHistory)"Скрыть технические данные" else "Дополнительные технические данные")
+        val historyReady=!busy&&!journalExporting&&!parameterRecording
+        @Composable fun HistorySection(id:String,title:String){
+            WorkshopDisclosure(title,historyPart==id,historyReady){
+                historyPart=if(historyPart==id) "" else id
+            }
         }
-        if(technicalHistory){
+        if(journalCount>=900) Text("Сеансов $journalCount из 1000. Сохраните журнал.",color=MaterialTheme.colorScheme.error)
+        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=historyReady,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Моя техника и отчёты")}
+        if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
+        HistorySection("stats","Статистика Bluetooth")
+        if(historyPart=="stats")MiniJournalStatistics(journal,journalCount,ownedLink.generation,ownedLink.phase)
+        HistorySection("sessions","Сеансы Autocom"+if(journalCount>=0)" · $journalCount" else "")
+        if(historyPart=="sessions")BluetoothReadingHistory(journal,journalRevision,historyReady)
+        HistorySection("parameters","Записи параметров")
+        if(historyPart=="parameters")MiniParameterHistory()
+        HistorySection("tools","Технические данные и разбор")
+        if(historyPart=="tools"){
         // The Autocom journal belongs to this phone, not to the currently selected adapter.
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -1528,8 +1553,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick={gapsOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
         OutlinedButton(onClick={routeReviewOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Разбор записи по маршруту")}
         }
-        Text("Демонстрационные данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedCard(onClick={demo=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+        HistorySection("demo","Демонстрационные данные")
+        if(historyPart=="demo")OutlinedCard(onClick={demo=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
             MiniIllustratedTile("TRAILER","История и демо прицепов","Демонстрационные данные, не реальные сеансы",compact=true)
         }
         }
@@ -1596,6 +1621,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val knownAdapter = selected?.let { device ->
                 CdpAdapterDiscovery.hint(runCatching { device.name }.getOrNull()) != CdpFamilyHint.UNKNOWN
             } == true
+            if(step==MiniMobileStep.ADAPTER || (busy && lastMode=="identity")) {
             OutlinedButton(onClick={identityConfirm=true},enabled=knownAdapter && allowed() &&
                 bluetoothHealth==MiniBluetoothHealth.READY && !busy && !journalExporting && !parameterRecording &&
                 ownedLink.phase!=MiniSppPhase.CONNECTING,modifier=Modifier.fillMaxWidth()){
@@ -1620,6 +1646,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             OutlinedButton(onClick={phoneCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                 Text("Каталог блоков Autocom")
+            }
             }
             if(step!=MiniMobileStep.ADAPTER && kind==VehicleKind.TRUCK &&
                 !(step==MiniMobileStep.SYSTEM && diagnosticArea==MiniDiagnosticArea.GENERAL)){
@@ -1649,6 +1676,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        if(kind==VehicleKind.TRUCK){
+            FilledTonalButton(onClick={quickTruck=true},enabled=!busy&&!lastVehicleSaving,
+                modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){Text("Найти грузовик по модели")}
+            if(quickTruck) MiniSelectionDialog("Поиск грузовика",MiniTruckPick.all,
+                MiniTruckPick.all.firstOrNull{it.make==makerName && it.model==family},{it.title},
+                onSelect={pick->
+                    if(pick.make!=makerName || pick.model!=family){
+                        makerName=pick.make;family=pick.model;vehicleAlias="";system=TruckSystem.UNKNOWN
+                        readYear=null;showVehicleReads=false
+                    }
+                    quickTruck=false
+                },onClose={quickTruck=false})
+        }
         lastVehicle?.let{previous->
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -1716,7 +1756,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             if(yearPicker) MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
                 onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
-            manualRead?.let { choice ->
+            if(manualRead!=null){
+                WorkshopDisclosure("Прямое чтение и разъёмы",showVehicleReads,!busy&&!lastVehicleSaving&&!journalExporting){showVehicleReads=!showVehicleReads}
+            }
+            if(showVehicleReads) manualRead?.let { choice ->
                 Text(choice.label,fontWeight=FontWeight.Bold)
                 Text(if(choice.references.isEmpty()) "Для этой модели нет точного совпадения в справочнике K-Line."
                     else "Справочные разъёмы K-Line · применимость нужно сверить\n"+choice.references.joinToString("\n"),
@@ -1832,6 +1875,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text(if(vehicleExtras)"Скрыть справочники модели" else "Справочники и поиск ЭБУ")
         }
         if(kind==VehicleKind.TRUCK){
+            OutlinedButton(onClick={phoneCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Каталог блоков Autocom")}
             TextButton(onClick={registryCreditsOpen=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                 Text("Vehicle data by VehiclesDB (vehiclesdb.com) · CC BY 4.0")
             }
@@ -1885,10 +1929,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                                 Text("Читать ошибки сети J1939")
                             }
                             if(scope!=null){
-                                val group=suggestedNetworkGroup(scope.name)
+                                var group by remember(selection){mutableStateOf(suggestedNetworkGroup(scope.name))}
+                                var chooseProfile by remember(selection){mutableStateOf(false)}
+                                OutlinedButton(onClick={chooseProfile=true},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                                    Text("Группа параметров · "+group.title)
+                                }
+                                if(chooseProfile)MiniSelectionDialog("Группы J1939",ExtraSnapshot.entries.sortedByDescending{it==ExtraSnapshot.FULL},group,
+                                    {it.title},onSelect={group=it;chooseProfile=false},onClose={chooseProfile=false})
                                 OutlinedButton(onClick={manualRead?.let{openSelectedNetwork(selection,it,group)}},
                                     enabled=enabled&&ready&&manualRead!=null,modifier=Modifier.fillMaxWidth()){
-                                    Text("Читать ошибки и параметры · "+group.title)
+                                    Text("Читать ошибки и параметры")
                                 }
                                 Text("Группу можно изменить перед запуском. Параметры относятся к ответившим источникам J1939.",style=MaterialTheme.typography.bodySmall)
                             }
@@ -1969,7 +2019,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text(if(busy) "Диагностическая попытка выполняется" else "ЭБУ не подключён",color=MaterialTheme.colorScheme.primary)
             if(step==MiniMobileStep.FUNCTIONS){
                 if(kind==VehicleKind.TRUCK)selectedReadPanel()
-                MiniFunctionTiles { feature=it;step=MiniMobileStep.DETAIL }
+                MiniFunctionTiles(truck=kind==VehicleKind.TRUCK) { feature=it;step=MiniMobileStep.DETAIL }
             } else {
                 if(feature!=MiniDiagnosticFunction.PARAMETERS && feature!=MiniDiagnosticFunction.ERRORS) MiniFunctionStatus(feature)
                 when(feature){
@@ -2019,6 +2069,5 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
 
 @Composable
 private fun DiagnosticReportText(report: String) {
-    val sections = remember(report) { report.lineSequence().chunked(48).map { it.joinToString("\n") }.toList() }
-    for (section in sections) Text(section)
+    WorkshopReport(report)
 }
