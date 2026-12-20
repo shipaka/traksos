@@ -273,6 +273,20 @@ internal class HdSignalBindings private constructor(
         }
     }
 
+    // Use the entire reference, independent of the current text/frame/SPN filter.
+    fun commonFields(protocols: Collection<String>): String {
+        val families = protocols.map { classify(it) ?: return "" }.distinct()
+        if (families.isEmpty()) return ""
+        val fields = MiniJ1939Parameters.signals.filter { field ->
+            families.all { applies(it, field) }
+        }
+        return fields.groupBy { it.pgn }.toSortedMap().entries.joinToString("\n") { (group, signals) ->
+            val ids = signals.map { it.spn }.toMutableSet()
+            if (group == 61444 && 513 in ids) ids.add(4154)
+            "PGN $group · SPN " + ids.sorted().joinToString()
+        }
+    }
+
     fun accepts(protocol: String, hd: Boolean): Boolean {
         if (error != null) return false
         if (!detailed && requested == null) return true

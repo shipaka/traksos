@@ -43,6 +43,15 @@ public final class PhoneCatalogIndex {
 
     private static boolean matches(String[] r, String word) {
         if (word.equals("250") || word.equals("500") || word.equals("?")) return word.equals(speed(r));
+        if (word.startsWith("proto=")) return word.length()>6 && word.substring(6).equalsIgnoreCase(r[2]);
+        if (word.startsWith("mid=")) {
+            String mid=word.substring(4);
+            if (!"HD".equals(r[8]) || mid.length()!=3) return false;
+            for (int i=0;i<3;i++) if (mid.charAt(i)<'0' || mid.charAt(i)>'9') return false;
+            String name=r[2].toLowerCase(Locale.ROOT);
+            int pos=name.indexOf("mid"+mid);
+            return pos>=0 && (pos+6==name.length() || !Character.isDigit(name.charAt(pos+6)));
+        }
         if (word.startsWith("sim=")) return word.substring(4).equals(r[3]);
         if (word.startsWith("id=")) return word.substring(3).equalsIgnoreCase(r[1]);
         if (word.startsWith("sec=")) return word.substring(4).equals(r[0]);
@@ -67,6 +76,15 @@ public final class PhoneCatalogIndex {
         if (binding.getError() != null) return Collections.singletonList(binding.getError());
         Map<List<String>, List<String[]>> groups = new LinkedHashMap<>();
         Map<String, Set<List<String>>> alternatives = new HashMap<>();
+        // A visible match is not a unique profile. Keep hidden candidates for common fields.
+        List<String> exact = new ArrayList<>();
+        boolean hasId=false;
+        for (String w : words) {
+            if (w.startsWith("id=")) hasId=true;
+            if (w.startsWith("id=") || w.startsWith("sec=") || w.startsWith("sim=") || w.startsWith("proto="))
+                exact.add(w);
+        }
+        Set<List<String>> candidates = new LinkedHashSet<>();
         outer: for (String[] r : rows) {
             if (r.length < 9 || (trucks && !"HD".equals(r[8]))) continue;
             // Keep every unrecognized ID intact. Only HD rows have been studied for reuse.
@@ -77,6 +95,11 @@ public final class PhoneCatalogIndex {
                 alternatives.put(r[1], profiles);
             }
             profiles.add(key);
+            if (trucks && hasId) {
+                boolean hit=true;
+                for (String term : exact) if (!matches(r,term)) { hit=false; break; }
+                if (hit) candidates.add(key);
+            }
             if (!binding.accepts(r[2], "HD".equals(r[8]))) continue;
             if (oem != null && (!"HD".equals(r[8]) || !OemSampleMath.references(r[2]).contains(oem))) continue;
             for (String w : words) if (!w.startsWith("oem=") && !HdSignalBindings.special(w) && !matches(r, w)) continue outer;
@@ -109,6 +132,20 @@ public final class PhoneCatalogIndex {
                 title.append("\nПо названию системы · calc=").append(key).append(" · поиск oem=").append(key);
             if (result.isEmpty()) title.append("\nСправочные расчёты Autocom · calc=help");
             result.add(title.toString());
+        }
+        if (!result.isEmpty() && !candidates.isEmpty()) {
+            StringBuilder summary=new StringBuilder("По точным полям HD · ").append(candidates.size())
+                .append(" · показано ").append(result.size());
+            if (candidates.size()>1) {
+                Set<String> protocols=new LinkedHashSet<>();
+                for (List<String> candidate : candidates) protocols.add(candidate.get(1));
+                String common=binding.commonFields(protocols);
+                summary.append("\nНесколько вариантов. Уточните sec=, sim= или proto=.");
+                if (common.isEmpty()) summary.append("\nОбщие параметры не установлены.");
+                else summary.append("\nОбщие справочные параметры до фильтрации\n").append(common);
+                summary.append("\nНиже — сведения отдельных профилей.");
+            } else summary.append("\nСовпадение в каталоге не подтверждает связь с ЭБУ.");
+            result.set(0,summary+"\n\n"+result.get(0));
         }
         return result;
     }

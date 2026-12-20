@@ -52,4 +52,51 @@ public class PhoneCatalogIndexTest {
         assertTrue(hits.get(0).contains("до поиска · 2"));
         assertTrue(PhoneCatalogIndex.search(data,"block=gear spn=190",false).isEmpty());
     }
+    private static String[] hd(String section,String id,String name,String sim,String row) {
+        return new String[]{section,id,name,sim,"*","","",row,"HD"};
+    }
+    private final List<String[]> suspension=Arrays.asList(
+        hd("111","96","9hdvolvomid150_pid","1","1783832"),
+        hd("050","96","9hdvolvomid150_pid","1","1783831"),
+        hd("111","96","9hdvolvo_fe_rear_air_1sensor","1","1783886"));
+    @Test public void hiddenMidStillLimitsCommonFields() {
+        List<String> hits=PhoneCatalogIndex.search(suspension,"sec=111 id=96 sim=1 MID=150",true);
+        assertEquals(1,hits.size());
+        String summary=hits.get(0).split("Ниже")[0];
+        assertTrue(summary.contains("HD · 2 · показано 1"));
+        assertTrue(summary.contains("PGN 65114 · SPN 1736, 1754"));
+        assertFalse(summary.contains("65112"));
+        assertFalse(summary.contains("1737"));
+    }
+    @Test public void exactManualProtocolAndSectionAreDifferentFromSearch() {
+        assertTrue(PhoneCatalogIndex.search(suspension,"id=96 proto=9hdvolvo",true).isEmpty());
+        assertTrue(PhoneCatalogIndex.search(suspension,"id=96 proto=9HDVOLVOMID150_PID",true)
+            .get(0).contains("HD · 1 · показано 1"));
+        assertTrue(PhoneCatalogIndex.search(suspension,"id=96 sec=050",true)
+            .get(0).contains("HD · 1 · показано 1"));
+        assertTrue(PhoneCatalogIndex.search(suspension,"id=096",true).isEmpty());
+        assertTrue(PhoneCatalogIndex.search(suspension,"id=96",true)
+            .get(0).contains("HD · 2 · показано 2"));
+    }
+    @Test public void unclassifiedServiceBlocksSharedSignals() {
+        List<String[]> data=Arrays.asList(hd("051","B9","9hdren_mid185_1","1","1784172"),
+            hd("051","B9","9hdren_service_magnum_premium","1","1784183"));
+        String row=PhoneCatalogIndex.search(data,"sec=051 id=b9 sim=1 mid=185",true).get(0);
+        assertTrue(row.contains("HD · 2 · показано 1"));
+        assertTrue(row.contains("Общие параметры не установлены"));
+    }
+    @Test public void midIsAnExplicitThreeDigitNameOnly() {
+        List<String[]> data=Arrays.asList(hd("050","96","9hdvolvomid1500_pid","1","1"),
+            hd("050","96","9hdvolvo_air","1","2"),
+            new String[]{"050","96","mid150","1","*","","","3","other"});
+        assertTrue(PhoneCatalogIndex.search(data,"mid=150",false).isEmpty());
+        assertTrue(PhoneCatalogIndex.search(suspension,"mid=15",true).isEmpty());
+        assertTrue(PhoneCatalogIndex.search(suspension,"mid=1.0",true).isEmpty());
+    }
+    @Test public void signalSearchKeepsUnfilteredIntersection() {
+        String row=PhoneCatalogIndex.search(suspension,"id=96 spn=1725",true).get(0);
+        assertTrue(row.contains("HD · 2 · показано 1"));
+        assertTrue(row.split("Ниже")[0].contains("1736, 1754"));
+        assertTrue(row.contains("SPN 1725"));
+    }
 }
