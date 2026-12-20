@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(175,MiniJ1939Parameters.signals.size)
-        assertEquals(175,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(197,MiniJ1939Parameters.signals.size)
+        assertEquals(197,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -97,5 +97,19 @@ class MiniJ1939ExtendedParametersTest {
         check(axle,"axle_angle",0.0)
         assertNull(axle["axle_location"])
         check(axle,"axle_state",1.0)
+    }
+
+    @Test fun gasPressureAndSignedCurrent() {
+        val gas = read(65163,0,10,255,255,0,0,0,5)
+        check(gas,"gas_in",256.0)
+        check(gas,"gas_out",128.0)
+        assertNull(gas["gas_valve_delta"])
+        val power=read(65271,100,20,40,2,0,2,0,0)
+        check(power,"net_battery_current",-25.0)
+        check(power,"charging_voltage",27.6)
+        check(read(65274,10,20,30,1,255,255,255,255),"park_actuator",1.0)
+        check(read(61446,0,0xE1,0,255,255,255,255,255),"diff_lock_567",1.0)
+        assertNull(read(61444,0,0,0,0,0,0,0xFA,0)["start_mode"])
+        check(read(61444,0,0,0,0,0,0,0xF7,0),"start_mode",7.0)
     }
 }

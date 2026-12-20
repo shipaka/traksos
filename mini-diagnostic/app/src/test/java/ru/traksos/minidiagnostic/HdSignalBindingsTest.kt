@@ -245,4 +245,14 @@ class HdSignalBindingsTest {
         assertFalse(query("block=brake").accepts("9hdvolvo_mid247_1",true))
         assertTrue(query().describe("9hdmb_icm_0003").contains("Unimog"))
     }
+
+    @Test fun relatedFieldsStayWithinScope() {
+        assertTrue(query("spn=1675").accepts("9hdrenaultmid163",true))
+        assertFalse(query("spn=190").accepts("9hdrenaultmid163",true))
+        assertTrue(query("spn=619").accepts("9hdsca_epb1_1",true))
+        assertFalse(query("spn=117").accepts("9hdsca_epb1_1",true))
+        assertTrue(query("spn=1390").accepts("9hdscagsc_1",true))
+        assertFalse(query("spn=120").accepts("9hdmanpritarder_1",true))
+        assertTrue(query("spn=120").accepts("9hdman_it3_1",true))
+    }
 }

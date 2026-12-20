@@ -16,6 +16,17 @@ internal object MiniParameterCatalog {
     private fun graph(id:String,title:String,unit:String,vararg names:Pair<String,String>)=
         MiniParameterGraph(id,title,names.map{MiniChannel(it.first,it.second,unit)})
     private val engine=listOf(
+        MiniParameterGroup("Запуск двигателя", listOf(
+            graph("start_mode","Режим стартера","код","start_mode" to "Режим стартера")
+        )),
+        
+        MiniParameterGroup("Газовое топливо", listOf(
+            graph("gas_in","Давление газа перед клапаном, абсолютное","кПа","gas_in" to "Давление газа перед клапаном, абсолютное"),
+            graph("gas_valve_delta","Перепад на газовом клапане","кПа","gas_valve_delta" to "Перепад на газовом клапане"),
+            graph("gas_air_delta","Перепад давлений воздуха и топлива","кПа","gas_air_delta" to "Перепад давлений воздуха и топлива"),
+            graph("gas_out","Давление газа после клапана, абсолютное","кПа","gas_out" to "Давление газа после клапана, абсолютное")
+        )),
+        
         MiniParameterGroup("Топливо и воздух — главное",listOf(
             graph("rail","Высокий контур · давление в рампе","бар","rail_target" to "Заданное","rail_actual" to "Фактическое"),
             graph("low_fuel","Низкий контур · подача топлива","бар","fuel_before_filter" to "До фильтра","fuel_after_filter" to "После фильтра","fuel_supply" to "На входе ТНВД"),
@@ -59,7 +70,7 @@ internal object MiniParameterCatalog {
         MiniParameterGroup("Нагрузка и питание",listOf(
             graph("load","Нагрузка двигателя","%","engine_load" to "Нагрузка"),
             graph("engine_torque","Крутящий момент относительно опорного","%","engine_torque_percent" to "Фактический","driver_torque_demand" to "Запрошенный водителем"),
-            graph("voltage","Питание ЭБУ","В","ecu_voltage" to "Напряжение"),
+            graph("voltage","Цепь замка зажигания","В","ecu_voltage" to "Напряжение после замка"),
             graph("engine_hours","Наработка двигателя","ч","engine_total_hours" to "Суммарная"),
             graph("engine_revolutions","Суммарное число оборотов двигателя","об","engine_total_revolutions" to "Счётчик")
         )),
@@ -68,7 +79,14 @@ internal object MiniParameterCatalog {
             graph("exhaust","Температуры выпуска","°C","exhaust_temp" to "Перед турбиной","dpf_temp" to "Перед DPF")
         ))
     )
-    private val brakes=listOf(MiniParameterGroup("Тормоза и скорость",listOf(
+    private val brakes=listOf(
+        MiniParameterGroup("Контуры и стояночный тормоз", listOf(
+            graph("brake_apply","Давление при торможении","бар","brake_apply" to "Давление при торможении"),
+            graph("brake_primary","Давление первичного контура","бар","brake_primary" to "Давление первичного контура"),
+            graph("brake_secondary","Давление вторичного контура","бар","brake_secondary" to "Давление вторичного контура"),
+            graph("park_actuator","Привод стояночного тормоза активен","0/1","park_actuator" to "Привод стояночного тормоза активен")
+        )),
+        MiniParameterGroup("Тормоза и скорость",listOf(
         graph("wheel_speed","Скорости колёс","км/ч","wheel_fl" to "Переднее левое","wheel_fr" to "Переднее правое","wheel_rl" to "Заднее левое","wheel_rr" to "Заднее правое"),
         graph("brake_pressure","Пневматическое давление","бар","brake_supply" to "Питание","brake_requested" to "Запрошенное","brake_actual" to "Фактическое"),
         graph("brake_circuits","Давление в рабочих контурах / ресиверах","бар","brake_air1" to "Контур 1","brake_air2" to "Контур 2"),
@@ -100,7 +118,23 @@ internal object MiniParameterCatalog {
         graph("dpf_load","Загрузка DPF по расчёту ЭБУ","%","dpf_soot" to "Сажа","dpf_ash" to "Зола"),
         graph("at1_nox","NOx · вход и выход системы нейтрализации","ppm","at1_nox_in" to "Вход · SPN 3216","at1_nox_out" to "Выход · SPN 3226")
     )))
-    private val transmission=listOf(MiniParameterGroup("КПП и сцепление",listOf(
+    private val transmission=listOf(
+        MiniParameterGroup("Блокировки дифференциалов", listOf(
+            graph("lock_location","Положение узла трансмиссии","код","lock_location" to "Положение узла трансмиссии"),
+            graph("diff_lock_567","Передняя ось 1","0/1","diff_lock_567" to "Передняя ось 1"),
+            graph("diff_lock_568","Передняя ось 2","0/1","diff_lock_568" to "Передняя ось 2"),
+            graph("diff_lock_569","Задняя ось 1","0/1","diff_lock_569" to "Задняя ось 1"),
+            graph("diff_lock_570","Задняя ось 2","0/1","diff_lock_570" to "Задняя ось 2"),
+            graph("diff_lock_564","Центральная","0/1","diff_lock_564" to "Центральная"),
+            graph("diff_lock_565","Центральная передняя","0/1","diff_lock_565" to "Центральная передняя"),
+            graph("diff_lock_566","Центральная задняя","0/1","diff_lock_566" to "Центральная задняя")
+        )),
+        
+        MiniParameterGroup("Гидравлический замедлитель", listOf(
+            graph("ret_oil_pressure","Давление масла гидрозамедлителя","бар","ret_oil_pressure" to "Давление масла гидрозамедлителя"),
+            graph("ret_oil_temp","Температура масла гидрозамедлителя","°C","ret_oil_temp" to "Температура масла гидрозамедлителя")
+        )),
+        MiniParameterGroup("КПП и сцепление",listOf(
         graph("gearbox_speed","Скорости валов","об/мин","input_speed" to "Первичный","output_speed" to "Выходной"),
         graph("clutch","Положение сцепления","%","clutch_target" to "Заданное","clutch_actual" to "Фактическое"),
         graph("gearbox_temp","Температура масла КПП","°C","gearbox_temp" to "Масло"),
@@ -112,6 +146,12 @@ internal object MiniParameterCatalog {
         graph("gearbox_filter_delta","Перепад на фильтре КПП","бар","gearbox_filter_delta" to "Перепад")
     )))
     private val body=listOf(
+        MiniParameterGroup("Зарядка и токи", listOf(
+            graph("net_battery_current","Ток АКБ со знаком","А","net_battery_current" to "Ток АКБ со знаком"),
+            graph("alternator_current","Ток генератора","А","alternator_current" to "Ток генератора"),
+            graph("charging_voltage","Напряжение системы зарядки","В","charging_voltage" to "Напряжение системы зарядки")
+        )),
+        
         MiniParameterGroup("Управляемая ось",listOf(
             graph("axle_angle","Угол внутреннего колеса","°","axle_angle" to "Угол внутреннего колеса"),
             graph("axle_location","Положение оси","код","axle_location" to "Положение оси"),
@@ -275,6 +315,7 @@ internal object MiniParameterDemo {
                 "charge_temp" -> 40+6*wave
                 "retarder_torque" -> -30.0+15.0*wave
                 "gear_selected", "gear_current" -> 5.0
+                "lock_location","start_mode" -> 0.0
                 "axle_angle" -> 5.0*wave
                 "axle_state","heater_mode" -> 1.0
                 "axle_location" -> 16.0

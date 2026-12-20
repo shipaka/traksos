@@ -14,8 +14,12 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
     val tireLabel:String get()=if(pgn!=65268) "" else tireLocation?.let {
         " · ось ${(it ushr 4)+1}, позиция ${(it and 15)+1}"
     } ?: " · позиция неизвестна"
-    val axleLocation:Int? get()=if(pgn==61451) values["axle_location"]?.toInt() else null
-    val axleLabel:String get()=if(pgn!=61451) "" else axleLocation?.let {
+    val axleLocation:Int? get()=when(pgn) {
+        61451 -> values["axle_location"]?.toInt()
+        61446 -> values["lock_location"]?.toInt()
+        else -> null
+    }
+    val axleLabel:String get()=if(pgn!=61451 && pgn!=61446) "" else axleLocation?.let {
         " · ось ${(it ushr 4)+1}, позиция ${(it and 15)+1}"
     } ?: " · положение оси неизвестно"
     fun serviceComponent(spn:Int):Int? {
@@ -41,6 +45,29 @@ internal object MiniJ1939Parameters {
             bit / 8,1,1.0,maxRaw=1,bitShift=bit % 8,bitMask=3)
     }
     val signals=listOf(
+        // J1939-71 GFP, B, RF, VEP1, EEC1, EAC1. Pressure displayed in bar or kPa by channel.
+        MiniJ1939Signal(65163,1390,"gas_in",0,2,0.1),
+        MiniJ1939Signal(65163,1391,"gas_valve_delta",2,2,0.1),
+        MiniJ1939Signal(65163,1392,"gas_air_delta",4,2,0.1),
+        MiniJ1939Signal(65163,2980,"gas_out",6,2,0.1),
+        MiniJ1939Signal(65274,116,"brake_apply",0,1,0.04),
+        MiniJ1939Signal(65274,117,"brake_primary",1,1,0.04),
+        MiniJ1939Signal(65274,118,"brake_secondary",2,1,0.04),
+        MiniJ1939Signal(65274,619,"park_actuator",3,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65275,119,"ret_oil_pressure",0,1,0.16),
+        MiniJ1939Signal(65275,120,"ret_oil_temp",1,1,1.0,-40.0),
+        MiniJ1939Signal(65271,114,"net_battery_current",0,1,1.0,-125.0),
+        MiniJ1939Signal(65271,115,"alternator_current",1,1,1.0),
+        MiniJ1939Signal(65271,167,"charging_voltage",2,2,0.05),
+        MiniJ1939Signal(61444,1675,"start_mode",6,1,1.0,maxRaw=12,bitShift=0,bitMask=15),
+        MiniJ1939Signal(61446,927,"lock_location",0,1,1.0,maxRaw=238),
+        MiniJ1939Signal(61446,567,"diff_lock_567",1,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(61446,568,"diff_lock_568",1,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(61446,569,"diff_lock_569",1,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(61446,570,"diff_lock_570",1,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        MiniJ1939Signal(61446,564,"diff_lock_564",2,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(61446,565,"diff_lock_565",2,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(61446,566,"diff_lock_566",2,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
         // J1939-71: ESC1, single-frame SERV and HTR.
         MiniJ1939Signal(61451,2927,"axle_angle",0,2,1.0/256,-125.0,maxRaw=64000),
         MiniJ1939Signal(61451,2928,"axle_location",2,1,1.0,maxRaw=238),
@@ -217,14 +244,15 @@ internal object MiniJ1939Parameters {
             // affirmative; heater and NOx preliminary FMI must report no failure.
             val ready=!f.noxReady || ((payload[4].toInt() and 0x3F)==0x15 &&
                 (payload[5].toInt() and 31)==31 && (payload[6].toInt() and 31)==31)
-            val validPosition=(f.spn!=929 && f.spn!=2928) || (raw and 15L)!=15L
+            val validPosition=(f.spn!=929 && f.spn!=2928 && f.spn!=927) || (raw and 15L)!=15L
             val target=f.spn!=1587 || (payload[0].toInt() and 255)!=255
             val validCoordinate = when (f.spn) {
                 584 -> raw >= 1200000000L
                 585 -> raw >= 300000000L
                 else -> true
             }
-            f.channel to if(validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
+            val validMode=f.spn!=1675 || raw !in 9L..11L
+            f.channel to if(validMode && validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.
         val fraction = if (pgn == 61444) ((payload[0].toInt() and 255) ushr 4)

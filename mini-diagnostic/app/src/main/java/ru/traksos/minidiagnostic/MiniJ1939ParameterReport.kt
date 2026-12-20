@@ -22,7 +22,7 @@ internal object MiniJ1939ParameterReport {
                 val obs=sample.observation
                 when(signal.pgn) {
                     65268 -> obs.tireLocation!=null
-                    61451 -> obs.axleLocation!=null
+                    61446,61451 -> obs.axleLocation!=null
                     65216 -> obs.serviceComponent(signal.spn)!=null
                     else -> true
                 }
@@ -37,7 +37,7 @@ internal object MiniJ1939ParameterReport {
                     val source=" · SA "+it.source.toString(16).uppercase().padStart(2,'0')
                     when(signal.pgn) {
                         65268 -> source+it.tireLabel
-                        61451 -> source+it.axleLabel
+                        61446,61451 -> source+it.axleLabel
                         65216 -> source+" · компонент "+it.serviceComponent(signal.spn)
                         else -> ""
                     } })
@@ -52,7 +52,7 @@ internal object MiniJ1939ParameterReport {
     fun csv(result:MiniJ1939Import):String {
         require(result.error==null&&result.rows.isNotEmpty())
         val signals=MiniJ1939Parameters.signals.associateBy{it.channel}
-        val positions=result.rows.any{it.observation.pgn in setOf(65268,61451)}
+        val positions=result.rows.any{it.observation.pgn in setOf(65268,61446,61451)}
         val service=result.rows.any{it.observation.pgn==65216}
         return buildString{
             append('\uFEFF')
