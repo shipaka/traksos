@@ -488,4 +488,45 @@ class CdpJ1939BenchDriverTest {
         check(ref.failure==null && ref.closeConfirmed)
         check(ref.results[CdpEmissionRead.DM2]==CdpJ1939Reply.NoData && ref.parameters.size==3)
     }
+
+    @Test fun adaptivePartialDm1ContinuesOnlyOnOtherConfirmedPairAfterExactClose() {
+        val first=CdpJ1939Route.CAN_6_14_250
+        val samePair=CdpJ1939Route.CAN_6_14_500
+        val second=CdpJ1939Route.CAN_11_12_250
+        for (body in listOf("00 00 FF","00 00 FF 6E 00 03 02&#")) {
+            val p=Fake(replies=listOf("*1\r","*2\r","*$body\r","*1\r",
+                "*1\r","*2\r","*03 00 FF BE 00 00 01\r","*#\r","*1\r"))
+            val scan=CdpJ1939AutoScan.adaptive(linkedSetOf(first,samePair,second),{p.enabled}){p.run(true,it,true)}
+            check(scan.complete && scan.entries.map{it.route}==listOf(first,second))
+            check(scan.skipped==listOf(samePair))
+            check(scan.entries.first().report.reference?.failure=="DM1_INCOMPLETE")
+            check(scan.entries.first().report.reference?.results?.keys==setOf(CdpEmissionRead.DM1))
+            check(scan.entries.last().report.reference?.results?.keys==setOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2))
+            check(p.sent.filter{it.startsWith("*65B")}==listOf(first.initCommand+"\r",second.initCommand+"\r"))
+            check(p.sent.count{it=="*608V00_FE_CB\r"}==1)
+            val assessment=CdpRouteAssessment.from(scan)
+            check(assessment.partial==listOf(first) && assessment.full.keys==setOf(second) && assessment.candidate==null)
+        }
+    }
+
+    @Test fun adaptivePartialWithoutExactCloseOrValidFrameStopsOtherPairs() {
+        val routes=linkedSetOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250)
+        for (replies in listOf(
+            listOf("*1\r","*2\r","*00 00 FF\r",null),
+            listOf("*1\r","*2\r","*00 00 FF\r","*1 \r"),
+            listOf("*1\r","*2\r","*00 00 FF 6E\r","*1\r"),
+            listOf("*1\r","*2\r","*!\r","*1\r"))) {
+            val p=Fake(replies=replies)
+            val scan=CdpJ1939AutoScan.adaptive(routes,{p.enabled}){p.run(true,it,true)}
+            check(!scan.complete && scan.entries.size==1)
+            check(p.sent.count{it.startsWith("*65B")}==1)
+        }
+    }
+    @Test fun adaptiveOnlyPartialIsNotSuccessfulDiagnosticRead(){
+        val route=CdpJ1939Route.CAN_6_14_250
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF\r","*1\r"))
+        val scan=CdpJ1939AutoScan.adaptive(setOf(route),{p.enabled}){p.run(true,it)}
+        check(scan.complete && scan.hasEcuData && !scan.hasCompleteEcuData)
+        check(CdpRouteAssessment.from(scan).candidate==null)
+    }
 }

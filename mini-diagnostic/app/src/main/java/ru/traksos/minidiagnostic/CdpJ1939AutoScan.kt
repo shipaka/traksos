@@ -8,6 +8,10 @@ internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val
     val hasEcuData: Boolean get() = entries.any {
         it.report.reference?.results?.get(CdpEmissionRead.DM1) is CdpJ1939Reply.Data
     }
+    val hasCompleteEcuData: Boolean get() = entries.any {
+        CdpFieldDiagnostic.classify(it.report,it.route).stage in
+            setOf(CdpFieldStage.DM1_CODES,CdpFieldStage.DM1_ZERO_RECORD)
+    }
 }
 internal object CdpJ1939AutoScan {
     fun run(confirmedRoutes: Set<CdpJ1939Route>, active: () -> Boolean,
@@ -16,7 +20,8 @@ internal object CdpJ1939AutoScan {
     }
 
     // On the vehicle keep the operator's selection order and stop testing a
-    // pair once DM1 is complete. Never add a route to the confirmed set.
+    // pair once DM1 is complete or a framed partial response is safely closed.
+    // Never add a route to the confirmed set.
     fun adaptive(confirmedRoutes:Set<CdpJ1939Route>, active:()->Boolean,
         exchange:(CdpJ1939Route)->CdpJ1939BenchReport) = scan(confirmedRoutes,active,true,exchange)
 
@@ -50,6 +55,24 @@ internal object CdpJ1939AutoScan {
                     CdpJ1939ReferenceStep(route.initCommand,"!"),
                     CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1"))
             if (rejectedCleanly) continue
+            // A fully framed but incomplete DM1 is a local read failure, not
+            // a transport failure. Only the exact reset/init/read/close
+            // sequence permits moving to another confirmed physical pair.
+            // Do not try a different speed on a pair that already responded.
+            val partialClosed = adaptive && ref.failure == "DM1_INCOMPLETE" &&
+                reply is CdpJ1939Reply.Data && CdpFieldDiagnostic.dm1Issue(reply) != null &&
+                ref.results.keys == setOf(CdpEmissionRead.DM1) &&
+                ref.parameters.isEmpty() && ref.series.isEmpty() && ref.additional.isEmpty() &&
+                ref.rejectedSources.isEmpty() && ref.steps.size == 4 &&
+                ref.steps[0] == CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1") &&
+                ref.steps[1] == CdpJ1939ReferenceStep(route.initCommand,"2") &&
+                ref.steps[2].command == CdpJ1939Envelope.request(CdpEmissionRead.DM1) &&
+                ref.steps[2].logicalReply?.let { CdpJ1939Envelope.parseLogical(it) == reply } == true &&
+                ref.steps[3] == CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1")
+            if (partialClosed) {
+                answered.add(route.pins)
+                continue
+            }
             if (ref.failure != null || (reply !is CdpJ1939Reply.Data && reply != CdpJ1939Reply.NoData))
                 return finish(false)
             if(adaptive) when(CdpFieldDiagnostic.classify(report,route).stage) {
