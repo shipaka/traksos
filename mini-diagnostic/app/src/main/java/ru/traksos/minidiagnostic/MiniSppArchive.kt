@@ -33,10 +33,13 @@ internal object MiniSppArchive {
     }
 
     fun read(input:InputStream,active:()->Unit,
+        addressed:(String,AddressedFaultProfile)->Unit={_,_->},
         emit:(String,Boolean,Int,Long,ByteArray)->Unit):String {
         val chunks=mutableListOf<Chunk>()
         var number=0
         var position=0
+        var mp3=false
+        var selected:AddressedFaultProfile?=null
         var started=false
         var ended=false
         var bad=false
@@ -98,10 +101,13 @@ internal object MiniSppArchive {
                 else {
                     imported++
                     metadata()
+                    selected?.let { addressed("SPP №$number",it) }
                     for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
                 }
             }
             currentId=null
+            mp3=false
+            selected=null
             connected=false
             chunks.clear()
             started=false
@@ -161,6 +167,7 @@ internal object MiniSppArchive {
             if (!started) {
                 val match=start.matchEntire(line)
                 started=match?.groupValues?.get(1)?.toLongOrNull()?.let { it>=0 }==true
+                mp3=match?.groupValues?.get(2)=="mp3snapshot"
                 bad=!started
                 return
             }
@@ -171,6 +178,15 @@ internal object MiniSppArchive {
             val value=parts[2]
             // Snapshot and graph events may carry an earlier sample time.
             if (kind=="EVENT" && value!="TX_OK" && value!="SPP_CONNECTED") {
+                if (value.startsWith("MP3_FAULTS_")) {
+                    val profile=AddressedFaultProfile.entries.singleOrNull { "MP3_FAULTS_"+it.name==value }
+                    if (!mp3 || !connected || selected!=null || pending!=null || chunks.isNotEmpty() ||
+                        profile==null || ms<last) bad=true
+                    else {
+                        selected=profile
+                        last=ms
+                    }
+                }
                 if (!event.matches(value) && !value.startsWith("J1939_SNAPSHOT_V1 ")) bad=true
                 return
             }
