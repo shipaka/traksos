@@ -38,7 +38,8 @@ internal data class CdpTranscriptSummary(
     val frames:Int,val invalid:Int,val incomplete:Boolean,
     val counts:Map<AutocomWireKind,Int>,val canConfigurations:List<CdpCanObservation>,
     val psaKwpObservations:List<CdpCommandVocabulary.KwpReadResult> = emptyList(),
-    val contextualFindings:List<CdpExchangeFinding> = emptyList()
+    val contextualFindings:List<CdpExchangeFinding> = emptyList(),
+    val protocolNotes:List<String> = emptyList()
 )
 internal object CdpTranscriptReview {
     fun review(input:String):CdpTranscriptSummary? {
@@ -68,6 +69,6 @@ internal object CdpTranscriptReview {
         }
         val r=wire.finish()
         return CdpTranscriptSummary(r.records.size,r.invalid,r.incomplete,
-            r.records.groupingBy{it.kind}.eachCount(),can.distinct(),kwp.toList(),CdpContextualExchange.review(ordered))
+            r.records.groupingBy{it.kind}.eachCount(),can.distinct(),kwp.toList(),CdpContextualExchange.review(ordered),CdpRecordedSelection.review(ordered))
     }
 }

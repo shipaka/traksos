@@ -4,9 +4,10 @@ import java.util.Locale
 
 // Container inspection is independent of diagnostic protocol, ECU identity,
 // provenance and electrical compatibility. Never generates research tokens.
-internal enum class MiniContainerType { CAN_WINDOW, KLINE_WINDOW, UNKNOWN }
+internal enum class MiniContainerType { CAN_WINDOW, KLINE_WINDOW, CAN_TEXT, UNKNOWN }
 internal data class MiniCaptureInspectionResult(val type:MiniContainerType,val valid:Boolean,
-    val details:List<String>,val candidates:List<AutocomRecordedFormat> = emptyList())
+    val details:List<String>,val candidates:List<AutocomRecordedFormat> = emptyList(),
+    val responseIds:List<String> = emptyList())
 
 internal object MiniCaptureInspection {
     fun inspect(kind:VehicleKind,route:AutocomRecordedRoute,input:String):MiniCaptureInspectionResult {
@@ -18,7 +19,20 @@ internal object MiniCaptureInspection {
         val type=when(h.firstOrNull()){
             "TCWINDOW1"->MiniContainerType.CAN_WINDOW
             "KLINE1"->MiniContainerType.KLINE_WINDOW
-            else->return reject(MiniContainerType.UNKNOWN,"Контейнер не распознан. Протокол по отдельным HEX-байтам не определяется.")
+            else->{
+                if(route==AutocomRecordedRoute.TRUCK_PORT){
+                    val evidence=TruckProtocolEvidence.inspect(input)
+                    if(evidence!=null) {
+                        val choices=buildList {
+                            if(evidence.dm.isNotEmpty())add(AutocomRecordedFormat.J1939_CAPTURE)
+                            if(evidence.uds.isNotEmpty())add(AutocomRecordedFormat.UDS_ISOTP)
+                        }
+                        return MiniCaptureInspectionResult(MiniContainerType.CAN_TEXT,true,evidence.details,
+                            choices,evidence.uds.keys.toList())
+                    }
+                }
+                return reject(MiniContainerType.UNKNOWN,"Запись не распознана. Нужны кадры с временем и CAN ID или контейнер.")
+            }
         }
         if(h.size!=5||h.drop(1).any{!it.matches(Regex("[0-9]{1,10}"))})
             return reject(type,"Неверный заголовок")
@@ -29,6 +43,7 @@ internal object MiniCaptureInspection {
         val allowed=AutocomRecordedRouter.formats(route)
         val details=mutableListOf<String>()
         val candidates=mutableListOf<AutocomRecordedFormat>()
+        var responseIds=emptyList<String>()
         when(type){
             MiniContainerType.CAN_WINDOW->{
                 var last=0L
@@ -49,6 +64,14 @@ internal object MiniCaptureInspection {
                 ids.entries.take(32).forEach{details.add("CAN ID "+it.key+" · кадров: "+it.value)}
                 if(ids.size>32)details.add("Остальные адреса находятся в исходной записи")
                 if(count>0){
+                    if(route==AutocomRecordedRoute.TRUCK_PORT) {
+                        val normalized=MiniCanEnvelope.normalize(lines.drop(1).joinToString("\n"),false)
+                        val evidence=normalized?.let{TruckProtocolEvidence.inspect(it)}
+                        if(evidence!=null){
+                            details.addAll(0,evidence.details)
+                            responseIds=evidence.uds.keys.toList()
+                        }
+                    }
                     if(extended.toLong()==count)candidates.add(AutocomRecordedFormat.CAN_WINDOW_J1939)
                     candidates.add(AutocomRecordedFormat.CAN_WINDOW_UDS)
                 }
@@ -70,12 +93,12 @@ internal object MiniCaptureInspection {
                 if(count>0)candidates.add(AutocomRecordedFormat.KWP_PASSIVE)
                 details.add("KWP можно разбирать только при независимо известной границе кадра; сам контейнер не доказывает KWP.")
             }
-            MiniContainerType.UNKNOWN->return reject(type,"Неизвестный контейнер")
+            MiniContainerType.CAN_TEXT, MiniContainerType.UNKNOWN->return reject(type,"Неизвестный контейнер")
         }
         if(count==0L)details.add("Нет наблюдений; это не подтверждает отсутствие ошибок")
         val filtered=candidates.filter{it in allowed}
         if(filtered.isEmpty()&&count>0L)details.add("Для этого маршрута нет подходящего разрешённого формата разбора")
         details.add("Целостность контейнера проверена. Происхождение, модель ЭБУ и совместимость не подтверждены.")
-        return MiniCaptureInspectionResult(type,true,details,filtered)
+        return MiniCaptureInspectionResult(type,true,details,filtered,responseIds)
     }
 }

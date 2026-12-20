@@ -18,7 +18,10 @@ object TruckIsoTpCapture {
     }
     private fun label(id:Int)=if(id and 0x20000000!=0) String.format(Locale.ROOT,"%08X",id and 0x1FFFFFFF)
         else String.format(Locale.ROOT,"%03X",id)
-    fun review(input:String,source:String):AutocomRecordedResult {
+    fun review(input:String,source:String):AutocomRecordedResult =
+        inspect(input,source){ _,_ -> }
+
+    internal fun inspect(input:String,source:String,onList:(String,Boolean)->Unit):AutocomRecordedResult {
         fun reject(reason:String)=AutocomRecordedResult(AutocomRecordedOutcome.REJECTED,listOf(reason))
         if(input.length>TruckOfflineReview.MAX_INPUT || source.length>160)return reject("Слишком длинная запись")
         val ids=source.trim().split(Regex("[,\\s]+")).map { id(it)?:return reject("Укажите CAN ID ответов: 3 или 8 HEX-цифр") }
@@ -40,7 +43,11 @@ object TruckIsoTpCapture {
             details.addAll(r.details)
             r.researchHints.forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
             when(r.outcome) {
-                TruckReviewOutcome.RECORDS,TruckReviewOutcome.EMPTY_OBSERVATION -> {decoded++;coverage.getValue(key).reports++}
+                TruckReviewOutcome.RECORDS,TruckReviewOutcome.EMPTY_OBSERVATION -> {
+                    decoded++
+                    coverage.getValue(key).reports++
+                    onList(label(key),data[1].toInt()==0x42)
+                }
                 else -> {partial++;coverage.getValue(key).other++}
             }
         }
