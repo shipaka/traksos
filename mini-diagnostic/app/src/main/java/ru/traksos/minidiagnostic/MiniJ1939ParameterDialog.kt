@@ -50,6 +50,7 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
     MiniScrollableDialog("Параметры из CAN-записи",onClose,canClose=!parsing&&!exporting&&pendingExport==null,showConnection=true,spacing=8){
             Text("Офлайн-разбор нормализованной записи одной шины. Не живой сеанс Autocom. Числовые поля не подтверждают точность датчиков или исправность системы.")
             HaldexTyrePanel()
+            DoseReviewPanel()
             Text("Укажите подтверждённый адрес источника нужного блока (десятичный). Для разных блоков разберите запись отдельно. Не определяйте ЭБУ только по адресу.")
             OutlinedTextField(source,{if(it.length<=3 && it.all{c->c in '0'..'9'}){source=it;result=null}},label={Text("SA 0–253")},singleLine=true,enabled=!parsing&&!exporting&&pendingExport==null,modifier=Modifier.fillMaxWidth())
             Text("Формат: время в мс, 8 HEX-цифр CAN ID, байты. Пример: 0 0CF00400 FF FF FF 00 32 FF FF FF")
@@ -132,4 +133,37 @@ private fun HaldexTyrePanel() {
         Text("Введите положительное N и целое число зубьев больше нуля.")
     }
     Text("Только расчёт. Допустимость значения для конкретного ЭБУ не определена. Запись отключена.")
+}
+
+@Composable
+private fun DoseReviewPanel() {
+    var open by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf<HdDoseReview.Mode?>(null) }
+    var input by remember { mutableStateOf("") }
+    var target by remember { mutableStateOf("") }
+    OutlinedButton(onClick = { open = !open }) {
+        Text(if (open) "Свернуть расчёт AdBlue" else "AdBlue · сравнить замер")
+    }
+    if (!open) return
+    Text("Выберите выполненный тест по отчёту. Только сравнение замера, без запуска процедуры и оценки исправности блока.")
+    val selected = mode
+    if (selected == null) {
+        for (item in HdDoseReview.modes) {
+            TextButton(onClick = { mode = item }) { Text(item.label) }
+        }
+        return
+    }
+    Text(selected.label)
+    Text("Источник · hd_${selected.article}.html")
+    TextButton(onClick = { mode = null; input = ""; target = "" }) { Text("Сменить тест") }
+    if (selected.seconds > 0) Text("Только для полного замера за ${selected.seconds} с.")
+    if (selected.article == "man_adblue_metering_module_test") Text("Для общей оценки нужны все три режима дозатора.")
+    if (selected.article == "renault_dosing_test") Text("Сверьте объём двигателя и исполнение Евро 4/5. Допуск повторно не прибавляется.")
+    if (selected.minimum.isEmpty()) {
+        OutlinedTextField(target, { target = it }, label = { Text(selected.reference) },
+            singleLine = true, modifier = Modifier.fillMaxWidth())
+    } else Text("Ориентир · ${selected.reference}")
+    OutlinedTextField(input, { input = it }, label = { Text("Замер, ${selected.unit}") },
+        singleLine = true, modifier = Modifier.fillMaxWidth())
+    if (input.isNotBlank()) Text(HdDoseReview.review(selected, input, target))
 }

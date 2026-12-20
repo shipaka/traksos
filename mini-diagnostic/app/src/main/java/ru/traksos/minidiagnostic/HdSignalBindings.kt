@@ -41,6 +41,8 @@ internal class HdSignalBindings private constructor(
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_srs_00000a" to "Система пассивной безопасности SRS",
             "9hdvolvo_srs_1" to "Система пассивной безопасности SRS",
+            "9hdman_nonox_1" to "Дозирование AdBlue NONOX · расчёт по замеру в параметрах CAN, статья 4186",
+            "9hdscagsc_1" to "Газовая топливная система GSC · клапаны, статьи 5850 и 5918",
             "9hdvolvo_audio_1" to "Аудиосистема",
             "9hdvolvo_alarm_1" to "Сигнализация",
             "9hdrenault_srs_1" to "Система пассивной безопасности SRS",
