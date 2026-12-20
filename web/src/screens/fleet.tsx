@@ -486,7 +486,14 @@ function FleetVehicleDetails({ car,scope,returnTo }: { car:any;scope:string;retu
       <FleetMaintenanceDatesPanel vehicleId={car.id}/>
     </div>
     {tab==='history'&&<div className="fleet-repair-history stack">
-      {returnNotice&&<p className="note" role="status" tabIndex={-1} ref={historyNotice}>Этой записи больше нет на прежней странице. Проверьте соседние страницы или откройте историю с начала.</p>}
+      {returnNotice&&<div className="stack">
+        <p className="note" role="status" tabIndex={-1} ref={historyNotice}>Этой записи больше нет на прежней странице. Проверьте соседние страницы или откройте историю с начала.</p>
+        <button type="button" className="btn ghost small" onClick={e=>{
+          if(page===1){
+            focusPage.current={page:1,anchor:e.currentTarget};setReturnNotice(false);void history.reload();
+          }else changePage(1,e.currentTarget);
+        }}>К началу истории</button>
+      </div>}
       {history.error?<div className="stack" ref={historyError} style={{scrollMarginBlock:'84px 76px'}}>
         <p className="note" role="alert">Не удалось загрузить историю ремонтов.</p>
         <button ref={historyRetry} type="button" className="btn ghost small" onClick={e=>{
