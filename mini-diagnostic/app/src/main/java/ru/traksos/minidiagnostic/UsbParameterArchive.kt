@@ -238,8 +238,8 @@ internal object UsbParameterArchive {
             }
         }
         val source=if (spp) {
-            MiniSppArchive.read(stream,checkActive) { name,tx,row,us,bytes ->
-                trace.faults.sppChunk(name,tx,row,bytes)
+            MiniSppArchive.read(stream,checkActive,trace.faults::beginAddressed) { name,tx,row,us,bytes ->
+                trace.faults.sppChunk(name,tx,row,bytes,us)
                 val device=devices.getOrPut(name) { Device() }
                 for (value in bytes) consume(device,name,if (tx) 2 else 129,row,us,value.toInt() and 255)
             }.also { trace.faults.finishSpp() }
