@@ -13,7 +13,7 @@ internal class UsbFaultHistory {
         "*608_80_91_F2_03_17_" to "91", "*608_83_3D_F2_17_" to "3D",
         "*608_83_BA_F2_17_" to "BA", "*608_08_80_40_F2_03_17_" to "40"
     )
-    private data class ListRead(val frame:Int,val codes:Map<String,Int>,val details:MutableMap<String,String> = linkedMapOf())
+    private data class ListRead(val frame:Int,val codes:Map<String,Int>,val confirmed:MutableMap<String,Int> = linkedMapOf(),val details:MutableMap<String,String> = linkedMapOf())
     private val history=linkedMapOf<String,MutableList<ListRead>>()
     private val current=mutableMapOf<String,ListRead>()
     private var skipped=0
@@ -221,8 +221,9 @@ internal class UsbFaultHistory {
             address=="40" || b==null || b.size!=11 || b[0]!=87 || b[1]!=1 ||
                 hex(b[2])+hex(b[3])!=code -> "подробности без подтверждённого эха"
             b[4]!=list.codes[code] -> "различаются байты состояния списка и подробностей"
-            else -> "эхо и состояние совпали" + (Mp3RecordedFaultSeries.possibleTime(b.takeLast(4))
-                ?.let { " · возможная отметка $it без года и часового пояса" } ?: "")
+            else -> { list.confirmed[code]=frame
+                "эхо и состояние совпали · TX $frame" + (Mp3RecordedFaultSeries.possibleTime(b.takeLast(4))
+                ?.let { " · возможная отметка $it без года и часового пояса" } ?: "") }
         }
     }
     fun rows():List<String> = buildList {
@@ -245,6 +246,23 @@ internal class UsbFaultHistory {
                     diff("Изменилось состояние",s.codes.keys.filter { it in prev && prev[it]!=s.codes[it] })
                 }
             })
+        }
+        // Same raw identifier need not denote the same fault at another ECU.
+        val matches=linkedMapOf<Pair<String,String>,MutableMap<String,MutableList<String>>>()
+        for ((key,reads) in history) {
+            val device=key.substringBeforeLast(" · ЭБУ ")
+            val address=key.substringAfterLast(" · ЭБУ ")
+            for (read in reads) for ((code,frame) in read.confirmed) {
+                val group=matches.getOrPut(device to code){ linkedMapOf() }
+                group.getOrPut(address){ mutableListOf() }.add(
+                    hex(read.codes.getValue(code))+" (TX ${read.frame} → $frame)")
+            }
+        }
+        for ((key,group) in matches) if (group.size>1) {
+            add("USB ${key.first} · одинаковые байты ${key.second} на разных ЭБУ\n"+
+                group.entries.joinToString("\n"){ (address,items) ->
+                    "ЭБУ $address · состояние "+items.joinToString()
+                }+"\nЗначение кода зависит от блока. Ошибки учтены раздельно.")
         }
         if (skipped>0) add("Не включено пар без однозначной привязки или сверх лимита · $skipped")
     }

@@ -36,4 +36,21 @@ class UsbFaultHistoryTest {
         assertTrue("030D" in r && "подробности не подтверждены" in r)
         assertTrue(t.rows().last().contains("*255 → *!"))
     }
+
+    @Test fun compareOnlyConfirmedWithinDevice() {
+        val h=UsbFaultHistory()
+        h.pair("1/5",request,"*88 1 108 30 101",1)
+        h.pair("1/5",detail,response,3)
+        fun second(device:String,echo:Int,frame:Int) {
+            h.pair(device,"*608_80_91_F2_04_18_02_FF_FF","*88 1 108 30 37",frame)
+            h.pair(device,"*608_80_91_F2_03_17_6C_1E","*87 1 108 30 $echo 239 15 12 40 10 30",frame+2)
+        }
+        second("1/6",37,5)
+        second("1/5",101,9)
+        assertFalse(h.rows().any { "одинаковые байты" in it })
+        second("1/5",37,13)
+        val row=h.rows().single { "одинаковые байты 6C1E" in it }
+        assertTrue("3D · состояние 65 (TX 1 → 3)" in row)
+        assertTrue("91 · состояние 25 (TX 13 → 15)" in row)
+    }
 }
