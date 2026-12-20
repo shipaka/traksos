@@ -41,13 +41,16 @@ internal object CdpJ1939BenchDriver {
             return null
         }
         fun usable() = active() && port.connected()
-        val reference = CdpJ1939ReferenceSession.run({ frame,timeout ->
+        val reference = CdpJ1939ReferenceSession.run(exchange@{ frame,timeout ->
             // Once timing/framing/I/O is uncertain, no more writes, even
             // cleanup. Socket closure is not proof of bus teardown.
             if(transportFailure != null) null
             else try {
-                if(!usable()) fail("CANCELLED_OR_DISCONNECTED")
-                else if(port.available() != 0) fail("UNEXPECTED_INPUT")
+                if(!usable()) return@exchange fail("CANCELLED_OR_DISCONNECTED")
+                val pending=port.available()
+                if(!usable()) return@exchange fail("CANCELLED_OR_DISCONNECTED")
+                if(pending<0) fail("INVALID_AVAILABLE")
+                else if(pending!=0) fail("UNEXPECTED_INPUT")
                 else {
                     val command = frame.toString(Charsets.US_ASCII).removeSuffix("\r")
                     val exact = CdpJ1939Envelope.wire(command,route,includeStored,includeParameters,extra)
@@ -55,7 +58,7 @@ internal object CdpJ1939BenchDriver {
                     else {
                         stage(command)
                         val start = now()
-                        check(usable()) { "CANCELLED" }
+                        if(!usable()) return@exchange fail("CANCELLED_OR_DISCONNECTED")
                         port.send(frame)
                         val collector = CdpJ1939RawReply()
                         var received = 0
@@ -73,8 +76,14 @@ internal object CdpJ1939BenchDriver {
                                 fail("RESPONSE_TIMEOUT"); break
                             }
                             val available = port.available()
+                            if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
+                            val checkedAt=now()
+                            if(completedAt==null && checkedAt-start>=timeout) {
+                                fail("RESPONSE_TIMEOUT"); break
+                            }
                             if(available < 0) { fail("INVALID_AVAILABLE"); break }
                             if(available > 0) {
+                                if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
                                 if(completedAt != null) {
                                     val extra = minOf(available,256,MAX_REPLY-received)
                                     if(extra>0) port.receive(extra)
@@ -83,6 +92,9 @@ internal object CdpJ1939BenchDriver {
                                 val max = minOf(available,256,MAX_REPLY-received)
                                 if(max <= 0) { fail("REPLY_LIMIT"); break }
                                 val chunk = port.receive(max)
+                                if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
+                                val receivedAt=now()
+                                if(receivedAt-start>=timeout) { fail("RESPONSE_TIMEOUT"); break }
                                 if(chunk == null || chunk.isEmpty() || chunk.size > max) {
                                     fail("EOF_OR_INVALID_READ"); break
                                 }
@@ -90,15 +102,14 @@ internal object CdpJ1939BenchDriver {
                                 when(collector.feed(chunk)) {
                                     CdpRawReplyState.INVALID -> { fail("INVALID_FRAME"); break }
                                     CdpRawReplyState.COMPLETE -> {
-                                        val end = now()
-                                        if(end - start >= timeout) { fail("RESPONSE_TIMEOUT"); break }
-                                        completedAt = end
+                                        completedAt = receivedAt
                                     }
                                     CdpRawReplyState.WAITING -> Unit
                                 }
                             } else {
                                 val complete = completedAt
-                                if(complete != null && t - complete >= QUIET_MS) {
+                                if(complete != null && checkedAt - complete >= QUIET_MS) {
+                                    if(!usable()) { fail("CANCELLED_OR_DISCONNECTED"); break }
                                     // Measure through the CR, excluding the quiet guard. Never
                                     // publish timing for a reply rejected by the guard.
                                     val logical = checkNotNull(collector.logical())
