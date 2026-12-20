@@ -15,6 +15,7 @@ class RecordedClearIntervalsTest {
         pair(marker,"*84 255 255",3)
         pair(request,"*88 0",5)
         val row=t.faults.rows().single { "запрос очистки" in it }
+        assertTrue("установлен · повторились 0 из 1" in row)
         assertTrue("1 → 0" in row && "ответ 54" in row)
     }
     @Test fun a1AndDeviceIsolation(){
@@ -27,6 +28,7 @@ class RecordedClearIntervalsTest {
         h.received("B",a,"*2 225",5,6)
         assertTrue("Нет сопоставимой" in h.rows().single())
         h.received("A",a,"*2 225",7,8)
+        assertFalse("0x40" in h.rows().single())
         assertTrue("2 → 0" in h.rows().single())
         assertFalse("ответ 54" in h.rows().single())
     }

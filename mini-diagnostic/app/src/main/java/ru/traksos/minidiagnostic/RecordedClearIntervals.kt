@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 /** Passive capture annotations only. Never replay requests from a recording. */
 internal class RecordedClearIntervals {
     private data class Key(val device:String,val ecu:String)
-    private data class Read(val mode:String,val frame:Int,val count:Int)
+    private data class Read(val mode:String,val frame:Int,val count:Int,val states:Map<Int,Int>?)
     private class Event(val key:Key,val frame:Int,val before:Read?) {
         var result="ответ не подтверждён"
         var after:Read?=null
@@ -63,16 +63,34 @@ internal class RecordedClearIntervals {
             if(b[0]!=b.size || b[1]!=225 || (b.size-2)%width!=0)return
             (b.size-2)/width
         }
-        val read=Read(mode,tx,count)
+        val states=if(mode=="18") (2 until b.size step 3).associate {
+            (b[it]*256+b[it+1]) to b[it+2]
+        }.takeIf { it.size==count } else null
+        val read=Read(mode,tx,count,states)
         if(last.size<256)last[key]=read
         if(event!=null && tx>event.frame && event.before?.mode==mode)event.after=read
+    }
+    // KWP2000 Part 3 §8.2.5. Compare observed retention only, never infer repair.
+    private fun compare(a:Read,b:Read):String {
+        val old=a.states ?: return ""
+        val next=b.states ?: return ""
+        if(old.isEmpty())return ""
+        return buildString {
+            for(mask in listOf(64,0)){
+                val subset=old.filterValues { (it and 64)==mask }
+                if(subset.isEmpty())continue
+                val repeated=subset.keys.count { it in next }
+                append("\n18/58 · бит 0x40 " + (if(mask==64)"установлен" else "сброшен") +
+                    " · повторились $repeated из ${subset.size}")
+            }
+        }
     }
     fun rows()=buildList {
         for(e in events){
             val a=e.before
             val b=e.after
             val interval=if(a!=null && b!=null && a.frame<e.frame)
-                "\nСписки до и после · ${a.count} → ${b.count} · TX ${a.frame} → ${b.frame}"
+                "\nСписки до и после · ${a.count} → ${b.count} · TX ${a.frame} → ${b.frame}" + compare(a,b)
                 else "\nНет сопоставимой пары списков"
             add("${e.key.device} · ЭБУ ${e.key.ecu} · запрос очистки 14 · TX ${e.frame} · ${e.result}"+
                 interval+"\nИсчезновение кода не подтверждает ремонт.")
