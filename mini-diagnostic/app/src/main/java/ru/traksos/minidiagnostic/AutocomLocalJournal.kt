@@ -1,6 +1,9 @@
 package ru.traksos.minidiagnostic
 
 import java.io.File
+import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
 import java.io.FileOutputStream
 import java.io.OutputStream
 import java.util.UUID
@@ -13,6 +16,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         const val MAX_TOTAL_BYTES=64L*1024*1024
         const val MAX_EXPORT_BYTES=66*1024*1024
         const val MAX_BYTES=256*1024
+        internal const val INCOMPLETE_EXPORT_ROW="INCOMPLETE_LOCAL_ROW"
         private val NAME=Regex("[0-9a-f-]{36}\\.log")
     }
     private var active:Session?=null
@@ -23,6 +27,21 @@ internal class AutocomLocalJournal(private val directory:File) {
         return list.asReversed().filter{it.name!=current}
     }
     @Synchronized fun count()=files().size
+    // Read exact bytes, with a bound even if a damaged file grows after length().
+    private fun readBounded(file:File):ByteArray {
+        check(file.length()<=MAX_BYTES){"JOURNAL_LIMIT"}
+        val out=ByteArrayOutputStream()
+        file.inputStream().use { input ->
+            val buffer=ByteArray(8192)
+            while(true) {
+                val n=input.read(buffer)
+                if(n<0)break
+                check(out.size()+n<=MAX_BYTES){"JOURNAL_LIMIT"}
+                out.write(buffer,0,n)
+            }
+        }
+        return out.toByteArray()
+    }
     private data class CachedRow(val length:Long,val modified:Long,val row:AutocomJournalRow?)
     private val statisticsLock=Any()
     private val statisticsCache=mutableMapOf<String,CachedRow>()
@@ -44,8 +63,18 @@ internal class AutocomLocalJournal(private val directory:File) {
             }else{
                 val row=runCatching{
                     if(length !in 1L..MAX_BYTES.toLong())null
-                    else file.bufferedReader(Charsets.UTF_8).use{reader->
-                        AutocomJournalStats.parse(reader.lineSequence(),isActive)
+                    else {
+                        val raw=readBounded(file)
+                        if(raw.size.toLong()!=length || raw.lastOrNull()!=10.toByte()) null
+                        else {
+                            val text=Charsets.UTF_8.newDecoder()
+                                .onMalformedInput(CodingErrorAction.REPORT)
+                                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                                .decode(ByteBuffer.wrap(raw)).toString()
+                            text.reader().buffered().use { reader ->
+                                AutocomJournalStats.parse(reader.lineSequence(),isActive)
+                            }
+                        }
                     }
                 }.getOrNull()
                 if(!isActive && file.isFile && length==file.length() && modified==file.lastModified())
@@ -79,9 +108,14 @@ internal class AutocomLocalJournal(private val directory:File) {
         check(active==null){"SESSION_ACTIVE"}
         output.write("TRAKSOS AUTOCOM JOURNAL v1\nRaw adapter observations; not verified ECU diagnostics.\n".toByteArray(Charsets.UTF_8))
         for(file in files()) {
-            check(file.length()<=MAX_BYTES){"JOURNAL_LIMIT"}
+            val raw=readBounded(file)
             output.write("\n--- SESSION ${file.name} ---\n".toByteArray(Charsets.UTF_8))
-            file.inputStream().use{it.copyTo(output)}
+            output.write(raw)
+            // Separators must not turn a torn END into a valid terminal line.
+            // Keep the original file bytes verbatim; mark the damage in the export
+            // only. Both old and new importers reject this extra, non-event row.
+            if(raw.isNotEmpty() && raw.last()!=10.toByte())
+                output.write("\n$INCOMPLETE_EXPORT_ROW\n".toByteArray(Charsets.UTF_8))
             output.write('\n'.code)
         }
         output.flush()
