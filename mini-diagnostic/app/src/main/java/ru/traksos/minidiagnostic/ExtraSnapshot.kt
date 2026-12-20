@@ -12,9 +12,11 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
     BRAKE("Тормоза · воздух и педаль",listOf(65198,61441)),
     DRIVE("Движение · пробег и концевики",listOf(65248,65265)),
     SCR("Выхлоп · AdBlue, DPF и SCR",listOf(65110,64891,64946,64830)),
-    NOX("Выхлоп · датчики NOx",listOf(61454,61455));
+    NOX("Выхлоп · датчики NOx",listOf(61454,61455)),
+    POWER("Питание J1939 · АКБ и вход после замка",listOf(65271));
 
-    val shortProfile get()=this==SCANIA || this==ENGINE
+    val requiresEngineSource get()=this==SCANIA || this==ENGINE
+    val shortProfile get()=requiresEngineSource || this==POWER
     fun request(pgn:Int):String {
         require(pgn in keys)
         return "*608V00_"+pgn.toString(16).uppercase().chunked(2).joinToString("_")
@@ -36,7 +38,7 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
             if(f.size!=9 || f.any{!it.matches(Regex("[A-Fa-f0-9]{2}"))})return null
             val source=f.first().toInt(16)
             if(source>253 || !seen.add(source))return null
-            if(source !in sources || (shortProfile && source!=0)){ignored.add(f.first());continue}
+            if(source !in sources || (requiresEngineSource && source!=0)){ignored.add(f.first());continue}
             val hex=f.drop(1).joinToString(" ").uppercase()
             val label="PGN "+pgn+" · SA "+f.first()+" · "
             if(this==ENGINE){
@@ -113,9 +115,13 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                 }
             }
         }
+        val hasReadings=rows.isNotEmpty()
         val tag="PGN "+pgn
         if(ignored.isNotEmpty()) rows.add(tag+ (if(rows.isEmpty()) " · нет данных от ожидаемого источника" else "")+" · пропущены SA "+ignored.joinToString(", "))
         if(missing>0) rows.add(tag+" · без ответа × "+missing)
+        if(this==POWER && hasReadings){
+            rows.add("Напряжение на входе ЭБУ не определяет положение ключа.")
+        }
         return rows.ifEmpty{listOf("PGN "+pgn.toString(16).uppercase()+" · нет данных от ожидаемого источника")}
     }
 }

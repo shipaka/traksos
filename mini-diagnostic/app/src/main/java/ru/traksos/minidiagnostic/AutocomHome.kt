@@ -1134,7 +1134,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Показывать параметры по мере получения (эксперимент)")
                 }
                 if (includeParameterPilot) {
-                    Text("EMS S8 и двигатель J1939 опрашиваются отдельно. Остальные группы дополняют основной снимок. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
+                    Text("Питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Остальные группы дополняют основной снимок. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
                     if(extraMode==null) Text("Дополнительная группа не выбрана")
                     for (profile in ExtraSnapshot.values()){
                         Row(verticalAlignment=Alignment.CenterVertically){
@@ -1144,6 +1144,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(extraMode==ExtraSnapshot.SCANIA) Text("Только при подтверждённом интерфейсе Scania EMS S8. При наличии SA 00 в DM1 запрашиваются только FF86, FF87 и FF81 без общего опроса параметров. Поддержка конкретным тягачом и адаптером не проверена.")
                     if(extraMode==ExtraSnapshot.ENGINE) Text("5 групп · 17 полей. Только SA 00 после DM1. Для совместимого J1939. У Actros MP3 с K-Line выберите отдельный снимок.")
+                    if(extraMode==ExtraSnapshot.POWER) Text("Один запрос VEP1 после чтения ошибок. Показания только от адресов из DM1. Положение ключа неизвестно. Для Actros MP3 с K-Line выберите отдельный снимок.")
                     if(extraMode==ExtraSnapshot.STANDARD) Text("АКБ и ЭБУ в В, моточасы, температура воздуха и давление. Только J1939. Для MP3 с K-Line выберите отдельный снимок Actros.")
                     Text("Разовый снимок выбранного профиля или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")
                     Row(verticalAlignment=Alignment.CenterVertically) {
