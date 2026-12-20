@@ -1060,7 +1060,7 @@ def offline_type(label,value):
         raise RuntimeError("Mini offline acceptance: editor did not retain fixture value")
     back()
 
-def prove_offline_package(evidence):
+def prove_offline_package(evidence, revoke=False):
     # Synthetic response entered only in the saved-record reader, not the adapter.
     # The default Diagnostics step is adapter setup; the record reader is
     # available directly from History, without selecting or opening a VCI.
@@ -1099,6 +1099,22 @@ def prove_offline_package(evidence):
         offline_item(short)
         offline_item("Подробная карточка открывается с интернетом. Запрос повторится при подключении.")
         save(evidence,"package-offline","Подробная карточка открывается с интернетом. Запрос повторится при подключении.",forbidden=(rich,))
+        if revoke:
+            prefs=("shell","run-as",PACKAGE,"cat","shared_prefs/mini_driver_offline_dtc_v1.xml")
+            assert any(n.tag=="string" for n in ET.fromstring(adb(*prefs))), "No cached package before revocation"
+            with (evidence.parent/"revoke-offline-qa.once").open("x") as request:
+                request.write("expire-synthetic-master")
+            adb("shell","cmd","connectivity","airplane-mode","disable")
+            wait_default_network("online")
+            offline_item("Доступ к пакету не подтверждён.")
+            requests=json.loads((evidence.parent/"requests.json").read_text())
+            assert any(r.get("syntheticRevocation") is True and r["status"]==403
+                       for r in requests), "Missing real TLS denial after synthetic expiration"
+            adb("shell","cmd","connectivity","airplane-mode","enable")
+            wait_default_network("offline")
+            offline_item("Подробная карточка открывается с интернетом. Запрос повторится при подключении.")
+            assert not any(n.tag=="string" for n in ET.fromstring(adb(*prefs))), "Cached package remains after denial"
+            save(evidence,"package-revoked-offline","Подробная карточка открывается с интернетом. Запрос повторится при подключении.",forbidden=(short,rich))
         offline_tap("Очистить кэш подписей")
         note="Очистка не затрагивает журналы диагностики и настройки."
         offline_item(note)
@@ -1130,7 +1146,8 @@ def main():
     scene=json.loads((root/"scene.json").read_text())
     # The focused draft reuses this exact signed fixture and emulator job.
     # Other PRs still get the full existing HTTPS sweep by default.
-    package_only=(os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-package-focused" or
+    revoke=os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-package-revocation"
+    package_only=(revoke or os.environ.get("GITHUB_HEAD_REF")=="dot/mini-offline-package-focused" or
                   os.environ.get("QA_MINI_NATIVE_PACKAGE_ONLY")=="1")
     package_verified=False
     try:
@@ -1138,7 +1155,7 @@ def main():
         adb("shell","wm","density","480")
         adb("shell","settings","put","system","font_scale","1.0")
         account(keys["master"],evidence)
-        prove_offline_package(evidence)
+        prove_offline_package(evidence,revoke=revoke)
         package_verified=True
         if package_only:
             return
@@ -1281,7 +1298,8 @@ def main():
             (evidence/"offline-package-verified.json").write_text(json.dumps({
                 "syntheticFixture":True,"offlineLabel":True,"richCardHiddenOffline":True,
                 "cacheCleared":True,"originalJournalRowPreserved":True,
-                "defaultNetworkRestored":True,"testAppCleared":True
+                "defaultNetworkRestored":True,"testAppCleared":True,
+                **({"synthetic403AfterReconnect":True,"cachePurgedBeforeManualClear":True} if revoke else {})
             }))
 
 if __name__=="__main__":
