@@ -104,7 +104,25 @@ internal class HdMeasuredScale private constructor(val protocol:String,val repor
         private fun collision(row:List<String>)=if(row.size<8) "" else
             "\nДругих профилей с теми же Sim и ID — ${row[6]}, из них с тем же Init — ${row[7]}. Сверьте протокол."
         fun source(name:String)=rows[name].orEmpty().joinToString("") {
-            "\nSim ${it[1]} · ${it[2]} · Init ${it[3]} ${it[5]}${collision(it)}\nЗамеры: fit=$name:${it[1]}:${it[2]}:spnНомер:ед:1:u8:HEX/значение:HEX/значение:HEX/значение"
+            "\nSim ${it[1]} · ${it[2]} · Init ${it[3]} ${it[5]}${collision(it)}\nЗамеры: fit=$name:${it[1]}:${it[2]}:spnНомер:ед:1:u8:HEX/значение:HEX/значение:HEX/значение\nСправка: slot=$name:${it[1]}:${it[2]}:SPNномер[:байт:сдвиг:HEX]"
+        }
+
+        fun lookup(input:String):HdMeasuredScale? {
+            if(input.length>400) return null
+            val p=input.split(':')
+            if(p.size!=4 && p.size!=7) return null
+            val v=HdAutocomReference.exact(p[0],p[1],p[2])?.takeIf { it.pending } ?: return null
+            val row=rows[v.protocol]?.singleOrNull { it[1]==v.sim && it[2]==v.id } ?: return null
+            val scope=HdScanScope.exact(v.protocol,v.sim,v.id) ?: return null
+            val id=p[3].lowercase().removePrefix("spn").toIntOrNull() ?: return null
+            val description=HdAutocomSlots.describe(id).ifEmpty { return null }
+            val result=if(p.size==7) {
+                val pos=p[4].toIntOrNull() ?: return null
+                val shift=p[5].toIntOrNull() ?: return null
+                val raw=HdAutocomFormats.bySpn[id]?.code(p[6],pos,shift) ?: return null
+                "\nБайт $pos · сдвиг $shift · исходный код $raw. Значение состояния требует таблицы SPN."
+            } else ""
+            return HdMeasuredScale(v.protocol,"${v.protocol} · $scope${collision(row)}$description$result\nSPN выбран вручную. Поддержка блоком не подтверждена.")
         }
 
         fun parse(input:String):HdMeasuredScale? {
@@ -117,6 +135,7 @@ internal class HdMeasuredScale private constructor(val protocol:String,val repor
             val pos=p[5].toIntOrNull()?.takeIf { it in 1..128 } ?: return null
             val type=p[6]
             val id=p[3].lowercase().takeIf { it.startsWith("spn") }?.drop(3)?.toIntOrNull()
+            if(id!=null && HdAutocomFormats.bySpn[id]?.bits?.let { it>0 }==true) return null
             val packed=id?.let { HdPackedSlots.bySpn[it] }?.takeIf { it.type==type }
             if(packed==null && type !in setOf("u8","s8","u16le","s16le","u16be","s16be","u24le","u32le","s32le","u32be","s32be")) return null
             val width=if(packed!=null) (packed.bits+7)/8 else type.drop(1).takeWhile { it.isDigit() }.toInt()/8
