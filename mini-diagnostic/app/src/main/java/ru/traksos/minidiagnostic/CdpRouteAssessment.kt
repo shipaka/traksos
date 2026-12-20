@@ -49,6 +49,25 @@ internal data class CdpRouteAssessment(
 // Display-only evidence, intentionally not convertible into a selected route.
 // Model year and the connector shell alone cannot identify the installed network.
 internal fun cdpNetworkNote(maker:String?, model:String?, year:Int?):String? = when {
+    maker=="Scania" && model!=null && year!=null && year>=2016 &&
+        (model=="NTG" || Regex("[PGRSL](?:[0-9]{3})?(?: .+)?").matches(model)) ->
+        "Scania · уточните код электросистемы по комплектации. 9742A — поколение 6. Для защищённого поколения 7 (9742B) Scania указывает SWS с VCI4. " +
+        "Год, NTG и Euro 6 не определяют этот код. Поиск DM1 проверяет только J1939."
+    maker=="IVECO" && year!=null && when(model) {
+        "Daily", "Daily 42S", "Daily 50C", "Daily 70C" -> year>=2019
+        "Daily (2019–2021)" -> year in 2019..2021
+        "Daily (2021–2024)" -> year in 2021..2024
+        "Daily (2024+)" -> year>=2024
+        else -> false
+    } ->
+        "Daily · сверьте исполнение и наличие шлюза SGW. Для серий с 2019 и с 2021 года Bosch описывает отдельный разъём ST15 для сети CAN VDB. " +
+        "Это не распиновка OBD. Доступ CDP+ к этой сети не подтверждён."
+    maker=="Hyundai" && model in setOf("HD65","HD78") ->
+        "$model · сверьте двигатель. В каталоге АВТОАС есть D4DD (Евро-3) и D4GA (Евро-4). " +
+        "Для этих машин указано питание 24 В. Проверьте допустимое напряжение адаптера и кабеля. Контакты и скорость CDP+ по каталогу определить нельзя."
+    maker=="Hyundai" && model=="Porter II" ->
+        "Porter II · для дизеля 2,5 л D4CB каталог АВТОАС указывает диагностику двигателя. " +
+        "Сверьте маркировку ЭБУ и схему машины. Поддержка J1939 через CDP+ для этого варианта не подтверждена."
     maker in setOf("SITRAK","Sinotruk") && model=="C7H" ->
         "C7H · схема Nano+TFT 2022-01, лист 10. У XOBD 6/14 связаны с D-CAN, 11/12 с P-CAN. В других схемах назначение отличается. 3/11 на этом листе не пара. "+
         "Справочник C7H §1.2.1 отдельно указывает P-CAN 250 кбит/с (J1939) и D-CAN 500 кбит/с (UDS). Сверьте исполнение и кабель. Здесь опрашивается только J1939."
