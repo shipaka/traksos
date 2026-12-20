@@ -36,6 +36,88 @@ internal class HdSignalBindings private constructor(
     companion object {
         // Volvo FM Operator Manual, Information display, plus explicit Scan.mdb and Autocom help names.
         private val identifiedOnly = mapOf(
+            // Exact Scan names. Function only, never infer a decoder from a shared ID.
+            "8hdmb_bus_mux1_1" to "Мультиплексный модуль · MUX 1",
+            "8hdmb_bus_mux2_1" to "Мультиплексный модуль · MUX 2",
+            "8hdmb_bus_mux3_1" to "Мультиплексный модуль · MUX 3",
+            "8hdmb_bus_mux4_1" to "Мультиплексный модуль · MUX 4",
+            "8hdmb_bus_mux5_1" to "Мультиплексный модуль · MUX 5",
+            "8hdmb_bus_vrdu_1" to "Системы помощи водителю",
+            "8hdmb_dcm1_city" to "Управление дверью · DCM 1",
+            "8hdmb_dcm2_city" to "Управление дверью · DCM 2",
+            "8hdmb_dcm3_city" to "Управление дверью · DCM 3",
+            "8hdmb_msf_1" to "Модульная панель переключателей",
+            "8hdmb_mux1_2_3_1" to "Мультиплексный модуль · MUX 1–3",
+            "8hdmb_mux1_2_3_2" to "Мультиплексный модуль · MUX 1–3",
+            "8hdmb_ssam_sca_1" to "Сбор сигналов и управление исполнительными устройствами",
+            "8hdmb_vrdu_1" to "Системы помощи водителю",
+            "8hdrenault_fas_1" to "Управление передней осью",
+            "8hdvolvo_fas_1" to "Управление передней осью",
+            "8hdvolvo_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
+            "8hdvolvo_rciom_1" to "Задний модуль ввода и вывода шасси",
+            "9hdmanhydrodrive_1" to "Гидростатический привод передней оси",
+            "9hdmantuer_trw_tgx_1" to "Управление дверью TRW",
+            "9hdmanzbr2_tgx_1" to "Центральный бортовой компьютер ZBR2",
+            "9hdmb_bus_dcm1_000200" to "Управление дверью · DCM 1",
+            "9hdmb_bus_mux1_000401" to "Мультиплексный модуль · MUX 1",
+            "9hdmb_bus_mux2_000401" to "Мультиплексный модуль · MUX 2",
+            "9hdmb_bus_mux3_000001" to "Мультиплексный модуль · MUX 3",
+            "9hdmb_bus_mux4_000001" to "Мультиплексный модуль · MUX 4",
+            "9hdmb_bus_mux5_000001" to "Мультиплексный модуль · MUX 5",
+            "9hdmb_dcmd_000005" to "Модуль двери водителя",
+            "9hdmb_dcmp_000005" to "Модуль двери пассажира",
+            "9hdmb_eis_000007" to "Электронный замок зажигания",
+            "9hdmb_msf_00010a" to "Модульная панель переключателей",
+            "9hdmb_mux6_000002" to "Мультиплексный модуль · MUX 6",
+            "9hdmb_unimog_mux1_000401" to "Мультиплексный модуль · MUX 1",
+            "9hdmb_unimog_mux2_200" to "Мультиплексный модуль · MUX 2",
+            "9hdmb_unimog_mux3_000001" to "Мультиплексный модуль · MUX 3",
+            "9hdrenault_cciom_1" to "Центральный модуль ввода и вывода шасси",
+            "9hdrenault_ciom_1" to "Модуль ввода и вывода кабины",
+            "9hdrenault_dacu_1" to "Системы помощи водителю",
+            "9hdrenault_ddm_1" to "Дверь водителя",
+            "9hdrenault_fciom_1" to "Передний модуль ввода и вывода шасси",
+            "9hdrenault_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
+            "9hdrenault_lecm_1" to "Управление жилой зоной кабины",
+            "9hdrenault_pdm_1" to "Дверь пассажира",
+            "9hdrenault_rciom_1" to "Задний модуль ввода и вывода шасси",
+            "9hdrenault_sid_1" to "Дополнительный дисплей",
+            "9hdrenault_tgw_1" to "Телематический шлюз",
+            "9hdrenault_vs_1" to "Видеосистема",
+            "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
+            "9hdrenaultmid141" to "Интерфейс бортовой системы G018",
+            "9hdrenaultmid163" to "Иммобилайзер G025",
+            "9hdrenaultmid184" to "Управление второй управляемой осью G027",
+            "9hdrenaultmid214" to "Сигнализация G026",
+            "9hdsca_aus4_1" to "Аудиосистема",
+            "9hdsca_bmu5_1" to "Управление тяговой батареей · справка 5903–5906",
+            "9hdsca_css2_1" to "Система пассивной безопасности",
+            "9hdsca_inl2_1" to "Внутреннее освещение",
+            "9hdscaahsata_1" to "Автономный воздушный отопитель",
+            "9hdscaahscts_1" to "Таймер автономного отопителя",
+            "9hdscaahswta1_1" to "Автономный жидкостный отопитель",
+            "9hdscaahswta2_1" to "Автономный жидкостный отопитель",
+            "9hdscaaus3_1" to "Аудиосистема",
+            "9hdscaausm1_1" to "Аудиосистема",
+            "9hdscacss_1" to "Система пассивной безопасности",
+            "9hdscalas2_1" to "Замки и сигнализация",
+            "9hdscalas_1" to "Замки и сигнализация",
+            "9hdscarti_1" to "Бортовая информационная система",
+            "9hdvolvo_cciom_1" to "Центральный модуль ввода и вывода шасси",
+            "9hdvolvo_ciom_1" to "Модуль ввода и вывода кабины",
+            "9hdvolvo_dacu_1" to "Системы помощи водителю",
+            "9hdvolvo_ddm_1" to "Дверь водителя",
+            "9hdvolvo_fciom_1" to "Передний модуль ввода и вывода шасси",
+            "9hdvolvo_lecm_1" to "Управление жилой зоной кабины",
+            "9hdvolvo_pdm_1" to "Дверь пассажира",
+            "9hdvolvo_sem_1" to "Информационно-развлекательная система",
+            "9hdvolvo_sid_1" to "Дополнительный дисплей",
+            "9hdvolvo_tgw_1" to "Телематический шлюз",
+            "9hdvolvo_vs_1" to "Видеосистема",
+            "9hdvolvo_wrg_1" to "Шлюз беспроводного пульта",
+            "9hdvolvobus_cciom_1" to "Центральный модуль ввода и вывода шасси",
+            "9hdvolvobus_tgw_1" to "Телематический шлюз",
+            "9hdvolvomid141_pid" to "Интерфейс телематики MID 141",
             "8hdmb_ngt_1" to "Газовая система NGT · справка Autocom 5786–5788",
             "8hdmb_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
@@ -290,7 +372,7 @@ internal class HdSignalBindings private constructor(
         "9hdvolvomid223_obd_1", "9hdvolvomid223_pid" -> Family.SHIFT
         "9hdrenaultmid179", "9hdvolvobus_mid179_fmsgateway_1",
         "9hdvolvomid179_fe_fl", "9hdvolvomid179_pid" -> Family.FMS
-        "9hdvolvomid146_pid" -> Family.CLIMATE
+        "9hdrenaultmid146", "9hdvolvomid146_pid" -> Family.CLIMATE
         // Autocom 5849 (OCS manifold) and 5168 (RDF radar). Topic links only.
         "8hdscaocs_euro6_500k_1","9hdscaocs_euro6_1" -> Family.INTAKE
         "8hdmb_rdf_1" -> Family.RADAR
@@ -308,8 +390,8 @@ internal class HdSignalBindings private constructor(
         "9hdvolvobus_mid249_bodymodule_1",
         "9hdvolvomid249_fe_fl",
         "9hdvolvomid249_pid" -> Family.PTO
-        "9hdvolvomid166_pid" -> Family.TIRE
-        "9hdvolvomid219_pid" -> Family.RADAR
+        "9hdrenaultmid166", "9hdvolvomid166_pid" -> Family.TIRE
+        "9hdrenaultmid219", "9hdvolvomid219_pid" -> Family.RADAR
         "8hdmb_tpm_1","9hdmantpm_1","9hdvolvo_tpm_1" -> Family.TIRE
         "8hdvolvo_fls_1","8hdrenault_fls_1","9hdscadis2_1","9hdscadis2_2","9hdscadis2_500k_1" -> Family.RADAR
         "8hdvolvo_lpos_1","8hdvolvo_lpos_bus","8hdrenault_lpos_1",
@@ -376,9 +458,14 @@ internal class HdSignalBindings private constructor(
         val related = HdProfileNeighbours.describe(name)
         identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." + related }
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена." + related
-        val note=if(name=="9hdvolvomid219_pid")
+        val note=if(name=="9hdvolvomid219_pid" || name=="9hdrenaultmid219")
             "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
-        return related + note + descriptions.getOrPut(family) {
+        val scope = when (name) {
+            "9hdrenaultmid146", "9hdrenaultmid166", "9hdrenaultmid219" ->
+                "\nСправочные сигналы J1939 по назначению MID. Формат ответа Renault не подтверждён."
+            else -> ""
+        }
+        return related + scope + note + descriptions.getOrPut(family) {
             buildString {
                 append("\n${family.label} · block=${family.key}")
                 if (!detailed) {
