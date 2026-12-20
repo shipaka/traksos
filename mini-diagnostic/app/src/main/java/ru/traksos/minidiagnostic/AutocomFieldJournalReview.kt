@@ -59,6 +59,7 @@ internal object AutocomFieldJournalReview {
         }
         fun accept(line:String){
             if(failure!=null) return
+            if(line==AutocomLocalJournal.INCOMPLETE_EXPORT_ROW){reject(Rejection.INCOMPLETE);return}
             if(line.any{it.isISOControl()}){reject(Rejection.MALFORMED_TEXT);return}
             if(line.isBlank())return
             if(ended){reject(Rejection.TRAILING_DATA);return}

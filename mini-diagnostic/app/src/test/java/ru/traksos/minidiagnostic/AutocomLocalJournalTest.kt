@@ -257,4 +257,59 @@ class AutocomLocalJournalTest {
         assertTrue(j.end(j.begin("link",2L){0L},"FAILED"))
         assertEquals(1,j.count())
     }
+    @Test fun exportCannotTurnTornTerminalIntoSuccessfulIdentity() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        fun identity(wall:Long):File {
+            val s=j.begin("identity",wall){0L}
+            s.event("SPP_CONNECTED")
+            s.bytes("TX_ATTEMPT","*20A\r".toByteArray())
+            s.event("TX_OK")
+            s.bytes("RX","*CDP+\r".toByteArray())
+            s.bytes("TX_ATTEMPT","*201\r".toByteArray())
+            s.event("TX_OK")
+            s.bytes("RX","*3201\r".toByteArray())
+            assertTrue(j.end(s,"SPP_CONNECTED"))
+            return File(dir,s.fileName)
+        }
+        val torn=identity(1)
+        val good=identity(2)
+        val raw=torn.readBytes().dropLast(1).toByteArray()
+        torn.writeBytes(raw)
+        val complete=good.readBytes()
+        val restored=AutocomLocalJournal(dir)
+        val stats=restored.statistics()
+        assertEquals(2,stats.files)
+        assertEquals(1,stats.unreadable)
+        assertEquals(2L,stats.rows.single().startedAt)
+        val text=export(restored)
+        assertTrue(text.contains(raw.toString(Charsets.UTF_8)+"\n"+AutocomLocalJournal.INCOMPLETE_EXPORT_ROW+"\n"))
+        assertArrayEquals(raw,torn.readBytes())
+        assertArrayEquals(complete,good.readBytes())
+        val metadata=AutocomFieldJournalReview.review(text.byteInputStream())
+        assertFalse(metadata.limited)
+        assertEquals(1,metadata.sessions.size)
+        assertEquals(AutocomFieldJournalReview.Rejection.INCOMPLETE,metadata.failures.single().reason)
+        val imported=UsbParameterArchive.parse(text.byteInputStream())
+        assertTrue("принято сеансов 1 · пропущено 1 из 2" in imported.source)
+        assertTrue("Подключение SPP · 1" in imported.source)
+    }
+
+    @Test fun invalidUtf8TerminalCannotCountAsSuccessfulLink() {
+        val dir=folder.newFolder()
+        val file=File(dir,java.util.UUID.randomUUID().toString()+".log")
+        val raw="START UTC_EPOCH_MS=1 MODE=link\n1 EVENT SPP_CONNECTED\n2 END SPP_CONNECTED "
+            .toByteArray(Charsets.UTF_8)+byteArrayOf(0xc3.toByte(),0x28,10)
+        file.writeBytes(raw)
+        val j=AutocomLocalJournal(dir)
+        val stats=j.statistics()
+        assertEquals(1,stats.unreadable)
+        assertEquals(0,stats.connected)
+        assertTrue(stats.rows.isEmpty())
+        val output=ByteArrayOutputStream().also{j.exportTo(it)}.toByteArray()
+        val marker="--- SESSION ${file.name} ---\n".toByteArray(Charsets.UTF_8)
+        val offset=output.toString(Charsets.ISO_8859_1).indexOf(marker.toString(Charsets.ISO_8859_1))+marker.size
+        assertArrayEquals(raw,output.copyOfRange(offset,offset+raw.size))
+        assertArrayEquals(raw,file.readBytes())
+    }
 }
