@@ -191,7 +191,7 @@ internal object CdpJ1939ReferenceSession {
                         }
                     }
                     if(extra!=null && failure==null){
-                        if(extra.shortProfile && 0 !in sources){
+                        if(extra.requiresEngineSource && 0 !in sources){
                             additional.add("Нет SA 00 в DM1. Опрос двигателя пропущен.")
                         }else for(pgn in extra.keys){
                             if(!active()){failure="CANCELLED";break}
