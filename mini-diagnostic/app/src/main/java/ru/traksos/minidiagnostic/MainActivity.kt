@@ -135,7 +135,7 @@ private fun MiniApp() {
         // Read local report index asynchronously. No artificial delay or network connection.
         val saved = withContext(Dispatchers.IO) {
             DemoReportCodec.decode(prefs.getString("reports_v2", "").orEmpty()) to
-                prefs.getString("reports", "").orEmpty().split("\n").filter { it.isNotBlank() }.take(50)
+                prefs.getString("reports", "").orEmpty().split("\n").filter { it.isNotBlank() }.take(DemoReportCodec.LIMIT)
         }
         history=saved.first; legacyHistory=saved.second
         ready = true
@@ -166,7 +166,7 @@ private fun MiniApp() {
         }
         if (!scan.accepts(token)) return@LaunchedEffect
         val report=DemoReports.make(java.util.UUID.randomUUID().toString(),System.currentTimeMillis(),manualTargetId,electrical)
-        history=(listOf(report)+history).take(50)
+        history=(listOf(report)+history).take(DemoReportCodec.LIMIT)
         historyPage=0
         prefs.edit().putString("reports_v2",DemoReportCodec.encode(history)).apply()
         scan = scan.finish(token,report)
