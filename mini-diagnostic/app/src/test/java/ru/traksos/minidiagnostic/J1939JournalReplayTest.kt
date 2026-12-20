@@ -185,4 +185,29 @@ class J1939JournalReplayTest {
         val tail=J1939JournalReplay.read(last.finish("FAILED"))
         assertTrue(tail.parameters.isEmpty())
     }
+    @Test fun archivedDtcViewShowsSourceAndCandidateDistinctionWithoutCsv(){
+        val l=Log(stored=true,params=false)
+        l.route()
+        l.tx(DM1,ACTIVE)
+        l.tx(DM2,"*03 00 FF BE 00 00 01\r")
+        val rows=J1939JournalReplay.faultRows(J1939JournalReplay.read(l.finish("FAILED"))).joinToString("\n")
+        assertTrue(rows.contains("сеанс неполный"))
+        assertTrue(rows.contains("DM1 · SA 00"))
+        assertTrue(rows.contains("SPN 110 · FMI 3 · OC 2"))
+        assertTrue(rows.contains("последующая допустимая попытка записана"))
+        assertTrue(rows.contains("DM2 · SA 03"))
+        assertTrue(rows.contains("SPN 190 · FMI 0 · OC 1"))
+        assertTrue(rows.contains("приём не подтверждён"))
+    }
+    @Test fun rawZeroAndNoDataNeverLookLikeAllClear(){
+        for(raw in listOf("*00 00 FF 00 00 00 00\r","*#\r")){
+            val l=Log(params=false)
+            l.route()
+            l.tx(DM1,raw)
+            l.tx("*607","*1\r")
+            val text=J1939JournalReplay.faultRows(J1939JournalReplay.read(l.finish())).joinToString("\n")
+            assertFalse(text.contains("Ошибок нет"))
+            assertTrue(text.contains("не подтверждено")||text.contains("не ноль ошибок"))
+        }
+    }
 }

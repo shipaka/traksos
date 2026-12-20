@@ -58,19 +58,25 @@ internal fun ArchiveSignalsDialog(log:File?,close:()->Unit){
     }
     LaunchedEffect(Unit){if(cache.exists())load(null)}
     LaunchedEffect(table,log){
-        val t=table?:return@LaunchedEffect
         if(log!=null){
+            replay=null
             replay=withContext(Dispatchers.IO){
-                val result=mutableListOf<String>()
-                var count=0
                 try{
                     require(log.length() in 1L..AutocomLocalJournal.MAX_BYTES.toLong())
-                    ArchiveSignals.replay(log.readText()){route,key,sa,bytes->
-                        count++
-                        for(r in t.readings(key,bytes)) result.add("Ответ $count · "+route.label+" · SA "+sa.toString(16).uppercase().padStart(2,'0')+" · "+r)
+                    val report=J1939JournalReplay.read(log.readText())
+                    val result=J1939JournalReplay.faultRows(report).toMutableList()
+                    val t=table
+                    if(t!=null){
+                        val params=mutableListOf<String>()
+                        report.parameters.forEachIndexed{index,p->
+                            for(r in t.readings(p.pgn,p.bytes))
+                                params.add("Ответ ${index+1} · "+p.route.label+" · SA "+p.source.toString(16).uppercase().padStart(2,'0')+" · "+r)
+                        }
+                        result.addAll(params.ifEmpty{listOf("Нет подтверждённых последовательностью ответов с источником из DM1 на том же маршруте.")})
                     }
-                    result.ifEmpty{listOf("Нет подтверждённых последовательностью ответов с источником из DM1 на том же маршруте.")}
-                }catch(e:Exception){listOf("Не удалось прочитать запись")}
+                    result
+                }catch(e:CancellationException){throw e}
+                catch(e:Exception){listOf("Не удалось прочитать запись")}
             }
         }
     }
@@ -78,7 +84,9 @@ internal fun ArchiveSignalsDialog(log:File?,close:()->Unit){
         Column{
             val t=table
             if(status.isNotEmpty())Text(status)
-            if(t==null)Text("Импортируйте Mini-1384-v2.csv или Mini-1384.csv. Таблица останется на телефоне до удаления.")
+            if(t==null)Text(if(log==null)
+                "Импортируйте Mini-1384-v2.csv или Mini-1384.csv. Таблица останется на телефоне до удаления."
+                else "Коды из архива доступны без CSV. Для расширенных параметров импортируйте Mini-1384-v2.csv.")
             Row{
                 TextButton(enabled=!reading,onClick={picker.launch(arrayOf("*/*"))}){Text(if(reading)"Загрузка…" else "Импорт CSV")}
                 if(t!=null)TextButton(enabled=!reading,onClick={
@@ -86,14 +94,15 @@ internal fun ArchiveSignalsDialog(log:File?,close:()->Unit){
                     else status="Ошибка удаления"
                 }){Text("Удалить таблицу")}
             }
-            if(t!=null){
-                Text("1 384 поля · 375 PGN. Расчёт по записи, без отправки команд. Единицы из таблицы.",style=MaterialTheme.typography.bodySmall)
-                OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("PGN, SPN или название")})
+            if(t!=null || log!=null){
+                if(t!=null)Text("1 384 поля · 375 PGN. Расчёт по записи, без отправки команд. Единицы из таблицы.",style=MaterialTheme.typography.bodySmall)
+                OutlinedTextField(query,{query=it.take(60)},singleLine=true,label={Text("PGN, SPN, FMI или название")})
                 val list=remember(t,log,replay,pgn,hex,query){
                     val raw=hex.filterNot{it.isWhitespace()}
                     val k=pgn.toIntOrNull()
                     val data=when{
                         log!=null->replay?:listOf("Расчёт…")
+                        t==null->emptyList()
                         raw.isEmpty()->t.groups.values.flatten().filter{k==null || it.pgn==k}.map{
                             it.label+"\nБайт "+(it.offset+1)+" · длина "+it.width+" · LE × "+it.scale+" + ("+it.bias+") "+it.unit
                         }

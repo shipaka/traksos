@@ -149,6 +149,36 @@ internal object J1939JournalReplay {
         return Report(faults.toList(),parameters.toList(),bad||!ended||!completeEnd||!allClosed||traces.isEmpty())
     }
 
+    /** Display old raw recordings without pretending that RX alone was
+     * accepted, or that an empty raw payload is a successful vehicle scan. */
+    fun faultRows(report:Report):List<String> = buildList {
+        add(if(report.incomplete) "Архив DTC · сеанс неполный или завершение не подтверждено"
+            else "Архив DTC · последовательность обмена восстановлена")
+        if(report.faults.isEmpty())add("Нет подтверждённой цепочки чтения DM1/DM2")
+        for(fault in report.faults) {
+            val head="J1939 · "+fault.route.label+" · "+fault.read.name
+            val confidence=if(fault.continued) "последующая допустимая попытка записана"
+                else "только исходный RX; приём не подтверждён"
+            when(val reply=fault.reply){
+                null -> add("$head · полный ответ не записан")
+                CdpJ1939Reply.NoData -> add("$head · $confidence · нет данных, не ноль ошибок")
+                CdpJ1939Reply.Invalid -> add("$head · $confidence · неоднозначный или неверный ответ")
+                CdpJ1939Reply.AdapterError -> add("$head · $confidence · отказ адаптера")
+                is CdpJ1939Reply.Data -> {
+                    add("$head · $confidence · источников ${reply.ecus.size} · сегментов без данных ${reply.noDataSegments}")
+                    for(ecu in reply.ecus) add(buildString{
+                        append("$head · SA ${ecu.source.toString(16).uppercase().padStart(2,'0')}")
+                        append(" · распознано записей ${ecu.codes.size} · неразобранных ${ecu.unresolvedRecords}")
+                        if(ecu.codes.isEmpty())append("\nКоды не распознаны; отсутствие ошибок автомобиля не подтверждено.")
+                        for(code in ecu.codes.take(24))append("\nSPN ${code.spn} · FMI ${code.fmi} · OC ${code.occurrences?:"?"} (кандидат)")
+                        if(ecu.codes.size>24)append("\nПоказано 24 из ${ecu.codes.size}; остальные в RX.")
+                    })
+                }
+            }
+        }
+        add("Источник и путь взяты из записи; модель ЭБУ и физическое подключение не подтверждены.")
+    }
+
     private fun review(trace:Trace,stored:Boolean,params:Boolean,
         faults:MutableList<Fault>,parameters:MutableList<Parameter>):Boolean {
         val q=trace.exchanges
