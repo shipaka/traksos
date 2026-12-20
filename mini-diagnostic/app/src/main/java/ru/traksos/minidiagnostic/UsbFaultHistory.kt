@@ -136,7 +136,8 @@ internal class UsbFaultHistory {
             count++
             val step=q[i]
             addressed.add("$source · TX "+step.frame+"\n"+profile.label+"\n"+stages[i]+" · "+why+
-                step.timing()+(if(checked && i==4 && q.size==6 && q.last().command==plan.closing &&
+                step.timing()+(if(checked && i in 4 until (4+plan.copies) && step.command==plan.query &&
+                    step.reply()=="*!" && q.size==i+2 && q.last().command==plan.closing &&
                     q.last().reply()=="*1")"\nЗакрытие подтверждено" else "")+
                 (if(session.checkOnly)"\nПроверка связи не завершена" else "\nСписок ошибок не подтверждён"))
         }

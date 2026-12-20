@@ -183,4 +183,36 @@ class UsbParameterArchiveTest {
         }
         assertTrue("0 кодов" in read(5 to q,-5 to "*88 0\r").faults.single())
     }
+
+    @Test fun mrClosureBelongsOnlyToTheImmediatelyRefusedProbe() {
+        val p=AddressedFaultProfile.MR
+        val plan=AddressedPrecheck.forProfile(p)
+        fun review(probe:Int, answer:String, close:String, delay:Long=50):String {
+            val h=UsbFaultHistory()
+            val name="SPP №1"
+            h.beginAddressed(name,MiniSppArchive.AddressedSession(p,true,false,false))
+            var line=0
+            fun pair(cmd:String,rx:String,ms:Long=50) {
+                val start=++line*100000L
+                h.sppChunk(name,true,line,(cmd+"\r").toByteArray(),start)
+                h.sppChunk(name,false,++line,(rx+"\r").toByteArray(),start+ms*1000)
+            }
+            pair("*20A","*CDP+")
+            pair("*201","*3201")
+            pair("*203","*0 2445")
+            pair(plan.opening,"*2")
+            if(probe==2) pair(plan.query,"*97 3 57 50 13 245 1")
+            pair(plan.query,answer)
+            pair(plan.closing,close,delay)
+            h.finishSpp()
+            return h.rows().single()
+        }
+        for (i in 1..2) {
+            val refused=review(i,"*!","*1")
+            assertTrue("Опрос блока $i" in refused && "Закрытие подтверждено" in refused)
+            assertTrue("Список ошибок не подтверждён" in refused)
+            for (bad in listOf(review(i,"*255","*1"),review(i,"*!","*!"),review(i,"*!","*1",3500)))
+                assertFalse("Закрытие подтверждено" in bad)
+        }
+    }
 }
