@@ -25,7 +25,9 @@ internal enum class AddressedFaultProfile(
     FR(AddressedVehicle.ACTROS_MP3_2013,"FR · 02","*64B_07_87_02_F2_3E_FF_FF_FF_FF_FF_FF","*607_87_02_F2_82_FF_FF_FF_FF_FF_FF",CdpActrosMp3RecordedReply.Profile.FR),
     // A 40330, B 145782 and B 69578. Counted 58 replies, no session escalation.
     GM(AddressedVehicle.ACTROS_MP3_2013,"GM · BA","*644_07_81_BA_F2_3E","*607_81_BA_F2_82",CdpActrosMp3RecordedReply.Profile.GM),
-    INS(AddressedVehicle.ACTROS_MP3_2013,"INS · 15","*644_07_81_15_F2_3E","*607_81_15_F2_82",CdpActrosMp3RecordedReply.Profile.INS);
+    INS(AddressedVehicle.ACTROS_MP3_2013,"INS · 15","*644_07_81_15_F2_3E","*607_81_15_F2_82",CdpActrosMp3RecordedReply.Profile.INS),
+    // B 161632 / 162370 / 165488. Read list only. No follow-up detail or erase.
+    EAPU(AddressedVehicle.ACTROS_MP3_2013,"EAPU · 40 · проверен формат с одним кодом","*644_07_80_40_F2_01_3E","*607_80_40_F2_01_82",CdpActrosMp3RecordedReply.Profile.EAPU);
 
     val request get()=format.request
     fun summary(raw:String,complete:Boolean=true):String? {

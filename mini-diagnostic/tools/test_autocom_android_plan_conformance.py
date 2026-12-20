@@ -38,9 +38,11 @@ class PlanConformanceTest(unittest.TestCase):
     def examine(self,items,copies=1):
         return audit(observations(items),plan(copies))
 
-    def test_six_source_bindings(self):
+    def test_seven_source_bindings(self):
         actual=extract_plans(SRC)
-        self.assertEqual(set(actual),{"MR","GS","BS","GM","FR","INS"})
+        self.assertEqual(set(actual),{"MR","GS","BS","GM","FR","INS","EAPU"})
+        self.assertTrue(actual["EAPU"]["f186"])
+        self.assertEqual(actual["EAPU"]["request"],"*608_80_40_F2_04_18_02_FF_FF")
         self.assertEqual(actual["MR"]["copies"],2)
         self.assertNotEqual(actual["BS"]["preopen"],actual["BS"]["opening"])
         self.assertNotEqual(actual["FR"]["preopen"],actual["FR"]["opening"])

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline cross-check of six checked-in Android plans against original USB pairs.
+"""Offline cross-check of seven checked-in Android plans against original USB pairs.
 
 Reports frame positions and counts, never commands, identity payloads, ignition
 state, vehicle authorization or new candidate routes. No adapter I/O.
@@ -17,7 +17,7 @@ from compare_cdp_sessions import frames, payload
 
 SOURCE_NAMES = ("AddressedFaultRead.kt", "AddressedPrecheck.kt", "Mp3Snapshot.kt",
                 "CdpActrosMp3RecordedReply.java")
-PROFILE_NAMES = frozenset(("MR", "BS", "GS", "FR", "GM", "INS"))
+PROFILE_NAMES = frozenset(("MR", "BS", "GS", "FR", "GM", "INS", "EAPU"))
 CMD = r'"(\*[^"]+)"'
 
 

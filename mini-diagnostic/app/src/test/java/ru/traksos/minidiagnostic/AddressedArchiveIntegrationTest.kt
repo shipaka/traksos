@@ -8,6 +8,7 @@ import org.junit.rules.TemporaryFolder
 class AddressedArchiveIntegrationTest {
     @Rule @JvmField val folder=TemporaryFolder()
     private val samples=mapOf(
+        AddressedFaultProfile.EAPU to ("*88 1 3 13 229" to "030D"),
         AddressedFaultProfile.MR to ("*22 225 67 21 64 0 63 27 64 0 84 15 64 0 28 4 66 0 39 9 66 0" to "6721, 6327, 8415, 2804, 3909"),
         AddressedFaultProfile.BS to ("*6 225 43 40 66 0" to "4340"),
         AddressedFaultProfile.GS to ("*2 225" to "пустой список"),
@@ -22,6 +23,8 @@ class AddressedArchiveIntegrationTest {
         AddressedFaultProfile.BS to ("*2 225" to "пустой список")
     )
     private val preliminary=mapOf(
+        // Reconstructed probe-only path, including synthetic idle checks after close.
+        AddressedFaultProfile.EAPU to listOf("*2","*98 241 134 0 4 70 22 100 3 20 80 18 15 1 2 1 20 1 23","*1","*0 2540","*0 2539"),
         AddressedFaultProfile.GM to listOf("*2","*98 241 134 0 20 70 18 88 0 20 23 18 8 4 1 0 20 1 20","*1","*0 2469","*0 2471"),
         AddressedFaultProfile.MR to listOf("*2","*97 3 57 50 13 245 1","*97 3 57 50 13 245 1","*1","*0 2446","*0 2446"),
         AddressedFaultProfile.BS to listOf("*2","*97 3 10 3 14 255 255","*1","*0 2446","*0 2445"),
@@ -158,7 +161,7 @@ class AddressedArchiveIntegrationTest {
         check("Второй статус" in row && "Адаптер занят" in row && "пустой список" !in row){row}
     }
 
-    @Test fun sixBlocksSurviveDriverJournalAndImport(){
+    @Test fun sevenBlocksSurviveDriverJournalAndImport(){
         for((profile,sample)in samples.toList()+additional.toList()){
             val result=read(capture(profile,sample.first))
             check(result.answers==0)
