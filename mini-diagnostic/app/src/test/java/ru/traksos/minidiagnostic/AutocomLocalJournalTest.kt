@@ -10,6 +10,18 @@ import org.junit.rules.TemporaryFolder
 class AutocomLocalJournalTest {
     @Rule @JvmField val folder=TemporaryFolder()
     private fun export(j:AutocomLocalJournal)=ByteArrayOutputStream().also{j.exportTo(it)}.toString("UTF-8")
+    @Test fun unsupportedScopeExportsWithoutPretendingItWasSent() {
+        val dir = folder.newFolder()
+        val j = AutocomLocalJournal(dir)
+        assertTrue(j.recordUnsupportedSelection("Scania", "R", 2018, "ENGINE", 123L) { 100L })
+        val restored = AutocomLocalJournal(dir)
+        val text = export(restored)
+        assertEquals(1, restored.count())
+        assertTrue(text.contains("MODE=addressedblocked"))
+        assertTrue(text.contains("END NOT_ATTEMPTED NO_CONFIRMED_ADDRESSED_PROFILE Scania / R / 2018 / ENGINE"))
+        assertFalse(text.contains("TX_ATTEMPT"))
+        assertFalse(text.contains(" RX "))
+    }
     @Test fun unknownAndFragmentedBytesSurviveReopen() {
         val dir=folder.newFolder()
         val j=AutocomLocalJournal(dir)
