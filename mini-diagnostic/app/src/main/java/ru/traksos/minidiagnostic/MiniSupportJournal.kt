@@ -48,7 +48,7 @@ internal class MiniSupportJournal(private val context:Context) {
                     "format="+r.format.name,"origin="+r.origin.name,"outcome="+r.outcome.name,
                     "truncated="+r.truncated).joinToString(" ")+"\n"+r.details.joinToString("\n")
             } ?: "READ_FAILED")
-            text("unknown-responses.txt",MiniGapStore(context).read().joinToString("\n"){it.toString()})
+            text("unknown-responses.txt",MiniGapStore(context).read().exportText())
             val display=MiniDisplayGapStore(context).read()
             text("display-gaps.txt",display?.joinToString("\n"){it.toString()} ?: "READ_FAILED")
             val params=MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))

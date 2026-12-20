@@ -20,7 +20,9 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     val context=LocalContext.current
     val store=remember(context){MiniGapStore(context)}
     val scope=rememberCoroutineScope()
-    var rows by remember{mutableStateOf(emptyList<MiniGapEntry>())}
+    var readState by remember{mutableStateOf<MiniGapReadState>(MiniGapReadState.Loading)}
+    val rows=(readState as? MiniGapReadState.Ready)?.rows.orEmpty()
+    val editable=readState.canEdit
     var page by remember{mutableIntStateOf(0)}
     var route by remember{mutableStateOf(initialRoute?.takeIf{it.kind==kind}?:AutocomRecordedRouter.routes(kind).last())}
     var format by remember{mutableStateOf(initialFormat.takeIf{it in AutocomRecordedRouter.formats(route)}?:AutocomRecordedFormat.UNKNOWN)}
@@ -37,7 +39,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     var pending by remember{mutableIntStateOf(MiniResearchSync.pending(context))}
     var busy by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
-    LaunchedEffect(store){busy=true;try{rows=withContext(Dispatchers.IO){store.read()}}finally{busy=false}}
+    LaunchedEffect(store){busy=true;try{readState=withContext(Dispatchers.IO){store.read()}}finally{busy=false}}
     var pendingRemove by remember{mutableStateOf<MiniGapKey?>(null)}
     val normalized=MiniGapQueue.normalizeToken(tokenKind,token)
     val key=normalized?.let{MiniGapKey(kind,route,format,origin,reason,maker.trim(),part.trim(),hw.trim(),sw.trim(),tokenKind,it)}
@@ -50,6 +52,16 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
         MiniGapQueue.batchKeys(kind,route,format,origin,hints) else emptyList()
     MiniScrollableDialog("Журнал неизвестных ответов",onClose,canClose=!busy,showConnection=true,spacing=6){
             Text(kind.title)
+            Text(readState.summary(),color=if(readState==MiniGapReadState.Unavailable)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+            if(readState==MiniGapReadState.Unavailable){
+                OutlinedButton(enabled=!busy,onClick={
+                    busy=true
+                    scope.launch{
+                        try{readState=withContext(Dispatchers.IO){store.read()}}
+                        finally{busy=false}
+                    }
+                },modifier=Modifier.fillMaxWidth()){Text("Повторить чтение журнала")}
+            }
             Text("Отправка на сервер TrakSOS: "+(if(syncEnabled)"включена" else "выключена")+" · ожидают: "+pending)
             Text("При включении отправляются только поля исследовательского журнала, не весь трафик. Удаление на телефоне не удаляет серверную копию.")
             TextButton(onClick={showSync=!showSync},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
@@ -58,7 +70,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
             if(showSync){
             if(!syncEnabled){
                 OutlinedTextField(syncKey,{if(it.length<=64)syncKey=it},label={Text("Ключ загрузки из админки")},singleLine=true,enabled=!busy,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
-                OutlinedButton(enabled=!busy&&syncKey.length==64,onClick={
+                OutlinedButton(enabled=editable&&!busy&&syncKey.length==64,onClick={
                     busy=true;scope.launch{try{
                         val ok=withContext(Dispatchers.IO){MiniResearchSync.enable(context,syncKey.trim())}
                         syncEnabled=MiniResearchSync.enabled(context);pending=MiniResearchSync.pending(context)
@@ -87,7 +99,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
             if(route==initialRoute&&format==initialFormat&&origin==initialOrigin&&hints.isNotEmpty()){
                 Text("Технические признаки из разбора (выберите один; расшифровка не подтверждена)")
                 if(batchKeys.isNotEmpty()) OutlinedButton(onClick={batchConfirm=true},
-                    enabled=!busy&&!batchSaved,modifier=Modifier.fillMaxWidth()){
+                    enabled=editable&&!busy&&!batchSaved,modifier=Modifier.fillMaxWidth()){
                     Text(if(batchSaved)"Список сохранён" else "Сохранить все признаки ("+batchKeys.size+")")
                 }
                 val visibleHints=remember(hints,format){hints.filter{MiniGapQueue.accepts(it.kind,format)}.take(128)}
@@ -108,16 +120,15 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                 scope.launch{
                     try{
                         val ok=withContext(Dispatchers.IO){store.save(candidate)}
-                        rows=withContext(Dispatchers.IO){store.read()}
+                        readState=withContext(Dispatchers.IO){store.read()}
                         pending=MiniResearchSync.pending(context)
                         message=if(ok)"Запись сохранена" else "Лимит или ошибка записи; старые случаи не удалены"
                     }finally{busy=false}
                 }
-            },enabled=valid&&!busy,modifier=Modifier.fillMaxWidth()){Text("Сохранить случай")}
+            },enabled=editable&&valid&&!busy,modifier=Modifier.fillMaxWidth()){Text("Сохранить случай")}
             if(!valid)Text("Проверьте поля и код. Для неизвестного кода требуется сам код.")
             if(message.isNotEmpty())Text(message)
             HorizontalDivider()
-            Text("Журнал: "+rows.size+" / "+MiniGapQueue.LIMIT+" · все типы ТС")
             val matching=rows.filter{it.key.vehicle==kind}
             val lastPage=((matching.size-1).coerceAtLeast(0))/20
             val safePage=page.coerceIn(0,lastPage)
@@ -126,7 +137,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                 Text(k.reason.title+" · "+r.occurrences+" повторов")
                 Text(listOf(k.manufacturer,k.part,k.hardware,k.software,k.token).filter{it.isNotBlank()}.joinToString(" · "))
                 Text(k.route.title+" · "+k.format.title+" · "+k.origin.title,style=MaterialTheme.typography.bodySmall)
-                TextButton(onClick={pendingRemove=k},enabled=!busy){Text("Удалить случай")}
+                TextButton(onClick={pendingRemove=k},enabled=editable&&!busy){Text("Удалить случай")}
             }
             if(matching.size>20){
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -142,13 +153,13 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     if(batchConfirm) AlertDialog(onDismissRequest={batchConfirm=false},
         title={MiniConnectionDialogTitle("Сохранить технические признаки?")},
         text={Text("Записей: "+batchKeys.size+". Без производителя, артикула, HW/SW и полного трафика. При включённой отправке записи попадут в очередь сервера. Повторное сохранение увеличивает счётчик.")},
-        confirmButton={TextButton(enabled=!busy&&batchKeys.isNotEmpty()&&!batchSaved,onClick={
+        confirmButton={TextButton(enabled=editable&&!busy&&batchKeys.isNotEmpty()&&!batchSaved,onClick={
             val selected=batchKeys
             batchConfirm=false;busy=true;message=""
             scope.launch{
                 try{
                     val ok=withContext(Dispatchers.IO){store.saveBatch(selected)}
-                    rows=withContext(Dispatchers.IO){store.read()}
+                    readState=withContext(Dispatchers.IO){store.read()}
                     pending=MiniResearchSync.pending(context)
                     batchSaved=ok
                     message=if(ok)"Сохранено признаков: "+selected.size else "Не сохранено: лимит или ошибка записи; предыдущие случаи сохранены"
@@ -157,13 +168,13 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
         }){Text("Сохранить")}},dismissButton={TextButton(onClick={batchConfirm=false}){Text("Отмена")}})
     if(pendingRemove!=null) AlertDialog(onDismissRequest={pendingRemove=null},title={MiniConnectionDialogTitle("Удалить запись?")},
         text={Text("Счётчик повторений также будет удалён.")},
-        confirmButton={TextButton(onClick={
+        confirmButton={TextButton(enabled=editable&&!busy,onClick={
             val k=pendingRemove?:return@TextButton
             pendingRemove=null;busy=true
             scope.launch{
                 try{
                     val result=withContext(Dispatchers.IO){store.remove(k)}
-                    rows=withContext(Dispatchers.IO){store.read()}
+                    readState=withContext(Dispatchers.IO){store.read()}
                     message=if(result)"Запись удалена" else "Ошибка сохранения"
                 }finally{busy=false}
             }
