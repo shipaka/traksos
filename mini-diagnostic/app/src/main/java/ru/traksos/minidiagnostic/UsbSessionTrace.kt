@@ -58,6 +58,7 @@ internal class UsbSessionTrace {
         return Tx("ЭБУ $ecu · "+fields.take(width).joinToString(" "),frame,us,false)
     }
     fun boundary(usb:String) {
+        faults.intervals.reset(usb)
         devices.remove(usb)
         faults.boundary(usb)
     }
@@ -74,6 +75,8 @@ internal class UsbSessionTrace {
             return
         }
         if (tx) {
+            val clearing=faults.intervals.sent(usb,text,frame)
+            if(clearing) faults.boundary(usb)
             if (state.waiting>0) {
                 faults.boundary(usb)
                 if (state.pending!=null) overlap++
@@ -91,7 +94,7 @@ internal class UsbSessionTrace {
             else describe(text,frame,us) ?: return
             if (q.opening) attempts++
             q.route?.let { routes.getOrPut(it) { RouteStats() }.sent++ }
-            state.pending=if (faults.relevant(text)) q.copy(faultRequest=text) else q
+            state.pending=if (faults.relevant(text) || clearing) q.copy(faultRequest=text) else q
             state.waiting=1
             return
         }
@@ -107,7 +110,7 @@ internal class UsbSessionTrace {
             state.channel=null
             return
         }
-        q.faultRequest?.let { faults.pair(usb,it,text,q.frame) }
+        q.faultRequest?.let { faults.intervals.received(usb,it,text,q.frame,frame); faults.pair(usb,it,text,q.frame) }
         val timing=(dt/1000).toString()+","+(dt%1000).toString().padStart(3,'0')+" мс"
         if (q.opening) {
             q.route?.let { routes.getValue(it).reply(text,dt) }
