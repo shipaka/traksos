@@ -4,7 +4,7 @@ import java.util.Locale
 
 enum class TruckOfflineProtocol(val title:String) {
     DM1("J1939 DM1 — активные"), DM2("J1939 DM2 — сохранённые"),
-    J1587("J1708/J1587 PID 194"), UDS("UDS — готовый ответ"),
+    J1587("J1708/J1587 PID 194 / 192"), UDS("UDS — готовый ответ"),
     CAN_CAPTURE("J1939 — запись CAN (DM1/DM2)")
 }
 enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
@@ -19,6 +19,8 @@ object TruckOfflineReview {
         if(protocol==TruckOfflineProtocol.CAN_CAPTURE) return decodeCapture(input)
         if(input.length>MAX_INPUT) return invalid("Слишком длинный ввод")
         val s=input.trim()
+        if(protocol==TruckOfflineProtocol.J1587 && s.lineSequence().firstOrNull()?.trim()=="PID192:")
+            return decodeLegacySections(s)
         val compact=if(s.any(Char::isWhitespace)) {
             val tokens=s.split(Regex("\\s+"))
             if(tokens.any { it.length!=2 }) return invalid("Нужны пары HEX-символов")
@@ -63,21 +65,7 @@ object TruckOfflineReview {
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
                     source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+TruckStatusEvidence.lampLines(dm)+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm))
             }
-            TruckOfflineProtocol.J1587 -> when(val t=TruckJ1587.decode(data)) {
-                is LegacyTruckCapture.Invalid -> invalid(t.reason,raw)
-                is LegacyTruckCapture.Unsupported -> result(TruckReviewOutcome.UNSUPPORTED,null,listOf(t.reason))
-                is LegacyTruckCapture.Table -> result(
-                    if(t.codes.isEmpty()) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
-                    "MID "+t.mid,t.codes.map {
-                        val id=if(it.kind==LegacyIdKind.EXPANDED_UNRESOLVED) "Неизвестный расширенный ID "+it.identifier
-                            else it.kind.name+" "+it.identifier
-                        val mode=it.fmi?.let(TruckStandardReference::j1587Fmi)
-                        id+" / FMI "+(it.fmi?.toString()?:"не определён")+
-                            (mode?.let { label -> " ("+label+")" }?:"")+" / "+
-                            (if(it.active) "активная" else "неактивная по записи PID 194")+" / повторов: "+
-                            (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)
-                    },t.codes.size,MiniDiagnosticHints.j1587(t))
-            }
+            TruckOfflineProtocol.J1587 -> legacyResult(TruckJ1587.decode(data),raw,null)
             TruckOfflineProtocol.UDS -> when(val t=UdsDtcDecoder.decode(data)) {
                 is UdsDtcResponse.Invalid -> invalid(t.reason,raw)
                 is UdsDtcResponse.Negative -> result(TruckReviewOutcome.NEGATIVE,null,listOf("NRC "+hex(listOf(t.reason)))+TruckStatusEvidence.negativeLines(t.reason),hints=MiniDiagnosticHints.nrc(t.reason))
@@ -94,6 +82,53 @@ object TruckOfflineReview {
                     },t.records.size,MiniDiagnosticHints.bounded(t.records.mapNotNull{MiniDiagnosticHints.uds(it.raw().rawHex)}))
             }
         }
+    }
+
+    private fun legacyResult(t:LegacyTruckCapture,raw:String?,capture:String?):TruckReview {
+        val protocol=TruckOfflineProtocol.J1587
+        return when(t) {
+            is LegacyTruckCapture.Invalid -> TruckReview(protocol,TruckReviewOutcome.INVALID,null,raw,
+                listOf(t.reason),rawCapture=capture)
+            is LegacyTruckCapture.Unsupported -> TruckReview(protocol,TruckReviewOutcome.UNSUPPORTED,null,raw,
+                listOf(t.reason),rawCapture=capture)
+            is LegacyTruckCapture.Table -> {
+                val rows=t.codes.map {
+                    val id=if(it.kind==LegacyIdKind.EXPANDED_UNRESOLVED) "Неизвестный расширенный ID "+it.identifier
+                        else it.kind.name+" "+it.identifier
+                    val mode=it.fmi?.let(TruckStandardReference::j1587Fmi)
+                    id+" / FMI "+(it.fmi?.toString()?:"не определён")+
+                        (mode?.let { label -> " ("+label+")" }?:"")+" / "+
+                        (if(it.active) "активная" else "неактивная по записи PID 194")+" / повторов: "+
+                        (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)
+                }
+                val header=if(capture!=null) listOf("PID 192: собран один список PID 194; модель ЭБУ не подтверждена") else emptyList()
+                TruckReview(protocol,if(t.codes.isEmpty()) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
+                    "MID "+t.mid,raw,header+rows,t.codes.size,rawCapture=capture,researchHints=MiniDiagnosticHints.j1587(t))
+            }
+        }
+    }
+
+    // Explicit header disambiguates one frame per line from arbitrary line
+    // breaks in a single-frame hexadecimal input. Never merge separate lists.
+    private fun decodeLegacySections(input:String):TruckReview {
+        val protocol=TruckOfflineProtocol.J1587
+        fun invalid(reason:String)=TruckReview(protocol,TruckReviewOutcome.INVALID,null,null,listOf(reason))
+        val lines=input.lines().drop(1)
+        if(lines.size !in 2..16 || lines.any{it.isBlank()}) return invalid("Нужны 2–16 отдельных кадров PID 192")
+        val frames=mutableListOf<ByteArray>()
+        for(line in lines) {
+            val t=line.trim()
+            val parts=t.split(Regex("\\s+"))
+            val compact=if(parts.size==1) t else {
+                if(parts.any{it.length!=2}) return invalid("Нужны пары HEX-символов в каждой строке")
+                parts.joinToString("")
+            }
+            if(compact.length !in 14..42 || compact.length%2!=0 ||
+                compact.any{it !in '0'..'9' && it !in 'A'..'F' && it !in 'a'..'f'})
+                return invalid("Некорректный HEX кадра PID 192")
+            frames.add(compact.chunked(2).map{it.toInt(16).toByte()}.toByteArray())
+        }
+        return legacyResult(TruckJ1587.decodeSections(frames),null,input)
     }
 
     // One capture / physical bus. Strict normalized text, not an Autocom native export.

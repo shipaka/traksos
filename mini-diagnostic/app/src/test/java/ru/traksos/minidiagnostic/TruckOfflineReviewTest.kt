@@ -73,4 +73,20 @@ class TruckOfflineReviewTest {
         assertTrue(r.details.any { it.contains("SA 3") })
         assertTrue(r.details.any { it.contains("SA 4") })
     }
+    @Test fun explicitPid192ImportRetainsOriginalFrames() {
+        fun hex(values:List<Int>)=(values+((-values.sum()) and 255))
+            .joinToString(" ") { "%02X".format(it) }
+        val payload=List(9){listOf(it,0x20)}.flatten()
+        val first=hex(listOf(128,192,17,194,16,18)+payload.take(14))
+        val last=hex(listOf(128,192,6,194,17)+payload.drop(14))
+        val input="PID192:\n$first\n$last"
+        val r=TruckOfflineReview.decode(TruckOfflineProtocol.J1587,input)
+        assertEquals(TruckReviewOutcome.RECORDS,r.outcome)
+        assertEquals("MID 128",r.source)
+        assertEquals(9,r.unknownCount)
+        assertEquals(input,r.rawCapture)
+        assertNull(r.rawHex)
+        assertEquals(TruckReviewOutcome.INVALID,
+            TruckOfflineReview.decode(TruckOfflineProtocol.J1587,"PID192:\n$first").outcome)
+    }
 }
