@@ -16,6 +16,9 @@ internal class HdSignalBindings private constructor(
         SHIFT("shift","Управление переключением передач",setOf(61445)),
         FMS("fms","Шлюз FMS",setOf(61444,65217,65265,65253)),
         DASH("dash","Панель приборов",setOf(65217,65248,65265,65276)),
+        TIRE("tire","Контроль шин",setOf(65268)),
+        RADAR("radar","Передний радар",setOf(65135)),
+        LANE("lane","Контроль полосы",setOf(61447)),
         LIGHT("light","Управление освещением",setOf(65088)),
         CLIMATE("climate","Климатическая установка",setOf(65269)),
         SUSPENSION("suspension","Пневмоподвеска",setOf(65112,65113,65114)),
@@ -57,7 +60,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind != "unknown")
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, light, climate, air, exhaust, vehicle или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, tire, radar, lane, light, climate, air, exhaust, vehicle или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -245,6 +248,10 @@ internal class HdSignalBindings private constructor(
         "9hdrenaultmid179", "9hdvolvobus_mid179_fmsgateway_1",
         "9hdvolvomid179_fe_fl", "9hdvolvomid179_pid" -> Family.FMS
         "9hdvolvomid146_pid" -> Family.CLIMATE
+        "8hdmb_tpm_1","9hdmantpm_1","9hdvolvo_tpm_1" -> Family.TIRE
+        "8hdvolvo_fls_1","8hdrenault_fls_1","9hdscadis2_1","9hdscadis2_2","9hdscadis2_500k_1" -> Family.RADAR
+        "8hdvolvo_lpos_1","8hdvolvo_lpos_bus","8hdrenault_lpos_1",
+        "9hdscaflc1_1","9hdscaflc1_500k_1","8hdmb_mpc_1" -> Family.LANE
         "8hdscavis_1",
         "9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1",
         "9hdrenaultmid216" -> Family.LIGHT
@@ -296,7 +303,7 @@ internal class HdSignalBindings private constructor(
                     }
                 } else {
                     append("\nСправочные формулы J1939. Совместимость с ЭБУ не подтверждена.")
-                    observed?.let { append("\nКадр · SA 0x" + it.source.toString(16).uppercase().padStart(2,'0')) }
+                    observed?.let { append("\nКадр · SA 0x" + it.source.toString(16).uppercase().padStart(2,'0') + it.tireLabel) }
                     for (field in selected.filter { applies(family,it) }) {
                         val meta = metadata[field.channel]
                         val unit = meta?.third.orEmpty()
@@ -307,6 +314,8 @@ internal class HdSignalBindings private constructor(
                         append(" · raw ≤ ${field.maxRaw} · raw × ${field.scale}")
                         if (field.bias != 0.0) append(" + (${field.bias})")
                         append(" $unit")
+                        if(field.spn==929) append(" · ось = (B1 >> 4) + 1, позиция = (B1 & 15) + 1, F исключено")
+                        if(field.spn==1587) append(" · при B1=FF цель не обнаружена")
                         if (field.pgn==65088) append(" · 0 выкл., 1 вкл., 2 неисправность, 3 нет данных")
                         if (field.noxReady) append(" · требуется готовность NOx")
                         observed?.let { append("\nВ кадре · " + (it.values[field.channel]?.let { n -> "$n $unit" } ?: "недоступно")) }

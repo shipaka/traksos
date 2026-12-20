@@ -129,6 +129,16 @@ internal object MiniParameterCatalog {
         graph("lighting_3","Противотуманные огни","код","lamp_fog_front" to "Передние","lamp_fog_rear" to "Задние"),
         graph("lighting_5","Указатели поворота","код","lamp_right" to "Правый","lamp_left" to "Левый"),
         graph("lighting_7","Стоп-сигналы","код","lamp_stop_center" to "Центральный","lamp_stop_right" to "Правый","lamp_stop_left" to "Левый")
+    )), MiniParameterGroup("Шины · по оси и позиции",listOf(
+        graph("tire_location","Положение шины","код","tire_location" to "Код позиции"),
+        graph("tire_pressure","Давление в шине","бар","tire_pressure" to "Давление в шине"),
+        graph("tire_temperature","Температура боковины","°C","tire_temperature" to "Температура шины"),
+        graph("tire_loss","Потеря давления","Па/с","tire_loss" to "Потеря давления")
+    )), MiniParameterGroup("Радар и контроль полосы",listOf(
+        graph("forward_speed","Скорость впереди идущей машины","км/ч","forward_speed" to "Скорость цели"),
+        graph("forward_distance","Расстояние до машины впереди","м","forward_distance" to "Дистанция"),
+        graph("lane_departure","Выход из полосы","0/1","lane_left" to "Выход слева","lane_right" to "Выход справа"),
+        graph("lane_risk","Риск выхода из полосы","0/1","lane_risk_left" to "Риск слева","lane_risk_right" to "Риск справа")
     )))
     fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
         TruckSystem.ENGINE -> engine
@@ -222,6 +232,9 @@ internal object MiniParameterDemo {
                 "charge_temp" -> 40+6*wave
                 "retarder_torque" -> -30.0+15.0*wave
                 "gear_selected", "gear_current" -> 5.0
+                "tire_location" -> 0.0
+                "tire_loss" -> 0.0
+                "tire_temperature" -> 28.0+wave
                 "gearbox_ratio" -> 3.2+0.1*wave
                 "manifold_abs" -> 160+40*wave
                 "def_temp" -> 20+2*wave

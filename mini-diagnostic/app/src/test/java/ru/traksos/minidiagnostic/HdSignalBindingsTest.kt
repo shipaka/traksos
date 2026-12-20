@@ -139,4 +139,13 @@ class HdSignalBindingsTest {
             for(block in listOf("motor","gear","vehicle")) assertFalse(query("block="+block).accepts(name,true))
         }
     }
+
+    @Test fun tireRadarLane(){
+        val q=query("block=tire","spn=241","sa=21","18fef421#23af4026ff0a00ff")
+        assertTrue("ось 3, позиция 4" in q.describe("9hdmantpm_1"))
+        assertTrue(q.accepts("8hdmb_tpm_1",true))
+        assertTrue(query("spn=1587").accepts("8hdvolvo_fls_1",true))
+        assertTrue(query("spn=3565").accepts("8hdrenault_lpos_1",true))
+        assertFalse(q.accepts("9hdscaflc1_1",true))
+    }
 }
