@@ -270,4 +270,12 @@ class HdSignalBindingsTest {
         assertFalse(query("spn=1809").accepts("9hdmanehla_can_1",true))
         assertTrue(query("spn=1811").accepts("9hdmanehla_can_1",true))
     }
+
+    @Test fun ccvsScopes(){
+        assertTrue(query("spn=601").accepts("9hdvolvomid250_pid",true))
+        assertFalse(query("spn=601").accepts("8hdmb_ppc_1",true))
+        assertTrue(query("spn=86").accepts("8hdmb_ppc_1",true))
+        assertTrue(query("spn=976").accepts("9hdmanksm_1",true))
+        assertFalse(query("spn=86").accepts("9hdmanksm_1",true))
+    }
 }

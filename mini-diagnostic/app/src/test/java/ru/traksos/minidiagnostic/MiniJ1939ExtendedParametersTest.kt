@@ -24,7 +24,7 @@ class MiniJ1939ExtendedParametersTest {
         val a=read(65265,4,0,80,0x51,255,255,255,255)
         check(a,"vehicle_speed",80.0);check(a,"parking_brake",1.0)
         check(a,"brake_switch",1.0);check(a,"clutch_switch",1.0);check(a,"cruise_active",1.0)
-        val b=read(65265,8,255,255,0xB3,255,255,255,255)
+        val b=read(65265,0xAA,255,255,0xBB,255,255,255,255)
         assertTrue(b.values.all{it==null})
     }
     @Test fun transmission(){
@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(212,MiniJ1939Parameters.signals.size)
-        assertEquals(212,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(227,MiniJ1939Parameters.signals.size)
+        assertEquals(227,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -131,5 +131,14 @@ class MiniJ1939ExtendedParametersTest {
         val v=read(61449,0,0,95,0,128,0,128,125)
         check(v,"steering_turns",-1.0);check(v,"steering_absolute",1.0)
         check(v,"yaw_rate",0.08);check(v,"lat_acceleration",0.313);check(v,"long_acceleration",0.0)
+    }
+
+    @Test fun packedCruiseAndGovernor(){
+        val v=read(65265,0x51,128,80,5,0x91,82,0x33,0x44)
+        check(v,"cc_set_speed",82.0);check(v,"vehicle_speed",80.5)
+        check(v,"cc_set",1.0);check(v,"cc_resume",1.0);assertNull(v["cc_accel"])
+        check(v,"cc_state",1.0);check(v,"pto_governor",19.0)
+        check(v,"idle_dec",1.0);check(v,"park_hold_request",1.0)
+        assertNull(read(65265,0,0,0,0,0,251,20,0)["pto_governor"])
     }
 }
