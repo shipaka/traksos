@@ -41,7 +41,7 @@ internal enum class AddressedFaultProfile(
 // One selected ECU per connection. Never proceed to another route after a failure.
 internal object AddressedFaultRead {
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
-             active:()->Boolean,progress:(String)->Unit):Pair<Boolean,String>{
+             active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false):Pair<Boolean,String>{
         val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
@@ -71,8 +71,9 @@ internal object AddressedFaultRead {
             }
         }
         fun exchange(cmd:String,limit:Long):String {
-            check(ready() && port.available()==0)
+            check(ready() && port.available()==0 && ready())
             val start=now()
+            check(ready())
             if(cmd==profile.opening)attempted=true
             port.send((cmd+"\r").toByteArray(Charsets.US_ASCII))
             val collector=CdpJ1939RawReply()
@@ -80,11 +81,11 @@ internal object AddressedFaultRead {
             var idle=0
             while(ready() && now()-start<limit){
                 val n=port.available()
-                check(n>=0 && room>0)
+                check(ready() && n>=0 && room>0)
                 if(n==0){check(++idle<=limit/10+1);pause(10);continue}
                 val max=minOf(n,room)
                 val chunk=checkNotNull(port.receive(max))
-                check(chunk.size in 1..max)
+                check(ready() && chunk.size in 1..max)
                 room-=chunk.size
                 when(collector.feed(chunk)){
                     CdpRawReplyState.INVALID->error("frame")
@@ -109,6 +110,46 @@ internal object AddressedFaultRead {
         try {
             progress(lines.joinToString("\n"))
             if(status().busy)return false to lines.plus("Адаптер занят. Опрос не начат.").joinToString("\n")
+            if(precheck){
+                val plan=AddressedPrecheck.forProfile(profile)
+                fun stop(reason:String):Pair<Boolean,String>{
+                    lines.add("$stage · $reason. Список не запрашивался.")
+                    if(attempted)lines.add("Закрытие предварительного опроса не подтверждено.")
+                    return false to lines.joinToString("\n")
+                }
+                stage=plan.labels.first()
+                progress(lines.plus(stage).joinToString("\n"))
+                attempted=true
+                val open=exchange(plan.opening,5000)
+                if(open!="*2")return stop(if(open=="*!")"Отказ адаптера" else "Открытие не подтверждено")
+                quiet(2900)
+                var first:String?=null
+                for(i in 1..plan.copies){
+                    stage=plan.labels[i]
+                    progress(lines.plus(stage).joinToString("\n"))
+                    val raw=exchange(plan.query,3500)
+                    if(raw=="*!"){
+                        lines.add("$stage · отказ адаптера")
+                        stage=plan.labels[plan.copies+1]
+                        attempted=exchange(plan.closing,3500)!="*1"
+                        return stop(if(attempted)"Нет подтверждения" else "Предварительный сеанс закрыт")
+                    }
+                    if(!plan.accepts(raw))return stop(if(raw=="*255")"Нет итогового ответа" else "Ответ не соответствует запросу")
+                    if(first!=null && raw!=first)return stop("Ответы блока различаются")
+                    first=raw
+                }
+                stage=plan.labels[plan.copies+1]
+                if(exchange(plan.closing,3500)!="*1")return stop("Нет подтверждения")
+                attempted=false
+                stage=plan.labels[plan.copies+2]
+                if(status().busy)return stop("Адаптер занят")
+                // 100 ms quiet guard above plus 900 ms. USB interval varies by session.
+                quiet(900)
+                stage=plan.labels.last()
+                if(status().busy)return stop("Адаптер занят")
+                lines.add("Предварительный опрос завершён")
+                progress(lines.joinToString("\n"))
+            }
             stage="открытие"
             val ack=exchange(profile.opening,5000)
             if(ack!="*2"){
@@ -147,5 +188,5 @@ internal object AddressedFaultRead {
 // Preserve distinct user choices, including the identity-only short BS opening.
 internal sealed class Mp3Operation {
     data class Snapshot(val block:Mp3Snapshot,val onlyIdentity:Boolean):Mp3Operation()
-    data class Faults(val profile:AddressedFaultProfile):Mp3Operation()
+    data class Faults(val profile:AddressedFaultProfile,val precheck:Boolean=false):Mp3Operation()
 }

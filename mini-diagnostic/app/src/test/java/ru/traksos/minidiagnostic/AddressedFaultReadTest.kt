@@ -186,4 +186,61 @@ class AddressedFaultReadTest {
         check(!empty(header.replace("TX_OK","TX_FAILED")+response+end))
         check(!empty(header.replace("MP3_FAULTS_INS","MP3_FAULTS_GM")+response+end))
     }
+
+    @Test fun nineRecordedPreliminaryCyclesMatchWireOrder(){
+        fun checkCycle(p:AddressedFaultProfile,commands:List<String>,rx:List<String>,delay:List<Long>){
+            val list=when(p){
+                AddressedFaultProfile.MR->mr
+                AddressedFaultProfile.GM->"*88 3 112 68 99 113 68 99 21 64 37"
+                AddressedFaultProfile.INS->"*88 0"
+                AddressedFaultProfile.FR->"*12 225 5 8 66 0 255 40 41 1 1 255"
+                else->"*2 225"
+            }
+            val port=Port(base.take(3)+rx+base.drop(3)+list+"*1",1,listOf(0L,0L,0L)+delay)
+            val ok=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true)
+            check(ok.first){ok.second}
+            check(port.tx==listOf("*20A","*201","*203")+commands+listOf(p.opening,"*203",p.request,p.closing))
+        }
+        checkCycle(AddressedFaultProfile.GM,listOf("*644_07_81_BA_F2_3E","*608_83_BA_F2_22_F1_86","*607_81_BA_F2_82","*203","*203"),
+            listOf("*2","*98 241 134 0 20 70 18 88 0 20 23 18 8 4 1 0 20 1 20","*1","*0 2469","*0 2471"),listOf(833L,162L,114L,17L,16L))
+        checkCycle(AddressedFaultProfile.GM,listOf("*644_07_81_BA_F2_3E","*608_83_BA_F2_22_F1_86","*607_81_BA_F2_82","*203","*203"),
+            listOf("*2","*98 241 134 0 20 70 18 88 0 20 23 18 8 4 1 0 20 1 20","*1","*0 2540","*0 2543"),listOf(833L,161L,113L,16L,16L))
+        checkCycle(AddressedFaultProfile.MR,listOf("*64B_07_87_A8_F2_3E_FF_FF_FF_FF_FF_FF","*608_87_A8_F2_21_03_FF_FF_FF_FF_FF","*608_87_A8_F2_21_03_FF_FF_FF_FF_FF","*607_87_A8_F2_82_FF_FF_FF_FF_FF_FF","*203","*203"),
+            listOf("*2","*97 3 57 50 13 245 1","*97 3 57 50 13 245 1","*1","*0 2446","*0 2446"),listOf(1025L,259L,210L,290L,16L,16L))
+        checkCycle(AddressedFaultProfile.MR,listOf("*64B_07_87_A8_F2_3E_FF_FF_FF_FF_FF_FF","*608_87_A8_F2_21_03_FF_FF_FF_FF_FF","*608_87_A8_F2_21_03_FF_FF_FF_FF_FF","*607_87_A8_F2_82_FF_FF_FF_FF_FF_FF","*203","*203"),
+            listOf("*2","*97 3 57 50 13 245 1","*97 3 57 50 13 245 1","*1","*0 2543","*0 2545"),listOf(1394L,243L,371L,131L,16L,16L))
+        checkCycle(AddressedFaultProfile.BS,listOf("*644_07_81_A4_F2_3E","*608_87_A4_F2_21_03_FF_FF_FF_FF_FF","*607_81_A4_F2_82","*203","*203"),
+            listOf("*2","*97 3 10 3 14 255 255","*1","*0 2446","*0 2445"),listOf(1455L,259L,113L,16L,17L))
+        checkCycle(AddressedFaultProfile.BS,listOf("*644_07_81_A4_F2_3E","*608_87_A4_F2_21_03_FF_FF_FF_FF_FF","*607_81_A4_F2_82","*203","*203"),
+            listOf("*2","*97 3 10 3 14 255 255","*1","*0 2541","*0 2543"),listOf(1361L,195L,113L,16L,16L))
+        checkCycle(AddressedFaultProfile.INS,listOf("*644_07_81_15_F2_3E","*608_83_15_F2_22_F1_86","*607_81_15_F2_82","*203","*203"),
+            listOf("*2","*98 241 134 0 84 70 54 33 9 18 49 17 8 1 6 0 20 1 20","*1","*0 2542","*0 2544"),listOf(881L,258L,113L,16L,17L))
+        checkCycle(AddressedFaultProfile.GS,listOf("*644_07_81_89_F2_3E","*608_87_89_F2_21_03_FF_FF_FF_FF_FF","*607_81_89_F2_82","*203","*203"),
+            listOf("*2","*97 3 19 49 13 6 70","*1","*0 2549","*0 2550"),listOf(1393L,227L,113L,16L,16L))
+        checkCycle(AddressedFaultProfile.FR,listOf("*64B_07_81_02_F2_3E","*608_87_02_F2_21_03_FF_FF_FF_FF_FF","*607_81_02_F2_82","*203","*203"),
+            listOf("*2","*97 3 59 49 13 1 144","*1","*0 2540","*0 2543"),listOf(1457L,259L,193L,16L,16L))
+    }
+
+    @Test fun preliminaryFailureNeverStartsListSession(){
+        val p=AddressedFaultProfile.MR
+        val rx=listOf("*2","*97 3 57 50 13 245 1","*97 3 57 50 13 245 1","*1","*0 2446","*0 2446")
+        fun rejected(i:Int,reply:String){
+            val broken=rx.toMutableList()
+            broken[i]=reply
+            val port=Port(base.take(3)+broken+base.drop(3)+mr+"*1")
+            val result=AddressedFaultRead.read(p,port,{port.time},{port.time+=it},{true},{},true)
+            check(!result.first && p.request !in port.tx && port.tx.size==i+4){port.tx.toString()}
+        }
+        rejected(0,"*!")
+        rejected(1,"*97 4 57 50 13 245 1")
+        rejected(1,"*97 3 57 50 13 245 256")
+        rejected(1,"*255")
+        rejected(2,"*97 3 57 50 13 245 2")
+        rejected(3,"*!")
+        rejected(4,"*1 2446")
+        rejected(5,"*1 2446")
+        val port=Port(base.take(3)+rx)
+        val stopped=AddressedFaultRead.read(p,port,{port.time},{port.time+=it;if(port.tx.size==8)port.live=false},{port.live},{},true)
+        check(!stopped.first && port.tx.size==8)
+    }
 }
