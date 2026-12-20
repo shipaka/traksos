@@ -373,6 +373,14 @@ internal object MiniParameterCatalog {
             graph("body_spn_2868","Омыватель · заднее стекло","код","body_spn_2868" to "Омыватель · заднее стекло"),
             graph("body_spn_2871","Регулятор паузы · заднее стекло","%","body_spn_2871" to "Регулятор паузы · заднее стекло")
         )),
+        MiniParameterGroup("AUXIO · отсчёты АЦП",listOf(
+            graph("aux_adc","Аналоговые каналы","отсчёт","aux_adc_1" to "АЦП 1","aux_adc_2" to "АЦП 2")
+        )),
+        MiniParameterGroup("AUXIO · дискретные каналы",(0 until 28).map { group ->
+            val start=group*4+1
+            graph("aux_group_$start","Каналы $start–${start+3}","код",
+                *(start..start+3).map { n -> "aux_io_$n" to "Канал $n" }.toTypedArray())
+        }),
         MiniParameterGroup("Автобус · сочленение",listOf(
             graph("bus_joint_angle","Угол сочленения автобуса","°","bus_joint_angle" to "Угол сочленения автобуса")
         )),

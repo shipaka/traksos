@@ -45,6 +45,7 @@ internal class HdSignalBindings private constructor(
         RADAR("radar","Передний радар",setOf(65135)),
         LANE("lane","Контроль полосы",setOf(61447)),
         LIGHT("light","Управление освещением",setOf(65088,64972)),
+        IO("io","Ввод и вывод · сетевые каналы AUXIO",setOf(65241,42752,42496,42240)),
         PANEL("panel","Панель · органы управления",setOf(64972,64973)),
         DISPLAY("display","Дисплей · выбранная подсветка",setOf(64972)),
         CLIMATE("climate","Климатическая установка",setOf(65269)),
@@ -64,7 +65,6 @@ internal class HdSignalBindings private constructor(
             "9hdvolvo_mid247_1" to "SAE MID 247 · тормоза прицепа №5 по справочнику MID, применение Volvo не подтверждено",
             "9hdmb_icm_0003" to "Unimog · виртуальный модуль управления навесным оборудованием ICM на STCU. Для других моделей не подтверждено",
             "9hdmb_unimog_stcu_0001" to "Спецтехника Unimog · физический блок STCU",
-            "9hdmb_sch_000354" to "Модуль ввода и вывода рамы SCH",
             "9hdmb_bus_smux_000000" to "Автономный мультиплексор SMUX",
             "9hdmb_rkm_000002" to "Модуль рекуперации RKM",
             "9hdmb_ccc_000707" to "Радио и навигация CCC",
@@ -96,7 +96,6 @@ internal class HdSignalBindings private constructor(
             "8hdmb_mux1_2_3_1" to "Мультиплексный модуль · MUX 1–3",
             "8hdmb_mux1_2_3_2" to "Мультиплексный модуль · MUX 1–3",
             "8hdmb_ssam_sca_1" to "Сбор сигналов и управление исполнительными устройствами",
-            "8hdvolvo_rciom_1" to "Задний модуль ввода и вывода шасси",
             "9hdmanhydrodrive_1" to "Гидростатический привод передней оси",
             "9hdmantuer_trw_tgx_1" to "Управление дверью TRW",
             "9hdmanzbr2_tgx_1" to "Центральный бортовой компьютер ZBR2",
@@ -111,13 +110,9 @@ internal class HdSignalBindings private constructor(
             "9hdmb_unimog_mux1_000401" to "Мультиплексный модуль · MUX 1",
             "9hdmb_unimog_mux2_200" to "Мультиплексный модуль · MUX 2",
             "9hdmb_unimog_mux3_000001" to "Мультиплексный модуль · MUX 3",
-            "9hdrenault_cciom_1" to "Центральный модуль ввода и вывода шасси",
-            "9hdrenault_ciom_1" to "Модуль ввода и вывода кабины",
             "9hdrenault_ddm_1" to "Дверь водителя",
-            "9hdrenault_fciom_1" to "Передний модуль ввода и вывода шасси",
             "9hdrenault_lecm_1" to "Управление жилой зоной кабины",
             "9hdrenault_pdm_1" to "Дверь пассажира",
-            "9hdrenault_rciom_1" to "Задний модуль ввода и вывода шасси",
             "9hdrenault_vs_1" to "Видеосистема",
             "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
             "9hdrenaultmid214" to "Сигнализация G026",
@@ -127,16 +122,12 @@ internal class HdSignalBindings private constructor(
             "9hdscaausm1_1" to "Аудиосистема",
             "9hdscalas2_1" to "Замки и сигнализация",
             "9hdscalas_1" to "Замки и сигнализация",
-            "9hdvolvo_cciom_1" to "Центральный модуль ввода и вывода шасси",
-            "9hdvolvo_ciom_1" to "Модуль ввода и вывода кабины",
             "9hdvolvo_ddm_1" to "Дверь водителя",
-            "9hdvolvo_fciom_1" to "Передний модуль ввода и вывода шасси",
             "9hdvolvo_lecm_1" to "Управление жилой зоной кабины",
             "9hdvolvo_pdm_1" to "Дверь пассажира",
             "9hdvolvo_sem_1" to "Информационно-развлекательная система",
             "9hdvolvo_vs_1" to "Видеосистема",
             "9hdvolvo_wrg_1" to "Шлюз беспроводного пульта",
-            "9hdvolvobus_cciom_1" to "Центральный модуль ввода и вывода шасси",
             "8hdmb_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
 
@@ -151,7 +142,6 @@ internal class HdSignalBindings private constructor(
             "9hdvolvomid214_pid" to "Сигнализация",
             "9hdvolvomid231_pid" to "Телефон",
             "9hdvolvobus_mid206_radio_1" to "Радио",
-            "9hdvolvobus_iocontrolunit_mid187_1" to "Модуль ввода и вывода",
             "8hdmb_cds_1" to "Центральная память данных",
             "9hdmb_cds_all" to "Центральная память данных",
             "9hdmb_wspc_000001" to "Беспроводная интеграция смартфона WSPC",
@@ -191,7 +181,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, panel, display, climate, air, exhaust, dosing, vehicle, navigation, srs, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, io, panel, display, climate, air, exhaust, dosing, vehicle, navigation, srs, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -268,6 +258,17 @@ internal class HdSignalBindings private constructor(
         "9hdsca_css2_1","9hdscacss_1","9hdmb_srs_00000a","9hdvolvo_srs_1","9hdrenault_srs_1","9hdvolvomid232_pid","9hdrenaultmid232" -> Family.SRS
         "9hdmb_ics_000003","9hdmb_hus_000007","9hdvolvo_sid_1","9hdrenault_sid_1" -> Family.DISPLAY
         "8hdmb_msf_1","9hdmb_msf_00010a","9hdmb_fnpd_00000b","8hdvolvo_hmiiom_1","9hdrenault_hmiiom_1" -> Family.PANEL
+        "9hdmb_sch_000354",
+        "8hdvolvo_rciom_1",
+        "9hdrenault_cciom_1",
+        "9hdrenault_ciom_1",
+        "9hdrenault_fciom_1",
+        "9hdrenault_rciom_1",
+        "9hdvolvo_cciom_1",
+        "9hdvolvo_ciom_1",
+        "9hdvolvo_fciom_1",
+        "9hdvolvobus_cciom_1",
+        "9hdvolvobus_iocontrolunit_mid187_1" -> Family.IO
         "9hdmb_atc_00000b" -> Family.JOINT
         "9hdscaahscts_1" -> Family.TIMER
         "9hdmanairtronicd2d4_eberspracher_1_tgx_1",
@@ -605,6 +606,7 @@ internal class HdSignalBindings private constructor(
                 if (family == Family.SRS) append("\nСетевые данные J1939. Формат ответа ЭБУ не подтверждён. Положение переключателя не определяет исправность подушки. Для SPN 4964 коды 4–7 не интерпретируются.")
                 if (family == Family.DISPLAY || family == Family.PANEL) append("\nКосвенные данные сети. Источник сигнала и поддержка конкретной панелью неизвестны.")
                 if (family == Family.LIGHT || family == Family.PANEL || family == Family.DISPLAY) append("\nOEL и OWW показывают выбор водителя. Фактическое состояние ламп отдельно в PGN 65088. SPN 2878 не измеряет яркость экрана.")
+                if (family == Family.IO) append("\nСправка J1939 · поддержка ЭБУ не подтверждена. Номер канала не задаёт пин или функцию. Для AUXIO2–4 сверяйте SA и DA. Масштаб АЦП зависит от конфигурации.")
                 if (family == Family.JOINT) append("\nACTL · положительный угол вправо, отрицательный влево. Формат ответа ATC не подтверждён.")
                 if (family == Family.DOORS) append("\nНомера дверей в общем кадре DC2 не задают адрес или номер блока DCM.")
                 if (family == Family.PACK) append("\nКосвенные данные всей системы. Источник и формат ответа блока не подтверждены.")
@@ -618,7 +620,7 @@ internal class HdSignalBindings private constructor(
                     }
                 } else {
                     append("\nСправочные формулы J1939. Совместимость с ЭБУ не подтверждена.")
-                    observed?.let { append("\nКадр · SA 0x" + it.source.toString(16).uppercase().padStart(2,'0') + it.tireLabel + it.axleLabel) }
+                    observed?.let { append("\nКадр · SA 0x" + it.source.toString(16).uppercase().padStart(2,'0') + it.tireLabel + it.axleLabel + it.destinationLabel) }
                     for (field in selected.filter { applies(family,it) }) {
                         val meta = metadata[field.channel]
                         val unit = meta?.third.orEmpty()
@@ -656,6 +658,8 @@ internal class HdSignalBindings private constructor(
                             2876 -> append(" · 0 выкл., 1 налево, 2 направо, 14 ошибка")
                         }
                         val states=when(field.spn){
+                            in 701..716 -> listOf("выкл.","вкл.","ошибка")
+                            in 3840..3935 -> listOf("выкл.","вкл.","ошибка или не используется")
                             2874 -> listOf("ближний","дальний","ошибка")
                             2875 -> listOf("выкл.","мигание","ошибка")
                             in 2863..2865 -> listOf("выкл.","низкая","средняя","высокая","пауза 1","пауза 2","по датчику")
