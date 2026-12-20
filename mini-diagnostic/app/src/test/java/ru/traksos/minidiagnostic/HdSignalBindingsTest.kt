@@ -123,12 +123,20 @@ class HdSignalBindingsTest {
 
     @Test fun lampFeedbackOnly() {
         val q=query("block=light","spn=2350","sa=21","18fe4021#efffffffffffffff")
-        for (name in listOf("9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1","9hdrenaultmid216")) {
+        for (name in listOf("8hdscavis_1","9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1","9hdrenaultmid216")) {
             assertTrue(q.accepts(name,true))
             assertTrue("2.0 код" in q.describe(name))
             assertFalse(q.accepts(name+"_dtc",true))
         }
         assertTrue(query("spn=170").accepts("9hdvolvomid146_pid",true))
         assertFalse(q.accepts("9hdvolvomid146_pid",true))
+    }
+
+    @Test fun faultOnlyProfilesAreNotLiveChannels() {
+        for(name in listOf("9hdvolvo_mid128_dtc_egr","9hdvolvobus_mid130_zfgearbox_1_dtc","9hdvolvobus_mid144_vecu_1_dtc")) {
+            assertTrue(query("block=unknown").accepts(name,true))
+            assertTrue("Профиль ошибок" in query().describe(name))
+            for(block in listOf("motor","gear","vehicle")) assertFalse(query("block="+block).accepts(name,true))
+        }
     }
 }

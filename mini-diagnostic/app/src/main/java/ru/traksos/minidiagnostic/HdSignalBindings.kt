@@ -245,6 +245,7 @@ internal class HdSignalBindings private constructor(
         "9hdrenaultmid179", "9hdvolvobus_mid179_fmsgateway_1",
         "9hdvolvomid179_fe_fl", "9hdvolvomid179_pid" -> Family.FMS
         "9hdvolvomid146_pid" -> Family.CLIMATE
+        "8hdscavis_1",
         "9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1",
         "9hdrenaultmid216" -> Family.LIGHT
         "9hdmanintarder", "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
@@ -252,7 +253,7 @@ internal class HdSignalBindings private constructor(
         "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
         "9hdren_mid185_1" -> Family.AIR
         "9hdscaoc9_euro6_1", "9hdscaoc9_euro6_2" -> Family.ENGINE
-        else -> rules.firstOrNull { it.second.containsMatchIn(name) }?.first
+        else -> if ("dtc" in name.split('_')) null else rules.firstOrNull { it.second.containsMatchIn(name) }?.first
     }
 
 
@@ -283,6 +284,7 @@ internal class HdSignalBindings private constructor(
 
     private val descriptions = mutableMapOf<Family, String>()
     fun describe(protocol: String): String {
+        if ("dtc" in protocol.lowercase(Locale.ROOT).split('_')) return "\nПрофиль ошибок DTC · показания не привязаны."
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена."
         return descriptions.getOrPut(family) {
             buildString {
