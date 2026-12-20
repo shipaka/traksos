@@ -7,7 +7,7 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(2020,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(2024,TruckCatalog.candidates.sumOf{it.families.size})
         assertEquals(139,TruckCatalog.candidates.size)
         TruckCatalog.curatedCandidates.forEach{old->
             val actual=TruckCatalog.candidates.single{it.maker==old.maker}
@@ -49,8 +49,8 @@ class MiniAllModelsCoverageTest {
         assertTrue(fh4.scopedCodes.all{it.observation&&it.key.startsWith("bulletin:VOLVO_FH4_2014_AUTOCOM_")})
         assertEquals(0,fh4.scopedManualCodes)
         assertTrue(MiniModelCoverageIndex.forTruck("Volvo","FH5").scopedCodes.isEmpty())
-        assertEquals(692,linked.count{it.maker!="Volvo"||it.model!="FH4"})
-        assertEquals(693,linked.size)
+        assertEquals(696,linked.count{it.maker!="Volvo"||it.model!="FH4"})
+        assertEquals(697,linked.size)
         assertTrue(MiniModelCoverageIndex.allTrucks().none{it.liveVerified})
     }
     @Test fun trailerModelsDoNotEstablishEcuSupport(){

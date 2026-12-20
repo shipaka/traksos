@@ -53,3 +53,19 @@ J1939 DM1/DM2, UDS и WWH-OBD различаются. Для каждой ком
 NTG, Euro 6 и версия электросистемы — разные характеристики. Для SITRAK,
 HOWO и городских серий выше источники подтверждают наименования.
 Применимость конкретного запроса проверяется отдельно для каждого ЭБУ.
+
+### Daily по поколениям
+
+Дополнительно к 21 позиции выбора добавлены четыре периода Daily и 32 связи с системами.
+Пограничные годы перекрываются. Сверяйте установленный блок и комплектацию.
+
+| Покрытие Jaltest | Двигатель | Подвеска в каталоге |
+| --- | --- | --- |
+| [2016–2019](https://www.jaltest.com/en/coverage/4/29/7385/lcv/iveco-diagnostics/daily/) | EDC 17 + SCR | ECAS 4x2 S2000 |
+| [2019–2021](https://www.jaltest.com/en/coverage/4/29/12875/lcv/iveco-diagnostics/daily/) | EDC 17 | ASM Wabco (K-line) |
+| [2021–2024](https://www.jaltest.com/en/coverage/4/29/16714/lcv/iveco-diagnostics/daily/) | EDC MD1 | ASM Wabco (K-line), ASM AMK AirPro, CDC |
+| [2024+](https://www.jaltest.com/en/coverage/4/29/21330/lcv/iveco-diagnostics/daily/) | EDC MD1 | ASM AMK AirPro, CDC |
+
+Указание K-line относится только к названной системе. Контакты и разрешение
+на подключение из этой записи не выводятся. Общее имя Daily и грузовой индекс
+50C не определяют поколение. eDaily остаётся отдельной позицией.

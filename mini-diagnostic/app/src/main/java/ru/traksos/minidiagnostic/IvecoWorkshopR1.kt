@@ -3,6 +3,31 @@ package ru.traksos.minidiagnostic
 // IVECO-only selector and exact generation-scoped reference candidates.
 // Historic range, regional variants and fuel types must not imply ECU compatibility.
 internal object IvecoWorkshopR1 {
+    // Overlapping model years require manual selection. Never infer a route from a label.
+    private val daily = listOf("Daily (2016–2019)", "Daily (2019–2021)", "Daily (2021–2024)", "Daily (2024+)")
+    private val dailySystems = daily.flatMapIndexed { i, model ->
+        val page = listOf(7385,12875,16714,21330)[i]
+        fun ref(key:String, system:TruckSystem, name:String) = TruckFamilyReference(
+            "iveco-daily-$page-$key", "IVECO", setOf(model), system, name, TruckReferenceType.CONTROL_UNIT_NAME,
+            "Вариант $model по каталогу Jaltest. Сверить по VIN и номеру блока. Канал Autocom не подтверждён.",
+            "https://www.jaltest.com/en/coverage/4/29/$page/lcv/iveco-diagnostics/daily/")
+        buildList {
+            add(ref("engine",TruckSystem.ENGINE,listOf("EDC 17 + SCR","EDC 17","EDC MD1","EDC MD1")[i]))
+            add(ref("brakes",TruckSystem.BRAKES,"ABS9/ASR9/ESP9"))
+            add(ref("body",TruckSystem.BODY,"BCM"))
+            add(ref("gear",TruckSystem.TRANSMISSION,"ZF 8HP Hi-Matic"))
+            add(ref("dash",TruckSystem.INSTRUMENTS,listOf("IPC","IC","IC","IC (TFT)")[i]))
+            if(i==0) add(ref("ecas",TruckSystem.SUSPENSION,"ECAS 4x2 S2000"))
+            if(i>=1) add(ref("gateway",TruckSystem.VEHICLE_CONTROL,"SGW"))
+            if(i==1) add(ref("dcu",TruckSystem.AFTERTREATMENT,"DCU"))
+            if(i in 1..2) add(ref("asm-wabco",TruckSystem.SUSPENSION,"ASM Wabco (K-line)"))
+            if(i>=2) {
+                add(ref("airpro",TruckSystem.SUSPENSION,"ASM AMK AirPro"))
+                add(ref("cdc",TruckSystem.SUSPENSION,"CDC"))
+            }
+            if(i==2) add(ref("icc",TruckSystem.INSTRUMENTS,"ICC"))
+        }
+    }
     val choices = listOf(
         "TurboStar",
         "TurboTech",
@@ -48,8 +73,8 @@ internal object IvecoWorkshopR1 {
         "Daily 4x4",
         "EcoDaily",
         "eDaily"
-    )
-    val entries = listOf(
+    ) + daily
+    val entries = dailySystems + listOf(
         TruckFamilyReference("iveco-r1-eurostar-1", "IVECO", setOf("EuroStar LD Cursor"), TruckSystem.ENGINE, "EDC MS6.2", TruckReferenceType.CONTROL_UNIT_NAME, "EuroStar LD Cursor; сверить номер блока и исполнение автомобиля. Это справочный вариант, не подтверждение связи или распиновки.", "https://www.jaltest.com/en/coverage/1/2/985/truck/iveco/eurostar-ld-cursor/"),
         TruckFamilyReference("iveco-r1-eurostar-2", "IVECO", setOf("EuroStar LD Cursor"), TruckSystem.BRAKES, "ABS C3", TruckReferenceType.CONTROL_UNIT_NAME, "EuroStar LD Cursor; сверить номер блока и исполнение автомобиля. Это справочный вариант, не подтверждение связи или распиновки.", "https://www.jaltest.com/en/coverage/1/2/985/truck/iveco/eurostar-ld-cursor/"),
         TruckFamilyReference("iveco-r1-eurostar-3", "IVECO", setOf("EuroStar LD Cursor"), TruckSystem.BRAKES, "ABS D/E", TruckReferenceType.CONTROL_UNIT_NAME, "EuroStar LD Cursor; сверить номер блока и исполнение автомобиля. Это справочный вариант, не подтверждение связи или распиновки.", "https://www.jaltest.com/en/coverage/1/2/985/truck/iveco/eurostar-ld-cursor/"),
