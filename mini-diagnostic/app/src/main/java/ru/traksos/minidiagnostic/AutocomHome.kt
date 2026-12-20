@@ -74,19 +74,25 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         require(!j1939Pilot || pilotRoutes.isNotEmpty())
         require(!(includeStored || includeParameters) || j1939Pilot)
         require(seriesRead == null || (includeParameters && pilotRoutes.size == 1))
-        stop("REPLACED")
+        if(!stop("REPLACED")) {
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,
+                "Предыдущий Bluetooth-сеанс закрыт, но журнал не завершён. Новые команды не отправлялись. Проверьте локальные записи и повторите вручную.",
+                journalIssue=true))
+            return
+        }
         val holdLink = mp3==null && !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
         val token = epoch
         val session = try {
             journal.begin(when { mp3!=null -> "mp3snapshot"; j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
         } catch (_: Exception) {
-            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.")); return
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
         }
         journalSession = session
         fun fail(reason: String) {
             val saved = journal.end(session,"FAILED",reason)
             journalSession = null
-            result(MiniBenchResult(MiniBenchOutcome.FAILED, reason + if(saved) "\nЖурнал сохранён." else "\nОшибка записи журнала."))
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,reason)
+                .journalFinalized(saved,"Журнал сохранён.","Ошибка записи журнала."))
         }
         try {
             if (!supported()) { fail("Телефон не поддерживает Bluetooth Classic."); return }
@@ -114,7 +120,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             journalSession = null
             stop()
             val saved=journal.end(session,message.outcome.name,message.message.takeLast(300))
-            result(message.copy(message=message.message + if(saved) "\nЖурнал сохранён локально." else "\nОшибка завершения журнала: запись может быть неполной."))
+            result(message.journalFinalized(saved,"Журнал сохранён локально.",
+                "Ошибка завершения журнала: запись может быть неполной."))
         }
         val timeout = Runnable {
             finish(MiniBenchResult(MiniBenchOutcome.FAILED,
@@ -175,8 +182,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     handler.post {
                         if (token == epoch) {
                             val saved = stop("LINK_LOST",detail)
-                            onLinkLost(MiniBenchResult(MiniBenchOutcome.FAILED,detail +
-                                if(saved) "\nЖурнал сохранён локально." else "\nОшибка записи журнала."))
+                            onLinkLost(MiniBenchResult(MiniBenchOutcome.FAILED,detail)
+                                .journalFinalized(saved,"Журнал сохранён локально.","Ошибка записи журнала."))
                         }
                     }
                     return@Thread
@@ -731,15 +738,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lastReport = status + "\n"+detail+" Сокет закрыт."+(if(diagnostic)" На неподвижном автомобиле отсоедините адаптер." else "")
         status = lastReport
     }
-    fun disconnectLink(reason: String = "USER_DISCONNECTED") {
+    fun disconnectLink(reason: String = "USER_DISCONNECTED"):Boolean {
         reconnect=MiniReconnectPolicy()
         sppOpened=false
         val saved=MiniSppSessionOwner.stop(context,reason)
         journalRevision++
         journalMessage=if(saved) "Сеанс сохранён" else "Ошибка записи журнала"
         benchState=benchState.select(benchState.adapter)
-        status="Bluetooth отключён"
+        status=if(saved) "Bluetooth отключён" else "Bluetooth отключён; журнал не завершён. Проверьте локальные записи."
         lastReport=status
+        return saved
     }
     fun runProbe(mode: String, extra:ExtraSnapshot?=null, mp:Mp3Operation?=null, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen) return
@@ -748,7 +756,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(ownerPhase==MiniSppPhase.CONNECTED&&!sppOpened){status="Связь с адаптером уже удерживается службой. Отключите её перед новой проверкой.";return}
         if (mode in listOf("j1939bench","j1939pilot","mp3snapshot") && (sppOpened || MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))) { status="Сначала отключите существующий Bluetooth-сеанс."; return }
         if (sppOpened && mode=="link") return
-        if (sppOpened) disconnectLink("REPLACED")
+        if (sppOpened && !disconnectLink("REPLACED")) return
         val device = selected ?: run { status = "Выберите сопряжённый Autocom."; return }
         if (!allowed()) { status = "Разрешите доступ к Bluetooth."; return }
         reconnect=MiniReconnectPolicy()
@@ -784,8 +792,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     diagnosticArea=MiniDiagnosticArea.GENERAL
                     step=MiniMobileStep.VEHICLE
                 }
-                reconnect=if(mode=="link" && reply.outcome==MiniBenchOutcome.FAILED && !reply.message.startsWith("Не удалось начать локальный журнал"))
-                    reconnect.afterFailure(SystemClock.elapsedRealtime()) else MiniReconnectPolicy()
+                reconnect=if(mode=="link" && reply.outcome==MiniBenchOutcome.FAILED)
+                    reconnect.afterFailure(SystemClock.elapsedRealtime(),reply.journalIssue) else MiniReconnectPolicy()
             }
         }
     }

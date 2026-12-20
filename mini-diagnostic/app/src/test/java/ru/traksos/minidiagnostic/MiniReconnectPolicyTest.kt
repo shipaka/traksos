@@ -87,4 +87,26 @@ class MiniReconnectPolicyTest {
         assertTrue(csv.contains("\"RECONNECTING\";\"\""))
         assertTrue(csv.contains("\"AVAILABLE\";\"0.0000\""))
     }
+
+    @Test fun journalIssueDisarmsRetryRegardlessOfLocalizedMessage() {
+        for(message in listOf("I/O error","Storage full","Не удалось записать","")) {
+            val result=MiniBenchResult(MiniBenchOutcome.FAILED,message,journalIssue=true)
+            for(attempt in 0..MiniReconnectPolicy.DELAYS.size) {
+                val r=MiniReconnectPolicy(attempt=attempt,dueMs=100L)
+                    .afterFailure(200L,result.journalIssue)
+                assertNull(r.dueMs)
+                assertFalse(r.ready(Long.MAX_VALUE,MiniBluetoothHealth.READY,true,false,true))
+                assertEquals(attempt,r.attempt)
+            }
+        }
+    }
+    @Test fun ordinaryTransportFailureStillUsesBoundedBackoff() {
+        val result=MiniBenchResult(MiniBenchOutcome.FAILED,"transport")
+            .journalFinalized(true,"saved","failed")
+        val r=MiniReconnectPolicy().afterFailure(100L,result.journalIssue)
+        assertEquals(2100L,r.dueMs!!)
+        assertTrue(r.ready(2100L,MiniBluetoothHealth.READY,true,false,true))
+        val failedWrite=result.journalFinalized(false,"saved","failed")
+        assertNull(r.afterFailure(2200L,failedWrite.journalIssue).dueMs)
+    }
 }
