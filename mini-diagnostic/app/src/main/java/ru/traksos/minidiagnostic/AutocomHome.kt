@@ -378,12 +378,15 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 session.event(field.event)
                 lines.add(field.message())
                 if (field.transportFailure != null) lines.add("Транспорт не подтверждён: " + field.transportFailure)
+                if(includeStored) lines.addAll(j1939SourceCoverage(
+                    ref?.results?.get(CdpEmissionRead.DM1),ref?.results?.get(CdpEmissionRead.DM2)))
                 for(read in if(includeStored) listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2) else listOf(CdpEmissionRead.DM1)) {
                     lines.add(if(read==CdpEmissionRead.DM1) "Активные ошибки (DM1)" else "Ранее активные ошибки (DM2)")
                     when(val reply = ref?.results?.get(read)) {
                         is CdpJ1939Reply.Data -> {
                             lines.add("Источников: " + reply.ecus.size + "; сегментов без данных: " + reply.noDataSegments)
-                            lines.addAll(j1939FaultRows(read, reply))
+                            lines.addAll(j1939FaultRows(read, reply,
+                                ref?.closeConfirmed==true && ref.failure==null && r.transportFailure==null))
                         }
                         CdpJ1939Reply.NoData -> lines.add("Нет данных " + read.name + "; это не ноль ошибок.")
                         CdpJ1939Reply.Invalid -> lines.add("Неизвестный ответ.")
@@ -503,7 +506,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             when(reply) {
                 is CdpJ1939Reply.Data -> {
                     lines.add(read.name+": источников "+reply.ecus.size+", сегментов без данных "+reply.noDataSegments)
-                    lines.addAll(j1939FaultRows(read, reply))
+                    lines.addAll(j1939FaultRows(read, reply,
+                                ref?.closeConfirmed==true && ref.failure==null && r.transportFailure==null))
                 }
                 CdpJ1939Reply.NoData -> lines.add(read.name+": нет данных; это не ноль ошибок")
                 CdpJ1939Reply.Invalid -> lines.add(read.name+": неизвестный формат")
@@ -1600,6 +1604,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text(if(choice.references.isEmpty()) "Для этой модели нет точного совпадения в справочнике K-Line."
                     else "Справочные разъёмы K-Line · применимость нужно сверить\n"+choice.references.joinToString("\n"),
                     style=MaterialTheme.typography.bodySmall)
+                choice.limitation?.let { Text(it,style=MaterialTheme.typography.bodySmall) }
                 Text("Опрос J1939 собирает ответы всей сети. Марка и год не определяют контакты и скорость.",style=MaterialTheme.typography.bodySmall)
                 val ready=adapterKind==MiniAdapterKind.AUTOCOM && allowed() && bluetoothHealth==MiniBluetoothHealth.READY &&
                     selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true

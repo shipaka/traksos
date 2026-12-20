@@ -23,6 +23,44 @@ class J1939FaultRowsTest {
         val next = first.copy(codes = emptyList(), unresolvedRecords = 3)
         val rows = j1939FaultRows(CdpEmissionRead.DM1, CdpJ1939Reply.Data(listOf(first, next), 1))
         check(rows.count { it == "SPN 123 FMI 7 OC ? (кандидат)" } == 2)
-        check(rows.last() == "ЭБУ 0x01 · записей 0 · неразобранных 3")
+        check(rows.last() == "ЭБУ 0x01 · неполный ответ · отсутствие ошибок не подтверждено · неразобранных 3")
+    }
+
+    private fun data(raw: String) = CdpJ1939Envelope.parseLogical(raw) as CdpJ1939Reply.Data
+
+    @Test fun noFalseZeroForIncompleteResponses() {
+        for (read in listOf(CdpEmissionRead.DM1, CdpEmissionRead.DM2)) {
+            for (raw in listOf("00 FF", "00 FF FF FF FF FF", "01 FF 00 00 00 00",
+                "00 FF 01 00 03 80", "00 FF 00 00 00 00 00 00 00 00")) {
+                val line = j1939FaultRows(read, data("0A $raw")).first()
+                check("отсутствие ошибок не подтверждено" in line && "нулевая" !in line)
+            }
+            val zero = data("0A 00 FF 00 00 00 00 FF FF")
+            val line = j1939FaultRows(read, zero).first()
+            check("нулевая запись" in line && ("ранее" in line) == (read == CdpEmissionRead.DM2))
+            check("нулевая" !in j1939FaultRows(read, zero, false).first())
+        }
+    }
+
+    @Test fun partialSourceKeepsGoodCodesAndZeroBelongsToOneSource() {
+        val reply = data("00 00 FF 6E 00 03 02 01 00 03 80&FD 00 FF 00 00 00 00&#")
+        val rows = j1939FaultRows(CdpEmissionRead.DM1, reply)
+        check(rows.first().contains("список неполный") && "неразобранных 1" in rows.first())
+        check(rows.any { it.startsWith("SPN 110 FMI 3 OC 2") })
+        check(rows.single { "нулевая" in it }.startsWith("ЭБУ 0xFD"))
+    }
+
+    @Test fun coverageUsesOneRouteAndDoesNotInventMissingSources() {
+        val first = data("00 00 FF&03 00 FF")
+        val second = data("03 00 FF&0A 00 FF")
+        val gaps = j1939SourceCoverage(first,second)
+        check(gaps[0].endsWith("DM2 нет данных от SA 0x00"))
+        check(gaps[1].endsWith("DM1 нет данных от SA 0x0A"))
+        check(gaps.none { "0x03" in it })
+        check(j1939SourceCoverage(first,data("03 00 FF&00 00 FF")).isEmpty())
+        for (none in listOf(null,CdpJ1939Reply.Invalid,CdpJ1939Reply.NoData,CdpJ1939Reply.AdapterError)) {
+            check(j1939SourceCoverage(first,none).first().endsWith("0x00, 0x03"))
+            check(j1939SourceCoverage(none,none).isEmpty())
+        }
     }
 }
