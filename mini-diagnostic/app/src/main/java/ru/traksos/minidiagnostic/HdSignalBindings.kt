@@ -72,6 +72,17 @@ internal class HdSignalBindings private constructor(
             "9hdvolvobus_iocontrolunit_mid187_1" to "Модуль ввода и вывода",
             "8hdmb_cds_1" to "Центральная память данных",
             "9hdmb_cds_all" to "Центральная память данных",
+            "9hdmb_ics_000003" to "Основной дисплей комбинации приборов ICS",
+            "9hdmb_fnpd_00000b" to "Сенсорная панель управления FNPD",
+            "9hdmb_hus_000007" to "Экран мультимедийной системы HUS",
+            "9hdmb_wspc_000001" to "Беспроводная интеграция смартфона WSPC",
+            "9hdmb_beso_000003" to "Управление выключателем аккумуляторной батареи BESO",
+            "9hdmb_asa_000005" to "Дополнительная управляемая ось ASA",
+            "8hdvolvobus_hpcu_1" to "Управление гибридной силовой установкой HPCU",
+            "8hdmanrasec_1" to "Управление задней поворотной осью RAS EC",
+            "8hdman_obdu_1" to "Встроенная диагностика OBDU",
+            "9hdsca_c300_1" to "Телематика Scania Communicator C300",
+            "9hdsca_est1_1" to "Электронное управление поворотной поддерживающей осью EST",
             "9hdmanehla_can_1" to "Электрогидравлическое рулевое управление"
         )
         private val rules = listOf(

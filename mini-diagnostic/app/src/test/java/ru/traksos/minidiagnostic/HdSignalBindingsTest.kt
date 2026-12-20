@@ -7,6 +7,15 @@ class HdSignalBindingsTest {
     private val frame = "0cf00400#507d870032ffffff"
     private fun query(vararg words:String) = HdSignalBindings.prepare(arrayOf(*words))
 
+    @Test fun auxiliaryDisplaysAndSteeredAxlesAreNotSignalSources() {
+        for (profile in listOf("9hdmb_ics_000003", "9hdmb_hus_000007", "9hdmb_asa_000005",
+            "9hdsca_est1_1", "8hdmanrasec_1", "8hdvolvobus_hpcu_1")) {
+            assertTrue(query("block=identified").accepts(profile, true))
+            assertFalse(query("block=steering").accepts(profile, true))
+            assertFalse(query("block=dash").accepts(profile, true))
+        }
+    }
+
     @Test fun engineReferences() {
         val rpm = query("spn=190","sa=00",frame)
         for (name in listOf("8hdscaems_emd1_1","8hdmb_mcm_1","9hdvolvo_d13c_fh4_1",
