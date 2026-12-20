@@ -44,7 +44,9 @@ internal class HdSignalBindings private constructor(
         ADAS("adas","Помощь водителю · сетевые данные ACC и полосы",setOf(65135,61447,61449)),
         RADAR("radar","Передний радар",setOf(65135)),
         LANE("lane","Контроль полосы",setOf(61447)),
-        LIGHT("light","Управление освещением",setOf(65088)),
+        LIGHT("light","Управление освещением",setOf(65088,64972)),
+        PANEL("panel","Панель · органы управления",setOf(64972,64973)),
+        DISPLAY("display","Дисплей · выбранная подсветка",setOf(64972)),
         CLIMATE("climate","Климатическая установка",setOf(65269)),
         SUSPENSION("suspension","Пневмоподвеска",setOf(65112,65113,65114)),
         REAR("suspension","Задняя пневмоподвеска",setOf(65112,65113,65114)),
@@ -91,11 +93,9 @@ internal class HdSignalBindings private constructor(
             "8hdmb_bus_mux3_1" to "Мультиплексный модуль · MUX 3",
             "8hdmb_bus_mux4_1" to "Мультиплексный модуль · MUX 4",
             "8hdmb_bus_mux5_1" to "Мультиплексный модуль · MUX 5",
-            "8hdmb_msf_1" to "Модульная панель переключателей",
             "8hdmb_mux1_2_3_1" to "Мультиплексный модуль · MUX 1–3",
             "8hdmb_mux1_2_3_2" to "Мультиплексный модуль · MUX 1–3",
             "8hdmb_ssam_sca_1" to "Сбор сигналов и управление исполнительными устройствами",
-            "8hdvolvo_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
             "8hdvolvo_rciom_1" to "Задний модуль ввода и вывода шасси",
             "9hdmanhydrodrive_1" to "Гидростатический привод передней оси",
             "9hdmantuer_trw_tgx_1" to "Управление дверью TRW",
@@ -107,7 +107,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_bus_mux5_000001" to "Мультиплексный модуль · MUX 5",
             "9hdmb_dcmd_000005" to "Модуль двери водителя",
             "9hdmb_dcmp_000005" to "Модуль двери пассажира",
-            "9hdmb_msf_00010a" to "Модульная панель переключателей",
             "9hdmb_mux6_000002" to "Мультиплексный модуль · MUX 6",
             "9hdmb_unimog_mux1_000401" to "Мультиплексный модуль · MUX 1",
             "9hdmb_unimog_mux2_200" to "Мультиплексный модуль · MUX 2",
@@ -116,11 +115,9 @@ internal class HdSignalBindings private constructor(
             "9hdrenault_ciom_1" to "Модуль ввода и вывода кабины",
             "9hdrenault_ddm_1" to "Дверь водителя",
             "9hdrenault_fciom_1" to "Передний модуль ввода и вывода шасси",
-            "9hdrenault_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
             "9hdrenault_lecm_1" to "Управление жилой зоной кабины",
             "9hdrenault_pdm_1" to "Дверь пассажира",
             "9hdrenault_rciom_1" to "Задний модуль ввода и вывода шасси",
-            "9hdrenault_sid_1" to "Дополнительный дисплей",
             "9hdrenault_vs_1" to "Видеосистема",
             "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
             "9hdrenaultmid214" to "Сигнализация G026",
@@ -137,7 +134,6 @@ internal class HdSignalBindings private constructor(
             "9hdvolvo_lecm_1" to "Управление жилой зоной кабины",
             "9hdvolvo_pdm_1" to "Дверь пассажира",
             "9hdvolvo_sem_1" to "Информационно-развлекательная система",
-            "9hdvolvo_sid_1" to "Дополнительный дисплей",
             "9hdvolvo_vs_1" to "Видеосистема",
             "9hdvolvo_wrg_1" to "Шлюз беспроводного пульта",
             "9hdvolvobus_cciom_1" to "Центральный модуль ввода и вывода шасси",
@@ -158,9 +154,6 @@ internal class HdSignalBindings private constructor(
             "9hdvolvobus_iocontrolunit_mid187_1" to "Модуль ввода и вывода",
             "8hdmb_cds_1" to "Центральная память данных",
             "9hdmb_cds_all" to "Центральная память данных",
-            "9hdmb_ics_000003" to "Основной дисплей комбинации приборов ICS",
-            "9hdmb_fnpd_00000b" to "Сенсорная панель управления FNPD",
-            "9hdmb_hus_000007" to "Экран мультимедийной системы HUS",
             "9hdmb_wspc_000001" to "Беспроводная интеграция смартфона WSPC",
             "8hdman_obdu_1" to "Встроенная диагностика OBDU",
             "9hdrenaultmid231" to "Телефонный модуль · MID 231",
@@ -198,7 +191,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, dosing, vehicle, navigation, srs, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, panel, display, climate, air, exhaust, dosing, vehicle, navigation, srs, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -273,6 +266,8 @@ internal class HdSignalBindings private constructor(
         "9hdscaahswta1_1",
         "9hdscaahswta2_1" -> Family.HEAT
         "9hdsca_css2_1","9hdscacss_1","9hdmb_srs_00000a","9hdvolvo_srs_1","9hdrenault_srs_1","9hdvolvomid232_pid","9hdrenaultmid232" -> Family.SRS
+        "9hdmb_ics_000003","9hdmb_hus_000007","9hdvolvo_sid_1","9hdrenault_sid_1" -> Family.DISPLAY
+        "8hdmb_msf_1","9hdmb_msf_00010a","9hdmb_fnpd_00000b","8hdvolvo_hmiiom_1","9hdrenault_hmiiom_1" -> Family.PANEL
         "9hdmb_atc_00000b" -> Family.JOINT
         "9hdscaahscts_1" -> Family.TIMER
         "9hdmanairtronicd2d4_eberspracher_1_tgx_1",
@@ -515,6 +510,7 @@ internal class HdSignalBindings private constructor(
             family == Family.PARK -> field.spn in setOf(70,619,3807)
             family == Family.START -> field.spn == 1675
             family == Family.IGNITION -> field.spn in setOf(158,168,1675)
+            family == Family.DISPLAY -> field.spn==2878
             family == Family.TIMER -> field.spn in setOf(1677,1678,1679,1680)
             family == Family.AIR_HEAT -> field.spn in setOf(1688,1689,1677,1678,1680)
             family == Family.INTAKE -> field.spn==3563 || field.spn==102
@@ -607,6 +603,8 @@ internal class HdSignalBindings private constructor(
                 if (family == Family.SERVICE) append("\nОтрицательный остаток означает просрочку. Для каждого показателя свой код компонента. Только одиночный кадр, без сброса.")
                 if (family == Family.TIMER) append("\nКосвенные данные отопителя. Время таймера и факт срабатывания по расписанию неизвестны.")
                 if (family == Family.SRS) append("\nСетевые данные J1939. Формат ответа ЭБУ не подтверждён. Положение переключателя не определяет исправность подушки. Для SPN 4964 коды 4–7 не интерпретируются.")
+                if (family == Family.DISPLAY || family == Family.PANEL) append("\nКосвенные данные сети. Источник сигнала и поддержка конкретной панелью неизвестны.")
+                if (family == Family.LIGHT || family == Family.PANEL || family == Family.DISPLAY) append("\nOEL и OWW показывают выбор водителя. Фактическое состояние ламп отдельно в PGN 65088. SPN 2878 не измеряет яркость экрана.")
                 if (family == Family.JOINT) append("\nACTL · положительный угол вправо, отрицательный влево. Формат ответа ATC не подтверждён.")
                 if (family == Family.DOORS) append("\nНомера дверей в общем кадре DC2 не задают адрес или номер блока DCM.")
                 if (family == Family.PACK) append("\nКосвенные данные всей системы. Источник и формат ответа блока не подтверждены.")
@@ -652,7 +650,16 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==1836) append(" · 0 данные есть, ABS не активна, 1 регулирует. При отсутствии данных состояние неизвестно.")
                         if(field.spn==1792) append(" · команда индикатору, не подтверждает наличие кода ошибки")
                         if(field.spn==1481) append(" · адрес управляющего устройства может отличаться от отправителя кадра")
+                        when(field.spn){
+                            2872 -> append(" · 0 выкл., 1 габариты, 2 фары, 3 оба, 8 задержка, 14 ошибка")
+                            2873 -> append(" · 0 выкл., 1–4 комбинация, 14 ошибка")
+                            2876 -> append(" · 0 выкл., 1 налево, 2 направо, 14 ошибка")
+                        }
                         val states=when(field.spn){
+                            2874 -> listOf("ближний","дальний","ошибка")
+                            2875 -> listOf("выкл.","мигание","ошибка")
+                            in 2863..2865 -> listOf("выкл.","низкая","средняя","высокая","пауза 1","пауза 2","по датчику")
+                            in 2866..2868 -> listOf("выкл.","низкая","средняя","высокая")
                             in 4952..4961 -> "открыт|закрыт|ошибка датчика".split('|')
                             4962 -> "активирована|отключена|ошибка переключателя".split('|')
                             4963 -> "пусто|ребёнок|взрослый малой комплекции|взрослый|взрослый крупной комплекции||ошибка классификации".split('|')

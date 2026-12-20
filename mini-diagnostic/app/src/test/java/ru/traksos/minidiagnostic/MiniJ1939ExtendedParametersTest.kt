@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(337,MiniJ1939Parameters.signals.size)
-        assertEquals(337,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(374,MiniJ1939Parameters.signals.size)
+        assertEquals(374,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -206,5 +206,14 @@ class MiniJ1939ExtendedParametersTest {
             if(code>3) assertNull(o["srs_4964"]) else check(o,"srs_4964",code.toDouble())
             check(o,"srs_4972",1.0)
         }
+    }
+
+    @Test fun panelSwitches(){
+        val l=read(64972,0x84,0x52,125,1,1,255,255,255)
+        check(l,"body_spn_2872",8.0);check(l,"body_spn_2873",4.0)
+        check(l,"body_spn_2878",50.0);check(l,"body_spn_2877",257.0)
+        assertTrue(read(64972,0x45,0xf3,251,255,255,0,0,0).values.all{it==null})
+        val w=read(64973,0x61,0x40,125,0,250,0x68,0x20,255)
+        check(w,"body_spn_2863",6.0);check(w,"body_spn_2867",2.0);check(w,"body_spn_2868",1.0)
     }
 }

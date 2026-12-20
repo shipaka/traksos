@@ -10,7 +10,7 @@ class HdSignalBindingsTest {
     @Test fun auxiliaryDisplaysAndSteeredAxlesAreNotSignalSources() {
         for (profile in listOf("9hdmb_ics_000003", "9hdmb_hus_000007", "9hdmb_asa_000005",
             "9hdsca_est1_1", "8hdmanrasec_1")) {
-            assertTrue(query(if (profile in setOf("9hdmb_asa_000005","9hdsca_est1_1","8hdmanrasec_1")) "block=axle" else "block=identified").accepts(profile, true))
+            assertTrue(query(if (profile in setOf("9hdmb_asa_000005","9hdsca_est1_1","8hdmanrasec_1")) "block=axle" else "block=display").accepts(profile, true))
             assertFalse(query("block=steering").accepts(profile, true))
             assertFalse(query("block=dash").accepts(profile, true))
         }
@@ -296,5 +296,12 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=1677").accepts("9hdscaahscts_1",true))
         assertFalse(query("spn=1687").accepts("9hdscaahscts_1",true))
         assertFalse(query("spn=1836").accepts("9hdvolvo_mid247_1",true))
+    }
+
+    @Test fun panelsDoNotInheritLampFeedback(){
+        assertTrue(query("spn=2878").accepts("9hdrenault_sid_1",true))
+        assertFalse(query("spn=2872").accepts("9hdrenault_sid_1",true))
+        assertTrue(query("spn=2863").accepts("8hdmb_msf_1",true))
+        assertFalse(query("spn=2352").accepts("8hdmb_msf_1",true))
     }
 }
