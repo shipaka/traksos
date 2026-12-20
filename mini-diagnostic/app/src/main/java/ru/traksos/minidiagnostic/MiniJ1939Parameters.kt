@@ -44,7 +44,20 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64933,3412 + index,"door_${index / 3 + 1}_$flag",
             bit / 8,1,1.0,maxRaw=1,bitShift=bit % 8,bitMask=3)
     }
+    // J1939-71 BSA uses a single little-endian bit stream across byte boundaries.
+    private val stroke = (0 until 20).map { i ->
+        val bit = 3*i
+        MiniJ1939Signal(64881,3785+i,"stroke_${3785+i}",bit/8,if(bit%8>5) 2 else 1,
+            1.0,maxRaw=6,bitShift=bit%8,bitMask=7)
+    }
+    private val lining = (1099..1106).map { sp ->
+        MiniJ1939Signal(65196,sp,"lining_$sp",sp-1099,1,0.4)
+    }
+    private val relative = (905..910).map { sp ->
+        MiniJ1939Signal(65215,sp,"wheel_delta_$sp",sp-903,1,1.0/16,-7.8125)
+    }
     val signals=listOf(
+        MiniJ1939Signal(65215,904,"front_axle_speed",0,2,1.0/256),
         // J1939-71 GFP, B, RF, VEP1, EEC1, EAC1. Pressure displayed in bar or kPa by channel.
         MiniJ1939Signal(65163,1390,"gas_in",0,2,0.1),
         MiniJ1939Signal(65163,1391,"gas_valve_delta",2,2,0.1),
@@ -257,7 +270,7 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
         MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
         MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
-    ) + doors
+    ) + doors + stroke + lining + relative
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
     // No implicit assumption that SA 0 identifies the selected engine.
@@ -284,7 +297,7 @@ internal object MiniJ1939Parameters {
                 585 -> raw >= 300000000L
                 else -> true
             }
-            val validMode=f.spn!=1675 || raw !in 9L..11L
+            val validMode=(f.spn!=1675 || raw !in 9L..11L) && (pgn!=64881 || raw !in 4L..5L)
             f.channel to if(validMode && validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.

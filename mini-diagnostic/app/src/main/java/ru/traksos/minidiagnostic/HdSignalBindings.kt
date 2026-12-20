@@ -10,7 +10,7 @@ internal class HdSignalBindings private constructor(
     private enum class Family(val key: String, val label: String, val groups: Set<Int>) {
         ENGINE("motor", "Двигатель", setOf(61443,61444,65243,65253,65257,65262,65263,65266,65270,65276,64976,65130)),
         GEAR("gear", "Коробка передач", setOf(61442,61445,65272)),
-        BRAKE("brake", "Тормоза", setOf(61441,65265,65274)),
+        BRAKE("brake", "Тормоза", setOf(61441,65265,65274,64881,65196,65215)),
         GAS("gas","Газовое топливо · клапан 1",setOf(65163)),
         PARK("parking","Стояночный тормоз",setOf(65265,65274)),
         AWD("locks","Блокировки дифференциалов",setOf(61446)),
@@ -622,7 +622,7 @@ internal class HdSignalBindings private constructor(
                         append("\nPGN ${field.pgn} · SPN ${field.spn} · ${meta?.first ?: field.channel} · ${meta?.second.orEmpty()}")
                         append("\nБайт ${field.offset + 1}")
                         if (field.length > 1) append("–${field.offset + field.length} LE")
-                        if (field.bitMask in listOf(3L,15L)) append(" · сдвиг ${field.bitShift}, маска ${field.bitMask}")
+                        if (field.bitMask in listOf(3L,7L,15L,31L,63L)) append(" · сдвиг ${field.bitShift}, маска ${field.bitMask}")
                         append(" · raw ≤ ${field.maxRaw} · raw × ${field.scale}")
                         if (field.bias != 0.0) append(" + (${field.bias})")
                         append(" $unit")
@@ -638,6 +638,8 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==5464) append(if(field.pgn==64695) " · Bus FMS 05, только 0–100 %" else " · SAE J1939-71 2011, только 0–100 %")
                         if(field.spn==1811) append(" · рабочий интервал от −10 до +10, начало отсчёта зависит от SPN 1812")
                         if(field.spn==1812) append(" · 0 относительный, 1 абсолютный")
+                        if(field.spn==3785 || field.spn==3795 || (field.pgn==64881 && selected.count { it.pgn==64881 }==1))
+                            append(" · 0 норма, 1 не работает, 2 чрезмерный ход, 3 подклинивание, 4–5 резерв, 6 ошибка датчика, 7 нет данных. Номер оси не идентифицирует прицеп.")
                         if(field.spn==527) append(" · 0 выкл., 1 удержание, 2 ускорение, 3 замедление, 4 возобновление, 5 установка, 6 управление педалью")
                         if(field.spn==976) append(" · 0 выкл., 1–2 удержание, 3–4 ожидание, 5 установка, 6 замедление, 7 возврат, 8 ускорение, 9 педаль, 10–17 программы 1–8, 18–19 память 1–2")
                         if(field.spn==3807) append(" · только запрос, положение тормоза неизвестно")
@@ -646,7 +648,7 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==1587) append(" · при B1=FF цель не обнаружена")
                         if (field.pgn==65088) append(" · 0 выкл., 1 вкл., 2 неисправность, 3 нет данных")
                         if (field.noxReady) append(" · требуется готовность NOx")
-                        observed?.let { append("\nВ кадре · " + (it.values[field.channel]?.let { n -> "$n $unit" } ?: "недоступно")) }
+                        observed?.let { append("\nВ кадре · " + (it.values[field.channel]?.let { n -> if(field.pgn==64881) when(n.toInt()){0->"норма";1->"не работает";2->"чрезмерный ход";3->"подклинивание";6->"ошибка датчика";else->"нет данных"} else "$n $unit" } ?: "недоступно")) }
                         if (field.spn == 513) {
                             append("\nSPN 4154 · B1 >> 4, только 0–7 · прибавить n × 0,125 % к SPN 513")
                             observed?.let { append("\nУточнённый момент · " + (it.preciseTorque?.let { n -> "$n %" } ?: "недоступно")) }

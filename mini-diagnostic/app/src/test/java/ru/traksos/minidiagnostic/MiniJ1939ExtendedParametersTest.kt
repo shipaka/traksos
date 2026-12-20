@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(227,MiniJ1939Parameters.signals.size)
-        assertEquals(227,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(262,MiniJ1939Parameters.signals.size)
+        assertEquals(262,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -148,5 +148,26 @@ class MiniJ1939ExtendedParametersTest {
             byteArrayOf(0,-128,80,state.toByte(),0,82,0,0),0)!!)
         assertEquals(-1.5,delta(1)!!,0.0)
         assertNull(delta(0));assertNull(delta(3))
+    }
+
+    @Test fun tractorAndTrailerStrokeDoNotBleedAcrossPositions(){
+        for(i in 0 until 20) for(code in 0..7){
+            val packed=code.toLong() shl (i*3)
+            val values=read(64881,*IntArray(8){ ((packed ushr (8*it)) and 255L).toInt() })
+            assertEquals(20,values.size)
+            for(j in 0 until 20){
+                val key="stroke_${3785+j}"
+                if(j==i && code in listOf(4,5,7)) assertNull(values[key])
+                else check(values,key,if(i==j) code.toDouble() else 0.0)
+            }
+        }
+    }
+    @Test fun wheelAndLiningReferences(){
+        val v=read(65196,250,125,0,251,252,253,254,255)
+        check(v,"lining_1099",100.0);check(v,"lining_1100",50.0);assertNull(v["lining_1106"])
+        val obs=MiniJ1939Parameters.decode(65215 shl 8,true,byteArrayOf(0,80,109,125,125,125,125,-1),0)!!
+        val wheels=HdDerivedFields.all.filter{it.pgn==65215}
+        assertEquals(79.0,wheels.first().value(obs)!!,0.0)
+        assertNull(wheels.last().value(obs))
     }
 }
