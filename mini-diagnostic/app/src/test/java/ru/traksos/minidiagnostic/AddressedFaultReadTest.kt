@@ -336,4 +336,24 @@ class AddressedFaultReadTest {
         check(!stopped.first && busy.tx.size==3 && "25.40 В" in stopped.second)
         check("список · не запрошен" in stopped.second && "открытие " !in stopped.second)
     }
+
+    @Test fun failedSocketCloseKeepsTimingAndWarningInActualJournal(){
+        val port=Port(base.take(3)+listOf("*2","*!","*1"),delays=listOf(0L,0L,0L,3560L,960L))
+        val result=AddressedFaultRead.read(AddressedFaultProfile.BS,port,
+            {port.time},{port.time+=it},{true},{},true,true)
+        check(!result.first)
+        val close=MiniSppCloseResult(socketClosed=false)
+        val detail=close.detail(AddressedFaultRead.journalDetail(result.second))
+        check(("JOURNAL_LIMIT "+detail).length<=300)
+        val file=java.io.File.createTempFile("mp3-timing",".log")
+        try {
+            val session=AutocomLocalJournal.Session(file){port.time}
+            session.start("mp3snapshot",1796640526170L)
+            check(session.finish(close.terminal("FAILED"),detail))
+            val end=file.readLines().last()
+            check("END FAILED SPP_CLOSE_UNCONFIRMED" in end)
+            check("открытие 3560 мс" in end && "первый опрос 960 мс" in end)
+            check("отказ адаптера на опросе 1" in end && end.endsWith("зажигание неизвестно"))
+        } finally { file.delete() }
+    }
 }

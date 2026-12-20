@@ -132,7 +132,9 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         fun finish(message: MiniBenchResult) {
             if (token != epoch) return
             // Stop the socket before finalizing this session; stale workers cannot write to a closed journal.
-            val close=stop(terminal=message.outcome.name,detail=message.message.takeLast(300))
+            val tail=if(mp3 is Mp3Operation.Faults) AddressedFaultRead.journalDetail(message.message)
+                else message.message.takeLast(300)
+            val close=stop(terminal=message.outcome.name,detail=tail)
             val finalized = if(close.socketClosed) message.copy(message=message.message+"\nBluetooth-сокет закрыт.") else message
             result(finalized.transportFinalized(close.socketClosed).journalFinalized(close.journalSaved,
                 "Журнал сохранён локально.","Ошибка завершения журнала: запись может быть неполной."))

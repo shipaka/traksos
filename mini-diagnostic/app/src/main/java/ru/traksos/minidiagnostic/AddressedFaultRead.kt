@@ -43,6 +43,9 @@ internal enum class AddressedFaultProfile(
 
 // One selected ECU per connection. Never proceed to another route after a failure.
 internal object AddressedFaultRead {
+    // Socket and storage failures may both prepend markers before finish() takes 300 chars.
+    fun journalDetail(text:String)=text.takeLast(300-"SPP_CLOSE_UNCONFIRMED JOURNAL_LIMIT ".length)
+
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
              active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false):Pair<Boolean,String>{
         require(!checkOnly || precheck)
@@ -58,7 +61,7 @@ internal object AddressedFaultRead {
         var decoded=false
         var listReply:String?=null
         // Keep the outcome and first measurements together in the journal's
-        // 300-character tail. Only finished exchanges count, never infer KL15.
+        // bounded tail. Only finished exchanges count, never infer KL15.
         var elapsedMs:Long?=null
         var openedMs:Long?=null
         var firstQueryMs:Long?=null
@@ -72,6 +75,7 @@ internal object AddressedFaultRead {
                 firstQueryMs?.let{add("первый опрос $it мс")}
                 if(precheck)add("проверка · $probe")
                 add("список · $listState")
+                if(!ok)add("этап · $stage")
                 if(attempted && !closed)add("закрытие не подтверждено")
                 add("зажигание неизвестно")
             }.joinToString(" / ")
