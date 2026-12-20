@@ -235,4 +235,14 @@ class HdSignalBindingsTest {
         assertTrue(query("spn=1687").accepts("9hdscaahswta1_1",true))
         assertTrue(query("spn=914").accepts("8hdmb_ms_1",true))
     }
+
+    @Test fun exactFinalScanProfiles() {
+        for (p in listOf("9hdman_rom_1","8hdman_rom2_1"))
+            assertTrue(query("pgn=65135").accepts(p,true))
+        assertTrue(query("block=gear").accepts("9hdscaa5_1",true))
+        assertTrue(query("block=heater").accepts("8hdmbskrzhe",true))
+        assertTrue(query("block=unknown").accepts("8hdman_mms_1",true))
+        assertFalse(query("block=brake").accepts("9hdvolvo_mid247_1",true))
+        assertTrue(query().describe("9hdmb_icm_0003").contains("Unimog"))
+    }
 }
