@@ -71,6 +71,7 @@ internal object AddressedFaultRead {
         var supply:String?=null
         var probe="нет подтверждения"
         var listState="не запрошен"
+        var evidence:String?=null
         fun finish(ok:Boolean):Pair<Boolean,String>{
             val digest=buildList<String> {
                 add(profile.name+" · "+(supply?:"питание неизвестно"))
@@ -80,6 +81,7 @@ internal object AddressedFaultRead {
                 add("список · $listState")
                 if(!ok)add("этап · $stage")
                 if(attempted && !closed)add("закрытие не подтверждено")
+                evidence?.let{add(it)}
                 add("зажигание неизвестно")
             }.joinToString(" / ")
             return ok to (lines+digest).joinToString("\n")
@@ -95,7 +97,10 @@ internal object AddressedFaultRead {
             val start=now()
             var ticks=0
             while(true){
-                check(ready() && port.available()==0 && ready())
+                check(ready())
+                val waiting=port.available()
+                if(waiting>0)evidence="лишние данные после ответа"
+                check(waiting==0 && ready())
                 val left=ms-(now()-start)
                 if(left<=0){check(ready());return}
                 check(++ticks<=ms/20+2)
@@ -111,29 +116,51 @@ internal object AddressedFaultRead {
             val collector=CdpJ1939RawReply()
             var room=if(cmd==profile.request)CdpActrosMp3RecordedReply.LIST_BYTES else 256
             var idle=0
-            while(ready() && now()-start<limit){
+            var received=0
+            fun withinDeadline():Long {
+                val elapsed=now()-start
+                if(elapsed>=limit){
+                    evidence=if(received==0)"тайм-аут ${elapsed} мс без полученных байтов"
+                        else "тайм-аут ${elapsed} мс · получено байт $received"
+                    error("timeout")
+                }
+                return elapsed
+            }
+            while(ready()){
+                withinDeadline()
                 val n=port.available()
-                check(now()-start<limit && ready() && n>=0 && room>0)
+                withinDeadline()
+                check(ready() && n>=0)
+                if(room<=0){
+                    evidence="кадр без окончания · лимит $received байт"
+                    error("size")
+                }
                 if(n==0){check(++idle<=limit/10+1);pause(10);continue}
                 val max=minOf(n,room)
                 val chunk=checkNotNull(port.receive(max))
-                check(now()-start<limit && ready() && chunk.size in 1..max)
+                received+=chunk.size
+                withinDeadline()
+                check(ready() && chunk.size in 1..max)
                 room-=chunk.size
                 when(collector.feed(chunk)){
-                    CdpRawReplyState.INVALID->error("frame")
+                    CdpRawReplyState.INVALID->{
+                        evidence="неверный кадр · получено байт $received"
+                        error("frame")
+                    }
                     CdpRawReplyState.WAITING->Unit
                     CdpRawReplyState.COMPLETE->{
-                        val elapsed=now()-start
-                        check(elapsed<limit)
+                        val elapsed=withinDeadline()
                         quiet(100)
                         check(ready())
                         elapsedMs=elapsed
                         lines.add("$stage · $elapsed мс")
-                        return "*"+checkNotNull(collector.logical())
+                        val reply="*"+checkNotNull(collector.logical())
+                        if(reply=="*!")evidence="отказ · $stage · $elapsed мс"
+                        return reply
                     }
                 }
             }
-            error("timeout")
+            error("inactive")
         }
         fun status():Mp3AdapterStatus {
             val s=checkNotNull(Mp3AdapterStatus.parse(exchange("*203",2200)+"\r"))
