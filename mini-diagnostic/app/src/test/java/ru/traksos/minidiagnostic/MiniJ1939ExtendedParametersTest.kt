@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(197,MiniJ1939Parameters.signals.size)
-        assertEquals(197,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(205,MiniJ1939Parameters.signals.size)
+        assertEquals(205,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -111,5 +111,14 @@ class MiniJ1939ExtendedParametersTest {
         check(read(61446,0,0xE1,0,255,255,255,255,255),"diff_lock_567",1.0)
         assertNull(read(61444,0,0,0,0,0,0,0xFA,0)["start_mode"])
         check(read(61444,0,0,0,0,0,0,0xF7,0),"start_mode",7.0)
+    }
+
+    @Test fun adaptiveCruisePackedFields(){
+        val v=read(65135,80,40,90,34,128,125,81,255)
+        check(v,"acc_set",90.0);check(v,"acc_gap",5.0);check(v,"acc_mode",2.0)
+        check(v,"road_curvature",1.0);check(v,"acc_target",1.0)
+        check(v,"acc_shutdown",0.0);check(v,"acc_alert",1.0);check(v,"fcw",1.0)
+        val missing=read(65135,255,255,251,47,0,251,170,255)
+        assertTrue(missing.values.all{it==null})
     }
 }

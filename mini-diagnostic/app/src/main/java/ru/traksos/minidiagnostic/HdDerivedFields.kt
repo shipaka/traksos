@@ -10,6 +10,7 @@ internal object HdDerivedFields {
 
         fun value(frame: MiniJ1939Observation): Double? {
             if (frame.pgn != pgn) return null
+            if (pgn == 65135 && frame.values["acc_target"] != 1.0) return null
             val a = frame.values[channels.first()] ?: return null
             val b = frame.values[channels.last()] ?: return null
             return operation(a,b)?.takeIf { it.isFinite() }
@@ -20,6 +21,7 @@ internal object HdDerivedFields {
         Calculation(group,listOf(a,b),name,"SPN $a − SPN $b ($unit)",unit) { x,y -> x-y }
 
     val all = listOf(
+        Calculation(65135,listOf(1586,1798,1588),"Скорость цели минус уставка ACC","SPN 1586 − SPN 1588 при SPN 1798 = 1","км/ч") { x,y -> x-y },
         difference(65163,1390,2980,"Расчётный перепад по входу и выходу клапана","кПа"),
         difference(65271,167,168,"Напряжение зарядки минус напряжение АКБ","В"),
         difference(65274,117,118,"Первичный контур минус вторичный","бар"),
