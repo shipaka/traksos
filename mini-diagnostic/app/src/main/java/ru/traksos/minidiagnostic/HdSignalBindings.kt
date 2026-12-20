@@ -34,6 +34,7 @@ internal class HdSignalBindings private constructor(
         DOORS("doors","Автобус · двери DC2",setOf(64933)),
         ENERGY("energy","Тяговая батарея · запас хода системы",setOf(64617)),
         TIRE("tire","Контроль шин",setOf(65268)),
+        ADAS("adas","Помощь водителю · сетевые данные ACC и полосы",setOf(65135,61447)),
         RADAR("radar","Передний радар",setOf(65135)),
         LANE("lane","Контроль полосы",setOf(61447)),
         LIGHT("light","Управление освещением",setOf(65088)),
@@ -98,12 +99,10 @@ internal class HdSignalBindings private constructor(
             "8hdmb_bus_mux3_1" to "Мультиплексный модуль · MUX 3",
             "8hdmb_bus_mux4_1" to "Мультиплексный модуль · MUX 4",
             "8hdmb_bus_mux5_1" to "Мультиплексный модуль · MUX 5",
-            "8hdmb_bus_vrdu_1" to "Системы помощи водителю",
             "8hdmb_msf_1" to "Модульная панель переключателей",
             "8hdmb_mux1_2_3_1" to "Мультиплексный модуль · MUX 1–3",
             "8hdmb_mux1_2_3_2" to "Мультиплексный модуль · MUX 1–3",
             "8hdmb_ssam_sca_1" to "Сбор сигналов и управление исполнительными устройствами",
-            "8hdmb_vrdu_1" to "Системы помощи водителю",
             "8hdvolvo_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
             "8hdvolvo_rciom_1" to "Задний модуль ввода и вывода шасси",
             "9hdmanhydrodrive_1" to "Гидростатический привод передней оси",
@@ -123,7 +122,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_unimog_mux3_000001" to "Мультиплексный модуль · MUX 3",
             "9hdrenault_cciom_1" to "Центральный модуль ввода и вывода шасси",
             "9hdrenault_ciom_1" to "Модуль ввода и вывода кабины",
-            "9hdrenault_dacu_1" to "Системы помощи водителю",
             "9hdrenault_ddm_1" to "Дверь водителя",
             "9hdrenault_fciom_1" to "Передний модуль ввода и вывода шасси",
             "9hdrenault_hmiiom_1" to "Интерфейс водителя · ввод и вывод",
@@ -146,7 +144,6 @@ internal class HdSignalBindings private constructor(
             "9hdscalas_1" to "Замки и сигнализация",
             "9hdvolvo_cciom_1" to "Центральный модуль ввода и вывода шасси",
             "9hdvolvo_ciom_1" to "Модуль ввода и вывода кабины",
-            "9hdvolvo_dacu_1" to "Системы помощи водителю",
             "9hdvolvo_ddm_1" to "Дверь водителя",
             "9hdvolvo_fciom_1" to "Передний модуль ввода и вывода шасси",
             "9hdvolvo_lecm_1" to "Управление жилой зоной кабины",
@@ -222,7 +219,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, adas, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -290,6 +287,7 @@ internal class HdSignalBindings private constructor(
         "9hdmanserviceresetptm_1" -> Family.SERVICE
         "9hdmb_tp_all",
         "9hdmb_tp_000002" -> Family.NAV
+        "8hdmb_bus_vrdu_1","8hdmb_vrdu_1","9hdvolvo_dacu_1","9hdrenault_dacu_1" -> Family.ADAS
         "9hdman_rom_1", "8hdman_rom2_1" -> Family.RADAR
         "9hdscaa5_1" -> Family.GEAR
         "8hdmbskrzhe" -> Family.HEAT
@@ -573,6 +571,7 @@ internal class HdSignalBindings private constructor(
         return related + scope + note + descriptions.getOrPut(family) {
             buildString {
                 append("\n${family.label} · block=${family.key}")
+                if (family == Family.ADAS) append("\nКосвенные данные сети при наличии оборудования. Источник кадра и поддержка функций конкретным блоком не подтверждены.")
                 if (family == Family.START) append("\nКосвенный признак от двигателя. Только код 7 указывает на запрет запуска иммобилайзером. Остальные коды не определяют его состояние.")
                 if (family == Family.IGNITION || family == Family.POWER) append("\nКосвенные данные бортовой сети. Напряжение не определяет положение ключа или выключателя АКБ.")
                 if (family == Family.GAS) append("\nДавление у дозирующего клапана не равно давлению в баллоне. Не применять пороги T140.")
@@ -610,6 +609,8 @@ internal class HdSignalBindings private constructor(
                         if(field.spn==585) append(" · долгота от −180 до 180°")
                         if(field.pgn==64933) append(" · 0 нет, 1 да, 2 ошибка, 3 нет данных")
                         if(field.spn==929) append(" · ось = (B1 >> 4) + 1, позиция = (B1 & 15) + 1, F исключено")
+                        if(field.spn==1589) append(" · 1 самая большая дистанция, 5 самая малая. Это ступень настройки, не метры.")
+                        if(field.spn==1590) append(" · 0 выключен, 1 скорость, 2 дистанция, 3 обгон, 4 удержание, 5 завершение, 6 отключён или ошибка")
                         if(field.spn==1587) append(" · при B1=FF цель не обнаружена")
                         if (field.pgn==65088) append(" · 0 выкл., 1 вкл., 2 неисправность, 3 нет данных")
                         if (field.noxReady) append(" · требуется готовность NOx")

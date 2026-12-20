@@ -198,6 +198,11 @@ class HdSignalBindingsTest {
         assertTrue(query("block=climate").accepts("9hdrenaultmid146", true))
         assertTrue(query("block=radar").accepts("9hdrenaultmid219", true))
         assertFalse(query("block=radar").accepts("9hdvolvo_dacu_1", true))
+        for (p in listOf("8hdmb_bus_vrdu_1","8hdmb_vrdu_1","9hdvolvo_dacu_1","9hdrenault_dacu_1")) {
+            assertTrue(query("block=adas").accepts(p,true))
+            assertTrue(query("spn=1591").accepts(p,true))
+            assertFalse(query("block=identified").accepts(p,true))
+        }
         assertFalse(query("block=light").accepts("9hdsca_inl2_1", true))
         assertTrue(query("block=identified").accepts("9hdsca_bmu5_1", true))
         assertTrue(query("block=identified").accepts("9hdmb_bus_mux3_000001", true))

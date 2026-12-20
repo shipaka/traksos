@@ -212,6 +212,14 @@ internal object MiniParameterCatalog {
         graph("tire_temperature","Температура боковины","°C","tire_temperature" to "Температура шины"),
         graph("tire_loss","Потеря давления","Па/с","tire_loss" to "Потеря давления")
     )), MiniParameterGroup("Радар и контроль полосы",listOf(
+        graph("acc_set","Заданная скорость ACC","км/ч","acc_set" to "Заданная скорость ACC"),
+        graph("acc_mode","Режим ACC","код","acc_mode" to "Режим ACC"),
+        graph("acc_gap","Ступень дистанции ACC","№","acc_gap" to "Ступень дистанции ACC"),
+        graph("road_curvature","Кривизна дороги","1/км","road_curvature" to "Кривизна дороги"),
+        graph("acc_target","Цель обнаружена","0/1","acc_target" to "Цель обнаружена"),
+        graph("acc_shutdown","Предупреждение об отключении ACC","0/1","acc_shutdown" to "Предупреждение об отключении ACC"),
+        graph("acc_alert","Предупреждение о дистанции","0/1","acc_alert" to "Предупреждение о дистанции"),
+        graph("fcw","Предупреждение о столкновении","0/1","fcw" to "Предупреждение о столкновении"),
         graph("forward_speed","Скорость впереди идущей машины","км/ч","forward_speed" to "Скорость цели"),
         graph("forward_distance","Расстояние до машины впереди","м","forward_distance" to "Дистанция"),
         graph("lane_departure","Выход из полосы","0/1","lane_left" to "Выход слева","lane_right" to "Выход справа"),
