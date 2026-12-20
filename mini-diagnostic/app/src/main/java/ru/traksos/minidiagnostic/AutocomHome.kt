@@ -75,7 +75,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val saved = session?.let { journal.end(it,close.terminal(outcome),close.detail(detail)) } ?: true
         return close.copy(journalSaved=saved)
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, mp3: Mp3Operation? = null, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, pilotRoutes: Set<CdpJ1939Route> = setOf(CdpJ1939Route.CAN_6_14_250), includeStored: Boolean = false, includeParameters: Boolean = false, seriesRead: CdpJ1939ParameterRead? = null, extra: ExtraSnapshot? = null, groupOnly: Boolean = false, vehicleSelection:String="", mp3: Mp3Operation? = null, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, onSnapshot: (J1939SnapshotPreview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot,mp3!=null).count { it } <= 1)
         require(extra==null || (j1939Pilot && includeParameters && seriesRead==null && pilotRoutes.size==1))
         require(!groupOnly || extra?.shortProfile==false)
@@ -103,6 +103,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             stop("FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
         }
+        if(j1939Pilot) session.networkSelection(vehicleSelection)
         journalSession = session
         when(mp3) {
             is Mp3Operation.Faults -> session.event("SELECTED_MP3_FAULTS_"+mp3.profile.name)
@@ -631,7 +632,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var mpPicker by remember { mutableStateOf(false) }
     var mpChoice by remember { mutableStateOf<Mp3Snapshot?>(null) }
     var extraMode by remember { mutableStateOf<ExtraSnapshot?>(null) }
-    var groupOnly by remember(extraMode) { mutableStateOf(false) }
+    var groupOnly by remember { mutableStateOf(false) }
     var j1939PilotConfirm by remember { mutableStateOf(false) }
     var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptyList<CdpJ1939Route>()) }
@@ -806,9 +807,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             MiniSppSessionOwner.connect(context,device)
             return
         }
-        val readLabel = if(mode=="j1939pilot") readChoice.label + "\n" else ""
+        val readLabel = if(mode=="j1939pilot") {
+            val block=if(readChoice===TruckReadChoice.automatic) "" else " · выбор "+system.name
+            readChoice.label+block+" · "+(extra?.name ?: seriesRead?.name ?: if(includeParameters) "BASE" else "DM1")+
+                (if(includeStored) " + DM2" else "")+"\n"
+        } else ""
         val token = benchState.epoch
-        probe.start(device, extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead,
+        probe.start(device, vehicleSelection=readLabel.trim(), extra=extra, groupOnly=onlySelected, mp3=mp, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot", pilotRoutes=pilotRoutes, includeStored=includeStored, includeParameters=includeParameters, seriesRead=seriesRead,
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             onSnapshot = { row ->
                 if (busy && benchState.epoch == token && mode == "j1939pilot" && includeParameters) {
@@ -1149,7 +1154,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(extraMode==null) Text("Дополнительная группа не выбрана")
                     for (profile in ExtraSnapshot.values()){
                         Row(verticalAlignment=Alignment.CenterVertically){
-                            Checkbox(checked=extraMode==profile,onCheckedChange={extraMode=if(it) profile else null;seriesChoice=null})
+                            Checkbox(checked=extraMode==profile,onCheckedChange={groupOnly=false;extraMode=if(it) profile else null;seriesChoice=null})
                             Text(profile.title)
                         }
                         if(extraMode==profile && !profile.shortProfile) {
@@ -1339,11 +1344,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                              OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
-                                Button(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;extraMode=null;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
+                                Button(onClick={groupOnly=false;readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null; includeParameterPilot=false;extraMode=null;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
                                 OutlinedButton(onClick={kind=VehicleKind.TRUCK;step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Вручную · марка, модель и год")}
                                 OutlinedButton(onClick={faultChoice=null;faultConfirmed=false;faultVehicle=AddressedVehicle.ACTROS_MP3_2013},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · ошибки одного блока")}
                                 OutlinedButton(onClick={mpChoice=null;mpCheckOnly=false;mpPicker=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Actros MP3 · параметры Bluetooth")}
-                                OutlinedButton(onClick={readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null;includeParameterPilot=true;extraMode=ExtraSnapshot.SCANIA;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Scania EMS S8 · параметры Bluetooth")}
+                                OutlinedButton(onClick={groupOnly=false;readChoice=TruckReadChoice.automatic;confirmedRoutes=emptyList();includeStoredPilot=false;seriesChoice=null;includeParameterPilot=true;extraMode=ExtraSnapshot.SCANIA;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Scania EMS S8 · параметры Bluetooth")}
                                 Text("Только J1939, не универсальная диагностика. Для Actros MP2/MP3, старых Iveco и других OEM-систем сначала уточните диагностическую линию и профиль.",style=MaterialTheme.typography.bodySmall)
                                 OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подбор протокола по марке · K-Line / KWP (справочно)")}
                             }
@@ -1533,7 +1538,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true &&
                         bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                         Button(onClick={
-                            readChoice=TruckReadChoice.automatic
+                            groupOnly=false;readChoice=TruckReadChoice.automatic
                             confirmedRoutes=emptyList()
                             includeStoredPilot=false
                             seriesChoice=null; includeParameterPilot=false;extraMode=null
@@ -1675,7 +1680,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 }
                 Button(onClick={
-                    readChoice=choice
+                    groupOnly=false;readChoice=choice
                     extraMode=null
                     confirmedRoutes=emptyList()
                     includeStoredPilot=false
@@ -1770,7 +1775,47 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab==MiniMobileTab.DIAGNOSTICS && step in listOf(MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL)){
             Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title)
             Text(MiniOemBlockLabels.display(maker?.maker,system),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            Text("ЭБУ не подключён · справочный режим",color=MaterialTheme.colorScheme.primary)
+            if(kind==VehicleKind.TRUCK && (step==MiniMobileStep.FUNCTIONS ||
+                feature==MiniDiagnosticFunction.ERRORS || feature==MiniDiagnosticFunction.PARAMETERS)) {
+                val knownAdapter=adapterKind==MiniAdapterKind.AUTOCOM && allowed() &&
+                    bluetoothHealth==MiniBluetoothHealth.READY &&
+                    selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true
+                val available=!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING
+                if(yearPicker) MiniSelectionDialog("Год выпуска",TruckReadChoice.years,readYear,{it.toString()},
+                    onSelect={readYear=it;yearPicker=false},onClose={yearPicker=false})
+                val addressed=AddressedVehicle.profiles(makerName,family,readYear)
+                LiveTruckCard(system.name,makerName,readYear,knownAdapter,available,manualRead!=null,
+                    addressed.size,!sppOpened && ownedLink.phase!=MiniSppPhase.CONNECTED,
+                    {yearPicker=true},{
+                        faultChoice=null
+                        faultConfirmed=false
+                        faultVehicle=addressed.first().vehicle
+                    },{profile ->
+                        manualRead?.let { choice ->
+                            readChoice=choice
+                            confirmedRoutes=emptyList()
+                            includeStoredPilot=false
+                            seriesChoice=null
+                            groupOnly=profile!=null && !profile.shortProfile
+                            includeParameterPilot=profile!=null
+                            extraMode=profile
+                            j1939PilotConfirm=true
+                        }
+                    })
+                if(lastMode=="j1939pilot"){
+                    if(busy){
+                        Text(status)
+                        OutlinedButton(onClick={cancelProbe()}){Text("Отменить чтение")}
+                    }else if(lastReport.isNotBlank()){
+                        Text("Последний сетевой сеанс",fontWeight=FontWeight.Bold)
+                        SelectionContainer{DiagnosticReportText(lastReport)}
+                    }else if(status.isNotBlank()) Text(status)
+                }
+                OutlinedButton(onClick={saveJournal(false)},enabled=available && !sppOpened && ownedLink.phase!=MiniSppPhase.CONNECTED,
+                    modifier=Modifier.fillMaxWidth()){Text("Выгрузить журнал Bluetooth")}
+                if(journalMessage.isNotBlank())Text(journalMessage)
+                Text("Справочные функции блока",fontWeight=FontWeight.Bold)
+            } else Text("ЭБУ не подключён · справочный режим",color=MaterialTheme.colorScheme.primary)
             if(step==MiniMobileStep.FUNCTIONS){
                 MiniFunctionTiles { feature=it;step=MiniMobileStep.DETAIL }
             } else {

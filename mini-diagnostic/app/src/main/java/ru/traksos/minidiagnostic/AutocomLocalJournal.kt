@@ -187,6 +187,11 @@ internal class AutocomLocalJournal(private val directory:File) {
             val hex=bytes.joinToString(" "){(it.toInt() and 255).toString(16).padStart(2,'0').uppercase()}
             append("${(monotonic()-start).coerceAtLeast(0)} $direction $hex")
         }
+        private var selection=""
+        // Catalog values only. Never persist the local alias, adapter name or phone address.
+        @Synchronized fun networkSelection(label:String) {
+            if(!closed) selection=label.take(170).map { if(it.isISOControl()) ' ' else it }.joinToString("")
+        }
         @Synchronized fun event(code:String) {
             check(!closed){"SESSION_CLOSED"}
             require(code.matches(Regex("[A-Z0-9_]{1,64}")))
@@ -250,7 +255,7 @@ internal class AutocomLocalJournal(private val directory:File) {
             val limited=fault==Fault.LIMIT
             val safe=if(limited) "FAILED" else outcome.takeIf{it.matches(Regex("[A-Z0-9_]{1,64}"))}?:"UNKNOWN"
             val reason=if(limited) "JOURNAL_LIMIT $detail" else detail
-            val clean=reason.take(300).map{if(it.isISOControl()) ' ' else it}.joinToString("")
+            val clean=(if(selection.isBlank()) reason else reason.take(120)+" | SELECTED "+selection).take(300).map{if(it.isISOControl()) ' ' else it}.joinToString("")
             append("${(monotonic()-start).coerceAtLeast(0)} END $safe"+(if(clean.isNotBlank())" $clean" else ""),true)
             return fault==null
         }
