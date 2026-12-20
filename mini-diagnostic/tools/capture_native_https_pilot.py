@@ -966,6 +966,20 @@ def prove_offline(evidence):
     wait_default_network("online")
 
 
+def offline_swipe(tree, down):
+    # The History viewport excludes the bottom navigation and may be much
+    # shorter than wm size. Start and end inside the live Compose scroll port.
+    ports=[bounds(n) for n in tree.iter("node") if n.get("package")==PACKAGE and
+           n.get("scrollable")=="true"]
+    ports=[b for b in ports if b and b[3]-b[1]>=120]
+    if ports:
+        left,top,right,bottom=max(ports,key=lambda b:(b[2]-b[0])*(b[3]-b[1]))
+        x=(left+right)//2
+        upper,lower=top+(bottom-top)*3//10,top+(bottom-top)*7//10
+        start,end=(lower,upper) if down else (upper,lower)
+        adb("shell","input","swipe",str(x),str(start),str(x),str(end),"550")
+    time.sleep(.35)
+
 def offline_item(label, *, edit=False):
     """Find an exact, visible Mini control, using fresh trees after scrolling."""
     trace=[]
@@ -995,10 +1009,7 @@ def offline_item(label, *, edit=False):
                 candidates.append((x,y))
         if candidates:
             return candidates[0]
-        if attempt in (0,1,2,3,4,5,6,7,8,9,10,11):
-            adb("shell","input","swipe","500","1730","500","690","300")
-        else:
-            adb("shell","input","swipe","500","690","500","1730","300")
+        offline_swipe(tree,down=attempt<12)
     # Only known static labels, coordinates and counts; never dump UI XML here.
     (Path(os.environ["QA_MINI_NATIVE_DIR"])/"evidence"/"package-ui-navigation.json").write_text(
         json.dumps(trace,ensure_ascii=False))
@@ -1061,7 +1072,7 @@ def prove_offline_package(evidence):
         tree,_=hierarchy()
         if not any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
                    for n in tree.iter("node") if n.get("package")==PACKAGE):
-            adb("shell","input","swipe","500","1730","500","960","300")
+            offline_swipe(tree,down=True)
             tree,_=hierarchy()
         assert any((n.get("text") or "").endswith(" · Полный ответ UDS · DECODED")
                    for n in tree.iter("node") if n.get("package")==PACKAGE), "Imported fixture row missing after package clear"
