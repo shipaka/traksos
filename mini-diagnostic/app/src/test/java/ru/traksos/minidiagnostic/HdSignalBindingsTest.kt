@@ -16,6 +16,13 @@ class HdSignalBindingsTest {
         }
     }
 
+    @Test fun specificTachographAndAirbagProfiles() {
+        assertTrue(query("pgn=65132").accepts("9hdscatcosc_500k_1", true))
+        assertFalse(query("pgn=65132").accepts("9hdscatcosc_250k_1", true))
+        assertFalse(query("block=lane").accepts("9hdrenaultmid232", true))
+        assertTrue(query("block=identified").accepts("9hdrenaultmid232", true))
+    }
+
     @Test fun engineReferences() {
         val rpm = query("spn=190","sa=00",frame)
         for (name in listOf("8hdscaems_emd1_1","8hdmb_mcm_1","9hdvolvo_d13c_fh4_1",

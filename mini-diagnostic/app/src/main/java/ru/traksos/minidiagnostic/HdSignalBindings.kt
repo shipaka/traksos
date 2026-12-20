@@ -83,6 +83,13 @@ internal class HdSignalBindings private constructor(
             "8hdman_obdu_1" to "Встроенная диагностика OBDU",
             "9hdsca_c300_1" to "Телематика Scania Communicator C300",
             "9hdsca_est1_1" to "Электронное управление поворотной поддерживающей осью EST",
+            "9hdrenaultmid203" to "Телематика Dynafleet · MID 203",
+            "9hdrenaultmid231" to "Телефонный модуль · MID 231",
+            "9hdrenaultmid232" to "Управление подушками безопасности · MID 232",
+            "9hdsca_alm1_1" to "Охранная сигнализация ALM",
+            "9hdsca_cms_1" to "Управление шасси CMS",
+            "9hdscasrc_1" to "Модуль связи SRC",
+            "9hdsca_mgu_1" to "Инвертор гибридного привода MGU",
             "9hdmanehla_can_1" to "Электрогидравлическое рулевое управление"
         )
         private val rules = listOf(
@@ -139,6 +146,7 @@ internal class HdSignalBindings private constructor(
     }
     // Exact names from Scan.mdb sections 050/051/053/069/111. Do not infer by ID alone.
     private fun classify(protocol: String) = when (val name = protocol.lowercase(Locale.ROOT)) {
+        "9hdscatcosc_500k_1" -> Family.TACHO
         // FM7, FE, FL and Scania ELC/ICL. A single level sensor cannot locate left vs right.
         "9hdscaicl2_1",
         "9hdscaicl2_2",
