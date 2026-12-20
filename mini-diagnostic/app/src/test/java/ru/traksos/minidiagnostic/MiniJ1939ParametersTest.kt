@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(90,MiniJ1939Parameters.signals.size)
+        assertEquals(100,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -150,5 +150,18 @@ class MiniJ1939ParametersTest {
         assertEquals(0.0,gears(124,125)["gear_current"]!!,0.0)
         assertEquals(8.0,gears(255,133)["gear_current"]!!,0.0)
         for (code in 251..255) assertNull(gears(code,125)["gear_selected"])
+    }
+
+    @Test fun lightingDataIsNotACommand() {
+        val fields=MiniJ1939Parameters.signals.filter { it.pgn==65088 }
+        assertEquals(10,fields.size)
+        for (f in fields) for (state in 0..3) {
+            val b=ByteArray(8){(-1).toByte()}
+            b[f.offset]=(255 xor ((3-state) shl f.bitShift)).toByte()
+            val v=MiniJ1939Parameters.decode(0x18fe4021,true,b,33)!!.values
+            assertEquals(state.takeIf { it<3 }?.toDouble(),v[f.channel])
+            assertTrue(v.filterKeys { it!=f.channel }.values.all { it==null })
+            assertNull(MiniJ1939Parameters.decode(0x18fe4121,true,b,33))
+        }
     }
 }
