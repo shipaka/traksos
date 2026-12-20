@@ -9,11 +9,30 @@ internal object LinkStages {
             it.toInt(16).toChar()
         }.joinToString("")
     }
-    fun rows(log:String):List<String>{
-        val mode=log.lineSequence().firstOrNull()?.substringAfterLast(" MODE=")
+    // Each line describes a recorded pair only. A complete fault list is
+    // validated separately by MiniSppArchive and UsbFaultHistory.
+    private val stages by lazy {
+        buildMap<String,String> {
+            for(p in AddressedFaultProfile.entries){
+                val plan=AddressedPrecheck.forProfile(p)
+                val addr=plan.opening.split('_')[3]
+                val id=if(plan.query.contains("_22_F1_86"))"F186" else "2103"
+                put(plan.opening,"Открытие MP3 · $addr")
+                put(p.opening,"Открытие MP3 · $addr")
+                put(plan.closing,"Закрытие MP3 · $addr")
+                put(p.closing,"Закрытие MP3 · $addr")
+                put(plan.query,"$id · $addr")
+            }
+        }
+    }
+    fun rows(log:String, includeStatus:Boolean=false):List<String>{
+        val header=log.lineSequence().firstOrNull()?:return emptyList()
+        if(!header.startsWith("START "))return emptyList()
+        val mode=header.substringAfterLast(" MODE=")
         if(mode!="mp3snapshot" && mode!="j1939pilot")return emptyList()
         val out=mutableListOf<String>()
         var label=""
+        var cmd=""
         var start=0L
         var sent=false
         var reply=""
@@ -25,24 +44,34 @@ internal object LinkStages {
                 !sent->"отправка не подтверждена"
                 broken->"неполная или повреждённая запись"
                 reply.isEmpty()->"ответ не записан"
+                reply=="*!\r" && label.startsWith("Открытие 65B")->
+                    "отказ адаптера *! при инициализации J1939 · причина неизвестна"
                 reply=="*!\r"->"отказ адаптера *! · причина неизвестна"
                 reply=="*255\r*!\r"->"после *255 получен отказ *!"
                 reply=="*255\r"->"*255 · итог не подтверждён"
+                reply=="*1\r" && cmd==CdpJ1939Envelope.RESET_OR_CLOSE->"адаптер вернул 1"
+                cmd=="*203"->Mp3AdapterStatus.parse(reply)?.display() ?: "статус не распознан"
                 reply=="*1\r" && label.startsWith("Закрытие")->"завершение подтверждено"
                 reply=="*2\r" && label.startsWith("Открытие")->"адаптер подтвердил открытие · ответ ЭБУ проверяется отдельно"
-                label.startsWith("2103") && reply.matches(Regex("""\*97 3( [0-9]{1,3}){5}\r""")) &&
-                    reply.drop(1).trim().split(" ").all{it.toInt() in 0..255}->"эхо 61 03 получено"
+                (label.startsWith("2103") || label.startsWith("F186")) && reply.endsWith("\r") &&
+                    AddressedFaultProfile.entries.any { p->
+                        val plan=AddressedPrecheck.forProfile(p)
+                        plan.query==cmd && plan.accepts(reply.dropLast(1))
+                    }->if(label.startsWith("2103"))"эхо 61 03 получено" else "эхо 62 F1 86 получено"
                 else->"неподтверждённый ответ"
             }
             val time=if(!broken && sent && reply.endsWith("\r") && last>=start)" · "+(last-start)+" мс" else ""
             out.add(label+" · "+result+time)
             label=""
         }
-        for(line in log.lineSequence()){
+        for(line in log.lineSequence().drop(1)){
+            if(line.startsWith("START ") || line.startsWith("--- SESSION "))return emptyList()
             if(out.size>=40)break
             val f=line.split(' ',limit=3)
-            if(f.size<3)continue
-            val ms=f[0].toLongOrNull()?:continue
+            if(f.getOrNull(1)=="END" && f.size<3){broken=true;flush();break}
+            if(f.size<3){if(line.isNotBlank())broken=true;continue}
+            val ms=f[0].toLongOrNull()
+            if(ms==null || ms<0){broken=true;continue}
             when(f[1]){
                 "TX_ATTEMPT"->{
                     flush()
@@ -50,30 +79,39 @@ internal object LinkStages {
                     start=ms
                     last=ms
                     sent=false
-                    broken=ms<0
+                    broken=false
                     reply=""
                     val tx=ascii(f[2])?:continue
                     if(!tx.endsWith("\r"))continue
-                    val cmd=tx.dropLast(1)
+                    cmd=tx.dropLast(1)
                     if(mode=="j1939pilot"){
-                        val route=CdpJ1939Route.entries.firstOrNull{it.initCommand==cmd}?:continue
-                        label="Открытие 65B · "+route.label
-                    }else{
-                        val block=Mp3Snapshot.values().firstOrNull{it.init==cmd || it.identificationInit==cmd}
-                        val closed=Mp3Snapshot.values().firstOrNull{it.close==cmd || it.identificationClose==cmd}
-                        if(closed!=null)label="Закрытие MP3 · "+closed.addr
-                        else if(block!=null)label="Открытие MP3 · "+block.addr
-                        else for(m in Mp3Snapshot.values())if(cmd=="*608_87_"+m.addr+"_F2_21_03_FF_FF_FF_FF_FF")
-                            label="2103 · "+m.addr
+                        if(cmd==CdpJ1939Envelope.RESET_OR_CLOSE)label="Сброс или закрытие 607"
+                        else {
+                            val route=CdpJ1939Route.entries.firstOrNull{it.initCommand==cmd}?:continue
+                            label="Открытие 65B · "+route.label
+                        }
+                    }else label=if(includeStatus && cmd=="*203")"Статус адаптера" else stages[cmd].orEmpty()
+                }
+                "EVENT"->if(label.isNotEmpty()){
+                    when {
+                        f[2]=="TX_OK"->{
+                            if(sent || ms<last)broken=true
+                            sent=true
+                            last=ms
+                        }
+                        f[2].startsWith("J1939_ROUTE_")->flush()
+                        f[2]=="SPP_CONNECTED" || f[2]=="SPP_DISCONNECTED" || f[2]=="TX_FAILED"->{
+                            if(!reply.endsWith("\r"))broken=true
+                            flush()
+                        }
                     }
                 }
-                "EVENT"->if(f[2]=="TX_OK")sent=true else if(f[2].startsWith("J1939_ROUTE_"))flush()
                 "RX"->if(label.isNotEmpty()){
                     val part=ascii(f[2])
                     if(!sent || part==null || ms<last || reply.length+part.length>96)broken=true
                     else {reply+=part;last=ms}
                 }
-                "END"->{flush();break}
+                "END"->{if(ms<last)broken=true;flush();break}
             }
         }
         flush()
