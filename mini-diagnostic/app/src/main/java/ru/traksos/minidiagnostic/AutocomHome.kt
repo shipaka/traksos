@@ -477,7 +477,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         val sent=ref?.steps.orEmpty().count { extra.permits(it.command) }
                         listOf("EXTRA "+extra.title+" · "+entry.route.label+" · попыток "+sent+" из "+extra.keys.size)+
                             ref?.additional.orEmpty().map{"EXTRA "+it}
-                    })
+                    },commonSnapshot=extra==ExtraSnapshot.COMMON)
                 } else session.snapshot(scan.entries.flatMap { entry ->
                     CdpJ1939ParameterRead.entries.flatMap { read ->
                         J1939SnapshotLog.rows(entry.route, read, entry.report.reference?.parameters?.get(read))

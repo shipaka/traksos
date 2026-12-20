@@ -73,4 +73,24 @@ class CommonSnapshotTest {
             check(r.failure=="DM1_INCOMPLETE" && r.closeConfirmed && r.additional.isEmpty())
         }
     }
+
+    @Test fun all64SourcesSurviveJournalReopen(){
+        val dir=java.nio.file.Files.createTempDirectory("common-snapshot").toFile()
+        try {
+            val journal=AutocomLocalJournal(dir)
+            val session=journal.begin("j1939pilot",1000L){50000L}
+            val sources=(0..63).toSet()
+            val raw=sources.joinToString("&"){it.toString(16).padStart(2,'0')+" FF FF FF FF FF FF FF FF"}
+            val rows=profile.keys.flatMap{checkNotNull(profile.decode(it,raw,sources))}.map{"EXTRA "+it}
+            check(rows.size==1217)
+            check(session.snapshot(rows,commonSnapshot=true))
+            check(journal.end(session,"SPP_CONNECTED"))
+            val out=java.io.ByteArrayOutputStream()
+            AutocomLocalJournal(dir).exportTo(out)
+            val lines=out.toString("UTF-8").lineSequence().toList()
+            val marker=" EVENT J1939_SNAPSHOT_V1 "
+            check(lines.filter{marker in it}.map{it.substringAfter(marker)}==rows)
+            check(lines.count{" END SPP_CONNECTED" in it}==1)
+        } finally {dir.deleteRecursively()}
+    }
 }

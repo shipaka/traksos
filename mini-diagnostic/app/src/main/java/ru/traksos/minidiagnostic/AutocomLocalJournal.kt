@@ -203,13 +203,16 @@ internal class AutocomLocalJournal(private val directory:File) {
         @Synchronized fun roomForSample(): Boolean =
             !closed && fault==null && MAX_BYTES - size >= 96 * 1024
 
-        @Synchronized fun snapshot(rows: List<String>): Boolean {
+        @Synchronized fun snapshot(rows: List<String>, commonSnapshot:Boolean=false): Boolean {
             check(!closed) { "SESSION_CLOSED" }
             check(fault==null) { "JOURNAL_WRITE_FAILED" }
             if (rows.isEmpty()) return false
             val elapsed = (monotonic() - start).coerceAtLeast(0)
             val prefix = "$elapsed EVENT J1939_SNAPSHOT_V1 "
-            val budget = minOf(64 * 1024, MAX_BYTES - size - 2048)
+            // The common snapshot is emitted once, after the last wire observation.
+            // Keep the 2 KiB terminal reserve and the per-session hard limit.
+            val remaining = MAX_BYTES - size - 2048
+            val budget = if(commonSnapshot) remaining else minOf(64 * 1024, remaining)
             val data = StringBuilder()
             var used = 0
             for (row in rows) {
