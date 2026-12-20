@@ -41,7 +41,8 @@ internal enum class AddressedFaultProfile(
 // One selected ECU per connection. Never proceed to another route after a failure.
 internal object AddressedFaultRead {
     fun read(profile:AddressedFaultProfile,port:AutocomMetadataPort,clock:()->Long,pause:(Long)->Unit,
-             active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false):Pair<Boolean,String>{
+             active:()->Boolean,progress:(String)->Unit,precheck:Boolean=false,checkOnly:Boolean=false):Pair<Boolean,String>{
+        require(!checkOnly || precheck)
         val identity=AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         if(PhoneAdapterCheck.from(identity)!=PhoneAdapterCheck.MATCH ||
             identity.observations.singleOrNull{it.key==BenchMetaKey.FIRMWARE}?.value!="3201")
@@ -147,7 +148,11 @@ internal object AddressedFaultRead {
                 quiet(900)
                 stage=plan.labels.last()
                 if(status().busy)return stop("Адаптер занят")
+                check(ready() && port.available()==0 && ready())
                 lines.add("Предварительный опрос завершён")
+                if(checkOnly)return true to lines.plus(
+                    "Блок ответил. Сеанс закрыт, адаптер свободен. Список ошибок не запрашивался."
+                ).joinToString("\n")
                 progress(lines.joinToString("\n"))
             }
             stage="открытие"
@@ -188,5 +193,7 @@ internal object AddressedFaultRead {
 // Preserve distinct user choices, including the identity-only short BS opening.
 internal sealed class Mp3Operation {
     data class Snapshot(val block:Mp3Snapshot,val onlyIdentity:Boolean):Mp3Operation()
-    data class Faults(val profile:AddressedFaultProfile,val precheck:Boolean=false):Mp3Operation()
+    data class Faults(val profile:AddressedFaultProfile,val precheck:Boolean=false,val checkOnly:Boolean=false):Mp3Operation(){
+        init { require(!checkOnly || precheck) }
+    }
 }

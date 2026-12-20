@@ -32,8 +32,11 @@ internal object MiniSppArchive {
         }
     }
 
+    data class AddressedSession(val profile:AddressedFaultProfile,val precheck:Boolean,
+                                val checkOnly:Boolean,val completed:Boolean)
+
     fun read(input:InputStream,active:()->Unit,
-        addressed:(String,AddressedFaultProfile)->Unit={_,_->},
+        addressed:(String,AddressedSession)->Unit={_,_->},
         emit:(String,Boolean,Int,Long,ByteArray)->Unit):String {
         val chunks=mutableListOf<Chunk>()
         var number=0
@@ -41,6 +44,8 @@ internal object MiniSppArchive {
         var mp3=false
         var selected:AddressedFaultProfile?=null
         var precheck=false
+        var checkOnly=false
+        var completed=false
         var started=false
         var ended=false
         var bad=false
@@ -109,7 +114,7 @@ internal object MiniSppArchive {
                 else {
                     imported++
                     metadata()
-                    selected?.let { addressed("SPP №$number",it) }
+                    selected?.let { addressed("SPP №$number",AddressedSession(it,precheck,checkOnly,completed)) }
                     for (chunk in chunks) emit("SPP №$number",chunk.tx,chunk.line,chunk.ms*1000,chunk.bytes)
                 }
             }
@@ -117,6 +122,8 @@ internal object MiniSppArchive {
             mp3=false
             selected=null
             precheck=false
+            checkOnly=false
+            completed=false
             connected=false
             chunks.clear()
             started=false
@@ -187,6 +194,11 @@ internal object MiniSppArchive {
             val value=parts[2]
             // Snapshot and graph events may carry an earlier sample time.
             if (kind=="EVENT" && value!="TX_OK" && value!="SPP_CONNECTED") {
+                if(value=="MP3_CHECK_ONLY"){
+                    if(!precheck || checkOnly || pending!=null || chunks.isNotEmpty() || ms<last)bad=true
+                    checkOnly=true
+                    last=ms
+                }
                 if(value=="MP3_PRECHECK"){
                     if(selected==null || precheck || pending!=null || chunks.isNotEmpty() || ms<last)bad=true
                     precheck=true
@@ -230,7 +242,10 @@ internal object MiniSppArchive {
                         if (bytes==null) bad=true else chunks.add(Chunk(false,position,ms,bytes))
                     }
                 }
-                "END" -> if (end.matches(value)) ended=true else bad=true
+                "END" -> if (end.matches(value)) {
+                    ended=true
+                    completed=value.substringBefore(' ')=="SPP_CONNECTED"
+                } else bad=true
                 else -> bad=true
             }
         }
