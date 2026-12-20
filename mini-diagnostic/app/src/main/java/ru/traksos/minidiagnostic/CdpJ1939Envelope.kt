@@ -212,7 +212,7 @@ internal object CdpJ1939ReferenceSession {
                         }
                     }
                     if(extra!=null && failure==null){
-                        if(extra==ExtraSnapshot.FULL) full=FullJ1939Snapshot(sources)
+                        if(extra.sweep) full=FullJ1939Snapshot(sources,extra)
                         if(extra.requiresEngineSource && 0 !in sources){
                             additional.add("Нет SA 00 в DM1. Опрос двигателя пропущен.")
                         }else for(pgn in extra.keys){
