@@ -1620,7 +1620,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         faultVehicle=profiles.first().vehicle
                     },enabled=ready&&!busy&&!lastVehicleSaving&&!journalExporting&&!parameterRecording&&ownedLink.phase!=MiniSppPhase.CONNECTING,
                         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                        Text("Адресное чтение ошибок · блоков "+profiles.size)
+                        val readable=profiles.count{it.canReadList}
+                        val checks=profiles.size-readable
+                        Text("Адресное чтение ошибок · блоков "+readable+
+                            (if(checks>0)"\nТолько связь · блоков "+checks else ""))
                     }
                 }
                 Button(onClick={

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from autocom_android_plan_conformance import audit, extract_plans, SOURCE_NAMES
+from autocom_android_plan_conformance import audit, component_matches, extract_plans, SOURCE_NAMES
 
 SRC=Path(__file__).resolve().parents[1]/"app/src/main/java/ru/traksos/minidiagnostic"
 OPEN="*644_07_81_AA_F2_3E"
@@ -65,6 +65,24 @@ class PlanConformanceTest(unittest.TestCase):
             p=directory/"AddressedFaultRead.kt"
             p.write_text(p.read_text().replace("Mp3Snapshot.MR.init","Mp3Snapshot.BS.init"))
             with self.assertRaises(ValueError): extract_plans(directory)
+
+    def test_components_never_grant_a_list_to_link_only_profiles(self):
+        for name in ("SUSPENSION","FM"):
+            plans={name:plan()["FIXTURE"]}
+            items=observations(sequence())
+            parts=component_matches(items,plans)
+            self.assertEqual([x["part"] for x in parts],["probe_closed_two_idle"])
+            self.assertNotIn(PROBE,str(parts))
+            self.assertEqual(audit(items,plans),([],[]))
+            for i in range(5):
+                self.assertFalse(component_matches(items[:i]+items[i+1:],plans))
+
+    def test_direct_is_not_a_complete_preliminary_session(self):
+        partial=observations([OPENED,BUSY,READ])
+        self.assertEqual(component_matches(partial,plan())[0]["part"],"direct_through_list")
+        self.assertEqual(audit(partial,plan()),([],[]))
+        for bad in ([OPENED,IDLE,READ],[OPENED,BUSY,(LIST,"*255")],[OPENED,BUSY,(None,"*!"),READ]):
+            self.assertFalse(component_matches(observations(bad),plan()))
 
     def test_exact_immediate_and_no_payload(self):
         r,rejected=self.examine(sequence())
