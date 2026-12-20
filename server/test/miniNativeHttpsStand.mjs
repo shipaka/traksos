@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,unlink} from 'node:fs/promises';
 import https from 'node:https';
 import {once} from 'node:events';
 
@@ -172,9 +172,25 @@ try{
    !/^\/api\/mini\/techbase\/materials\/[a-z\d-]+\/r[1-9]\d*(?:\/illustration)?$/.test(route))){res.writeHead(404).end();return}
   try{
    const key=req.headers['x-mini-subscription-key']??'';
+   let syntheticRevocation=false;
+   if(process.env.GITHUB_HEAD_REF==='dot/mini-offline-package-revocation'&&route===offline&&key===master){
+    // Runner-local one-use trigger. No HTTP mutation route or client-supplied identity.
+    const control=work+'/revoke-offline-qa.once';
+    let instruction;
+    try{instruction=await readFile(control,'utf8')}catch(error){if(error.code!=='ENOENT')throw error}
+    if(instruction!==undefined){
+     assert.equal(instruction,'expire-synthetic-master');
+     await unlink(control);
+     const changed=await t.db.query('update mini_subscriptions set expires_at=$1 where key_hash=$2 returning 1',
+      [new Date(0),createHash('sha256').update(master).digest('hex')]);
+     assert.equal(changed.length,1);
+     syntheticRevocation=true;
+    }
+   }
    const next=await get(route+url.search,key);
    const contextScroll=route===dtc&&url.searchParams.get('code')==='QA-SCROLL-R1';
    logs.push({route,status:next.status,role:key===master?'master':key===driver?'driver':'other',
+    ...(syntheticRevocation?{syntheticRevocation:true}:{}),
     ...(route===dtc?{exactSyntheticPair:url.searchParams.get('spn')==='524286'&&url.searchParams.get('fmi')==='17',contextScroll}:{})});
    await writeFile(work+'/requests.json',JSON.stringify(logs));
    res.writeHead(next.status,{'content-type':next.headers.get('content-type')??'application/json','cache-control':'no-store'});
