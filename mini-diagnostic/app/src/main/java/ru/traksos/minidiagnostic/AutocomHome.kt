@@ -103,6 +103,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.",journalIssue=true)); return
         }
         journalSession = session
+        when(mp3) {
+            is Mp3Operation.Faults -> session.event("SELECTED_MP3_FAULTS_"+mp3.profile.name)
+            is Mp3Operation.Snapshot -> session.event("SELECTED_MP3_SNAPSHOT_"+mp3.block.name)
+            null -> Unit
+        }
         fun fail(reason: String) {
             val close = stop("FAILED",reason,terminal="FAILED")
             result(MiniBenchResult(MiniBenchOutcome.FAILED,reason)
