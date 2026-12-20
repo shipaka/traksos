@@ -24,6 +24,20 @@ class MiniOfflineDtcPackTest {
         assertFalse(pack.copy(records=List(513){published}).usable(scope,"account",20L,10L))
     }
 
+    @Test fun storedPackageLookupSeparatesAccountsAndExactVehicleVariants(){
+        val origin="https://fixture.invalid"
+        val other=scope.copy(variant="V/2")
+        val scopes=listOf(scope,other)
+        val accounts=listOf("fixture-account-a","fixture-account-b")
+        val entries=scopes.flatMap { variant -> accounts.map { account -> variant to account } }
+        val cacheKeys=entries.map { (variant,account) -> MiniOfflineDtcStore.key(variant,origin,account) }
+        assertEquals(4,cacheKeys.toSet().size)
+        val sentinel=mapOf(cacheKeys.first() to pack.encoded())
+        assertNotNull(sentinel[MiniOfflineDtcStore.key(scope,origin,accounts.first())])
+        cacheKeys.drop(1).forEach { assertNull(sentinel[it]) }
+        assertNull(sentinel[MiniOfflineDtcStore.key(scope,"https://other.invalid",accounts.first())])
+    }
+
     @Test fun usesOnlyExactProtocolEcuAndCode(){
         assertEquals(published.title,pack.label(code,"MR"))
         assertNull(pack.label(code,"BS"))
