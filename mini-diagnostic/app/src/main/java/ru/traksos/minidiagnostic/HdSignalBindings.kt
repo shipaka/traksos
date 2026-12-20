@@ -33,6 +33,8 @@ internal class HdSignalBindings private constructor(
         AIR_HEAT("heater","Воздушный отопитель",setOf(65133)),
         SERVICE("service","Остаток до ТО",setOf(65216)),
         NAV("navigation","Телематика · положение и движение",setOf(65267,65256)),
+        JOINT("joint","Узел сочленения автобуса",setOf(65192)),
+        TIMER("timer","Таймер отопителя · состояние системы",setOf(65133)),
         DOORS("doors","Автобус · двери DC2",setOf(64933)),
         ENERGY("energy","Тяговая батарея · запас хода и заряд системы",setOf(64617,64746,64695)),
         PACK("pack","Сетевой заряд всей тяговой батареи",setOf(64746,64695)),
@@ -70,7 +72,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_api1_000201" to "Инвертор тягового привода API1",
             "9hdmb_api2_000201" to "Инвертор тягового привода API2",
             "9hdmb_ata_all" to "Противоугонная сигнализация",
-            "9hdmb_atc_00000b" to "Узел сочленения автобуса",
             "9hdmb_ccu_000002" to "Холодильная установка",
             "9hdmb_com_000004" to "Интерфейс связи",
             "9hdmb_com_all" to "Интерфейс связи",
@@ -125,7 +126,6 @@ internal class HdSignalBindings private constructor(
             "9hdsca_aus4_1" to "Аудиосистема",
             "9hdsca_css2_1" to "Система пассивной безопасности",
             "9hdsca_inl2_1" to "Внутреннее освещение",
-            "9hdscaahscts_1" to "Таймер автономного отопителя",
             "9hdscaaus3_1" to "Аудиосистема",
             "9hdscaausm1_1" to "Аудиосистема",
             "9hdscacss_1" to "Система пассивной безопасности",
@@ -204,7 +204,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, dosing, vehicle, navigation, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, keys, ppc, steering, tire, radar, adas, lane, light, climate, air, exhaust, dosing, vehicle, navigation, joint, timer, doors, energy, pack, assist, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -278,6 +278,8 @@ internal class HdSignalBindings private constructor(
         "9hdmand5w_sc_tgx_1",
         "9hdscaahswta1_1",
         "9hdscaahswta2_1" -> Family.HEAT
+        "9hdmb_atc_00000b" -> Family.JOINT
+        "9hdscaahscts_1" -> Family.TIMER
         "9hdmanairtronicd2d4_eberspracher_1_tgx_1",
         "9hdscaahsata_1" -> Family.AIR_HEAT
         "8hdmb_ms_1",
@@ -518,6 +520,7 @@ internal class HdSignalBindings private constructor(
             family == Family.PARK -> field.spn in setOf(70,619,3807)
             family == Family.START -> field.spn == 1675
             family == Family.IGNITION -> field.spn in setOf(158,168,1675)
+            family == Family.TIMER -> field.spn in setOf(1677,1678,1679,1680)
             family == Family.AIR_HEAT -> field.spn in setOf(1688,1689,1677,1678,1680)
             family == Family.INTAKE -> field.spn==3563 || field.spn==102
             family == Family.FMS -> field.spn in setOf(190,917,84,247)
@@ -607,6 +610,8 @@ internal class HdSignalBindings private constructor(
                 if (family == Family.AWD) append("\nБлокировка дифференциала сама по себе не подтверждает включение полного привода.")
                 if (family == Family.AXLE) append("\nУгол внутреннего колеса. Сверьте позицию оси по SPN 2928, ось не определяется по имени ЭБУ.")
                 if (family == Family.SERVICE) append("\nОтрицательный остаток означает просрочку. Для каждого показателя свой код компонента. Только одиночный кадр, без сброса.")
+                if (family == Family.TIMER) append("\nКосвенные данные отопителя. Время таймера и факт срабатывания по расписанию неизвестны.")
+                if (family == Family.JOINT) append("\nACTL · положительный угол вправо, отрицательный влево. Формат ответа ATC не подтверждён.")
                 if (family == Family.DOORS) append("\nНомера дверей в общем кадре DC2 не задают адрес или номер блока DCM.")
                 if (family == Family.PACK) append("\nКосвенные данные всей системы. Источник и формат ответа блока не подтверждены.")
                 if (family == Family.ASSIST) append("\nКосвенные данные с рулевого колеса. По ним нельзя определить усилие насоса или угол колёс оси.")
@@ -648,6 +653,9 @@ internal class HdSignalBindings private constructor(
                             4332,4349,4385,4402 -> append(" · 0 сон, 1 подготовка, 2 дозирование, 3 ожидается ошибка, 5 защита от нагрева, 6 размораживание, 7 останов, 8 диагностика, 9 тест с подачей, 10 тест без подачи, 14 ошибка. 4 и 11–13 резерв.")
                             4340,4342,4344,4346,4393,4395,4397,4399 -> append(" · 0 выключен, 1 включён, 2 ошибка")
                         }
+                        if(field.spn==1836) append(" · 0 данные есть, ABS не активна, 1 регулирует. При отсутствии данных состояние неизвестно.")
+                        if(field.spn==1792) append(" · команда индикатору, не подтверждает наличие кода ошибки")
+                        if(field.spn==1481) append(" · адрес управляющего устройства может отличаться от отправителя кадра")
                         if(field.spn==527) append(" · 0 выкл., 1 удержание, 2 ускорение, 3 замедление, 4 возобновление, 5 установка, 6 управление педалью")
                         if(field.spn==976) append(" · 0 выкл., 1–2 удержание, 3–4 ожидание, 5 установка, 6 замедление, 7 возврат, 8 ускорение, 9 педаль, 10–17 программы 1–8, 18–19 память 1–2")
                         if(field.spn==3807) append(" · только запрос, положение тормоза неизвестно")

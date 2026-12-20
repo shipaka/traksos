@@ -57,8 +57,8 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(294,MiniJ1939Parameters.signals.size)
-        assertEquals(294,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(316,MiniJ1939Parameters.signals.size)
+        assertEquals(316,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
     }
@@ -185,5 +185,14 @@ class MiniJ1939ExtendedParametersTest {
             check(h,key(4337),30.0);check(h,key(4339),1.0)
             check(h,key(4344),2.0);assertNull(h[key(4346)])
         }
+    }
+
+    @Test fun ebcTrailerSignalsAndArticulation(){
+        val v=read(61441,0x51,125,0x44,0,125,0x41,253,0x14)
+        check(v,"ebc1_1836",1.0);check(v,"ebc1_1792",0.0)
+        check(v,"ebc1_973",50.0);check(v,"ebc1_1481",253.0)
+        val w=read(61441,255,255,255,255,255,255,254,0x6C)
+        assertNull(w["ebc1_1836"]);assertNull(w["ebc1_1481"]);check(w,"ebc1_1792",1.0)
+        check(read(65192,110,255,255,255,255,255,255,255),"bus_joint_angle",-15.0)
     }
 }
