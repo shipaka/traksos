@@ -57,9 +57,29 @@ class MiniJ1939ExtendedParametersTest {
         assertEquals(catalog.size,catalog.map{it.id}.distinct().size)
         val ids=catalog.map{it.id}.toSet()
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(121,MiniJ1939Parameters.signals.size)
-        assertEquals(121,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
+        assertEquals(158,MiniJ1939Parameters.signals.size)
+        assertEquals(158,MiniJ1939Parameters.signals.map{it.channel}.distinct().size)
         for(pgn in MiniJ1939Parameters.signals.map{it.pgn}.distinct())
             assertTrue(read(pgn,255,255,255,255,255,255,255,255).values.all{it==null})
+    }
+
+    @Test fun dc2CrossesBytesAndRejectsReservedStates() {
+        val d = read(64933, 0x45, 0x01, 255, 255, 255, 255, 255, 0x04)
+        check(d,"door_1_locked",1.0)
+        check(d,"door_2_locked",1.0)
+        check(d,"door_2_open",1.0)
+        check(d,"door_10_enabled",1.0)
+        assertNull(d["door_3_enabled"])
+    }
+
+    @Test fun unsignedCoordinatesAreGeographicallyBounded() {
+        val bytes = listOf(3000000000L,300000000L).flatMap { v ->
+            (0..3).map { i -> (v ushr (8*i)).toInt() and 255 }
+        }.toIntArray()
+        val point = read(65267,*bytes)
+        check(point,"nav_lat",90.0)
+        check(point,"nav_lon",-180.0)
+        assertNull(read(65267,0,0,0,0,0,0,0,0)["nav_lat"])
+        check(read(64617,0,1,255,255,255,255,255,255),"hv_range",64.0)
     }
 }

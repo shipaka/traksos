@@ -111,7 +111,21 @@ internal object MiniParameterCatalog {
         graph("gearbox_oil_level","Уровень масла КПП","%","gearbox_oil_level" to "Уровень"),
         graph("gearbox_filter_delta","Перепад на фильтре КПП","бар","gearbox_filter_delta" to "Перепад")
     )))
-    private val body=listOf(MiniParameterGroup("Питание, окружающая среда и пробег",listOf(
+    private val body=listOf(
+        MiniParameterGroup("Навигация и запас хода",listOf(
+            graph("nav_lat","Широта","°","nav_lat" to "Широта"),
+            graph("nav_lon","Долгота","°","nav_lon" to "Долгота"),
+            graph("nav_course","Курс","°","nav_course" to "Курс"),
+            graph("nav_speed","Скорость по навигации","км/ч","nav_speed" to "Скорость по навигации"),
+            graph("nav_pitch","Продольный наклон","°","nav_pitch" to "Продольный наклон"),
+            graph("nav_altitude","Высота","м","nav_altitude" to "Высота"),
+            graph("hv_range","Расчётный запас хода","км","hv_range" to "Запас хода HVESS")
+        )),
+        MiniParameterGroup("Автобус · состояние дверей DC2",(1..10).map { n ->
+            graph("door_$n","Дверь $n","0/1","door_${n}_locked" to "Заперта",
+                "door_${n}_open" to "Открыта","door_${n}_enabled" to "Управление разрешено")
+        }),
+        MiniParameterGroup("Питание, окружающая среда и пробег",listOf(
         graph("battery_potential","Напряжение батареи / вход питания 1","В","battery_potential" to "Напряжение"),
         graph("ambient_air_temp","Температура окружающего воздуха","°C","ambient_air_temp" to "Температура"),
         graph("cab_temperature","Климат · кабина","°C","cab_temperature" to "Температура воздуха"),
@@ -238,6 +252,9 @@ internal object MiniParameterDemo {
                 "charge_temp" -> 40+6*wave
                 "retarder_torque" -> -30.0+15.0*wave
                 "gear_selected", "gear_current" -> 5.0
+                "nav_lat" -> 0.001*wave
+                "nav_lon" -> 0.001*wave
+                "nav_pitch" -> 2*wave
                 "steering_wheel_angle" -> 0.3*wave
                 "pto_speed" -> 995.0+5.0*wave
                 "pto_set_speed" -> 1000.0

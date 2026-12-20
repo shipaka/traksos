@@ -19,7 +19,22 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
     }
 }
 internal object MiniJ1939Parameters {
+    // FMS v05 DC2: three consecutive two-bit flags per logical door, LSB first.
+    private val doors = (0 until 30).map { index ->
+        val bit = 2 * index
+        val flag = when (index % 3) { 0 -> "locked"; 1 -> "open"; else -> "enabled" }
+        MiniJ1939Signal(64933,3412 + index,"door_${index / 3 + 1}_$flag",
+            bit / 8,1,1.0,maxRaw=1,bitShift=bit % 8,bitMask=3)
+    }
     val signals=listOf(
+        // J1939-71 VP and VDS, plus FMS v05 HVESS estimated range.
+        MiniJ1939Signal(65267,584,"nav_lat",0,4,0.0000001,-210.0,maxRaw=3000000000L),
+        MiniJ1939Signal(65267,585,"nav_lon",4,4,0.0000001,-210.0,maxRaw=3900000000L),
+        MiniJ1939Signal(65256,165,"nav_course",0,2,1.0/128,maxRaw=46080),
+        MiniJ1939Signal(65256,517,"nav_speed",2,2,1.0/256),
+        MiniJ1939Signal(65256,583,"nav_pitch",4,2,1.0/128,-200.0),
+        MiniJ1939Signal(65256,580,"nav_altitude",6,2,0.125,-2500.0),
+        MiniJ1939Signal(64617,15268,"hv_range",0,2,0.25),
         // SAE J1939-71 MAR2011 PTO and VDC2. Report switch states only.
         MiniJ1939Signal(61449,1807,"steering_wheel_angle",0,2,1.0/1024,-31.374),
         MiniJ1939Signal(65264,90,"pto_oil",0,1,1.0,-40.0),
@@ -150,7 +165,7 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
         MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
         MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
-    )
+    ) + doors
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
     // No implicit assumption that SA 0 identifies the selected engine.
@@ -172,7 +187,12 @@ internal object MiniJ1939Parameters {
                 (payload[5].toInt() and 31)==31 && (payload[6].toInt() and 31)==31)
             val validPosition=f.spn!=929 || (raw and 15L)!=15L
             val target=f.spn!=1587 || (payload[0].toInt() and 255)!=255
-            f.channel to if(raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
+            val validCoordinate = when (f.spn) {
+                584 -> raw >= 1200000000L
+                585 -> raw >= 300000000L
+                else -> true
+            }
+            f.channel to if(validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.
         val fraction = if (pgn == 61444) ((payload[0].toInt() and 255) ushr 4)

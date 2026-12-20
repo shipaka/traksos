@@ -19,6 +19,9 @@ internal class HdSignalBindings private constructor(
         INTAKE("intake","Давление во впуске",setOf(64976,65270)),
         PTO("pto","Кузовное оборудование · отбор мощности",setOf(65264)),
         STEERING("steering","Угол рулевого колеса",setOf(61449)),
+        NAV("navigation","Телематика · положение и движение",setOf(65267,65256)),
+        DOORS("doors","Автобус · двери DC2",setOf(64933)),
+        ENERGY("energy","Тяговая батарея · запас хода системы",setOf(64617)),
         TIRE("tire","Контроль шин",setOf(65268)),
         RADAR("radar","Передний радар",setOf(65135)),
         LANE("lane","Контроль полосы",setOf(61447)),
@@ -36,13 +39,18 @@ internal class HdSignalBindings private constructor(
     companion object {
         // Volvo FM Operator Manual, Information display, plus explicit Scan.mdb and Autocom help names.
         private val identifiedOnly = mapOf(
+            "9hdmb_unimog_stcu_0001" to "Спецтехника Unimog · физический блок STCU",
+            "9hdmb_sch_000354" to "Модуль ввода и вывода рамы SCH",
+            "9hdmb_bus_smux_000000" to "Автономный мультиплексор SMUX",
+            "9hdmb_rkm_000002" to "Модуль рекуперации RKM",
+            "9hdmb_ccc_000707" to "Радио и навигация CCC",
+            "9hdscabcs_1" to "Интерфейс кузова и шасси BCS",
             // Mercedes bus and truck systems, Scania, MAN and Volvo. BM numbers are not CAN sources.
             "8hdmb_com_1" to "Интерфейс связи",
             "8hdmb_ith_1" to "Автономный отопитель",
             "8hdmb_ms_1" to "Техническое обслуживание",
             "8hdmb_ppc_1" to "Прогнозирующее управление движением PPC",
             "8hdmb_tcc_1" to "Мультимедийный центр TCC",
-            "9hdman_tbm2_1" to "Бортовой телематический модуль TBM2",
             "9hdmand5w_sc_tgx_1" to "Жидкостный отопитель D5W SC",
             "9hdmb_api1_000201" to "Инвертор тягового привода API1",
             "9hdmb_api2_000201" to "Инвертор тягового привода API2",
@@ -60,11 +68,9 @@ internal class HdSignalBindings private constructor(
             "9hdmb_bm14_000500" to "Управление тяговой батареей · BM14",
             "9hdmb_bm15_000500" to "Управление тяговой батареей · BM15",
             "9hdmb_bm16_000500" to "Управление тяговой батареей · BM16",
-            "9hdmb_bms_000503" to "Система управления тяговой батареей",
             "9hdmb_ccu_000002" to "Холодильная установка",
             "9hdmb_com_000004" to "Интерфейс связи",
             "9hdmb_com_all" to "Интерфейс связи",
-            "9hdmb_ctp_000002" to "Телематика",
             "9hdmb_dcl1_000002" to "Преобразователь постоянного напряжения DC/DC",
             "9hdmb_edcu_000504" to "Управление электроприводом",
             "9hdmb_ehps_000008" to "Электрогидравлическое рулевое управление",
@@ -74,14 +80,12 @@ internal class HdSignalBindings private constructor(
             "9hdmb_srrr_000008" to "Радар ближнего действия · помощь при повороте",
             "9hdmb_tcc_all" to "Мультимедийный центр TCC",
             "9hdmb_vccu_000008" to "Управление зарядкой",
-            "9hdmbbus_enm_1" to "Управление электроэнергией",
             "9hdmbbus_ms_all" to "Техническое обслуживание",
             "9hdsca_dcs1_1" to "Дверь водителя",
             "9hdsca_epb1_1" to "Стояночный тормоз",
             "9hdsca_pds1_1" to "Дверь пассажира",
             "9hdscaawd_1" to "Полный привод",
             "9hdvolvobus_mid164_cecm-c_chassi_1" to "Блок шасси CECM-C",
-            "9hdvolvomid142_pid" to "Телематика Volvo Link",
             // Exact Scan names. Function only, never infer a decoder from a shared ID.
             "8hdmb_bus_mux1_1" to "Мультиплексный модуль · MUX 1",
             "8hdmb_bus_mux2_1" to "Мультиплексный модуль · MUX 2",
@@ -89,9 +93,6 @@ internal class HdSignalBindings private constructor(
             "8hdmb_bus_mux4_1" to "Мультиплексный модуль · MUX 4",
             "8hdmb_bus_mux5_1" to "Мультиплексный модуль · MUX 5",
             "8hdmb_bus_vrdu_1" to "Системы помощи водителю",
-            "8hdmb_dcm1_city" to "Управление дверью · DCM 1",
-            "8hdmb_dcm2_city" to "Управление дверью · DCM 2",
-            "8hdmb_dcm3_city" to "Управление дверью · DCM 3",
             "8hdmb_msf_1" to "Модульная панель переключателей",
             "8hdmb_mux1_2_3_1" to "Мультиплексный модуль · MUX 1–3",
             "8hdmb_mux1_2_3_2" to "Мультиплексный модуль · MUX 1–3",
@@ -104,7 +105,6 @@ internal class HdSignalBindings private constructor(
             "9hdmanhydrodrive_1" to "Гидростатический привод передней оси",
             "9hdmantuer_trw_tgx_1" to "Управление дверью TRW",
             "9hdmanzbr2_tgx_1" to "Центральный бортовой компьютер ZBR2",
-            "9hdmb_bus_dcm1_000200" to "Управление дверью · DCM 1",
             "9hdmb_bus_mux1_000401" to "Мультиплексный модуль · MUX 1",
             "9hdmb_bus_mux2_000401" to "Мультиплексный модуль · MUX 2",
             "9hdmb_bus_mux3_000001" to "Мультиплексный модуль · MUX 3",
@@ -128,10 +128,8 @@ internal class HdSignalBindings private constructor(
             "9hdrenault_pdm_1" to "Дверь пассажира",
             "9hdrenault_rciom_1" to "Задний модуль ввода и вывода шасси",
             "9hdrenault_sid_1" to "Дополнительный дисплей",
-            "9hdrenault_tgw_1" to "Телематический шлюз",
             "9hdrenault_vs_1" to "Видеосистема",
             "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
-            "9hdrenaultmid141" to "Интерфейс бортовой системы G018",
             "9hdrenaultmid163" to "Иммобилайзер G025",
             "9hdrenaultmid184" to "Управление второй управляемой осью G027",
             "9hdrenaultmid214" to "Сигнализация G026",
@@ -148,7 +146,6 @@ internal class HdSignalBindings private constructor(
             "9hdscacss_1" to "Система пассивной безопасности",
             "9hdscalas2_1" to "Замки и сигнализация",
             "9hdscalas_1" to "Замки и сигнализация",
-            "9hdscarti_1" to "Бортовая информационная система",
             "9hdvolvo_cciom_1" to "Центральный модуль ввода и вывода шасси",
             "9hdvolvo_ciom_1" to "Модуль ввода и вывода кабины",
             "9hdvolvo_dacu_1" to "Системы помощи водителю",
@@ -158,12 +155,9 @@ internal class HdSignalBindings private constructor(
             "9hdvolvo_pdm_1" to "Дверь пассажира",
             "9hdvolvo_sem_1" to "Информационно-развлекательная система",
             "9hdvolvo_sid_1" to "Дополнительный дисплей",
-            "9hdvolvo_tgw_1" to "Телематический шлюз",
             "9hdvolvo_vs_1" to "Видеосистема",
             "9hdvolvo_wrg_1" to "Шлюз беспроводного пульта",
             "9hdvolvobus_cciom_1" to "Центральный модуль ввода и вывода шасси",
-            "9hdvolvobus_tgw_1" to "Телематический шлюз",
-            "9hdvolvomid141_pid" to "Интерфейс телематики MID 141",
             "8hdmb_ngt_1" to "Газовая система NGT · справка Autocom 5786–5788",
             "8hdmb_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
@@ -196,9 +190,6 @@ internal class HdSignalBindings private constructor(
             "9hdvolvobus_mid250_steeringwheel_1" to "Рулевое колесо",
             "9hdvolvomid250_pid" to "Рулевое колесо",
             "9hdvolvobus_mid206_radio_1" to "Радио",
-            "9hdvolvobus_mid203_dynafleet_1" to "Телематика",
-            "9hdvolvomid203_pid" to "Телематика",
-            "9hdvolvobus_mid141_dynafleetgateway_1" to "Телематика",
             "9hdvolvobus_iocontrolunit_mid187_1" to "Модуль ввода и вывода",
             "8hdmb_cds_1" to "Центральная память данных",
             "9hdmb_cds_all" to "Центральная память данных",
@@ -211,9 +202,7 @@ internal class HdSignalBindings private constructor(
             "8hdvolvobus_hpcu_1" to "Управление гибридной силовой установкой HPCU",
             "8hdmanrasec_1" to "Управление задней поворотной осью RAS EC",
             "8hdman_obdu_1" to "Встроенная диагностика OBDU",
-            "9hdsca_c300_1" to "Телематика Scania Communicator C300",
             "9hdsca_est1_1" to "Электронное управление поворотной поддерживающей осью EST",
-            "9hdrenaultmid203" to "Телематика Dynafleet · MID 203",
             "9hdrenaultmid231" to "Телефонный модуль · MID 231",
             "9hdrenaultmid232" to "Управление подушками безопасности · MID 232",
             "9hdsca_alm1_1" to "Охранная сигнализация ALM",
@@ -251,7 +240,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -276,6 +265,26 @@ internal class HdSignalBindings private constructor(
     }
     // Exact names from Scan.mdb sections 050/051/053/069/111. Do not infer by ID alone.
     private fun classify(protocol: String) = when (val name = protocol.lowercase(Locale.ROOT)) {
+        "9hdman_tbm2_1",
+        "9hdmb_ctp_000002",
+        "9hdvolvomid142_pid",
+        "9hdrenault_tgw_1",
+        "9hdrenaultmid141",
+        "9hdscarti_1",
+        "9hdvolvo_tgw_1",
+        "9hdvolvobus_tgw_1",
+        "9hdvolvomid141_pid",
+        "9hdvolvobus_mid203_dynafleet_1",
+        "9hdvolvomid203_pid",
+        "9hdvolvobus_mid141_dynafleetgateway_1",
+        "9hdsca_c300_1",
+        "9hdrenaultmid203" -> Family.NAV
+        "8hdmb_dcm1_city",
+        "8hdmb_dcm2_city",
+        "8hdmb_dcm3_city",
+        "9hdmb_bus_dcm1_000200" -> Family.DOORS
+        "9hdmbbus_enm_1",
+        "9hdmb_bms_000503" -> Family.ENERGY
         "9hdscatcosc_500k_1" -> Family.TACHO
         // FM7, FE, FL and Scania ELC/ICL. A single level sensor cannot locate left vs right.
         "9hdscaicl2_1",
@@ -525,6 +534,7 @@ internal class HdSignalBindings private constructor(
         val name=protocol.lowercase(Locale.ROOT)
         val related = HdProfileNeighbours.describe(name)
         identifiedOnly[name]?.let { return "\n$it · справочно по профилю. Формула не установлена." + related }
+        if (name == "9hdmb_icm_0003") return "\nICM · у Unimog это виртуальный модуль на STCU. Для этого профиля модель не подтверждена."
         val family = classify(protocol) ?: return "\nБлок не определён по профилю. Автопривязка отключена." + related
         val note=if(name=="9hdvolvomid219_pid" || name=="9hdrenaultmid219")
             "\nВ таблицах Volvo FM есть расхождение для MID 219. Здесь показан вариант ACC. Сверьте идентификацию ЭБУ." else ""
@@ -536,6 +546,9 @@ internal class HdSignalBindings private constructor(
         return related + scope + note + descriptions.getOrPut(family) {
             buildString {
                 append("\n${family.label} · block=${family.key}")
+                if (family == Family.DOORS) append("\nНомера дверей в общем кадре DC2 не задают адрес или номер блока DCM.")
+                if (family == Family.ENERGY) append("\nОценка для всей машины. Не заряд отдельного модуля BM.")
+                if (family == Family.NAV) append("\nНавигационные данные из записи могут содержать координаты машины.")
                 if (!detailed) {
                     append("\nСправочно J1939 · PGN " + family.groups.sorted().joinToString())
                     selected.firstOrNull { applies(family,it) }?.let {
@@ -554,6 +567,9 @@ internal class HdSignalBindings private constructor(
                         append(" · raw ≤ ${field.maxRaw} · raw × ${field.scale}")
                         if (field.bias != 0.0) append(" + (${field.bias})")
                         append(" $unit")
+                        if(field.spn==584) append(" · широта от −90 до 90°")
+                        if(field.spn==585) append(" · долгота от −180 до 180°")
+                        if(field.pgn==64933) append(" · 0 нет, 1 да, 2 ошибка, 3 нет данных")
                         if(field.spn==929) append(" · ось = (B1 >> 4) + 1, позиция = (B1 & 15) + 1, F исключено")
                         if(field.spn==1587) append(" · при B1=FF цель не обнаружена")
                         if (field.pgn==65088) append(" · 0 выкл., 1 вкл., 2 неисправность, 3 нет данных")

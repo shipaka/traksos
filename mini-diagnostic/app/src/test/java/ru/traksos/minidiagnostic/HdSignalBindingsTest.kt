@@ -218,4 +218,13 @@ class HdSignalBindingsTest {
         assertTrue(query("block=identified").accepts("9hdmb_bm16_000500", true))
         assertFalse(query("spn=1727").accepts("9hdmb_clcr_000107_dtc", true))
     }
+
+    @Test fun exactNavigationDoorAndEnergyReferences() {
+        assertTrue(query("block=doors","spn=3413").accepts("8hdmb_dcm1_city",true))
+        assertFalse(query("block=doors").accepts("9hdmb_dcmd_000005",true))
+        assertTrue(query("block=navigation","spn=584").accepts("9hdvolvo_tgw_1",true))
+        assertFalse(query("block=energy").accepts("9hdmb_bm04_000500",true))
+        assertTrue(query("block=energy").accepts("9hdmbbus_enm_1",true))
+        assertTrue(query("block=identified").accepts("9hdmb_unimog_stcu_0001",true))
+    }
 }
