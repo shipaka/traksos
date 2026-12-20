@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(73,MiniJ1939Parameters.signals.size)
+        assertEquals(88,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -123,5 +123,24 @@ class MiniJ1939ParametersTest {
             assertNull(invalid["tacho_card2"])
             assertEquals(0.0,invalid["tacho_card1"]!!,0.0)
         }
+    }
+
+    @Test fun suspensionSidesAndDistanceResolution() {
+        fun sample(pg:Int,vararg data:Int) =
+            checkNotNull(MiniJ1939Parameters.decode(pg shl 8,true,bytes(*data),0)).values
+        val p=sample(65112,0x88,0x13,255,255,0x70,0x17,0,0)
+        assertEquals(5.0,p["asc_pressure_fl"]!!,1e-8)
+        assertNull(p["asc_pressure_fr"])
+        assertEquals(6.0,p["asc_pressure_rl"]!!,1e-8)
+        assertEquals(0.0,p["asc_pressure_rr"]!!,0.0)
+        val f=sample(65114,255,0xe1,0,0,0,0,0,0)
+        assertEquals(1.0,f["asc_below_front"]!!,0.0)
+        assertEquals(0.0,f["asc_below_rear"]!!,0.0)
+        assertNull(f["asc_above_front"])
+        assertNull(f["asc_above_rear"])
+        val d=sample(65217,200,0,0,0,1,0,0,0)
+        assertEquals(1.0,d["vdhr_total"]!!,0.0)
+        assertEquals(0.005,d["vdhr_trip"]!!,0.0)
+        assertEquals(20.0,sample(65269,255,0xa0,0x24,0,0,0,0,0)["cab_temperature"]!!,0.0)
     }
 }

@@ -79,4 +79,26 @@ class HdSignalBindingsTest {
             assertFalse(query("spn=84").accepts(name,true))
         }
     }
+
+    @Test fun suspensionEquipmentAndOtherProfiles() {
+        val rear = "9hdvolvo_ecs3_4x2_rear_air_tractor"
+        val noSensors = "9hdvolvobus_ecsgen2_b9_4x2_utan_tryckgivare"
+        val full = "9hdmanecas2wabco_tgxcan_1"
+        val pressure = query("block=suspension","spn=1725")
+        assertTrue(pressure.accepts(full,true))
+        assertFalse(pressure.accepts(rear,true))
+        assertFalse(pressure.accepts(noSensors,true))
+        assertTrue(query("spn=1727").accepts(rear,true))
+        assertFalse(query("spn=1727").accepts(noSensors,true))
+        assertTrue(query("spn=1724").accepts(noSensors,true))
+        assertFalse(query("spn=1738").accepts(rear,true))
+        assertTrue(query("block=dash","spn=917").accepts("9hdren_mid140_14",true))
+        assertFalse(query("spn=917").accepts("9hdvolvobus_mid140_instrument_v37_05_dtc",true))
+        assertTrue(query("block=climate","spn=170").accepts("9hdscaclimateacc3_1",true))
+        assertFalse(query("spn=108").accepts("8hdmbbus_hvac_1",true))
+        val levels=query("sa=21","18fe5921#007d007d647d9c7c")
+        assertTrue(levels.describe(rear).contains("20.000 мм"))
+        assertFalse(levels.describe(rear).contains("SPN 1721"))
+        assertTrue(levels.describe(full).contains("SPN 1721"))
+    }
 }
