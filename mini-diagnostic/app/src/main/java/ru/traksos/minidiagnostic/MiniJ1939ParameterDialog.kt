@@ -77,7 +77,7 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                         remember(r){MiniJ1939ParameterReport.summarize(r)}.forEach{s->
                             val unit=s.unit
                             fun show(v:Double?)=v?.let{MiniJ1939ParameterReport.number(it)+" "+unit}?:"нет значения"
-                            Text(MiniJ1939ParameterReport.title(s.signal.channel)+" · SPN "+s.signal.spn+
+                            Text(MiniJ1939ParameterReport.title(s.signal.channel)+s.position+" · SPN "+s.signal.spn+
                                 ": "+s.available+" значений, "+s.unavailable+" недоступно")
                             Text("Мин: "+show(s.minimum)+" · Макс: "+show(s.maximum)+" · Последнее: "+show(s.latest),
                                 style=MaterialTheme.typography.bodySmall)
@@ -92,7 +92,7 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                         if(message.isNotEmpty())Text(message)
                     }
                     r.rows.takeLast(40).forEach{row->
-                        Text(row.timeMs.toString()+" мс · PGN "+row.observation.pgn,style=MaterialTheme.typography.labelLarge)
+                        Text(row.timeMs.toString()+" мс · PGN "+row.observation.pgn+row.observation.tireLabel,style=MaterialTheme.typography.labelLarge)
                         row.observation.values.forEach{(id,value)->
                             val channel=channels[id]
                             val spn=MiniJ1939Parameters.signals.first{it.channel==id}.spn

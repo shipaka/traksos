@@ -139,4 +139,26 @@ class HdSignalBindingsTest {
             for(block in listOf("motor","gear","vehicle")) assertFalse(query("block="+block).accepts(name,true))
         }
     }
+
+    @Test fun tireRadarLane(){
+        val q=query("block=tire","spn=241","sa=21","18fef421#23af4026ff0a00ff")
+        assertTrue("ось 3, позиция 4" in q.describe("9hdmantpm_1"))
+        assertTrue(q.accepts("8hdmb_tpm_1",true))
+        assertTrue(query("spn=1587").accepts("8hdvolvo_fls_1",true))
+        assertTrue(query("spn=3565").accepts("8hdrenault_lpos_1",true))
+        assertFalse(q.accepts("9hdscaflc1_1",true))
+        assertTrue(query("spn=1586").accepts("8hdmb_rdf_1",true))
+        assertTrue(query("spn=1700").accepts("8hdmanlgs_euro6_1",true))
+        assertTrue(query("spn=3563").accepts("8hdscaocs_euro6_500k_1",true))
+        assertFalse(query("spn=105").accepts("8hdscaocs_euro6_500k_1",true))
+    }
+
+    @Test fun identifiedDoesNotMeanDecoded() {
+        val q=query("spn=1587")
+        assertTrue("расхождение" in q.describe("9hdvolvomid219_pid"))
+        assertFalse("расхождение" in q.describe("8hdvolvo_fls_1"))
+        assertTrue(query("spn=241").accepts("9hdvolvomid166_pid",true))
+        assertTrue("Иммобилайзер" in query().describe("9hdvolvomid163_pid"))
+        assertFalse(q.accepts("9hdvolvomid163_pid",true))
+    }
 }

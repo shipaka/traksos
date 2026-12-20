@@ -9,12 +9,28 @@ internal data class MiniJ1939Signal(val pgn:Int,val spn:Int,val channel:String,
     val bitShift:Int=0,val bitMask:Long=if(length==4)0xFFFFFFFFL else 65535L,val noxReady:Boolean=false)
 internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:Map<String,Double?>,
     val torqueFraction: Double? = null) {
+    // SPN 929 is a packed position, not a continuous measurement.
+    val tireLocation:Int? get()=if(pgn==65268) values["tire_location"]?.toInt() else null
+    val tireLabel:String get()=if(pgn!=65268) "" else tireLocation?.let {
+        " · ось ${(it ushr 4)+1}, позиция ${(it and 15)+1}"
+    } ?: " · позиция неизвестна"
     val preciseTorque: Double? get() = torqueFraction?.let { fraction ->
         values["engine_torque_percent"]?.plus(fraction)
     }
 }
 internal object MiniJ1939Parameters {
     val signals=listOf(
+        // J1939-71 MAR2011 TIRE, ACC1 and FLI1. Pressure converted from kPa to bar.
+        MiniJ1939Signal(65268,929,"tire_location",0,1,1.0,maxRaw=238),
+        MiniJ1939Signal(65268,241,"tire_pressure",1,1,0.04),
+        MiniJ1939Signal(65268,242,"tire_temperature",2,2,0.03125,-273.0),
+        MiniJ1939Signal(65268,2586,"tire_loss",5,2,0.1),
+        MiniJ1939Signal(65135,1586,"forward_speed",0,1,1.0),
+        MiniJ1939Signal(65135,1587,"forward_distance",1,1,1.0),
+        MiniJ1939Signal(61447,3565,"lane_left",0,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(61447,3566,"lane_right",0,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(61447,1701,"lane_risk_right",0,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(61447,1700,"lane_risk_left",0,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
         // J1939-71 MAR2011 LD (65088). Never use LC commands (65089) as lamp feedback.
         MiniJ1939Signal(65088,2404,"lamp_running",0,1,1.0,maxRaw=2,bitShift=0,bitMask=3),
         MiniJ1939Signal(65088,2350,"lamp_low",0,1,1.0,maxRaw=2,bitShift=4,bitMask=3),
@@ -142,7 +158,9 @@ internal object MiniJ1939Parameters {
             // affirmative; heater and NOx preliminary FMI must report no failure.
             val ready=!f.noxReady || ((payload[4].toInt() and 0x3F)==0x15 &&
                 (payload[5].toInt() and 31)==31 && (payload[6].toInt() and 31)==31)
-            f.channel to if(raw<=f.maxRaw && ready)raw*f.scale+f.bias else null
+            val validPosition=f.spn!=929 || (raw and 15L)!=15L
+            val target=f.spn!=1587 || (payload[0].toInt() and 255)!=255
+            f.channel to if(raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.
         val fraction = if (pgn == 61444) ((payload[0].toInt() and 255) ushr 4)

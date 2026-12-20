@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(100,MiniJ1939Parameters.signals.size)
+        assertEquals(110,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -163,5 +163,32 @@ class MiniJ1939ParametersTest {
             assertTrue(v.filterKeys { it!=f.channel }.values.all { it==null })
             assertNull(MiniJ1939Parameters.decode(0x18fe4121,true,b,33))
         }
+    }
+
+    @Test fun tireLocationsNeverMix() {
+        fun sample(sa:Int,pos:Int,p:Int)=MiniJ1939ImportedRow(0L,
+            MiniJ1939Parameters.decode(0x18fef400 or sa,true,bytes(pos,p,0x40,0x26,255,10,0,255),sa)!!)
+        val rows=listOf(sample(33,0,200),sample(33,35,175),sample(33,0,255),
+            sample(34,0,150),sample(33,255,100),sample(33,15,100))
+        val r=MiniJ1939Import(rows,0)
+        val wheel=rows[1].observation
+        assertEquals(7.0,wheel.values["tire_pressure"]!!,1e-8)
+        assertEquals(33.0,wheel.values["tire_temperature"]!!,1e-8)
+        assertEquals(1.0,wheel.values["tire_loss"]!!,1e-8)
+        assertTrue("ось 3, позиция 4" in wheel.tireLabel)
+        val summary=MiniJ1939ParameterReport.summarize(r).filter{it.signal.spn==241}
+        assertEquals(3,summary.size)
+        assertNull(summary.first().latest)
+        assertEquals(8.0,summary.first().minimum!!,1e-8)
+        assertTrue(";3;4\r\n" in MiniJ1939ParameterReport.csv(r))
+    }
+    @Test fun noTargetAndLaneSides(){
+        fun read(pg:Int,b:Int)=MiniJ1939Parameters.decode(pg shl 8,true,bytes(b,30,255,255,255,255,255,255),0)!!.values
+        assertNull(read(65135,255)["forward_distance"])
+        assertEquals(30.0,read(65135,90)["forward_distance"]!!,0.0)
+        val v=read(61447,0x41)
+        assertEquals(1.0,v["lane_left"]!!,0.0)
+        assertEquals(1.0,v["lane_risk_left"]!!,0.0)
+        assertEquals(0.0,v["lane_right"]!!,0.0)
     }
 }
