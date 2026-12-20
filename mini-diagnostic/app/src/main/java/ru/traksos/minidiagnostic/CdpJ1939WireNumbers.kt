@@ -10,6 +10,12 @@ internal object CdpJ1939WireNumbers {
     private val decimal = Regex("0|[1-9][0-9]{0,2}")
     private val bytes = List(256) { it.toString(16).uppercase().padStart(2,'0') }
 
+    // Use this same boundary for recorded replay and the live driver.
+    // Handshakes are exact text; ambiguous data is a framed, invalid reply,
+    // not a transport timeout. Never normalize the journal's original bytes.
+    fun forCommand(command:String,logical:String):String =
+        if(command.startsWith("*608V")) canonical(logical) ?: "" else logical
+
     fun canonical(reply:String):String? {
         if (reply.length !in 1..16384 || reply.any { it.code !in 32..126 }) return null
         val text=reply.trim()

@@ -44,4 +44,47 @@ class CdpJ1939RawReplyTest {
         check(CdpJ1939RawReplay.replay(fixture+fixture[0]).transcriptFailure=="EXCHANGE_LIMIT")
         check(CdpJ1939RawReplay.replay(fixture.toMutableList().apply{this[2]=this[2].copy(rxChunks=listOf(byteArrayOf()))}).transcriptFailure=="RX_LIMIT_OR_EMPTY_CHUNK")
     }
+    @Test fun decimalAndHexReplayHaveIdenticalDtcResults(){
+        val hex=fixture()
+        val decimal="*0 0 255 110 0 3 2 255 255&3 0 255 190 0 0 1\r"
+        val recorded=hex.toMutableList().apply {
+            this[2]=this[2].copy(rxChunks=decimal.map{b(it.toString())})
+        }
+        val a=CdpJ1939RawReplay.replay(hex)
+        val d=CdpJ1939RawReplay.replay(recorded)
+        check(d.transcriptFailure==null && d.session.failure==null && d.session.closeConfirmed)
+        check(d.session.results==a.session.results)
+        check((d.session.results.getValue(CdpEmissionRead.DM12) as CdpJ1939Reply.Data)
+            .ecus.map{it.codes.single().spn}==listOf(110,190))
+        check(recorded[2].rxChunks.fold(ByteArray(0)){bytes,chunk->bytes+chunk}.contentEquals(b(decimal)))
+    }
+
+    @Test fun ambiguousOrMixedDataReplayDoesNotGuessCodes(){
+        val original=fixture()
+        for(raw in listOf("*10 11 12 13 14 15 16\r","*0 0 FF 110 0 3 2\r")){
+            // The live driver stops on this logical reply and allows only the
+            // existing exact close exchange, not additional data requests.
+            val trace=original.take(3).toMutableList().apply{
+                this[2]=this[2].copy(rxChunks=listOf(b(raw)))
+                add(original.last())
+            }
+            val r=CdpJ1939RawReplay.replay(trace)
+            check(r.transcriptFailure==null && r.consumed==4)
+            check(r.session.results[CdpEmissionRead.DM12]==CdpJ1939Reply.Invalid)
+            check(r.session.failure=="READ_INVALID_OR_ADAPTER_ERROR" && r.session.closeConfirmed)
+            check(r.session.results.size==1)
+        }
+    }
+
+    @Test fun exactHandshakeAndNoDataAreNotRadixConverted(){
+        check(CdpJ1939WireNumbers.forCommand(CdpJ1939Envelope.RESET_OR_CLOSE,"1")=="1")
+        check(CdpJ1939WireNumbers.forCommand(CdpJ1939Envelope.INIT_250,"2")=="2")
+        val cmd=CdpJ1939Envelope.request(CdpEmissionRead.DM12)
+        check(CdpJ1939WireNumbers.forCommand(cmd,"#")=="#")
+        check(CdpJ1939WireNumbers.forCommand(cmd,"255")=="FF")
+        check(CdpJ1939WireNumbers.forCommand(cmd,"10 11 12")=="")
+        val r=CdpJ1939RawReplay.replay(fixture())
+        check(r.session.steps.first().logicalReply=="1" && r.session.steps[1].logicalReply=="2")
+        check(r.session.results[CdpEmissionRead.DM42]==CdpJ1939Reply.NoData)
+    }
 }
