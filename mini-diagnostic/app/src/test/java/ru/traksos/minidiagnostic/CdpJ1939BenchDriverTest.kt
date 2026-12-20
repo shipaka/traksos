@@ -529,4 +529,51 @@ class CdpJ1939BenchDriverTest {
         check(scan.complete && scan.hasEcuData && !scan.hasCompleteEcuData)
         check(CdpRouteAssessment.from(scan).candidate==null)
     }
+
+    @Test fun adaptiveStoredRefusalContinuesOnlyOnOtherConfirmedPair() {
+        val first=CdpJ1939Route.CAN_6_14_250
+        val samePair=CdpJ1939Route.CAN_6_14_500
+        val second=CdpJ1939Route.CAN_11_12_250
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02\r","*!\r","*1\r",
+            "*1\r","*2\r","*03 00 FF BE 00 00 01\r","*#\r","*1\r"))
+        val scan=CdpJ1939AutoScan.adaptive(linkedSetOf(first,samePair,second),{p.enabled}){p.run(true,it,true)}
+        check(scan.complete && scan.hasCompleteEcuData && scan.entries.map{it.route}==listOf(first,second))
+        check(scan.skipped==listOf(samePair))
+        val r=scan.entries.first().report
+        val ref=checkNotNull(r.reference)
+        check(ref.failure=="READ_INVALID_OR_ADAPTER_ERROR" && ref.closeConfirmed)
+        check(ref.results[CdpEmissionRead.DM2]==CdpJ1939Reply.AdapterError)
+        check((ref.results[CdpEmissionRead.DM1] as CdpJ1939Reply.Data).ecus.single().codes.single().spn==110)
+        check(CdpFieldDiagnostic.classify(r,first).message().contains("Адаптер отклонил DM2"))
+        check(p.sent.filter{it.startsWith("*65B")}==listOf(first.initCommand+"\r",second.initCommand+"\r"))
+        check(p.sent.count{it=="*608V00_FE_CB\r"}==2)
+        val assessment=CdpRouteAssessment.from(scan)
+        check(assessment.partial==listOf(first) && assessment.full.keys==setOf(second) && assessment.candidate==null)
+    }
+
+    @Test fun adaptiveStoredAmbiguousOrUnclosedRefusalStops() {
+        val routes=linkedSetOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250)
+        for(tail in listOf(
+            listOf("*FF\r","*1\r"),
+            listOf("*! 0\r","*1\r"),
+            listOf("*! \r","*1\r"),
+            listOf("*255\r","*1\r"),
+            listOf(null),
+            listOf("*!\r",null),
+            listOf("*!\r","*!\r"),
+            listOf("*!\r","*1 \r"))) {
+            val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02\r")+tail)
+            val scan=CdpJ1939AutoScan.adaptive(routes,{p.enabled}){p.run(true,it,true)}
+            check(!scan.complete && scan.entries.size==1)
+            check(p.sent.count{it.startsWith("*65B")}==1)
+        }
+    }
+
+    @Test fun adaptiveOnlyStoredRefusalIsNotCompleteDtcReading() {
+        val route=CdpJ1939Route.CAN_6_14_250
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02\r","*!\r","*1\r"))
+        val scan=CdpJ1939AutoScan.adaptive(setOf(route),{p.enabled}){p.run(true,it,true)}
+        check(scan.complete && scan.hasEcuData && !scan.hasCompleteEcuData)
+        check(CdpRouteAssessment.from(scan).candidate==null)
+    }
 }

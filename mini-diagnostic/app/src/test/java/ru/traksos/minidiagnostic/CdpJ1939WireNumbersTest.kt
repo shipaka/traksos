@@ -75,4 +75,14 @@ class CdpJ1939WireNumbersTest {
             }
         }
     }
+    @Test fun exactRefusalIsNotCreatedByNormalization(){
+        val command=CdpJ1939Envelope.request(CdpEmissionRead.DM2)
+        for(raw in listOf("!","! "," !","! 0")){
+            val logical=CdpJ1939WireNumbers.forCommand(command,raw)
+            check(logical==raw)
+            check(CdpJ1939Envelope.parseLogical(logical)==CdpJ1939Reply.AdapterError)
+        }
+        check(CdpJ1939WireNumbers.forCommand(command,"255")=="FF")
+        check(CdpJ1939WireNumbers.forCommand(command,"0 0 255 110 0 3 2")=="00 00 FF 6E 00 03 02")
+    }
 }

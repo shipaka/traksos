@@ -64,6 +64,10 @@ internal object CdpFieldDiagnostic {
                     ref.failure == "DM1_INCOMPLETE" -> "$issue Дальнейший опрос этой линии остановлен."
                     issue != null -> issue
                     !ref.closeConfirmed -> "Закрытие сеанса не подтверждено."
+                    ref.failure=="READ_INVALID_OR_ADAPTER_ERROR" &&
+                        ref.results[CdpEmissionRead.DM2]==CdpJ1939Reply.AdapterError &&
+                        ref.steps.any{it.command==CdpJ1939Envelope.request(CdpEmissionRead.DM2) && it.logicalReply=="!"} ->
+                        "Список DM1 получен. Адаптер отклонил DM2; память ранее активных ошибок не прочитана."
                     ref.failure != null -> "Список DM1 получен. Последующий опрос не завершён."
                     else -> null
                 })

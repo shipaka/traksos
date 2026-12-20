@@ -73,6 +73,26 @@ internal object CdpJ1939AutoScan {
                 answered.add(route.pins)
                 continue
             }
+            // An exact refusal of the optional stored-memory read is local
+            // to this route. DM1 must be structurally complete, the refusal
+            // must be exactly "!", and the same session must close exactly.
+            // Any other error, extra operation or missing close stops scanning.
+            val storedRefusalClosed = adaptive && ref.failure == "READ_INVALID_OR_ADAPTER_ERROR" &&
+                reply is CdpJ1939Reply.Data && CdpFieldDiagnostic.dm1Issue(reply)==null &&
+                ref.results.keys == setOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2) &&
+                ref.results[CdpEmissionRead.DM2] == CdpJ1939Reply.AdapterError &&
+                ref.parameters.isEmpty() && ref.series.isEmpty() && ref.additional.isEmpty() &&
+                ref.fullSummary.isEmpty() && ref.rejectedSources.isEmpty() && ref.steps.size==5 &&
+                ref.steps[0] == CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1") &&
+                ref.steps[1] == CdpJ1939ReferenceStep(route.initCommand,"2") &&
+                ref.steps[2].command == CdpJ1939Envelope.request(CdpEmissionRead.DM1) &&
+                ref.steps[2].logicalReply?.let { CdpJ1939Envelope.parseLogical(it)==reply }==true &&
+                ref.steps[3] == CdpJ1939ReferenceStep(CdpJ1939Envelope.request(CdpEmissionRead.DM2),"!") &&
+                ref.steps[4] == CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1")
+            if(storedRefusalClosed) {
+                answered.add(route.pins)
+                continue
+            }
             if (ref.failure != null || (reply !is CdpJ1939Reply.Data && reply != CdpJ1939Reply.NoData))
                 return finish(false)
             if(adaptive) when(CdpFieldDiagnostic.classify(report,route).stage) {
