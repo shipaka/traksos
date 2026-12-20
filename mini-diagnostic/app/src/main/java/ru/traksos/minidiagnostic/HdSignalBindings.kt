@@ -10,7 +10,14 @@ internal class HdSignalBindings private constructor(
     private enum class Family(val key: String, val label: String, val groups: Set<Int>) {
         ENGINE("motor", "Двигатель", setOf(61443,61444,65243,65253,65257,65262,65263,65266,65270,65276,64976,65130)),
         GEAR("gear", "Коробка передач", setOf(61442,61445,65272)),
-        BRAKE("brake", "Тормоза", setOf(61441,65265)),
+        BRAKE("brake", "Тормоза", setOf(61441,65265,65274)),
+        GAS("gas","Газовое топливо · клапан 1",setOf(65163)),
+        PARK("parking","Стояночный тормоз",setOf(65265,65274)),
+        AWD("locks","Блокировки дифференциалов",setOf(61446)),
+        START("start","Иммобилайзер · причина запрета запуска по EEC1",setOf(61444)),
+        IGNITION("ignition","Замок зажигания · напряжение и запуск",setOf(65271,61444)),
+        POWER("power","Выключатель АКБ · напряжение и токи сети",setOf(65271)),
+        OIL_RET("retarder","Гидрозамедлитель · масло",setOf(61440,65275)),
         RETARDER("retarder", "Тормоз-замедлитель", setOf(61440)),
         TACHO("tacho", "Тахограф", setOf(65132)),
         SHIFT("shift","Управление переключением передач",setOf(61445)),
@@ -83,9 +90,7 @@ internal class HdSignalBindings private constructor(
             "9hdmb_tcc_all" to "Мультимедийный центр TCC",
             "9hdmb_vccu_000008" to "Управление зарядкой",
             "9hdsca_dcs1_1" to "Дверь водителя",
-            "9hdsca_epb1_1" to "Стояночный тормоз",
             "9hdsca_pds1_1" to "Дверь пассажира",
-            "9hdscaawd_1" to "Полный привод",
             "9hdvolvobus_mid164_cecm-c_chassi_1" to "Блок шасси CECM-C",
             // Exact Scan names. Function only, never infer a decoder from a shared ID.
             "8hdmb_bus_mux1_1" to "Мультиплексный модуль · MUX 1",
@@ -111,7 +116,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_bus_mux5_000001" to "Мультиплексный модуль · MUX 5",
             "9hdmb_dcmd_000005" to "Модуль двери водителя",
             "9hdmb_dcmp_000005" to "Модуль двери пассажира",
-            "9hdmb_eis_000007" to "Электронный замок зажигания",
             "9hdmb_msf_00010a" to "Модульная панель переключателей",
             "9hdmb_mux6_000002" to "Мультиплексный модуль · MUX 6",
             "9hdmb_unimog_mux1_000401" to "Мультиплексный модуль · MUX 1",
@@ -129,7 +133,6 @@ internal class HdSignalBindings private constructor(
             "9hdrenault_sid_1" to "Дополнительный дисплей",
             "9hdrenault_vs_1" to "Видеосистема",
             "9hdrenault_wrg_1" to "Шлюз беспроводного пульта",
-            "9hdrenaultmid163" to "Иммобилайзер G025",
             "9hdrenaultmid214" to "Сигнализация G026",
             "9hdsca_aus4_1" to "Аудиосистема",
             "9hdsca_bmu5_1" to "Управление тяговой батареей · справка 5903–5906",
@@ -153,24 +156,19 @@ internal class HdSignalBindings private constructor(
             "9hdvolvo_vs_1" to "Видеосистема",
             "9hdvolvo_wrg_1" to "Шлюз беспроводного пульта",
             "9hdvolvobus_cciom_1" to "Центральный модуль ввода и вывода шасси",
-            "8hdmb_ngt_1" to "Газовая система NGT · справка Autocom 5786–5788",
             "8hdmb_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_cgw_all" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_srs_00000a" to "Система пассивной безопасности SRS",
             "9hdvolvo_srs_1" to "Система пассивной безопасности SRS",
             "9hdman_nonox_1" to "Дозирование AdBlue NONOX · расчёт по замеру в параметрах CAN, статья 4186",
-            "9hdscagsc_1" to "Газовая топливная система GSC · клапаны, статьи 5850 и 5918",
             "9hdvolvo_audio_1" to "Аудиосистема",
             "9hdvolvo_alarm_1" to "Сигнализация",
             "9hdrenault_srs_1" to "Система пассивной безопасности SRS",
             "9hdrenault_audio_1" to "Аудиосистема",
             "9hdrenault_alarm_1" to "Сигнализация",
-            "9hdmb_ngt_bus_1027" to "Газовая система NGT · справка Autocom 5786–5788",
             "8hdmb_bus_cgw_1" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_bus_cgw_020109" to "Центральный шлюз CGW · справка Autocom CDS 3986",
             "9hdmb_cgw_citaro_e_020508" to "Центральный шлюз CGW · справка Autocom CDS 3986",
-            "9hdvolvomid163_fe_fl" to "Иммобилайзер",
-            "9hdvolvomid163_pid" to "Иммобилайзер",
             "9hdvolvomid214_fe_fl" to "Сигнализация",
             "9hdvolvomid214_pid" to "Сигнализация",
             "9hdvolvomid232_pid" to "Подушки безопасности",
@@ -185,7 +183,6 @@ internal class HdSignalBindings private constructor(
             "9hdmb_fnpd_00000b" to "Сенсорная панель управления FNPD",
             "9hdmb_hus_000007" to "Экран мультимедийной системы HUS",
             "9hdmb_wspc_000001" to "Беспроводная интеграция смартфона WSPC",
-            "9hdmb_beso_000003" to "Управление выключателем аккумуляторной батареи BESO",
             "8hdvolvobus_hpcu_1" to "Управление гибридной силовой установкой HPCU",
             "8hdman_obdu_1" to "Встроенная диагностика OBDU",
             "9hdrenaultmid231" to "Телефонный модуль · MID 231",
@@ -225,7 +222,7 @@ internal class HdSignalBindings private constructor(
             if ("pgn" in byKey && (pg == null || pg !in 0..262143)) return bad("Нужен десятичный PGN.")
             if ("spn" in byKey && (sp == null || sp !in 1..524287)) return bad("Нужен десятичный SPN.")
             if (kind != null && Family.values().none { it.key == kind } && kind !in setOf("unknown","related","identified"))
-                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, axle, heater, service, related (похожие профили), identified (без формулы) или unknown")
+                return bad("block=motor, gear, shift, fms, brake, retarder, tacho, suspension, dash, intake, pto, steering, tire, radar, lane, light, climate, air, exhaust, vehicle, navigation, doors, energy, axle, heater, service, gas, parking, locks, start, ignition, power, related (похожие профили), identified (без формулы) или unknown")
             val frame = byKey["#"]?.single()
             val sa = value("sa")
             if (frame == null && sa == null) return HdSignalBindings(pg,sp,kind,null,null)
@@ -296,6 +293,16 @@ internal class HdSignalBindings private constructor(
         "9hdman_rom_1", "8hdman_rom2_1" -> Family.RADAR
         "9hdscaa5_1" -> Family.GEAR
         "8hdmbskrzhe" -> Family.HEAT
+        "8hdmb_ngt_1",
+        "9hdmb_ngt_bus_1027",
+        "9hdscagsc_1" -> Family.GAS
+        "9hdsca_epb1_1" -> Family.PARK
+        "9hdscaawd_1" -> Family.AWD
+        "9hdvolvomid163_fe_fl",
+        "9hdvolvomid163_pid",
+        "9hdrenaultmid163" -> Family.START
+        "9hdmb_eis_000007" -> Family.IGNITION
+        "9hdmb_beso_000003" -> Family.POWER
         "9hdscatcosc_500k_1" -> Family.TACHO
         // FM7, FE, FL and Scania ELC/ICL. A single level sensor cannot locate left vs right.
         "9hdscaicl2_1",
@@ -486,8 +493,9 @@ internal class HdSignalBindings private constructor(
         "8hdscavis_1",
         "9hdvolvomid216_fe_fl","9hdvolvomid216_pid","9hdvolvobus_mid216_lightning_1",
         "9hdsca_cuv3_1", "9hdrenaultmid216" -> Family.LIGHT
-        "9hdmanintarder", "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
-        "9hdmb_rcm_00000e", "9hdmb_rcm_000014", "9hdman_it3_1",
+        "9hdmanintarder", "9hdman_it3_1" -> Family.OIL_RET
+        "9hdmanpritarder_1", "9hdscagmsret_1", "9hdscagmsret_opc5_1",
+        "9hdmb_rcm_00000e", "9hdmb_rcm_000014",
         "9hdvolvobus_mid222_retarder_1", "9hdvolvobus_retarder_at2412c_1", "9hdvolvomid222_pid" -> Family.RETARDER
         "9hdvolvomid144_fe_fl", "9hdvolvomid144_nr2", "9hdrenaultmid144" -> Family.VEHICLE
         "9hdren_mid185_1" -> Family.AIR
@@ -500,6 +508,9 @@ internal class HdSignalBindings private constructor(
     private fun applies(family: Family, field: MiniJ1939Signal): Boolean {
         if (field.pgn !in family.groups) return false
         return when {
+            family == Family.PARK -> field.spn == 70 || field.spn == 619
+            family == Family.START -> field.spn == 1675
+            family == Family.IGNITION -> field.spn in setOf(158,168,1675)
             family == Family.AIR_HEAT -> field.spn in setOf(1688,1689,1677,1678,1680)
             family == Family.INTAKE -> field.spn==3563 || field.spn==102
             family == Family.FMS -> field.spn in setOf(190,917,84,247)
@@ -562,6 +573,11 @@ internal class HdSignalBindings private constructor(
         return related + scope + note + descriptions.getOrPut(family) {
             buildString {
                 append("\n${family.label} · block=${family.key}")
+                if (family == Family.START) append("\nКосвенный признак от двигателя. Только код 7 указывает на запрет запуска иммобилайзером. Остальные коды не определяют его состояние.")
+                if (family == Family.IGNITION || family == Family.POWER) append("\nКосвенные данные бортовой сети. Напряжение не определяет положение ключа или выключателя АКБ.")
+                if (family == Family.GAS) append("\nДавление у дозирующего клапана не равно давлению в баллоне. Не применять пороги T140.")
+                if (family == Family.PARK) append("\nВыключатель и исполнительный механизм передают отдельные состояния.")
+                if (family == Family.AWD) append("\nБлокировка дифференциала сама по себе не подтверждает включение полного привода.")
                 if (family == Family.AXLE) append("\nУгол внутреннего колеса. Сверьте позицию оси по SPN 2928, ось не определяется по имени ЭБУ.")
                 if (family == Family.SERVICE) append("\nОтрицательный остаток означает просрочку. Для каждого показателя свой код компонента. Только одиночный кадр, без сброса.")
                 if (family == Family.DOORS) append("\nНомера дверей в общем кадре DC2 не задают адрес или номер блока DCM.")
@@ -585,6 +601,8 @@ internal class HdSignalBindings private constructor(
                         append(" · raw ≤ ${field.maxRaw} · raw × ${field.scale}")
                         if (field.bias != 0.0) append(" + (${field.bias})")
                         append(" $unit")
+                        if(field.spn==1675) append(" · 0 нет запроса, 1–2 пуск, 3 завершён, 4–8 запрет, 7 иммобилайзер, 12 неизвестная причина. 9–11 исключены.")
+                        if(field.spn==927) append(" · старшая тетрада — позиция спереди, младшая — слева, отсчёт с 0. F исключено.")
                         if(field.spn==2928) append(" · ось = (B3 >> 4) + 1, позиция = (B3 & 15) + 1, F исключено")
                         if(field.spn==2923) append(" · 0 неактивна, 1 активна, 2 центр, 3 центр из-за ошибки, 4 отключена из-за ошибки, 5 спецрежим")
                         if(field.spn==1677) append(" · 0 выключен, 1 отключён по ADR, 2 экономичный, 3 обычный")
@@ -604,6 +622,7 @@ internal class HdSignalBindings private constructor(
                     val fields = selected.filter { applies(family,it) }
                     for (calc in HdDerivedFields.all) {
                         if (fields.none { it.pgn == calc.pgn && it.spn in calc.inputs }) continue
+                        if (!calc.inputs.all { id -> MiniJ1939Parameters.signals.any { it.pgn == calc.pgn && it.spn == id && applies(family,it) } }) continue
                         append("\nРасчёт Mini · ${calc.label} · ${calc.formula}")
                         observed?.let { frame ->
                             val n = calc.value(frame)

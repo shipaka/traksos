@@ -51,7 +51,10 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                 for((id,value) in obs.values){
                     val field=when(id){
                         "battery_potential"->"Напряжение АКБ" to "В"
-                        "ecu_voltage"->"Питание ЭБУ" to "В"
+                        "ecu_voltage"->"Напряжение после замка" to "В"
+                        "net_battery_current"->"Ток АКБ со знаком" to "А"
+                        "alternator_current"->"Ток генератора" to "А"
+                        "charging_voltage"->"Напряжение системы зарядки" to "В"
                         "engine_total_hours"->"Наработка" to "ч"
                         "cab_temperature"->"Воздух в кабине" to "°C"
                         "ambient_air_temp"->"Наружный воздух" to "°C"
