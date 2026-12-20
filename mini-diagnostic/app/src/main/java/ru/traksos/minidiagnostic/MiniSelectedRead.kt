@@ -6,6 +6,8 @@ internal data class MiniSelectedRead private constructor(
 ) {
     val label:String get() = listOfNotNull(make,model,year.toString(),system?.title).joinToString(" · ")
 
+    val journalSystem:String get() = system?.name ?: "NETWORK"
+
     /** Existing exact address profiles only; no mapping from arbitrary catalogue IDs. */
     fun addressedProfiles():List<AddressedFaultProfile> =
         AddressedVehicle.profiles(make,model,year).filter { profile ->
@@ -25,6 +27,7 @@ internal data class MiniSelectedRead private constructor(
     fun journalEvents(profile:AddressedFaultProfile?=null,checkOnly:Boolean=false):List<String> {
         require(profile==null || profile in addressedProfiles())
         require(!checkOnly || profile!=null)
+        require(profile==null || checkOnly || profile.canReadList)
         val fields=buildList {
             add("SELECTED_READ_V1")
             fun field(key:String,value:String) {
@@ -35,7 +38,7 @@ internal data class MiniSelectedRead private constructor(
             }
             field("MAKE",make);field("MODEL",model)
             add("SEL_YEAR_$year")
-            add("SEL_SYSTEM_${system?.name ?: "NETWORK"}")
+            add("SEL_SYSTEM_$journalSystem")
             add("SEL_MODE_${if(profile==null)"J1939_NETWORK" else if(checkOnly)"ADDRESSED_LINK" else "ADDRESSED_LIST"}")
             if(profile!=null)add("SEL_ECU_${profile.name}")
             add("SELECTED_READ_COMPLETE")
@@ -52,4 +55,13 @@ internal data class MiniSelectedRead private constructor(
         }
         fun exact(vehicle:AddressedVehicle)=MiniSelectedRead(vehicle.make,vehicle.model,vehicle.year,null)
     }
+}
+
+/** Only diagnostic tabs share the block reader. Reference tabs stay offline. */
+internal fun selectedTruckPanel(
+    step:MiniMobileStep, feature:MiniDiagnosticFunction
+):Boolean = when(step) {
+    MiniMobileStep.FUNCTIONS -> true
+    MiniMobileStep.DETAIL -> feature==MiniDiagnosticFunction.ERRORS || feature==MiniDiagnosticFunction.PARAMETERS
+    else -> false
 }
