@@ -378,8 +378,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                                 lines.add("ЭБУ 0x" + ecu.source.toString(16).uppercase() +
                                     ": записей " + ecu.codes.size + "; неразобранных " + ecu.unresolvedRecords)
                                 J1939ExtraFields.lampSummary(read.pgn,ecu.bytes)?.let { lines.add(it) }
-                                for(code in ecu.codes.take(8)) lines.add("SPN " + code.spn + " FMI " + code.fmi +
-                                    " OC " + (code.occurrences?.toString()?:"?") + " (кандидат)")
+                                for(code in ecu.codes.take(8)) lines.add(J1939DtcText.candidate(code.spn,code.fmi,code.occurrences))
                                 if(ecu.codes.size>8) lines.add("Остальные записи в сыром журнале.")
                             }
                             if(reply.ecus.size>12) lines.add("Остальные источники в сыром журнале.")
@@ -509,7 +508,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                         shown++
                         for(code in ecu.codes) {
                             if(shown>=40)break
-                            lines.add("  SPN "+code.spn+" FMI "+code.fmi+" OC "+(code.occurrences?.toString()?:"?")+" (кандидат)")
+                            lines.add("  "+J1939DtcText.candidate(code.spn,code.fmi,code.occurrences))
                             shown++
                         }
                     }
