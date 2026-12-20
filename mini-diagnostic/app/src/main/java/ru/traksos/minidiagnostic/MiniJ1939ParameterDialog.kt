@@ -78,13 +78,14 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                         Text("Сводка по всей записи",style=MaterialTheme.typography.titleSmall)
                         remember(r){MiniJ1939ParameterReport.summarize(r)}.forEach{s->
                             val unit=s.unit
-                            fun show(v:Double?)=v?.let{MiniJ1939ParameterReport.number(it)+" "+unit}?:"нет значения"
+                            fun show(v:Double?)=v?.let{(if(s.signal.spn==584 || s.signal.spn==585) String.format(Locale.ROOT,"%.7f",it) else MiniJ1939ParameterReport.number(it))+" "+unit}?:"нет значения"
                             Text(MiniJ1939ParameterReport.title(s.signal.channel)+s.position+" · SPN "+s.signal.spn+
                                 ": "+s.available+" значений, "+s.unavailable+" недоступно")
                             Text("Мин: "+show(s.minimum)+" · Макс: "+show(s.maximum)+" · Последнее: "+show(s.latest),
                                 style=MaterialTheme.typography.bodySmall)
                         }
                         Text("Минимум и максимум — наблюдения записи, не нормативы производителя.")
+                        if(r.rows.any{it.observation.pgn==65267}) Text("Запись и CSV содержат поля координат. Учитывайте это при передаче файла.")
                         OutlinedButton(onClick={
                             pendingExport=r
                             runCatching{picker.launch("mini-offline-can-parameters.csv")}.onFailure{
@@ -94,11 +95,11 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                         if(message.isNotEmpty())Text(message)
                     }
                     r.rows.takeLast(40).forEach{row->
-                        Text(row.timeMs.toString()+" мс · PGN "+row.observation.pgn+row.observation.tireLabel,style=MaterialTheme.typography.labelLarge)
+                        Text(row.timeMs.toString()+" мс · PGN "+row.observation.pgn+row.observation.tireLabel+row.observation.axleLabel,style=MaterialTheme.typography.labelLarge)
                         row.observation.values.forEach{(id,value)->
                             val channel=channels[id]
                             val spn=MiniJ1939Parameters.signals.first{it.channel==id}.spn
-                            Text((channel?.title?:id)+" · SPN "+spn+": "+(value?.let{String.format(Locale.ROOT,"%.3f",it)}?:"нет значения")+" "+channel?.unit.orEmpty())
+                            Text((channel?.title?:id)+" · SPN "+spn+": "+(value?.let{String.format(Locale.ROOT,if(spn==584 || spn==585) "%.7f" else "%.3f",it)}?:"нет значения")+" "+channel?.unit.orEmpty())
                         }
                     }
                     if(r.rows.size>40)Text("Показаны последние 40 кадров. Исходный текст сохранён на экране.")

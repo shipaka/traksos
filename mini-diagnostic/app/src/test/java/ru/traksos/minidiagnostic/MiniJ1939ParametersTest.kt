@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(121,MiniJ1939Parameters.signals.size)
+        assertEquals(175,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -202,5 +202,20 @@ class MiniJ1939ParametersTest {
         assertEquals(1.0,obs.values["pto_accelerate"]!!,0.0)
         val v=MiniJ1939Parameters.decode(0x0cf00913,true,bytes(0,128,255,255,255,255,255,255),19)!!
         assertEquals(0.626,v.values["steering_wheel_angle"]!!,1e-8)
+    }
+
+    @Test fun keepServiceComponentsAndAxlesSeparate() {
+        val rows=listOf(1,2,255).flatMap { key ->
+            listOf(
+                MiniJ1939ImportedRow(0, MiniJ1939Parameters.decode(0x18F00B01,true,bytes(0,125,key,1,0,0,0,0),1)!!),
+                MiniJ1939ImportedRow(1, MiniJ1939Parameters.decode(0x18FEC001,true,bytes(key,0,125,1,124,1,0,125),1)!!)
+            )
+        }
+        val capture=MiniJ1939Import(rows,0,null)
+        val stats=MiniJ1939ParameterReport.summarize(capture)
+        assertEquals(2,stats.count { it.signal.spn==2927 })
+        assertEquals(2,stats.count { it.signal.spn==914 })
+        assertEquals(1,stats.count { it.signal.spn==915 })
+        assertTrue(MiniJ1939ParameterReport.csv(capture).contains(";axle;position;service_component"))
     }
 }

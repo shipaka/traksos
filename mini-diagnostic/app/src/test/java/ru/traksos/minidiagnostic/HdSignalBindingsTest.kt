@@ -10,7 +10,7 @@ class HdSignalBindingsTest {
     @Test fun auxiliaryDisplaysAndSteeredAxlesAreNotSignalSources() {
         for (profile in listOf("9hdmb_ics_000003", "9hdmb_hus_000007", "9hdmb_asa_000005",
             "9hdsca_est1_1", "8hdmanrasec_1", "8hdvolvobus_hpcu_1")) {
-            assertTrue(query("block=identified").accepts(profile, true))
+            assertTrue(query(if (profile in setOf("9hdmb_asa_000005","9hdsca_est1_1","8hdmanrasec_1")) "block=axle" else "block=identified").accepts(profile, true))
             assertFalse(query("block=steering").accepts(profile, true))
             assertFalse(query("block=dash").accepts(profile, true))
         }
@@ -217,5 +217,32 @@ class HdSignalBindingsTest {
         assertFalse(query("block=identified").accepts("9hdmb_bm09_000500", true))
         assertTrue(query("block=identified").accepts("9hdmb_bm16_000500", true))
         assertFalse(query("spn=1727").accepts("9hdmb_clcr_000107_dtc", true))
+    }
+
+    @Test fun exactNavigationDoorAndEnergyReferences() {
+        assertTrue(query("block=doors","spn=3413").accepts("8hdmb_dcm1_city",true))
+        assertFalse(query("block=doors").accepts("9hdmb_dcmd_000005",true))
+        assertTrue(query("block=navigation","spn=584").accepts("9hdvolvo_tgw_1",true))
+        assertFalse(query("block=energy").accepts("9hdmb_bm04_000500",true))
+        assertTrue(query("block=energy").accepts("9hdmbbus_enm_1",true))
+        assertTrue(query("block=identified").accepts("9hdmb_unimog_stcu_0001",true))
+    }
+
+    @Test fun differentHeaterAndSteeringRoles() {
+        assertTrue(query("spn=2927").accepts("9hdrenaultmid184",true))
+        assertFalse(query("spn=1807").accepts("9hdrenaultmid184",true))
+        assertFalse(query("spn=1687").accepts("9hdscaahsata_1",true))
+        assertTrue(query("spn=1687").accepts("9hdscaahswta1_1",true))
+        assertTrue(query("spn=914").accepts("8hdmb_ms_1",true))
+    }
+
+    @Test fun exactFinalScanProfiles() {
+        for (p in listOf("9hdman_rom_1","8hdman_rom2_1"))
+            assertTrue(query("pgn=65135").accepts(p,true))
+        assertTrue(query("block=gear").accepts("9hdscaa5_1",true))
+        assertTrue(query("block=heater").accepts("8hdmbskrzhe",true))
+        assertTrue(query("block=unknown").accepts("8hdman_mms_1",true))
+        assertFalse(query("block=brake").accepts("9hdvolvo_mid247_1",true))
+        assertTrue(query().describe("9hdmb_icm_0003").contains("Unimog"))
     }
 }

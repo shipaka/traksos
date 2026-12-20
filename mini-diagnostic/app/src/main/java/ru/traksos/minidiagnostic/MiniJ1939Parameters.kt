@@ -14,12 +14,59 @@ internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:M
     val tireLabel:String get()=if(pgn!=65268) "" else tireLocation?.let {
         " · ось ${(it ushr 4)+1}, позиция ${(it and 15)+1}"
     } ?: " · позиция неизвестна"
+    val axleLocation:Int? get()=if(pgn==61451) values["axle_location"]?.toInt() else null
+    val axleLabel:String get()=if(pgn!=61451) "" else axleLocation?.let {
+        " · ось ${(it ushr 4)+1}, позиция ${(it and 15)+1}"
+    } ?: " · положение оси неизвестно"
+    fun serviceComponent(spn:Int):Int? {
+        if(pgn!=65216) return null
+        val key=when(spn) {
+            911,914 -> "service_km_id"
+            912,915 -> "service_week_id"
+            913,916 -> "service_hour_id"
+            else -> return null
+        }
+        return values[key]?.toInt()
+    }
     val preciseTorque: Double? get() = torqueFraction?.let { fraction ->
         values["engine_torque_percent"]?.plus(fraction)
     }
 }
 internal object MiniJ1939Parameters {
+    // FMS v05 DC2: three consecutive two-bit flags per logical door, LSB first.
+    private val doors = (0 until 30).map { index ->
+        val bit = 2 * index
+        val flag = when (index % 3) { 0 -> "locked"; 1 -> "open"; else -> "enabled" }
+        MiniJ1939Signal(64933,3412 + index,"door_${index / 3 + 1}_$flag",
+            bit / 8,1,1.0,maxRaw=1,bitShift=bit % 8,bitMask=3)
+    }
     val signals=listOf(
+        // J1939-71: ESC1, single-frame SERV and HTR.
+        MiniJ1939Signal(61451,2927,"axle_angle",0,2,1.0/256,-125.0,maxRaw=64000),
+        MiniJ1939Signal(61451,2928,"axle_location",2,1,1.0,maxRaw=238),
+        MiniJ1939Signal(61451,2923,"axle_state",3,1,1.0,maxRaw=5,bitMask=15),
+        MiniJ1939Signal(65216,911,"service_km_id",0,1,1.0),
+        MiniJ1939Signal(65216,914,"service_km",1,2,5.0,-160635.0),
+        MiniJ1939Signal(65216,912,"service_week_id",3,1,1.0),
+        MiniJ1939Signal(65216,915,"service_week",4,1,1.0,-125.0),
+        MiniJ1939Signal(65216,913,"service_hour_id",5,1,1.0),
+        MiniJ1939Signal(65216,916,"service_hour",6,2,1.0,-32127.0),
+        MiniJ1939Signal(65133,1687,"heater_coolant",0,1,1.0,-40.0),
+        MiniJ1939Signal(65133,1688,"heater_air",1,1,1.0,-40.0),
+        MiniJ1939Signal(65133,1689,"heater_power",2,1,0.4),
+        MiniJ1939Signal(65133,1677,"heater_mode",3,1,1.0,maxRaw=3,bitMask=15),
+        MiniJ1939Signal(65133,1676,"heater_pump",4,1,1.0,maxRaw=1,bitShift=0,bitMask=3),
+        MiniJ1939Signal(65133,1678,"heater_vent",4,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65133,1679,"heater_engine",4,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65133,1680,"heater_cab",4,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        // J1939-71 VP and VDS, plus FMS v05 HVESS estimated range.
+        MiniJ1939Signal(65267,584,"nav_lat",0,4,0.0000001,-210.0,maxRaw=3000000000L),
+        MiniJ1939Signal(65267,585,"nav_lon",4,4,0.0000001,-210.0,maxRaw=3900000000L),
+        MiniJ1939Signal(65256,165,"nav_course",0,2,1.0/128,maxRaw=46080),
+        MiniJ1939Signal(65256,517,"nav_speed",2,2,1.0/256),
+        MiniJ1939Signal(65256,583,"nav_pitch",4,2,1.0/128,-200.0),
+        MiniJ1939Signal(65256,580,"nav_altitude",6,2,0.125,-2500.0),
+        MiniJ1939Signal(64617,15268,"hv_range",0,2,0.25),
         // SAE J1939-71 MAR2011 PTO and VDC2. Report switch states only.
         MiniJ1939Signal(61449,1807,"steering_wheel_angle",0,2,1.0/1024,-31.374),
         MiniJ1939Signal(65264,90,"pto_oil",0,1,1.0,-40.0),
@@ -150,7 +197,7 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
         MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
         MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
-    )
+    ) + doors
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
     // No implicit assumption that SA 0 identifies the selected engine.
@@ -170,9 +217,14 @@ internal object MiniJ1939Parameters {
             // affirmative; heater and NOx preliminary FMI must report no failure.
             val ready=!f.noxReady || ((payload[4].toInt() and 0x3F)==0x15 &&
                 (payload[5].toInt() and 31)==31 && (payload[6].toInt() and 31)==31)
-            val validPosition=f.spn!=929 || (raw and 15L)!=15L
+            val validPosition=(f.spn!=929 && f.spn!=2928) || (raw and 15L)!=15L
             val target=f.spn!=1587 || (payload[0].toInt() and 255)!=255
-            f.channel to if(raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
+            val validCoordinate = when (f.spn) {
+                584 -> raw >= 1200000000L
+                585 -> raw >= 300000000L
+                else -> true
+            }
+            f.channel to if(validCoordinate && raw<=f.maxRaw && ready && validPosition && target)raw*f.scale+f.bias else null
         }
         // SAE J1939-71 (MAR2011), EEC1, SPN 4154. Keep SPN 513 independent.
         val fraction = if (pgn == 61444) ((payload[0].toInt() and 255) ushr 4)
