@@ -368,8 +368,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     lines.add(extra.title+" · экспериментальный опрос. PGN взят из запроса.")
                     val extraRows=ref?.additional.orEmpty()
                     if(extraRows.isEmpty()) lines.add("Дополнительные данные не получены. Проверьте ответ DM1 и журнал.")
-                    else lines.addAll(extraRows.take(60))
-                    if(extraRows.size>60) lines.add("Показано 60 из "+extraRows.size+" строк. Подробности в журнале.")
+                    else lines.addAll(extraRows)
                 }
                 r.identity.failure?.let{lines.add("Идентификация: " + it)}
                 r.transportFailure?.let{lines.add("Транспорт: " + it)}
@@ -423,7 +422,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                             is CdpJ1939ParameterReply.Data -> {
                                 val raw = ref?.steps?.singleOrNull { it.command == read.command }?.logicalReply
                                 val segments = if(extended!=null && raw!=null) ArchiveSignals.segments(raw) else emptyMap()
-                                for(obs in reply.readings.take(12)) {
+                                for(obs in reply.readings) {
                                     lines.add("Источник 0x" + obs.source.toString(16).uppercase())
                                     obs.preciseTorque?.let {
                                         lines.add("Уточнённый момент · " + java.text.DecimalFormat("0.###").format(it) + " % (513 + 4154)")
@@ -438,7 +437,6 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                                         lines.addAll(ExtendedReading.rows(extended?.groups?.get(read.pgn).orEmpty(),read.pgn,data))
                                     }
                                 }
-                                if(reply.readings.size>12) lines.add("Остальные источники в сыром журнале.")
                                 if(reply.unassociatedSources.isNotEmpty()) lines.add("Источники без совпадения DM1: " + reply.unassociatedSources.size + "; без расшифровки.")
                                 if(reply.noDataSegments>0) lines.add("Сегментов без данных: " + reply.noDataSegments)
                             }
@@ -1135,7 +1133,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Показывать параметры по мере получения (эксперимент)")
                 }
                 if (includeParameterPilot) {
-                    Text("Питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Остальные группы дополняют основной снимок. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
+                    Text("Общий снимок, питание J1939, EMS S8 и двигатель J1939 опрашиваются отдельно. Остальные группы дополняют основной снимок. Нужен один подтверждённый маршрут. Совместимость с конкретной машиной не установлена.")
                     if(extraMode==null) Text("Дополнительная группа не выбрана")
                     for (profile in ExtraSnapshot.values()){
                         Row(verticalAlignment=Alignment.CenterVertically){
@@ -1145,6 +1143,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     if(extraMode==ExtraSnapshot.SCANIA) Text("Только при подтверждённом интерфейсе Scania EMS S8. При наличии SA 00 в DM1 запрашиваются только FF86, FF87 и FF81 без общего опроса параметров. Поддержка конкретным тягачом и адаптером не проверена.")
                     if(extraMode==ExtraSnapshot.ENGINE) Text("5 групп · 17 полей. Только SA 00 после DM1. Для совместимого J1939. У Actros MP3 с K-Line выберите отдельный снимок.")
+                    if(extraMode==ExtraSnapshot.COMMON) Text("Один маршрут · 4 группы после DM1. Обороты, температуры, масло и питание по адресам ответивших блоков. Вход после замка не подтверждает зажигание.")
                     if(extraMode==ExtraSnapshot.POWER) Text("Один запрос VEP1 после чтения ошибок. Показания только от адресов из DM1. Положение ключа неизвестно. Для Actros MP3 с K-Line выберите отдельный снимок.")
                     if(extraMode==ExtraSnapshot.STANDARD) Text("АКБ и ЭБУ в В, моточасы, температура воздуха и давление. Только J1939. Для MP3 с K-Line выберите отдельный снимок Actros.")
                     Text("Разовый снимок выбранного профиля или серия до 5 чтений одной группы с паузой 1 с. Для серии выберите один подтверждённый маршрут.")

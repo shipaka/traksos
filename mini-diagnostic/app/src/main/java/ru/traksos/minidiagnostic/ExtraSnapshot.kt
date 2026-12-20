@@ -13,10 +13,11 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
     DRIVE("Движение · пробег и концевики",listOf(65248,65265)),
     SCR("Выхлоп · AdBlue, DPF и SCR",listOf(65110,64891,64946,64830)),
     NOX("Выхлоп · датчики NOx",listOf(61454,61455)),
-    POWER("Питание J1939 · АКБ и вход после замка",listOf(65271));
+    POWER("Питание J1939 · АКБ и вход после замка",listOf(65271)),
+    COMMON("Общий снимок J1939 · двигатель и питание",listOf(61444,65262,65263,65271));
 
     val requiresEngineSource get()=this==SCANIA || this==ENGINE
-    val shortProfile get()=requiresEngineSource || this==POWER
+    val shortProfile get()=requiresEngineSource || this==POWER || this==COMMON
     fun request(pgn:Int):String {
         require(pgn in keys)
         return "*608V00_"+pgn.toString(16).uppercase().chunked(2).joinToString("_")
@@ -52,6 +53,19 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                 val obs=MiniJ1939Parameters.decode((pgn shl 8) or source,true,bytes,source) ?: return null
                 for((id,value) in obs.values){
                     val field=when(id){
+                        "rpm"->"Обороты двигателя" to "об/мин"
+                        "engine_torque_percent"->"Фактический момент" to "%"
+                        "driver_torque_demand"->"Запрос момента водителем" to "%"
+                        "start_mode"->"Режим стартера" to "(код)"
+                        "coolant"->"Температура охлаждающей жидкости" to "°C"
+                        "fuel_temp"->"Температура топлива" to "°C"
+                        "oil_temp"->"Температура масла двигателя" to "°C"
+                        "turbo_oil_temp"->"Температура масла турбины" to "°C"
+                        "intercooler_temp"->"Температура воздуха после охладителя" to "°C"
+                        "intercooler_thermostat"->"Открытие термостата охладителя" to "%"
+                        "fuel_delivery"->"Давление подачи топлива" to "бар"
+                        "engine_oil_level"->"Уровень масла двигателя" to "%"
+                        "oil_pressure"->"Давление масла двигателя" to "бар"
                         "battery_potential"->"Напряжение АКБ" to "В"
                         "ecu_voltage"->"Напряжение после замка" to "В"
                         "net_battery_current"->"Ток АКБ со знаком" to "А"
@@ -149,13 +163,17 @@ internal enum class ExtraSnapshot(val title:String, val keys:List<Int>) {
                     val spn=MiniJ1939Parameters.signals.first{it.pgn==pgn && it.channel==id}.spn
                     rows.add(label+"SPN "+spn+" · "+field.first+" · "+v)
                 }
+                if(this==COMMON && pgn==61444){
+                    val fraction=obs.torqueFraction?.let{java.text.DecimalFormat("0.###").format(it)+" %"} ?: "недоступно"
+                    rows.add(label+"SPN 4154 · Дробная часть момента · "+fraction)
+                }
             }
         }
         val hasReadings=rows.isNotEmpty()
         val tag="PGN "+pgn
         if(ignored.isNotEmpty()) rows.add(tag+ (if(rows.isEmpty()) " · нет данных от ожидаемого источника" else "")+" · пропущены SA "+ignored.joinToString(", "))
         if(missing>0) rows.add(tag+" · без ответа × "+missing)
-        if(this==POWER && hasReadings){
+        if((this==POWER || this==COMMON) && pgn==65271 && hasReadings){
             rows.add("Напряжение на входе ЭБУ не определяет положение ключа.")
         }
         return rows.ifEmpty{listOf("PGN "+pgn.toString(16).uppercase()+" · нет данных от ожидаемого источника")}
